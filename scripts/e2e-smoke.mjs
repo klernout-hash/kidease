@@ -379,9 +379,12 @@ async function captureCentreLeadWorkerView(page, base, locale) {
       return groups.length > 0 && groups.every((group) => group.dataset.keGroup === "1");
     }, undefined, { timeout: timeoutMs });
     await page.locator('[data-ke="header-avatar"]').getByText("ED", { exact: true }).waitFor({ timeout: timeoutMs });
-    await page.locator('[data-ke="desk-switcher-slot"] [data-ke="desk-switch-tab"][data-desk="parent"]').waitFor({ state: "attached", timeout: timeoutMs });
+    // One account per role: a daycare worker never gets a Parent/Daycare switcher (Admin only).
+    if ((await page.locator('[data-ke="desk-switch-tab"], [data-ke="desk-switcher"], [data-ke="role-switch-row"], [data-ke="mode-switch"], [data-ke="airbnb-desk-pill"]').count()) > 0) {
+      throw new Error("Non-admin daycare desk shows a switch-desk entry");
+    }
     await page.locator('header [data-ke="book-a-tour"]').waitFor({ state: "detached", timeout: timeoutMs });
-    if (width === 1280) await page.locator('[data-ke="desk-desktop-nav"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
+    if (width === 1280) await page.locator('[data-ke="shell-sidebar"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
     if (!(await pageIsQuiet(page))) throw new Error("Tracker capture did not reach the default-off synthetic view");
     await page.screenshot({ path: join(dir, `tracker-worker-${locale}-${width}.png`), fullPage: false });
   }
@@ -1843,13 +1846,40 @@ async function runSignedInSessions(page, base) {
       const menuLabel = await page.locator('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
       record(`signed-in-menu-${tag}`, menuLabel === item.menu, { note: menuLabel || "" });
 
-      await page.goto(new URL(item.home, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      const prefix = item.locale === "fr" ? "/fr" : "";
+      await page.goto(new URL(prefix + item.home, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       record(`signed-in-desk-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), { note: page.url() });
-      if (tag === "provider-en") {
-        const parentSwitch = page.locator('[data-ke="desk-switch-tab"][data-desk="parent"]');
-        const switchText = ((await parentSwitch.innerText().catch(() => "")) || "").trim();
-        record("signed-in-switch-to-parent", /switch to parent/i.test(switchText), { note: switchText });
+      if (item.role === "provider") {
+        const switchSel = '[data-ke="desk-switch-tab"], [data-ke="desk-switcher"], [data-ke="role-switch-row"], [data-ke="mode-switch"], [data-ke="airbnb-desk-pill"]';
+        const switchText = /switch to (parent|daycare)|passer en mode (parent|garderie)|voir comme parent/i;
+        const sidebar = page.locator('[data-ke="shell-sidebar"]');
+        await sidebar.locator('[data-ke="desk-desktop-nav"]').waitFor({ timeout: timeoutMs });
+        const sideCount = await sidebar.locator(switchSel).count();
+        const suffix = item.locale === "en" ? "" : `-${item.locale}`;
+        record(`signed-in-no-desk-switch-provider${suffix}`, sideCount === 0 && !switchText.test(await sidebar.innerText()));
+        await page.locator(HEADER_MENU_SELECTOR).click();
+        const drawer = page.locator("#ke-nav-drawer");
+        await drawer.waitFor({ state: "visible", timeout: timeoutMs });
+        record(`signed-in-no-desk-switch-provider-menu${suffix}`, (await drawer.locator(switchSel).count()) === 0 && !switchText.test(await drawer.innerText()));
+        await page.keyboard.press("Escape");
+        await drawer.waitFor({ state: "hidden", timeout: timeoutMs });
+        const desktop = page.viewportSize();
+        try {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto(new URL(prefix + item.home, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+          const tabs = page.locator('[data-ke="app-tab-bar"][data-bar="daycare"]');
+          await tabs.locator('[data-nav="menu"]').click();
+          const menu = page.locator('[data-ke="app-menu"]:visible, [data-ke="phone-menu-groups"]:visible').first();
+          await menu.waitFor({ timeout: timeoutMs });
+          record(`signed-in-no-desk-switch-provider-phone${suffix}`, (await tabs.locator(switchSel).count()) === 0 &&
+            (await menu.locator(switchSel).count()) === 0 && !switchText.test(await menu.innerText()));
+        } finally {
+          await page.setViewportSize(desktop);
+        }
       }
+      const otherDesk = item.role === "provider" ? "/parent" : "/provider";
+      await page.goto(new URL(prefix + otherDesk, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      record(`signed-in-own-desk-only-${tag}`, new URL(page.url()).pathname === prefix + item.home, { note: page.url() });
       if (tag === "parent-en" || tag === "provider-en") {
         const leaks = await page
           .locator(

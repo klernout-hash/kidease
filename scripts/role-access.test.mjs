@@ -42,9 +42,18 @@ test("public browse stays open and private URLs follow the role", () => {
     kind: "home",
     to: "/parent",
   });
-  assert.deepEqual(guardPrivatePath({ pathname: "/parent", signedIn: true, role: "provider" }), {
-    kind: "allow",
-  });
+  for (const prefix of ["", "/fr"]) {
+    assert.deepEqual(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "provider" }), {
+      kind: "home",
+      to: prefix + "/provider",
+    });
+    assert.deepEqual(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "parent" }), {
+      kind: "home",
+      to: prefix + "/parent",
+    });
+    assert.equal(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "admin" }).kind, "allow");
+    assert.equal(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "admin" }).kind, "allow");
+  }
   assert.equal(guardPrivatePath({ pathname: "/inbox", signedIn: true, role: "parent" }).kind, "allow");
   assert.equal(guardPrivatePath({ pathname: "/account", signedIn: true, role: "provider" }).kind, "allow");
   assert.deepEqual(guardPrivatePath({ pathname: "/parent?tab=payments", signedIn: false }), {
@@ -126,15 +135,14 @@ test("menus stay on one role and the plan label switches when paid", () => {
   assert.equal(roleNavItems({ role: "admin" }).some((item) => item.label === "Admin"), false);
 });
 
-test("family desk keeps parent tabs for a daycare account", () => {
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/account", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/menu", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/inbox", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/provider", pending: false, highlightedDesk: "parent" }), "daycare");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/search", pending: false, highlightedDesk: "provider" }), "daycare");
-  assert.equal(bottomBarKind({ role: "parent", pathname: "/account", pending: false, highlightedDesk: null }), "parent");
-  assert.equal(bottomBarKind({ role: "guest", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
+test("only an admin can change tabs with a desk hint", () => {
+  for (const pathname of ["/account", "/menu", "/search", "/inbox", "/fr/parent"]) {
+    assert.equal(bottomBarKind({ role: "provider", pathname, pending: false, highlightedDesk: "parent" }), "daycare");
+  }
+  assert.equal(bottomBarKind({ role: "parent", pathname: "/fr/provider", pending: false, highlightedDesk: "provider" }), "parent");
+  assert.equal(bottomBarKind({ role: "guest", pathname: "/search", pending: false, highlightedDesk: "parent" }), "guest");
+  assert.equal(bottomBarKind({ role: "admin", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
+  assert.equal(bottomBarKind({ role: "admin", pathname: "/search", pending: false, highlightedDesk: "provider" }), "daycare");
 });
 
 test("listing actions follow the viewer, and a role sticks after sign-up", () => {

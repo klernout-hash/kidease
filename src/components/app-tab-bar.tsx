@@ -238,6 +238,7 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
   return (
     <>
       <nav
+        ref={publishTabBarHeight}
         data-ke="app-tab-bar"
         data-bar={storeTabs ? "store" : kind}
         className="ke-app-only ke-side:hidden fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
@@ -264,6 +265,24 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
       </nav>
     </>
   );
+}
+
+/**
+ * Publishes the bar's real height (safe-area inset included) as --ke-tabbar-h.
+ * The help bubble sits that far up plus a gap, and page content ends above
+ * both, so the last row and every link stay reachable. Hidden bar = 0px.
+ */
+function publishTabBarHeight(node: HTMLElement | null) {
+  if (!node || typeof ResizeObserver === "undefined") return;
+  const root = document.documentElement;
+  const write = () => root.style.setProperty("--ke-tabbar-h", `${Math.round(node.getBoundingClientRect().height)}px`);
+  write();
+  const observer = new ResizeObserver(write);
+  observer.observe(node);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty("--ke-tabbar-h");
+  };
 }
 
 function daycareTabCount(grants: StaffGrants | null | undefined, hostListing: boolean): number {

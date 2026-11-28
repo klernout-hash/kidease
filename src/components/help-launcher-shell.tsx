@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -16,13 +16,79 @@ export function LiveChatSlot() {
   return <HelpLauncher key={location.href} />;
 }
 
+const INTERACTIVE = 'a[href], button, input, select, textarea, summary, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+const OWN_CHROME = '[data-ke="app-tab-bar"], [data-ke="shell-sidebar"]';
+
+/**
+ * Nov 28 (Kyle): the floating bubble never sits on top of a link or control.
+ * While one is under it, the bubble steps aside (fades out, takes no taps) and
+ * comes back once the spot is clear. Help is also in Menu, so it is never lost.
+ */
+function useStepAside(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const button = node.firstElementChild as HTMLElement | null;
+      const box = button?.getBoundingClientRect();
+      if (!button || !box || !box.width) return;
+      const keep = open || node.contains(document.activeElement);
+      let covering = false;
+      if (!keep) {
+        const gap = 4;
+        for (const el of document.querySelectorAll(INTERACTIVE)) {
+          if (node.contains(el) || el.closest(OWN_CHROME)) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          if (r.right > box.left - gap && r.left < box.right + gap && r.bottom > box.top - gap && r.top < box.bottom + gap) {
+            if (el.closest('[aria-hidden="true"], [inert]') || getComputedStyle(el).visibility === "hidden") continue;
+            // Clipped by a scroller (carousel cards past the edge) is not "under" the bubble.
+            const x = (Math.max(r.left, box.left) + Math.min(r.right, box.right)) / 2;
+            const y = (Math.max(r.top, box.top) + Math.min(r.bottom, box.bottom)) / 2;
+            const top = document.elementsFromPoint?.(x, y).find((hit) => !node.contains(hit));
+            if (top && !el.contains(top)) continue;
+            covering = true;
+            break;
+          }
+        }
+      }
+      if (covering) node.dataset.covering = "1";
+      else delete node.dataset.covering;
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    schedule();
+    const settle = window.setTimeout(schedule, 1200);
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    node.addEventListener("focusout", schedule);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(document.body);
+    observer?.observe(node);
+    return () => {
+      window.clearTimeout(settle);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      node.removeEventListener("focusout", schedule);
+      observer?.disconnect();
+    };
+  }, [open]);
+  return ref;
+}
+
 /** Keep the dialog shell available while the chat code loads. */
 function HelpLauncher() {
   const { t } = useCopy();
   const [open, setOpen] = useState(false);
+  const ref = useStepAside(open);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className="ke-help-bot" data-ke="help-launcher">
+      <div ref={ref} className="ke-help-bot" data-ke="help-launcher">
         <Dialog.Trigger asChild>
           <button
             type="button"

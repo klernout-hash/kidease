@@ -39,7 +39,6 @@ import { cn } from "@/lib/utils";
 
 const SHELL_FRAME =
   "flex min-h-dvh min-h-[100dvh] w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg";
-const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
 export function Shell({
@@ -270,7 +269,7 @@ export function Shell({
         headerExtra={null}
         navExtra={null}
       />
-      <div data-ke="shell-content" className={`flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row ${hideTabs ? "" : APP_TAB_PAD}`}>
+      <div data-ke="shell-content" className={`flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row ${hideTabs ? "" : "ke-tab-pad"}`}>
         {hideTabs ? null : (
           // N-47: the one sidebar. Its Menu entry opens the same drawer, so there is no header hamburger.
           <ShellSidebar
