@@ -46,7 +46,6 @@ import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { featuredHomeAgreement, homeLiveStrip } from "@/lib/home-live-strip";
 import { homeGridItems } from "@/lib/now-loops";
 import type { MobileSearchParams } from "@/lib/mobile-search-v2";
-import { ChipButton } from "@/components/chip";
 import type { DaycareCard as Card } from "@/lib/types";
 
 const RoleEnrollChooser = lazy(() =>
@@ -248,6 +247,9 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
       key={changeLocation ? "change-location" : "explore"}
       origin={originSource ? origin : boot.origin}
       initiallyOpen={changeLocation}
+      liveCount={featuredReady ? strip.liveCount : 0}
+      liveOnly={liveOnly}
+      onLiveOnlyChange={setLiveOnly}
       onCommit={(params) => goSearch(params.q, params)}
     />
   );
@@ -277,30 +279,18 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
       </div>
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
       <div className="w-full min-w-0" data-ke="home-discovery-surface">
-      <h1 className="ke-gutter mx-auto w-full pt-3 text-center text-[clamp(1.25rem,3.4vw,2rem)] leading-tight tracking-[-0.03em]">
+      <h1 className="sr-only">
         {t("tagline")}
       </h1>
         <section data-ke="home-search" className="bg-bg">
           <div className="ke-gutter mx-auto w-full pb-1 pt-2">
             {featuredSearch}
-            {featuredReady && strip.liveCount > 0 ? (
-              <div className="mx-auto mt-1 flex min-h-11 w-full max-w-[60rem] flex-wrap gap-2" data-ke="home-live-strip">
-                <ChipButton on={liveOnly} onClick={() => setLiveOnly(true)}>
-                  {t(strip.liveLabelKey).replace("{n}", String(strip.liveCount))}
-                </ChipButton>
-                {featuredAgreement.showChip ? (
-                  <ChipButton on={!liveOnly} onClick={() => setLiveOnly(false)}>
-                    {t(strip.secondaryLabelKey).replace("{n}", String(strip.secondaryCount))}
-                  </ChipButton>
-                ) : null}
-              </div>
-            ) : null}
           </div>
         </section>
 
         <section id="featured" className="ke-gutter mx-auto w-full pb-8 pt-1 md:pb-12">
           {!featuredReady || featuredAgreement.showSection ? (
-            <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only md:text-2xl">{t(strip.featuredTitleKey)}</h2>
+            <h2 className="sr-only">{t(strip.featuredTitleKey)}</h2>
           ) : null}
           <HomeDiscovery
             ready={featuredReady}

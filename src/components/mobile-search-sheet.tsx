@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { List, Map, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChipButton } from "@/components/chip";
 import { popularHomeCities } from "@/lib/home-popular-cities";
 import { reverseGeocode } from "@/lib/geo";
 import { suggestWherePlaces } from "@/components/place-search";
@@ -41,7 +42,8 @@ import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 
-const CATEGORY_KEY: Record<MobileCategory, CopyKey> = {
+const CATEGORY_KEY: Record<MobileCategory | "live", CopyKey> = {
+  live: "homeLiveNow",
   all: "msv2All",
   centre: "msv2Centres",
   home: "msv2Homes",
@@ -169,9 +171,15 @@ function MonthCalendar({
 export function MobileSearchHome({
   origin,
   initiallyOpen = false,
+  liveCount,
+  liveOnly,
+  onLiveOnlyChange,
   onCommit,
 }: {
   initiallyOpen?: boolean;
+  liveCount: number;
+  liveOnly: boolean;
+  onLiveOnlyChange: (value: boolean) => void;
   origin?: { lat: number; lng: number; label?: string | null };
   onCommit: (params: MobileSearchParams, draft: MobileSearchDraft) => void;
 }) {
@@ -189,6 +197,9 @@ export function MobileSearchHome({
     { step: "when", label: "msv2When", answer: whenAnswer(draft, locale), placeholder: "msv2AddDate" },
     { step: "who", label: "msv2Who", answer: whoAnswer(draft, locale), placeholder: "searchChildAge" },
   ];
+  const categories = liveCount > 0
+    ? ["all", "live", ...MOBILE_CATEGORIES.slice(1)] as const
+    : MOBILE_CATEGORIES;
   return (
     <div data-ke="msv2-home">
       <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
@@ -232,25 +243,29 @@ export function MobileSearchHome({
           aria-label={t("searchRowFilters")}
           className="mx-auto mt-2 flex w-full max-w-[60rem] gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {MOBILE_CATEGORIES.map((id) => {
-            const on = draft.category === id;
+          {categories.map((id) => {
+            const on = id === "live" ? liveOnly : draft.category === id && !liveOnly;
             return (
-              <button
+              <ChipButton
                 key={id}
-                type="button"
+                on={on}
                 aria-pressed={on}
                 data-ke={`msv2-cat-${id}`}
                 className={cn(
-                  "inline-flex min-h-11 shrink-0 touch-manipulation items-center rounded-full px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  on ? "bg-primary text-primary-fg" : "bg-surface text-fg ring-1 ring-border",
+                  "shrink-0 touch-manipulation px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  on && "bg-primary text-primary-fg shadow-none",
                 )}
                 onClick={() => {
-                  const next = { ...draft, category: id };
-                  if (id !== "all") onCommit(mobileSearchParams(next), next);
+                  if (id === "all" || id === "live") {
+                    onLiveOnlyChange(id === "live" && !liveOnly);
+                  } else {
+                    const next = { ...draft, category: id };
+                    onCommit(mobileSearchParams(next), next);
+                  }
                 }}
               >
                 {t(CATEGORY_KEY[id])}
-              </button>
+              </ChipButton>
             );
           })}
         </div>

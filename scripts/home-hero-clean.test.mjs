@@ -35,9 +35,14 @@ test("home hero has no city pills and no Browse by city link", () => {
 
 test("live toggle stays off the home hero when the live count is 0", () => {
   const home = src("src/routes/index.tsx");
-  assert.match(home, /featuredReady && strip\.liveCount > 0/);
-  assert.doesNotMatch(home, /data-ke="home-zero-live"/);
-  assert.doesNotMatch(home, /exploreBrowseHint/);
+  assert.match(home, /liveCount=\{featuredReady \? strip\.liveCount : 0\}/);
+  assert.doesNotMatch(home, /data-ke="home-live-strip"/);
+  assert.match(home, /featuredAgreement\.showSection/);
+  assert.match(home, /<h1 className="sr-only"/);
+  const sheet = src("src/components/mobile-search-sheet.tsx");
+  assert.match(sheet, /liveCount > 0\s*\? \["all", "live", \.\.\.MOBILE_CATEGORIES\.slice\(1\)\]/);
+  assert.match(sheet, /data-ke="msv2-categories"[\s\S]*categories\.map/);
+  assert.match(sheet, /id === "all" \|\| id === "live"\) \{\s*onLiveOnlyChange\(id === "live" && !liveOnly\)/);
 });
 
 test("home keeps a single trust disclaimer and the police-check wording", () => {

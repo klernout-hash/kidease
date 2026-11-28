@@ -3326,9 +3326,6 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   html[data-channel="app"]:is(:has([data-ke="listing-sticky-bar"]), :has([data-ke="role-switch-pill"]), :has([data-ke="centre-documents"]), :has([data-ke="claim-page"])) .ke-help-bot {
     bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
-  html[data-channel="app"] [data-ke="cookie-consent"] {
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
   /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
   html[data-channel="app"] .ke-above-tabs {
     bottom: var(--ke-keyboard, 0px);
@@ -4566,4 +4563,67 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 }
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
+}
+
+
+/* Consent and Help share the bottom edge with the current shell's tabs. */
+.ke-cookie-consent {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--ke-bottom-tabs, 0px);
+  z-index: 51;
+  padding-bottom: max(0px, calc(var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--ke-bottom-tabs, 0px)));
+  background: #18191d;
+  color: #fff;
+}
+
+html[data-cookie-banner="open"] body {
+  padding-bottom: var(--ke-cookie-height, 0px);
+}
+
+@media (max-width: 767px) {
+  html[data-cookie-banner="open"]:has(.ke-help-bot) body {
+    padding-bottom: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-cookie-height, 0px));
+  }
+}
+
+html[data-cookie-banner="open"] [data-ke-viewport="inbox"] {
+  height: calc(var(--ke-viewport-height, 100dvh) - var(--ke-cookie-height, 0px));
+}
+
+html[data-cookie-banner="open"] .ke-help-bot {
+  transform: translateY(calc(-1 * var(--ke-cookie-height, 0px)));
+}
+
+html:has([data-ke="home-discovery-surface"]) {
+  --ke-explore-help-edge: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+}
+
+html:has([data-ke="home-discovery-surface"]) .ke-help-bot[data-ke="help-launcher"] {
+  right: var(--ke-explore-help-edge);
+  bottom: calc(max(var(--ke-bottom-tabs, 0px), var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) + 0.75rem);
+}
+
+html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html:has([data-ke="help-launcher"]) [data-ke="home-discovery-surface"] #featured {
+  /* The floating target has its own gutter, so cards and hearts stay tappable while scrolling. */
+  padding-right: calc(var(--ke-explore-help-edge) + 44px + 0.375rem);
+}
+
+html:has([data-ke="home-discovery-surface"]):has([data-ke="help-launcher"]) #main-content {
+  margin-bottom: 4rem;
 }

@@ -47,7 +47,7 @@ test("featured chip and section share one count and hide together at zero", () =
   const home = src("src/routes/index.tsx") + src("src/components/home-discovery.tsx");
   const daycares = src("src/lib/server/daycares.ts");
   assert.match(home, /featuredHomeAgreement\(publicFeatured\.length\)/);
-  assert.match(home, /featuredAgreement\.showChip/);
+  assert.doesNotMatch(home, /data-ke="home-live-strip"/);
   assert.match(home, /featuredAgreement\.showSection/);
   assert.match(home, /radiusKm: 25/);
   assert.match(home, /radiusKm,/);

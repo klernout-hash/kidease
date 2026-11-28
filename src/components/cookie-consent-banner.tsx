@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ANALYTICS_CONSENT_KEY,
@@ -64,6 +63,28 @@ export function CookieConsentBanner() {
   }, []);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const banner = panel.current;
+    const tabs = document.querySelector<HTMLElement>('[data-ke="app-tab-bar"]');
+    const update = () => {
+      const rect = tabs?.getBoundingClientRect();
+      // A landscape rail doesn't occupy the bottom edge.
+      const bottomTabs = rect && rect.width >= root.clientWidth / 2 ? rect.height : 0;
+      root.style.setProperty("--ke-bottom-tabs", `${bottomTabs}px`);
+      root.style.setProperty("--ke-cookie-height", `${banner?.offsetHeight ?? 0}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    if (banner) observer.observe(banner);
+    if (tabs) observer.observe(tabs);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--ke-bottom-tabs");
+      root.style.removeProperty("--ke-cookie-height");
+    };
+  }, [pathname, visible]);
+
+  useEffect(() => {
     if (!visible) return;
     document.documentElement.dataset.cookieBanner = "open";
     return () => {
@@ -73,8 +94,7 @@ export function CookieConsentBanner() {
 
   useEffect(() => {
     if (!visible || !reopened) return;
-    panel.current?.focus();
-    panel.current?.scrollIntoView({ block: "start" });
+    panel.current?.focus({ preventScroll: true });
   }, [visible, reopened]);
 
   async function choose(value: "granted" | "denied") {
@@ -103,36 +123,33 @@ export function CookieConsentBanner() {
       aria-describedby="ke-cookie-consent-body"
       ref={panel}
       tabIndex={-1}
-      className="ke-cookie-consent ke-safe-x shrink-0 [--ke-pad-x:0.75rem] pb-1.5 pt-[max(0.375rem,env(safe-area-inset-top))]"
+      className="ke-cookie-consent ke-safe-x [--ke-pad-x:0.75rem]"
     >
-      <div className="ke-cookie-consent-panel mx-auto flex max-w-[35rem] flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface px-3 py-1 ring-1 ring-border">
-        <span className="hidden size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary sm:grid">
-          <Cookie className="size-3.5" aria-hidden />
-        </span>
-        <div className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-x-2">
-          <p id="ke-cookie-consent-title" className="text-xs font-semibold leading-4 text-fg">
+      <div className="ke-cookie-consent-panel mx-auto flex max-w-[80rem] flex-wrap items-center justify-between gap-x-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+          <p id="ke-cookie-consent-title" className="text-xs font-semibold leading-4">
             {t("cookieConsentTitle")}
           </p>
           <p id="ke-cookie-consent-body" className="sr-only">
             {t("cookieConsentBody")}
           </p>
-          <p className="flex flex-wrap items-center gap-x-[8px] text-[11px] leading-4 text-muted">
-            <span className="hidden sm:inline">{t("cookieConsentBannerLead")} </span>
-            <Link to={localePath("/cookies", locale)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-medium text-primary underline-offset-4 hover:underline">
+          <p className="flex flex-wrap items-center gap-x-[8px] text-[11px] leading-4">
+            <span className="hidden lg:inline">{t("cookieConsentBannerLead")} </span>
+            <Link to={localePath("/cookies", locale)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-medium underline underline-offset-4">
               {t("cookies")}
             </Link>
             <span aria-hidden>·</span>
-            <Link to={localePath("/privacy", locale)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-medium text-primary underline-offset-4 hover:underline">
+            <Link to={localePath("/privacy", locale)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-medium underline underline-offset-4">
               {t("privacy")}
             </Link>
           </p>
         </div>
         {/* Equal weight: same size, side by side. Nothing pre-selected. */}
-        <div className="flex w-full flex-wrap justify-end gap-[8px] sm:w-auto sm:shrink-0">
-          <Button type="button" role="button" variant="secondary" data-ke="cookie-essential" className="px-3 text-sm" disabled={saving} onClick={() => void choose("denied")}>
+        <div className="ml-auto flex flex-wrap justify-end gap-2 py-1">
+          <Button type="button" role="button" variant="secondary" data-ke="cookie-essential" className="min-h-[44px] px-3 text-xs" disabled={saving} onClick={() => void choose("denied")}>
             {t("cookieConsentEssential")}
           </Button>
-          <Button type="button" role="button" variant="secondary" data-ke="cookie-allow" className="px-3 text-sm" disabled={saving} onClick={() => void choose("granted")}>
+          <Button type="button" role="button" variant="secondary" data-ke="cookie-allow" className="min-h-[44px] px-3 text-xs" disabled={saving} onClick={() => void choose("granted")}>
             {t("cookieConsentAllowShort")}
           </Button>
         </div>

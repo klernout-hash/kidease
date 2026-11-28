@@ -693,6 +693,7 @@ export const fr = {
     live: "En ligne",
     liveBadge: "Actif sur KidEase",
     notOnKidEase: "Fiche du registre",
+    homeLiveNow: "En direct",
     liveOnly: "Fiches actives",
     showAll: "Toutes les fiches",
     unclaimedNotice: "Cette garderie n’a pas encore rejoint KidEase. Vous pouvez tout de même consulter les renseignements de base.",
