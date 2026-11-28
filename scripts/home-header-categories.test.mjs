@@ -33,7 +33,7 @@ test("Explore renders the shared category row once across viewports and looks", 
   assert.equal((home.match(/<MobileSearchHome/g) ?? []).length, 1);
   assert.doesNotMatch(home, /headerCategories=|<HomeCareTypeRow|<AirbnbCareCategories/);
   assert.equal((sheet.match(/data-ke="msv2-categories"/g) ?? []).length, 1);
-  assert.match(sheet, /MOBILE_CATEGORIES.map/);
+  assert.match(sheet, /categories\.map/);
   assert.match(sheet, /mobileSearchParams\(next\)/);
   assert.match(read("public/look-boot.js"), /DEFAULT_LOOK = "classic"/);
 
