@@ -886,6 +886,8 @@ async function runRoleFixture(page, base) {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    // Wait for the desktop sidebar to render before reading it (it was read too early on slow runners).
+    await page.locator('[data-ke="desk-desktop-nav"]').waitFor({ timeout: timeoutMs }).catch(() => {});
     const daycareSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-daycare",
