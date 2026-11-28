@@ -25,7 +25,7 @@ test("the finish card is quiet and owner-only when something is missing", () => 
 test("the owner today screen leads with arrivals and keeps the staff home", () => {
   const provider = readFileSync(new URL("../src/routes/provider.tsx", import.meta.url), "utf8");
   assert.match(provider, /data-ke="host-style-today"|HostStyleToday/);
-  assert.match(provider, /provider-setup-reserve/);
+  assert.match(provider, /data-ke="provider-setup-reserve" className="[^"]*empty:hidden/);
   assert.match(provider, /staff-today/);
   assert.match(provider, /staff-hours-link/);
 });

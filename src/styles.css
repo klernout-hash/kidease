@@ -3961,18 +3961,26 @@ html:not([data-look="clean"]) .ke-clean-only {
 [data-ke="header-care-categories"] .ke-airbnb-cat-label {
   font-size: 12px;
 }
-/* At 12px "Home daycares" / "Milieu familial" wrapped to two lines and made the header taller
-   than production. Keep one line: the tile grows to its label and the row already scrolls. */
+/* Keep three complete care categories in the phone header. The rest are
+   available by scrolling the row, with each label free to wrap. */
 @media (max-width: 767px) {
+  [data-ke="header-care-categories"] .ke-airbnb-cats {
+    scroll-snap-type: x mandatory;
+  }
   [data-ke="header-care-categories"] .ke-airbnb-cat {
-    width: auto;
-    min-width: 6rem;
+    width: calc(100% / 3);
+    min-width: 0;
+    scroll-snap-align: start;
   }
   [data-ke="header-care-categories"] .ke-airbnb-cat-label {
-    max-width: none;
-    /* Same box as production's 0.7rem label (2.3em of 0.7rem), so the row height does not change. */
-    min-height: calc(0.7rem * 2.3);
-    white-space: nowrap;
+    text-align: center;
+  }
+}
+@media (768px <= width < 1024px) {
+  [data-ke="header-care-categories"] .ke-airbnb-cats .ke-airbnb-cat {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
   }
 }
 [data-ke="app-tab"] {

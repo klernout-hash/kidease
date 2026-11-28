@@ -38,21 +38,22 @@ function useStepAside(open: boolean) {
       const keep = open || node.contains(document.activeElement);
       let covering = false;
       if (!keep) {
-        const gap = 4;
         for (const el of document.querySelectorAll(INTERACTIVE)) {
-          if (node.contains(el) || el.closest(OWN_CHROME)) continue;
+          if (node.contains(el) || el.closest(OWN_CHROME) || el.closest('[aria-hidden="true"], [inert]')) continue;
           const r = el.getBoundingClientRect();
-          if (!r.width || !r.height) continue;
-          if (r.right > box.left - gap && r.left < box.right + gap && r.bottom > box.top - gap && r.top < box.bottom + gap) {
-            if (el.closest('[aria-hidden="true"], [inert]') || getComputedStyle(el).visibility === "hidden") continue;
-            // Clipped by a scroller (carousel cards past the edge) is not "under" the bubble.
-            const x = (Math.max(r.left, box.left) + Math.min(r.right, box.right)) / 2;
-            const y = (Math.max(r.top, box.top) + Math.min(r.bottom, box.bottom)) / 2;
-            const top = document.elementsFromPoint?.(x, y).find((hit) => !node.contains(hit));
-            if (top && !el.contains(top)) continue;
-            covering = true;
-            break;
-          }
+          const left = Math.max(r.left, box.left);
+          const right = Math.min(r.right, box.right);
+          const top = Math.max(r.top, box.top);
+          const bottom = Math.min(r.bottom, box.bottom);
+          if (right <= left || bottom <= top) continue;
+          // Check the overlap near both edges too. A carousel can clip a
+          // card so its centre is outside the visible part of the rail.
+          const y = (top + bottom) / 2;
+          const inset = Math.min(1, (right - left) / 2);
+          covering = [left + inset, (left + right) / 2, right - inset].some((x) =>
+            document.elementsFromPoint(x, y).some((hit) => el.contains(hit)),
+          );
+          if (covering) break;
         }
       }
       if (covering) node.dataset.covering = "1";

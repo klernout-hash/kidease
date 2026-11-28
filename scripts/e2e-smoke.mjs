@@ -1692,12 +1692,15 @@ async function passwordLogin(page, base, email, locale) {
     return Boolean(form && Object.keys(form).some((key) => key.startsWith("__react")));
   }, { timeout: timeoutMs });
   await emailBox.fill(email);
-  await page.locator('input[type="password"]').fill(FIXTURE_PASSWORD);
+  const passwordBox = page.locator('input[type="password"]');
+  const submit = page.locator('[data-ke="email-primary"]');
+  if (!(await passwordBox.isVisible())) await submit.click();
+  await passwordBox.fill(FIXTURE_PASSWORD);
   const posted = page.waitForResponse(
     (res) => res.url().includes("/api/auth/sign-in/email") && res.request().method() === "POST",
     { timeout: timeoutMs },
   );
-  await page.locator('[data-ke="email-primary"]').click();
+  await submit.click();
   const signIn = await posted;
   if (!signIn.ok()) {
     const body = await signIn.text().catch(() => "");
@@ -1853,7 +1856,7 @@ async function runSignedInSessions(page, base) {
         const switchSel = '[data-ke="desk-switch-tab"], [data-ke="desk-switcher"], [data-ke="role-switch-row"], [data-ke="mode-switch"], [data-ke="airbnb-desk-pill"]';
         const switchText = /switch to (parent|daycare)|passer en mode (parent|garderie)|voir comme parent/i;
         const sidebar = page.locator('[data-ke="shell-sidebar"]');
-        await sidebar.locator('[data-ke="desk-desktop-nav"]').waitFor({ timeout: timeoutMs });
+        await sidebar.locator('[data-ke="desk-desktop-nav"] details').first().waitFor({ timeout: timeoutMs });
         const sideCount = await sidebar.locator(switchSel).count();
         const suffix = item.locale === "en" ? "" : `-${item.locale}`;
         record(`signed-in-no-desk-switch-provider${suffix}`, sideCount === 0 && !switchText.test(await sidebar.innerText()));
@@ -2013,16 +2016,21 @@ async function runSignedInSessions(page, base) {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoSettled(page, new URL("/?app=1", base).href);
     const govTabs = page.locator('[data-ke="app-tab-bar"][data-bar="government"] > div');
+    const govSidebar = page.locator('[data-ke="side-nav"][data-bar="government"]');
     await govTabs.waitFor({ state: "visible", timeout: timeoutMs });
-    for (const [pose, width, height, rail] of [
+    for (const [pose, width, height, sidebar] of [
       ["phone", 390, 844, false],
       ["tablet-portrait", 820, 1180, false],
-      ["tablet-rail", 960, 800, true],
+      ["split-view", 960, 800, false],
+      ["tablet-landscape", 1180, 820, true],
       ["phone-return", 390, 844, false],
     ]) {
       await page.setViewportSize({ width, height });
-      const layout = await govTabs.evaluate((bar) => {
-        const tabs = [...bar.querySelectorAll('[data-ke="app-tab"]')];
+      const nav = sidebar ? govSidebar : govTabs;
+      const other = sidebar ? govTabs : govSidebar;
+      await nav.waitFor({ state: "visible", timeout: timeoutMs });
+      const layout = await nav.evaluate((bar) => {
+        const tabs = [...bar.querySelectorAll('[data-ke="app-tab"], [data-ke="side-nav-item"]')];
         const { display, gridTemplateColumns } = getComputedStyle(bar);
         const boxes = tabs.map((tab) => tab.getBoundingClientRect());
         const frame = bar.getBoundingClientRect();
@@ -2036,8 +2044,8 @@ async function runSignedInSessions(page, base) {
         };
       });
       record(`gov-app-tabs-${pose}`,
-        layout.ids === "gov,listings,account" && layout.touchTargets &&
-          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
+        !(await other.isVisible()) && layout.ids === "gov,listings,account" && layout.touchTargets &&
+          (sidebar ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
         { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {
