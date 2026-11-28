@@ -49,7 +49,8 @@ test("default home supplies the shared category navigation inside Shell without 
   assert.equal((home.match(/careType=\{homeType\}/g) ?? []).length, 2);
   assert.equal((home.match(/onCareType=\{\(type\) => setHomeCareType\(type\)\}/g) ?? []).length, 2);
   assert.match(read("src/components/home-discovery.tsx"), /menu=\{!onCareType\}/);
-  assert.match(read("public/look-boot.js"), /DEFAULT_LOOK = "classic"/);
+  // N-47: one look; the boot script no longer switches between classic and clean.
+  assert.match(read("public/look-boot.js"), /dataset\.look = "clean"/);
 });
 
 for (const locale of ["en", "fr"]) {

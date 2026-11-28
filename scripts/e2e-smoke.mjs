@@ -79,7 +79,7 @@ mkdirSync(dirname(outDir), { recursive: true });
 const verdictPath = join(dirname(outDir), "verdict.json");
 
 const timeoutMs = Number(process.env.E2E_TIMEOUT_MS || 45000);
-const HEADER_MENU_SELECTOR = 'header [aria-controls="ke-nav-drawer"]';
+const HEADER_MENU_SELECTOR = '[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]';
 const results = [];
 let previewChild = null;
 
@@ -602,13 +602,15 @@ async function runRoleFixture(page, base) {
       !/requests & tours/i.test(guestNav);
     record("menu-guest", guestOk, { note: guestOk ? "guest" : guestNav.slice(0, 180) });
     const guestBar = await appBarText(page, new URL("/", base).href);
+    // N-47: one tab set on every device: Explore, Saved, Messages, Menu.
     const guestOrder =
-      guestBar.indexOf("Search") >= 0 &&
-      guestBar.indexOf("Saved") > guestBar.indexOf("Search") &&
-      guestBar.indexOf("Menu") > guestBar.indexOf("Saved");
+      guestBar.indexOf("Explore") >= 0 &&
+      guestBar.indexOf("Saved") > guestBar.indexOf("Explore") &&
+      guestBar.indexOf("Messages") > guestBar.indexOf("Saved") &&
+      guestBar.indexOf("Menu") > guestBar.indexOf("Messages");
     record(
       "bottom-bar-guest",
-      /\bSearch\b/.test(guestBar) &&
+      /\bExplore\b/.test(guestBar) &&
         /\bSaved\b/.test(guestBar) &&
         /\bMenu\b/.test(guestBar) &&
         guestOrder &&
@@ -680,14 +682,15 @@ async function runRoleFixture(page, base) {
     const parentBar = await appBarText(page, new URL("/parent", base).href);
     record(
       "bottom-bar-parent",
-      parentBar.indexOf("Search") >= 0 &&
-        parentBar.indexOf("Saved") > parentBar.indexOf("Search") &&
+      // N-47: Explore, Saved, Requests, Messages, Menu on every device.
+      parentBar.indexOf("Explore") >= 0 &&
+        parentBar.indexOf("Saved") > parentBar.indexOf("Explore") &&
         parentBar.indexOf("Requests") > parentBar.indexOf("Saved") &&
-        parentBar.indexOf("Inbox") > parentBar.indexOf("Requests") &&
-        parentBar.indexOf("Menu") > parentBar.indexOf("Inbox") &&
+        parentBar.indexOf("Messages") > parentBar.indexOf("Requests") &&
+        parentBar.indexOf("Menu") > parentBar.indexOf("Messages") &&
         /\bSaved\b/.test(parentBar) &&
         /\bRequests\b/.test(parentBar) &&
-        /\bInbox\b/.test(parentBar) &&
+        /\bMessages\b/.test(parentBar) &&
         /\bMenu\b/.test(parentBar) &&
         !/\bUpgrade\b/.test(parentBar) &&
         !/\bMy plan\b/.test(parentBar) &&
@@ -707,13 +710,14 @@ async function runRoleFixture(page, base) {
     const homeHref = await page.locator('[data-ke="desk-desktop-nav"] [data-nav="explore"]').getAttribute("href").catch(() => "");
     const headerAvatar = await page.locator('[data-ke="header-avatar"]').count();
     const switcherDesktop = await page.locator('[data-ke="desk-switcher"]').count();
-    const deskBadge = page.locator('[data-ke="desk-desktop-nav"] [data-nav="bookings"] [data-ke="count-badge"]');
+    // N-47: Requests is a primary entry at the top of the one sidebar, so its badge lives there.
+    const deskBadge = page.locator('[data-ke="shell-sidebar"] [data-nav="bookings"] [data-ke="count-badge"]');
     await deskBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const deskBadgeText = ((await deskBadge.innerText().catch(() => "")) || "").trim();
     record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && /\/parent/.test(homeHref || "") && /^(\d+|99\+)$/.test(deskBadgeText), {
       note: `avatar=${headerAvatar} switcher=${switcherDesktop} home=${homeHref} badge=${deskBadgeText}`,
     });
-    const parentSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    const parentSide = ((await page.locator('[data-ke="shell-sidebar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-parent",
       /\bHome\b/.test(parentSide) &&
@@ -886,7 +890,10 @@ async function runRoleFixture(page, base) {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    const daycareSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    // N-47: Today and Listings are primary entries at the top of the one sidebar.
+    // Desk sections appear once the centre role is known (never shown while it loads).
+    await page.locator('[data-ke="shell-sidebar"] [data-ke="desk-desktop-nav"] details').first().waitFor({ timeout: timeoutMs }).catch(() => {});
+    const daycareSide = ((await page.locator('[data-ke="shell-sidebar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-daycare",
       /\bToday\b/.test(daycareSide) &&
@@ -1833,7 +1840,7 @@ async function runSignedInSessions(page, base) {
       const reloaded = !/\/login\/?$/i.test(new URL(page.url()).pathname);
       record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), { note: page.url() });
 
-      const menuLabel = await page.locator('header [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
+      const menuLabel = await page.locator('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
       record(`signed-in-menu-${tag}`, menuLabel === item.menu, { note: menuLabel || "" });
 
       await page.goto(new URL(item.home, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });

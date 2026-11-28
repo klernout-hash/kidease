@@ -3,6 +3,16 @@
 
 @custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *));
 
+/* N-47: one navigation pattern per form factor, every role. Width and shape only, never device.
+   ke-side: tablet landscape and desktop (1024+ wide and wider than tall) = one sticky sidebar.
+   Everything else (phone, tablet portrait, near-square split view) = bottom tabs only.
+   Keep in step with src/lib/nav-form-factor.ts and public/channel-boot.js. */
+@custom-variant ke-side {
+  @media (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+    @slot;
+  }
+}
+
 /* Inner foldable display, iPad landscape: two panes in the app look. Width only, never device. */
 @custom-variant app-wide {
   @media (min-width: 900px) {
@@ -3264,51 +3274,16 @@ html[data-channel="app"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot,
 html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   bottom: calc(6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
 }
-/* Tablet and inner foldable display. The app look keeps the same tabs as the
-   phone in every pose (Apple's iPhone Duo guidance: same functions on both
-   displays, bars at the side). Width and shape only, never device:
-   - wider than tall (min-aspect-ratio 6/5): a leading rail;
-   - otherwise (inner display rotated, iPad portrait, split view): the bottom bar.
-   The website look never shows the bar (Tailwind keeps it hidden there). */
-@media (min-width: 768px) {
-  html[data-ui="airbnb-v1"]:not([data-channel="app"]) [data-ke="app-tab-bar"] {
+/* N-47. Tablet landscape and desktop: the one sidebar (ShellSidebar) holds the same entries,
+   so the bottom bar steps aside in every channel. No icon rail, never a bar and a sidebar at
+   once. Phones and tablet portrait keep the bottom bar. */
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  [data-ke="app-tab-bar"],
+  html[data-channel="app"] [data-ke="app-tab-bar"],
+  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
     display: none !important;
   }
-}
-@media (min-width: 768px) and (min-aspect-ratio: 6/5) {
-  html[data-channel="app"] {
-    --ke-rail-w: 5.5rem;
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] {
-    top: 0;
-    bottom: 0;
-    right: auto;
-    left: 0;
-    width: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-    border-top: 0;
-    border-right: 1px solid var(--color-border);
-    padding-top: calc(var(--ke-header-h, 3.5rem) + 0.5rem);
-    padding-right: 0;
-    overflow-y: auto;
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] > div {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: none;
-    grid-template-columns: none !important;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
-  }
-  /* Typing does not hide the rail: it is beside the keyboard, not under it. */
-  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
-    display: block !important;
-  }
-  /* Only frames that own a bar make room for it (/login and 2FA have none). */
-  html[data-channel="app"] [data-ke="shell-frame"]:has(> [data-ke="app-tab-bar"]) {
-    padding-left: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-  }
-  /* The rail replaces the bottom bar: no bottom clearance for it. */
+  /* The sidebar replaces the bottom bar: no bottom clearance for it. */
   html[data-channel="app"] .ke-tab-pad {
     padding-bottom: 0;
   }

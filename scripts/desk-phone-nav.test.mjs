@@ -71,7 +71,7 @@ test("phone primary pills share the same chrome for buttons and Messages links",
   assert.match(button, /<button/);
 });
 
-test("phone desk destinations live in one hamburger, and the desktop sidebar stays", () => {
+test("phone desk destinations live in one hamburger, and the desktop sidebar stays (N-47: the one shell sidebar)", () => {
   const shell = src("src/components/desk-shell.tsx");
   const drawer = src("src/components/nav-drawer.tsx");
   assert.doesNotMatch(shell, /data-ke="desk-more-sheet"/);
@@ -80,9 +80,16 @@ test("phone desk destinations live in one hamburger, and the desktop sidebar sta
   assert.match(shell, /DeskMenuProvider/);
   assert.match(drawer, /useDeskMenu/);
   assert.doesNotMatch(drawer, /plan && "max-md:hidden"/);
-  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*md:block/);
+  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*ke-side:block/);
   assert.match(shell, /data-ke="desk-desktop-nav"/);
-  assert.match(shell, /hidden flex-col gap-\[8px\] md:flex/);
+  // N-47: the desk sections render inside the Shell's one sidebar, which only shows at
+  // tablet landscape and desktop. Phones and tablet portrait use the tabs and Menu.
+  assert.match(shell, /<Shell [^>]*sideNav=\{sideNav\}/);
+  assert.doesNotMatch(shell, /<aside/);
+  const sidebar = src("src/components/shell-sidebar.tsx");
+  assert.match(sidebar, /hidden ke-side:flex/);
+  assert.match(sidebar, /ke-side:sticky/);
+  assert.match(sidebar, /overflow-y-auto/);
   assert.equal(DESK_NAV.parent.find((item) => item.id === "explore")?.href, "/parent");
 });
 

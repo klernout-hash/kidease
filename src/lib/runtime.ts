@@ -25,9 +25,12 @@ function forceAppFromUrl(): boolean {
   return false;
 }
 
-export function resolveChannel(input: { native: boolean; widthPx: number; forceApp?: boolean }): Channel {
+export function resolveChannel(input: { native: boolean; widthPx: number; heightPx?: number; forceApp?: boolean }): Channel {
   if (input.forceApp || input.native) return "app";
-  return input.widthPx >= STOREFRONT_MIN_PX ? "website" : "app";
+  if (input.widthPx < STOREFRONT_MIN_PX) return "app";
+  // N-47: a portrait or near-square window (Fire 1200x1920, split view) keeps the bottom tabs.
+  if (input.heightPx !== undefined && (input.heightPx <= 0 || input.widthPx / input.heightPx < 1.2)) return "app";
+  return "website";
 }
 
 export function runtime(): Runtime {
@@ -41,7 +44,8 @@ export function readWidth(): number {
 
 export function channel(): Channel {
   const uaNative = typeof navigator !== "undefined" && isNativeUserAgent(navigator.userAgent);
-  return resolveChannel({ native: isNative() || uaNative, widthPx: readWidth(), forceApp: forceAppFromUrl() });
+  const heightPx = typeof window === "undefined" ? undefined : window.innerHeight;
+  return resolveChannel({ native: isNative() || uaNative, widthPx: readWidth(), heightPx, forceApp: forceAppFromUrl() });
 }
 
 export function isApp() {

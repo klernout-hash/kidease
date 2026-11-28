@@ -167,9 +167,11 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   // The old 1024px -> 880px step is gone: 900+ covers it.
   assert.doesNotMatch(css, /\.ke-page \{\s*max-width: 880px/);
   assert.doesNotMatch(css, /max-width: 880px/);
-  // Same tabs in every pose: a rail when wider than tall, the bottom bar otherwise.
-  assert.match(css, /@media \(min-width: 768px\) and \(min-aspect-ratio: 6\/5\) \{[\s\S]*\[data-ke="app-tab-bar"\][\s\S]*flex-direction: column/);
-  assert.match(css, /\[data-ke="shell-frame"\]:has\(> \[data-ke="app-tab-bar"\]\)/);
+  // N-47: same entries in every pose. 1024+ and wider than tall: the one sidebar, no icon rail.
+  // Otherwise the bottom bar. Never both.
+  assert.match(css, /@media \(min-width: 1024px\) and \(min-aspect-ratio: 6\/5\) \{\s*\[data-ke="app-tab-bar"\],[\s\S]*?display: none !important;/);
+  assert.doesNotMatch(css, /--ke-rail-w/);
+  assert.doesNotMatch(css, /\[data-ke="app-tab-bar"\] > div \{\s*display: flex !important;\s*flex-direction: column/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*html\[data-channel="app"\] \[data-ke="app-tab-bar"\],/);
   assert.doesNotMatch(css, /orientation:\s*(landscape|portrait)/);
   const bar = src("src/components/app-tab-bar.tsx");
@@ -192,7 +194,7 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   assert.doesNotMatch(search, /mobileViewport && (licensedChip|topRatedChip)/);
   assert.match(search, /storeChannel !== "huawei"/);
   assert.match(src("src/routes/inbox.$id.tsx"), /min-\[900px\]:grid-cols-\[minmax\(0,1fr\)_minmax\(16rem,20rem\)\]/);
-  assert.match(src("src/components/desk-shell.tsx"), /app-wide:w-52/);
+  assert.match(src("src/components/shell-sidebar.tsx"), /w-\[clamp\(13rem,18vw,16rem\)\]/);
   assert.match(src("src/lib/photo.ts"), /\(max-width: 1199px\) min\(100vw, 1040px\)/);
 });
 

@@ -195,10 +195,13 @@ describe("appearance is wired across public + desks chrome", () => {
     assert.match(src("src/components/site-footer.tsx"), /HeaderSocial/);
     assert.doesNotMatch(shell, /HeaderSocial/);
     assert.match(shell, /\[\[data-channel=website\]_&\]:flex/);
-    assert.match(shell, /\[\[data-channel=website\]_&\]:grid/);
+    // N-47: no header hamburger. Menu is the last sidebar entry and opens the same drawer.
+    assert.doesNotMatch(shell, /\[\[data-channel=website\]_&\]:grid/);
+    assert.match(shell, /<ShellSidebar[\s\S]*data-ke="menu-trigger"/);
     assert.match(shell, /aria-label=\{t\("menu"\)\}/);
     assert.match(shell, /aria-controls="ke-nav-drawer"/);
-    assert.match(shell, /size-12 min-h-\[44px\] min-w-\[44px\] shrink-0 place-items-center/);
+    // The sidebar Menu entry keeps a 44px touch target.
+    assert.match(shell, /data-ke="menu-trigger"\s*className="relative flex min-h-11 w-full min-w-11/);
     assert.match(header, /\[\[data-channel=website\]_&\]:flex/);
     assert.doesNotMatch(header, /xl:hidden/);
     assert.doesNotMatch(header, /xl:flex/);

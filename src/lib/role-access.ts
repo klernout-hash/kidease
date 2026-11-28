@@ -238,7 +238,7 @@ export function bottomBarKind(input: {
    * Family desk (`parent`) keeps parent tabs for a dual-role daycare account.
    */
   highlightedDesk?: "parent" | "provider" | "admin" | "support" | null;
-}): "daycare" | "parent" | "admin" | "guest" | "government" {
+}): "daycare" | "parent" | "admin" | "guest" | "government" | "support" {
   const path = barePath(input.pathname);
   if (input.role === "government") return "government";
   if (path.startsWith("/provider")) return "daycare";
@@ -249,6 +249,8 @@ export function bottomBarKind(input: {
   if (input.pending || input.role === "guest") return "guest";
   if (input.role === "provider") return "daycare";
   if (input.role === "admin") return "admin";
+  // Support and support lead only. Never a guest or public menu.
+  if (input.role === "support") return "support";
   return "parent";
 }
 

@@ -11,7 +11,7 @@ export type NativeStoreTab = {
 };
 
 export function nativeStoreTabs(
-  _kind: "guest" | "parent" | "daycare" | "admin" | "government",
+  _kind: "guest" | "parent" | "daycare" | "admin" | "government" | "support",
 ): NativeStoreTab[] | null {
   return null;
 }
