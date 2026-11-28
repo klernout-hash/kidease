@@ -6,6 +6,8 @@ import ts from "typescript";
 import { PGlite } from "@electric-sql/pglite";
 import { evaluateSameSiteRequest, resolveRequiredUserId } from "../src/lib/access-control.ts";
 import * as centreRoles from "../src/lib/centre-roles.ts";
+import * as careMonthBill from "../src/lib/care-month-bill.ts";
+import * as invoiceReadModel from "../src/lib/invoice-read-model.ts";
 import * as dailyCare from "../src/lib/daily-care.ts";
 import * as features from "../src/lib/features.ts";
 import * as licensedDay from "../src/lib/licensed-day.ts";
@@ -218,6 +220,8 @@ before(async () => {
     "@/lib/licensed-day": licensedDay,
     "@/lib/private-media": privateMedia,
     "@/lib/private-photo-feed": privatePhotoFeed,
+    "@/lib/invoice-read-model": invoiceReadModel,
+    "@/lib/care-month-bill": careMonthBill,
     "@/lib/server/roles": { resolveAdminAccess: async () => ({ ok: false }) },
     "@/lib/server/notify": {
       lookupUser: async (userId) => ({ name: userId === STAFF ? "Floor Staff" : "Parent", email: null }),
