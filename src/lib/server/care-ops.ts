@@ -19,6 +19,8 @@ import {
 } from "@/lib/daily-care";
 import { dailyLogsEnabled } from "@/lib/features";
 import { nid } from "@/lib/utils";
+import { INVOICE_READ_MODEL_SQL } from "@/lib/invoice-read-model";
+import { careMonthBill, type CareMonthBill, type CareMonthBillRow } from "@/lib/care-month-bill";
 import { listAccessibleDaycareIds, loadCentreRole } from "./centre-access";
 import { insertCareStatusMessage, loadEnrolledBooking } from "./daily-care";
 import {
@@ -722,7 +724,9 @@ export const saveDayNote = createServerFn({ method: "POST" })
     await ensureCareOpsTables(sql);
     const marked = await sql<{ status: string }>`
       select status from attendance
-      where daycare_id = ${daycareId} and child_name = ${childName} and day = ${day}
+      where daycare_id = ${daycareId} and day = ${day}
+        and (booking_id = ${data.bookingId || null} or (booking_id is null and child_name = ${childName}))
+      order by (booking_id is null)
       limit 1
     `;
     if (!canWriteDayNote(marked[0]?.status)) throw new Error("Mark the day before the note");
@@ -747,6 +751,19 @@ export const saveDayNote = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+/** Month rows for one enrolment. Older rows with no booking match by name on days the booking has none. */
+function monthRowsForBooking<T extends { daycare_id: string; booking_id: string | null; child_name: string; day: string }>(
+  rows: T[],
+  kid: { booking_id: string; daycare_id: string; child_name: string },
+): T[] {
+  const linked = rows.filter((r) => r.booking_id === kid.booking_id);
+  const linkedDays = new Set(linked.map((r) => r.day));
+  const unlinked = rows.filter(
+    (r) => !r.booking_id && r.daycare_id === kid.daycare_id && r.child_name === kid.child_name && !linkedDays.has(r.day),
+  );
+  return [...linked, ...unlinked];
+}
+
 export type LicensedMonthChild = {
   bookingId: string;
   daycareId: string;
@@ -755,6 +772,8 @@ export type LicensedMonthChild = {
   parentUserId: string | null;
   days: Array<{ day: string; status: string }>;
   split: CareSplitRow | null;
+  /** The sent bill for this child and month, from the same invoices rows as Pay (P1-6). */
+  bill: CareMonthBill | null;
 };
 
 export const getLicensedMonth = createServerFn({ method: "POST" })
@@ -795,11 +814,12 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
     `;
     const rows = await sql<{
       daycare_id: string;
+      booking_id: string | null;
       child_name: string;
       day: string;
       status: string;
     }>`
-      select daycare_id, child_name, day::text as day, status
+      select daycare_id, booking_id, child_name, day::text as day, status
       from attendance
       where day >= ${start}::date and day < (${start}::date + interval '1 month')
         and (
@@ -855,6 +875,19 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
           )
         )
     `.catch(() => []);
+    const { familyScopeFor } = await import("./coparent");
+    const { daycareIdsForArea } = await import("./centre-access");
+    const homeId = (await familyScopeFor(context.userId)).dataUserId;
+    const billingCentres = await daycareIdsForArea(sql, context.userId, "bills", "view");
+    const billRows = kids.length
+      ? await sql.query<CareMonthBillRow>(
+          `select id, booking_id, period, status, settlement_status, read_amount_cents as amount_cents, total, currency, created_at
+           from ${INVOICE_READ_MODEL_SQL} i
+           where booking_id = any($1::text[]) and period = $2 and status <> 'draft'
+             and (parent_user_id = $3 or daycare_id = any($4::text[]))`,
+          [kids.map((kid) => kid.booking_id), month, homeId, billingCentres],
+        ).catch(() => [] as CareMonthBillRow[])
+      : [];
     const children: LicensedMonthChild[] = kids.map((kid) => {
       const splitHit = splitRows.find((s) => s.booking_id === kid.booking_id);
       const kind = splitHit && isProgramKind(splitHit.program_kind) ? splitHit.program_kind : null;
@@ -865,9 +898,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
         childName: kid.child_name,
         parentUserId: kid.parent_user_id,
         days: mergeMonthAttendance(
-          rows
-            .filter((r) => r.daycare_id === kid.daycare_id && r.child_name === kid.child_name)
-            .map((r) => ({ day: r.day, status: r.status })),
+          monthRowsForBooking(rows, kid).map((r) => ({ day: r.day, status: r.status })),
           checks
             .filter((r) => r.booking_id === kid.booking_id)
             .map((r) => ({ day: r.day, action: r.action })),
@@ -884,6 +915,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
                 programLabel: splitHit.program_label || "",
               }
             : null,
+        bill: careMonthBill(billRows, kid.booking_id, month),
       };
     });
     return { month, children };
