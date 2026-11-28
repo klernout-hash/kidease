@@ -127,7 +127,7 @@ export function CookieConsentBanner() {
     >
       <div className="ke-cookie-consent-panel mx-auto flex max-w-[80rem] flex-wrap items-center justify-between gap-x-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-          <p id="ke-cookie-consent-title" className="text-xs font-semibold leading-4">
+          <p id="ke-cookie-consent-title" className="sr-only text-xs font-semibold leading-4 sm:not-sr-only">
             {t("cookieConsentTitle")}
           </p>
           <p id="ke-cookie-consent-body" className="sr-only">
