@@ -1,4 +1,4 @@
--- Isolated branch only. Connect as the owner of the tables under test.
+-- Apply as the owner of the tables (neondb_owner on Neon). Production rollout approved by Kyle on 2026-11-29.
 begin;
 
 create role kidease_child_family_shadow nologin noinherit nobypassrls;

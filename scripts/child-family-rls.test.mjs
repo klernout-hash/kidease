@@ -75,4 +75,31 @@ test("the shadow role sees only the transaction parent's rows", async (t) => {
     }),
     /permission denied/,
   );
+
+  // The table owner (the app's role) still reads every row while the policies exist.
+  for (const table of Object.keys(fixtureColumns)) {
+    const { rows } = await pg.query(`select count(*)::int as n from public.${table}`);
+    assert.equal(rows[0].n, 2, `owner ${table}`);
+  }
+
+  // The rollback removes every object 001 and 002 created, and leaves the data alone.
+  const rollback = readFileSync(new URL("../migrations-rls/rollback_002_001.sql", import.meta.url), "utf8");
+  await pg.exec(rollback);
+  const left = await pg.query(`select
+      (select count(*)::int from pg_policies where policyname = 'child_family_shadow_read') as policies,
+      (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relrowsecurity) as rls_tables,
+      (select count(*)::int from pg_roles where rolname = 'kidease_child_family_shadow') as roles,
+      (select count(*)::int from pg_namespace where nspname = 'kidease_rls') as schemas,
+      (select count(*)::int from pg_class where relname like 'rls\\_%' escape '\\' and relkind = 'i') as indexes`);
+  assert.deepEqual(left.rows[0], { policies: 0, rls_tables: 0, roles: 0, schemas: 0, indexes: 0 });
+  for (const table of Object.keys(fixtureColumns)) {
+    const { rows } = await pg.query(`select count(*)::int as n from public.${table}`);
+    assert.equal(rows[0].n, 2, `after rollback ${table}`);
+  }
+  // Running the rollback twice is harmless, and 001 + 002 apply again cleanly afterwards.
+  await pg.exec(rollback);
+  for (const name of ["001_child_family_role.sql", "002_child_family_policies.sql"]) {
+    await pg.exec(readFileSync(new URL(`../migrations-rls/${name}`, import.meta.url), "utf8"));
+  }
 });

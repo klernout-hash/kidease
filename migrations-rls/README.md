@@ -7,3 +7,15 @@ The restricted role grants read access for the parent flows under review. Centre
 The server must authenticate the user before setting context. In a single transaction and on the same connection, set the restricted role, set `app.user_id` with parameterized `select set_config('app.user_id', $1, true)`, then read. End the transaction to clear context. The setting is an application assertion and the role must never be made available to a client or exposed through arbitrary SQL.
 
 For C5 and C6, first compare parent, centre, staff, delegated, and service flows on synthetic data. Monitor result-count mismatches and query latency before proposing staged enforcement. Keep the existing access path until parity and rollback have been reviewed and approved by Kyle.
+
+## Production rollout (approved by Kyle, 2026-11-29)
+
+These files are applied by hand, not by `scripts/migrate.mjs`, and are not recorded in `_migrations`.
+
+- Before applying, create a Neon backup branch from the production branch.
+- Apply `001` then `002` as the table owner in one transaction each.
+- The application, cron jobs, webhooks and the backup job all connect as the table owner, which has `BYPASSRLS` and is not subject to these policies (RLS is enabled, not forced). Their reads and writes are unchanged. The shadow role is `NOLOGIN` and no application path uses it yet.
+- Any other role that later gets access to these tables sees no rows unless a policy allows it.
+- The quarterly restore test restores with `--no-privileges`. Errors about the missing shadow role are expected there and are non-fatal.
+
+Rollback: run `rollback_002_001.sql` as the table owner. It drops the policies, disables RLS on the 13 tables, drops the 4 indexes, the grants, the function, the schema and the role. It never touches data, and running it twice is safe.
