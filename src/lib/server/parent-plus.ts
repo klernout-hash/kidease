@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { stripeChargesLive } from "@/lib/stripe-live";
+import { platformStripeMode } from "@/lib/stripe-route";
 import { e2eCheckoutMock, E2E_CHECKOUT_URL } from "@/lib/server/e2e-fixture.server";
 import { catalogStatus, envPriceId, parentPriceKey } from "@/lib/server/stripe-catalog";
 import {
@@ -221,6 +222,7 @@ export const setParentPlusCancel = createServerFn({ method: "POST" })
         await applyStripeSubscriptionEvent({
           type: "customer.subscription.updated",
           object: updated as StripeLifecycleObject,
+          livemode: platformStripeMode() === "live",
         });
         const next = await readPlus(context.userId);
         return { periodEnd: next.periodEnd, cancel: data.cancel };
