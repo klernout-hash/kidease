@@ -161,7 +161,7 @@ export function Shell({
             </div>
           </div>
         </header>
-        <div className={`flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row ${APP_TAB_PAD}`}>
+        <div className="ke-tab-pad flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row">
           <ShellSidebar />
           <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
             {children}
