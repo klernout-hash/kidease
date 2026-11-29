@@ -10,12 +10,17 @@
  */
 
 import {
+  HANDBOOK_STAFF_HREF,
   canonicalJson,
   decideHandbookEdit,
+  handbookRetentionUntil,
   type HandbookActor,
   type HandbookDecision,
 } from "./staff-handbook.ts";
 import { ACCESS_NOT_FOUND } from "./access-control.ts";
+
+/** Target for staff handbook banners and bell notices. */
+export const HANDBOOK_DISTRIBUTION_READ_HREF = HANDBOOK_STAFF_HREF;
 
 export const HANDBOOK_EMAIL_FLAG = "FEATURE_HANDBOOK_EMAIL";
 
@@ -50,14 +55,11 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 export type HandbookDistributionConfig = {
   /** Days after sending for the default due date. Null: no default, the owner picks one. */
   defaultDueDays: number | null;
-  /** Where staff open the handbook from the banner and bell (Kyle: "where staff read it"). */
-  readHref: string;
   status: "confirmed" | "placeholder";
 };
 
 export const HANDBOOK_DISTRIBUTION_PLACEHOLDER: HandbookDistributionConfig = {
   defaultDueDays: null,
-  readHref: "/provider/dashboard",
   status: "placeholder",
 };
 
@@ -205,6 +207,13 @@ export type HandbookDeliveryRow = {
   /** Always "held" in this pause. */
   emailStatus: "held";
 };
+
+/** Earliest retention date for a delivery, including its open record. */
+export function handbookDeliveryRetentionUntil(
+  delivery: Pick<HandbookDeliveryRow, "deliveredAt" | "openedAt">,
+): Date | null {
+  return handbookRetentionUntil(delivery.openedAt ?? delivery.deliveredAt);
+}
 
 /** What the server's database layer provides. Inserts must ignore conflicts on the unique keys. */
 export type HandbookDistributionStore = {
@@ -384,7 +393,7 @@ const NOT_FOUND = { ok: false, status: 404, error: ACCESS_NOT_FOUND } as const;
 
 /**
  * Choose recipients, send, see the dashboard. Same table as handbook edit:
- * owner yes, manager only with the `handbook` edit grant, other members 403,
+ * owner and manager preset yes, members without the `handbook` edit grant 403,
  * everyone else 404 (Admin and support too). A distribution from another
  * centre is 404.
  */

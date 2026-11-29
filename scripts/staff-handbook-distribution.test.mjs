@@ -9,12 +9,14 @@ import { MANAGER_GRANTS, STAFF_AREA_DENIED } from "../src/lib/staff-permissions.
 import {
   HANDBOOK_DASHBOARD_EMPTY,
   HANDBOOK_DISTRIBUTION_PLACEHOLDER,
+  HANDBOOK_DISTRIBUTION_READ_HREF,
   audienceHash,
   decideHandbookDistributionManage,
   decideMarkHandbookOpened,
   defaultHandbookDueOn,
   ensureHandbookDelivery,
   handbookBannerText,
+  handbookDeliveryRetentionUntil,
   handbookEmailPlan,
   handbookSendTitle,
   ownHandbookDeliveries,
@@ -362,17 +364,17 @@ test("role gate for listDeliveries: Guest/Unenrolled/Enrolled/Gov/Admin 404, Sta
   assert.deepEqual(gate("support_lead", false, null), nf);
   assert.deepEqual(
     gate("provider", false, membership("manager")),
-    forbidden,
-    "manager without grant",
+    { ok: true },
+    "manager preset can distribute and view status",
   );
   assert.deepEqual(
     gate(
       "provider",
       false,
-      membership("manager", "custom", { ...MANAGER_GRANTS, handbook: "edit" }),
+      membership("manager", "custom", { ...MANAGER_GRANTS, handbook: "view" }),
     ),
-    { ok: true },
-    "manager with the owner-granted handbook edit",
+    forbidden,
+    "owner can lower a manager’s handbook access",
   );
   assert.deepEqual(gate("provider", false, null), nf, "provider of another centre");
   assert.deepEqual(
@@ -502,4 +504,18 @@ test("Kyle's open settings stay configurable: no default due date unless one is 
   });
   assert.deepEqual(parseHandbookDueOn("2026-11-27", "2026-11-28"), { ok: false }, "past");
   assert.deepEqual(parseHandbookDueOn("2026-02-30", "2026-01-01"), { ok: false }, "not a real day");
+});
+
+test("distribution points staff to My shift and uses the shared seven-year retention", () => {
+  assert.equal(HANDBOOK_DISTRIBUTION_READ_HREF, "/provider?desk=shift");
+  const deliveredAt = "2026-11-28T15:00:00.000Z";
+  const openedAt = "2026-12-01T15:00:00.000Z";
+  assert.equal(
+    handbookDeliveryRetentionUntil({ deliveredAt, openedAt: null })?.toISOString(),
+    "2033-11-28T15:00:00.000Z",
+  );
+  assert.equal(
+    handbookDeliveryRetentionUntil({ deliveredAt, openedAt })?.toISOString(),
+    "2033-12-01T15:00:00.000Z",
+  );
 });
