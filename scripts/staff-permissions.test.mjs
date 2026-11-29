@@ -40,12 +40,12 @@ test("staff preset has no bill access (B05) and cannot edit money", () => {
   assert.match(src("src/lib/copy-fr.ts"), /Ne voit pas les factures, les revenus/);
 });
 
-test("lead adds child records view; manager edits every grantable area", () => {
+test("lead adds child records view; manager edits every grantable area except the HR-01 handbook", () => {
   assert.equal(LEAD_GRANTS.children, "view");
   assert.equal(LEAD_GRANTS.messages, "edit");
   assert.equal(LEAD_GRANTS.calendar, "edit");
   assert.equal(LEAD_GRANTS.bills, "none");
-  for (const level of Object.values(MANAGER_GRANTS)) assert.equal(level, "edit");
+  for (const [area, level] of Object.entries(MANAGER_GRANTS)) assert.equal(level, area === "handbook" ? "none" : "edit");
   assert.equal(presetGrants("manager").listing, "edit");
 });
 

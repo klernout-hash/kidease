@@ -241,6 +241,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL_ALERTS_LIVE",
   "FEATURE_PAYROLL_SLIP_XML",
   "FEATURE_STAFF_JOB_BOARD",
+  "FEATURE_STAFF_HANDBOOK",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
@@ -693,6 +694,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_PAYROLL_SLIP_XML: false,
   /** Staff job board: staff profile, 3-step job post, explainable match, vetting checklist. Off. Sends nothing. */
   FEATURE_STAFF_JOB_BOARD: false,
+  /** HR-01 staff handbook: sections, numbered versions, compare, staff read view. Off. Sends nothing. */
+  FEATURE_STAFF_HANDBOOK: false,
 };
 
 /**
@@ -1666,6 +1669,13 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Staff job board on /jobs and /jobs/post: one staff profile, a 3-step job post, a plain-words match score and a provider checklist. Off. Short profile until the person applies. Sends no email or text.",
+  },
+  {
+    key: "FEATURE_STAFF_HANDBOOK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Staff handbook (HR-01): the owner writes sections in English and French and publishes numbered versions; staff read the current one. Off. No handbook menu, route or server function. Nothing is sent.",
   },
 ];
 
