@@ -69,7 +69,10 @@ test("KB-55: Ask the centre copy in English and Canadian French; no fee pills on
   assert.match(card, /t\("feeAskCentre"\)/);
   assert.doesNotMatch(card, /live \|\| Boolean\(item\.feeConfirmed\) \|\| Boolean\(subsidy\)/);
   const home = src("src/components/home-discovery.tsx");
-  assert.equal((home.match(/showFees=\{false\}/g) || []).length, 3);
+  // Every card surface on the home grid hides fee pills.
+  const surfaces = home.match(/<(DaycareCard|ListingRail|FacilityTypeRails)\b[^>]*>/g) || [];
+  assert.ok(surfaces.length > 0);
+  for (const tag of surfaces) assert.match(tag, /showFees=\{false\}/);
   assert.match(src("src/routes/daycare.$slug.tsx"), /feeAskCentre/);
 });
 
