@@ -87,6 +87,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_MEAL_PLANNING",
   "FEATURE_DEV_OBSERVATIONS",
   "FEATURE_KIDEASE_ACADEMY",
+  "FEATURE_PD_PARTNER_COURSES",
   "FEATURE_STAFF_PD",
   "FEATURE_MAINTENANCE_CHECKLISTS",
   "FEATURE_CLEANING_CHECKLISTS",
@@ -409,6 +410,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_DEV_OBSERVATIONS: false,
   /** Staff professional development hours log. Daycare only. Off. */
   FEATURE_KIDEASE_ACADEMY: false,
+  FEATURE_PD_PARTNER_COURSES: false,
   FEATURE_STAFF_PD: false,
   /** Maintenance and safety checklists. Daycare only. Off. */
   FEATURE_MAINTENANCE_CHECKLISTS: false,
@@ -1169,6 +1171,12 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     defaultOn: false,
     docs: "docs/flags.md",
     summary: "Off. /academy shows not found. The old PD log (FEATURE_STAFF_PD) is unchanged.",
+  },
+  {
+    key: "FEATURE_PD_PARTNER_COURSES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. No partner courses. No data goes to any partner.",
   },
   {
     key: "FEATURE_STAFF_PD",

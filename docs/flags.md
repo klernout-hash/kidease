@@ -200,6 +200,7 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_MEAL_PLANNING` | Weekly menu with Canada's Food Guide groups and allergens. Parents see the menu. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_DEV_OBSERVATIONS` | Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_KIDEASE_ACADEMY` | Off. /academy shows not found. The old PD log (FEATURE_STAFF_PD) is unchanged. |
+| `FEATURE_PD_PARTNER_COURSES` | Off. No partner courses. No data goes to any partner. |
 | `FEATURE_STAFF_PD` | Staff professional development hours log. Daycare only. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_MAINTENANCE_CHECKLISTS` | Maintenance and safety checklists. Daycare only. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_CLEANING_CHECKLISTS` | Cleaning and sanitation checklists. Daycare only. Daycare desk `/provider?desk=tools`. |
@@ -258,6 +259,8 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_HUAWEI_APPGALLERY_LINK` | Listing link on Get the app. Default off. The URL is the public AppGallery page. |
 | `FEATURE_AMAZON_STORE_DEEP_LINK` | Package page and `amzn://` link when no https listing is set. Default off. A verified listing still wins. ADM stays on `FEATURE_AMAZON_ADM`. |
 | `BRANDED_EMAILS` | Env only, not a PostHog flag. Default on: notification email always uses the KidEase layout (logo, one button, sign-off, plain-text part, one-click unsubscribe). Set `0` only as an emergency opt-out; that sends the sender's plain body. Confirm `send.kidease.ca` mail DNS before relying on one-click unsubscribe headers. |
+
+HR-11 vault helpers take an injected `enabled` value. The vault flag decision is open. Options are reusing `FEATURE_CREDENTIAL_FILES` and `FEATURE_CREDENTIAL_REMINDERS` or introducing a dedicated vault flag.
 
 ## What is wired
 

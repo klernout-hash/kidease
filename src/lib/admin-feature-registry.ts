@@ -76,6 +76,7 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_MEAL_PLANNING: "shared",
   FEATURE_DEV_OBSERVATIONS: "shared",
   FEATURE_KIDEASE_ACADEMY: "daycare",
+  FEATURE_PD_PARTNER_COURSES: "daycare",
   FEATURE_STAFF_PD: "daycare",
   FEATURE_MAINTENANCE_CHECKLISTS: "daycare",
   FEATURE_CLEANING_CHECKLISTS: "daycare",

@@ -95,6 +95,10 @@ export function kideaseAcademyEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_KIDEASE_ACADEMY", env);
 }
 
+export function pdPartnerCoursesEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_PD_PARTNER_COURSES", env);
+}
+
 /** Mobile Where / When / Who search. Off. The current search stays until this is on. */
 export function mobileSearchV2Enabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_MOBILE_SEARCH_V2", env);
