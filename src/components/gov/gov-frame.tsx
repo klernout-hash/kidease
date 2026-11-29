@@ -113,7 +113,7 @@ export function GovFrame({
         data-ke="gov-menu"
         aria-label={fr ? "Pages du bureau" : "Government desk pages"}
       >
-        <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 py-2">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-1 px-4 py-2 sm:flex-nowrap sm:overflow-x-auto">
           {GOV_MENU.map((item) => {
             const current = item.id === group;
             return (
@@ -136,7 +136,7 @@ export function GovFrame({
           })}
         </div>
         {groupPages.length > 1 ? (
-          <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 pb-2" data-ke="gov-subnav">
+          <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-1 px-4 pb-2 sm:flex-nowrap sm:overflow-x-auto" data-ke="gov-subnav">
             {groupPages.map((item) => {
               const current = page ? item.leaf === page : item.leaf === section;
               return (
@@ -167,7 +167,7 @@ export function GovFrame({
         </p>
         {summary}
         {regions ? (
-        <div className={`sticky ${groupPages.length > 1 ? "top-28" : "top-14"} z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3`} data-ke="gov-filters">
+        <div className={`relative z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3 sm:sticky ${groupPages.length > 1 ? "sm:top-28" : "sm:top-14"}`} data-ke="gov-filters">
           <label className="block text-sm font-medium" htmlFor="gov-search">
             {fr ? "Chercher un centre, un permis ou une ville" : "Search a centre, licence, or town"}
             <input

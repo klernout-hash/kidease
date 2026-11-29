@@ -272,11 +272,13 @@ test("640x360: category labels show in full and the strip scrolls", () => {
   assert.doesNotMatch(block, /line-clamp|text-overflow/);
 });
 
-test("phone header: 12px category labels stay on one line in production's row height", () => {
+test("phone header: three 12px care categories fit and labels can wrap", () => {
   const css = src("src/styles.css");
-  const at = css.indexOf('/* At 12px "Home daycares"');
-  assert.ok(at > 0);
-  const block = css.slice(at, css.indexOf("\n}\n", at) + 2);
-  assert.match(block, /white-space: nowrap;/);
-  assert.match(block, /min-height: calc\(0\.7rem \* 2\.3\);/);
+  assert.match(css, /\[data-ke="header-care-categories"\] \.ke-airbnb-cat-label \{\s*font-size: 12px;/);
+  const start = css.indexOf("/* Keep three complete care categories");
+  const block = css.slice(start, css.indexOf('[data-ke="app-tab"] {', start));
+  assert.match(block, /scroll-snap-type: x mandatory;/);
+  assert.match(block, /width: calc\(100% \/ 3\);/);
+  assert.match(block, /white-space: normal;/);
+  assert.doesNotMatch(block, /white-space: nowrap|line-clamp|text-overflow/);
 });
