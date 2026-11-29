@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { securityPageFlag, createPrivacyRequest } from "@/lib/server/privacy-request";
+import { createPrivacyRequest } from "@/lib/server/privacy-request";
+import type { SecurityPageFlags } from "@/lib/security-page-loader";
 
 const FACTS = {
   en: [
@@ -21,30 +22,16 @@ const FACTS = {
 /**
  * /security and /trust. Factual lines only when the flag is on.
  * When it is off, the page points at the privacy policy and does not make claims.
+ * Flags come from the route loader so the server renders the facts.
  */
-export function SecurityPage({ locale }: { locale: "en" | "fr" }) {
+export function SecurityPage({ locale, flags }: { locale: "en" | "fr"; flags: SecurityPageFlags }) {
   const fr = locale === "fr";
-  const [on, setOn] = useState(false);
-  const [privacyOn, setPrivacyOn] = useState(false);
+  const on = flags.security;
+  const privacyOn = flags.privacy;
   const [kind, setKind] = useState<"access" | "correction" | "deletion">("access");
   const [note, setNote] = useState("");
   const [caseId, setCaseId] = useState("");
   const [message, setMessage] = useState("");
-  useEffect(() => {
-    let live = true;
-    void securityPageFlag()
-      .then((flags) => {
-        if (!live) return;
-        setOn(flags.security);
-        setPrivacyOn(flags.privacy);
-      })
-      .catch(() => {
-        if (live) setOn(false);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 pb-[env(safe-area-inset-bottom)]">
       <p className="text-sm font-semibold text-primary">KidEase</p>

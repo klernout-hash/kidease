@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SecurityPage } from "@/components/security-page";
 import { pageSeoHead } from "@/lib/page-seo";
+import { loadSecurityPageFlags } from "@/lib/security-page-loader";
 import { useCopy } from "@/lib/use-copy";
 
 export const Route = createFileRoute("/security")({
+  loader: () => loadSecurityPageFlags(),
   head: () =>
     pageSeoHead({
       title: "Security · KidEase",
@@ -15,5 +17,6 @@ export const Route = createFileRoute("/security")({
 
 function SecurityRoute() {
   const { locale } = useCopy();
-  return <SecurityPage locale={locale === "fr" ? "fr" : "en"} />;
+  const flags = Route.useLoaderData();
+  return <SecurityPage locale={locale === "fr" ? "fr" : "en"} flags={flags} />;
 }
