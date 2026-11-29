@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { DeskSwitcher } from "@/components/desk-switcher";
 import { Plus, Star } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AppStoreStatus } from "@/components/app-store-status";
@@ -8,7 +9,6 @@ import { LanguageSelect } from "@/components/language-select";
 import { FirstRunMenuLinks } from "@/components/first-run";
 import { HistoryBack } from "@/components/history-back";
 import { MenuGlyph, MenuRow } from "@/components/menu-row";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ShareKidEaseButton } from "@/components/share-button";
 import { useRoleChrome } from "@/components/role-chrome";
 import { useSessionDesks } from "@/components/session-desks";
@@ -204,7 +204,7 @@ export function AppMenuScreen({
             marker="notification-settings"
           />
         ) : null}
-        <RoleSwitchPill />
+        <DeskSwitcher />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "resources" }} label={t("menuResources")} icon="daycare" marker="resources" />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "guides" }} label={t("menuGuides")} icon="howItWorks" marker="guides" />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "help" }} label={t("menuGetHelp")} icon="help" marker="help" />
