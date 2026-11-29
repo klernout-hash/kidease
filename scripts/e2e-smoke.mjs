@@ -115,7 +115,10 @@ async function compactSurfaceSpacingSmoke(browser, base) {
           await page.evaluate(async () => {
             document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
             await document.fonts.ready;
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            await frame();
             window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
+            await frame();
           });
           const layout = await surface.evaluate((node, route) => {
             const visible = (el) => el && el.getClientRects().length > 0 &&
@@ -126,15 +129,15 @@ async function compactSurfaceSpacingSmoke(browser, base) {
             const lastBottom = Math.max(...items.map((el) => el.getBoundingClientRect().bottom));
             const shell = node.closest('[data-ke="shell-frame"]');
             const tabs = shell.querySelector('[data-ke="app-tab-bar"]');
-            const help = document.querySelector('[data-ke="help-launcher"]');
             const footer = shell.querySelector(".ke-site-footer");
-            const wideLogin = route.endsWith("/login") && matchMedia("(min-width: 1024px)").matches;
+            // Sign-in is a card centred in the page: measure the space inside the card itself.
+            const wideLogin = route.endsWith("/login");
             let end = node.getBoundingClientRect().bottom;
             if (!wideLogin && !visible(footer)) {
-              if (visible(tabs)) {
+              // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
+              // The landscape app rail spans the full height at the side: it is not a bottom bar.
+              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5) {
                 end = tabs.getBoundingClientRect().top;
-              } else if (visible(help)) {
-                end = help.getBoundingClientRect().top;
               } else if (document.scrollingElement.scrollHeight <= innerHeight) {
                 end = innerHeight;
               } else {
@@ -142,7 +145,7 @@ async function compactSurfaceSpacingSmoke(browser, base) {
               }
             }
             const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
-            return { gap: end - lastBottom, max: 24 + (visible(tabs) ? 0 : safe) };
+            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 ? 0 : safe) };
           }, path);
           if (layout.gap < -1 || layout.gap > layout.max + 1) {
             throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
