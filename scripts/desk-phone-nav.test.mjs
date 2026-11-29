@@ -9,6 +9,8 @@ import {
   DESK_NAV,
   PARENT_PRIMARY_NAV_IDS,
   visibleDeskNav,
+  visibleDeskGroups,
+  deskHrefForLocale,
   visiblePrimaryDeskNav,
   visibleSecondaryDeskNav,
 } from "../src/lib/desk-nav.ts";
@@ -71,7 +73,7 @@ test("phone primary pills share the same chrome for buttons and Messages links",
   assert.match(button, /<button/);
 });
 
-test("phone desk destinations live in one hamburger, and the desktop sidebar stays", () => {
+test("phone desk destinations live in one hamburger, and the desktop sidebar stays (N-47: the one shell sidebar)", () => {
   const shell = src("src/components/desk-shell.tsx");
   const drawer = src("src/components/nav-drawer.tsx");
   assert.doesNotMatch(shell, /data-ke="desk-more-sheet"/);
@@ -80,9 +82,16 @@ test("phone desk destinations live in one hamburger, and the desktop sidebar sta
   assert.match(shell, /DeskMenuProvider/);
   assert.match(drawer, /useDeskMenu/);
   assert.doesNotMatch(drawer, /plan && "max-md:hidden"/);
-  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*md:block/);
+  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*ke-side:block/);
   assert.match(shell, /data-ke="desk-desktop-nav"/);
-  assert.match(shell, /hidden flex-col gap-\[8px\] md:flex/);
+  // N-47: the desk sections render inside the Shell's one sidebar, which only shows at
+  // tablet landscape and desktop. Phones and tablet portrait use the tabs and Menu.
+  assert.match(shell, /<Shell [^>]*sideNav=\{sideNav\}/);
+  assert.doesNotMatch(shell, /<aside/);
+  const sidebar = src("src/components/shell-sidebar.tsx");
+  assert.match(sidebar, /hidden ke-side:flex/);
+  assert.match(sidebar, /ke-side:sticky/);
+  assert.match(sidebar, /overflow-y-auto/);
   assert.equal(DESK_NAV.parent.find((item) => item.id === "explore")?.href, "/parent");
 });
 
@@ -102,4 +111,38 @@ test("centre nav waits for a confirmed role and the drawer maps staff account li
   assert.ok(visibleDeskNav("parent", { centreRolePending: true }).length > 0);
   assert.match(src("src/components/desk-shell.tsx"), /centreRolePending = desk === "daycare" && !session/);
   assert.match(src("src/components/nav-drawer.tsx"), /deskQueryForViewer\("provider", session\?\.centreRole\)/);
+});
+
+test("inspection and subsidy appear together only for resolved centre owners", () => {
+  const targets = ["inspection-sync", "subsidy"];
+  const links = (opts) => visibleDeskNav("daycare", opts).filter((item) => targets.includes(item.id));
+  const owner = links({ centreOwner: true, centreRole: "owner" });
+  assert.deepEqual(ids(owner), targets);
+  assert.deepEqual(visibleDeskGroups("daycare", owner).map(({ group }) => group.id), ["compliance"]);
+  assert.deepEqual(owner.map(({ href }) => deskHrefForLocale(href, "/fr/provider")), [
+    "/fr/provider/inspection-sync",
+    "/fr/provider/subsidy",
+  ]);
+  for (const opts of [
+    undefined,
+    { centreRolePending: true, centreOwner: true },
+    { centreRole: "staff", centreOwner: true },
+    { centreRole: "manager", centreOwner: true },
+    { centreOwner: true },
+    { centreRole: "read_only", centreOwner: true },
+    { centreOwner: false },
+    { centreOwner: true, centreLinked: false, centreRole: "owner" },
+  ]) assert.deepEqual(links(opts), []);
+  for (const desk of ["parent", "admin", "support"]) {
+    assert.ok(visibleDeskNav(desk).every((item) => !targets.includes(item.id)));
+  }
+});
+
+test("both Owner Menu layouts use the guarded compliance group", () => {
+  const phone = src("src/components/phone-category-menu.tsx");
+  const app = src("src/components/app-menu-screen.tsx");
+  assert.match(app, /<OwnerComplianceMenu ownerDesk=\{showCreate\}/);
+  assert.match(phone, /<OwnerComplianceMenu ownerDesk=\{host\}/);
+  assert.match(phone, /if \(!ownerDesk \|\| !ready \|\| chrome.guestView\) return null/);
+  assert.match(phone, /visibleDeskNav\("daycare", \{\s*centreOwner: session\?\.centreOwner/);
 });

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
+import { ChildHealthLog } from "@/components/child-health-log";
 import { AdminLicenceReads } from "@/components/admin-licence-reads";
 import { useCleanLook } from "@/lib/use-clean-look";
 import { CatalogueHealthStrip } from "@/components/catalogue-health-strip";
@@ -776,7 +777,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
       ) : tab === "queue" ? (
         <>
           <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
-          <div role="group" aria-label="Filter this list" className="mt-3 flex gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
+          <div role="group" aria-label="Filter this list" className="mt-3 flex flex-wrap gap-1 rounded-xl bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
             <Stat compact label={t("adminStatWaiting")} value={queueStat(counts.waiting)} accent={stat === "waiting"} filterId="waiting" onSelect={() => onSelectStat("waiting")} />
             <Stat compact label={t("adminStatIncomplete")} value={queueStat(incompleteQueue.length)} accent={stat === "incomplete"} filterId="incomplete" onSelect={() => onSelectStat("incomplete")} />
             <Stat compact label={t("adminStatLive")} value={queueStat(counts.approved)} accent={stat === "live"} filterId="live" onSelect={() => onSelectStat("live")} />
@@ -1228,6 +1229,7 @@ function PeoplePanel({
   return (
     <>
       <AdminViewAsPicker />
+      <ChildHealthLog admin />
       <div className="mb-4">
         <h2 className="font-display text-2xl">Users</h2>
         <p className="mt-1 max-w-prose text-sm leading-6 text-muted">

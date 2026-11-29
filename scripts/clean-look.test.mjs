@@ -27,18 +27,22 @@ function boot(search, stored = {}) {
   return { look: dataset.look, stored: store.get("kidease-look") };
 }
 
-test("today's look stays the default", () => {
-  assert.match(src("public/look-boot.js"), /var DEFAULT_LOOK = "classic";/);
-  assert.equal(boot("").look, undefined);
-  assert.equal(boot("?q=winnipeg").look, undefined);
-  assert.equal(boot("?look=other").look, undefined);
+// N-47 (Kyle-approved redesign): the clean look is the one look on phone, iPad, Fire and desktop.
+test("one look for every device: clean is the only look", () => {
+  assert.doesNotMatch(src("public/look-boot.js"), /DEFAULT_LOOK|"classic"\)|getItem|setItem/);
+  assert.equal(boot("").look, "clean");
+  assert.equal(boot("?q=winnipeg").look, "clean");
+  assert.equal(boot("?look=other").look, "clean");
+  assert.match(src("src/routes/__root.tsx"), /data-look="clean"/);
 });
 
-test("the clean look is a per-device choice from the link", () => {
-  assert.deepEqual(boot("?look=clean"), { look: "clean", stored: "clean" });
+test("old stored or linked look choices are ignored safely and never rewritten", () => {
+  assert.deepEqual(boot("?look=clean"), { look: "clean", stored: undefined });
   assert.equal(boot("?city=Winnipeg&look=clean").look, "clean");
-  assert.equal(boot("", { "kidease-look": "clean" }).look, "clean");
-  assert.deepEqual(boot("?look=classic", { "kidease-look": "clean" }), { look: undefined, stored: "classic" });
+  assert.deepEqual(boot("", { "kidease-look": "clean" }), { look: "clean", stored: "clean" });
+  assert.deepEqual(boot("", { "kidease-look": "classic" }), { look: "clean", stored: "classic" });
+  assert.deepEqual(boot("?look=classic", { "kidease-look": "clean" }), { look: "clean", stored: "clean" });
+  assert.deepEqual(boot("", { "kidease-look": "{bad json" }), { look: "clean", stored: "{bad json" });
 });
 
 test("the look switch loads from its own versioned file", () => {
@@ -72,14 +76,14 @@ test("the clean look has light and dark tokens and keeps the logo artwork", () =
   const block = css.slice(css.indexOf("  Clean look. Every rule below"));
   // The logo may be shown larger. Its artwork and colours are never restyled.
   assert.doesNotMatch(block, /data-ke-mark|brand-mark/);
-  assert.match(src("docs/clean-look/README.md"), /Do not change the default until Kyle says so/);
+  assert.match(src("docs/clean-look/README.md"), /only look/);
 });
 
-test("the home picture tabs sit inside the header without page overlap", () => {
+test("Explore shares one search across looks", () => {
   const css = src("src/styles.css");
   const shell = src("src/components/shell.tsx");
   assert.match(shell, /data-ke="header-care-categories"/);
-  assert.match(src("src/routes/index.tsx"), /headerCategories=\{boot\.airbnbUi/);
+  assert.match(src("src/routes/index.tsx"), /<MobileSearchHome/);
   assert.match(css, /\[data-ke="header-care-categories"\] \.ke-airbnb-cats/);
   assert.doesNotMatch(css, /margin: -6rem auto 0/);
 });
@@ -87,15 +91,15 @@ test("the home picture tabs sit inside the header without page overlap", () => {
 test("the tidy home keeps every part reachable", () => {
   const css = src("src/styles.css");
   assert.match(css, /html:not\(\[data-look="clean"\]\) \.ke-clean-only \{\n {2}display: none !important;/);
-  assert.match(src("src/routes/index.tsx"), /className="ke-clean-only [^"]*">\s*<HeroClaimStrip lower \/>/);
+  assert.match(src("src/routes/index.tsx"), /data-ke="home-below-results"[\s\S]*<HeroClaimStrip lower \/>/);
   assert.match(src("src/components/hero-claim-strip.tsx"), /data-place=\{lower \? "lower" : "hero"\}/);
   assert.match(src("src/components/explore-search-bar.tsx"), /onNearby: onLocate/);
 });
 
-test("recently viewed shares photo cards while moving up only in the clean look", () => {
+test("recently viewed shares photo cards below Explore results", () => {
   const home = src("src/routes/index.tsx");
-  assert.equal(home.match(/<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 4);
-  assert.equal(home.match(/className="ke-classic-only[^"]*">\s*<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 2);
+  assert.equal(home.match(/<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 1);
+  assert.doesNotMatch(home, /ke-classic-only|ke-clean-only/);
   const row = src("src/components/recently-viewed-row.tsx");
   assert.match(row, /data-ke="recent-card"/);
   assert.match(row, /rounded-2xl/);

@@ -199,7 +199,6 @@ export const Route = createRootRoute({
         {...props}
         links={
           <>
-            {path.startsWith("/admin") && !nativeShellHidesAdminNow() ? <a href="/admin">{copy.admin}</a> : null}
             <a href="/search">{copy.explore}</a>
             <a href="/">{copy.home}</a>
             <a href={`mailto:${SUPPORT_INBOX_EMAIL}`}>{copy.support}</a>
@@ -345,6 +344,7 @@ function RootDocument() {
       data-store={storeChannel}
       data-theme="light"
       data-resolved-theme="light"
+      data-look="clean"
       data-ui={airbnbUi ? "airbnb-v1" : undefined}
       data-huawei-review={huaweiReview ? "1" : undefined}
       suppressHydrationWarning
@@ -381,11 +381,11 @@ function RootDocument() {
         {/* Before route modules, so a missing chunk can reload once. */}
         <script src="/asset-recover.js?v=2" />
         <HeadContent />
-        <script src="/channel-boot.js?v=10" />
+        <script src="/channel-boot.js?v=11" />
         {/* Bump v when theme-boot.js changes (edge keeps boot scripts a long time). */}
         <script src="/theme-boot.js?v=2" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
-        <script src="/look-boot.js?v=1" />
+        <script src="/look-boot.js?v=2" />
       </head>
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
@@ -407,9 +407,9 @@ function RootDocument() {
           <RouteProgress />
           <ScreenHistoryRecorder />
           <div id="main-content" tabIndex={-1} className="flex w-full min-w-0 flex-1 flex-col outline-none">
-            <CookieConsentBanner />
             <Outlet />
           </div>
+          <CookieConsentBanner />
           <LiveChatSlot />
           <AfterFirstPaint>
             <IncomingCallListener />

@@ -28,7 +28,7 @@ test("flag off does not add the airbnb attribute or home class", () => {
   // The phone home keeps the classic map, list, and hero even when the flag is on.
   assert.doesNotMatch(home, /<AirbnbHome/);
   assert.doesNotMatch(home, /ke-airbnb-hide-phone/);
-  assert.match(home, /<AirbnbCareCategories/);
+  assert.match(home, /<MobileSearchHome/);
   const listing = src("src/routes/daycare.$slug.tsx");
   assert.doesNotMatch(listing, /AirbnbListingPhone/);
   assert.doesNotMatch(listing, /ke-airbnb-hide-phone/);
@@ -72,7 +72,8 @@ test("the new shell does not call Google or change payment flags", () => {
   const ui = src("src/lib/airbnb-ui.ts") + src("src/components/airbnb-screens.tsx");
   assert.doesNotMatch(ui, /maps\.googleapis|places\.google|FEATURE_TAP_TO_PAY|FEATURE_PROVIDER_SUBSCRIPTIONS/);
   assert.match(src("src/components/app-tab-bar.tsx"), /marker="bookings"/);
-  assert.match(src("src/components/app-tab-bar.tsx"), /!airbnb/);
+  // N-47: one tab set on every device; the tab bar no longer forks on the flag.
+  assert.doesNotMatch(src("src/components/app-tab-bar.tsx"), /airbnb/);
 });
 
 test("phone home shows every childcare category as an icon row", () => {
