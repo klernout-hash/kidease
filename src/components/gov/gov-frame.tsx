@@ -1,5 +1,6 @@
 import { govTownMatches } from "@/lib/gov/town-search";
 import { useEffect, type ReactNode } from "react";
+import { Shell } from "@/components/shell";
 import { GovHelp } from "@/components/gov/gov-help";
 import { signOut } from "@/lib/auth/client";
 import { govCopy, govPath } from "@/lib/gov/copy";
@@ -78,7 +79,8 @@ export function GovFrame({
   const searchNeedle = search.trim().toLowerCase();
   const townMatches = govTownMatches(cities, search);
   return (
-    <div className={`w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] ${page === "settings" ? "" : "min-h-dvh"}`}>
+    <Shell>
+    <div className={`w-full overflow-x-hidden bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg ${page === "settings" ? "" : "min-h-dvh"}`} data-ke-shell="desk">
       <a href="#gov-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2">
         {title}
       </a>
@@ -108,35 +110,30 @@ export function GovFrame({
           </button>
         </div>
       </header>
-      <nav
-        className="sticky top-0 z-30 border-b border-border bg-bg"
-        data-ke="gov-menu"
-        aria-label={fr ? "Pages du bureau" : "Government desk pages"}
-      >
-        <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 py-2">
-          {GOV_MENU.map((item) => {
-            const current = item.id === group;
-            return (
-              <a
-                key={item.id}
-                href={withSearch(govMenuHref(locale, item.id), province, region, city)}
-                data-ke="gov-task"
-                data-view={item.id}
-                aria-current={current ? "page" : undefined}
-                className={
-                  current
-                    ? "inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-3 text-sm font-semibold ring-1 ring-border touch-manipulation"
-                    : "inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium text-muted touch-manipulation"
-                }
-                onClick={() => scrollGovMain()}
-              >
-                {fr ? item.fr : item.en}
-              </a>
-            );
-          })}
-        </div>
-        {groupPages.length > 1 ? (
-          <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 pb-2" data-ke="gov-subnav">
+      <nav className="mx-auto flex w-full flex-wrap gap-1 px-4 pt-2" aria-label={fr ? "Pages du bureau" : "Government desk pages"}>
+        {GOV_MENU.map((item) => {
+          const current = item.id === group;
+          return (
+            <a
+              key={item.id}
+              href={withSearch(govMenuHref(locale, item.id), province, region, city)}
+              data-ke="gov-task"
+              data-view={item.id}
+              aria-current={current ? "page" : undefined}
+              className={
+                current
+                  ? "inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-sm font-semibold ring-1 ring-border touch-manipulation"
+                  : "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted touch-manipulation"
+              }
+              onClick={() => scrollGovMain()}
+            >
+              {fr ? item.fr : item.en}
+            </a>
+          );
+        })}
+      </nav>
+      {groupPages.length > 1 ? (
+          <div className="mx-auto flex w-full flex-wrap gap-1 px-4 pb-2" data-ke="gov-subnav">
             {groupPages.map((item) => {
               const current = page ? item.leaf === page : item.leaf === section;
               return (
@@ -157,8 +154,7 @@ export function GovFrame({
             })}
           </div>
         ) : null}
-      </nav>
-      <main id="gov-main" className={`mx-auto w-full max-w-5xl px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
+      <main id="gov-main" className={`mx-auto w-full px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
         <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
         <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
@@ -273,5 +269,6 @@ export function GovFrame({
         {children}
       </main>
     </div>
+    </Shell>
   );
 }

@@ -3811,5 +3811,17 @@
   "voiceNoMic": "Kein Mikrofon gefunden. Schließe eines an oder nutze dein Handy.",
   "reportNameRequired": "Gib deinen Namen ein.",
   "reportEmailInvalid": "Gib eine E-Mail wie name@beispiel.ca ein.",
-  "reportMessageRequired": "Sag uns, was an dem Eintrag falsch ist."
+  "reportMessageRequired": "Sag uns, was an dem Eintrag falsch ist.",
+  "navMe": "Me",
+  "navMyRoom": "My room",
+  "navOverview": "Overview",
+  "navQueue": "Queue",
+  "navCentres": "Centres",
+  "navUsers": "Users",
+  "navInspections": "Inspections",
+  "navReports": "Reports",
+  "navHelp": "Help",
+  "navTours": "Tours",
+  "exploreHeadline": "Find licensed daycares near you.",
+  "exploreEyebrow": "Free for families"
 }

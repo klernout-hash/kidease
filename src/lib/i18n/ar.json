@@ -3811,5 +3811,17 @@
   "voiceNoMic": "لم يُعثر على ميكروفون. وصّل واحدًا أو استخدم هاتفك.",
   "reportNameRequired": "اكتب اسمك.",
   "reportEmailInvalid": "اكتب بريدًا إلكترونيًا مثل name@example.ca.",
-  "reportMessageRequired": "أخبرنا بما هو خطأ في هذه القائمة."
+  "reportMessageRequired": "أخبرنا بما هو خطأ في هذه القائمة.",
+  "navMe": "Me",
+  "navMyRoom": "My room",
+  "navOverview": "Overview",
+  "navQueue": "Queue",
+  "navCentres": "Centres",
+  "navUsers": "Users",
+  "navInspections": "Inspections",
+  "navReports": "Reports",
+  "navHelp": "Help",
+  "navTours": "Tours",
+  "exploreHeadline": "Find licensed daycares near you.",
+  "exploreEyebrow": "Free for families"
 }

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, LifeBuoy, Menu, MessageCircle, Search } from "lucide-react";
+import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, LifeBuoy, LogIn, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
@@ -11,22 +11,24 @@ import { bottomBarKind } from "@/lib/role-access";
 import { hapticLight, isNative } from "@/lib/native";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { nativeStoreTabs, type NativeStoreTabId } from "@/lib/native-store-tabs";
-import { deskHrefForLocale, inboxListPath, menuDeskPath, parentDeskPath, providerDeskPath, supportDeskPath } from "@/lib/desk-nav";
+import { deskHrefForLocale, inboxListPath, menuDeskPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
 import { allows, type StaffGrants } from "@/lib/staff-permissions";
 import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath } from "@/lib/sign-out-target";
 import { useCopy } from "@/lib/use-copy";
-import { useAirbnbUi } from "@/lib/use-airbnb-ui";
 import { cn } from "@/lib/utils";
 import { createAppTabOwnership } from "@/lib/app-tab-ownership";
 
 const tabOwnership = createAppTabOwnership();
 
 /**
- * Phone tab bar. The last tab is Menu for every role.
+ * One tab set per desk, on the phone pill and the tablet rail.
+ * Guest: Explore, Saved, For daycares, Help, Sign in.
+ * Parent: Explore, Saved, Tours, Messages, Me.
  * Daycare: Today, Calendar, Listings, Messages, Menu.
- * Parent: Search, Saved, Requests, Inbox, Menu.
- * Signed out: Search, Saved, Menu.
+ * Staff: Today, My room, Messages, Me.
+ * Admin: Overview, Queue, Centres, Users, Menu.
+ * Government: Overview, Centres, Inspections, Reports, Menu.
  */
 
 export function AppTabBar() {
@@ -36,10 +38,10 @@ export function AppTabBar() {
   const tab = useRouterState({ select: (s) => (s.location.search as { tab?: string }).tab });
   const desk = useRouterState({ select: (s) => (s.location.search as { desk?: string }).desk });
   const view = useRouterState({ select: (s) => (s.location.search as { view?: string }).view });
+  const stat = useRouterState({ select: (s) => (s.location.search as { stat?: string }).stat });
   const chrome = useRoleChrome();
   const { session, sticky } = useSessionDesks();
   const hideAdmin = useNativeHidesAdmin();
-  const airbnb = useAirbnbUi();
   const kind = bottomBarKindInShell(
     bottomBarKind({
       role: chrome.role,
@@ -88,8 +90,9 @@ export function AppTabBar() {
     };
   }, [primary]);
   const storeTabs = native ? nativeStoreTabs(kind) : null;
+  const staffDesk = kind === "daycare" && (session?.centreRole === "staff" || session?.centreRole === "read_only");
   const daycareGrants = session?.centreOwner ? null : session?.centreGrants;
-  const daycareTabs = kind === "daycare" && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
+  const daycareTabs = kind === "daycare" && !staffDesk && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
   const requestBadge = attentionForItem(session?.attention, "bookings");
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
 
@@ -105,15 +108,11 @@ export function AppTabBar() {
         <div
           className={cn(
             "mx-auto grid max-w-lg gap-x-[8px] px-1 pt-1 md:max-w-3xl",
-            storeTabs
+            storeTabs || staffDesk
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5
                 ? "grid-cols-[repeat(var(--ke-tab-cols),minmax(0,1fr))]"
-              : kind === "guest"
-                ? (airbnb ? "grid-cols-4" : "grid-cols-3")
-                : kind === "government"
-                  ? "grid-cols-3"
-                  : "grid-cols-5",
+                : "grid-cols-5",
           )}
           style={daycareTabs > 0 && daycareTabs !== 5 ? ({ "--ke-tab-cols": daycareTabs } as CSSProperties) : undefined}
         >
@@ -132,7 +131,7 @@ export function AppTabBar() {
                 />
               ))
             : null}
-          {!storeTabs && kind === "daycare" ? (
+          {!storeTabs && kind === "daycare" && !staffDesk ? (
             <DaycareTabs
               pathname={pathname}
               bare={bare}
@@ -143,44 +142,36 @@ export function AppTabBar() {
               grants={session?.centreOwner ? null : session?.centreGrants}
             />
           ) : null}
-          {kind === "parent" && !storeTabs && !airbnb ? (
+          {!storeTabs && staffDesk ? (
             <>
               <Tab
-                to={localePath("/search", locale)}
-                label={t("search")}
-                icon={Search}
-                marker="search"
-                active={bare === "/search" || bare.startsWith("/search/")}
+                to={providerDeskPath(pathname)}
+                search={{ desk: "today" }}
+                label={t("todayHome")}
+                icon={Home}
+                marker="today"
+                active={(bare === "/provider" || bare === "/provider/") && (!desk || desk === "today")}
               />
               <Tab
-                to={parentDeskPath(pathname)}
-                search={{ tab: "saved" }}
-                label={t("saved")}
-                icon={Heart}
-                marker="saved"
-                active={bare.startsWith("/parent") && tab === "saved"}
-              />
-              <Tab
-                to={parentDeskPath(pathname)}
-                search={{ tab: "requests" }}
-                label={t("navRequestsShort")}
-                icon={ClipboardCheck}
-                marker="bookings"
-                badge={requestBadge}
-                active={bare.startsWith("/parent") && (tab === "requests" || tab === "enrolled" || tab === "waitlists" || tab === "tours")}
+                to={providerDeskPath(pathname)}
+                search={{ desk: "care" }}
+                label={t("navMyRoom")}
+                icon={Smile}
+                marker="room"
+                active={bare.startsWith("/provider") && desk === "care"}
               />
               <Tab
                 to={inboxListPath(pathname)}
-                search={{ view: "family" }}
-                label={t("inbox")}
+                search={{ view: "centre" }}
+                label={t("messages")}
                 icon={MessageCircle}
                 marker="messages"
-                active={bare.startsWith("/inbox")}
+                active={bare.startsWith("/inbox") && view !== "family"}
               />
-              <MenuTab active={menuActive} />
+              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" active={menuActive || bare.startsWith("/account")} />
             </>
           ) : null}
-          {kind === "parent" && !storeTabs && airbnb ? (
+          {kind === "parent" && !storeTabs ? (
             <>
               <Tab
                 to={localePath("/", locale)}
@@ -199,12 +190,12 @@ export function AppTabBar() {
               />
               <Tab
                 to={parentDeskPath(pathname)}
-                search={{ tab: "requests" }}
-                label={t("navRequestsShort")}
-                icon={ClipboardCheck}
+                search={{ tab: "tours" }}
+                label={t("navTours")}
+                icon={Calendar}
                 marker="bookings"
                 badge={requestBadge}
-                active={bare.startsWith("/parent") && (tab === "requests" || tab === "enrolled" || tab === "waitlists" || tab === "tours")}
+                active={bare.startsWith("/parent") && (tab === "tours" || tab === "requests" || tab === "enrolled" || tab === "waitlists")}
               />
               <Tab
                 to={inboxListPath(pathname)}
@@ -214,46 +205,28 @@ export function AppTabBar() {
                 marker="messages"
                 active={bare.startsWith("/inbox")}
               />
-              <MenuTab active={menuActive} />
+              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" active={menuActive || bare.startsWith("/account")} />
             </>
           ) : null}
           {kind === "admin" && !storeTabs ? (
             <>
-              <Tab to="/admin" search={{ tab: "queue" }} label={t("navHome")} icon={Home} marker="queue" active={pathname.startsWith("/admin") && (!tab || tab === "queue")} />
-              <Tab to="/admin" search={{ tab: "verify" }} label={t("navReview")} icon={ClipboardCheck} marker="verify" active={pathname.startsWith("/admin") && tab === "verify"} />
-              <Tab to="/admin" search={{ tab: "mail" }} label={t("messages")} icon={MessageCircle} marker="mail" active={pathname.startsWith("/admin") && tab === "mail"} />
-              <Tab to={supportDeskPath(pathname)} label={t("support")} icon={LifeBuoy} marker="support" active={bare.startsWith("/support")} />
+              <Tab to="/admin" search={{ tab: "queue" }} label={t("navOverview")} icon={Home} marker="overview" active={pathname.startsWith("/admin") && (!tab || tab === "queue") && stat !== "waiting"} />
+              <Tab to="/admin" search={{ tab: "queue", stat: "waiting" }} label={t("navQueue")} icon={ClipboardList} marker="queue" active={pathname.startsWith("/admin") && tab === "queue" && stat === "waiting"} />
+              <Tab to="/admin" search={{ tab: "daycares" }} label={t("navCentres")} icon={Building2} marker="centres" active={pathname.startsWith("/admin") && tab === "daycares"} />
+              <Tab to="/admin" search={{ tab: "people" }} label={t("navUsers")} icon={Users} marker="users" active={pathname.startsWith("/admin") && tab === "people"} />
               <MenuTab active={menuActive} />
             </>
           ) : null}
           {kind === "government" && !storeTabs ? (
             <>
-              <Tab to={governmentHomePath(pathname, locale)} label={locale === "fr" ? "Bureau" : "Desk"} icon={Building2} marker="gov" active={bare.startsWith("/gov")} />
-              <Tab to={localePath("/search", locale)} label={locale === "fr" ? "Fiches" : "Listings"} icon={Search} marker="listings" active={bare === "/search" || bare.startsWith("/search/") || bare.startsWith("/daycare")} />
-              <Tab to="/account" search={{ tab: "profile" }} label={t("account")} icon={Menu} marker="account" active={bare.startsWith("/account")} />
-            </>
-          ) : null}
-          {kind === "guest" && !storeTabs && !airbnb ? (
-            <>
-              <Tab
-                to={localePath("/search", locale)}
-                label={t("search")}
-                icon={Search}
-                marker="search"
-                active={bare === "/search" || bare.startsWith("/search/") || bare === "/"}
-              />
-              <Tab
-                to={localePath("/login", locale)}
-                search={{ next: "/parent?tab=saved" }}
-                label={t("saved")}
-                icon={Heart}
-                marker="saved"
-                active={false}
-              />
+              <Tab to={governmentHomePath(pathname, locale)} label={t("navOverview")} icon={Home} marker="overview" active={bare === "/gov" || bare === "/gov/" || (bare.startsWith("/gov/") && !bare.startsWith("/gov/centres") && !bare.startsWith("/gov/inspection-sync") && !bare.startsWith("/gov/reports"))} />
+              <Tab to={locale === "fr" ? "/fr/gov/centres" : "/gov/centres"} label={t("navCentres")} icon={Building2} marker="centres" active={bare.startsWith("/gov/centres")} />
+              <Tab to={locale === "fr" ? "/fr/gov/inspection-sync" : "/gov/inspection-sync"} label={t("navInspections")} icon={ClipboardCheck} marker="inspections" active={bare.startsWith("/gov/inspection-sync")} />
+              <Tab to={locale === "fr" ? "/fr/gov/reports" : "/gov/reports"} label={t("navReports")} icon={ClipboardList} marker="reports" active={bare.startsWith("/gov/reports")} />
               <MenuTab active={menuActive} />
             </>
           ) : null}
-          {kind === "guest" && !storeTabs && airbnb ? (
+          {kind === "guest" && !storeTabs ? (
             <>
               <Tab
                 to={localePath("/", locale)}
@@ -271,14 +244,26 @@ export function AppTabBar() {
                 active={false}
               />
               <Tab
-                to={localePath("/login", locale)}
-                search={{ next: "/inbox" }}
-                label={t("messages")}
-                icon={MessageCircle}
-                marker="messages"
-                active={false}
+                to={localePath("/claim", locale)}
+                label={t("navForDaycares")}
+                icon={Building2}
+                marker="for-daycares"
+                active={bare.startsWith("/claim") || bare.startsWith("/for-daycares")}
               />
-              <MenuTab active={menuActive} />
+              <Tab
+                to={localePath("/help", locale)}
+                label={t("navHelp")}
+                icon={LifeBuoy}
+                marker="help"
+                active={bare === "/help" || bare.startsWith("/help/")}
+              />
+              <Tab
+                to={localePath("/login", locale)}
+                label={t("signIn")}
+                icon={LogIn}
+                marker="sign-in"
+                active={bare === "/login" || bare.startsWith("/login/")}
+              />
             </>
           ) : null}
         </div>
@@ -420,23 +405,16 @@ function Tab({
         active ? "text-primary" : "text-muted",
       )}
     >
-      <span
-        className={cn(
-          "absolute left-1/2 top-0 h-0.5 w-6 -translate-x-1/2 rounded-full",
-          active ? "bg-primary" : "bg-transparent",
-        )}
-        aria-hidden
-      />
-      <span className="relative">
+      <span className={cn("relative grid h-8 min-w-12 place-items-center rounded-2xl px-2", active && "bg-soft text-interactive")}>
         <Icon
           className="size-5 shrink-0"
           strokeWidth={active ? 2.2 : 1.7}
           fill={active && Icon === Heart ? "currentColor" : "none"}
           aria-hidden
         />
-        <CountBadge count={badge} className="absolute -right-2.5 -top-1.5" />
+        <CountBadge count={badge} className="absolute -right-1.5 -top-1.5" />
       </span>
-      <span className="w-full break-words">{label}</span>
+      <span className="w-full break-words text-[11px] font-semibold leading-tight">{label}</span>
     </Link>
   );
 }

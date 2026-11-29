@@ -95,11 +95,33 @@ function keAccessPath(href) {
     }
     r.dataset.store = store;
     var blocksCommerce = Object.prototype.hasOwnProperty.call(STORE_PAYMENTS_ENABLED, store) && STORE_PAYMENTS_ENABLED[store] === false;
+    var deskPrefixes = ["/search", "/daycare", "/parent", "/provider", "/inbox", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"];
+    var barePath = function (path) {
+      var q = path.indexOf("?");
+      if (q >= 0) path = path.slice(0, q);
+      var hash = path.indexOf("#");
+      if (hash >= 0) path = path.slice(0, hash);
+      if (path.length > 1 && path.charAt(path.length - 1) === "/") path = path.slice(0, -1);
+      if (path === "/fr") return "/";
+      if (path.indexOf("/fr/") === 0) return path.slice(3);
+      return path || "/";
+    };
+    var deskShell = function (path) {
+      var bare = barePath(path || "/");
+      if (bare === "/") return true;
+      for (var i = 0; i < deskPrefixes.length; i++) {
+        var prefix = deskPrefixes[i];
+        if (bare === prefix || bare.indexOf(prefix + "/") === 0 || bare.indexOf(prefix + "-") === 0) return true;
+      }
+      return false;
+    };
     var paintFrame = function () {
       var w = window.innerWidth || 0;
       var h = window.innerHeight || 0;
       var ratio = h > 0 ? w / h : 1;
-      r.dataset.channel = force || n || uaNative || w < 1024 ? "app" : "website";
+      var desk = deskShell(location.pathname);
+      r.dataset.desk = desk ? "1" : "0";
+      r.dataset.channel = force || n || uaNative || desk || w < 1024 ? "app" : "website";
       r.dataset.keShape = ratio >= 0.85 && ratio <= 1.18 ? "square" : ratio > 1.18 ? "wide" : "tall";
     };
     paintFrame();

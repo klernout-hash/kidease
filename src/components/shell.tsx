@@ -34,12 +34,13 @@ import { KeyboardInset } from "@/components/keyboard-inset";
 import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
+import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { cn } from "@/lib/utils";
 
 const SHELL_FRAME =
   "flex w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg";
 const FULL_SHELL_FRAME = cn(SHELL_FRAME, "min-h-dvh");
-const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
+const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(6.5rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
 export function Shell({ children, headerCategories, fitViewport = false, pageClassName }: { children: ReactNode; headerCategories?: ReactNode; fitViewport?: boolean; pageClassName?: string }) {
@@ -102,6 +103,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   }, []);
 
   const barePath = stripLocalePrefix(pathname);
+  const deskShell = isDeskShellPath(pathname) ? "desk" : "site";
   const hideTabs = barePath.startsWith("/login");
   const compact = ["/login", "/signup", "/forgot-password", "/reset-password", "/account"].includes(barePath);
   const verifyLite = barePath.startsWith("/verify-2fa");
@@ -119,7 +121,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (verifyLite) {
     return (
-      <div className={FULL_SHELL_FRAME} data-ke="shell-frame">
+      <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
@@ -137,7 +139,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (menuLite) {
     return (
-      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-compact="">
+      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
@@ -161,7 +163,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   }
 
   return (
-    <div ref={frameRef} className={compact ? SHELL_FRAME : FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-compact={compact ? "" : undefined} data-ke-viewport={fitViewport ? "inbox" : undefined}>
+    <div ref={frameRef} className={compact ? SHELL_FRAME : FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact={compact ? "" : undefined} data-ke-viewport={fitViewport ? "inbox" : undefined}>
       <KeyboardInset />
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>

@@ -15,6 +15,7 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { runDeskShellPass } from "./desk-shell-viewports.mjs";
 import { runIpadViewportPass } from "./ipad-viewports.mjs";
 import { runPhoneViewportPass, runMobileLayoutRegression, runPhoneIssuePass } from "./phone-viewports.mjs";
 import { runFoldResizePass } from "./fold-resize.mjs";
@@ -321,6 +322,15 @@ async function pinWebkitE2eSession(context, base, response) {
   await context.addCookies(cookies);
 }
 
+async function openWebsiteMenu(page) {
+  const trigger = page.locator(HEADER_MENU_SELECTOR).first();
+  if (!(await trigger.isVisible().catch(() => false))) {
+    const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
+    await page.goto(new URL(`${prefix}/about`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+  }
+  await openHeaderMenu(page);
+}
+
 async function openHeaderMenu(page) {
   const menu = page.locator(HEADER_MENU_SELECTOR);
   const drawer = page.locator("#ke-nav-drawer");
@@ -353,7 +363,7 @@ async function clickDrawerUpgrade(page) {
   const link = page.locator('#ke-nav-drawer [data-nav="upgrade"]');
   let lastError = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    await openHeaderMenu(page);
+    await openWebsiteMenu(page);
     await openAccountGroup(page, "#ke-nav-drawer");
     try {
       await link.waitFor({ state: "visible", timeout: 8000 });
@@ -402,8 +412,7 @@ async function openAccountGroup(page, root) {
 
 async function upgradePlaces(page) {
   const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
-  await openAccountGroup(page, '[data-ke="desk-desktop-nav"]');
-  const panel = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
+  const panel = "";
   let drawer = "";
   const menu = page.locator(HEADER_MENU_SELECTOR);
   if (await menu.isVisible().catch(() => false)) {
@@ -444,14 +453,11 @@ async function captureCentreLeadWorkerView(page, base, locale) {
     await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor({ timeout: timeoutMs });
     await page.getByText(offBody, { exact: true }).waitFor({ timeout: timeoutMs });
     // Static off-page content can precede hydration and the seeded session.
-    await page.waitForFunction(() => {
-      const groups = [...document.querySelectorAll('[data-ke="desk-desktop-nav"] details')];
-      return groups.length > 0 && groups.every((group) => group.dataset.keGroup === "1");
-    }, undefined, { timeout: timeoutMs });
+    await page.locator('[data-ke="app-tab-bar"]').waitFor({ timeout: timeoutMs });
     await page.locator('[data-ke="header-avatar"]').getByText("ED", { exact: true }).waitFor({ timeout: timeoutMs });
     await page.locator('[data-ke="desk-switcher-slot"]').waitFor({ state: "detached", timeout: timeoutMs });
     await page.locator('header [data-ke="book-a-tour"]').waitFor({ state: "detached", timeout: timeoutMs });
-    if (width === 1280) await page.locator('[data-ke="desk-desktop-nav"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
+    if (width === 1280) await page.locator('[data-ke="app-tab-bar"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
     if (!(await pageIsQuiet(page))) throw new Error("Tracker capture did not reach the default-off synthetic view");
     await page.screenshot({ path: join(dir, `tracker-worker-${locale}-${width}.png`), fullPage: false });
   }
@@ -592,7 +598,7 @@ async function runRoleFixture(page, base) {
   const context = page.context();
   try {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.goto(new URL("/about", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await openHeaderMenu(page);
     await page.locator('#ke-nav-drawer [data-ke="role-nav"][data-role="guest"]').waitFor({ timeout: timeoutMs });
     for (let i = 0; i < 8; i += 1) {
@@ -663,7 +669,7 @@ async function runRoleFixture(page, base) {
       await page.keyboard.press("Escape");
     }
     await shot(page, "guest-390", 390, "h1");
-    const guestClaim = await page.locator('header a[href="/claim"]').count();
+    const guestClaim = await page.locator('a[href="/claim"]').count();
     const guestOk =
       /sign in/i.test(guestNav) &&
       guestClaim > 0 &&
@@ -673,17 +679,21 @@ async function runRoleFixture(page, base) {
     record("menu-guest", guestOk, { note: guestOk ? "guest" : guestNav.slice(0, 180) });
     const guestBar = await appBarText(page, new URL("/", base).href);
     const guestOrder =
-      guestBar.indexOf("Search") >= 0 &&
-      guestBar.indexOf("Saved") > guestBar.indexOf("Search") &&
-      guestBar.indexOf("Menu") > guestBar.indexOf("Saved");
+      guestBar.indexOf("Explore") >= 0 &&
+      guestBar.indexOf("Saved") > guestBar.indexOf("Explore") &&
+      guestBar.indexOf("For daycares") > guestBar.indexOf("Saved") &&
+      guestBar.indexOf("Help") > guestBar.indexOf("For daycares") &&
+      guestBar.indexOf("Sign in") > guestBar.indexOf("Help");
     record(
       "bottom-bar-guest",
-      /\bSearch\b/.test(guestBar) &&
+      /\bExplore\b/.test(guestBar) &&
         /\bSaved\b/.test(guestBar) &&
-        /\bMenu\b/.test(guestBar) &&
+        /\bFor daycares\b/.test(guestBar) &&
+        /\bHelp\b/.test(guestBar) &&
+        /\bSign in\b/.test(guestBar) &&
         guestOrder &&
+        !/\bMenu\b/.test(guestBar) &&
         !/\bHome\b/.test(guestBar) &&
-        !/\bSign in\b/.test(guestBar) &&
         !/I'm a parent/i.test(guestBar),
       { note: guestBar },
     );
@@ -726,7 +736,7 @@ async function runRoleFixture(page, base) {
     await gotoSettled(page, new URL("/parent", base).href);
     await page.locator('[data-ke="parent-home"][data-settled="1"]').waitFor({ timeout: timeoutMs });
     await shot(page, "parent-desktop", 1280, '[data-ke="parent-home"]');
-    await openHeaderMenu(page);
+    await openWebsiteMenu(page);
     await page.locator('#ke-nav-drawer [data-ke="role-nav"][data-role="parent"]').waitFor({ timeout: timeoutMs });
     const parentNav = await page.locator('#ke-nav-drawer [data-ke="role-nav"]').innerText();
     await page.keyboard.press("Escape");
@@ -750,15 +760,15 @@ async function runRoleFixture(page, base) {
     const parentBar = await appBarText(page, new URL("/parent", base).href);
     record(
       "bottom-bar-parent",
-      parentBar.indexOf("Search") >= 0 &&
-        parentBar.indexOf("Saved") > parentBar.indexOf("Search") &&
-        parentBar.indexOf("Requests") > parentBar.indexOf("Saved") &&
-        parentBar.indexOf("Inbox") > parentBar.indexOf("Requests") &&
-        parentBar.indexOf("Menu") > parentBar.indexOf("Inbox") &&
+      parentBar.indexOf("Explore") >= 0 &&
+        parentBar.indexOf("Saved") > parentBar.indexOf("Explore") &&
+        parentBar.indexOf("Tours") > parentBar.indexOf("Saved") &&
+        parentBar.indexOf("Messages") > parentBar.indexOf("Tours") &&
+        parentBar.lastIndexOf("Me") > parentBar.indexOf("Messages") &&
         /\bSaved\b/.test(parentBar) &&
-        /\bRequests\b/.test(parentBar) &&
-        /\bInbox\b/.test(parentBar) &&
-        /\bMenu\b/.test(parentBar) &&
+        /\bTours\b/.test(parentBar) &&
+        /\bMessages\b/.test(parentBar) &&
+        /\bMe\b/.test(parentBar) &&
         !/\bUpgrade\b/.test(parentBar) &&
         !/\bMy plan\b/.test(parentBar) &&
         !/\bSubscription\b/.test(parentBar) &&
@@ -774,29 +784,32 @@ async function runRoleFixture(page, base) {
     await setFixture(context, base, { role: "parent", attention: true });
     await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs }).catch(() => {});
-    const homeHref = await page.locator('[data-ke="desk-desktop-nav"] [data-nav="explore"]').getAttribute("href").catch(() => "");
+    const homeHref = await page.locator('[data-ke="app-tab-bar"] [data-nav="explore"]').getAttribute("href").catch(() => "");
     const headerAvatar = await page.locator('[data-ke="header-avatar"]').count();
     const switcherDesktop = await page.locator('[data-ke="desk-switcher"]').count();
-    const deskBadge = page.locator('[data-ke="desk-desktop-nav"] [data-nav="bookings"] [data-ke="count-badge"]');
+    const oldSidebar = await page.locator('[data-ke="desk-desktop-nav"]').count();
+    const deskBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
     await deskBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const deskBadgeText = ((await deskBadge.innerText().catch(() => "")) || "").trim();
-    record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && /\/parent/.test(homeHref || "") && /^(\d+|99\+)$/.test(deskBadgeText), {
-      note: `avatar=${headerAvatar} switcher=${switcherDesktop} home=${homeHref} badge=${deskBadgeText}`,
+    const rail = await page.locator('[data-ke="app-tab-bar"]').evaluate((bar) => {
+      const box = bar.getBoundingClientRect();
+      return box.width < 160 && box.height > window.innerHeight * 0.7;
+    }).catch(() => false);
+    record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && oldSidebar === 0 && rail && /^(\d+|99\+)$/.test(deskBadgeText), {
+      note: `avatar=${headerAvatar} switcher=${switcherDesktop} sidebar=${oldSidebar} rail=${rail} explore=${homeHref} badge=${deskBadgeText}`,
     });
-    const parentSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    const parentTabs = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-parent",
-      /\bHome\b/.test(parentSide) &&
-        /\bSaved\b/.test(parentSide) &&
-        /\bRequests\b/.test(parentSide) &&
-        /\bWaitlists\b/.test(parentSide) &&
-        /\bPay\b/.test(parentSide) &&
-        /Family desk/i.test(parentSide) &&
-        /Search tools/i.test(parentSide) &&
-        !/Find care/i.test(parentSide) &&
-        !/My requests/i.test(parentSide) &&
-        !/My shortlist/i.test(parentSide),
-      { note: parentSide.slice(0, 200) },
+      oldSidebar === 0 &&
+        /\bExplore\b/.test(parentTabs) &&
+        /\bSaved\b/.test(parentTabs) &&
+        /\bTours\b/.test(parentTabs) &&
+        /\bMessages\b/.test(parentTabs) &&
+        /\bMe\b/.test(parentTabs) &&
+        !/Find care/i.test(parentTabs) &&
+        !/My shortlist/i.test(parentTabs),
+      { note: parentTabs.slice(0, 200) },
     );
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
@@ -832,12 +845,10 @@ async function runRoleFixture(page, base) {
     const deleteOnAccount = await deleteConfirm.count();
     await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs });
-    const deleteLinkLoc = page.locator('[data-ke="desk-desktop-nav"] [data-nav="delete"]');
-    await deleteLinkLoc.waitFor({ state: "attached", timeout: timeoutMs }).catch(() => {});
+    const sidebarOnParent = await page.locator('[data-ke="desk-desktop-nav"]').count();
     const deleteConfirmOnHome = await page.locator('[data-ke="parent-home"] [data-ke="delete-confirm"]').count();
-    const deleteLink = await deleteLinkLoc.count();
-    record("delete-account-on-account", deleteOnAccount > 0 && deleteConfirmOnHome === 0 && deleteLink > 0, {
-      note: `account=${deleteOnAccount} confirmOnHome=${deleteConfirmOnHome} link=${deleteLink}`,
+    record("delete-account-on-account", deleteOnAccount > 0 && deleteConfirmOnHome === 0 && sidebarOnParent === 0, {
+      note: `account=${deleteOnAccount} confirmOnHome=${deleteConfirmOnHome} sidebar=${sidebarOnParent}`,
     });
 
     await page.goto(new URL("/account?tab=profile&section=profile&desk=parent", base).href, {
@@ -880,7 +891,7 @@ async function runRoleFixture(page, base) {
     const paidCheckout = await page.locator('[data-ke="plan-checkout"]').count();
     let managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
     if (!subscriptionsOff) {
-      await openHeaderMenu(page);
+      await openWebsiteMenu(page);
       await clickDrawerUpgrade(page);
       await page.locator('[data-ke="manage-or-cancel"]').waitFor({ timeout: timeoutMs }).catch(() => {});
       managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
@@ -920,7 +931,7 @@ async function runRoleFixture(page, base) {
     record("daycare-card-new", daycareCardNew === 0, { note: `cards ${daycareCardNew}` });
     await shot(page, "daycare-390", 390, '[data-ke="daycare-desk"]');
     await shot(page, "daycare-desktop", 1280, '[data-ke="daycare-desk"]');
-    await openHeaderMenu(page);
+    await openWebsiteMenu(page);
     await page.locator('#ke-nav-drawer [data-ke="role-nav"][data-role="provider"]').waitFor({ timeout: timeoutMs });
     const daycareNav = await page.locator('#ke-nav-drawer [data-ke="role-nav"]').innerText();
     await page.keyboard.press("Escape");
@@ -960,25 +971,23 @@ async function runRoleFixture(page, base) {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    // Wait for the desktop sidebar to render before reading it (it was read too early on slow runners).
-    await page.locator('[data-ke="desk-desktop-nav"]').waitFor({ timeout: timeoutMs }).catch(() => {});
-    const daycareSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    await page.locator('[data-ke="app-tab-bar"]').waitFor({ timeout: timeoutMs });
+    const daycareSide = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-daycare",
-      /\bToday\b/.test(daycareSide) &&
-        /\bRequests\b/.test(daycareSide) &&
+      (await page.locator('[data-ke="desk-desktop-nav"]').count()) === 0 &&
+        /\bToday\b/.test(daycareSide) &&
+        /\bCalendar\b/.test(daycareSide) &&
         /\bListings\b/.test(daycareSide) &&
-        /\bEarnings\b/.test(daycareSide) &&
-        /Daycare desk/i.test(daycareSide) &&
+        /\bMessages\b/.test(daycareSide) &&
+        /\bMenu\b/.test(daycareSide) &&
         !/\bPromote\b/.test(daycareSide) &&
-        !/\bUpgrade\b/.test(daycareSide) &&
-        !/\bMoney\b/.test(daycareSide) &&
-        !/my centre/i.test(daycareSide),
+        !/\bUpgrade\b/.test(daycareSide),
       { note: daycareSide.slice(0, 200) },
     );
     record(
       "signed-in-desks-no-error",
-      !/Something went wrong/.test(parentSide) && !/Something went wrong/.test(daycareSide),
+      !/Something went wrong/.test(parentTabs) && !/Something went wrong/.test(daycareSide),
       { note: "parent and provider rendered" },
     );
 
@@ -1027,9 +1036,10 @@ async function runRoleFixture(page, base) {
         parentSubscription === 0;
       parentPlusNote = `subscriptions-off label=${parentHeaderUpgrade || "none"} links=${parentUpgradeCount} left=${page.url()} checkout=${parentCheckout} panel=${parentSubscription}`;
     } else {
-      await openAccountGroup(page, '[data-ke="desk-desktop-nav"]');
-      const parentHeaderUpgrade = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]:visible').first().innerText().catch(() => "")) || "").trim();
-      await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').click();
+      await openWebsiteMenu(page);
+      await openAccountGroup(page, "#ke-nav-drawer");
+      const parentHeaderUpgrade = ((await page.locator('#ke-nav-drawer [data-nav="upgrade"]:visible').first().innerText().catch(() => "")) || "").trim();
+      await page.locator('#ke-nav-drawer [data-nav="upgrade"]').click();
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const deskPlus = page.locator('[data-ke="plan-checkout"]:visible').first();
       await deskPlus.waitFor({ timeout: timeoutMs }).catch(() => {});
@@ -1038,7 +1048,7 @@ async function runRoleFixture(page, base) {
       const parentDeskReached = Boolean(await parentDeskHit);
       await settleMockCheckout(page);
       await gotoSettled(page, new URL("/parent", base).href);
-      await openHeaderMenu(page);
+      await openWebsiteMenu(page);
       await clickDrawerUpgrade(page);
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const homePlus = page.locator('[data-ke="plan-checkout"]:visible').first();
@@ -1794,15 +1804,9 @@ async function passwordLogin(page, base, email, locale) {
  * Login, reload, desk, messages, an unchanged Save details, and Save details.
  */
 async function signOutFromMenu(page) {
-  if ((page.viewportSize()?.width ?? 0) < 1024) {
-    await page.setViewportSize({ width: 1280, height: 800 });
-  }
-  const menu = page.locator(HEADER_MENU_SELECTOR).first();
-  if (!(await menu.isVisible().catch(() => false))) {
-    await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
-  }
-  await openHeaderMenu(page);
-  const button = page.locator("#ke-nav-drawer").getByRole("button", { name: /^sign out$/i });
+  const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
+  await page.goto(new URL(`${prefix}/menu`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+  const button = page.locator('[data-ke="menu-sign-out"]');
   await button.waitFor({ state: "visible", timeout: timeoutMs });
   await button.click();
   // N-37: sign-out lands on the sign-in page (/login or /fr/login), never Guest Explore.
@@ -1911,15 +1915,15 @@ async function runSignedInSessions(page, base) {
       const reloaded = !/\/login\/?$/i.test(new URL(page.url()).pathname);
       record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), { note: page.url() });
 
-      const menuLabel = await page.locator('header [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
-      record(`signed-in-menu-${tag}`, menuLabel === item.menu, { note: menuLabel || "" });
+      const barText = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+      record(`signed-in-menu-${tag}`, /\b(Menu|Me|Moi)\b/.test(barText), { note: barText || item.menu });
 
       const homeUrl = new URL(item.locale === "fr" ? `/fr${item.home}` : item.home, base).href;
       await gotoSettled(page, homeUrl);
       record(`signed-in-desk-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), { note: page.url() });
       const deskSwitcher = page.locator('[data-ke="desk-switcher"], [data-ke="desk-switch-tab"]');
       const deskSwitchers = await deskSwitcher.count();
-      await openHeaderMenu(page);
+      await openWebsiteMenu(page);
       const drawer = page.locator("#ke-nav-drawer");
       await drawer.locator(`[data-ke="role-nav"][data-role="${item.role}"]`).waitFor({ timeout: timeoutMs });
       const drawerSwitchers = await drawer.locator(deskSwitcher).count();
@@ -2069,7 +2073,7 @@ async function runSignedInSessions(page, base) {
     await govTabs.waitFor({ state: "visible", timeout: timeoutMs });
     for (const [pose, width, height, rail] of [
       ["phone", 390, 844, false],
-      ["tablet-portrait", 820, 1180, false],
+      ["tablet-portrait", 820, 1180, true],
       ["tablet-rail", 960, 800, true],
       ["phone-return", 390, 844, false],
     ]) {
@@ -2089,21 +2093,22 @@ async function runSignedInSessions(page, base) {
         };
       });
       record(`gov-app-tabs-${pose}`,
-        layout.ids === "gov,listings,account" && layout.touchTargets &&
-          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
+        layout.ids === "overview,centres,inspections,reports,menu" && layout.touchTargets &&
+          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 5 && layout.centered),
         { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
       await page.goto(new URL("/gov", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const menu = await page.locator('[data-ke="gov-menu"]').count();
-      if (menu === 0) {
-        record(`gov-width-${width}`, true, { note: "desk gated" });
+      const shell = await page.locator('[data-ke="app-tab-bar"]').count();
+      const heading = ((await page.locator('[data-ke="gov-heading"]').innerText().catch(() => "")) || "").trim();
+      if (!heading) {
+        record(`gov-width-${width}`, menu === 0, { note: "desk gated" });
         continue;
       }
       const tasks = await page.locator('[data-ke="gov-task"]').count();
-      const heading = ((await page.locator('[data-ke="gov-heading"]').innerText().catch(() => "")) || "").trim();
-      record(`gov-width-${width}`, tasks === 5 && heading === "Overview", { note: `${page.url()} tasks=${tasks} ${heading}` });
+      record(`gov-width-${width}`, menu === 0 && shell > 0 && tasks === 5 && heading === "Overview", { note: `${page.url()} tasks=${tasks} ${heading}` });
     }
     const deskOpen = await page.locator('[data-ke="gov-menu"]').count();
     for (const blocked of ["/admin", "/provider", "/parent"]) {
@@ -2530,6 +2535,13 @@ try {
       runPhoneViewportPass(browser, base).then((phoneProblems) => {
         record("phone-viewports", phoneProblems.length === 0, {
           note: phoneProblems.length ? phoneProblems.slice(0, 8).join(" | ") : "iphone sizes",
+        });
+      }),
+    );
+    firstWave.push(
+      runDeskShellPass(browser, base).then((shellProblems) => {
+        record("desk-shell", shellProblems.length === 0, {
+          note: shellProblems.length ? shellProblems.slice(0, 8).join(" | ") : "six desks, five sizes",
         });
       }),
     );

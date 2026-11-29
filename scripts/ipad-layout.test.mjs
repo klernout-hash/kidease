@@ -26,10 +26,10 @@ test("iPad keeps all four orientations", () => {
   assert.match(plist, /<key>NSMicrophoneUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
 });
 
-test("iPad layout caps the page and splits list plus detail", () => {
+test("iPad layout fills the page and splits list plus detail", () => {
   const css = src("src/styles.css");
-  assert.match(css, /html\[data-channel="app"\] \.ke-page[\s\S]*max-width: 720px/);
-  assert.match(css, /html\[data-channel="app"\] \.ke-page[\s\S]*max-width: 1040px/);
+  assert.match(css, /\.ke-page \{\s*width: 100%;/);
+  assert.doesNotMatch(css, /html\[data-channel="app"\] \.ke-page[\s\S]{0,180}max-width: 720px/);
   assert.doesNotMatch(css, /(?<!html\[data-channel="app"\] )\.ke-page \{\s*max-width/);
   assert.match(css, /html\[data-channel="app"\] \.ke-split[\s\S]*minmax\(min\(15rem, 42%\), min\(22rem, 48%\)\)/);
   assert.match(css, /html\[data-channel="app"\] \.ke-rail--visual[\s\S]*display: grid/);
@@ -163,12 +163,12 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   const css = src("src/styles.css");
   // One width-only variant for the wide app look. No device or orientation checks.
   assert.match(css, /@custom-variant app-wide \{\s*@media \(min-width: 900px\) \{\s*html\[data-channel="app"\] & \{\s*@slot;/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*html\[data-channel="app"\] \.ke-page \{\s*max-width: min\(100%, 1040px\);/);
+  assert.match(css, /\.ke-page \{\s*width: 100%;/);
   // The old 1024px -> 880px step is gone: 900+ covers it.
   assert.doesNotMatch(css, /\.ke-page \{\s*max-width: 880px/);
   assert.doesNotMatch(css, /max-width: 880px/);
-  // Same tabs in every pose: a rail when wider than tall, the bottom bar otherwise.
-  assert.match(css, /@media \(min-width: 768px\) and \(min-aspect-ratio: 6\/5\) \{[\s\S]*\[data-ke="app-tab-bar"\][\s\S]*flex-direction: column/);
+  // Same tabs on a tablet in either pose: a floating side rail. Phones keep the bottom pill.
+  assert.match(css, /@media \(min-width: 700px\) and \(min-height: 600px\) \{[\s\S]*\[data-ke="app-tab-bar"\][\s\S]*flex-direction: column/);
   assert.match(css, /\[data-ke="shell-frame"\]:has\(> \[data-ke="app-tab-bar"\]\)/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*html\[data-channel="app"\] \[data-ke="app-tab-bar"\],/);
   assert.doesNotMatch(css, /orientation:\s*(landscape|portrait)/);
@@ -236,7 +236,7 @@ test("iPhone Duo poses are in the fold pass", () => {
   assert.match(fold, /runDuoPass/);
   assert.match(fold, /R3T 2N2/);
   for (const file of ["scripts/fold-resize.mjs", "scripts/ipad-viewports.mjs", "scripts/store-viewports.mjs", "scripts/phone-viewports.mjs"]) {
-    assert.match(src(file), /if \(width >= 900\) return Math\.min\(width, 1040\);/);
+    assert.match(src(file), /return width;/);
     assert.doesNotMatch(src(file), /return 880/);
   }
 });

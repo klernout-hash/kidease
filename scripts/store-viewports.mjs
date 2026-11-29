@@ -87,9 +87,7 @@ export const DUO_POSES = [
 export const DUO_CREASE_X = 475;
 
 export function pageCap(width) {
-  // App look: 720 on a tablet, then the full width up to 1040 from 900 (inner foldable display, iPad landscape).
-  if (width >= 900) return Math.min(width, 1040);
-  if (width >= 768) return 720;
+  // App pages fill the window. The side rail insets tablet content in the shell.
   return width;
 }
 
@@ -100,9 +98,12 @@ export function expectedShape(width, height) {
   return "tall";
 }
 
-function expectedChannel(store, width) {
-  if (store === "microsoft") return width < 1024 ? "app" : "website";
-  return "app";
+function expectedChannel(store, width, path = "/") {
+  if (store !== "microsoft") return "app";
+  const bare = path.startsWith("/fr/") ? path.slice(3) : path === "/fr" ? "/" : path;
+  const desk = bare === "/" || ["/search", "/daycare", "/parent", "/provider", "/inbox", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"].some((prefix) => bare === prefix || bare.startsWith(`${prefix}/`) || bare.startsWith(`${prefix}-`));
+  if (desk) return "app";
+  return width < 1024 ? "app" : "website";
 }
 
 /** v1 payments are off in every store, so the boot script marks those shells native. */
@@ -193,7 +194,7 @@ async function sweepSizes(page, base, viewports, problems) {
           {
             safe: safeFor(vp),
             shape: expectedShape(vp.width, vp.height),
-            channel: expectedChannel(vp.store, vp.width),
+            channel: expectedChannel(vp.store, vp.width, path),
             runtime: expectedRuntime(),
             store: vp.store,
           },
@@ -201,13 +202,13 @@ async function sweepSizes(page, base, viewports, problems) {
         for (const note of found.notes) problems.push(`${label} ${note}`);
         if (vp.width >= 768 && CAPPED.has(path) && found.pageWidth != null) {
           const cap = pageCap(vp.width);
-          const channel = expectedChannel(vp.store, vp.width);
+          const channel = expectedChannel(vp.store, vp.width, path);
           if (channel === "app" && found.pageWidth > cap + 1) problems.push(`${label} page ${found.pageWidth}>${cap}`);
           if (channel === "website" && vp.width >= 1280 && found.pageWidth < vp.width - 80) {
             problems.push(`${label} desktop-capped ${found.pageWidth}`);
           }
         }
-        if (path === "/" && expectedChannel(vp.store, vp.width) === "website" && vp.width >= 1024 && found.desktop) {
+        if (path === "/" && expectedChannel(vp.store, vp.width, path) === "website" && vp.width >= 1024 && found.desktop) {
           // Store shells are runtime native, so the desktop explainer stays hidden at every width.
           const shown = found.desktop.video !== "none" && found.desktop.video !== "missing";
           if (shown) problems.push(`${label} desktop-video ${found.desktop.video}`);

@@ -47,9 +47,7 @@ function expectedShape(width, height) {
 }
 
 function pageCap(width) {
-  // App look: 720 on a tablet, then the full width up to 1040 from 900 (inner foldable display, iPad landscape).
-  if (width >= 900) return Math.min(width, 1040);
-  if (width >= 768) return 720;
+  // App pages fill the window. The side rail insets tablet content in the shell.
   return width;
 }
 

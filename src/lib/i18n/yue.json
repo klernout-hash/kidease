@@ -3811,5 +3811,17 @@
   "voiceNoMic": "搵唔到咪高峰。請駁一個或者用手機。",
   "reportNameRequired": "請輸入你嘅名。",
   "reportEmailInvalid": "請輸入電郵，例如 name@example.ca。",
-  "reportMessageRequired": "話俾我哋知呢個資料有咩問題。"
+  "reportMessageRequired": "話俾我哋知呢個資料有咩問題。",
+  "navMe": "Me",
+  "navMyRoom": "My room",
+  "navOverview": "Overview",
+  "navQueue": "Queue",
+  "navCentres": "Centres",
+  "navUsers": "Users",
+  "navInspections": "Inspections",
+  "navReports": "Reports",
+  "navHelp": "Help",
+  "navTours": "Tours",
+  "exploreHeadline": "Find licensed daycares near you.",
+  "exploreEyebrow": "Free for families"
 }

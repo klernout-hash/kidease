@@ -839,7 +839,7 @@ export function Listing() {
 
   return (
     <Shell>
-      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(12rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}

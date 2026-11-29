@@ -38,6 +38,7 @@ import { publicListings } from "@/lib/listing-visibility";
 import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
+import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { readLiveSearchFlag } from "@/lib/explore-search";
@@ -272,6 +273,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </span>
         <ResumeVisitCard quiet />
       </div>
+      <ExploreAgeTiles />
       <HeroClaimStrip />
 
       {featuredReady && strip.liveCount > 0 ? (
@@ -317,10 +319,12 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       </div>
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
       <div className="ke-home w-full min-w-0" data-ke="home-discovery-surface">
-      <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] leading-tight tracking-[-0.03em]">
-        {t("tagline")}
+      <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
+        <span className="[[data-desk=1]_&]:hidden">{t("tagline")}</span>
+        <span className="hidden [[data-desk=1]_&]:block">{t("exploreHeadline")}</span>
       </h1>
       <section data-ke="home-search-hero" className="from-soft border-b border-border bg-bg">
+        <p className="ke-gutter mx-auto hidden w-full pt-2 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block">{t("exploreEyebrow")}</p>
         <div className="ke-gutter mx-auto w-full pb-10 pt-2 md:pb-14">
           {featuredSearch}
         </div>

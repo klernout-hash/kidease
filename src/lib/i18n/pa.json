@@ -3811,5 +3811,17 @@
   "voiceNoMic": "ਕੋਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ ਮਿਲਿਆ। ਇੱਕ ਲਗਾਓ ਜਾਂ ਆਪਣਾ ਫ਼ੋਨ ਵਰਤੋ।",
   "reportNameRequired": "ਆਪਣਾ ਨਾਮ ਲਿਖੋ।",
   "reportEmailInvalid": "ਈਮੇਲ ਲਿਖੋ, ਜਿਵੇਂ name@example.ca।",
-  "reportMessageRequired": "ਸਾਨੂੰ ਦੱਸੋ ਕਿ ਇਸ ਸੂਚੀ ਵਿੱਚ ਕੀ ਗਲਤ ਹੈ।"
+  "reportMessageRequired": "ਸਾਨੂੰ ਦੱਸੋ ਕਿ ਇਸ ਸੂਚੀ ਵਿੱਚ ਕੀ ਗਲਤ ਹੈ।",
+  "navMe": "Me",
+  "navMyRoom": "My room",
+  "navOverview": "Overview",
+  "navQueue": "Queue",
+  "navCentres": "Centres",
+  "navUsers": "Users",
+  "navInspections": "Inspections",
+  "navReports": "Reports",
+  "navHelp": "Help",
+  "navTours": "Tours",
+  "exploreHeadline": "Find licensed daycares near you.",
+  "exploreEyebrow": "Free for families"
 }

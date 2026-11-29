@@ -45,7 +45,7 @@ test("P3-16: on portrait tablets the sticky bar reserves room and does not cover
   const at = css.indexOf("@media (min-width: 768px) and (max-width: 1023px) {\n  html:has([data-ke=\"listing-sticky-bar\"]) .ke-listing-page");
   assert.ok(at > 0, "tablet sticky-bar block exists");
   const block = css.slice(at, css.indexOf("\n}\n", at));
-  assert.match(block, /\.ke-listing-page \{\s*padding-bottom: calc\(7rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
+  assert.match(block, /\.ke-listing-page \{\s*padding-bottom: calc\(13rem \+ var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\);/);
   assert.match(block, /scroll-padding-bottom/);
   assert.match(src("src/components/use-help-bubble-position.ts"), /const bottomBars = .*listing-sticky-bar/);
 });
