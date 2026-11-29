@@ -45,6 +45,7 @@ import { MIN_REVIEW_COUNT } from "@/lib/quality";
 import { parentRatingShown } from "@/lib/review-reports";
 import { listingSubsidy } from "@/lib/fee-program";
 import { isOntarioCapMonthly, publicMonthlyFee } from "@/lib/listing-fee";
+import { hasCitedListingFee } from "@/lib/cited-fee";
 import { SubsidyPill } from "@/components/subsidy-pill";
 import { CardMicroPills } from "@/components/card-micro-pills";
 import { SponsoredMark } from "@/components/sponsored-mark";
@@ -241,9 +242,10 @@ export const DaycareCard = memo(function DaycareCard({
   const rawKm = kmBetween(origin, { lat: item.lat, lng: item.lng });
   const distanceKm = isDoorPin(item.lat, item.lng) ? rawKm : null;
   const subsidy = listingSubsidy(item);
+  // KB-55: a monthly fee shows only when it is this listing's own, cited fee.
   const feeOk =
     item.fromPrice > 0 &&
-    (live || Boolean(item.feeConfirmed) || Boolean(subsidy)) &&
+    hasCitedListingFee(item) &&
     publicMonthlyFee(item.fromPrice, item) != null;
   const gaps = liveLookingGaps(item);
   const vacancy = honestVacancy(item);
@@ -302,9 +304,9 @@ export const DaycareCard = memo(function DaycareCard({
   const priceAmount = !showFees
     ? ""
     : subsidy?.subsidy_type === "qc_965"
-    ? frCard ? "9,65 $" : "$9.65"
+    ? money(9.65, locale)
     : subsidy?.subsidy_type === "ten" || subsidy?.subsidy_type === "ten_max"
-      ? frCard ? "10 $" : "$10"
+      ? money(10, locale)
       : feeOk
         ? money(item.fromPrice, locale)
         : "";
@@ -369,7 +371,7 @@ export const DaycareCard = memo(function DaycareCard({
           </p>
           <CardMicroPills item={item} detourOnly />
           {ages ? (
-            <p className="mt-0.5 line-clamp-2 whitespace-normal text-[13px] font-medium leading-5 text-fg" data-ke="card-age-range" title={ages}>
+            <p className="mt-0.5 whitespace-normal break-words text-[13px] font-medium leading-5 text-fg" data-ke="card-age-range" title={ages}>
               {ages}
             </p>
           ) : null}
@@ -485,7 +487,7 @@ export const DaycareCard = memo(function DaycareCard({
                 <span className="font-normal text-muted">{priceUnit}</span>
               </p>
             ) : !priceOnPhoto ? (
-              <p className="min-h-4 text-[12px] leading-4 text-muted">{t("cardGapFees")}</p>
+              <p className="min-h-4 text-[12px] leading-4 text-muted">{t("feeAskCentre")}</p>
             ) : (
               <p className="min-h-4 text-[12px] leading-4">&nbsp;</p>
             )}

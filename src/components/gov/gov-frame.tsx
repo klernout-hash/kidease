@@ -36,6 +36,7 @@ export function GovFrame({
   onFilter: onFilterProp,
   onSearch: onSearchProp,
   search: searchProp,
+  summary,
   children,
 }: {
   locale: GovLocale;
@@ -53,6 +54,7 @@ export function GovFrame({
   search?: string;
   onSearch?: (value: string) => void;
   onFilter?: (next: { region?: string; city?: string }) => void;
+  summary?: ReactNode;
   children: ReactNode;
 }) {
   const copy = govCopy(locale);
@@ -76,7 +78,7 @@ export function GovFrame({
   const searchNeedle = search.trim().toLowerCase();
   const townMatches = govTownMatches(cities, search);
   return (
-    <div className="w-full min-h-dvh overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+    <div className={`w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] ${page === "settings" ? "" : "min-h-dvh"}`}>
       <a href="#gov-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2">
         {title}
       </a>
@@ -156,13 +158,14 @@ export function GovFrame({
           </div>
         ) : null}
       </nav>
-      <main id="gov-main" className="mx-auto w-full max-w-5xl px-4 pb-16" data-ke="gov-dashboard">
+      <main id="gov-main" className={`mx-auto w-full max-w-5xl px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
         <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
         <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
         <p className="mt-1 text-base" data-ke="gov-as-of" suppressHydrationWarning>
           {copy.asOf} {asOf}
         </p>
+        {summary}
         {regions ? (
         <div className={`sticky ${groupPages.length > 1 ? "top-28" : "top-14"} z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3`} data-ke="gov-filters">
           <label className="block text-sm font-medium" htmlFor="gov-search">

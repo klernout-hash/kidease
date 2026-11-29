@@ -130,8 +130,14 @@ const EN = {
   deleteAccount: "Delete account",
   language: "Français",
   demo: "Demo account. Read only. Numbers are real directory counts, with small groups hidden.",
-  nativeTitle: "This desk is on the website",
-  nativeBody: "The phone app does not include the government desk. Open kidease.ca/gov in a browser.",
+  nativeTitle: "The Government desk is on the website",
+  nativeBody: "This app does not include the Government desk. Open kidease.ca in a web browser to use it.",
+  nativeOpenWebsite: "Open kidease.ca",
+  nativeSignedOut: "You are signed out of the app.",
+  unavailableTitle: "This page is not available for your account",
+  unavailableBody: "You are signed in, but this page is not part of your account. Your own pages are one tap away.",
+  unavailableHome: "Go to my home page",
+  unavailableHelp: "Need help? Contact us",
   home: "KidEase home",
   reportTitle: "KidEase government report",
   suppressed: "Hidden",
@@ -264,12 +270,18 @@ const FR = {
   overviewLink: "Aperçu",
   areasLink: "Totaux par zone",
   workforceLink: "Personnel",
-  signOut: "Fermer la session",
+  signOut: "Déconnexion",
   deleteAccount: "Supprimer le compte",
   language: "English",
   demo: "Compte démo. Lecture seule. Les chiffres sont de vraies fiches, et les petits groupes sont cachés.",
-  nativeTitle: "Ce bureau est sur le site web",
-  nativeBody: "L’appli téléphone n’inclut pas le bureau des gouvernements. Ouvrez kidease.ca/gov dans un navigateur.",
+  nativeTitle: "Le bureau gouvernemental est sur le site web",
+  nativeBody: "Cette appli n’inclut pas le bureau gouvernemental. Ouvrez kidease.ca dans un navigateur pour l’utiliser.",
+  nativeOpenWebsite: "Ouvrir kidease.ca",
+  nativeSignedOut: "Votre session est fermée dans l’appli.",
+  unavailableTitle: "Cette page n’est pas offerte pour votre compte",
+  unavailableBody: "Vous êtes connecté, mais cette page ne fait pas partie de votre compte. Vos propres pages sont à portée de main.",
+  unavailableHome: "Aller à ma page d’accueil",
+  unavailableHelp: "Besoin d’aide? Contactez-nous",
   home: "Accueil KidEase",
   reportTitle: "Rapport gouvernement KidEase",
   suppressed: "Caché",
@@ -289,6 +301,19 @@ export function feeBucketLabel(bucket: string, locale: GovLocale): string {
   if (bucket === "800_1199") return copy.fee800;
   if (bucket === "1200_plus") return copy.fee1200;
   return bucket;
+}
+
+/**
+ * N-31 / P0-6 / N-08: the Government screen inside the store apps, until
+ * in-app Government ships. "Open kidease.ca" opens the real desk in the
+ * system browser (never inside this WebView). Sign out goes to the main
+ * sign-in page: /gov/login in the app would only show this note again.
+ */
+export function govNativeNoteLinks(locale: GovLocale): { websiteUrl: string; signOutTo: string } {
+  return {
+    websiteUrl: `https://www.kidease.ca${govPath(locale)}`,
+    signOutTo: locale === "fr" ? "/fr/login" : "/login",
+  };
 }
 
 export function govPath(locale: GovLocale, leaf: "" | "login" = ""): string {

@@ -77,8 +77,7 @@ import { ChipButton } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
 import { LocationConsentCard } from "@/components/location-consent";
 import { DualAnchorBar } from "@/components/dual-anchor-bar";
-import { ExploreSearchBar } from "@/components/explore-search-bar";
-import { MobileSearchResults } from "@/components/mobile-search-sheet";
+import { MobileSearchResults, type SearchSheetPlace } from "@/components/mobile-search-sheet";
 import { draftFromParams, mergeMobileSearchParams, type MobileSearchParams } from "@/lib/mobile-search-v2";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { resolveLocationQuery } from "@/components/place-search";
@@ -122,7 +121,6 @@ import {
   type SearchAge,
 } from "@/lib/now-loops";
 import {
-  RAIL_AGES,
   isCareType,
   isRailAge,
   matchesRailAge,
@@ -162,7 +160,7 @@ import { activeFilterLabel, declaredDetailFilters } from "@/lib/search-active-fi
 import { CityHubLinks } from "@/components/city-hub-links";
 import { cityHubDefForPlace, cityHubPath } from "@/lib/city-hubs";
 import { normalizeProvinceCode } from "@/lib/location-lock";
-import { EXPLORE_AGE_RAIL_COPY, preferCompleteCards } from "@/lib/explore-category-rails";
+import { preferCompleteCards } from "@/lib/explore-category-rails";
 import { dismissPopovers } from "@/lib/dismiss-popovers";
 import { MARKETING_PAGE_SEO, MARKETING_PAGE_SEO_FR, pageSeoHead } from "@/lib/page-seo";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
@@ -518,6 +516,14 @@ export function SearchScreen({
   const [refreshing, setRefreshing] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [filters, setFilters] = useState(false);
+  const closeFilters = useCallback(() => {
+    setFilters(false);
+    requestAnimationFrame(() => {
+      const toggles = document.querySelectorAll<HTMLElement>('[data-ke="msv2-filters"], [data-ke="explore-filters-toggle"]');
+      Array.from(toggles).find((button) => button.getClientRects().length > 0)?.focus();
+    });
+  }, []);
+
   useEffect(() => {
     if (!filters) return;
     const frame = requestAnimationFrame(() => {
@@ -525,16 +531,18 @@ export function SearchScreen({
       title?.focus({ preventScroll: true });
       title?.scrollIntoView({ block: "start", behavior: "auto" });
     });
-    return () => cancelAnimationFrame(frame);
-  }, [filters]);
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      closeFilters();
+    }
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [filters, closeFilters]);
 
-  function closeFilters() {
-    setFilters(false);
-    requestAnimationFrame(() => {
-      const toggles = document.querySelectorAll<HTMLElement>('[data-ke="msv2-filters"], [data-ke="explore-filters-toggle"]');
-      Array.from(toggles).find((button) => button.getClientRects().length > 0)?.focus();
-    });
-  }
   const [need, setNeed] = useState("");
   const [matchNote, setMatchNote] = useState<string | null>(null);
   const [matchBusy, setMatchBusy] = useState(false);
@@ -573,6 +581,7 @@ export function SearchScreen({
   const [anchorsHydrated, setAnchorsHydrated] = useState(false);
   const locationConsent = useAppStore((s) => s.locationConsent);
   const setLocationConsent = useAppStore((s) => s.setLocationConsent);
+  const [locationPermissionRevision, refreshLocationPermission] = useState(0);
   const [askLocation, setAskLocation] = useState(false);
   const [mapEnabled, setMapEnabled] = useState(false);
   const publicMap = useRuntimeSwitches().publicMap;
@@ -586,7 +595,7 @@ export function SearchScreen({
   const mapGate = useRef(createSearchRequestGate());
   const pageAbort = useRef<AbortController | null>(null);
   const mapAbort = useRef<AbortController | null>(null);
-  useLivePresence(locationConsent === "granted");
+  useLivePresence(locationConsent === "granted", locationPermissionRevision);
 
   const splitMap = useSplitMap() && storeChannel !== "huawei";
   const showSplitMap = splitMap && view !== "map";
@@ -647,11 +656,9 @@ export function SearchScreen({
         memoryLoaded.current = true;
         return;
       }
-      let memory = readSearchMemory(window.localStorage.getItem(SEARCH_MEMORY_KEY));
-      if (user?.id) {
-        const remote = await loadSearchMemory().catch(() => null);
-        if (remote && remote.enabled && remote.memory) memory = remote.memory;
-      }
+      const memory = user?.id
+        ? (await loadSearchMemory().catch(() => null))?.memory
+        : readSearchMemory(window.localStorage.getItem(SEARCH_MEMORY_KEY));
       if (!live) return;
       memoryLoaded.current = true;
       if (!memory) return;
@@ -666,7 +673,7 @@ export function SearchScreen({
   }, [userPending, user?.id, incoming, setAgeGroup, setOrigin, setQuery]);
 
   useEffect(() => {
-    if (!memoryLoaded.current) return;
+    if (!memoryLoaded.current || userPending) return;
     const memory = parseSearchMemory({
       label: origin.label,
       lat: origin.lat,
@@ -675,9 +682,9 @@ export function SearchScreen({
       budgetMonthly: Number(budgetMonthly) || null,
     });
     if (!memory) return;
-    window.localStorage.setItem(SEARCH_MEMORY_KEY, JSON.stringify(memory));
     if (user?.id) void saveSearchMemory({ data: memory }).catch(() => undefined);
-  }, [origin.label, origin.lat, origin.lng, ageGroup, budgetMonthly, user?.id]);
+    else window.localStorage.setItem(SEARCH_MEMORY_KEY, JSON.stringify(memory));
+  }, [origin.label, origin.lat, origin.lng, ageGroup, budgetMonthly, user?.id, userPending]);
 
   useEffect(() => {
     if (readLiveSearchFlag(incoming.live)) setClaimVerifiedOnly(true);
@@ -1074,7 +1081,7 @@ export function SearchScreen({
   ) : (
     <div className="text-sm text-muted" role="status" data-ke="search-map-count">
       <p>{searchMapCount(
-        currentMapResult.pins.length > 0 ? currentMapResult.pins.length : resultTotal,
+        searchMapPins.length,
         Math.max(currentMapResult.total, resultTotal),
         currentMapResult.evidence,
         locale,
@@ -1085,7 +1092,7 @@ export function SearchScreen({
           <Button type="button" variant="secondary" size="sm" onClick={retrySearch} disabled={refreshing}>{mapCoverage.retry}</Button>
           <Link to={localePath("/", locale)} search={{ change: "1" }} className="inline-flex min-h-11 items-center underline">{mapCoverage.changeArea}</Link>
         </div>
-      ) : currentMapResult.pins.length < currentMapResult.total ? (
+      ) : searchMapPins.length < currentMapResult.total ? (
         <p>{locale === "fr" ? "Certaines fiches ne sont pas affichées sur la carte." : "Some listings are not shown on the map."}</p>
       ) : null}
     </div>
@@ -1362,28 +1369,21 @@ export function SearchScreen({
     setRecentSearches(readRecentSearches());
   }, []);
 
-  async function applyQuery(typed?: string) {
+  async function applyQuery(typed?: string, resolved?: Parameters<typeof applyPlace>[0]) {
     const label = (typed ?? query).trim();
     if (label) {
-      const hit = await resolveLocationQuery(label);
+      const hit = resolved ?? await resolveLocationQuery(label);
       if (hit) {
         // Keep "R3C 0A1" in the URL and box. The FSA city label ("Winnipeg, MB")
         // would turn a radius search into a whole-city search.
         const postal = postalSearchLabel(label);
         applyPlace(postal ? { ...hit, label: postal } : hit, label);
-        return;
+        return true;
       }
-      noteSearch(label);
-      const kept = (incoming.q || origin.label || "").trim();
-      writeExploreSearch({
-        q: kept || undefined,
-        name: label,
-        from: needBy,
-        to: needUntil,
-      });
-      return;
+      return false;
     }
     writeExploreSearch({ q: origin.label, name: nameQuery, from: needBy, to: needUntil });
+    return true;
   }
 
   function followDevice(pos: { lat: number; lng: number; accuracyM?: number }) {
@@ -1405,8 +1405,13 @@ export function SearchScreen({
       return;
     }
     const pos = await getDeviceLocation({ precise: true });
-    if (pos) followDevice(pos);
-    else setLocationConsent("denied");
+    if (pos) {
+      // The OS may have just granted permission while app consent stayed granted.
+      refreshLocationPermission((revision) => revision + 1);
+      followDevice(pos);
+    } else {
+      setLocationConsent("denied");
+    }
   }
 
   async function allowLocation() {
@@ -2056,7 +2061,10 @@ export function SearchScreen({
   const mobileDraft = useMemo(
     () =>
       draftFromParams({
-        q: incoming.q,
+        q: incoming.q || incoming.city,
+        name: incoming.name,
+        start: incoming.start,
+        km: radiusKm,
         from: incoming.from,
         to: incoming.to,
         age: incoming.age,
@@ -2069,16 +2077,21 @@ export function SearchScreen({
         inclusive: incoming.inclusive,
         spoken: incoming.spoken,
       }),
-    [incoming],
+    [incoming, radiusKm],
   );
-  function commitMobileSearch(params: MobileSearchParams) {
+  function commitMobileSearch(params: MobileSearchParams, place?: SearchSheetPlace) {
+    if (place) {
+      setAnchorMode("home");
+      setOrigin({ ...place, explicit: true }, place.source);
+      setQuery(place.label);
+    }
+    if (params.q) noteSearch(params.q);
     void navigate({
       search: (previous) => mergeMobileSearchParams(previous, params),
       // SearchSheet owns the temporary history entry while it is open.
       replace: true,
     });
   }
-  const mobileRows = visualItems;
 
   const safeNextPage = nextPage !== null && nextPage > resultPage && nextPage <= SEARCH_PAGE_MAX ? nextPage : null;
   const listingPagination = items !== null && (safeNextPage !== null || resultPage > 1 || pageLimitReached) ? (
@@ -2115,123 +2128,90 @@ export function SearchScreen({
     <SearchCardWorkProvider value={commuteAnchorOn ? workForSearch : null}>
     <Shell>
       <div className="ke-dense ke-gutter mx-auto max-w-7xl pb-6 pt-2">
-        {boot.mobileSearchV2 ? (
-          <div className="contents md:hidden">
-            <MobileSearchResults
-              draft={mobileDraft}
-              nearYou={nearYou}
-              countLabel={items === null || refreshing ? t("searchCountLoading") : mobileRows.length !== visualItems.length
-                ? locale === "fr" ? `${mobileRows.length} centres affichés sur cette page` : `${mobileRows.length} centres shown on this page`
-                : searchCountLine}
-              onCommit={commitMobileSearch}
-              onFilters={() => setFilters((open) => !open)}
-              filtersOpen={filters}
-              filterCount={sheetFilterCount}
-              mapOn={view === "map"}
-              onMap={() => {
-                dismissPopovers();
-                setView(view === "map" ? "list" : "map");
-              }}
-              chips={[
-                {
-                  id: "open",
-                  label: t("filterOpen"),
-                  on: openingsOn,
-                  onToggle: () => writeRailSelection({ openings: !openingsOn }),
-                },
-                {
-                  id: "licensed",
-                  label: t("msv2Licensed"),
-                  on: licensedChip,
-                  onToggle: () => setLicensedChip((on) => !on),
-                },
-                {
-                  id: "subsidy",
-                  label: t("msv2SubsidyChip"),
-                  on: incoming.subsidy === "1",
-                  onToggle: () =>
-                    writePioneer({
-                      ...parsePioneerSearch(incoming as Record<string, unknown>),
-                      subsidy: incoming.subsidy === "1" ? undefined : "1",
-                    }),
-                },
-                {
-                  id: "infant",
-                  label: t("msv2Infant"),
-                  on: selectedAges.includes("infant"),
-                  onToggle: () => writeAgeSearch("infant"),
-                },
-                {
-                  id: "toddler",
-                  label: t("msv2Toddler"),
-                  on: selectedAges.includes("toddler"),
-                  onToggle: () => writeAgeSearch("toddler"),
-                },
-                {
-                  id: "preschool",
-                  label: t("msv2Preschool"),
-                  on: selectedAges.includes("preschool"),
-                  onToggle: () => writeAgeSearch("preschool"),
-                },
-                {
-                  id: "meals",
-                  label: t("msv2Meals"),
-                  on: incoming.meals === "1",
-                  onToggle: () =>
-                    writePioneer({
-                      ...parsePioneerSearch(incoming as Record<string, unknown>),
-                      meals: incoming.meals === "1" ? undefined : "1",
-                    }),
-                },
-                {
-                  id: "french",
-                  label: t("filterFrench"),
-                  on: (incoming.spoken || "").split(",").includes("fr"),
-                  onToggle: () => {
-                    const current = parsePioneerSearch(incoming as Record<string, unknown>);
-                    const langs = (current.spoken || "").split(",").filter((part) => part && part !== "fr");
-                    const has = (current.spoken || "").split(",").includes("fr");
-                    writePioneer({ ...current, spoken: has ? langs.join(",") || undefined : [...langs, "fr"].join(",") });
-                  },
-                },
-                {
-                  id: "top",
-                  label: t("msv2TopRated"),
-                  on: topRatedChip,
-                  onToggle: () => setTopRatedChip((on) => !on),
-                },
-              ]}
-            />
-          </div>
-        ) : null}
-        <div className={boot.mobileSearchV2 ? "max-md:hidden" : undefined}>
-        <ExploreSearchBar
-          className="mt-2"
-          startCollapsed
-          values={{ where: query, name: nameQuery, from: needBy, to: needUntil }}
+        <MobileSearchResults
+          draft={mobileDraft}
           origin={origin}
-          radiusKm={shownRadius}
-          onRadiusChange={setRadiusKm}
-          start={searchStart ?? ""}
-          childSummary={selectedAges.map((age) => t(EXPLORE_AGE_RAIL_COPY[age])).join(", ")}
-          childAges={RAIL_AGES.map((age) => ({
-            id: age,
-            label: t(EXPLORE_AGE_RAIL_COPY[age]),
-            on: selectedAges.includes(age),
-          }))}
-          onChildAge={(id) => {
-            if (isRailAge(id)) writeAgeSearch(id);
+          nearYou={nearYou}
+          countLabel={boot.mobileSearchV2 ? (items === null || refreshing ? t("searchCountLoading") : searchCountLine) : ""}
+          showMobileActions={boot.mobileSearchV2}
+          onCommit={commitMobileSearch}
+          onFilters={() => setFilters((open) => !open)}
+          filtersOpen={filters}
+          filterCount={sheetFilterCount}
+          mapOn={view === "map"}
+          onMap={() => {
+            dismissPopovers();
+            setView(view === "map" ? "list" : "map");
           }}
-          onWhereChange={setQuery}
-          onWhereResolved={applyPlace}
-          onNameChange={setNameQuery}
-          onDatesChange={({ from, to }) => {
-            setNeedBy(from);
-            setNeedUntil(to);
-          }}
-          onStartChange={(start) => writeNowLoopSearch({ start })}
-          onLocate={() => void geo()}
-          onSubmit={(typed) => void applyQuery(typed)}
+          chips={[
+            {
+              id: "open",
+              label: t("filterOpen"),
+              on: openingsOn,
+              onToggle: () => writeRailSelection({ openings: !openingsOn }),
+            },
+            ...(boot.mobileSearchV2 && appChannel ? [{
+              id: "licensed",
+              label: t("msv2Licensed"),
+              on: licensedChip,
+              onToggle: () => setLicensedChip((on) => !on),
+            }] : []),
+            {
+              id: "subsidy",
+              label: t("msv2SubsidyChip"),
+              on: incoming.subsidy === "1",
+              onToggle: () =>
+                writePioneer({
+                  ...parsePioneerSearch(incoming as Record<string, unknown>),
+                  subsidy: incoming.subsidy === "1" ? undefined : "1",
+                }),
+            },
+            {
+              id: "infant",
+              label: t("msv2Infant"),
+              on: selectedAges.includes("infant"),
+              onToggle: () => writeAgeSearch("infant"),
+            },
+            {
+              id: "toddler",
+              label: t("msv2Toddler"),
+              on: selectedAges.includes("toddler"),
+              onToggle: () => writeAgeSearch("toddler"),
+            },
+            {
+              id: "preschool",
+              label: t("msv2Preschool"),
+              on: selectedAges.includes("preschool"),
+              onToggle: () => writeAgeSearch("preschool"),
+            },
+            {
+              id: "meals",
+              label: t("msv2Meals"),
+              on: incoming.meals === "1",
+              onToggle: () =>
+                writePioneer({
+                  ...parsePioneerSearch(incoming as Record<string, unknown>),
+                  meals: incoming.meals === "1" ? undefined : "1",
+                }),
+            },
+            {
+              id: "french",
+              label: t("filterFrench"),
+              on: (incoming.spoken || "").split(",").includes("fr"),
+              onToggle: () => {
+                const current = parsePioneerSearch(incoming as Record<string, unknown>);
+                const langs = (current.spoken || "").split(",").filter((part) => part && part !== "fr");
+                const has = (current.spoken || "").split(",").includes("fr");
+                writePioneer({ ...current, spoken: has ? langs.join(",") || undefined : [...langs, "fr"].join(",") });
+              },
+            },
+            ...(boot.mobileSearchV2 && appChannel ? [{
+              id: "top",
+              label: t("msv2TopRated"),
+              on: topRatedChip,
+              onToggle: () => setTopRatedChip((on) => !on),
+            }] : []),
+          ]}
         />
         <div className="mt-1 flex flex-wrap items-start gap-x-4">
         {recentSearches.length ? (
@@ -2243,7 +2223,9 @@ export function SearchScreen({
                   key={item.label}
                   type="button"
                   className="inline-flex min-h-11 max-w-full items-center rounded-full bg-surface px-3 text-sm ring-1 ring-border"
-                  onClick={() => void applyQuery(item.label)}
+                  onClick={async () => {
+                    if (!(await applyQuery(item.label))) toast.error(t("searchWhereNotFound"));
+                  }}
                 >
                   <span className="truncate">{item.label}</span>
                 </button>
@@ -2252,7 +2234,6 @@ export function SearchScreen({
           </details>
         ) : null}
         <SmartMatchEntry inline quiet />
-        </div>
         </div>
         <div className={cn("mt-2 flex items-end justify-between gap-3 max-md:flex-wrap max-md:gap-y-1", boot.mobileSearchV2 && "max-md:hidden")}>
           <div className="min-w-0 max-md:max-w-full max-md:flex-1 max-md:basis-[min(100%,12rem)]">
@@ -2352,7 +2333,7 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        <div className="ke-explore-filter-sticky mt-3" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
+        <div className="ke-explore-filter-strip mt-3" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
         <ExploreFilterBar
           listingCount={items !== null ? resultCount : undefined}
           liveOn={liveOn}
@@ -2624,7 +2605,7 @@ export function SearchScreen({
                 <div className="h-[min(40dvh,28rem)] min-h-52 overflow-hidden rounded-2xl ring-1 ring-border" data-ke="msv2-map">
                   <Suspense fallback={<div className="ke-skel size-full" aria-hidden="true" />}>
                     <MapView
-                      items={mobileRows}
+                      items={visualItems}
                       {...mapScope}
                       origin={mapOrigin}
                       placeLabel={whereLabel || origin.label}
@@ -2642,7 +2623,7 @@ export function SearchScreen({
               ) : null
             ) : null}
             <div data-ke="msv2-list" className="mt-3 min-w-0 bg-bg pb-6">
-              {items === null ? <p className="px-1 text-sm text-muted">{t("searchCountLoading")}</p> : mobileRows.length === 0 ? (
+              {items === null ? <p className="px-1 text-sm text-muted">{t("searchCountLoading")}</p> : visualItems.length === 0 ? (
                 <EmptyState
                   title={emptyState.title}
                   body={emptyState.body}
@@ -2655,7 +2636,7 @@ export function SearchScreen({
                 />
               ) : (
                 <DaycareTypeRails
-                  items={mobileRows}
+                  items={visualItems}
                   visual
                   eagerThumbs
                   labelFar={nameSearch}

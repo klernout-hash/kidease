@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { DeskSwitcher } from "@/components/desk-switcher";
 import { Plus, Star } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AppStoreStatus } from "@/components/app-store-status";
@@ -8,7 +9,6 @@ import { LanguageSelect } from "@/components/language-select";
 import { FirstRunMenuLinks } from "@/components/first-run";
 import { HistoryBack } from "@/components/history-back";
 import { MenuGlyph, MenuRow } from "@/components/menu-row";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ShareKidEaseButton } from "@/components/share-button";
 import { useRoleChrome } from "@/components/role-chrome";
 import { useSessionDesks } from "@/components/session-desks";
@@ -32,8 +32,10 @@ import { useInNativeShell, useStoreChannel } from "@/lib/use-native-shell";
 import { useMounted } from "@/lib/use-mounted";
 import { useCopy } from "@/lib/use-copy";
 import { useAirbnbUi } from "@/lib/use-airbnb-ui";
-import { PhoneCategoryMenu } from "@/components/phone-category-menu";
+import { OwnerComplianceMenu, PhoneCategoryMenu } from "@/components/phone-category-menu";
 import { MonthBars } from "@/components/month-bars";
+import { TimeZoneSetting } from "@/components/time-zone-setting";
+import { HapticsSetting } from "@/components/haptics-setting";
 
 const AppearanceControl = lazy(() =>
   import("@/components/appearance-control").then((m) => ({ default: m.AppearanceControl })),
@@ -69,12 +71,13 @@ export function AppMenuScreen({
   const highlight = menuHighlight({ role: chrome.role, ownsCentre, currentDesk });
   const ownsListing = chrome.ownedSlugs.length > 0 || session?.centreOwner === true;
   const staffViewer = session?.centreRole === "staff" || session?.centreRole === "read_only";
-  const hostCards = highlight === "create" && ownsListing && !staffViewer;
+  const showCreate = highlight === "create" && Boolean(session) && !staffViewer;
+  const hostCards = showCreate && ownsListing;
   const signedIn = Boolean(user) || chrome.signedIn;
 
   if (section) {
     return (
-      <main className="ke-menu-main ke-screen-enter ke-gutter mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col pb-6 pt-6" data-ke="app-menu" data-section={section}>
+      <main className="ke-menu-main ke-screen-enter ke-gutter mx-auto flex w-full max-w-lg flex-col pb-5 pt-6" data-ke="app-menu" data-section={section}>
         <HistoryBack fallbackHref={menuDeskPath(pathname)} fallbackLabel={t("navMenu")} fallbackAria={t("backToMenu")} marker="menu-section-back" />
         <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] [font-family:system-ui,Segoe_UI,sans-serif]">{t(GROUP_COPY[section].title)}</h1>
         <nav className="ke-menu-group mt-4" aria-label={t(GROUP_COPY[section].title)}>
@@ -108,17 +111,17 @@ export function AppMenuScreen({
     <>
       {airbnb ? (
         <div className="ke-airbnb-phone-only">
-          <PhoneCategoryMenu host={highlight === "create"} />
+          <PhoneCategoryMenu host={showCreate} />
         </div>
       ) : null}
-      <main className={`ke-menu-main ke-screen-enter ke-gutter mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col pb-6 pt-6${airbnb ? " ke-airbnb-hide-phone" : ""}`} data-ke="app-menu" data-role={chrome.role}>
+      <main className={`ke-menu-main ke-screen-enter ke-gutter mx-auto flex w-full max-w-lg flex-col pb-5 pt-6${airbnb ? " ke-airbnb-hide-phone" : ""}`} data-ke="app-menu" data-role={chrome.role}>
       {airbnb ? (
         <p className="text-[1.75rem] font-semibold tracking-[-0.03em] [font-family:system-ui,Segoe_UI,sans-serif]">{t("navMenu")}</p>
       ) : (
         <h1 className="text-[1.75rem] font-semibold tracking-[-0.03em] [font-family:system-ui,Segoe_UI,sans-serif]">{t("navMenu")}</h1>
       )}
       {hostCards ? <HostCards initialEarnings={earnings} initialInsights={insights} /> : null}
-      {highlight === "create" && !staffViewer ? (
+      {showCreate ? (
         <Link
           to={providerDeskPath(pathname)}
           search={{ desk: "listings" }}
@@ -157,6 +160,7 @@ export function AppMenuScreen({
         </Link>
       )}
 
+      <OwnerComplianceMenu ownerDesk={showCreate} />
       <nav className="ke-menu-group mt-6" aria-label={t("navMenu")}>
         {user && highlight !== "create" ? (
           <MenuRow to={menuDeskPath(pathname)} search={{ screen: "payments" }} label={t("earningsPayments")} icon="terms" marker="payments" />
@@ -202,7 +206,7 @@ export function AppMenuScreen({
             marker="notification-settings"
           />
         ) : null}
-        <RoleSwitchPill />
+        <DeskSwitcher />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "resources" }} label={t("menuResources")} icon="daycare" marker="resources" />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "guides" }} label={t("menuGuides")} icon="howItWorks" marker="guides" />
         <MenuRow to={menuDeskPath(pathname)} search={{ section: "help" }} label={t("menuGetHelp")} icon="help" marker="help" />
@@ -239,19 +243,15 @@ export function AppMenuScreen({
             </Suspense>
           </div>
         </div>
+        <TimeZoneSetting />
+        <HapticsSetting />
         <ShareKidEaseButton appearance="row" />
       </nav>
       <AppStoreStatus compact />
 
       {user ? (
-        <div className="relative z-[45] mt-auto flex flex-col gap-3 pt-8 pb-[max(3.25rem,env(safe-area-inset-bottom))]" data-ke="menu-account-actions">
-          <Link
-            to={localePath("/delete-account", locale)}
-            data-ke="menu-delete-account"
-            className="flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm font-semibold text-fg ring-1 ring-border touch-manipulation"
-          >
-            {t("deleteAccount")}
-          </Link>
+        <div className="mt-6 flex flex-col gap-3" data-ke="menu-account-actions">
+          {/* N-37: Sign out comes first. It is never below Delete account. */}
           <button
             type="button"
             data-ke="menu-sign-out"
@@ -261,6 +261,13 @@ export function AppMenuScreen({
             <MenuGlyph id="logout" className="text-bg" />
             {t("signOut")}
           </button>
+          <Link
+            to={localePath("/delete-account", locale)}
+            data-ke="menu-delete-account"
+            className="flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm font-semibold text-fg ring-1 ring-border touch-manipulation"
+          >
+            {t("deleteAccount")}
+          </Link>
         </div>
       ) : null}
     </main>

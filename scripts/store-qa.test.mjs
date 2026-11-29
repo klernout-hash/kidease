@@ -49,7 +49,8 @@ test("listing, turnstile, login, radius, contact, and the menu match the QA note
   assert.match(listing, /isTransientListingError/);
   assert.match(listing, /listingRetry/);
   assert.match(listing, /data-ke=\{retrying \? "listing-retry"/);
-  assert.match(listing, /md:hidden/);
+  // P3-16: the phone action bar now covers portrait tablets too (hidden from lg).
+  assert.match(listing, /lg:hidden/);
   assert.match(listing, /data-ke="listing-action-summary"/);
   assert.match(listing, /w-full whitespace-normal/);
   assert.match(src("src/lib/use-copy.ts"), /useCallback/);
@@ -64,10 +65,8 @@ test("listing, turnstile, login, radius, contact, and the menu match the QA note
   assert.match(login, /showAdminCopy = urlOperator && sessionEmail/);
   assert.match(login, /href="\/parent" className="[^"]*text-fg/);
   assert.doesNotMatch(login, /href="\/parent" className="[^"]*text-subtle/);
-  const radius = src("src/components/explore-search-bar.tsx");
-  assert.match(radius, /min-w-\[9rem\]/);
-  assert.match(src("src/styles.css"), /min-width: 9rem !important/);
-  assert.doesNotMatch(radius, /max-w-\[4\.75rem\]/);
+  const radius = src("src/components/mobile-search-sheet.tsx");
+  assert.match(radius, /data-ke="msv2-radius"[\s\S]*?min-h-11/);
   const contact = src("src/routes/contact.tsx");
   assert.match(contact, /\/photos\/kitchen\.jpg/);
   assert.doesNotMatch(contact, /brick\.jpg/);

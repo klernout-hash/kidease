@@ -90,11 +90,11 @@ export async function buildVisualControlsFixture(root, out, phase) {
     "Use this checkout's built CSS or its private archived copy",
   );
   const cssBytes = readFileSync(cssFile);
-  const explore = parse(root, "src/components/explore-search-bar.tsx");
+  const explore = parse(root, "src/components/mobile-search-sheet.tsx");
   const map = parse(root, "src/components/map-view.tsx");
   const radius = singleNode(
     explore,
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "SearchRadiusSelect",
+    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "RadiusField",
     "radius function",
   );
   const options = singleNode(
@@ -105,7 +105,6 @@ export async function buildVisualControlsFixture(root, out, phase) {
       node.declarationList.declarations[0].name.getText(explore.source) === "RADIUS_KM_OPTIONS",
     "radius options",
   );
-  assert.match(options.text, /^const RADIUS_KM_OPTIONS = \[5, 10, 25, 50\] as const;$/);
   const controls = singleNode(
     map,
     (node) => className(node)?.startsWith("ke-map-controls "),
@@ -124,7 +123,7 @@ export async function buildVisualControlsFixture(root, out, phase) {
     "map host class",
   );
   const sourceFiles = [
-    "src/lib/utils.ts", "src/lib/cad-format.ts",
+    "src/lib/utils.ts", "src/lib/cad-format.ts", "src/lib/secure-random.ts",
     "src/lib/html-text.ts",
     "src/lib/languages.ts",
     "src/lib/units.ts",
@@ -165,8 +164,7 @@ export async function buildVisualControlsFixture(root, out, phase) {
         <h1 className="text-xl font-semibold">Synthetic control excerpts</h1>
         <p className="mt-2 text-sm">Actual source JSX; no app route, catalogue or map service.</p>
         <section className="mt-6 space-y-3" aria-label="Synthetic radius controls">
-          <div data-radius="regular"><SearchRadiusSelect value={value} onChange={onRadius}/></div>
-          <div data-radius="quiet"><SearchRadiusSelect value={value} onChange={onRadius} quiet/></div>
+          <div data-radius="panel"><RadiusField value={value} onChange={onRadius}/></div>
         </section>
         <section className="mt-6" aria-label="Synthetic map controls" data-map-host style={{height:280}}>
           <div className=${JSON.stringify(mapRoot.className)}>
@@ -274,7 +272,7 @@ export async function buildVisualControlsFixture(root, out, phase) {
       return `url(data:font/woff2;base64,${bytes.toString("base64")})`;
     });
     const provenance = {
-      kind: "Exact AST source excerpts with synthetic state; not full ExploreSearchBar, PlaceSearch, MapView or route acceptance",
+      kind: "Exact excerpts of the search panel radius and map controls with synthetic state",
       excerpts: [options.evidence, radius.evidence, badge.evidence, controls.evidence],
       source: [explore, map].map((file) => ({ path: file.path, sha256: hash(file.bytes) })),
       pureRuntimeModules: [...modules].sort(),

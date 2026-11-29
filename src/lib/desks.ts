@@ -1,6 +1,7 @@
 import { isKidEaseOperatorEmail } from "./admin-email.ts";
 import { stripLocalePrefix, verify2faPagePath } from "./locale-path.ts";
 import { nativeAdminNotePathFor, nativeShellHidesAdminNow } from "./native-admin.ts";
+import { isSafeInternalPath } from "./safe-internal-path.ts";
 import type { ViewAsPublic } from "./view-as-public.ts";
 
 export type AppRole = "admin" | "support_lead" | "support" | "provider" | "parent" | "government";
@@ -294,7 +295,7 @@ export const AUTH_LOOP_PATHS = ["/login", "/verify-2fa", "/forgot-password", "/r
 
 export function pathnameOfDest(raw: string): string {
   const trimmed = (raw || "").trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "";
+  if (!isSafeInternalPath(trimmed)) return "";
   return trimmed.split("?")[0] || "";
 }
 
@@ -330,13 +331,14 @@ export function isAuthLoopPath(raw: string): boolean {
 }
 
 /**
- * Unwrap `?next=` on auth pages, drop protocol-relative / oversized / loop
- * targets, and treat `/` as "no next" so desk resolution can run.
+ * Unwrap `?next=` on auth pages, drop anything that is not a strict
+ * same-site path (see safe-internal-path.ts), oversized or loop targets,
+ * and treat `/` as "no next" so desk resolution can run.
  */
 export function sanitizePostLoginNext(raw?: string | null, depth = 0): string | null {
   if (depth > 4) return null;
   const trimmed = (raw || "").trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.length > 512) return null;
+  if (trimmed.length > 512 || !isSafeInternalPath(trimmed)) return null;
   const q = trimmed.indexOf("?");
   const pathOnly = (q === -1 ? trimmed : trimmed.slice(0, q)).replace(/\/+$/, "") || "/";
   const query = q === -1 ? "" : trimmed.slice(q);
@@ -625,29 +627,21 @@ export function landingPath(desks: DeskKey[]): "/admin" | "/support" | "/provide
 
 /**
  * Desks the signed-in user may open.
- * Dual parent + daycare on one Better Auth session is allowed (same email,
- * same cookie). `profiles.role` is a single stored primary — never put role
- * on the Better Auth session/JWT. DeskSwitcher is navigation-only.
- * A provider also keeps Parent so they can use a parent profile on the same email.
+ * One account per role (Kyle, Nov 28): only Admin can open both Parent and
+ * Daycare. A daycare account (provider role, or owns / works at a centre)
+ * gets the Daycare desk only and never a Parent desk to switch to.
+ * `profiles.role` is a single stored primary — never put role on the
+ * Better Auth session/JWT. DeskSwitcher is navigation-only and Admin-only.
  */
 export function desksFor(input: {
   role: AppRole;
   ownsCentre?: boolean;
 }): DeskKey[] {
   if (input.role === "government") return [];
-  const desks = new Set<DeskKey>(["parent"]);
-  if (input.role === "admin") {
-    desks.add("admin");
-    desks.add("support");
-    desks.add("provider");
-  }
-  if (input.role === "support" || input.role === "support_lead") {
-    desks.add("support");
-  }
-  if (input.role === "provider" || input.ownsCentre) {
-    desks.add("provider");
-  }
-  return (["admin", "support", "provider", "parent"] as const).filter((d) => desks.has(d));
+  if (input.role === "admin") return ["admin", "support", "provider", "parent"];
+  if (input.role === "support" || input.role === "support_lead") return ["support"];
+  if (input.role === "provider" || input.ownsCentre) return ["provider"];
+  return ["parent"];
 }
 
 /**
@@ -691,11 +685,8 @@ export function accountDeskFor(input: {
   const session = input.session;
   const can = (desk: DeskKey) =>
     Boolean(session && canVisitDesk(session.desks, desk, session.role, session.email));
-  if (input.asked) {
-    if (can(input.asked)) return input.asked;
-    if (!input.ready) return input.asked === "parent" || input.asked === "provider" ? input.asked : null;
-  }
   if (!session || !input.ready) return null;
+  if (input.asked && can(input.asked)) return input.asked;
   const sticky = sanitizeStickyDesk(input.sticky, session.desks, session.role, session.email);
   if (sticky) return sticky;
   if (session.role === "parent" && can("parent")) return "parent";
@@ -718,9 +709,9 @@ export function sanitizeStickyDesk(
  * Header pills — only desks this session is allowed to open.
  * Admin: kyle@kidease.ca + profiles.role = admin. Parent/Daycare-only never
  * see Admin, even if a stale desk list included it.
- * Parent: a parent, a daycare owner, admin, or support. Daycare owners keep
- * Switch to Parent on the same account. The operator admin sees Parent, then
- * Daycare, then Admin.
+ * Parent: a parent or admin. A daycare account never gets Parent
+ * (one account per role). The operator admin sees Parent, then Daycare,
+ * then Admin.
  */
 export function headerDesks(
   desks: DeskKey[],
@@ -732,8 +723,8 @@ export function headerDesks(
     if (desk === "admin") return canSeeAdminDesk(role, email);
     if (desk === "parent" && role != null) {
       const stored = parseAppRole(role);
-      if (stored === "admin" || stored === "support" || stored === "support_lead") return true;
-      if (stored === "parent" || stored === "provider") return true;
+      if (stored === "admin") return true;
+      if (stored === "parent") return !desks.includes("provider");
       return false;
     }
     return true;
@@ -745,9 +736,10 @@ export function headerDesks(
 }
 
 /**
- * Parent | Daycare | Admin switcher. Shown for the operator admin
- * (profiles.role = admin, and kyle@kidease.ca when the mailbox is known)
- * and for a daycare owner, who can open both Parent and Daycare.
+ * Parent | Daycare | Admin switcher. Admin only (profiles.role = admin, and
+ * kyle@kidease.ca when the mailbox is known). Kyle's rule: one account per
+ * role, so owners, staff, parents, gov and support never see a switch-desk
+ * entry in the sidebar, drawer/Menu, account pill or bottom tabs.
  */
 export function showDeskSwitcher(
   desks?: DeskKey[] | null,
@@ -757,10 +749,8 @@ export function showDeskSwitcher(
   if (!role) return false;
   const list = headerDesks(desks ?? [], role, email);
   if (list.length < 2) return false;
-  if (parseAppRole(role) === "admin") {
-    return canSeeAdminDesk(role, email) && list.includes("admin");
-  }
-  return list.includes("parent") && list.includes("provider");
+  if (parseAppRole(role) !== "admin") return false;
+  return canSeeAdminDesk(role, email) && list.includes("admin");
 }
 
 export type SessionDesks = {

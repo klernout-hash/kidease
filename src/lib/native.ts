@@ -1,4 +1,5 @@
 import { googleServicesHidden, isNativeUserAgent, readClientStoreChannel } from "./native-entitlements.ts";
+import { readDevicePref } from "./device-prefs.ts";
 
 export type NativePlatform = "ios" | "android" | "web";
 
@@ -54,17 +55,30 @@ function fromCoords(coords: { latitude: number; longitude: number; accuracy?: nu
   };
 }
 
+async function browserLocationAlreadyGranted(): Promise<boolean> {
+  try {
+    return typeof navigator !== "undefined" &&
+      (await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted";
+  } catch {
+    return false;
+  }
+}
+
 /** Precise location while the app is in use. Never request background location. */
-export async function getDeviceLocation(opts?: { precise?: boolean }): Promise<DeviceLocation | null> {
+export async function getDeviceLocation(opts?: { precise?: boolean; allowPrompt?: boolean }): Promise<DeviceLocation | null> {
   const enableHighAccuracy = opts?.precise !== false;
+  const allowPrompt = opts?.allowPrompt !== false;
   const huawei = googleServicesHidden(readClientStoreChannel());
   if (huawei) {
+    // The HMS bridge does not expose a reliable read-only permission check.
+    if (!allowPrompt) return null;
     const { huaweiDeviceLocation } = await import("./huawei-location");
     return huaweiDeviceLocation(opts);
   }
-  if (isNative() && !huawei) {
+  if (isNative()) {
     try {
       const { Geolocation } = await import("@capacitor/geolocation");
+      if (!allowPrompt && (await Geolocation.checkPermissions()).location !== "granted") return null;
       const pos = await Geolocation.getCurrentPosition({
         enableHighAccuracy,
         timeout: 12000,
@@ -75,6 +89,7 @@ export async function getDeviceLocation(opts?: { precise?: boolean }): Promise<D
     }
   }
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
+  if (!allowPrompt && !(await browserLocationAlreadyGranted())) return null;
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve(fromCoords(pos.coords)),
@@ -84,44 +99,103 @@ export async function getDeviceLocation(opts?: { precise?: boolean }): Promise<D
   });
 }
 
+/** Automatic updates must never start a permission prompt. */
 export function watchDeviceLocation(onFix: (pos: DeviceLocation) => void): () => void {
   let stopped = false;
-  if (isNative() && !googleServicesHidden(readClientStoreChannel())) {
+  if (googleServicesHidden(readClientStoreChannel())) return () => {};
+  if (isNative()) {
     let watchId: string | undefined;
-    void import("@capacitor/geolocation").then(({ Geolocation }) => {
+    void import("@capacitor/geolocation").then(async ({ Geolocation }) => {
       if (stopped) return;
-      void Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 12000 }, (pos) => {
+      const { location } = await Geolocation.checkPermissions();
+      if (stopped || location !== "granted") return;
+      const id = await Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 12000 }, (pos) => {
         if (stopped || !pos) return;
         onFix(fromCoords(pos.coords));
-      }).then((id) => {
-        watchId = id;
       });
-    });
+      if (stopped) await Geolocation.clearWatch({ id });
+      else watchId = id;
+    }).catch(() => {});
     return () => {
       stopped = true;
       if (!watchId) return;
-      void import("@capacitor/geolocation").then(({ Geolocation }) => {
-        void Geolocation.clearWatch({ id: watchId! });
-      });
+      const id = watchId;
+      void import("@capacitor/geolocation").then(({ Geolocation }) => Geolocation.clearWatch({ id })).catch(() => {});
     };
   }
   if (typeof navigator === "undefined" || !navigator.geolocation) return () => {};
-  const id = navigator.geolocation.watchPosition(
-    (pos) => onFix(fromCoords(pos.coords)),
-    () => {},
-    { enableHighAccuracy: true, timeout: 12000, maximumAge: 8_000 },
-  );
+  const geolocation = navigator.geolocation;
+  let id: number | undefined;
+  void browserLocationAlreadyGranted().then((granted) => {
+    if (!granted || stopped) return;
+    id = geolocation.watchPosition(
+      (pos) => { if (!stopped) onFix(fromCoords(pos.coords)); },
+      () => {},
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 8_000 },
+    );
+  }).catch(() => {});
   return () => {
     stopped = true;
-    navigator.geolocation.clearWatch(id);
+    if (id !== undefined) geolocation.clearWatch(id);
   };
 }
 
+/** Native app, plugin present, and the person left Haptics on. Never on the website. */
+export function hapticsAllowed(input: { native: boolean; pluginAvailable: boolean; enabled: boolean }): boolean {
+  return input.native && input.pluginAvailable && input.enabled;
+}
+
+/** Capacitor Haptics is built into this app (false on the website and on builds without it). */
+export function hapticsSupported(): boolean {
+  if (!isNative()) return false;
+  const cap = (window as CapWindow & { Capacitor?: { isPluginAvailable?: (name: string) => boolean } }).Capacitor;
+  return cap?.isPluginAvailable ? cap.isPluginAvailable("Haptics") : true;
+}
+
+/** Every haptic call checks this first: native, plugin present, setting On. */
+export function hapticsActive(): boolean {
+  return hapticsAllowed({ native: isNative(), pluginAvailable: hapticsSupported(), enabled: readDevicePref("haptics") });
+}
+
+/** Primary taps. */
 export async function hapticLight(): Promise<void> {
-  if (!isNative()) return;
+  if (!hapticsActive()) return;
   try {
     const { Haptics, ImpactStyle } = await import("@capacitor/haptics");
     await Haptics.impact({ style: ImpactStyle.Light });
+  } catch {
+    /* web or denied */
+  }
+}
+
+async function hapticNotice(kind: "SUCCESS" | "ERROR"): Promise<void> {
+  if (!hapticsActive()) return;
+  try {
+    const { Haptics, NotificationType } = await import("@capacitor/haptics");
+    await Haptics.notification({ type: NotificationType[kind === "SUCCESS" ? "Success" : "Error"] });
+  } catch {
+    /* web or denied */
+  }
+}
+
+/** Saved. */
+export function hapticSuccess(): Promise<void> {
+  return hapticNotice("SUCCESS");
+}
+
+/** Could not save. */
+export function hapticError(): Promise<void> {
+  return hapticNotice("ERROR");
+}
+
+/** Switches and pickers. */
+export async function hapticSelection(): Promise<void> {
+  if (!hapticsActive()) return;
+  try {
+    const { Haptics } = await import("@capacitor/haptics");
+    await Haptics.selectionStart();
+    await Haptics.selectionChanged();
+    await Haptics.selectionEnd();
   } catch {
     /* web or denied */
   }

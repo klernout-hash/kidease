@@ -89,7 +89,7 @@ test("the tidy home keeps every part reachable", () => {
   assert.match(css, /html:not\(\[data-look="clean"\]\) \.ke-clean-only \{\n {2}display: none !important;/);
   assert.match(src("src/routes/index.tsx"), /className="ke-clean-only [^"]*">\s*<HeroClaimStrip lower \/>/);
   assert.match(src("src/components/hero-claim-strip.tsx"), /data-place=\{lower \? "lower" : "hero"\}/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /onNearby: onLocate/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /onNearby: \(\) => \{[\s\S]*?chooseNearMe\(\)/);
 });
 
 test("recently viewed shares photo cards while moving up only in the clean look", () => {

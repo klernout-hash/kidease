@@ -22,7 +22,7 @@ import { NativeBoot } from "@/components/native-boot";
 const NativeCommerceStrip = lazy(() =>
   import("@/components/native-commerce-strip").then((m) => ({ default: m.NativeCommerceStrip })),
 );
-const PushExplain = lazy(() => import("@/components/push-explain").then((m) => ({ default: m.PushExplain })));
+const PushRegistrationBoot = lazy(() => import("@/components/push-explain").then((m) => ({ default: m.PushRegistrationBoot })));
 const GetAlertsPrompt = lazy(() =>
   import("@/components/get-alerts-prompt").then((m) => ({ default: m.GetAlertsPrompt })),
 );
@@ -36,6 +36,7 @@ import { RoleBoot } from "@/components/role-boot";
 const KidEaseToaster = lazy(() =>
   import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
 );
+const TimeZoneBoot = lazy(() => import("@/components/time-zone-boot").then((m) => ({ default: m.TimeZoneBoot })));
 const IncomingCallListener = lazy(() =>
   import("@/components/incoming-call-listener").then((m) => ({ default: m.IncomingCallListener })),
 );
@@ -58,6 +59,7 @@ import { ensureFrenchCopy } from "@/lib/copy-runtime";
 import { SUPPORT_INBOX_EMAIL } from "@/lib/support";
 import {
   isAccessProtectedPath,
+  nativeAccessPathOutcome,
   nativeAdminNotePathFor,
   nativeShellHidesAdminNow,
 } from "@/lib/native-admin";
@@ -150,7 +152,8 @@ export const Route = createRootRoute({
     const storeChannel = storeRead.channel;
     const nativeShell = shellBlocksCommerce(storeChannel);
     const hideAdmin = storeRead.hideAdmin;
-    if (hideAdmin && isAccessProtectedPath(location.pathname)) {
+    // N-27: everyone but the admin account falls through to the route's plain 404.
+    if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
       throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
     }
     return {
@@ -197,7 +200,6 @@ export const Route = createRootRoute({
         {...props}
         links={
           <>
-            {path.startsWith("/admin") && !nativeShellHidesAdminNow() ? <a href="/admin">{copy.admin}</a> : null}
             <a href="/search">{copy.explore}</a>
             <a href="/">{copy.home}</a>
             <a href={`mailto:${SUPPORT_INBOX_EMAIL}`}>{copy.support}</a>
@@ -341,8 +343,8 @@ function RootDocument() {
       data-native={hideAdmin ? "1" : undefined}
       data-runtime={nativeShell ? "native" : "web"}
       data-store={storeChannel}
-      data-theme="dark"
-      data-resolved-theme="dark"
+      data-theme="light"
+      data-resolved-theme="light"
       data-ui={airbnbUi ? "airbnb-v1" : undefined}
       data-huawei-review={huaweiReview ? "1" : undefined}
       suppressHydrationWarning
@@ -380,12 +382,13 @@ function RootDocument() {
         <script src="/asset-recover.js?v=2" />
         <HeadContent />
         <script src="/channel-boot.js?v=10" />
-        <script src="/theme-boot.js" />
+        {/* Bump v when theme-boot.js changes (edge keeps boot scripts a long time). */}
+        <script src="/theme-boot.js?v=2" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=1" />
       </head>
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
-        <SkipLink enabled={a11yPass} />
+        <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
         <AuthProvider>
           <ViewAsProvider>
@@ -395,7 +398,7 @@ function RootDocument() {
           <NativeBoot />
           <Suspense fallback={null}>
             <NativeCommerceStrip />
-            <PushExplain />
+            <PushRegistrationBoot />
             {nativeShell ? null : <GetAlertsPrompt />}
           </Suspense>
           <PostHogBoot captureExceptions={posthogErrors} />
@@ -404,15 +407,16 @@ function RootDocument() {
           <RouteProgress />
           <ScreenHistoryRecorder />
           <div id="main-content" tabIndex={-1} className="flex w-full min-w-0 flex-1 flex-col outline-none">
+            <CookieConsentBanner />
             <Outlet />
           </div>
           <LiveChatSlot />
           <AfterFirstPaint>
+            <TimeZoneBoot />
             <IncomingCallListener />
             <IncomingVideoAlert />
           </AfterFirstPaint>
           </ViewAsProvider>
-          <CookieConsentBanner />
           <Suspense fallback={null}>
             <KidEaseToaster />
             <SuccessConfirmHost />

@@ -48,7 +48,7 @@ export function EarningsListScreen({
 
   if (!desk?.ok) {
     return (
-      <main className="ke-gutter mx-auto w-full max-w-lg pb-10 pt-4">
+      <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-4">
         <EarningsHeader title={title} back={{ screen: "earnings" }} />
         <div className="mt-6">
           <EmptyState title={t("actionFailed")} action={t("back")} actionTo="/menu" />

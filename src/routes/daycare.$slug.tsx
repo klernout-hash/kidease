@@ -52,7 +52,7 @@ import { spaceTypeLabel, type SpaceGroup } from "@/lib/listing-spaces";
 import { licenseRecordUrl, subsidyEstimatorUrl } from "@/lib/licensing";
 import { reportSearchProvince } from "@/lib/licensing-offices";
 import { listingSubsidy, subsidyNote, subsidyNoteKey } from "@/lib/fee-program";
-import { knownListingMonthlyFee, publicMonthlyFee } from "@/lib/listing-fee";
+import { publicMonthlyFee } from "@/lib/listing-fee";
 import { publicLicenseBadge } from "@/lib/license-verify";
 import { TrustBadge } from "@/components/trust-badge";
 import { BackgroundCheckAttestation } from "@/components/background-check-attestation";
@@ -478,7 +478,7 @@ export function Listing() {
                 </dd>
               </div>
             </dl>
-            <div className="mt-4 md:hidden">
+            <div className="mt-4 lg:hidden">
               <EarlyListingActions locale={locale} />
             </div>
             <div id="listing-overview" className="mt-6 space-y-6">
@@ -532,7 +532,7 @@ export function Listing() {
               </div>
             </div>
           </div>
-          <aside className="ke-listing-summary ke-panel mx-4 mb-6 hidden h-fit px-4 py-4 shadow-card md:mx-0 md:block" data-ke="listing-action-summary">
+          <aside className="ke-listing-summary ke-panel mx-4 mb-6 hidden h-fit px-4 py-4 shadow-card lg:mx-0 lg:block" data-ke="listing-action-summary">
             <p className="text-sm font-semibold">{locale === "fr" ? "Disponibilité" : "Availability"}</p>
             <p className="text-sm text-muted">{locale === "fr" ? "Non confirmée" : "Not confirmed"}</p>
             <p className="mt-3 text-sm font-semibold">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</p>
@@ -603,7 +603,14 @@ export function Listing() {
   const agesLabel = standardAgeLabelsForListing(d, loc).join(" · ");
   const ageSourceUrl = publicAgeSourceUrl(d.agesSourceUrl);
   const feeNotes = listingFeeNotes(d);
-  const showCentreFees = feeNotes.confidence === "centre" && feeNotes.priceList;
+  const showCentreFees = feeNotes.priceList;
+  const publicFees = {
+    infantMonthly: showCentreFees ? publicMonthlyFee(d.infantMonthly, d) : null,
+    toddlerMonthly: showCentreFees ? publicMonthlyFee(d.toddlerMonthly, d) : null,
+    preschoolMonthly: showCentreFees ? publicMonthlyFee(d.preschoolMonthly, d) : null,
+    partTimeMonthly: showCentreFees ? publicMonthlyFee(d.partTimeMonthly, d) : null,
+  };
+  const hasPublicFees = Object.values(publicFees).some((amount) => amount != null);
   const subsidy = listingSubsidy(d);
   const directionsPlace = {
     address: d.addressProtected ? "" : address,
@@ -832,8 +839,8 @@ export function Listing() {
 
   return (
     <Shell>
-      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(12rem+env(safe-area-inset-bottom))] md:pb-10`}>
-        <div className="min-w-0 md:col-span-2 md:mb-6 md:px-4 md:pt-4 lg:ke-gutter">
+      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(12rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+        <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
             index={photo}
@@ -879,7 +886,7 @@ export function Listing() {
         <header className="mt-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1" data-ke="listing-name">
-              <div className="flex items-start gap-1">
+              <div className="flex flex-wrap items-start gap-x-1">
                 <h1 className="min-w-0 font-display text-[24px] font-semibold leading-[30px] md:text-[30px] md:leading-9">{name}</h1>
                 {verifiedCheck ? <VerifiedCheck className="mt-1 shrink-0" /> : null}
                 {data.documentsVerified ? (
@@ -890,18 +897,19 @@ export function Listing() {
               </div>
 
             </div>
+            {gallery.length ? null : (
+              <ShareListingButton slug={d.slug} name={name} appearance="icon" className="shrink-0" />
+            )}
+          </div>
+          {/* P3-4: below the title row, full width. Inside the row it squeezed the title to one letter per line. */}
           {!isPublicListing(d) ? (
             <p
-              className="mt-2 rounded-xl bg-surface px-3 py-2 text-sm font-medium ring-1 ring-border"
+              className="mt-2 w-full rounded-xl bg-surface px-3 py-2 text-sm font-medium ring-1 ring-border"
               data-ke="hidden-from-public"
             >
               {t("hiddenFromPublic")}
             </p>
           ) : null}
-            {gallery.length ? null : (
-              <ShareListingButton slug={d.slug} name={name} appearance="icon" className="shrink-0" />
-            )}
-          </div>
           <p className="mt-2 text-base text-muted" data-ke="listing-place-type">{facilityLabel} · {publicPlace}</p>
           {d.addressProtected ? (
             <p className="mt-2 max-w-prose text-sm" data-ke="home-address-note">{t("homeAddressNote")}</p>
@@ -943,7 +951,7 @@ export function Listing() {
 
           <ListingBadges item={ranked} compact feeOnly />
           <HiringEceBadge show={Boolean(data.jobs?.length)} />
-          {parentActions ? <p className="mt-4 text-sm text-muted md:hidden" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
+          {parentActions ? <p className="mt-4 text-sm text-muted lg:hidden" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
 
 
         </header>
@@ -981,74 +989,48 @@ export function Listing() {
 
             <section id="listing-fees" className="scroll-mt-24" data-ke="fees-and-support">
               <h2 className="font-display text-2xl">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</h2>
-              {feeNotes.priceList && feeNotes.confidence === "centre" ? (
+              {hasPublicFees ? (
                 <ul className="mt-3 divide-y divide-border">
-                  {d.infantMonthly != null ? (
-                    <PriceRow label={t("infantFee")} value={formatMonthlyFee(d.infantMonthly, locale)} extra={`${d.spotsInfant} ${t("spots")}`} />
+                  {publicFees.infantMonthly != null ? (
+                    <PriceRow label={t("infantFee")} value={formatMonthlyFee(publicFees.infantMonthly, locale)} extra={`${d.spotsInfant} ${t("spots")}`} />
                   ) : null}
-                  {d.toddlerMonthly != null ? (
-                    <PriceRow label={t("toddlerFee")} value={formatMonthlyFee(d.toddlerMonthly, locale)} extra={`${d.spotsToddler} ${t("spots")}`} />
+                  {publicFees.toddlerMonthly != null ? (
+                    <PriceRow label={t("toddlerFee")} value={formatMonthlyFee(publicFees.toddlerMonthly, locale)} extra={`${d.spotsToddler} ${t("spots")}`} />
                   ) : null}
-                  {d.preschoolMonthly != null ? (
-                    <PriceRow label={t("preschoolFee")} value={formatMonthlyFee(d.preschoolMonthly, locale)} extra={`${d.spotsPreschool} ${t("spots")}`} />
+                  {publicFees.preschoolMonthly != null ? (
+                    <PriceRow label={t("preschoolFee")} value={formatMonthlyFee(publicFees.preschoolMonthly, locale)} extra={`${d.spotsPreschool} ${t("spots")}`} />
                   ) : null}
-                  {d.partTimeMonthly != null ? (
-                    <PriceRow label={t("partTimeHalfDay")} value={formatMonthlyFee(d.partTimeMonthly, locale)} extra="" />
+                  {publicFees.partTimeMonthly != null ? (
+                    <PriceRow label={t("partTimeHalfDay")} value={formatMonthlyFee(publicFees.partTimeMonthly, locale)} extra="" />
                   ) : null}
                 </ul>
               ) : null}
               {feeNotes.mb10 ? (
                 <p className="mt-2 max-w-prose text-sm text-muted">{t("feeProgramMb10Day")}</p>
               ) : null}
-              {feeNotes.confidence === "centre" && feeNotes.source === "website" ? (
+              {hasPublicFees && feeNotes.source === "website" ? (
                 <p className="mt-2 text-xs text-muted">{t("feeSourceWebsite")} {t("feeNoCheckDate")}</p>
               ) : null}
-              {feeNotes.confidence === "centre" && feeNotes.source === "public" ? (
+              {hasPublicFees && feeNotes.source === "public" ? (
                 <p className="mt-2 text-xs text-muted">{t("feeSourcePublic")} {t("feeNoCheckDate")}</p>
               ) : null}
-              {feeNotes.confidence === "estimate" ? (
-                <p className="mt-2 max-w-prose text-sm text-muted" data-ke="fee-confidence">
-                  <span className="font-medium text-fg">{t("feeProvincialEstimate")}</span>
-                  {" "}
-                  {t("feeProvincialEstimateLead")}
-                </p>
-              ) : null}
-              {feeNotes.confidence === "centre" ? (
+              {hasPublicFees && feeNotes.confidence === "centre" ? (
                 <p className="mt-2 max-w-prose text-sm text-muted" data-ke="fee-confidence">
                   <span className="font-medium text-fg">{t("feeConfirmedByCentre")}</span>
                   {" "}
                   {t("feeConfirmedByCentreLead")}
                 </p>
               ) : null}
-              {feeNotes.unconfirmed ? (
-                <p className="mt-2 max-w-prose text-sm text-muted">{t("feeUnknownLead")}</p>
+              {!hasPublicFees ? (
+                <p className="mt-2 max-w-prose text-sm text-muted" data-ke="fee-ask-centre">
+                  <span className="font-medium text-fg">{t("feeAskCentre")}</span>
+                </p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
               <div className="mt-4">
                 <NetCostCalculator
                   province={d.province}
-                  fees={{
-                    infantMonthly: d.infantMonthly,
-                    toddlerMonthly: d.toddlerMonthly,
-                    preschoolMonthly: d.preschoolMonthly,
-                    partTimeMonthly: d.partTimeMonthly,
-                  }}
-                  grossMonthly={knownListingMonthlyFee(
-                    {
-                      infantMonthly: publicMonthlyFee(d.infantMonthly, d),
-                      toddlerMonthly: publicMonthlyFee(d.toddlerMonthly, d),
-                      preschoolMonthly: publicMonthlyFee(d.preschoolMonthly, d),
-                      partTimeMonthly: publicMonthlyFee(d.partTimeMonthly, d),
-                      feeProgram: d.feeProgram,
-                      province: d.province,
-                      city: d.city,
-                      name,
-                      amenities: d.amenities,
-                      feeConfirmed: d.feeConfirmed,
-                      feeConfidence: d.feeConfidence,
-                    },
-                    "preschool",
-                  )}
+                  fees={publicFees}
                   participating={listingSubsidy(d) != null}
                 />
               </div>
@@ -1382,7 +1364,7 @@ export function Listing() {
           <ListingRail title={t("similar")} items={liveLookingOnly(data.nearby)} seeAllHref={localePath("/search", locale)} className="mt-12 first:mt-12" />
         ) : null}
         </div>
-        <aside className="ke-listing-summary ke-panel mx-4 hidden h-fit space-y-3 rounded-2xl border border-border px-5 py-5 shadow-card md:mx-0 md:mr-4 md:block" style={{ gridRow: 2, top: "calc(var(--ke-header-h, 4rem) + 1rem)" }} aria-labelledby="listing-next-step" data-ke="listing-action-summary">
+        <aside className="ke-listing-summary ke-panel mx-4 hidden h-fit space-y-3 rounded-2xl border border-border px-5 py-5 shadow-card lg:mx-0 lg:mr-4 lg:block" style={{ gridRow: 2, top: "calc(var(--ke-header-h, 4rem) + 1rem)" }} aria-labelledby="listing-next-step" data-ke="listing-action-summary">
           <h2 id="listing-next-step" className="font-display text-xl font-semibold">{locale === "fr" ? "Votre prochaine étape" : "Your next step"}</h2>
           {parentActions ? <p className="text-sm text-muted" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
           <div className="mt-3 grid gap-1.5">
@@ -1402,7 +1384,7 @@ export function Listing() {
       </article>
 
       {!requestOpen && !tourOpen && !infoOpen && !messageOpen && !galleryOpen ? (
-      <div className={`ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]_&]:bottom-[calc(5rem+var(--ke-keyboard,0px))]`} data-ke="listing-sticky-bar">
+      <div className={`ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]:not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]`} data-ke="listing-sticky-bar">
         <div className="mx-auto flex max-w-lg items-center gap-2" data-ke={parentActions ? "listing-parent-actions" : undefined}>
           {parentActions ? (
             <>

@@ -1,6 +1,8 @@
 import { checkEmailStatus } from "@/lib/auth/email-status-client";
 import { createFileRoute, Link, redirect, useRouteContext, useRouter, useRouterState } from "@tanstack/react-router";
-import { authBackFallback, currentAuthBackFallback } from "@/lib/auth/auth-back";
+import { ChevronLeft } from "lucide-react";
+import { authBackFallback, currentAuthPageBack } from "@/lib/auth/auth-back";
+import { safeInternalPath } from "@/lib/safe-internal-path";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MutableRefObject } from "react";
 import { authClient, authEnabled, clearLocalSignedOut, dropExistingSession, signIn, turnstileFetchOptions } from "@/lib/auth/client";
 import { authClientErrorMessage, friendlyAuthError, TURNSTILE_REQUIRED_MESSAGE } from "@/lib/auth/login-errors";
@@ -9,10 +11,9 @@ import { presentAuthCopy } from "@/lib/auth/present-auth-copy";
 import { govLoginRedirectForNext } from "@/lib/auth/verify-2fa-session";
 import { TurnstileField, useTurnstileToken } from "@/components/turnstile-field";
 import { reviewerSignInSkipsTurnstile } from "@/lib/reviewer-accounts";
-import { nativeSocialPlatform, sanitizeNativeOAuthError, signInProvidersForDevice } from "@/lib/auth/native-oauth";
+import { nativeSocialPlatform, sanitizeNativeOAuthError, providersForNativeShell } from "@/lib/auth/native-oauth";
 import { type GrokProvider } from "@/lib/auth/providers";
 import { loadSignInProviders } from "@/lib/server/sign-in-providers";
-import { readClientPlayServices } from "@/lib/native-entitlements";
 import { useStoreChannel } from "@/lib/use-native-shell";
 import { isFrPath, localePath } from "@/lib/locale-path";
 import { withTimeout, withTimeoutFallback } from "@/lib/timeout";
@@ -244,9 +245,11 @@ function LoginNameControl({ nameRef }: { nameRef: MutableRefObject<string> }) {
 }
 
 export function loginValidateSearch(s: Record<string, unknown>): LoginSearch {
-  const out: LoginSearch = {};
+  // Keep the `next` key even when it is dropped: TanStack merges the root
+  // route's raw search into this one, so a missing key would let the raw,
+  // unsafe value reach Route.useSearch().
   const next = typeof s.next === "string" ? sanitizePostLoginNext(s.next) : null;
-  if (next) out.next = next;
+  const out: LoginSearch = { next: next ?? undefined };
   if (s.role === "parent" || s.role === "provider" || s.role === "admin") out.role = s.role;
   if (s.intent === "in" || s.intent === "up" || s.intent === "admin") out.intent = s.intent;
   if (s.step === "role") out.step = "role";
@@ -323,9 +326,7 @@ export function LoginScreen({
     isFrPath(pathname) || (frAuthQc && locale === "fr") ? "/fr/forgot-password" : "/forgot-password";
   const storeChannel = useStoreChannel();
   const hideAdmin = useNativeHidesAdmin();
-  const shownProviders = signInProvidersForDevice(providers, {
-    channel: storeChannel,
-    playServices: readClientPlayServices(),
+  const shownProviders = providersForNativeShell(providers, {
     native: hideAdmin,
     platform: nativeSocialPlatform({ native: hideAdmin, channel: storeChannel }),
   });
@@ -887,6 +888,8 @@ export function LoginScreen({
             }
           : {}),
       }), LOGIN_POST_MS, "sign-in-timeout");
+      // Custom Tabs resolve when opened and can be dismissed without a callback.
+      if (isNative()) setBusy(false);
     } catch (err) {
       const message = err instanceof Error ? friendlyAuthError(err.message) : "Sign-in failed";
       captureLoginFunnel({ step: "failed", method: "social", reason: funnelFailReason(message), native: isNative() });
@@ -960,10 +963,18 @@ export function LoginScreen({
             ? t("loginLeadParent")
             : t("loginLead");
 
+  // N-78: one Back for the top control and the footer link. History only to a
+  // public page this tab saw; otherwise a public page, never the sign-in bounce.
+  const leaveSignIn = () => {
+    const plan = currentAuthPageBack(router.history.canGoBack(), search.next, locale === "fr" ? "fr" : "en");
+    if (plan.via === "history") router.history.back();
+    else window.location.replace(safeInternalPath(plan.href, "/"));
+  };
+
   return (
     <Shell>
       <main
-        className="ke-auth-viewport mx-auto grid w-full min-w-0 max-w-5xl overflow-x-hidden lg:grid-cols-2"
+        className="mx-auto grid w-full min-w-0 max-w-5xl overflow-x-hidden lg:grid-cols-2"
         data-ke="login-split"
       >
         <div className="relative hidden min-w-0 overflow-hidden lg:block">
@@ -978,9 +989,21 @@ export function LoginScreen({
           <div className="absolute inset-0 bg-gradient-to-t from-fg/70 to-fg/10" />
           <p className="absolute bottom-10 left-10 right-10 font-display text-3xl text-primary-fg">{t("tagline")}</p>
         </div>
-        <div className="grid min-w-0 place-items-center px-[clamp(0.75rem,3vw,2rem)] py-8 sm:py-10">
-          <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:p-8">
-            <div className="flex justify-center">
+        <div className="grid min-w-0 place-items-center px-[clamp(0.75rem,3vw,2rem)] pt-8 lg:items-center lg:py-6">
+          <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:px-8 sm:pt-8">
+            <div className="relative flex justify-center">
+              <a
+                href={authBackFallback({ next: search.next, locale: locale === "fr" ? "fr" : "en" })}
+                data-ke="login-top-back"
+                aria-label={t("back")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  leaveSignIn();
+                }}
+                className="absolute left-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
+              >
+                <ChevronLeft aria-hidden="true" className="size-6" />
+              </a>
               <BrandMark size="md" />
             </div>
             <h1 className="mt-4 font-display text-2xl sm:mt-6 sm:text-3xl">
@@ -1219,11 +1242,7 @@ export function LoginScreen({
               data-ke-auth-back=""
               onClick={(e) => {
                 e.preventDefault();
-                if (router.history.canGoBack()) {
-                  router.history.back();
-                  return;
-                }
-                window.location.replace(currentAuthBackFallback(search.next, locale === "fr" ? "fr" : "en"));
+                leaveSignIn();
               }}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline-offset-4 hover:underline"
             >

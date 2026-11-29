@@ -1,4 +1,7 @@
 import { createAuthClient } from "better-auth/react";
+import { clearAccountScopedStorage } from "@/lib/account-scoped-storage";
+import { DUAL_ANCHOR_STORAGE_KEY } from "@/lib/dual-anchor";
+import { useAppStore } from "@/lib/store";
 import { clearCompare } from "@/lib/compare";
 import { clearDeskLanded, clearSessionHint, clearStickyDesk, forgetRememberedRole, markJustSignedOut } from "@/lib/desks";
 import { resetPostHogIdentity } from "@/lib/posthog";
@@ -132,9 +135,12 @@ export async function signIn(
     await signOutBestEffort();
   }
   setBearerToken(null);
+  clearAccountScopedStorage();
+  resetAccountSearchLocation();
 
-  if (isNativeSocialProvider(providerId)) {
+  if (isNativeSocialProvider(providerId) || providerId === "grok-google") {
     if (providerId === "apple" && !inLivePreview()) {
+      const { Capacitor } = await import("@capacitor/core");
       const { isNative, nativePlatform } = await import("@/lib/native");
       const { appleNoncePair, appleSignInRoute } = await import("./apple-native");
       const route = appleSignInRoute({
@@ -142,7 +148,7 @@ export async function signIn(
         native: isNative(),
         platform: nativePlatform(),
       });
-      if (route === "native") {
+      if (route === "native" && Capacitor.isPluginAvailable("AppleSignIn")) {
         const { authorizeNativeApple } = await import("./apple-native-client");
         const nonce = await appleNoncePair();
         const credential = await authorizeNativeApple(nonce.hashed);
@@ -188,33 +194,25 @@ export async function signIn(
       }
       return;
     }
-    const { isNative } = await import("@/lib/native");
-    // iOS Apple already returned through the system sheet. Android Apple,
-    // Google, and Facebook open inside the system auth sheet. The OAuth state
-    // cookie has to be set in that sheet, not in this WebView.
-    const shell =
-      isNative() &&
-      (providerId === "google" ||
-        providerId === "facebook" ||
-        providerId === "apple" ||
-        providerId === "huawei" ||
-        providerId === "amazon");
-    if (shell) {
-      const provider = providerId as "apple" | "google" | "facebook" | "huawei" | "amazon";
+    const { Capacitor } = await import("@capacitor/core");
+    // Keep OAuth state in the system browser until the native handoff.
+    if (Capacitor.isNativePlatform()) {
       const { nativeOAuthStartPath } = await import("./native-oauth");
+      const { openNativeOAuthSheet, prepareNativeHandoff } = await import("./native-oauth-client");
+      const hv = await prepareNativeHandoff();
       const startPath = nativeOAuthStartPath({
-        provider,
+        provider: providerId,
         next: callbackURL,
         errorNext: errorCallbackURL,
         newUserNext: newUserCallbackURL,
+        hv,
       });
       const startUrl = new URL(startPath, window.location.origin).toString();
-      const { openNativeOAuthSheet } = await import("./native-oauth-client");
       await openNativeOAuthSheet(startUrl);
       return;
     }
     const { data, error } = await authClient.signIn.social({
-      provider: providerId as "apple" | "google" | "facebook" | "huawei" | "amazon",
+      provider: providerId,
       callbackURL,
       errorCallbackURL,
       ...(newUserCallbackURL ? { newUserCallbackURL } : {}),
@@ -333,6 +331,17 @@ async function signOutBestEffort(): Promise<void> {
   }
 }
 
+function resetAccountSearchLocation(): void {
+  const { origin, originSource, originAt, located, query, workOrigin, anchorMode } = useAppStore.getInitialState();
+  useAppStore.setState({ origin, originSource, originAt, located, query, workOrigin, anchorMode });
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(DUAL_ANCHOR_STORAGE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 /** Drop client session crumbs so the next paint cannot look half-logged-in. */
 export function clearClientAuthState(): void {
   markLocalSignedOut();
@@ -351,6 +360,9 @@ export function clearClientAuthState(): void {
     /* storage unavailable */
   }
   clearSearchCache();
+  // N-67: recently viewed, resume link, recent searches and the saved search place.
+  clearAccountScopedStorage();
+  resetAccountSearchLocation();
   try {
     sessionStorage.removeItem(LOGIN_BOUNCE_KEY);
   } catch {
@@ -385,7 +397,7 @@ export async function dropExistingSession(): Promise<void> {
   clearClientAuthState();
 }
 
-export async function signOut(redirectTo = "/"): Promise<void> {
+export async function signOut(redirectTo = "/login"): Promise<void> {
   try {
     await Promise.race([releaseThisPhone(), rejectAfter(400, "push-release-timeout")]).catch(() => undefined);
     clearClientAuthState();

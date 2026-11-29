@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
 import { evaluateFeatureFlag } from "@/lib/flags";
-import { absenceDays, miniSiteOpen, rsvpHeadcount, type RsvpAnswer } from "@/lib/phase5-rules";
+import { miniSiteOpen, rsvpHeadcount, type RsvpAnswer } from "@/lib/phase5-rules";
 
 export const phase5Flags = createServerFn({ method: "GET" }).handler(async () => ({
   absence: evaluateFeatureFlag("FEATURE_PARENT_ABSENCE"),
@@ -11,32 +11,6 @@ export const phase5Flags = createServerFn({ method: "GET" }).handler(async () =>
   miniSite: evaluateFeatureFlag("FEATURE_CENTRE_MINISITE"),
   forecast: evaluateFeatureFlag("FEATURE_ROOM_FORECAST"),
 }));
-
-export const reportParentAbsence = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((data: { daycareId?: string; childName?: string; from?: string; to?: string; reason?: string }) => ({
-    daycareId: String(data?.daycareId || "").slice(0, 80),
-    childName: String(data?.childName || "").trim().slice(0, 80),
-    from: String(data?.from || "").slice(0, 10),
-    to: String(data?.to || data?.from || "").slice(0, 10),
-    reason: String(data?.reason || "").trim().slice(0, 200),
-  }))
-  .handler(async ({ context, data }) => {
-    if (!evaluateFeatureFlag("FEATURE_PARENT_ABSENCE")) return { ok: false as const, error: "off" };
-    const days = absenceDays(data.from, data.to);
-    if (!data.daycareId || !data.childName || !days.length) return { ok: false as const, error: "day" };
-    const sql = await getSql();
-    for (const day of days) {
-      const id = `abs_${data.childName}_${day}`.replace(/[^a-z0-9_-]/gi, "").slice(0, 80);
-      await sql`
-        insert into attendance (id, daycare_id, child_name, parent_user_id, day, status, notes, updated_by)
-        values (${id}, ${data.daycareId}, ${data.childName}, ${context.userId}, ${day}, ${"absent"}, ${data.reason}, ${context.userId})
-        on conflict (daycare_id, child_name, day) do update
-          set status = 'absent', notes = excluded.notes, updated_by = excluded.updated_by
-      `;
-    }
-    return { ok: true as const, days, reoffered: false as const };
-  });
 
 export const saveCentreEvent = createServerFn({ method: "POST" })
   .middleware([authMiddleware])

@@ -15,6 +15,86 @@ export function healMediaUrl(src?: string | null): string {
   return p;
 }
 
+/** Hosts that serve KidEase listing photos: the R2 media domain, R2 dev buckets, and the site itself. */
+const LISTING_IMAGE_HOSTS = new Set(["media.kidease.ca", "www.kidease.ca", "kidease.ca"]);
+/** Centre uploads are raster data URLs until they reach R2. SVG is never allowed (it can carry script). */
+const SAFE_DATA_IMAGE = /^data:image\/(?:jpeg|jpg|png|webp|avif|gif);base64,[a-z0-9+/]+={0,2}$/i;
+// eslint-disable-next-line no-control-regex
+const UNSAFE_CHARS = /[\u0000-\u0020\u007f-\u00a0\\]/;
+
+export function isListingImageHost(host: string): boolean {
+  const h = host.toLowerCase();
+  if (LISTING_IMAGE_HOSTS.has(h)) return true;
+  return h.endsWith(".r2.dev") && /^[a-z0-9-]+\.r2\.dev$/.test(h);
+}
+
+/**
+ * A listing photo URL that is safe to put in <img src>, or "" (render the
+ * branded placeholder). Allowed: same-site paths (`/photos/…`, `/img?…`),
+ * https on the KidEase media hosts, and raster base64 data URLs.
+ * Everything else — other hosts, http:, javascript:, blob:, SVG data — is "".
+ */
+export function safeListingImageSrc(src?: string | null): string {
+  const p = healMediaUrl(src);
+  if (!p) return "";
+  if (p.startsWith("data:")) return SAFE_DATA_IMAGE.test(p) ? p : "";
+  if (UNSAFE_CHARS.test(p)) return "";
+  if (p.startsWith("/")) return p.startsWith("//") ? "" : p;
+  let url: URL;
+  try {
+    url = new URL(p);
+  } catch {
+    return "";
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return "";
+  return isListingImageHost(url.hostname) ? p : "";
+}
+
+/**
+ * `<img src>` after the allowlist. Prefixes are returned with HTML meta-characters
+ * removed, so a resized `/img?src=%2F…` URL stays intact and `javascript:` never paints.
+ */
+export function listingImageSrcAttribute(src: string): string {
+  const allowed = paintableListingSrc(src);
+  if (!allowed) return "";
+  // Drop characters that would matter in HTML. Keep apostrophes so a file name
+  // like l'enfant.jpg still loads. Percent-encoding in /img?src=%2F… is untouched.
+  return allowed.replace(/[<>"']/g, (ch) => (ch === "'" ? ch : ""));
+}
+
+function paintableListingSrc(src: string): string {
+  if (!src || src.includes("..")) return "";
+  if (src.startsWith("https://media.kidease.ca/")) return src;
+  if (src.startsWith("https://www.kidease.ca/")) return src;
+  if (src.startsWith("https://kidease.ca/")) return src;
+  if (src.startsWith("https://pub-9e5f137809844fcdb6d6671cd909f312.r2.dev/")) return src;
+  if (src.startsWith("/photos/")) return src;
+  if (src.startsWith("/img?")) return src;
+  if (src.startsWith("/logo")) return src;
+  if (src.startsWith("data:image/jpeg;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/jpg;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/png;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/webp;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/avif;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/gif;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  return paintableR2DevSrc(src);
+}
+
+function paintableR2DevSrc(src: string): string {
+  if (!src.startsWith("https://") || src.includes("..")) return "";
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return "";
+  }
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return "";
+  if (!/^[a-z0-9-]+\.r2\.dev$/.test(host)) return "";
+  const prefix = `https://${host}/`;
+  return src.startsWith(prefix) ? src : "";
+}
+
 /** Default photos for a newly listed centre before a real storefront is uploaded. */
 export const STOCK_CREATE_PHOTOS = "/photos/community.jpg,/photos/playroom.jpg";
 

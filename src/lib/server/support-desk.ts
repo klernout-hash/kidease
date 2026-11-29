@@ -11,6 +11,9 @@ import {
   supportRateAllows,
   supportRoleLabel,
   handleSupportOwnerReply,
+  isSupportOwnerSender,
+  isSupportReplyAttempt,
+  ownerReplyThreadId,
 } from "@/lib/support-desk";
 import { sendSms } from "@/lib/server/sms";
 import { requireSupport } from "@/lib/server/roles";
@@ -239,13 +242,28 @@ export const replyAdminSupportDesk = createServerFn({ method: "POST" })
     return { enabled: true as const, ok: true as const, id };
   });
 
-/** Owner reply into a support thread. Off unless both support flags are on. Does not store the phone. */
-export async function maybeRecordSupportOwnerReply(body: string): Promise<boolean> {
-  if (!supportSmsReplyEnabled()) return false;
+/**
+ * Owner reply into a support thread. Off unless both support flags are on.
+ * Only a text from SUPPORT_ALERT_PHONE that names a full thread id is stored. Does not store the phone.
+ */
+export async function maybeRecordSupportOwnerReply(
+  input: { from: string | null | undefined; body: string },
+  env: EnvMap = process.env,
+): Promise<boolean> {
+  if (!supportSmsReplyEnabled(env)) return false;
+  if (!isSupportOwnerSender(input.from, env.SUPPORT_ALERT_PHONE)) return false;
+  const id = ownerReplyThreadId(input.body);
+  if (!id) return false;
   const sql = await getSql();
-  const threads = await sql<{ id: string }>`select id from support_threads order by updated_at desc limit 20`;
-  const result = handleSupportOwnerReply({ flagOn: true, signatureOk: true, body, threads });
-  if (!result.threadId || !result.text) return false;
+  const threads = await sql<{ id: string }>`select id from support_threads where id = ${id} limit 1`;
+  const result = handleSupportOwnerReply({
+    flagOn: true,
+    from: input.from,
+    ownerPhone: env.SUPPORT_ALERT_PHONE,
+    body: input.body,
+    threads,
+  });
+  if (result.status !== 200 || !result.threadId || !result.text) return false;
   await sql`
     insert into support_messages (id, thread_id, sender, body)
     values (${nid()}, ${result.threadId}, 'admin', ${result.text})
@@ -255,4 +273,21 @@ export async function maybeRecordSupportOwnerReply(body: string): Promise<boolea
     where id = ${result.threadId}
   `;
   return true;
+}
+
+/**
+ * An owner-phone text that tries to answer a support thread belongs to the
+ * support path only. If no thread matched, the webhook drops it (no write)
+ * instead of passing it to live chat, even when the live-chat agent phone is
+ * the same number. Other owner texts keep the live-chat behaviour.
+ */
+export function supportOwnerReplyAttempt(
+  input: { from: string | null | undefined; body: string },
+  env: EnvMap = process.env,
+): boolean {
+  return (
+    supportSmsReplyEnabled(env) &&
+    isSupportOwnerSender(input.from, env.SUPPORT_ALERT_PHONE) &&
+    isSupportReplyAttempt(input.body)
+  );
 }

@@ -6,6 +6,7 @@
 
 import type { MenuIconId } from "@/lib/menu-icons";
 import { frenchGovPath, isFrPath, localePath } from "./locale-path.ts";
+import { isSafeInternalPath } from "./safe-internal-path.ts";
 
 export type ChromeRole = "guest" | "parent" | "provider" | "admin" | "support" | "government";
 
@@ -111,7 +112,7 @@ function allowsArea(area: PrivateArea, role: ChromeRole): boolean {
   if (role === "government") return false;
   if (area === "shared") return true;
   if (area === "admin") return role === "admin";
-  if (area === "parent") return role === "parent" || role === "provider" || role === "admin";
+  if (area === "parent") return role === "parent" || role === "admin";
   if (area === "provider") return role === "provider" || role === "admin";
   return false;
 }
@@ -122,7 +123,7 @@ function allowsArea(area: PrivateArea, role: ChromeRole): boolean {
  */
 export function privateReturnPath(location: { pathname: string; href?: string; searchStr?: string }): string {
   const href = String(location.href || "");
-  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  if (isSafeInternalPath(href)) return href;
   const raw = String(location.searchStr || "");
   const search = raw && raw !== "?" ? (raw.startsWith("?") ? raw : `?${raw}`) : "";
   return `${location.pathname || "/"}${search}`;
@@ -167,7 +168,9 @@ export function guardPrivatePath(input: {
   if (input.degraded && role === "guest") return { kind: "allow" };
   if (role === "guest") return { kind: "allow" };
   if (allowsArea(area, role)) return { kind: "allow" };
-  return { kind: "home", to: homeForRole(input.role) };
+  const home = homeForRole(input.role);
+  const to = isFrPath(input.pathname) ? localePath(home, "fr") : home;
+  return { kind: "home", to };
 }
 
 function parentDeskNext(next: string): boolean {
@@ -205,7 +208,7 @@ export function destinationAfterSignIn(input: {
     (input.ownsCentre === true && role !== "admin" && role !== "support");
   const home = daycare ? "/provider" : role === "guest" ? "/parent" : homeForRole(role);
   const next = String(input.next || "").trim();
-  if (!next.startsWith("/") || next.startsWith("//")) return place(home);
+  if (!isSafeInternalPath(next)) return place(home);
   if (daycare && parentDeskNext(next)) return place("/provider");
   const decision = guardPrivatePath({
     pathname: next,
@@ -234,19 +237,21 @@ export function bottomBarKind(input: {
   pending: boolean;
   /**
    * Desk already resolved from the path, `?desk=`, and the sticky desk.
-   * Family desk (`parent`) keeps parent tabs for a dual-role daycare account.
+   * Only Admin can open both Parent and Daycare; nobody else switches.
    */
   highlightedDesk?: "parent" | "provider" | "admin" | "support" | null;
 }): "daycare" | "parent" | "admin" | "guest" | "government" {
   const path = barePath(input.pathname);
   if (input.role === "government") return "government";
+  // One account per role: only Admin moves between Parent and Daycare tabs.
+  if (input.pending || input.role === "guest") return "guest";
+  if (input.role === "provider") return "daycare";
+  if (input.role === "parent") return "parent";
   if (path.startsWith("/provider")) return "daycare";
   if (path.startsWith("/parent")) return "parent";
   if (input.highlightedDesk === "parent") return "parent";
   if (input.highlightedDesk === "provider") return "daycare";
   if (input.highlightedDesk === "admin") return "admin";
-  if (input.pending || input.role === "guest") return "guest";
-  if (input.role === "provider") return "daycare";
   if (input.role === "admin") return "admin";
   return "parent";
 }
@@ -283,7 +288,6 @@ export function roleNavItems(input: { role: ChromeRole; paid?: boolean; subscrip
       { id: "queue", label: "Home", to: "/admin", search: { tab: "queue" }, icon: "verify" },
       { id: "review", label: "Review", to: "/admin", search: { tab: "verify" }, icon: "verify" },
       { id: "messages", label: "Messages", to: "/admin", search: { tab: "mail" }, icon: "messages" },
-      { id: "support", label: "Support", to: "/support", icon: "support" },
       { id: "account", label: "Account", to: "/account", search: { tab: "profile" }, icon: "account" },
     ];
   }

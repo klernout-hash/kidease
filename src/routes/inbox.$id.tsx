@@ -23,6 +23,7 @@ import { billDollars, billIsOpen, type Bill } from "@/lib/bill";
 import { sendConnectedMessage } from "@/lib/server/inbox";
 import { getConversationDetails, setConversationUserState } from "@/lib/server/conversation-state";
 import type { ConversationDetails } from "@/lib/inbox-thread-ui";
+import { useViewerTimeZone } from "@/lib/time-zone-sync";
 import { formatStayDate, rowTitle } from "@/lib/inbox-thread-ui";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
 import { draftInboxReply } from "@/lib/server/reply-drafts";
@@ -40,7 +41,7 @@ import { TourCard } from "@/components/tour-card";
 import { nextInboxAction } from "@/lib/engagement";
 import { money } from "@/lib/utils";
 import { openDirections } from "@/lib/maps";
-import { MIN_POLL_MS, pollBackoffMs } from "@/lib/fn-query";
+import { MIN_POLL_MS, pollBackoffMs, retryReadOnce } from "@/lib/fn-query";
 import type { BookingStatus, Child, Message, Schedule, TourRequest } from "@/lib/types";
 
 export const Route = createFileRoute("/inbox/$id")({
@@ -103,6 +104,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
   const [callsMatched, setCallsMatched] = useState(false);
   const callMediaBlocked = useCallMediaBlocked();
   const [timeZone, setTimeZone] = useState("");
+  // Message times follow the parent's own zone; tour slots stay in the centre's.
+  const viewerZone = useViewerTimeZone();
   const [details, setDetails] = useState<ConversationDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [blockedByMe] = useThreadBlocked(id, { load: true });
@@ -131,7 +134,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
       setLoadState("missing");
       return;
     }
-    const res = await getThread({ data: id });
+    const res = await retryReadOnce(() => getThread({ data: id }));
     if (!res) {
       setLoadState("missing");
       return;
@@ -442,7 +445,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             </div>
           ) : null}
           {loadState === "error" ? (
-            <div className="rounded-2xl bg-surface px-5 py-6 ring-1 ring-border">
+            <div className="rounded-2xl bg-surface px-5 py-6 ring-1 ring-border" role="alert" data-ke="inbox-thread-load-error">
               <p className="text-sm text-muted">{t("threadLoadFailed")}</p>
               <Button className="mt-4" type="button" onClick={() => void load().catch(() => setLoadState("error"))}>
                 {t("threadTryAgain")}
@@ -460,9 +463,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
               parentName={booking?.parentName || user.displayName || t("inboxRoleParent")}
               centreName={name}
               reads={details?.reads ?? []}
-              phoneAlerts={details?.phoneAlerts || []}
               peers={details?.participants || []}
-              timeZone={timeZone || undefined}
+              timeZone={(viewerRole === "parent" && viewerZone) || timeZone || undefined}
               conversationId={id}
               videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
             />
