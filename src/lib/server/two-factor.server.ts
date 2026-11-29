@@ -16,6 +16,7 @@ import {
   TWO_FACTOR_DEVICE_COOKIE,
 } from "@/lib/auth/cookies";
 import { REAUTH_COOKIE, SHARED_REAUTH_COOKIE } from "@/lib/reauth";
+import { requireStepUpSecret, stepUpSecret } from "@/lib/server/step-up-secret";
 import { nid } from "@/lib/utils";
 import {
   isTwoFactorVerifiedAny,
@@ -24,10 +25,6 @@ import {
   signTwoFactorDeviceCookie,
   TWO_FACTOR_SESSION_TTL_MS,
 } from "@/lib/two-factor-cookie";
-
-function secret() {
-  return (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
-}
 
 function twoFactorCookieCandidates(): Array<string | null | undefined> {
   return [
@@ -53,9 +50,11 @@ export function requestDeviceHints() {
 }
 
 export function parseCurrentTrustedDevice(userId: string) {
+  const key = stepUpSecret(process.env);
+  if (!key) return null;
   const device =
-    parseTwoFactorDevice(getCookie(TWO_FACTOR_DEVICE_COOKIE), secret()) ||
-    parseTwoFactorDevice(getCookie(SHARED_TWO_FACTOR_DEVICE_COOKIE), secret());
+    parseTwoFactorDevice(getCookie(TWO_FACTOR_DEVICE_COOKIE), key) ||
+    parseTwoFactorDevice(getCookie(SHARED_TWO_FACTOR_DEVICE_COOKIE), key);
   if (!device || device.userId !== userId) return null;
   return device;
 }
@@ -91,13 +90,17 @@ export function expireThisSessionCookies() {
 export { assertAdminIdleFresh } from "./reauth.server";
 
 export function isCurrentUserTwoFactorVerified(userId: string): boolean {
-  return isTwoFactorVerifiedAny(userId, twoFactorCookieCandidates(), secret());
+  const key = stepUpSecret(process.env);
+  if (!key) return false;
+  return isTwoFactorVerifiedAny(userId, twoFactorCookieCandidates(), key);
 }
 
 /** Expiry only, never proof material. Same candidates and signature checks as the gate. */
 export function getCurrentUserTwoFactorExpiryMs(userId: string): number | null {
+  const key = stepUpSecret(process.env);
+  if (!key) return null;
   const expiries = twoFactorCookieCandidates().flatMap((raw) => {
-    const proof = parseTwoFactorDevice(raw, secret());
+    const proof = parseTwoFactorDevice(raw, key);
     return proof?.userId === userId ? [proof.exp] : [];
   });
   return expiries.length ? Math.max(...expiries) : null;
@@ -137,19 +140,21 @@ function writePair(
 
 /** This-login 2FA. Session cookie — expired on sign-out. */
 export function writeTwoFactorSessionCookie(userId: string) {
+  const key = requireStepUpSecret(process.env);
   const exp = Date.now() + TWO_FACTOR_SESSION_TTL_MS;
-  writePair(TWO_FACTOR_COOKIE, SHARED_TWO_FACTOR_COOKIE, signTwoFactorCookie(userId, exp, secret()));
+  writePair(TWO_FACTOR_COOKIE, SHARED_TWO_FACTOR_COOKIE, signTwoFactorCookie(userId, exp, key));
 }
 
 /** 30-day trusted device. Survives sign-out. Only when the user opts in. */
 export function writeTwoFactorDeviceCookie(userId: string, ttlMs: number) {
+  const key = requireStepUpSecret(process.env);
   const exp = Date.now() + Math.max(60_000, ttlMs);
   const deviceId = nid("dev");
   const expires = new Date(exp);
   writePair(
     TWO_FACTOR_DEVICE_COOKIE,
     SHARED_TWO_FACTOR_DEVICE_COOKIE,
-    signTwoFactorDeviceCookie(userId, deviceId, exp, secret()),
+    signTwoFactorDeviceCookie(userId, deviceId, exp, key),
     expires,
   );
   return { deviceId, exp };

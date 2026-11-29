@@ -23,10 +23,7 @@ import {
   signReauthStamp,
   type StepUpClass,
 } from "@/lib/reauth";
-
-function secret() {
-  return (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
-}
+import { requireStepUpSecret, stepUpSecret } from "@/lib/server/step-up-secret";
 
 function writePair(
   hostName: string,
@@ -57,7 +54,12 @@ function graceMs() {
 function reauthCookieValues(): Array<string | null | undefined> {
   const header = getRequest()?.headers.get("cookie");
   const parsed = parseCookieHeader(header);
-  return [getCookie(REAUTH_COOKIE), getCookie(SHARED_REAUTH_COOKIE), parsed.get(REAUTH_COOKIE), parsed.get(SHARED_REAUTH_COOKIE)];
+  return [
+    getCookie(REAUTH_COOKIE),
+    getCookie(SHARED_REAUTH_COOKIE),
+    parsed.get(REAUTH_COOKIE),
+    parsed.get(SHARED_REAUTH_COOKIE),
+  ];
 }
 
 /**
@@ -65,19 +67,22 @@ function reauthCookieValues(): Array<string | null | undefined> {
  * high-stakes window and the desk grace. Each action class checks its own window.
  */
 export function writeReauthCookie(userId: string) {
+  const key = requireStepUpSecret(process.env);
   const confirmedAt = Date.now();
   const grace = graceMs();
   const browserExp = confirmedAt + Math.max(REAUTH_WINDOW_MS, grace);
   writePair(
     REAUTH_COOKIE,
     SHARED_REAUTH_COOKIE,
-    signReauthStamp(userId, confirmedAt, secret()),
+    signReauthStamp(userId, confirmedAt, key),
     new Date(browserExp),
   );
 }
 
 export function isStepUpFresh(userId: string, klass: StepUpClass): boolean {
-  return anyReauthProofAllows(reauthCookieValues(), userId, klass, secret(), Date.now(), graceMs());
+  const key = stepUpSecret(process.env);
+  if (!key) return false;
+  return anyReauthProofAllows(reauthCookieValues(), userId, klass, key, Date.now(), graceMs());
 }
 
 /** High-stakes step-up (Approve/Live and the other trust actions). */
@@ -98,15 +103,20 @@ export function assertGraceReauth(userId: string) {
   }
 }
 
-/** Signed idle proof for this user and session. Without a session token nothing is written. */
+/**
+ * Signed idle proof for this user and session.
+ * Nothing is written without a session token, or without BETTER_AUTH_SECRET.
+ */
 export function writeAdminIdleCookie(userId: string, sessionToken: string | null) {
   if (!sessionToken) return;
+  const key = stepUpSecret(process.env);
+  if (!key) return;
   const maxAge = Math.ceil(ADMIN_IDLE_TTL_MS / 1000);
   const exp = Date.now() + ADMIN_IDLE_TTL_MS;
   writePair(
     ADMIN_IDLE_COOKIE,
     SHARED_ADMIN_IDLE_COOKIE,
-    signAdminIdleProof(userId, sessionToken, exp, secret()),
+    signAdminIdleProof(userId, sessionToken, exp, key),
     new Date(exp),
     maxAge,
   );
@@ -123,9 +133,15 @@ function adminIdleCookieValues(): Array<string | null | undefined> {
 }
 
 /** True only for a signed, unexpired idle proof bound to this user and verified session token. */
-export function isAdminIdleProofValid(userId: string, verifiedSessionToken: string | null, nowMs = Date.now()): boolean {
+export function isAdminIdleProofValid(
+  userId: string,
+  verifiedSessionToken: string | null,
+  nowMs = Date.now(),
+): boolean {
   if (!verifiedSessionToken) return false;
-  return anyAdminIdleProofAllows(adminIdleCookieValues(), userId, verifiedSessionToken, secret(), nowMs);
+  const key = stepUpSecret(process.env);
+  if (!key) return false;
+  return anyAdminIdleProofAllows(adminIdleCookieValues(), userId, verifiedSessionToken, key, nowMs);
 }
 
 export const ADMIN_IDLE_MESSAGE = "Admin session timed out. Sign in again.";
@@ -143,7 +159,11 @@ async function resolveCurrentSessionToken(userId: string): Promise<{
   const { getVerifiedAuthSession } = await import("@/lib/auth/verify.server");
   const verified = await getVerifiedAuthSession().catch(() => null);
   if (verified && verified.id === userId) {
-    return { token: verified.token, createdAtMs: verified.createdAtMs, verified: Boolean(verified.token) };
+    return {
+      token: verified.token,
+      createdAtMs: verified.createdAtMs,
+      verified: Boolean(verified.token),
+    };
   }
   const { readSessionToken } = await import("@/lib/auth/server");
   return { token: readSessionToken(), createdAtMs: 0, verified: false };
@@ -197,8 +217,15 @@ export async function markAdminIdleFresh(userId: string): Promise<void> {
  * `readSessionToken()` is the fallback and must strip Better Auth's HMAC
  * (base64urlnopad, not only padded base64).
  */
-export async function bootstrapAdminIdleFromSession(userId: string, nowMs = Date.now()): Promise<boolean> {
-  const { token, createdAtMs: verifiedCreatedAtMs, verified } = await resolveCurrentSessionToken(userId);
+export async function bootstrapAdminIdleFromSession(
+  userId: string,
+  nowMs = Date.now(),
+): Promise<boolean> {
+  const {
+    token,
+    createdAtMs: verifiedCreatedAtMs,
+    verified,
+  } = await resolveCurrentSessionToken(userId);
   const proofToken = verified ? token : null;
   const idleProofValid = isAdminIdleProofValid(userId, proofToken, nowMs);
   let createdAtMs = verifiedCreatedAtMs;

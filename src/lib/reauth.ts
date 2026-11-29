@@ -8,6 +8,7 @@ function nodeCrypto(): typeof import("node:crypto") {
 }
 
 function hmacHex(secret: string, body: string) {
+  if (!secret) throw new Error("Reauth signatures need a signing secret.");
   return nodeCrypto().createHmac("sha256", secret).update(body).digest("hex");
 }
 

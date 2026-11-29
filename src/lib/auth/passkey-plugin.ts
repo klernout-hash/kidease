@@ -37,6 +37,7 @@ import {
   takePasskeyChallenge,
   touchPasskey,
 } from "@/lib/server/passkeys";
+import { stepUpSecret } from "@/lib/server/step-up-secret";
 import { signTwoFactorCookie, TWO_FACTOR_SESSION_TTL_MS } from "@/lib/two-factor-cookie";
 import { ViewAsReadOnlyError } from "@/lib/view-as";
 
@@ -55,10 +56,6 @@ function origins() {
     production: isPasskeyProduction(),
     fingerprints: resolveAndroidSha256Fingerprints(process.env),
   });
-}
-
-function twoFactorSecret(): string {
-  return (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
 }
 
 function fail(
@@ -86,16 +83,19 @@ async function rememberAdminStep(
   },
   userId: string,
   userVerified: boolean,
-) {
-  if (!passkeySatisfiesAdminEmailStep(userVerified)) return;
+): Promise<boolean> {
+  if (!passkeySatisfiesAdminEmailStep(userVerified)) return false;
+  const key = stepUpSecret(process.env);
+  if (!key) return false;
   const exp = Date.now() + TWO_FACTOR_SESSION_TTL_MS;
-  await ctx.setCookie(TWO_FACTOR_COOKIE, signTwoFactorCookie(userId, exp, twoFactorSecret()), {
+  await ctx.setCookie(TWO_FACTOR_COOKIE, signTwoFactorCookie(userId, exp, key), {
     httpOnly: true,
     secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: Math.floor(TWO_FACTOR_SESSION_TTL_MS / 1000),
   });
+  return true;
 }
 
 export function passkeyPlugin() {
@@ -259,7 +259,7 @@ export function passkeyPlugin() {
             if (!session) fail("PASSKEY_SESSION", "Could not start a session.", "UNAUTHORIZED");
             await setSessionCookie(ctx, { session, user });
             const userVerified = checked.authenticationInfo.userVerified === true;
-            await rememberAdminStep(ctx, user.id, userVerified);
+            const twoFactorSatisfied = await rememberAdminStep(ctx, user.id, userVerified);
             await logPasskeyEvent({
               kind: "passkey_login",
               userId: user.id,
@@ -267,7 +267,7 @@ export function passkeyPlugin() {
               userAgent: agent,
               meta: { userVerified },
             });
-            return ctx.json({ ok: true as const, twoFactorSatisfied: passkeySatisfiesAdminEmailStep(userVerified) });
+            return ctx.json({ ok: true as const, twoFactorSatisfied });
           } catch (err) {
             await logPasskeyEvent({
               kind: "passkey_fail",
