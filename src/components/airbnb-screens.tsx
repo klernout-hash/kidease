@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, Globe, Search, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { AccountSecurity } from "@/components/account-security";
@@ -33,6 +33,10 @@ import { useAppStore } from "@/lib/store";
 import { useCopy } from "@/lib/use-copy";
 import { NotificationPreferences } from "@/components/notification-preferences";
 import { cn } from "@/lib/utils";
+import { useSessionDesks } from "@/components/session-desks";
+import { roleSwitchTarget } from "@/lib/app-menu";
+import { parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
+import { headerDesks, highlightDesk, parseDeskQuery, showDeskSwitcher } from "@/lib/desks";
 import type { DaycareCard, Locale } from "@/lib/types";
 
 function useFr() {
@@ -651,5 +655,35 @@ export function AirbnbListingPhone({
         {label}
       </button>
     </section>
+  );
+}
+
+export function AirbnbDeskPill() {
+  const { t } = useCopy();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const desk = useRouterState({
+    select: (s) => parseDeskQuery((s.location.search as { desk?: string }).desk),
+  });
+  const { session, sticky, setSticky } = useSessionDesks();
+  if (!session || !showDeskSwitcher(session.desks, session.role, session.email)) return null;
+  const desks = headerDesks(session.desks, session.role, session.email);
+  const current = highlightDesk(pathname, sticky, desk);
+  const target = roleSwitchTarget(current, desks);
+  if (!target) return null;
+  return (
+    <button
+      type="button"
+      className="ke-airbnb-desk-pill"
+      data-ke="airbnb-desk-pill"
+      onClick={() => {
+        setSticky(target);
+        void navigate({
+          to: target === "parent" ? parentDeskPath(pathname) : providerDeskPath(pathname),
+        });
+      }}
+    >
+      {target === "parent" ? t("switchToParent") : t("switchToDaycare")}
+    </button>
   );
 }

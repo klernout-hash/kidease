@@ -184,15 +184,8 @@ async function sweepSizes(page, base, viewports, problems) {
             let desktop = null;
             if (channel === "website") {
               const video = document.querySelector(".ke-how-video");
-              const sidebar = document.querySelector("[data-ke='shell-sidebar']");
-              if (sidebar && !sidebar.getClientRects().length) notes.push("sidebar-hidden");
-              const main = pageEl?.parentElement;
-              const mainStyle = main && getComputedStyle(main);
-              const mainPadding = mainStyle ? parseFloat(mainStyle.paddingLeft) + parseFloat(mainStyle.paddingRight) : 0;
-              // The sidebar and the help launcher reserve space outside the page.
-              const availableWidth = root.clientWidth - (sidebar?.getBoundingClientRect().width ?? 0) - mainPadding;
               desktop = {
-                availableWidth,
+                pageWidth,
                 video: video ? getComputedStyle(video).display : "missing",
               };
             }
@@ -211,8 +204,8 @@ async function sweepSizes(page, base, viewports, problems) {
           const cap = pageCap(vp.width);
           const channel = expectedChannel(vp.store, vp.width);
           if (channel === "app" && found.pageWidth > cap + 1) problems.push(`${label} page ${found.pageWidth}>${cap}`);
-          if (found.desktop && vp.width >= 1280 && found.pageWidth < found.desktop.availableWidth - 80) {
-            problems.push(`${label} desktop-capped ${found.pageWidth}<${Math.round(found.desktop.availableWidth)}`);
+          if (channel === "website" && vp.width >= 1280 && found.pageWidth < vp.width - 80) {
+            problems.push(`${label} desktop-capped ${found.pageWidth}`);
           }
         }
         if (path === "/" && expectedChannel(vp.store, vp.width) === "website" && vp.width >= 1024 && found.desktop) {

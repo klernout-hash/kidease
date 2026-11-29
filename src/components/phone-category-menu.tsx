@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { DeskSwitcher } from "@/components/desk-switcher";
 import { MenuGlyph, MenuRow } from "@/components/menu-row";
+import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSessionDesks } from "@/components/session-desks";
 import { staffPhoneMarkerAllowed } from "@/lib/staff-permissions";
@@ -238,7 +238,7 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
           ))}
         </nav>
       ))}
-      <DeskSwitcher />
+      <RoleSwitchPill />
       {user ? (
         <div className="ke-phone-cats-actions" data-ke="menu-account-actions">
           {/* N-37: Sign out comes first. It is never below Delete account. */}

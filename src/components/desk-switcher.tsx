@@ -20,16 +20,29 @@ import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 
 export { useSessionDesks } from "@/components/session-desks";
 
-/** Admin-only labels. Only Admin can open both Parent and Daycare desks. */
-const ADMIN_DESK_COPY: Record<DeskKey, CopyKey> = {
-  parent: "switchToParentView",
-  provider: "switchToDaycareView",
+const DESK_COPY: Record<DeskKey, CopyKey> = {
+  parent: "deskParent",
+  provider: "deskDirector",
+  admin: "deskAdmin",
+  support: "deskSupport",
+};
+
+const SWITCH_COPY: Record<DeskKey, CopyKey> = {
+  parent: "switchToParent",
+  provider: "switchToDaycare",
   admin: "switchToAdmin",
   support: "deskSupport",
 };
 
-function deskLabel(t: (key: CopyKey) => string, desk: DeskKey) {
-  return t(ADMIN_DESK_COPY[desk]);
+const SWITCH_VIEW: Partial<Record<DeskKey, CopyKey>> = {
+  parent: "switchToParentView",
+  provider: "switchToDaycareView",
+};
+
+function deskLabel(t: (key: CopyKey) => string, desk: DeskKey, adminViewer: boolean) {
+  void DESK_COPY[desk];
+  if (adminViewer && SWITCH_VIEW[desk]) return t(SWITCH_VIEW[desk]);
+  return t(SWITCH_COPY[desk]);
 }
 
 function SwitchRows({
@@ -37,11 +50,13 @@ function SwitchRows({
   current,
   onPick,
   t,
+  adminViewer,
 }: {
   desks: DeskKey[];
   current: DeskKey | null;
   onPick: (desk: DeskKey) => void;
   t: (key: CopyKey) => string;
+  adminViewer: boolean;
 }) {
   return (
     <>
@@ -65,7 +80,7 @@ function SwitchRows({
                 openAdminDesk();
               }}
             >
-              {deskLabel(t, desk)}
+              {deskLabel(t, desk, adminViewer)}
             </button>
           );
         }
@@ -79,7 +94,7 @@ function SwitchRows({
             aria-current={on ? "page" : undefined}
             className={className}
           >
-            {deskLabel(t, desk)}
+            {deskLabel(t, desk, adminViewer)}
           </Link>
         );
       })}
@@ -94,8 +109,8 @@ export function DeskSwitcher({ compact = false }: { compact?: boolean }) {
     select: (s) => parseDeskQuery((s.location.search as { desk?: unknown }).desk as string | undefined),
   });
   const { session, sticky, setSticky } = useSessionDesks();
-  // Admin only (see showDeskSwitcher). Rows only navigate: they
-  // do not call setRole or rewrite the session cookie.
+  // Same Better Auth session. Pills only navigate: they do not call setRole
+  // or rewrite the session cookie. /provider still promotes via its own mount.
   const hideAdmin = useNativeHidesAdmin();
   if (!session || !showDeskSwitcher(session.desks, session.role, session.email)) return null;
 
@@ -113,7 +128,7 @@ export function DeskSwitcher({ compact = false }: { compact?: boolean }) {
       aria-label={t("deskSwitcherLabel")}
       className={compact ? "flex w-full min-w-0 flex-col gap-0.5" : "flex w-full min-w-0 flex-col gap-0.5"}
     >
-      <SwitchRows desks={desks} current={current} onPick={setSticky} t={t} />
+      <SwitchRows desks={desks} current={current} onPick={setSticky} t={t} adminViewer={adminViewer} />
       {adminViewer && !hideAdmin && canUseOperatorTools(session.email) ? (
         <a
           href="/?guest=1"

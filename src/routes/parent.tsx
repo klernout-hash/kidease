@@ -22,8 +22,7 @@ import { canBuyDaycareUpgrade, canBuyParentUpgrade } from "@/lib/upgrade-role";
 import { parseShareToken } from "@/lib/parent-tracker";
 import { parentUrlTab } from "@/lib/parent-tab";
 import { canUseOperatorTools } from "@/lib/operator-tools";
-import { parentDeskPath, parentNavSearch, providerDeskPath } from "@/lib/desk-nav";
-import { canVisitDesk } from "@/lib/desks";
+import { parentDeskPath, parentNavSearch } from "@/lib/desk-nav";
 import { stripLocalePrefix } from "@/lib/locale-path";
 import { getFamily } from "@/lib/server/family";
 import { useCopy } from "@/lib/use-copy";
@@ -204,11 +203,6 @@ export function ParentDeskPage({ search, loaded }: { search: ParentSearch; loade
     );
   }
   if (!user) return <RedirectToSignIn />;
-  // One account per role: a daycare account has no Parent desk. Send it to
-  // its own desk instead of offering a switch.
-  if (ready && session && session.home === "/provider" && !canVisitDesk(session.desks, "parent", session.role, session.email)) {
-    return <Navigate to={providerDeskPath(pathname)} search={{ desk: "today" }} replace />;
-  }
   if (search.tab === "tours" || search.tab === "centre" || search.tab === "documents" || search.tab === "stories" || search.tab === "learning") {
     const active = search.tab === "tours" ? "tour-calendar" : search.tab === "centre" ? "centre-tools" : search.tab === "learning" ? "learning" : search.tab;
     return (

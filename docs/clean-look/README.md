@@ -2,22 +2,24 @@
 
 A calmer, whiter look for the whole product: guest pages, the parent desk, the daycare desk, the admin desk, and the government desk. It changes colours, corners, and shadows. On the website it also gives the home page a taller header with a larger logo and the care picture tabs. It does not change copy, features, or the logo artwork.
 
-Since N-47 (Kyle approved the redesign, 2026-11-28) this is the only look, on phone, iPad, Fire and desktop. The old per-device classic/clean choice is gone.
+Today's look is still the default. Do not change the default until Kyle says so.
 
-## Old choices
+## Try it
 
-- `?look=classic`, `?look=clean`, and a stored `kidease-look` value are ignored. Nothing breaks and nothing is written.
+- Open any page with `?look=clean`. This device keeps the choice.
+- Open any page with `?look=classic` to go back.
 - Light, Dark, and System in Appearance all work with it.
 
 ## How it works
 
-- The server renders `data-look="clean"` on `<html>`, and `public/look-boot.js` keeps it there for pages cached before the change.
+- `public/look-boot.js` reads the choice and sets `data-look="clean"` on `<html>` before the first paint.
 - `src/styles.css` ends with a block scoped to `html[data-look="clean"]`. It replaces the shared colour, corner, and shadow tokens for light and dark.
 - Every screen that uses the shared tokens picks the look up with no other change.
 
 ## Going live and going back
 
-- Go back: revert the N-47 commit. The branch `backup/pre-visual-redesign` holds the site as it was before this work.
+- Go live: change `DEFAULT_LOOK` in `public/look-boot.js` from `classic` to `clean`, and raise the `v` number on its script tag in `src/routes/__root.tsx`.
+- Go back: change it back, or revert that commit. The branch `backup/pre-visual-redesign` holds the site as it was before this work.
 
 ## Tokens
 

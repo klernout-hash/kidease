@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AppTabBar } from "@/components/app-tab-bar";
-import { ShellSidebar } from "@/components/shell-sidebar";
 import { BrandMark } from "@/components/brand-mark";
 import { HeaderAccount } from "@/components/header-account";
 
 /**
  * Header-only shell for /menu and /verify-2fa so those routes do not pull
  * NavDrawer, footer, chat, or desk-switcher into the first JS chunk.
- * App tabs still use the same bar (phone, tablet portrait) or sidebar (tablet landscape,
- * desktop) as every other page.
+ * App tabs still use the same icon bar as every other app-channel page.
  */
 export function ShellLite({
   children,
@@ -33,12 +31,11 @@ export function ShellLite({
       <div
         className={
           appTabs
-            ? "ke-tab-pad flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
+            ? "ke-tab-pad flex min-h-0 min-w-0 flex-1 flex-col [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
             : "flex min-h-0 min-w-0 flex-1 flex-col"
         }
       >
-        {appTabs ? <ShellSidebar /> : null}
-        {appTabs ? <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div> : children}
+        {children}
       </div>
       {appTabs ? <AppTabBar /> : null}
     </div>

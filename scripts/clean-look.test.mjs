@@ -27,22 +27,18 @@ function boot(search, stored = {}) {
   return { look: dataset.look, stored: store.get("kidease-look") };
 }
 
-// N-47 (Kyle-approved redesign): the clean look is the one look on phone, iPad, Fire and desktop.
-test("one look for every device: clean is the only look", () => {
-  assert.doesNotMatch(src("public/look-boot.js"), /DEFAULT_LOOK|"classic"\)|getItem|setItem/);
-  assert.equal(boot("").look, "clean");
-  assert.equal(boot("?q=winnipeg").look, "clean");
-  assert.equal(boot("?look=other").look, "clean");
-  assert.match(src("src/routes/__root.tsx"), /data-look="clean"/);
+test("today's look stays the default", () => {
+  assert.match(src("public/look-boot.js"), /var DEFAULT_LOOK = "classic";/);
+  assert.equal(boot("").look, undefined);
+  assert.equal(boot("?q=winnipeg").look, undefined);
+  assert.equal(boot("?look=other").look, undefined);
 });
 
-test("old stored or linked look choices are ignored safely and never rewritten", () => {
-  assert.deepEqual(boot("?look=clean"), { look: "clean", stored: undefined });
+test("the clean look is a per-device choice from the link", () => {
+  assert.deepEqual(boot("?look=clean"), { look: "clean", stored: "clean" });
   assert.equal(boot("?city=Winnipeg&look=clean").look, "clean");
-  assert.deepEqual(boot("", { "kidease-look": "clean" }), { look: "clean", stored: "clean" });
-  assert.deepEqual(boot("", { "kidease-look": "classic" }), { look: "clean", stored: "classic" });
-  assert.deepEqual(boot("?look=classic", { "kidease-look": "clean" }), { look: "clean", stored: "clean" });
-  assert.deepEqual(boot("", { "kidease-look": "{bad json" }), { look: "clean", stored: "{bad json" });
+  assert.equal(boot("", { "kidease-look": "clean" }).look, "clean");
+  assert.deepEqual(boot("?look=classic", { "kidease-look": "clean" }), { look: undefined, stored: "classic" });
 });
 
 test("the look switch loads from its own versioned file", () => {
@@ -76,7 +72,7 @@ test("the clean look has light and dark tokens and keeps the logo artwork", () =
   const block = css.slice(css.indexOf("  Clean look. Every rule below"));
   // The logo may be shown larger. Its artwork and colours are never restyled.
   assert.doesNotMatch(block, /data-ke-mark|brand-mark/);
-  assert.match(src("docs/clean-look/README.md"), /only look/);
+  assert.match(src("docs/clean-look/README.md"), /Do not change the default until Kyle says so/);
 });
 
 test("Explore shares one search across looks", () => {

@@ -728,7 +728,7 @@ export function ProviderPage() {
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? <ChildCheckinDesk /> : null}
       {desk === "today" && deskListings.length > 0 && !staffDesk ? (
-        <div data-ke="provider-setup-reserve" className="mb-3" />
+        <div data-ke="provider-setup-reserve" className="mb-4 min-h-[28rem]" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
         <div data-ke="staff-today">

@@ -27,7 +27,6 @@ import { cn } from "@/lib/utils";
 import { useRoleChrome } from "@/components/role-chrome";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import { upgradeNavLabel } from "@/lib/role-access";
-import { sidebarSkipIds } from "@/lib/nav-form-factor";
 
 function DeskItemIcon({ name, className }: { name?: DeskIcon; className?: string }) {
   if (name === "credit-card") return <CreditCard className={className} strokeWidth={1.8} />;
@@ -262,56 +261,48 @@ export function DeskShell({
   const Heading = headingMode === "aside" ? "p" : "h1";
   const showSwitcher = Boolean(session && showDeskSwitcher(session.desks, session.role, session.email));
 
-  // N-47: the desk sections live in the one sidebar (tablet landscape, desktop), under the
-  // role's primary entries. Entries the primary part already shows are not listed twice.
-  // Phones and tablet portrait reach every section from the Menu tab instead.
-  const skip = sidebarSkipIds(desk, { hostListing: session?.hostListing === true });
-  const sideItems = allItems.filter((item) => !skip.has(item.id));
-  const sideNav = (
-    <>
-      {showSwitcher ? (
-        <div data-ke="desk-switcher-slot">
-          <DeskSwitcher />
-        </div>
-      ) : null}
-      {centreRolePending && !sessionReady ? (
-        <div className="ke-skel h-11 rounded-xl" aria-hidden="true" />
-      ) : null}
-      <nav data-ke="desk-desktop-nav" aria-label={title} className="flex flex-col gap-[8px] border-t border-border pt-1">
-        {visibleDeskGroups(desk, sideItems).map(({ group, items }) => (
-          <DeskRailGroup
-            key={group.id}
-            desk={desk}
-            group={group}
-            label={group.labelKey ? t(group.labelKey) : group.label}
-            activeItem={items.find((item) => itemIsOn(item, active, pathname))?.id}
-          >
-            {items.map((item) => {
-              const on = itemIsOn(item, active, pathname);
-              const count = attentionForItem(session?.attention, item.id);
-              if (item.href) return <DeskNavLink key={item.id} item={item} on={on} t={t} count={count} />;
-              return <DeskNavButton key={item.id} item={item} on={on} onSelect={onSelect} t={t} count={count} />;
-            })}
-          </DeskRailGroup>
-        ))}
-      </nav>
-    </>
-  );
-
   return (
     <DeskMenuProvider value={{ desk, items: allItems, active, pathname, onSelect }}>
-      <Shell fitViewport={fitViewport} pageClassName={pageClassName} sideNav={sideNav}>
-        <div className={cn("ke-dense mx-auto flex w-full min-w-0 flex-col gap-3 px-3 py-2 ke-side:py-3", desk === "admin" && "ke-admin-wrap", wide ? "max-w-[90rem]" : "max-w-6xl", fitViewport && "min-h-0 flex-1")}>
-          <div className="min-w-0" data-ke="desk-heading">
-            <p className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-subtle ke-side:block">{eyebrow}</p>
-            <Heading className={cn("font-display text-[1.2rem] leading-tight ke-side:mt-0.5", headingMode === "aside" && "sr-only")}>{title}</Heading>
-            {desk === "admin" ? (
-              <div className="mt-2" data-ke="admin-language">
-                <LanguageSelect pill />
-              </div>
-            ) : null}
+      <Shell fitViewport={fitViewport} pageClassName={pageClassName}>
+        <div className={cn("ke-dense mx-auto flex min-w-0 flex-col gap-3 px-3 py-2 md:py-3", desk === "admin" && "ke-admin-wrap", wide ? "max-w-[90rem]" : "max-w-6xl", fitViewport && "min-h-0 w-full flex-1")}>
+          <div className={cn("flex flex-col gap-3 md:flex-row md:items-start md:gap-4", fitViewport && "min-h-0 flex-1 md:items-stretch")}>
+            <aside className={cn("md:sticky md:top-14 md:w-44 md:shrink-0 app-wide:w-52", fitViewport && "shrink-0 md:static md:min-h-0 md:overflow-y-auto")}>
+              <p className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-subtle md:block">{eyebrow}</p>
+              <Heading className={cn("font-display text-[1.2rem] leading-tight md:mt-0.5", headingMode === "aside" && "max-md:sr-only")}>{title}</Heading>
+              {desk === "admin" ? (
+                <div className="mt-2" data-ke="admin-language">
+                  <LanguageSelect pill />
+                </div>
+              ) : null}
+              {showSwitcher ? (
+                <div className="mt-2 hidden md:block" data-ke="desk-switcher-slot">
+                  <DeskSwitcher />
+                </div>
+              ) : null}
+              {centreRolePending && !sessionReady ? (
+                <div className="ke-skel mt-2 hidden h-11 rounded-xl md:block" aria-hidden="true" />
+              ) : null}
+              <nav data-ke="desk-desktop-nav" className="mt-2 hidden flex-col gap-[8px] md:flex">
+                {visibleDeskGroups(desk, allItems).map(({ group, items }) => (
+                  <DeskRailGroup
+                    key={group.id}
+                    desk={desk}
+                    group={group}
+                    label={group.labelKey ? t(group.labelKey) : group.label}
+                    activeItem={items.find((item) => itemIsOn(item, active, pathname))?.id}
+                  >
+                    {items.map((item) => {
+                      const on = itemIsOn(item, active, pathname);
+                      const count = attentionForItem(session?.attention, item.id);
+                      if (item.href) return <DeskNavLink key={item.id} item={item} on={on} t={t} count={count} />;
+                      return <DeskNavButton key={item.id} item={item} on={on} onSelect={onSelect} t={t} count={count} />;
+                    })}
+                  </DeskRailGroup>
+                ))}
+              </nav>
+            </aside>
+            <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
           </div>
-          <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
         </div>
       </Shell>
     </DeskMenuProvider>

@@ -35,7 +35,8 @@ test("Explore renders the shared category row once across viewports and looks", 
   assert.equal((sheet.match(/data-ke="msv2-categories"/g) ?? []).length, 1);
   assert.match(sheet, /categories\.map/);
   assert.match(sheet, /mobileSearchParams\(next\)/);
-  assert.match(read("public/look-boot.js"), /dataset\.look = "clean"/);
+  assert.match(read("public/look-boot.js"), /DEFAULT_LOOK = "classic"/);
+
 });
 
 for (const locale of ["en", "fr"]) {

@@ -3,21 +3,6 @@
 
 @custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *));
 
-/* N-47: one navigation pattern per form factor, every role. Width and shape only, never device.
-   ke-side: tablet landscape and desktop (1024+ wide and wider than tall) = one sticky sidebar.
-   Portrait tablets use bottom tabs. The Windows desktop app also uses the sidebar in portrait.
-   Keep in step with src/lib/nav-form-factor.ts and public/channel-boot.js. */
-@custom-variant ke-side {
-  @media (min-width: 1024px) and (aspect-ratio > 1/1) {
-    @slot;
-  }
-  @media (min-width: 1024px) {
-    html[data-store="microsoft"][data-channel="website"] & {
-      @slot;
-    }
-  }
-}
-
 /* Inner foldable display, iPad landscape: two panes in the app look. Width only, never device. */
 @custom-variant app-wide {
   @media (min-width: 900px) {
@@ -1816,6 +1801,10 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right)));
     bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
   }
+  html[data-channel="app"]:has([data-ke="role-switch-pill"]) .ke-help-bot,
+  html[data-runtime="native"]:has([data-ke="role-switch-pill"]) .ke-help-bot {
+    bottom: calc(8rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
+  }
   /* The chat bubble is fixed at the bottom-right. Clear it only while that bubble is on the page. */
   @media (max-width: 767px) {
     html:has(.ke-help-bot) [data-ke="recently-viewed"] {
@@ -3265,78 +3254,28 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
     padding-inline-end: 4.75rem;
   }
 }
-/* Nov 28 (Kyle): the help bubble sits ABOVE the tab bar: bar height (safe-area
-   inset included, measured into --ke-tabbar-h by AppTabBar) + a gap. Page
-   content ends above the bar AND the bubble, so nothing at the end is covered. */
-:root {
-  --ke-help-gap: 0.75rem;
-  --ke-help-size: 3.75rem;
-  --ke-tabbar-fallback: calc(3.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-}
 html[data-channel="app"] .ke-help-bot,
 html[data-runtime="native"] .ke-help-bot {
   right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
-  bottom: calc(var(--ke-tabbar-h, var(--ke-tabbar-fallback)) + var(--ke-help-gap) + var(--ke-keyboard, 0px));
+  bottom: calc(4.75rem + 0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   z-index: 40;
-}
-/* On phone home, wait until the launcher checks the listing rail. Menu still offers Help. */
-@media (max-width: 767px) {
-  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-help-bot:not([data-position-checked]) {
-    visibility: hidden;
-  }
-}
-/* A link or control is under the bubble: it steps aside (see useStepAside). */
-.ke-help-bot {
-  transition: opacity 160ms ease-out, visibility 0s linear 0s;
-}
-.ke-help-bot[data-covering="1"] {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 160ms ease-out, visibility 0s linear 160ms;
-}
-.ke-help-bot[data-covering="1"] > * {
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ke-help-bot,
-  .ke-help-bot[data-covering="1"] {
-    transition: none;
-  }
-}
-html[data-channel="app"] .ke-tab-pad {
-  padding-bottom: var(--ke-tabbar-h, var(--ke-tabbar-fallback));
-}
-html[data-channel="app"]:has(.ke-help-bot) .ke-tab-pad {
-  padding-bottom: calc(var(--ke-tabbar-h, var(--ke-tabbar-fallback)) + var(--ke-help-size) + 2 * var(--ke-help-gap));
-}
-html[data-channel="app"] [data-ke-viewport="inbox"] > .ke-tab-pad {
-  padding-bottom: var(--ke-tabbar-h, var(--ke-tabbar-fallback));
-}
-/* One clearance only: the shell pad above already clears the bar and the bubble. */
-html[data-channel="app"]:has(.ke-help-bot) body {
-  padding-bottom: 0;
-}
-/* Wherever the bottom bar shows (phones, tablet portrait) the bubble is the
-   compact icon, so it takes the least room over the page. */
-@media not all and (min-width: 1024px) and (aspect-ratio > 1/1) {
-  html[data-channel="app"] .ke-help-bot > button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
 }
 html[data-channel="app"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot,
 html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   bottom: calc(6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
 }
-/* Wide foldables use a leading rail to leave room around the crease. */
-@media (900px <= width < 1024px) and (aspect-ratio > 6/5) {
+/* Tablet and inner foldable display. The app look keeps the same tabs as the
+   phone in every pose (Apple's iPhone Duo guidance: same functions on both
+   displays, bars at the side). Width and shape only, never device:
+   - wider than tall (min-aspect-ratio 6/5): a leading rail;
+   - otherwise (inner display rotated, iPad portrait, split view): the bottom bar.
+   The website look never shows the bar (Tailwind keeps it hidden there). */
+@media (min-width: 768px) {
+  html[data-ui="airbnb-v1"]:not([data-channel="app"]) [data-ke="app-tab-bar"] {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) and (min-aspect-ratio: 6/5) {
   html[data-channel="app"] {
     --ke-rail-w: 5.5rem;
   }
@@ -3369,25 +3308,9 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   html[data-channel="app"] [data-ke="shell-frame"]:has(> [data-ke="app-tab-bar"]) {
     padding-left: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
   }
-}
-/* N-47. Tablet landscape and desktop: the one sidebar (ShellSidebar) holds the same entries,
-   so the bottom bar steps aside in every channel. No icon rail, never a bar and a sidebar at
-   once. Phones and tablet portrait keep the bottom bar. */
-@media (min-width: 1024px) and (aspect-ratio > 1/1) {
-  [data-ke="app-tab-bar"],
-  html[data-channel="app"] [data-ke="app-tab-bar"],
-  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
-    display: none !important;
-  }
-  /* The sidebar replaces the bottom bar: no bar clearance. The help bubble stays
-     bottom-right in a lane of its own, so it never covers content. */
-  html[data-channel="app"] .ke-tab-pad,
-  html[data-channel="app"]:has(.ke-help-bot) .ke-tab-pad {
+  /* The rail replaces the bottom bar: no bottom clearance for it. */
+  html[data-channel="app"] .ke-tab-pad {
     padding-bottom: 0;
-  }
-  /* Its own lane on the right: page content (footer too) never runs under it. */
-  html:has(.ke-help-bot) [data-ke="shell-main"] {
-    padding-inline-end: calc(8rem + var(--ke-safe-right, env(safe-area-inset-right, 0px)));
   }
   html[data-channel="app"] [data-ke-viewport="inbox"] > [data-ke="shell-content"] {
     padding-bottom: 0;
@@ -3400,7 +3323,7 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   }
   /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
   html[data-channel="app"] .ke-help-bot,
-  html[data-channel="app"]:is(:has([data-ke="listing-sticky-bar"]), :has([data-ke="centre-documents"]), :has([data-ke="claim-page"])) .ke-help-bot {
+  html[data-channel="app"]:is(:has([data-ke="listing-sticky-bar"]), :has([data-ke="role-switch-pill"]), :has([data-ke="centre-documents"]), :has([data-ke="claim-page"])) .ke-help-bot {
     bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
   /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
@@ -3809,6 +3732,12 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   background: var(--airbnb-card);
   color: var(--airbnb-text);
 }
+.ke-airbnb-desk-pill {
+  display: none !important;
+}
+@media (min-width: 768px) {
+  .ke-airbnb-desk-pill { display: none; }
+}
 @keyframes ke-cat-bob {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-4px) scale(1.06); }
@@ -4004,39 +3933,18 @@ html:not([data-look="clean"]) .ke-clean-only {
 [data-ke="header-care-categories"] .ke-airbnb-cat-label {
   font-size: 12px;
 }
-/* Keep three complete care categories in the phone header. The rest are
-   available by scrolling the row, with each label free to wrap. */
-[data-ke="header-care-categories"] [data-ke="home-care-types"] {
-  padding-inline: 0;
-}
+/* At 12px "Home daycares" / "Milieu familial" wrapped to two lines and made the header taller
+   than production. Keep one line: the tile grows to its label and the row already scrolls. */
 @media (max-width: 767px) {
-  [data-ke="header-care-categories"] :is(.ke-airbnb-cats, [data-ke="home-care-types"]) {
-    scroll-snap-type: x mandatory;
-  }
   [data-ke="header-care-categories"] .ke-airbnb-cat {
-    width: calc(100% / 3);
-    min-width: 0;
-    scroll-snap-align: start;
+    width: auto;
+    min-width: 6rem;
   }
   [data-ke="header-care-categories"] .ke-airbnb-cat-label {
-    text-align: center;
-  }
-  [data-ke="header-care-categories"] [data-ke="home-care-types"] > [data-browse-type] {
-    width: calc((100% - 2 * var(--spacing)) / 3);
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-}
-@media (768px <= width < 1024px) {
-  [data-ke="header-care-categories"] :is(.ke-airbnb-cats .ke-airbnb-cat, [data-ke="home-care-types"] > [data-browse-type]) {
-    flex: 1 1 0;
-    min-width: 0;
-    text-align: center;
-  }
-}
-@media (width < 1024px) {
-  [data-ke="header-care-categories"] [data-ke="home-care-types"] > [data-browse-type] > span:last-child {
-    white-space: normal;
+    max-width: none;
+    /* Same box as production's 0.7rem label (2.3em of 0.7rem), so the row height does not change. */
+    min-height: calc(0.7rem * 2.3);
+    white-space: nowrap;
   }
 }
 [data-ke="app-tab"] {
@@ -4185,6 +4093,15 @@ html[data-cookie-banner="open"] .ke-help-bot {
   transform: translateY(calc(-1 * var(--ke-cookie-height, 0px)));
 }
 
+html:has([data-ke="home-discovery-surface"]) {
+  --ke-explore-help-edge: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+}
+
+html:has([data-ke="home-discovery-surface"]) .ke-help-bot[data-ke="help-launcher"] {
+  right: var(--ke-explore-help-edge);
+  bottom: calc(max(var(--ke-bottom-tabs, 0px), var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) + 0.75rem);
+}
+
 html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button {
   position: relative;
   width: 44px;
@@ -4198,6 +4115,10 @@ html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button 
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+html:has([data-ke="home-discovery-surface"]):has([data-ke="help-launcher"]) #main-content {
+  margin-bottom: 4rem;
 }
 
 /*

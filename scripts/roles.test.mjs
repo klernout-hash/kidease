@@ -61,14 +61,13 @@ test("listing status words are Waiting / Live / Declined only", () => {
   assert.equal(isWaitingClaim("approved"), false);
 });
 
-test("admin role unlocks all four desks; a daycare account gets only Daycare", () => {
+test("admin role unlocks all four desks; provider also gets parent", () => {
   assert.deepEqual(desksFor({ role: "admin" }), ["admin", "support", "provider", "parent"]);
-  assert.deepEqual(desksFor({ role: "support" }), ["support"]);
-  assert.deepEqual(desksFor({ role: "support_lead" }), ["support"]);
-  // One account per role: only Admin opens both Parent and Daycare.
-  assert.deepEqual(desksFor({ role: "provider" }), ["provider"]);
+  assert.deepEqual(desksFor({ role: "support" }), ["support", "parent"]);
+  assert.deepEqual(desksFor({ role: "support_lead" }), ["support", "parent"]);
+  assert.deepEqual(desksFor({ role: "provider" }), ["provider", "parent"]);
   assert.deepEqual(desksFor({ role: "parent" }), ["parent"]);
-  assert.deepEqual(desksFor({ role: "parent", ownsCentre: true }), ["provider"]);
+  assert.deepEqual(desksFor({ role: "parent", ownsCentre: true }), ["provider", "parent"]);
   assert.equal(primaryDesk(["parent", "provider"]), "provider");
   assert.equal(primaryDesk(["support", "parent"]), "support");
   assert.equal(landingPath(["admin", "support", "provider", "parent"]), "/admin");
@@ -77,28 +76,27 @@ test("admin role unlocks all four desks; a daycare account gets only Daycare", (
   assert.equal(landingPath(["parent"]), "/parent");
   assert.equal(showDeskSwitcher(["parent"]), false);
   assert.equal(showDeskSwitcher(["provider", "parent"]), false);
-  assert.equal(showDeskSwitcher(["provider", "parent"], "provider"), false);
-  assert.equal(showDeskSwitcher(["provider", "parent"], "parent"), false);
+  assert.equal(showDeskSwitcher(["provider", "parent"], "provider"), true);
+  assert.equal(showDeskSwitcher(["provider", "parent"], "parent"), true);
   assert.equal(showDeskSwitcher(["admin", "support", "provider", "parent"], "admin"), true);
   assert.equal(showDeskSwitcher(["admin", "support", "provider", "parent"], "admin", "kyle@kidease.ca"), true);
   assert.equal(showDeskSwitcher(["admin", "support", "provider", "parent"], "admin", "parent@example.com"), false);
   assert.equal(showDeskSwitcher(["admin", "parent"], "parent"), false);
-  assert.equal(showDeskSwitcher(["admin", "parent", "provider"], "parent"), false);
-  assert.equal(showDeskSwitcher(["provider", "parent"], "provider", "kyle@kidease.ca"), false);
-  assert.deepEqual(headerDesks(["admin", "parent", "provider"], "parent"), ["provider"]);
+  assert.equal(showDeskSwitcher(["admin", "parent", "provider"], "parent"), true);
+  assert.equal(showDeskSwitcher(["provider", "parent"], "provider", "kyle@kidease.ca"), true);
+  assert.deepEqual(headerDesks(["admin", "parent", "provider"], "parent"), ["parent", "provider"]);
   assert.deepEqual(headerDesks(["admin", "support", "provider", "parent"], "admin"), [
     "parent",
     "provider",
     "admin",
   ]);
-  assert.deepEqual(headerDesks(["parent"], "parent"), ["parent"]);
-  // A stale two-desk list never brings Parent back for a daycare account.
-  assert.deepEqual(headerDesks(["provider", "parent"], "provider"), ["provider"]);
-  assert.deepEqual(headerDesks(["support", "parent"], "support"), ["support"]);
+  assert.deepEqual(headerDesks(["admin", "parent", "provider"], "parent"), ["parent", "provider"]);
+  assert.deepEqual(headerDesks(["provider", "parent"], "provider"), ["provider", "parent"]);
+  assert.deepEqual(headerDesks(["support", "parent"], "support"), ["support", "parent"]);
   assert.equal(headerDesks(desksFor({ role: "parent" }), "parent").includes("admin"), false);
   assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("admin"), false);
-  assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("parent"), false);
-  assert.deepEqual(headerDesks(desksFor({ role: "parent", ownsCentre: true }), "parent"), ["provider"]);
+  assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("parent"), true);
+  assert.deepEqual(headerDesks(desksFor({ role: "parent", ownsCentre: true }), "parent"), ["provider", "parent"]);
   assert.deepEqual(headerDesks(desksFor({ role: "admin" }), "admin", "kyle@kidease.ca"), [
     "parent",
     "provider",
@@ -122,13 +120,14 @@ test("admin role unlocks all four desks; a daycare account gets only Daycare", (
   assert.equal(sanitizeStickyDesk(null, ["admin", "parent"], "admin"), null);
 });
 
-test("desk switcher is Admin-only and navigation-only", () => {
+test("desk switcher is for any multi-desk session, not admin-only", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const src = readFileSync(join(root, "src/components/desk-switcher.tsx"), "utf8");
   assert.match(src, /showDeskSwitcher/);
+  assert.doesNotMatch(src, /session\.role !== "admin"/);
   assert.match(src, /do not call setRole/);
   assert.match(src, /setSticky/);
-  assert.match(src, /switchToDaycareView/);
+  assert.match(src, /deskDirector/);
   assert.match(src, /headerDesks/);
 });
 
@@ -157,9 +156,7 @@ test("sticky desk persists across tabs and home landing honors it", () => {
   assert.equal(homeLandPath({ role: "admin" }), "/admin");
   assert.equal(homeLandPath({ role: "admin", sticky: "parent" }), null);
   assert.equal(homeLandPath({ role: "admin", sticky: "provider" }), "/provider");
-  // A daycare account has no Parent desk, so a stale sticky Parent is ignored.
-  assert.equal(homeLandPath({ role: "provider", desks: ["provider"], sticky: "parent" }), "/provider");
-  assert.equal(homeLandPath({ role: "provider", sticky: "parent" }), "/provider");
+  assert.equal(homeLandPath({ role: "provider", sticky: "parent" }), null);
   assert.equal(homeLandPath({ role: "parent" }), null);
   assert.equal(homeLandPath({ role: "admin", sticky: "admin", remembered: "parent" }), null);
   assert.equal(homeLandPath({ role: "admin", sticky: "admin", remembered: "provider" }), "/provider");

@@ -112,7 +112,7 @@ function allowsArea(area: PrivateArea, role: ChromeRole): boolean {
   if (role === "government") return false;
   if (area === "shared") return true;
   if (area === "admin") return role === "admin";
-  if (area === "parent") return role === "parent" || role === "admin";
+  if (area === "parent") return role === "parent" || role === "provider" || role === "admin";
   if (area === "provider") return role === "provider" || role === "admin";
   return false;
 }
@@ -168,9 +168,7 @@ export function guardPrivatePath(input: {
   if (input.degraded && role === "guest") return { kind: "allow" };
   if (role === "guest") return { kind: "allow" };
   if (allowsArea(area, role)) return { kind: "allow" };
-  const home = homeForRole(input.role);
-  const to = isFrPath(input.pathname) ? localePath(home, "fr") : home;
-  return { kind: "home", to };
+  return { kind: "home", to: homeForRole(input.role) };
 }
 
 function parentDeskNext(next: string): boolean {
@@ -237,22 +235,21 @@ export function bottomBarKind(input: {
   pending: boolean;
   /**
    * Desk already resolved from the path, `?desk=`, and the sticky desk.
-   * Only Admin can open both Parent and Daycare; nobody else switches.
+   * Family desk (`parent`) keeps parent tabs for a dual-role daycare account.
    */
   highlightedDesk?: "parent" | "provider" | "admin" | "support" | null;
-}): "daycare" | "parent" | "admin" | "guest" | "government" | "support" {
-  if (input.role === "government") return "government";
-  if (input.pending || input.role === "guest") return "guest";
-  if (input.role === "provider") return "daycare";
-  if (input.role === "support") return "support";
-  if (input.role === "parent") return "parent";
-
+}): "daycare" | "parent" | "admin" | "guest" | "government" {
   const path = barePath(input.pathname);
+  if (input.role === "government") return "government";
   if (path.startsWith("/provider")) return "daycare";
   if (path.startsWith("/parent")) return "parent";
   if (input.highlightedDesk === "parent") return "parent";
   if (input.highlightedDesk === "provider") return "daycare";
-  return "admin";
+  if (input.highlightedDesk === "admin") return "admin";
+  if (input.pending || input.role === "guest") return "guest";
+  if (input.role === "provider") return "daycare";
+  if (input.role === "admin") return "admin";
+  return "parent";
 }
 
 export function roleNavItems(input: { role: ChromeRole; paid?: boolean; subscriptionsOn?: boolean }): RoleNavItem[] {

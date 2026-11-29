@@ -99,9 +99,7 @@ function keAccessPath(href) {
       var w = window.innerWidth || 0;
       var h = window.innerHeight || 0;
       var ratio = h > 0 ? w / h : 1;
-      /* Windows keeps the desktop channel at 1024px and up, including in portrait. */
-      var compact = w < 1024 || (store !== "microsoft" && w <= h);
-      r.dataset.channel = force || n || uaNative || compact ? "app" : "website";
+      r.dataset.channel = force || n || uaNative || w < 1024 ? "app" : "website";
       r.dataset.keShape = ratio >= 0.85 && ratio <= 1.18 ? "square" : ratio > 1.18 ? "wide" : "tall";
     };
     paintFrame();
