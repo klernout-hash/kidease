@@ -1,5 +1,6 @@
 /**
- * Key for step-up (reauth) cookies, two-factor cookies and email-code hashes.
+ * Key for step-up (reauth) cookies, admin idle proofs, two-factor cookies
+ * and email-code hashes.
  * Only BETTER_AUTH_SECRET. There is no fallback: without it these proofs are
  * neither issued nor accepted, so admin step-up and two-factor fail closed.
  */
