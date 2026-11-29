@@ -65,6 +65,7 @@ export const STARTUP_HELPER_ROOTS = Object.freeze([
   "src/lib/default-origin.ts",
   "src/lib/desk-nav.ts",
   "src/lib/desks.ts",
+  "src/lib/device-prefs.ts",
   "src/lib/dismiss-popovers.ts",
   "src/lib/drawer-latch.ts",
   "src/lib/dual-anchor.ts",
