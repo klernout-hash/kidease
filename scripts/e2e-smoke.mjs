@@ -822,18 +822,18 @@ async function runRoleFixture(page, base) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "provider" });
     const daycareParent = await gotoSettled(page, new URL("/parent", base).href);
-    await page.waitForURL(/\/parent/i, { timeout: timeoutMs }).catch(() => {});
-    const stayedParent = /\/parent/i.test(page.url());
-    record("provider-can-open-parent", stayedParent, {
+    // One account per role: a daycare account has no Parent desk (Admin-only switching).
+    await page.waitForURL(/\/provider/i, { timeout: timeoutMs }).catch(() => {});
+    record("redirect-daycare-from-parent", new URL(page.url()).pathname === "/provider", {
       note: page.url(),
       status: daycareParent?.status() ?? 0,
     });
-    const daycareWrong = await gotoSettled(page, new URL("/provider", base).href);
+    const daycareDesk = await gotoSettled(page, new URL("/provider", base).href);
     await page.waitForURL(/\/provider/i, { timeout: timeoutMs }).catch(() => {});
     const daycareHome = /\/provider/i.test(page.url());
-    record("redirect-daycare-from-parent", daycareHome, {
+    record("daycare-own-desk", daycareHome, {
       note: page.url(),
-      status: daycareWrong?.status() ?? 0,
+      status: daycareDesk?.status() ?? 0,
     });
     await page.locator('[data-ke="daycare-desk"][data-settled="1"]').waitFor({ timeout: timeoutMs });
     const operatorLeaks = await page
