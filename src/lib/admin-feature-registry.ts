@@ -84,6 +84,8 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_PAYROLL: "daycare",
   FEATURE_SUBSIDY_BILLING: "shared",
   FEATURE_OFFLINE_CHECKIN: "daycare",
+  FEATURE_SLEEP_CHECKS: "shared",
+  FEATURE_SLEEP_SENSOR_WEBHOOK: "daycare",
   FEATURE_AMAZON_ADM: "shared",
   FEATURE_LOGIN_AMAZON: "shared",
   FEATURE_FIRE_KIOSK: "daycare",

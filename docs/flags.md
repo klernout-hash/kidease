@@ -208,6 +208,8 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_PAYROLL` | Gross pay export CSV from hours. Not a payroll processor. No credentials. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_SUBSIDY_BILLING` | Agency subsidy share vs parent share, plus an agency claim CSV. Parent sees the split. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_OFFLINE_CHECKIN` | Queue check-in taps offline and sync with the tap time on reconnect. Needs FEATURE_CHILD_CHECKIN. Daycare desk `/provider?desk=tools`. |
+| `FEATURE_SLEEP_CHECKS` | Off. Naps are logged as today (one line). No timers. |
+| `FEATURE_SLEEP_SENSOR_WEBHOOK` | Off. The sensor endpoint returns not found. No sensor data is shown. |
 | `FEATURE_AMAZON_ADM` | Amazon Device Messaging push on Fire devices. Needs FEATURE_PUSH, ADM_CLIENT_ID, ADM_CLIENT_SECRET. See docs/amazon.md. |
 | `FEATURE_LOGIN_AMAZON` | Continue with Amazon when the client id and secret are set. Website, iPhone, and Microsoft. The Amazon build also needs an Amazon device. |
 | `FEATURE_FIRE_KIOSK` | Landscape check-in kiosk `/kiosk` for Fire tablets, PIN exit. Needs FEATURE_CHILD_CHECKIN. |

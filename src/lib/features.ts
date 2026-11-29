@@ -508,6 +508,14 @@ export function dailyLogsEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_DAILY_LOGS", env);
 }
 
+export function sleepChecksEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_SLEEP_CHECKS", env);
+}
+
+export function sleepSensorWebhookEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_SLEEP_SENSOR_WEBHOOK", env);
+}
+
 /** Tour calendar and in-app reminders. Default off. */
 export function tourCalendarEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_TOUR_CALENDAR", env);

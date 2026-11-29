@@ -95,6 +95,8 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL",
   "FEATURE_SUBSIDY_BILLING",
   "FEATURE_OFFLINE_CHECKIN",
+  "FEATURE_SLEEP_CHECKS",
+  "FEATURE_SLEEP_SENSOR_WEBHOOK",
   "FEATURE_AMAZON_ADM",
   "FEATURE_LOGIN_AMAZON",
   "FEATURE_FIRE_KIOSK",
@@ -424,6 +426,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_SUBSIDY_BILLING: false,
   /** Queue check-in taps offline and sync with the tap time on reconnect. Needs FEATURE_CHILD_CHECKIN. Off. */
   FEATURE_OFFLINE_CHECKIN: false,
+  FEATURE_SLEEP_CHECKS: false,
+  FEATURE_SLEEP_SENSOR_WEBHOOK: false,
   /** Amazon Device Messaging push for Fire devices (no Google Play services). Off. Needs ADM_CLIENT_ID / ADM_CLIENT_SECRET. */
   FEATURE_AMAZON_ADM: false,
   /** Login with Amazon. Off. Website, iPhone, and Microsoft also need the client id and secret. The Amazon build also needs an Amazon device. */
@@ -1215,6 +1219,18 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     defaultOn: false,
     docs: "docs/flags.md",
     summary: "Queue check-in taps offline and sync with the tap time on reconnect. Needs FEATURE_CHILD_CHECKIN.",
+  },
+  {
+    key: "FEATURE_SLEEP_CHECKS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. Naps are logged as today (one line). No timers.",
+  },
+  {
+    key: "FEATURE_SLEEP_SENSOR_WEBHOOK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. The sensor endpoint returns not found. No sensor data is shown.",
   },
   {
     key: "FEATURE_AMAZON_ADM",
