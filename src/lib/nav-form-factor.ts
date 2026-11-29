@@ -3,10 +3,10 @@
  *
  * - Phone and tablet portrait: bottom tabs only.
  * - Tablet landscape (iPad 1180x820, Fire 1920x1200) and desktop: one sticky sidebar.
- *
  * - Wide foldables: the same tabs in a leading rail.
  *
- * Width and shape only, never device. Keep in step with the `ke-side`
+ * Windows desktop also uses the sidebar when its window is portrait.
+ * Keep in step with the `ke-side`
  * variant (and the bar rule) in src/styles.css and the channel rule in public/channel-boot.js.
  */
 export const SIDE_NAV_MIN_WIDTH = 1024;
@@ -16,8 +16,8 @@ export const SIDE_NAV_QUERY = `(min-width: ${SIDE_NAV_MIN_WIDTH}px) and (aspect-
 export type NavFormFactor = "tabs" | "rail" | "side";
 
 /** A portrait or square window keeps the bottom tabs. */
-export function navFormFactor(width: number, height: number): NavFormFactor {
-  if (width >= SIDE_NAV_MIN_WIDTH && width > height) return "side";
+export function navFormFactor(width: number, height: number, microsoftStore = false): NavFormFactor {
+  if (width >= SIDE_NAV_MIN_WIDTH && (microsoftStore || width > height)) return "side";
   if (width >= 900 && width < SIDE_NAV_MIN_WIDTH && height > 0 && width / height >= 6 / 5) return "rail";
   return "tabs";
 }

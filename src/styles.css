@@ -5,11 +5,16 @@
 
 /* N-47: one navigation pattern per form factor, every role. Width and shape only, never device.
    ke-side: tablet landscape and desktop (1024+ wide and wider than tall) = one sticky sidebar.
-   Everything else (phone, tablet portrait, square split view) = bottom tabs only.
+   Portrait tablets use bottom tabs. The Windows desktop app also uses the sidebar in portrait.
    Keep in step with src/lib/nav-form-factor.ts and public/channel-boot.js. */
 @custom-variant ke-side {
   @media (min-width: 1024px) and (aspect-ratio > 1/1) {
     @slot;
+  }
+  @media (min-width: 1024px) {
+    html[data-store="microsoft"][data-channel="website"] & {
+      @slot;
+    }
   }
 }
 
