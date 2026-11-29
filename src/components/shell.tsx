@@ -5,6 +5,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { AppTabBar } from "@/components/app-tab-bar";
+import { ShellSidebar } from "@/components/shell-sidebar";
 import { FirstRunHelpButton, FirstRunHost } from "@/components/first-run";
 import { HeaderAccount } from "@/components/header-account";
 import { useCurrentUserState, useLocallySignedOut } from "@/lib/auth/use-current-user";
@@ -38,10 +39,22 @@ import { cn } from "@/lib/utils";
 
 const SHELL_FRAME =
   "flex min-h-dvh min-h-[100dvh] w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg";
-const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
-export function Shell({ children, headerCategories, fitViewport = false, pageClassName }: { children: ReactNode; headerCategories?: ReactNode; fitViewport?: boolean; pageClassName?: string }) {
+export function Shell({
+  children,
+  headerCategories,
+  fitViewport = false,
+  pageClassName,
+  sideNav,
+}: {
+  children: ReactNode;
+  headerCategories?: ReactNode;
+  fitViewport?: boolean;
+  pageClassName?: string;
+  /** Desk sections for the one sidebar (tablet landscape and desktop). DeskShell passes them. */
+  sideNav?: ReactNode;
+}) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useCurrentUserState();
@@ -63,7 +76,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
     if (!fitViewport || !frame) return;
     const tabs = frame.querySelector<HTMLElement>('[data-ke="app-tab-bar"]');
     if (!tabs) return;
-    const apply = () => frame.style.setProperty("--ke-frame-tabs", `${tabs.getBoundingClientRect().height}px`);
+    const apply = () => {
+      const { width, height } = tabs.getBoundingClientRect();
+      frame.style.setProperty("--ke-frame-tabs", `${height <= width ? Math.round(height) : 0}px`);
+    };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(tabs);
@@ -148,7 +164,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
             </div>
           </div>
         </header>
-        <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${APP_TAB_PAD}`}>
+        <div className="ke-tab-pad flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row">
+          <ShellSidebar />
           <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
             {children}
           </div>
@@ -199,27 +216,6 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
               ) : null}
               <FirstRunHelpButton />
               <HeaderAccount />
-              <a
-                href={localePath("/menu", locale)}
-                data-ke="menu-trigger"
-                className="ke-web-only relative grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full text-fg transition-colors duration-150 ease-out hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation [[data-channel=website]_&]:grid"
-                aria-label={t("menu")}
-                aria-expanded={open}
-                aria-controls="ke-nav-drawer"
-                onClick={(e) => {
-                  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setOpen(true);
-                }}
-              >
-                <Menu className="size-6" strokeWidth={1.75} />
-                <CountBadge
-                  count={Math.max(0, Number(session?.attention?.notifications) || 0)}
-                  marker="menu-badge"
-                  className="absolute right-0.5 top-0.5"
-                />
-              </a>
             </div>
           </div>
         </div>
@@ -276,12 +272,44 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         headerExtra={null}
         navExtra={null}
       />
-      <div data-ke="shell-content" className={`flex min-h-0 min-w-0 flex-1 flex-col ${hideTabs ? "" : APP_TAB_PAD}`}>
-        <ApplyPendingShortlist />
-        <ApplyReferral />
-        <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
-          {children}
-          {hideFooter ? null : <SiteFooter />}
+      <div data-ke="shell-content" className={`flex min-h-0 min-w-0 flex-1 flex-col ke-side:flex-row ${hideTabs ? "" : "ke-tab-pad"}`}>
+        {hideTabs ? null : (
+          // N-47: the one sidebar. Its Menu entry opens the same drawer, so there is no header hamburger.
+          <ShellSidebar
+            menu={
+              <a
+                href={localePath("/menu", locale)}
+                data-ke="menu-trigger"
+                className="relative flex min-h-11 w-full min-w-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-fg no-underline transition-colors duration-150 ease-out hover:bg-surface-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
+                aria-label={t("menu")}
+                aria-expanded={open}
+                aria-controls="ke-nav-drawer"
+                onClick={(e) => {
+                  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOpen(true);
+                }}
+              >
+                <Menu className="size-5 shrink-0" strokeWidth={1.7} aria-hidden />
+                <span className="min-w-0 flex-1">{t("navMenu")}</span>
+                <CountBadge
+                  count={Math.max(0, Number(session?.attention?.notifications) || 0)}
+                  marker="menu-badge"
+                />
+              </a>
+            }
+          >
+            {sideNav}
+          </ShellSidebar>
+        )}
+        <div data-ke="shell-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <ApplyPendingShortlist />
+          <ApplyReferral />
+          <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
+            {children}
+            {hideFooter ? null : <SiteFooter />}
+          </div>
         </div>
       </div>
       {hideTabs ? null : <AppTabBar />}

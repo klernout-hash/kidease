@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { footerLinkHrefs } from "../src/lib/site-footer-nav.ts";
-import { menuGroupLinks, menuHighlight, roleSwitchTarget, uncoveredFooterHrefs } from "../src/lib/app-menu.ts";
+import * as appMenu from "../src/lib/app-menu.ts";
+import { menuGroupLinks, menuHighlight, uncoveredFooterHrefs } from "../src/lib/app-menu.ts";
 import { earningsThisMonthCents, menuReviewSummary } from "../src/lib/menu-summary.ts";
 
 test("every footer page is reachable from Menu", () => {
@@ -27,12 +28,8 @@ test("the highlighted card follows the open desk and never invents a host card",
   assert.equal(menuHighlight({ role: "admin", ownsCentre: true, currentDesk: "admin" }), "create");
 });
 
-test("the switch pill only offers the other parent or daycare desk", () => {
-  assert.equal(roleSwitchTarget("parent", ["parent"]), null);
-  assert.equal(roleSwitchTarget("provider", ["parent", "provider"]), "parent");
-  assert.equal(roleSwitchTarget("parent", ["parent", "provider"]), "provider");
-  assert.equal(roleSwitchTarget("admin", ["admin", "parent", "provider"]), "parent");
-  assert.equal(roleSwitchTarget(null, ["parent", "provider"]), "parent");
+test("there is no parent/daycare switch pill helper any more (one account per role)", () => {
+  assert.equal("roleSwitchTarget" in appMenu, false);
 });
 
 test("earnings and reviews stay hidden when there is no real data", () => {

@@ -629,9 +629,8 @@ export function ParentDesk({
 
   return (
     <DeskShell desk="parent" active={tab === "subscription" ? "upgrade" : tab} onSelect={selectTab}>
-      <p className="text-muted" data-ke="parent-identity" data-user-id={user.id}>
-        {user.displayName ?? user.primaryEmail}
-      </p>
+      {/* Hook for e2e only. No visible name or email under the title. */}
+      <span className="sr-only" data-ke="parent-identity" data-user-id={user.id} aria-hidden="true" />
 
       {contentTab === "explore" ? (
         <>

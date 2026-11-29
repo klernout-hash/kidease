@@ -51,7 +51,6 @@ import { focusFirstInvalid } from "@/lib/profile-form";
 import { ProfileFacts, ProfileHeroCard, type ProfileFact } from "@/components/profile-hero";
 import { ChildCheckHistory } from "@/components/child-checkin-desk";
 import { ProfileChildren } from "@/components/profile-children";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ProfileDeskExtras } from "@/components/profile-public";
 import { profileRoleId, showProfileStats, yearsOnKidEase } from "@/lib/profile-hero";
 import { loadMenuProviderCards } from "@/lib/server/menu-summary";
@@ -885,7 +884,6 @@ function ProfilePane() {
             ) : null}
             <nav data-ke="account-sections" aria-label={t("menuAccountSettings")} className="mt-8 border-t border-border">
               <h2 className="px-1 pb-1 pt-4 text-sm font-semibold">{t("menuAccountSettings")}</h2>
-              <RoleSwitchPill />
               {sections
                 .filter((item) => item.id !== "profile")
                 .map((item) => (

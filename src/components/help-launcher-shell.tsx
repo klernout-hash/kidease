@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -16,13 +16,84 @@ export function LiveChatSlot() {
   return <HelpLauncher key={location.href} />;
 }
 
+const PROTECTED_CONTENT = '.ke-card, .ke-rail-card, [data-ke="visual-card"], [data-ke="airbnb-card"], a[href], button, input, select, textarea, summary, label, p, h1, h2, h3, h4, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+const OWN_CHROME = '[data-ke="app-tab-bar"], [data-ke="shell-sidebar"]';
+
+/**
+ * The launcher gives way to links, controls and reading content. Help is
+ * also available in Menu while the launcher is hidden.
+ */
+function useStepAside(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const button = node.firstElementChild as HTMLElement | null;
+      const box = button?.getBoundingClientRect();
+      if (!button || !box || !box.width) return;
+      const keep = open || node.contains(document.activeElement);
+      let covering = false;
+      if (!keep) {
+        for (const el of document.querySelectorAll(PROTECTED_CONTENT)) {
+          if (node.contains(el) || el.closest(OWN_CHROME) || el.closest('[aria-hidden="true"], [inert]')) continue;
+          const r = el.getBoundingClientRect();
+          const left = Math.max(r.left, box.left);
+          const right = Math.min(r.right, box.right);
+          const top = Math.max(r.top, box.top);
+          const bottom = Math.min(r.bottom, box.bottom);
+          if (right <= left || bottom <= top) continue;
+          // Check the overlap near both edges too. A carousel can clip a
+          // card so its centre is outside the visible part of the rail.
+          const y = (top + bottom) / 2;
+          const inset = Math.min(1, (right - left) / 2);
+          covering = [left + inset, (left + right) / 2, right - inset].some((x) =>
+            document.elementsFromPoint(x, y).some((hit) => el.contains(hit)),
+          );
+          if (covering) break;
+        }
+      }
+      if (covering) node.dataset.covering = "1";
+      else delete node.dataset.covering;
+      node.dataset.positionChecked = "1";
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    schedule();
+    const settle = window.setTimeout(schedule, 1200);
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    node.addEventListener("focusout", schedule);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(document.body);
+    observer?.observe(node);
+    const discovery = document.querySelector('[data-ke="home-discovery-surface"]');
+    const cardsObserver = new MutationObserver(schedule);
+    if (discovery) cardsObserver.observe(discovery, { childList: true, subtree: true });
+    return () => {
+      window.clearTimeout(settle);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      node.removeEventListener("focusout", schedule);
+      observer?.disconnect();
+      cardsObserver.disconnect();
+    };
+  }, [open]);
+  return ref;
+}
+
 /** Keep the dialog shell available while the chat code loads. */
 function HelpLauncher() {
   const { t } = useCopy();
   const [open, setOpen] = useState(false);
+  const ref = useStepAside(open);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className="ke-help-bot" data-ke="help-launcher">
+      <div ref={ref} className="ke-help-bot" data-ke="help-launcher">
         <Dialog.Trigger asChild>
           <button
             type="button"
