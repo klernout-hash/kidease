@@ -29,6 +29,7 @@ import * as stripeNotices from "../src/lib/stripe-notices.ts";
 import * as webhookProductEvents from "../src/lib/webhook-product-events.ts";
 import { selectStripeWebhookSecrets } from "../src/lib/connect-payments.ts";
 import * as invoicePdf from "../src/lib/invoice-pdf.ts";
+import * as stripeRoute from "../src/lib/stripe-route.ts";
 
 const WEBHOOK_SECRET = "whsec_placeholder";
 const PARENT_EMAIL = "parent.billing@example.com";
@@ -122,7 +123,12 @@ const centreAccess = loadModule("src/lib/server/centre-access.ts", {
   "@/lib/server/roles": { resolveAdminAccess: async () => ({ ok: false }) },
 });
 
+const stripeEventMode = loadModule("src/lib/server/stripe-event-mode.ts", {
+  "@/lib/stripe-route": stripeRoute,
+});
+
 const parentInvoices = loadModule("src/lib/server/stripe-parent-invoices.ts", {
+  "@/lib/server/stripe-event-mode": stripeEventMode,
   "@tanstack/react-start": {
     createServerFn: () => {
       let validate = (value) => value;
@@ -454,7 +460,7 @@ test("an unverified account is not linked from any customer email field", async 
         eventId: `evt_${emailAt}`,
         type: "invoice.finalized",
         object: stripeInvoice(invoiceId, PARENT_EMAIL, emailAt),
-        livemode: false,
+        livemode: true,
       });
       assert.equal(applied.parentUserId, null, emailAt);
       assert.equal(applied.unlinked, "email_not_in_database", emailAt);
@@ -477,7 +483,7 @@ test("invoice.paid and invoice.payment_failed do not attach an unverified accoun
         eventId: `evt_${invoiceId}`,
         type,
         object: stripeInvoice(invoiceId, PARENT_EMAIL),
-        livemode: false,
+        livemode: true,
       });
       assert.equal(applied.parentUserId, null, type);
       await assertAttackerCannotRead(store, store.attackerId, invoiceId);
@@ -492,7 +498,7 @@ test("a repeated event does not relink a stored invoice to an unverified account
       eventId: "evt_relink",
       type: "invoice.finalized",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.equal(first.parentUserId, null);
     await insertUser(store.pg, {
@@ -505,7 +511,7 @@ test("a repeated event does not relink a stored invoice to an unverified account
       eventId: "evt_relink",
       type: "invoice.finalized",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.equal(second.duplicate, true);
     assert.equal(second.parentUserId, null);
@@ -520,7 +526,7 @@ test("a later paid event does not attach an invoice that arrived before the unve
       eventId: "evt_later_open",
       type: "invoice.finalized",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     await insertUser(store.pg, {
       id: store.attackerId,
@@ -532,7 +538,7 @@ test("a later paid event does not attach an invoice that arrived before the unve
       eventId: "evt_later_paid",
       type: "invoice.paid",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.equal(paid.parentUserId, null);
     await assertAttackerCannotRead(store, store.attackerId, invoiceId);
@@ -552,7 +558,7 @@ test("a signed webhook does not link an unverified account, and a verified mailb
     const raw = JSON.stringify({
       id: "evt_webhook",
       type: "invoice.finalized",
-      livemode: false,
+      livemode: true,
       data: { object: stripeInvoice(invoiceId, PARENT_EMAIL) },
     });
     const response = await webhookRoute.Route.server.handlers.POST({
@@ -582,7 +588,7 @@ test("a signed webhook does not link an unverified account, and a verified mailb
       eventId: "evt_webhook_paid",
       type: "invoice.paid",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.equal(paid.parentUserId, store.parentId);
     const listed = await parentInvoices.listMyStripeInvoices({ context: { userId: store.parentId } });
@@ -622,7 +628,7 @@ test("a follow-up verification read cannot attach the account that is still unve
       eventId: "evt_split",
       type: "invoice.finalized",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.equal(applied.parentUserId, null);
     const row = await stored(store.pg, invoiceId);
@@ -651,7 +657,7 @@ test("linking again by email cannot move the invoice onto a different account", 
       eventId: "evt_swap",
       type: "invoice.finalized",
       object: stripeInvoice(invoiceId, PARENT_EMAIL),
-      livemode: false,
+      livemode: true,
     });
     assert.notEqual(applied.parentUserId, store.attackerId);
     const row = await stored(store.pg, invoiceId);
