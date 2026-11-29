@@ -501,6 +501,14 @@ export function staffHandbookEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STAFF_HANDBOOK", env);
 }
 
+/**
+ * HR-02 handbook notice by email. Default off. Off means handbook notices are
+ * in the app only. In this pause the email stays held even when this is on.
+ */
+export function handbookEmailEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_HANDBOOK_EMAIL", env);
+}
+
 /** Enrolment e-sign, sign page, and signed PDF. Default off. */
 export function enrolmentEsignEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_ENROLMENT_ESIGN", env);

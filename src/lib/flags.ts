@@ -242,6 +242,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL_SLIP_XML",
   "FEATURE_STAFF_JOB_BOARD",
   "FEATURE_STAFF_HANDBOOK",
+  "FEATURE_HANDBOOK_EMAIL",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
@@ -696,6 +697,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_STAFF_JOB_BOARD: false,
   /** HR-01 staff handbook: sections, numbered versions, compare, staff read view. Off. Sends nothing. */
   FEATURE_STAFF_HANDBOOK: false,
+  /** HR-02 handbook notice by email. Off. Held in this pause: the mailer is never called, even when on. */
+  FEATURE_HANDBOOK_EMAIL: false,
 };
 
 /**
@@ -1676,6 +1679,13 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Staff handbook (HR-01): the owner writes sections in English and French and publishes numbered versions; staff read the current one. Off. No handbook menu, route or server function. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_HANDBOOK_EMAIL",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Handbook notice by email (HR-02). Off. Handbook notices are in the app only. No email is sent. Held in this pause even when on: the mailer is never called.",
   },
 ];
 
