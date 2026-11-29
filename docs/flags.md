@@ -73,6 +73,8 @@ Automation-pack flags (`FEATURE_POSTHOG_ERRORS`, `FEATURE_OPS_ALERTS`, `FEATURE_
 | `FEATURE_AGE_OPEN_SPOTS` | off | Save an age-group spot count and tell matching saved or waitlisted parents through the existing mail and push path. | Listings desk posts infant, toddler, or preschool spots and can offer the next family. | Hidden. Mail still needs `FEATURE_OPEN_SPOT_ALERTS`. Push still needs `FEATURE_PUSH`. |
 | `FEATURE_CHILD_CHECKIN` | off | Write an arrival or pickup time for an enrolled child. Pickup name is checked only when the parent already listed people. | Daycare today desk, and the parent's daily care history. | Hidden. No photo. The camera check-in stays on its own flag. |
 | `FEATURE_HOST_LISTING` | off | Save one calendar day and optional family-guide notes. Today's spots also update the public open-spot counts. | Daycare desk: Today, listing editor, Calendar. | The current daycare desk stays. Home addresses stay protected. |
+| `FEATURE_PHOTO_STORE` | off | Opt-in web photo store. Requires `SUBSCRIPTIONS_ENABLED` and `SHOW_PAY_CTAS`. | Core logic only in this phase. | Off. No store, prices, cart or Buy button anywhere. The private feed is unchanged. No charge is made. |
+| `FEATURE_PHOTO_PRINTS` | off | Print sub-flag. Requires the photo store guard. | Print orders are held in this phase. | No print products or print partner orders. |
 | `FEATURE_PRIVATE_PHOTO_FEED` | off | Classroom photo posts require an enrolled booking and photo consent. Parent feed requires an active enrolment. | Consent card on the daily feed. | The feed page stays. Photos are not public. No SMS. The thread email does not attach the photo. |
 | `FEATURE_GOV_PORTAL` | off | Government desk at a direct address. Public footer and menus do not link to it. | A direct visit to /gov and /gov/login when this is on. | Those paths send people home. Public pages still do not link to them. |
 | `FEATURE_PRODUCT_EVENTS` | off | Server capture for enrolment, invoice paid, and area waitlist. | Browser events for signup, search, listing view, waitlist, enrolment, and claim. | No new event names are sent. |
@@ -154,6 +156,8 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_STAFF_SCHEDULING` | no | Default **off**. Set `1` to open staff shifts. Does not turn on subscriptions or SMS. |
 | `FEATURE_LEARNING_PORTFOLIOS` | no | Default **off**. Set `1` to open private learning stories. No photos. |
 | `FEATURE_ORG_DASHBOARD` | no | Default **off**. Set `1` to open the centres dashboard. Does not turn on subscriptions. |
+| `FEATURE_PHOTO_STORE` | no | Default **off**. Web only, with both payment guards on. |
+| `FEATURE_PHOTO_PRINTS` | no | Default **off**. Requires the photo store. Fulfilment is held. |
 | `FEATURE_PRIVATE_PHOTO_FEED` | no | Default **off**. Set `1` so classroom photos need enrolment and consent, and stay off public pages. |
 | `FEATURE_PRODUCT_EVENTS` | no | Default **off**. Server events. Also set `VITE_FEATURE_PRODUCT_EVENTS=1` for browser events. Uses the existing public PostHog key. No personal details in properties. |
 | `FEATURE_NCF_STREET` | no | Default **off**. Set `1` to geocode street addresses with OpenStreetMap Nominatim. No Google key. |

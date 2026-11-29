@@ -328,6 +328,16 @@ export function privatePhotoFeedEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_PRIVATE_PHOTO_FEED", env);
 }
 
+/** Opt-in web photo store. Apply the shared store guard before showing commerce. */
+export function photoStoreEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_PHOTO_STORE", env);
+}
+
+/** Print products inside the photo store. Default off. */
+export function photoPrintsEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_PHOTO_PRINTS", env);
+}
+
 /** Government desk. Default off. /gov and /gov/login redirect home. Public pages do not link here. */
 export function govPortalFooterEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_GOV_PORTAL", env);

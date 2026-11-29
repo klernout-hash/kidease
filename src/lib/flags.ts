@@ -55,6 +55,8 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_LEARNING_PORTFOLIOS",
   "FEATURE_ORG_DASHBOARD",
   "FEATURE_PRIVATE_PHOTO_FEED",
+  "FEATURE_PHOTO_STORE",
+  "FEATURE_PHOTO_PRINTS",
   "FEATURE_GOV_PORTAL",
   "FEATURE_PRODUCT_EVENTS",
   "FEATURE_NCF_STREET",
@@ -340,6 +342,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_ORG_DASHBOARD: false,
   /** Private per-child photos for enrolled parents who consented. */
   FEATURE_PRIVATE_PHOTO_FEED: false,
+  FEATURE_PHOTO_STORE: false,
+  FEATURE_PHOTO_PRINTS: false,
   /** Government desk. Off sends /gov and /gov/login home. Public pages do not link here. */
   FEATURE_GOV_PORTAL: false,
   /** Named product events for PostHog. Off until Kyle turns it on. No personal details in the payload. */
@@ -955,6 +959,18 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Classroom photos only for an enrolled parent who consented. Default off. Photos are not public and are not used in marketing.",
+  },
+  {
+    key: "FEATURE_PHOTO_STORE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. No store, prices, cart or Buy button anywhere. The private feed is unchanged. No charge is made.",
+  },
+  {
+    key: "FEATURE_PHOTO_PRINTS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. No print products or print partner orders. Requires FEATURE_PHOTO_STORE. Print orders are held in this phase.",
   },
   {
     key: "FEATURE_GOV_PORTAL",
