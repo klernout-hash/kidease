@@ -99,8 +99,8 @@ function keAccessPath(href) {
       var w = window.innerWidth || 0;
       var h = window.innerHeight || 0;
       var ratio = h > 0 ? w / h : 1;
-      /* N-47: phone, tablet portrait and near-square = the tabs channel; 1024+ and 6:5 wide = the sidebar. Keep in step with src/lib/nav-form-factor.ts. */
-      r.dataset.channel = force || n || uaNative || w < 1024 || ratio < 1.2 ? "app" : "website";
+      /* N-47: phone, tablet portrait and square = the app channel; 1024+ landscape = the website. Keep in step with src/lib/nav-form-factor.ts. */
+      r.dataset.channel = force || n || uaNative || w < 1024 || w <= h ? "app" : "website";
       r.dataset.keShape = ratio >= 0.85 && ratio <= 1.18 ? "square" : ratio > 1.18 ? "wide" : "tall";
     };
     paintFrame();

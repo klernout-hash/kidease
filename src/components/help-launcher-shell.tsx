@@ -16,7 +16,7 @@ export function LiveChatSlot() {
   return <HelpLauncher key={location.href} />;
 }
 
-const PROTECTED_CONTENT = 'a[href], button, input, select, textarea, summary, label, p, h1, h2, h3, h4, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+const PROTECTED_CONTENT = '.ke-card, .ke-rail-card, [data-ke="airbnb-card"], a[href], button, input, select, textarea, summary, label, p, h1, h2, h3, h4, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
 const OWN_CHROME = '[data-ke="app-tab-bar"], [data-ke="shell-sidebar"]';
 
 /**

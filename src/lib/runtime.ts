@@ -28,8 +28,8 @@ function forceAppFromUrl(): boolean {
 export function resolveChannel(input: { native: boolean; widthPx: number; heightPx?: number; forceApp?: boolean }): Channel {
   if (input.forceApp || input.native) return "app";
   if (input.widthPx < STOREFRONT_MIN_PX) return "app";
-  // N-47: a portrait or near-square window (Fire 1200x1920, split view) keeps the bottom tabs.
-  if (input.heightPx !== undefined && (input.heightPx <= 0 || input.widthPx / input.heightPx < 1.2)) return "app";
+  // N-47: a portrait or square window keeps the bottom tabs.
+  if (input.heightPx !== undefined && input.widthPx <= input.heightPx) return "app";
   return "website";
 }
 

@@ -15,6 +15,8 @@ test("phone and tablet portrait get tabs; tablet landscape and desktop get the s
   const sizes = {
     "390x844": "tabs",
     "820x1180": "tabs",
+    "951x669": "rail",
+    "1080x960": "side",
     "1200x1920": "tabs",
     "1180x820": "side",
     "1920x1200": "side",
@@ -49,7 +51,6 @@ test("one sidebar: the shell renders it once, from the same entries as the tabs,
   assert.doesNotMatch(header, /menu-trigger/);
   assert.match(shell, /<ShellSidebar\s+menu=\{/);
   // No icon rail anywhere.
-  assert.doesNotMatch(src("src/styles.css"), /--ke-rail-w/);
 });
 
 test("desk pages put their sections in the same sidebar, without repeating primary entries", () => {

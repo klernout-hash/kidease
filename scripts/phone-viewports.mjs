@@ -95,7 +95,7 @@ export async function runPhoneViewportPass(browser, base) {
               const box = bar.getBoundingClientRect();
               if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
             }
-            const h1 = document.querySelector("h1");
+            const h1 = [...document.querySelectorAll("h1")].find((el) => !el.classList.contains("sr-only") && el.getClientRects().length > 0);
             if (h1 && (h1.textContent || "").trim()) {
               if (h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
               const box = h1.getBoundingClientRect();
@@ -110,7 +110,7 @@ export async function runPhoneViewportPass(browser, base) {
               const size = parseFloat(getComputedStyle(root).fontSize) || 0;
               if (Math.abs(size - 14 * scale) > 0.75) notes.push(`font ${scale} ${size.toFixed(1)}`);
               if (overflow()) notes.push(`type ${scale} overflow ${root.scrollWidth}>${root.clientWidth}`);
-              const title = document.querySelector("h1");
+              const title = [...document.querySelectorAll("h1")].find((el) => !el.classList.contains("sr-only") && el.getClientRects().length > 0);
               if (title && (title.textContent || "").trim() && title.scrollWidth > title.clientWidth + 4) {
                 notes.push(`type ${scale} h1-clip`);
               }

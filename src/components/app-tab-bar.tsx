@@ -275,7 +275,10 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
 function publishTabBarHeight(node: HTMLElement | null) {
   if (!node || typeof ResizeObserver === "undefined") return;
   const root = document.documentElement;
-  const write = () => root.style.setProperty("--ke-tabbar-h", `${Math.round(node.getBoundingClientRect().height)}px`);
+  const write = () => {
+    const { width, height } = node.getBoundingClientRect();
+    root.style.setProperty("--ke-tabbar-h", `${height <= width ? Math.round(height) : 0}px`);
+  };
   write();
   const observer = new ResizeObserver(write);
   observer.observe(node);

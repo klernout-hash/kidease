@@ -76,7 +76,10 @@ export function Shell({
     if (!fitViewport || !frame) return;
     const tabs = frame.querySelector<HTMLElement>('[data-ke="app-tab-bar"]');
     if (!tabs) return;
-    const apply = () => frame.style.setProperty("--ke-frame-tabs", `${tabs.getBoundingClientRect().height}px`);
+    const apply = () => {
+      const { width, height } = tabs.getBoundingClientRect();
+      frame.style.setProperty("--ke-frame-tabs", `${height <= width ? Math.round(height) : 0}px`);
+    };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(tabs);
