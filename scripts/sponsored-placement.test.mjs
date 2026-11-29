@@ -22,7 +22,7 @@ test("paid Featured placements are marked Sponsored on home ranking and listing 
   const listing = src("src/routes/daycare.$slug.tsx");
   assert.match(listing, /SponsoredMark show=\{d\.featuredCity\}/);
   const home = src("src/routes/index.tsx");
-  assert.match(home, /"featuredBody"/);
+  assert.doesNotMatch(home, /featuredBody/);
   assert.match(src("src/lib/server/daycares.ts"), /stampPaidPlacement/);
   assert.doesNotMatch(src("src/lib/legal-copy.ts"), /pay for a Featured placement/);
   assert.doesNotMatch(src("src/lib/legal-copy.ts"), /payer une mise en vedette/);
@@ -36,7 +36,7 @@ test("FEATURE_SPONSORED_LISTINGS defaults off and gates every Sponsored label", 
   assert.equal(sponsoredListingsEnabled("true"), true);
   assert.match(src("src/components/sponsored-mark.tsx"), /!FEATURE_SPONSORED_LISTINGS \|\| !show/);
   assert.match(src("src/components/map-view.tsx"), /FEATURE_SPONSORED_LISTINGS && item\.featuredCity/);
-  assert.match(src("src/routes/index.tsx"), /FEATURE_SPONSORED_LISTINGS \? "featuredBody" : "featuredBodyPlain"/);
+  assert.doesNotMatch(src("src/routes/index.tsx"), /featuredBody/);
   assert.doesNotMatch(copy.en.featuredBodyPlain, /Sponsored/);
   assert.doesNotMatch(copy.fr.featuredBodyPlain, /Commandité/);
 });

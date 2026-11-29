@@ -4153,16 +4153,7 @@ html[data-look="clean"] [data-ke="home-claim-strip"][data-place="hero"] {
 html[data-look="clean"] [data-ke="home-search-hero"] > div {
   padding-bottom: 1rem;
 }
-html[data-look="clean"] .ke-home-web > div:has(> [data-ke="home-trust-line"]) {
-  padding-top: 0.75rem;
-}
-html[data-look="clean"] [data-ke="home-trust-line"] {
-  max-width: none;
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-/* Home rails. Each row keeps its own title. The section title stays for screen readers,
-   and its note moves under the rows. */
+/* Home rails. Each row keeps its own title. The section title stays for screen readers. */
 html[data-look="clean"] .ke-home-web #featured {
   display: flex;
   flex-direction: column;
@@ -4175,11 +4166,6 @@ html[data-look="clean"] .ke-home-web #featured > h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-html[data-look="clean"] .ke-home-web #featured > p {
-  order: 3;
-  margin-top: 1rem;
-  font-size: 12.5px;
 }
 /* Parts that the clean look shows in a new spot are hidden where today's look has them. */
 html[data-look="clean"] .ke-classic-only {
@@ -4316,13 +4302,10 @@ html[data-look="clean"]:has([data-ke="notification-bell"]) [data-ke="menu-trigge
   }
 }
 /* Airbnb comparison, batch 6. Clean look only. */
-/* Web home: the trust line moves under the listings, so cards come straight after the search. */
+/* Web home: later sections stay under the listing rows. */
 html[data-look="clean"] .ke-home-web {
   display: flex;
   flex-direction: column;
-}
-html[data-look="clean"] .ke-home-web > div:has(> [data-ke="home-trust-line"]) {
-  order: 1;
 }
 html[data-look="clean"] .ke-home-web > #featured ~ * {
   order: 2;

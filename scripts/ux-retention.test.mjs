@@ -106,6 +106,8 @@ test("home offers a resume CTA and records a sanitized last path", () => {
   const resume = src("src/components/resume-visit.tsx");
   assert.match(resume, /resumeVisitPill/);
   assert.match(resume, /data-ke="resume-visit"/);
+  assert.match(resume, /text-primary underline/);
+  assert.doesNotMatch(resume, /text-muted/);
   assert.doesNotMatch(resume, /resumeVisitLead/);
   assert.doesNotMatch(resume, /rounded-xl bg-surface p-4/);
   assert.match(src("docs/posthog.md"), /retention_touch/);
