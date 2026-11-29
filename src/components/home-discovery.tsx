@@ -44,19 +44,9 @@ export function HomeDiscovery({
     return Boolean(photo && !photo.includes("storefront-placeholder"));
   });
   return (
-    <div
-      data-ke="explore-grid"
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"
-    >
+    <div data-ke="explore-grid" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
       {cards.map((item, index) => (
-        <DaycareCard
-          key={item.id}
-          item={item}
-          presentation="visual"
-          showFees={false}
-          eager={index < 2}
-          priority={index === leadPhoto}
-        />
+        <DaycareCard key={item.id} item={item} presentation="visual" showFees={false} eager={index < 2} priority={index === leadPhoto} />
       ))}
     </div>
   );

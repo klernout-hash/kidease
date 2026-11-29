@@ -18,9 +18,7 @@
   font-display: swap;
   font-weight: 400 800;
   src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -28,10 +26,7 @@
   font-display: swap;
   font-weight: 400 800;
   src: url("/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @theme {
@@ -108,15 +103,9 @@
     --color-map: #161a22;
     --ke-hairline: rgba(255, 255, 255, 0.08);
     --ke-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 40%);
-    --shadow-1:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45),
-      0 1px 3px rgba(0, 0, 0, 0.55);
-    --shadow-2:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.4),
-      0 6px 16px rgba(0, 0, 0, 0.55);
-    --shadow-3:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.45),
-      0 12px 32px rgba(0, 0, 0, 0.62);
+    --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.55);
+    --shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.55);
+    --shadow-3: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.62);
   }
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]):not([data-resolved-theme="light"]) {
@@ -140,15 +129,9 @@
       --color-map: #161a22;
       --ke-hairline: rgba(255, 255, 255, 0.08);
       --ke-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 40%);
-      --shadow-1:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45),
-        0 1px 3px rgba(0, 0, 0, 0.55);
-      --shadow-2:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.4),
-        0 6px 16px rgba(0, 0, 0, 0.55);
-      --shadow-3:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.45),
-        0 12px 32px rgba(0, 0, 0, 0.62);
+      --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.55);
+      --shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.55);
+      --shadow-3: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.62);
     }
   }
   html {
@@ -403,16 +386,10 @@
 
 /* The root font is 14px, so 2.75rem is about 38.5px. Today's look uses the
    same 44px floor as the clean look for controls that already ask for it. */
-html:not([data-look="clean"])
-  :is(a, button, summary, select, input, label, [role="button"], [role="tab"]):is(
-    .min-h-11,
-    .h-11,
-    .size-11
-  ) {
+html:not([data-look="clean"]) :is(a, button, summary, select, input, label, [role="button"], [role="tab"]):is(.min-h-11, .h-11, .size-11) {
   min-height: max(44px, 2.75rem);
 }
-html:not([data-look="clean"])
-  :is(a, button, summary, [role="button"], [role="tab"]):is(.min-w-11, .w-11, .size-11) {
+html:not([data-look="clean"]) :is(a, button, summary, [role="button"], [role="tab"]):is(.min-w-11, .w-11, .size-11) {
   min-width: max(44px, 2.75rem);
 }
 html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
@@ -677,18 +654,11 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     animation: ke-route-progress 0.9s ease-in-out infinite;
   }
   @keyframes ke-route-progress {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(280%);
-    }
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(280%); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ke-route-progress {
-      animation: none;
-      width: 100%;
-    }
+    .ke-route-progress { animation: none; width: 100%; }
   }
   .ke-explore-filter-scroll {
     min-width: 0;
@@ -1155,8 +1125,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
       max-width: 100%;
       overflow: hidden;
     }
-    html,
-    body {
+    html, body {
       overflow-x: clip;
     }
   }
@@ -1289,12 +1258,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     outline: none;
   }
   @keyframes ke-autofill-start {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 1; }
+    to { opacity: 1; }
   }
   .ke-input:-webkit-autofill {
     animation-name: ke-autofill-start;
@@ -1350,16 +1315,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   /* Unclaimed cards. One wash, not a photo of a centre. */
   .ke-unclaimed-wash {
     background:
-      radial-gradient(
-        68% 52% at 100% 0%,
-        color-mix(in oklab, #8eb4e8 70%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        52% 42% at 0% 100%,
-        color-mix(in oklab, #e4c49a 55%, transparent),
-        transparent 72%
-      ),
+      radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, #8eb4e8 70%, transparent), transparent 70%),
+      radial-gradient(52% 42% at 0% 100%, color-mix(in oklab, #e4c49a 55%, transparent), transparent 72%),
       linear-gradient(180deg, #f4f7fc 0%, #f7f4ef 46%, #f1e6d6 100%);
   }
   .ke-unclaimed-mark {
@@ -1369,16 +1326,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   html[data-theme="dark"] .ke-unclaimed-wash,
   html[data-resolved-theme="dark"] .ke-unclaimed-wash {
     background:
-      radial-gradient(
-        68% 52% at 100% 0%,
-        color-mix(in oklab, var(--color-primary) 48%, transparent),
-        transparent 68%
-      ),
-      radial-gradient(
-        48% 40% at 0% 100%,
-        color-mix(in oklab, #31456f 80%, transparent),
-        transparent 72%
-      ),
+      radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+      radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
       linear-gradient(180deg, #1a2233 0%, #141820 100%);
   }
   html[data-theme="dark"] .ke-unclaimed-mark,
@@ -1389,16 +1338,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]):not([data-resolved-theme="light"]) .ke-unclaimed-wash {
       background:
-        radial-gradient(
-          68% 52% at 100% 0%,
-          color-mix(in oklab, var(--color-primary) 48%, transparent),
-          transparent 68%
-        ),
-        radial-gradient(
-          48% 40% at 0% 100%,
-          color-mix(in oklab, #31456f 80%, transparent),
-          transparent 72%
-        ),
+        radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+        radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
         linear-gradient(180deg, #1a2233 0%, #141820 100%);
     }
     html:not([data-theme="light"]):not([data-resolved-theme="light"]) .ke-unclaimed-mark {
@@ -1465,8 +1406,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
       var(--shadow-2);
   }
   .ke-visual-card {
-    filter: drop-shadow(0 2px 4px rgba(16, 24, 40, 0.04))
-      drop-shadow(0 6px 16px rgba(16, 24, 40, 0.08));
+    filter: drop-shadow(0 2px 4px rgba(16, 24, 40, 0.04)) drop-shadow(0 6px 16px rgba(16, 24, 40, 0.08));
   }
   html[data-resolved-theme="dark"] .ke-visual-card {
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
@@ -1580,9 +1520,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     border: 1.5px solid var(--color-subtle);
     background: var(--color-surface);
     transform: translate(-50%, -50%);
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease;
   }
   .ke-check::after {
     content: "";
@@ -1593,13 +1531,9 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     height: 14px;
     background: var(--color-fg);
     transform: translate(-50%, -50%);
-    transition:
-      background-color 160ms ease,
-      transform 160ms ease;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    transition: background-color 160ms ease, transform 160ms ease;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .ke-check:checked::before {
     background: var(--color-primary);
@@ -1607,10 +1541,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   }
   .ke-check:checked::after {
     background: var(--color-primary-fg);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .ke-check:focus-visible {
     outline: 2px solid var(--color-ring);
@@ -1783,12 +1715,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     }
   }
   @keyframes ke-listing-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .ke-visual-card a:focus-visible,
   .ke-tile a:focus-visible,
@@ -1840,21 +1768,15 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     border: 0;
   }
   html:has([data-ke="centre-documents"]) .ke-help-bot {
-    bottom: calc(
-      5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
   }
   html:has([data-ke="claim-page"]) .ke-help-bot {
-    bottom: calc(
-      5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
   }
   .ke-help-bot {
     position: fixed;
     right: max(1.25rem, var(--ke-safe-right, env(safe-area-inset-right)));
-    bottom: calc(
-      1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
     z-index: 45;
     display: flex;
     flex-direction: column;
@@ -1877,15 +1799,11 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   html[data-channel="app"] .ke-help-bot,
   html[data-runtime="native"] .ke-help-bot {
     right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right)));
-    bottom: calc(
-      5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
   }
   html[data-channel="app"]:has([data-ke="role-switch-pill"]) .ke-help-bot,
   html[data-runtime="native"]:has([data-ke="role-switch-pill"]) .ke-help-bot {
-    bottom: calc(
-      8rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(8rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
   }
   /* The chat bubble is fixed at the bottom-right. Clear it only while that bubble is on the page. */
   @media (max-width: 767px) {
@@ -1926,9 +1844,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
       padding-bottom: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
     }
     html:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-      bottom: calc(
-        11rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-      );
+      bottom: calc(11rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
     }
     html:has([data-ke="listing-sticky-bar"]) {
       scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -1940,9 +1856,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
       scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
     }
     html:has([data-ke="thread-composer"]) .ke-help-bot {
-      bottom: calc(
-        7.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-      );
+      bottom: calc(7.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
     }
   }
   html:has([data-ke="thread-header"]) .ke-help-bot {
@@ -2449,9 +2363,7 @@ dialog.msv2-dialog::backdrop {
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
 }
 .ke-device-lens-android {
-  box-shadow:
-    0 0 0 2px #0b0c0f,
-    0 0 0 2.5px rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 2px #0b0c0f, 0 0 0 2.5px rgba(255, 255, 255, 0.12);
 }
 
 .ke-map-dots {
@@ -2839,15 +2751,11 @@ select.ke-lang-select.ke-header-chrome {
 /* App look with the map beside the list (inner foldable display, iPad landscape):
    the list is half the window, so one card per row until it is wide enough for two.
    :not([data-channel="website"]) lifts it over the clean-look two-column rule below. */
-html[data-channel="app"]:not([data-channel="website"])
-  [data-ke="search-split"]:has(> [data-ke="search-split-map"])
-  .ke-result-stack {
+html[data-channel="app"]:not([data-channel="website"]) [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1100px) {
-  html[data-channel="app"]:not([data-channel="website"])
-    [data-ke="search-split"]:has(> [data-ke="search-split-map"])
-    .ke-result-stack {
+  html[data-channel="app"]:not([data-channel="website"]) [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -2883,9 +2791,7 @@ html[data-channel="app"]:not([data-channel="website"])
     display: none;
   }
   /* Care journal and meals stay on the phone. The list is above them. */
-  html[data-channel="app"]
-    .ke-split[data-ke="care-split"][data-selected="false"]
-    > .ke-split-detail,
+  html[data-channel="app"] .ke-split[data-ke="care-split"][data-selected="false"] > .ke-split-detail,
   html[data-channel="app"] .ke-split[data-ke="care-split"][data-selected="true"] > .ke-split-list {
     display: block;
   }
@@ -2896,9 +2802,7 @@ html[data-channel="website"] [data-ke="inbox-split"][data-selected="true"] > .ke
 }
 
 @media (min-width: 1280px) {
-  html[data-channel="website"]
-    [data-ke="inbox-split"]:has([data-ke="inbox-thread-load-error"])
-    > .ke-split-list {
+  html[data-channel="website"] [data-ke="inbox-split"]:has([data-ke="inbox-thread-load-error"]) > .ke-split-list {
     display: block;
   }
 }
@@ -2914,6 +2818,7 @@ html[data-channel="website"] [data-ke="inbox-split"][data-selected="true"] > .ke
   html[data-channel="website"] [data-ke="inbox-split"][data-selected="false"] > .ke-split-detail {
     display: none;
   }
+
 }
 .ke-site-desktop {
   display: none;
@@ -3013,7 +2918,7 @@ html[data-channel="app"][data-ke-shape="wide"] .ke-video-stage {
     flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow:ellipsis;
   }
 }
 
@@ -3027,9 +2932,7 @@ html[data-channel="app"] .ke-apple-button {
 
 html {
   scroll-padding-top: calc(4.5rem + var(--ke-safe-top, env(safe-area-inset-top, 0px)));
-  scroll-padding-bottom: calc(
-    6rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-  );
+  scroll-padding-bottom: calc(6rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
 }
 
 /*
@@ -3176,20 +3079,15 @@ html[data-resolved-theme="dark"] .ke-site-footer {
   html:not([data-channel="app"]):not([data-runtime="native"]):has(.ke-help-bot) .ke-help-bot {
     bottom: calc(var(--ke-help-clear, 5.75rem) + var(--ke-keyboard, 0px));
   }
-  html:not([data-channel="app"]):not([data-runtime="native"]):has([data-ke="listing-sticky-bar"])
-    .ke-help-bot {
-    bottom: calc(
-      7.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-    );
+  html:not([data-channel="app"]):not([data-runtime="native"]):has([data-ke="listing-sticky-bar"]) .ke-help-bot {
+    bottom: calc(7.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
   /* Search chips sit low on a phone. Keep the help button above them and the tab bar. */
   html:has([data-ke="explore-filter-bar"]) .ke-help-bot,
   html:has([data-ke="daycare-type-menu"]) .ke-help-bot,
   html:has([data-ke="msv2-results"]) .ke-help-bot,
   html:has([data-ke="msv2-categories"]) .ke-help-bot {
-    bottom: calc(
-      8.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(8.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
   /* An open More menu stays above the help button and the sticky actions. */
   html:has([data-ke="listing-more"] [role="menu"]) .ke-help-bot {
@@ -3208,16 +3106,7 @@ html[data-cookie-banner="open"] [data-ke="push-explainer"] {
 }
 
 /* P-13: long FR/DE/other-locale words wrap instead of overflowing at 320px. */
-h1,
-h2,
-h3,
-h4,
-p,
-li,
-label,
-legend,
-dt,
-dd {
+h1, h2, h3, h4, p, li, label, legend, dt, dd {
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -3318,9 +3207,7 @@ dd {
     scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
   }
   html:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-    bottom: calc(
-      6rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(6rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
 }
 .ke-photo-frame > span,
@@ -3370,18 +3257,12 @@ dd {
 html[data-channel="app"] .ke-help-bot,
 html[data-runtime="native"] .ke-help-bot {
   right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
-  bottom: calc(
-    4.75rem + 0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) +
-      var(--ke-keyboard, 0px)
-  );
+  bottom: calc(4.75rem + 0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   z-index: 40;
 }
 html[data-channel="app"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot,
 html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-  bottom: calc(
-    6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) +
-      var(--ke-keyboard, 0px)
-  );
+  bottom: calc(6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
 }
 /* Tablet and inner foldable display. The app look keeps the same tabs as the
    phone in every pose (Apple's iPhone Duo guidance: same functions on both
@@ -3442,25 +3323,15 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   }
   /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
   html[data-channel="app"] .ke-help-bot,
-  html[data-channel="app"]:is(
-      :has([data-ke="listing-sticky-bar"]),
-      :has([data-ke="role-switch-pill"]),
-      :has([data-ke="centre-documents"]),
-      :has([data-ke="claim-page"])
-    )
-    .ke-help-bot {
-    bottom: calc(
-      1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-    );
+  html[data-channel="app"]:is(:has([data-ke="listing-sticky-bar"]), :has([data-ke="role-switch-pill"]), :has([data-ke="centre-documents"]), :has([data-ke="claim-page"])) .ke-help-bot {
+    bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
   /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
   html[data-channel="app"] .ke-above-tabs {
     bottom: var(--ke-keyboard, 0px);
   }
   html[data-channel="app"] [data-ke="push-explain"] {
-    bottom: calc(
-      0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px)
-    );
+    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
 }
 html[data-channel="app"] .ke-page::after,
@@ -3482,9 +3353,7 @@ html[data-channel="app"] .ke-page.ke-provider-page::after,
 html[data-runtime="native"] .ke-page.ke-provider-page::after {
   content: none;
 }
-main {
-  min-width: 0;
-}
+main { min-width: 0; }
 
 /* The inbox owns one viewport. Only its list/transcript scrolls; page spacers
    otherwise let focus scroll the back control away and leave an empty tail. */
@@ -3536,87 +3405,21 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   --airbnb-card: #1c2028;
   --airbnb-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
-.ke-airbnb-phone-only {
-  display: none;
-}
-.ke-phone-cats {
-  padding: 8px 20px 32px;
-}
-.ke-phone-cats-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ke-phone-cats-title h1,
-.ke-phone-cats-title p {
-  margin: 8px 0 0;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.ke-phone-cats-profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 22px 0 8px;
-  text-decoration: none;
-  color: inherit;
-}
-.ke-phone-cats-profile > span:first-child {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border-radius: 999px;
-  background: #1a3790;
-  color: #fff;
-  font-weight: 700;
-}
-.ke-phone-cats-profile strong {
-  display: block;
-  font-size: 1.05rem;
-}
-.ke-phone-cats-profile em {
-  color: var(--airbnb-muted, #6a6a6a);
-  font-style: normal;
-}
-.ke-phone-cats h2,
-.ke-phone-cats-heading {
-  margin: 28px 0 4px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--airbnb-muted, #6a6a6a);
-}
-.ke-phone-cats-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 28px;
-}
-.ke-phone-cats-actions a,
-.ke-phone-cats-actions button {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 999px;
-  font-weight: 650;
-}
-.ke-phone-cats-actions button {
-  border: 0;
-  background: var(--airbnb-text, #222);
-  color: var(--airbnb-card, #fff);
-}
+.ke-airbnb-phone-only { display: none; }
+.ke-phone-cats { padding: 8px 20px 32px; }
+.ke-phone-cats-title { display: flex; align-items: center; justify-content: space-between; }
+.ke-phone-cats-title h1, .ke-phone-cats-title p { margin: 8px 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+.ke-phone-cats-profile { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; text-decoration: none; color: inherit; }
+.ke-phone-cats-profile > span:first-child { display: grid; width: 56px; height: 56px; place-items: center; border-radius: 999px; background: #1a3790; color: #fff; font-weight: 700; }
+.ke-phone-cats-profile strong { display: block; font-size: 1.05rem; }
+.ke-phone-cats-profile em { color: var(--airbnb-muted, #6a6a6a); font-style: normal; }
+.ke-phone-cats h2, .ke-phone-cats-heading { margin: 28px 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--airbnb-muted, #6a6a6a); }
+.ke-phone-cats-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+.ke-phone-cats-actions a, .ke-phone-cats-actions button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 650; }
+.ke-phone-cats-actions button { border: 0; background: var(--airbnb-text, #222); color: var(--airbnb-card, #fff); }
 @media (max-width: 767px) {
-  html[data-ui="airbnb-v1"] .ke-airbnb-phone-only {
-    display: block;
-  }
-  html[data-ui="airbnb-v1"] .ke-airbnb-hide-phone {
-    display: none !important;
-  }
+  html[data-ui="airbnb-v1"] .ke-airbnb-phone-only { display: block; }
+  html[data-ui="airbnb-v1"] .ke-airbnb-hide-phone { display: none !important; }
   html[data-ui="airbnb-v1"] [data-ke="app-tab-bar"] {
     display: block;
     background: var(--airbnb-card);
@@ -3626,24 +3429,8 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   html[data-ui="airbnb-v1"] [data-ke="listing-sticky-bar"] {
     bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
   }
-  html[data-ui="airbnb-v1"]:has(
-      [data-ke="airbnb-home"],
-      [data-ke="airbnb-menu"],
-      [data-ke="airbnb-account"],
-      [data-ke="airbnb-language"],
-      [data-ke="airbnb-alerts"],
-      [data-ke="airbnb-listing"]
-    )
-    .ke-site-header,
-  html[data-ui="airbnb-v1"]:has(
-      [data-ke="airbnb-home"],
-      [data-ke="airbnb-menu"],
-      [data-ke="airbnb-account"],
-      [data-ke="airbnb-language"],
-      [data-ke="airbnb-alerts"],
-      [data-ke="airbnb-listing"]
-    )
-    .ke-site-footer {
+  html[data-ui="airbnb-v1"]:has([data-ke="airbnb-home"], [data-ke="airbnb-menu"], [data-ke="airbnb-account"], [data-ke="airbnb-language"], [data-ke="airbnb-alerts"], [data-ke="airbnb-listing"]) .ke-site-header,
+  html[data-ui="airbnb-v1"]:has([data-ke="airbnb-home"], [data-ke="airbnb-menu"], [data-ke="airbnb-account"], [data-ke="airbnb-language"], [data-ke="airbnb-alerts"], [data-ke="airbnb-listing"]) .ke-site-footer {
     display: none;
   }
   html[data-ui="airbnb-v1"] #main-content {
@@ -3651,8 +3438,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   }
 }
 .ke-airbnb-screen {
-  padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 1.15rem
-    calc(7rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 1.15rem calc(7rem + env(safe-area-inset-bottom, 0px));
   color: var(--airbnb-text);
 }
 .ke-airbnb-screen h1 {
@@ -3662,13 +3448,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   letter-spacing: -0.03em;
   text-align: left;
 }
-.ke-airbnb-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--airbnb-card);
-  padding-bottom: 0.15rem;
-}
+.ke-airbnb-sticky { position: sticky; top: 0; z-index: 20; background: var(--airbnb-card); padding-bottom: 0.15rem; }
 .ke-airbnb-cats {
   display: flex;
   gap: 0.35rem;
@@ -3677,9 +3457,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   padding: 0.35rem 0.15rem 0.15rem;
   scrollbar-width: none;
 }
-.ke-airbnb-cats::-webkit-scrollbar {
-  display: none;
-}
+.ke-airbnb-cats::-webkit-scrollbar { display: none; }
 /* Home categories belong to the sticky header. The row scrolls inside its own
    space on smaller screens, without covering the account or menu controls. */
 /* Holds the header category row's height while its lazy chunk loads (CLS). */
@@ -3742,9 +3520,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   color: var(--airbnb-muted);
   text-decoration: none;
 }
-.ke-airbnb-cat.is-on {
-  color: var(--airbnb-text);
-}
+.ke-airbnb-cat.is-on { color: var(--airbnb-text); }
 .ke-airbnb-cat.is-on::after {
   content: "";
   position: absolute;
@@ -3771,13 +3547,8 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   border-radius: 0.7rem;
   object-fit: cover;
 }
-.ke-care-still {
-  display: none;
-}
-.ke-airbnb-cat-art svg {
-  width: 2rem;
-  height: 2rem;
-}
+.ke-care-still { display: none; }
+.ke-airbnb-cat-art svg { width: 2rem; height: 2rem; }
 .ke-airbnb-cat-art path,
 .ke-airbnb-cat-art circle,
 .ke-airbnb-cat-art rect {
@@ -3799,21 +3570,12 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   -webkit-box-orient: vertical;
 }
 /* Airbnb v1 phone home: keep the icon care row; hide emoji + pill duplicates. */
-html[data-ui="airbnb-v1"] .ke-home [data-ke="msv2-categories"] {
-  display: none !important;
-}
-html[data-ui="airbnb-v1"] .ke-home [data-ke="msv2-home"] .sticky {
-  padding-bottom: 0;
-}
+html[data-ui="airbnb-v1"] .ke-home [data-ke="msv2-categories"] { display: none !important; }
+html[data-ui="airbnb-v1"] .ke-home [data-ke="msv2-home"] .sticky { padding-bottom: 0; }
 /* Legacy selector kept for older airbnb-home markup. */
-html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-categories"] {
-  display: none !important;
-}
-html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky {
-  padding-bottom: 0;
-}
-.ke-airbnb-pill,
-.ke-airbnb-pill-btn {
+html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-categories"] { display: none !important; }
+html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky { padding-bottom: 0; }
+.ke-airbnb-pill, .ke-airbnb-pill-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3828,24 +3590,10 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   box-shadow: var(--airbnb-shadow);
   text-decoration: none;
 }
-.ke-airbnb-pill-btn {
-  background: var(--airbnb-brand);
-  color: #fff;
-  margin-top: 1rem;
-}
-.ke-airbnb-pill-btn:disabled {
-  opacity: 0.45;
-}
-.ke-airbnb-chips,
-.ke-airbnb-rail {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding: 0.75rem 0;
-  scrollbar-width: none;
-}
-.ke-airbnb-chip,
-.ke-airbnb-outline {
+.ke-airbnb-pill-btn { background: var(--airbnb-brand); color: #fff; margin-top: 1rem; }
+.ke-airbnb-pill-btn:disabled { opacity: 0.45; }
+.ke-airbnb-chips, .ke-airbnb-rail { display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.75rem 0; scrollbar-width: none; }
+.ke-airbnb-chip, .ke-airbnb-outline {
   flex: none;
   min-height: 2.75rem;
   border-radius: 999px;
@@ -3856,11 +3604,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   font-weight: 600;
   text-decoration: none;
 }
-.ke-airbnb-count {
-  color: var(--airbnb-muted);
-  margin: 1.35rem 0 0;
-  font-size: 0.95rem;
-}
+.ke-airbnb-count { color: var(--airbnb-muted); margin: 1.35rem 0 0; font-size: 0.95rem; }
 .ke-airbnb-card {
   flex: 0 0 var(--ke-card-w);
   width: var(--ke-card-w);
@@ -3868,10 +3612,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   text-decoration: none;
   color: inherit;
 }
-.ke-airbnb-rail {
-  scroll-snap-type: x mandatory;
-  margin-top: 0.9rem;
-}
+.ke-airbnb-rail { scroll-snap-type: x mandatory; margin-top: 0.9rem; }
 .ke-airbnb-photo {
   position: relative;
   display: block;
@@ -3896,28 +3637,10 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   font-weight: 700;
   line-height: 1;
 }
-.ke-airbnb-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.ke-airbnb-card-title {
-  display: block;
-  margin-top: 0.6rem;
-  font-weight: 700;
-}
-.ke-airbnb-card-meta {
-  display: block;
-  color: var(--airbnb-muted);
-  font-size: 0.95rem;
-}
-.ke-airbnb-title-row,
-.ke-airbnb-row,
-.ke-airbnb-profile,
-.ke-airbnb-globe,
-.ke-airbnb-info,
-.ke-airbnb-alert-row {
+.ke-airbnb-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ke-airbnb-card-title { display: block; margin-top: 0.6rem; font-weight: 700; }
+.ke-airbnb-card-meta { display: block; color: var(--airbnb-muted); font-size: 0.95rem; }
+.ke-airbnb-title-row, .ke-airbnb-row, .ke-airbnb-profile, .ke-airbnb-globe, .ke-airbnb-info, .ke-airbnb-alert-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3931,15 +3654,8 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   text-align: left;
   padding: 0;
 }
-.ke-airbnb-hub {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 1.5rem;
-}
-.ke-airbnb-profile {
-  margin: 1.25rem 0;
-}
+.ke-airbnb-hub { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1.5rem; }
+.ke-airbnb-profile { margin: 1.25rem 0; }
 .ke-airbnb-avatar {
   display: grid;
   place-items: center;
@@ -3950,30 +3666,12 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   color: #fff;
   font-weight: 700;
 }
-.ke-airbnb-profile em {
-  display: block;
-  color: var(--airbnb-muted);
-  font-style: normal;
-}
-.ke-airbnb-info {
-  align-items: flex-start;
-  padding: 0.8rem 0;
-}
-.ke-airbnb-info.is-dim {
-  opacity: 0.4;
-}
-.ke-airbnb-info span,
-.ke-airbnb-alert-row span {
-  display: block;
-  color: var(--airbnb-muted);
-  font-size: 0.9rem;
-}
-.ke-airbnb-field {
-  display: block;
-  margin-top: 0.5rem;
-}
-.ke-airbnb-field input,
-.ke-airbnb-field-input {
+.ke-airbnb-profile em { display: block; color: var(--airbnb-muted); font-style: normal; }
+.ke-airbnb-info { align-items: flex-start; padding: 0.8rem 0; }
+.ke-airbnb-info.is-dim { opacity: 0.4; }
+.ke-airbnb-info span, .ke-airbnb-alert-row span { display: block; color: var(--airbnb-muted); font-size: 0.9rem; }
+.ke-airbnb-field { display: block; margin-top: 0.5rem; }
+.ke-airbnb-field input, .ke-airbnb-field-input {
   width: 100%;
   min-height: 3.5rem;
   border-radius: 0.9rem;
@@ -3983,15 +3681,8 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   background: var(--airbnb-card);
   color: var(--airbnb-text);
 }
-.ke-airbnb-field input:focus,
-.ke-airbnb-field-input:focus {
-  outline: 2px solid var(--airbnb-brand);
-  border-color: var(--airbnb-brand);
-}
-.ke-airbnb-help {
-  color: var(--airbnb-muted);
-  font-size: 0.92rem;
-}
+.ke-airbnb-field input:focus, .ke-airbnb-field-input:focus { outline: 2px solid var(--airbnb-brand); border-color: var(--airbnb-brand); }
+.ke-airbnb-help { color: var(--airbnb-muted); font-size: 0.92rem; }
 .ke-airbnb-text-btn {
   border: 0;
   background: transparent;
@@ -4001,21 +3692,15 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   min-height: 2.75rem;
   padding: 0;
 }
-.ke-airbnb-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.ke-airbnb-lang-card,
-.ke-airbnb-sheet {
+.ke-airbnb-actions { display: flex; align-items: center; gap: 1rem; }
+.ke-airbnb-lang-card, .ke-airbnb-sheet {
   background: var(--airbnb-card);
   border-radius: 1.25rem;
   box-shadow: var(--airbnb-shadow);
   padding: 1rem;
   margin-top: 1rem;
 }
-.ke-airbnb-lang,
-.ke-airbnb-lang-list button {
+.ke-airbnb-lang, .ke-airbnb-lang-list button {
   display: flex;
   width: 100%;
   min-height: 3rem;
@@ -4026,29 +3711,10 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   color: var(--airbnb-text);
   text-align: left;
 }
-.ke-airbnb-lang.is-on {
-  font-weight: 700;
-  color: var(--airbnb-brand);
-}
-.ke-airbnb-tabs {
-  display: flex;
-  gap: 1rem;
-  position: sticky;
-  top: 0;
-  background: var(--airbnb-card);
-  padding: 0.5rem 0;
-}
-.ke-airbnb-tabs button {
-  border: 0;
-  background: transparent;
-  color: var(--airbnb-muted);
-  min-height: 2.75rem;
-  font-weight: 700;
-}
-.ke-airbnb-tabs button.is-on {
-  color: var(--airbnb-text);
-  box-shadow: inset 0 -2px 0 var(--airbnb-brand);
-}
+.ke-airbnb-lang.is-on { font-weight: 700; color: var(--airbnb-brand); }
+.ke-airbnb-tabs { display: flex; gap: 1rem; position: sticky; top: 0; background: var(--airbnb-card); padding: 0.5rem 0; }
+.ke-airbnb-tabs button { border: 0; background: transparent; color: var(--airbnb-muted); min-height: 2.75rem; font-weight: 700; }
+.ke-airbnb-tabs button.is-on { color: var(--airbnb-text); box-shadow: inset 0 -2px 0 var(--airbnb-brand); }
 .ke-airbnb-sheet {
   position: fixed;
   inset: auto 0 0 0;
@@ -4070,31 +3736,18 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   display: none !important;
 }
 @media (min-width: 768px) {
-  .ke-airbnb-desk-pill {
-    display: none;
-  }
+  .ke-airbnb-desk-pill { display: none; }
 }
 @keyframes ke-cat-bob {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-4px) scale(1.06);
-  }
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.06); }
 }
 @keyframes ke-cat-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+  to { stroke-dashoffset: 0; }
 }
 @keyframes ke-cat-line {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 /* The original Floating Gallery artwork is static. Motion belongs to this
    reserved icon box, so the label, hit target and surrounding layout stay still. */
@@ -4116,30 +3769,18 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   transform-origin: 50% 70%;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-ui="airbnb-v1"] .ke-airbnb-sheet {
-    transition: none;
-  }
+  html[data-ui="airbnb-v1"] .ke-airbnb-sheet { transition: none; }
   .ke-airbnb-cat-art,
   .ke-airbnb-cat-art path,
   .ke-airbnb-cat-art circle,
   .ke-airbnb-cat-art rect,
-  .ke-airbnb-cat.is-on::after {
-    animation: none;
-  }
+  .ke-airbnb-cat.is-on::after { animation: none; }
   .ke-airbnb-cat-art path,
   .ke-airbnb-cat-art circle,
-  .ke-airbnb-cat-art rect {
-    stroke-dashoffset: 0;
-  }
-  .ke-care-gif {
-    display: none;
-  }
-  .ke-care-still {
-    display: block;
-  }
-  .ke-priority-pill {
-    animation: none;
-  }
+  .ke-airbnb-cat-art rect { stroke-dashoffset: 0; }
+  .ke-care-gif { display: none; }
+  .ke-care-still { display: block; }
+  .ke-priority-pill { animation: none; }
   .ke-category-art,
   .ke-category-icon {
     animation: none !important;
@@ -4147,6 +3788,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
     transform: none !important;
   }
 }
+
 
 /*
   Glossy elevated look. Tokens live in @theme above. These rules only paint
@@ -4186,23 +3828,17 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
 :is(a, button).rounded-full.bg-primary,
 .ke-button.bg-primary {
   background-image: var(--ke-gloss);
-  box-shadow:
-    0 0 0 1px var(--ke-hairline),
-    var(--shadow-2);
+  box-shadow: 0 0 0 1px var(--ke-hairline), var(--shadow-2);
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.ke-button, a, button).bg-primary:hover:not(:disabled):not([aria-disabled="true"]) {
     transform: translateY(-1px);
-    box-shadow:
-      0 0 0 1px var(--ke-hairline),
-      var(--shadow-3);
+    box-shadow: 0 0 0 1px var(--ke-hairline), var(--shadow-3);
   }
 }
 :is(.ke-button, a, button).bg-primary:active:not(:disabled):not([aria-disabled="true"]) {
   transform: scale(0.98);
-  box-shadow:
-    0 0 0 1px var(--ke-hairline),
-    var(--shadow-1);
+  box-shadow: 0 0 0 1px var(--ke-hairline), var(--shadow-1);
 }
 :is(.ke-button, a, button).bg-primary:disabled,
 :is(.ke-button, a, button).bg-primary[aria-disabled="true"] {
@@ -4210,11 +3846,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   box-shadow: none;
   background-image: none;
 }
-:is(.ke-input, .ke-textarea, input, select, textarea):not(.rounded-full):not(.ke-header-chrome):not(
-    [type="checkbox"]
-  ):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not(
-    [type="submit"]
-  ):not([type="reset"]) {
+:is(.ke-input, .ke-textarea, input, select, textarea):not(.rounded-full):not(.ke-header-chrome):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]) {
   border-radius: 12px;
 }
 :is(
@@ -4226,9 +3858,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
 ) {
   border-radius: var(--radius-card);
   background-image: var(--ke-gloss);
-  box-shadow:
-    0 0 0 1px var(--ke-hairline),
-    var(--shadow-2);
+  box-shadow: 0 0 0 1px var(--ke-hairline), var(--shadow-2);
   transition:
     box-shadow 180ms ease-out,
     background-color 180ms ease-out,
@@ -4239,8 +3869,7 @@ p:is(.rounded-xl, .rounded-2xl).bg-surface {
   background-image: none;
   box-shadow: 0 0 0 1px var(--ke-hairline);
 }
-:is([role="dialog"], [role="alertdialog"])
-  :is(.bg-surface.rounded-xl, .bg-surface.rounded-2xl, .bg-surface.shadow-card),
+:is([role="dialog"], [role="alertdialog"]) :is(.bg-surface.rounded-xl, .bg-surface.rounded-2xl, .bg-surface.shadow-card),
 dialog.msv2-dialog,
 .ke-airbnb-sheet {
   box-shadow: var(--shadow-3);
@@ -4254,9 +3883,7 @@ dialog.msv2-dialog,
 .ke-avatar,
 [data-ke="header-avatar"] .rounded-full,
 [data-ke="inbox-row"] > .rounded-full {
-  box-shadow:
-    0 0 0 2px #fff,
-    var(--shadow-1);
+  box-shadow: 0 0 0 2px #fff, var(--shadow-1);
 }
 .ke-avatar-stack {
   display: flex;
@@ -4266,14 +3893,11 @@ dialog.msv2-dialog,
   margin-inline-start: -0.65rem;
 }
 .ke-avatar-stack > * {
-  box-shadow:
-    0 0 0 2px #fff,
-    var(--shadow-1);
+  box-shadow: 0 0 0 2px #fff, var(--shadow-1);
 }
 @media (prefers-reduced-motion: reduce) {
   :is(a, button, .ke-button, .ke-chip, .ke-panel, input, select, textarea, [role="tab"]) {
-    transition-property:
-      color, background-color, border-color, outline-color, fill, stroke !important;
+    transition-property: color, background-color, border-color, outline-color, fill, stroke !important;
     transition-duration: 180ms !important;
     transition-timing-function: ease-out !important;
   }
@@ -4392,8 +4016,7 @@ html:not([data-look="clean"]) .ke-clean-only {
 /* Narrow phones (folded iPhone Duo with the Safari sidebar, 320-420px): the
    French action labels wrapped unevenly. Keep both inside the 44px pill. */
 @media (max-width: 420px) {
-  [data-ke="listing-sticky-bar"]
-    :is([data-ke="listing-sticky-cta"], [data-ke="listing-sticky-tour"]) {
+  [data-ke="listing-sticky-bar"] :is([data-ke="listing-sticky-cta"], [data-ke="listing-sticky-tour"]) {
     padding-inline: 0.6rem;
     font-size: 13px;
     line-height: 1.15;
@@ -4423,8 +4046,7 @@ html:not([data-look="clean"]) .ke-clean-only {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  html[data-runtime="android"]
-    :is(.ke-site-header, [data-ke="app-tab-bar"], .ke-explore-filter-sticky) {
+  html[data-runtime="android"] :is(.ke-site-header, [data-ke="app-tab-bar"], .ke-explore-filter-sticky) {
     background-color: var(--color-bg);
   }
 }
@@ -4448,10 +4070,7 @@ html:not([data-look="clean"]) .ke-clean-only {
   inset-inline: 0;
   bottom: var(--ke-bottom-tabs, 0px);
   z-index: 51;
-  padding-bottom: max(
-    0px,
-    calc(var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--ke-bottom-tabs, 0px))
-  );
+  padding-bottom: max(0px, calc(var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) - var(--ke-bottom-tabs, 0px)));
   background: #18191d;
   color: #fff;
 }
@@ -4462,10 +4081,7 @@ html[data-cookie-banner="open"] body {
 
 @media (max-width: 767px) {
   html[data-cookie-banner="open"]:has(.ke-help-bot) body {
-    padding-bottom: calc(
-      5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) +
-        var(--ke-cookie-height, 0px)
-    );
+    padding-bottom: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-cookie-height, 0px));
   }
 }
 
@@ -4483,10 +4099,7 @@ html:has([data-ke="home-discovery-surface"]) {
 
 html:has([data-ke="home-discovery-surface"]) .ke-help-bot[data-ke="help-launcher"] {
   right: var(--ke-explore-help-edge);
-  bottom: calc(
-    max(var(--ke-bottom-tabs, 0px), var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) +
-      0.75rem
-  );
+  bottom: calc(max(var(--ke-bottom-tabs, 0px), var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) + 0.75rem);
 }
 
 html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button {
@@ -4586,21 +4199,13 @@ html[data-look="clean"] img.ke-photo {
 /* The no-photo placeholder keeps its shape and mark, in cool neutral tones. */
 html[data-look="clean"] .ke-unclaimed-wash {
   background:
-    radial-gradient(
-      68% 52% at 100% 0%,
-      color-mix(in oklab, #8eb4e8 45%, transparent),
-      transparent 70%
-    ),
+    radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, #8eb4e8 45%, transparent), transparent 70%),
     linear-gradient(180deg, #f6f8fc 0%, #eceff5 100%);
 }
 html[data-look="clean"][data-resolved-theme="dark"] .ke-unclaimed-wash,
 html[data-look="clean"][data-theme="dark"] .ke-unclaimed-wash {
   background:
-    radial-gradient(
-      48% 40% at 0% 100%,
-      color-mix(in oklab, #31456f 70%, transparent),
-      transparent 72%
-    ),
+    radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 70%, transparent), transparent 72%),
     linear-gradient(180deg, #1f232c 0%, #14161c 100%);
 }
 html[data-look="clean"] dialog.msv2-dialog {
@@ -4644,16 +4249,11 @@ html[data-look="clean"] .ke-tile .group\/photo {
   border-radius: 16px;
 }
 /* The save heart sits on the photo with no white disc. A saved heart keeps its red. */
-html[data-look="clean"]
-  :is(.ke-tile, .ke-visual-card)
-  :is(a, button).size-12.bg-white.rounded-full:not(:focus-visible) {
+html[data-look="clean"] :is(.ke-tile, .ke-visual-card) :is(a, button).size-12.bg-white.rounded-full:not(:focus-visible) {
   background: transparent;
   box-shadow: none;
 }
-html[data-look="clean"]
-  :is(.ke-tile, .ke-visual-card)
-  :is(a, button).size-12.bg-white.rounded-full
-  > svg:not(.text-\[\#FF385C\]) {
+html[data-look="clean"] :is(.ke-tile, .ke-visual-card) :is(a, button).size-12.bg-white.rounded-full > svg:not(.text-\[\#FF385C\]) {
   color: #ffffff;
   fill: rgba(0, 0, 0, 0.3);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
@@ -4713,9 +4313,7 @@ html[data-look="clean"] .bg-\[\#1f9d55\]:hover {
 /* Centred dialogs on wide screens get rounder corners. Bottom sheets on a phone keep theirs. */
 @media (min-width: 768px) {
   html[data-look="clean"] [role="dialog"].bg-surface:is(.rounded-xl, .md\:rounded-xl, .rounded-2xl),
-  html[data-look="clean"]
-    [role="dialog"]
-    > .bg-surface:is(.rounded-xl, .md\:rounded-xl, .rounded-2xl) {
+  html[data-look="clean"] [role="dialog"] > .bg-surface:is(.rounded-xl, .md\:rounded-xl, .rounded-2xl) {
     border-radius: 24px;
   }
 }
@@ -4820,10 +4418,8 @@ html[data-look="clean"] .ke-classic-only {
 }
 /* Fixes from the daycare desk check. */
 /* White text on a status or brand fill is unreadable in dark, where those fills are light. */
-html[data-look="clean"][data-resolved-theme="dark"]
-  :is(.bg-danger, .bg-ok, .bg-warn, .bg-accent, .bg-primary).text-white,
-html[data-look="clean"][data-theme="dark"]
-  :is(.bg-danger, .bg-ok, .bg-warn, .bg-accent, .bg-primary).text-white {
+html[data-look="clean"][data-resolved-theme="dark"] :is(.bg-danger, .bg-ok, .bg-warn, .bg-accent, .bg-primary).text-white,
+html[data-look="clean"][data-theme="dark"] :is(.bg-danger, .bg-ok, .bg-warn, .bg-accent, .bg-primary).text-white {
   color: var(--color-primary-fg);
 }
 /* Amber status text on the page takes the warning colour, which has a dark-mode value. */
@@ -4848,14 +4444,7 @@ html[data-look="clean"] :is(input, select, textarea).border:not([class*="border-
 
 /* Airbnb comparison, batch 1. Clean look only. */
 /* Cards: keep name, place, ages, open spots and fee. The rest is on the listing page. */
-html[data-look="clean"]
-  .ke-visual-card
-  :is(
-    [data-ke="parent-fit"],
-    [data-ke="vacancy-confirmed"],
-    [data-ke="kidease-approved-marker"],
-    [data-ke="provincial-openings"]
-  ) {
+html[data-look="clean"] .ke-visual-card :is([data-ke="parent-fit"], [data-ke="vacancy-confirmed"], [data-ke="kidease-approved-marker"], [data-ke="provincial-openings"]) {
   display: none;
 }
 html[data-look="clean"] .ke-visual-card [data-ke="card-age-range"],
@@ -4943,9 +4532,7 @@ html[data-look="clean"] .ke-listing-page section[id] {
 
 /* Airbnb comparison, batch 5. Clean look only. */
 /* One badge: the bell carries the count, so the menu icon does not repeat it. */
-html[data-look="clean"]:has([data-ke="notification-bell"])
-  [data-ke="menu-trigger"]
-  [data-ke="menu-badge"] {
+html[data-look="clean"]:has([data-ke="notification-bell"]) [data-ke="menu-trigger"] [data-ke="menu-badge"] {
   display: none;
 }
 /* Phone home: the search bar already says what to do, so the big heading steps aside for listings. */
@@ -4972,9 +4559,7 @@ html[data-look="clean"] .ke-home-web > #featured ~ * {
   order: 2;
 }
 /* Search with the map beside it: the list keeps two columns so cards stay a good size. */
-html[data-look="clean"]
-  [data-ke="search-split"]:has(> [data-ke="search-split-map"])
-  .ke-result-stack {
+html[data-look="clean"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -5004,16 +4589,10 @@ html[data-look="clean"]
 /* Speed and polish pass. */
 /* Tap targets: the root font is 14px, so Tailwind's 11 units come out at 38.5px. Controls that
    ask for 44px get at least 44px in the clean look (WCAG 2.5.8 and Apple's 44pt). */
-html[data-look="clean"]
-  :is(a, button, summary, select, input, label, [role="button"], [role="tab"]):is(
-    .min-h-11,
-    .h-11,
-    .size-11
-  ) {
+html[data-look="clean"] :is(a, button, summary, select, input, label, [role="button"], [role="tab"]):is(.min-h-11, .h-11, .size-11) {
   min-height: max(calc(var(--spacing) * 11), 44px);
 }
-html[data-look="clean"]
-  :is(a, button, summary, [role="button"], [role="tab"]):is(.min-w-11, .w-11, .size-11) {
+html[data-look="clean"] :is(a, button, summary, [role="button"], [role="tab"]):is(.min-w-11, .w-11, .size-11) {
   min-width: max(calc(var(--spacing) * 11), 44px);
 }
 html[data-look="clean"] :is(a, button, [role="button"]).h-11 {

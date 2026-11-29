@@ -16,31 +16,14 @@ import { copy } from "../src/lib/copy.ts";
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("KB-55: only a listing-level, cited fee counts", () => {
-  assert.equal(
-    feeIsCitedListingFee({ feeConfidence: "centre", factSource: "Centre fee sheet" }),
-    true,
-  );
-  assert.equal(
-    feeIsCitedListingFee({ feeConfidence: "estimate", factSource: "https://kids.example.ca/fees" }),
-    false,
-  );
+  assert.equal(feeIsCitedListingFee({ feeConfidence: "centre", factSource: "Centre fee sheet" }), true);
+  assert.equal(feeIsCitedListingFee({ feeConfidence: "estimate", factSource: "https://kids.example.ca/fees" }), false);
   assert.equal(feeIsCitedListingFee({ factSource: "https://kids.example.ca/fees" }), true);
   assert.equal(feeIsCitedListingFee({ factSource: "Centre fee sheet, phoned 2026-10-02" }), true);
   // City and province defaults are not this centre's fee.
-  assert.equal(
-    feeIsCitedListingFee({ factSource: "https://www.ontario.ca/page/child-care-ontario" }),
-    false,
-  );
-  assert.equal(
-    feeIsCitedListingFee({ factSource: "https://www.gov.mb.ca/education/childcare/" }),
-    false,
-  );
-  assert.equal(
-    feeIsCitedListingFee({
-      factSource: "https://www2.gov.bc.ca/gov/content/family-social-supports",
-    }),
-    false,
-  );
+  assert.equal(feeIsCitedListingFee({ factSource: "https://www.ontario.ca/page/child-care-ontario" }), false);
+  assert.equal(feeIsCitedListingFee({ factSource: "https://www.gov.mb.ca/education/childcare/" }), false);
+  assert.equal(feeIsCitedListingFee({ factSource: "https://www2.gov.bc.ca/gov/content/family-social-supports" }), false);
   assert.equal(feeIsCitedListingFee({ factSource: "https://www.quebec.ca/famille" }), false);
   assert.equal(feeIsCitedListingFee({ feeConfidence: "centre" }), false);
   assert.equal(feeIsCitedListingFee({ factSource: "https://kids.example.ca/photos" }), false);
@@ -50,22 +33,8 @@ test("KB-55: only a listing-level, cited fee counts", () => {
   assert.equal(isDefaultFeeSource("https://littleontariokids.ca/rates"), false);
   assert.equal(isDefaultFeeSource("https://canada.ca/en/early-learning"), true);
 
-  assert.equal(
-    hasCitedListingFee({
-      feeConfidence: "centre",
-      factSource: "Centre fee sheet",
-      preschoolMonthly: 1025,
-    }),
-    true,
-  );
-  assert.equal(
-    hasCitedListingFee({
-      feeConfidence: "centre",
-      factSource: "Centre fee sheet",
-      preschoolMonthly: 218,
-    }),
-    false,
-  );
+  assert.equal(hasCitedListingFee({ feeConfidence: "centre", factSource: "Centre fee sheet", preschoolMonthly: 1025 }), true);
+  assert.equal(hasCitedListingFee({ feeConfidence: "centre", factSource: "Centre fee sheet", preschoolMonthly: 218 }), false);
   assert.equal(hasCitedListingFee({ preschoolMonthly: 1025 }), false);
 });
 
@@ -74,42 +43,18 @@ test("KB-55: a city default on a live or claimed listing is not shown as a fee",
   assert.equal(liveDefault.priceList, false);
   assert.equal(liveDefault.confidence, "estimate");
 
-  const sourced = listingFeeNotes({
-    live: false,
-    province: "MB",
-    preschoolMonthly: 1025,
-    factSource: "https://paradise.example.ca/fees",
-  });
+  const sourced = listingFeeNotes({ live: false, province: "MB", preschoolMonthly: 1025, factSource: "https://paradise.example.ca/fees" });
   assert.equal(sourced.priceList, true);
   assert.equal(sourced.source, "website");
 
-  const typed = listingFeeNotes({
-    live: true,
-    preschoolMonthly: 1025,
-    feeConfidence: "centre",
-    factSource: "Centre fee sheet",
-  });
+  const typed = listingFeeNotes({ live: true, preschoolMonthly: 1025, feeConfidence: "centre", factSource: "Centre fee sheet" });
   assert.equal(typed.priceList, true);
   assert.equal(typed.confidence, "centre");
 
   assert.equal(monthlyFeeVisible(1025, { feeConfidence: null, factSource: null }), false);
-  assert.equal(
-    monthlyFeeVisible(1025, { feeConfidence: "centre", factSource: "Centre fee sheet" }),
-    true,
-  );
-  assert.equal(
-    parentListingMonthlyFee({ fromPrice: 1025, feeConfirmed: true, province: "MB" }),
-    null,
-  );
-  assert.equal(
-    parentListingMonthlyFee({
-      fromPrice: 1025,
-      feeConfidence: "centre",
-      factSource: "Centre fee sheet",
-      province: "MB",
-    }),
-    1025,
-  );
+  assert.equal(monthlyFeeVisible(1025, { feeConfidence: "centre", factSource: "Centre fee sheet" }), true);
+  assert.equal(parentListingMonthlyFee({ fromPrice: 1025, feeConfirmed: true, province: "MB" }), null);
+  assert.equal(parentListingMonthlyFee({ fromPrice: 1025, feeConfidence: "centre", factSource: "Centre fee sheet", province: "MB" }), 1025);
 
   const readiness = src("src/lib/listing-readiness.ts");
   assert.match(readiness, /feeConfirmed: hasCitedListingFee\(d\)/);
@@ -189,15 +134,10 @@ test("KB-55: /api/health feesConfirmed counts only listing-level cited fees (PGl
   assert.equal(counts.feesConfirmed, 2);
 
   const ids = await pg.query(`select id from daycares where ${CITED_LISTING_FEE_SQL} order by id`);
-  assert.deepEqual(
-    ids.rows.map((r) => r.id),
-    ["centre-1", "guess-1", "site-1"],
-  );
+  assert.deepEqual(ids.rows.map((r) => r.id), ["centre-1", "guess-1", "site-1"]);
 
   // Display/query only: nothing was rewritten.
-  const after = await pg.query(
-    `select count(*)::int as n from daycares where preschool_monthly is not null`,
-  );
+  const after = await pg.query(`select count(*)::int as n from daycares where preschool_monthly is not null`);
   assert.equal(after.rows[0].n, 7);
 });
 
