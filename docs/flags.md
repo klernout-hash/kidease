@@ -150,6 +150,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_INCLUSIVE_FILTERS` | no | Default **off**. Set `1` to let a centre publish diet and extra-support details. |
 | `FEATURE_ECE_JOBS` | no | Default **off**. Set `1` to let a centre post a role and read applicants. No charge. |
 | `FEATURE_STAFF_JOB_BOARD` | no | Default **off**. Set `1` for the staff job board on `/jobs` and `/jobs/post`. Sends no email or text. |
+| `FEATURE_STAFF_HANDBOOK` | no | Default **off**. Off. No handbook menu, route or server function. Nothing is sent. |
 | `FEATURE_DIGITAL_ATTENDANCE` | no | Default **off**. Set `1` to replace the check-in camera with arrival and pickup. No photo of a child. |
 | `FEATURE_STAFF_SCHEDULING` | no | Default **off**. Set `1` to open staff shifts. Does not turn on subscriptions or SMS. |
 | `FEATURE_LEARNING_PORTFOLIOS` | no | Default **off**. Set `1` to open private learning stories. No photos. |
@@ -236,6 +237,7 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_CENTRE_LEAD_TRACKER` | Family steps on the daycare desk at `/provider/leads`. Default off. Uses messages, tours, waitlists, and enrolments the family already shared. In-app notices only. Mail, text, and push stay held. |
 | `FEATURE_CENTRE_API` | Centre API at `/api/v1/centre/leads` and docs at `/daycare-api`. Default off. Also needs `FEATURE_CENTRE_LEAD_TRACKER`. Keys are hashed. Child health is refused. Webhooks stay off until the centre turns them on. Signing secrets are encrypted with `CENTRE_WEBHOOK_KEY` and opened only while signing. |
 | `FEATURE_CENTRE_DOCUMENTS` | Daycare document checklist and completion score. Default off. Files stay private in storage. Expiry reminders are in the app only. No email or SMS. |
+| `FEATURE_STAFF_HANDBOOK` | Staff handbook (HR-01). Default off. Off. No handbook menu, route or server function. Nothing is sent. When on (after the database and screen PRs): the owner writes sections in English and French, publishes v1.0, v1.1 or v2.0, and compares versions; staff read the current version for their own centre. Province law and licensing names are Admin-edited template text, shown as placeholders until Admin confirms them. Every template ends with "Review with your own advisor." / « Faites-le vérifier par votre conseiller. » |
 | `FEATURE_APPLE_LIVE_ACTIVITIES` | iOS lock-screen pickup or drop-off card. Default off. No push. Also needs `NSSupportsLiveActivities` in Info.plist, which stays unset. |
 | `FEATURE_APPLE_APP_SHORTCUTS` | iOS home-screen shortcuts for search, saved centres, and help. Default off. No items are added. |
 | `FEATURE_APPLE_HOME_WIDGET` | iOS widget snapshot with public search copy. Default off. The widget extension is not in the Xcode target. |

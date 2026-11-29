@@ -493,6 +493,14 @@ export function staffJobBoardEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STAFF_JOB_BOARD", env);
 }
 
+/**
+ * HR-01 staff handbook. Default off. Off means no handbook menu, route or
+ * server function (they return not found). Nothing is sent.
+ */
+export function staffHandbookEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_STAFF_HANDBOOK", env);
+}
+
 /** Enrolment e-sign, sign page, and signed PDF. Default off. */
 export function enrolmentEsignEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_ENROLMENT_ESIGN", env);

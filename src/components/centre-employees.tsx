@@ -12,7 +12,7 @@ import {
   type CentreTeamPayload,
 } from "@/lib/server/centre-members";
 import {
-  STAFF_AREAS,
+  STAFF_EDITOR_AREAS,
   presetGrants,
   type StaffGrants,
   type StaffLevel,
@@ -346,7 +346,7 @@ function StaffAccessEditor({
     setLevels(presetGrants(next));
   }
 
-  function pickLevel(area: (typeof STAFF_AREAS)[number], level: StaffLevel) {
+  function pickLevel(area: (typeof STAFF_EDITOR_AREAS)[number], level: StaffLevel) {
     setChoice("custom");
     setLevels((current) => ({ ...current, [area]: level }));
   }
@@ -389,7 +389,7 @@ function StaffAccessEditor({
         ))}
       </div>
       <div className="mt-3 grid gap-2">
-        {STAFF_AREAS.map((area) => (
+        {STAFF_EDITOR_AREAS.map((area) => (
           <label key={area} className="grid gap-1 text-sm sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center">
             <span>{t(AREA_COPY[area])}</span>
             <select

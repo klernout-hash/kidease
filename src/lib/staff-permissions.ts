@@ -26,9 +26,19 @@ export const STAFF_AREAS = [
   "schedule",
   "requests",
   "documents",
+  "handbook",
 ] as const;
 
 export type StaffArea = (typeof STAFF_AREAS)[number];
+
+/**
+ * Areas shown in the owner's permission editor. HR-01 `handbook` stays out
+ * until the handbook screens ship behind FEATURE_STAFF_HANDBOOK. It stays `none`
+ * unless the owner grants it, so older rows keep the same access.
+ */
+export const STAFF_EDITOR_AREAS = STAFF_AREAS.filter(
+  (area): area is Exclude<StaffArea, "handbook"> => area !== "handbook",
+);
 export type StaffLevel = "none" | "view" | "edit";
 export type StaffGrants = Record<StaffArea, StaffLevel>;
 export type StaffPreset = "staff" | "lead" | "manager" | "custom";
@@ -50,6 +60,7 @@ export const STAFF_GRANTS: StaffGrants = {
   schedule: "edit",
   requests: "edit",
   documents: "view",
+  handbook: "none", // HR-01: staff read the published handbook by membership, not by this grant.
 };
 
 /** Staff, plus messages, the calendar, and child records they can view. */
@@ -70,6 +81,7 @@ export const MANAGER_GRANTS: StaffGrants = {
   schedule: "edit",
   requests: "edit",
   documents: "edit",
+  handbook: "none", // HR-01: the owner turns on handbook edit for a manager.
 };
 
 const READ_ONLY_GRANTS: StaffGrants = {
@@ -81,6 +93,7 @@ const READ_ONLY_GRANTS: StaffGrants = {
   schedule: "view",
   requests: "view",
   documents: "view",
+  handbook: "none",
 };
 
 export function presetGrants(preset: "staff" | "lead" | "manager"): StaffGrants {
