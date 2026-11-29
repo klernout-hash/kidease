@@ -199,6 +199,7 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_PICKUP_CONTACTS` | Pickup name, phone, and relationship. Allergies stay either way. |
 | `FEATURE_MEAL_PLANNING` | Weekly menu with Canada's Food Guide groups and allergens. Parents see the menu. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_DEV_OBSERVATIONS` | Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes. Daycare desk `/provider?desk=tools`. |
+| `FEATURE_KIDEASE_ACADEMY` | Off. /academy shows not found. The old PD log (FEATURE_STAFF_PD) is unchanged. |
 | `FEATURE_STAFF_PD` | Staff professional development hours log. Daycare only. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_MAINTENANCE_CHECKLISTS` | Maintenance and safety checklists. Daycare only. Daycare desk `/provider?desk=tools`. |
 | `FEATURE_CLEANING_CHECKLISTS` | Cleaning and sanitation checklists. Daycare only. Daycare desk `/provider?desk=tools`. |

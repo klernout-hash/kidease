@@ -86,6 +86,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_HOST_LISTING",
   "FEATURE_MEAL_PLANNING",
   "FEATURE_DEV_OBSERVATIONS",
+  "FEATURE_KIDEASE_ACADEMY",
   "FEATURE_STAFF_PD",
   "FEATURE_MAINTENANCE_CHECKLISTS",
   "FEATURE_CLEANING_CHECKLISTS",
@@ -407,6 +408,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   /** Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes. Off. */
   FEATURE_DEV_OBSERVATIONS: false,
   /** Staff professional development hours log. Daycare only. Off. */
+  FEATURE_KIDEASE_ACADEMY: false,
   FEATURE_STAFF_PD: false,
   /** Maintenance and safety checklists. Daycare only. Off. */
   FEATURE_MAINTENANCE_CHECKLISTS: false,
@@ -1161,6 +1163,12 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     defaultOn: false,
     docs: "docs/flags.md",
     summary: "Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes.",
+  },
+  {
+    key: "FEATURE_KIDEASE_ACADEMY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. /academy shows not found. The old PD log (FEATURE_STAFF_PD) is unchanged.",
   },
   {
     key: "FEATURE_STAFF_PD",

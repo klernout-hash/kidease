@@ -90,6 +90,11 @@ export function topRatedEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_TOP_RATED_BADGE", env);
 }
 
+/** Academy catalog, courses and personal PD log. Default OFF. */
+export function kideaseAcademyEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_KIDEASE_ACADEMY", env);
+}
+
 /** Mobile Where / When / Who search. Off. The current search stays until this is on. */
 export function mobileSearchV2Enabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_MOBILE_SEARCH_V2", env);
