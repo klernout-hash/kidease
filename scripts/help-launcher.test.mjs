@@ -29,7 +29,7 @@ test("the help launcher is on the main routes for every role and channel", () =>
   assert.equal(helpLauncherFor({ pathname: "/fr/gov/login", role: "guest", channel: "web" }), false);
 });
 
-test("the launcher is mounted once, in page flow with bottom tab clearance", () => {
+test("the launcher is mounted once, floating with bottom bar clearance", () => {
   const rootDoc = read("src/routes/__root.tsx");
   const shell = read("src/components/shell.tsx");
   const lite = read("src/components/shell-lite.tsx");
@@ -39,9 +39,10 @@ test("the launcher is mounted once, in page flow with bottom tab clearance", () 
   assert.doesNotMatch(lite, /LiveChatSlot|HelpBot/);
   assert.doesNotMatch(shell, /pathname\.startsWith\("\/search"\)/);
   assert.doesNotMatch(css, /ke-app-search\) \.ke-help-bot/);
-  assert.match(css, /\.ke-help-bot \{\s*display: flex;[^}]*justify-content: flex-end/);
-  assert.match(css, /:has\(\[data-ke="app-tab-bar"\]\) \.ke-help-bot \{\s*padding-block-end: calc\(5\.5rem/);
-  assert.doesNotMatch(css, /\.ke-help-bot \{[^}]*position:\s*(fixed|absolute)/);
+  assert.match(css, /\.ke-help-bot \{\s*position: fixed/);
+  assert.match(css, /inset:[^;]+var\(--ke-help-bars,/);
+  assert.match(read("src/components/help-launcher-shell.tsx"), /touch-none/);
+  assert.match(read("src/components/use-help-bubble-position.ts"), /setPointerCapture/);
   assert.match(read("src/components/app-tab-bar.tsx"), /fixed inset-x-0 bottom-0 z-50/);
 });
 

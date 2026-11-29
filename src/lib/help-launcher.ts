@@ -5,7 +5,7 @@ export type HelpLauncherRole = "guest" | "parent" | "provider" | "admin";
 export type HelpLauncherChannel = "web" | "native";
 
 /**
- * One KidEase Help launcher for every role, on the website and in
+ * One floating KidEase Help launcher for every role, on the website and in
  * the native shell. Live video and phone screens are the exception: the
  * button would sit on hang-up and mute. The check-in kiosk has its own Help
  * button, and a floating bubble there covers the roster (P3-1, P3-6).

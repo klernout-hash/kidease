@@ -36,8 +36,8 @@ test("French desk titles follow the French URL", () => {
 
 test("phone search chips stay clear of the help button", () => {
   const css = src("src/styles.css");
-  assert.doesNotMatch(css, /:has\(\.ke-help-bot\)[^{]*\{[^}]*padding-right: 4\.75rem/);
-  assert.match(src("src/components/help-launcher-shell.tsx"), /ke-help-bot ke-safe-x/);
+  assert.match(css, /\.ke-help-bot\[data-side="right"\][^\n]+ke-explore-filter-scroll[^}]+padding-right: 4\.75rem/);
+  assert.match(css, /\.ke-help-bot\[data-side="left"\][^\n]+ke-explore-filter-scroll[^}]+padding-left: 4\.75rem/);
 });
 
 test("Turnstile challenge hosts stay on connect-src with data", () => {

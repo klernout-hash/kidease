@@ -26,11 +26,11 @@ import { ParentSmsFields } from "@/components/parent-sms-fields";
 import { SocialSignInButtons } from "@/components/social-sign-in-buttons";
 import { ContinueAgeNotice } from "@/components/continue-age-notice";
 import { markAdultConfirmedForSession } from "@/lib/adult-confirm";
-import { nativeSocialPlatform, signInProvidersForDevice } from "@/lib/auth/native-oauth";
+import { nativeSocialPlatform, providersForNativeShell } from "@/lib/auth/native-oauth";
 import { type GrokProvider } from "@/lib/auth/providers";
 import { facebookNewUserCallbackPath, socialSignupCallbackPath } from "@/lib/auth/social-callback";
 import { getSignInProviders } from "@/lib/server/sign-in-providers";
-import { readClientPlayServices } from "@/lib/native-entitlements";
+import { isNative } from "@/lib/native";
 import { useNativeHidesAdmin, useStoreChannel } from "@/lib/use-native-shell";
 
 function rememberToken(data: { token?: string | null } | null | undefined) {
@@ -49,9 +49,7 @@ export function ParentSignupForm({ providers: initialProviders = [] }: { provide
   const storeChannel = useStoreChannel();
   const hideAdmin = useNativeHidesAdmin();
   const [providers, setProviders] = useState<GrokProvider[]>(initialProviders);
-  const shownProviders = signInProvidersForDevice(providers, {
-    channel: storeChannel,
-    playServices: readClientPlayServices(),
+  const shownProviders = providersForNativeShell(providers, {
     native: hideAdmin,
     platform: nativeSocialPlatform({ native: hideAdmin, channel: storeChannel }),
   });
@@ -176,10 +174,14 @@ export function ParentSignupForm({ providers: initialProviders = [] }: { provide
                           }),
                         }
                       : {}),
-                  }).catch((err) => {
-                    setError(friendlyAuthError(authClientErrorMessage(err)) || "Sign-in failed");
-                    setBusy(false);
-                  });
+                  })
+                    .then(() => {
+                      if (isNative()) setBusy(false);
+                    })
+                    .catch((err) => {
+                      setError(friendlyAuthError(authClientErrorMessage(err)) || "Sign-in failed");
+                      setBusy(false);
+                    });
                 }}
               />
               <div className="mt-3">
