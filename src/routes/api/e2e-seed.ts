@@ -364,10 +364,12 @@ async function seed(request: Request) {
     await seedTaxReceiptFixtures(sql, userId, role);
   }
   if (role !== "admin") return response;
+  const { stepUpSecret } = await import("@/lib/server/step-up-secret");
+  const secret = stepUpSecret(process.env);
+  if (!secret) return response;
   const { signTwoFactorCookie, TWO_FACTOR_SESSION_TTL_MS } = await import("@/lib/two-factor-cookie");
   const { TWO_FACTOR_COOKIE } = await import("@/lib/auth/cookies");
   const exp = Date.now() + TWO_FACTOR_SESSION_TTL_MS;
-  const secret = (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
   const token = signTwoFactorCookie(userId, exp, secret);
   const cookieHeaders = new Headers(response.headers);
   cookieHeaders.append(

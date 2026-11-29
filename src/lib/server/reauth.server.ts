@@ -22,10 +22,7 @@ import {
   signReauthStamp,
   type StepUpClass,
 } from "@/lib/reauth";
-
-function secret() {
-  return (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
-}
+import { requireStepUpSecret, stepUpSecret } from "@/lib/server/step-up-secret";
 
 function writePair(
   hostName: string,
@@ -64,19 +61,22 @@ function reauthCookieValues(): Array<string | null | undefined> {
  * high-stakes window and the desk grace. Each action class checks its own window.
  */
 export function writeReauthCookie(userId: string) {
+  const key = requireStepUpSecret(process.env);
   const confirmedAt = Date.now();
   const grace = graceMs();
   const browserExp = confirmedAt + Math.max(REAUTH_WINDOW_MS, grace);
   writePair(
     REAUTH_COOKIE,
     SHARED_REAUTH_COOKIE,
-    signReauthStamp(userId, confirmedAt, secret()),
+    signReauthStamp(userId, confirmedAt, key),
     new Date(browserExp),
   );
 }
 
 export function isStepUpFresh(userId: string, klass: StepUpClass): boolean {
-  return anyReauthProofAllows(reauthCookieValues(), userId, klass, secret(), Date.now(), graceMs());
+  const key = stepUpSecret(process.env);
+  if (!key) return false;
+  return anyReauthProofAllows(reauthCookieValues(), userId, klass, key, Date.now(), graceMs());
 }
 
 /** High-stakes step-up (Approve/Live and the other trust actions). */
