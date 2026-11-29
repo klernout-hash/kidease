@@ -1,6 +1,7 @@
 /**
  * Desk routes keep one shell at phone, tablet, and wide landscape sizes.
- * Old chrome (second menu, government menu bar, website hamburger, marketing home) must not show.
+ * Old chrome (second menu, government menu bar, marketing home) must not show.
+ * The shell header keeps the language switch and the Menu control.
  */
 
 const VIEWPORTS = [
@@ -56,12 +57,22 @@ export async function runDeskShellPass(browser, base) {
               notes.push(`not a bottom bar bottom=${Math.round(box.bottom)} width=${Math.round(box.width)}`);
             }
           }
-          const old = ["desk-desktop-nav", "gov-menu", "menu-trigger"];
+          const old = ["desk-desktop-nav", "gov-menu"];
           for (const marker of old) {
             const el = document.querySelector(`[data-ke='${marker}']`);
             if (!el) continue;
             const shown = getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 0;
             if (shown) notes.push(`old chrome ${marker}`);
+          }
+          const menu = document.querySelector("[aria-controls='ke-nav-drawer']");
+          const menuBox = menu ? menu.getBoundingClientRect() : null;
+          if (!menu || getComputedStyle(menu).display === "none" || !menuBox || menuBox.height < 40 || menuBox.width < 40) {
+            notes.push("menu missing");
+          }
+          const lang = [...document.querySelectorAll("select")].find((node) => [...node.options].some((option) => option.value === "fr"));
+          const langBox = lang ? lang.getBoundingClientRect() : null;
+          if (!lang || getComputedStyle(lang).display === "none" || getComputedStyle(lang).visibility === "hidden" || !langBox || langBox.height < 8 || langBox.width < 8) {
+            notes.push("language hidden");
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");

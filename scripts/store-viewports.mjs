@@ -390,7 +390,7 @@ async function windowsInputs(browser, base, problems) {
         const root = document.documentElement;
         const notes = [];
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) notes.push("pointer");
-        if (root.dataset.channel !== "website") notes.push(`channel ${root.dataset.channel}`);
+        if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel}`);
         const menu = document.querySelector("[aria-controls='ke-nav-drawer']");
         if (menu && "focus" in menu) menu.focus({ focusVisible: true });
         const active = document.activeElement;
@@ -447,7 +447,7 @@ async function windowsInputs(browser, base, problems) {
         if (touchAction !== "manipulation") notes.push(`touch-action ${touchAction || "missing"}`);
         const box = button ? button.getBoundingClientRect() : null;
         if (box && (box.height < 38 || box.width < 38)) notes.push(`target ${Math.round(box.width)}x${Math.round(box.height)}`);
-        if (root.dataset.channel !== "website") notes.push(`channel ${root.dataset.channel}`);
+        if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel}`);
         return notes;
       });
       // These checks belong to the original home screen, even if Menu navigates.

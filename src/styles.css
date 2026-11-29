@@ -193,7 +193,6 @@
     pointer-events: auto !important;
   }
   html[data-desk="1"] .ke-home-web,
-  html[data-desk="1"] [data-ke="menu-trigger"],
   html[data-desk="1"] [data-ke="desk-desktop-nav"],
   html[data-desk="1"] [data-ke="gov-menu"] {
     display: none !important;
@@ -2902,10 +2901,13 @@ body {
 }
 [data-ke="app-tab-bar"] {
   position: fixed;
-  inset-inline: 0;
+  /* Stay inside the side strip on a foldable cover. A full-bleed bar puts the last tab under the hinge. */
+  left: var(--ke-safe-left, env(safe-area-inset-left, 0px));
+  right: var(--ke-safe-right, env(safe-area-inset-right, 0px));
   bottom: 0;
   z-index: 50;
-  /* The box reaches the screen edge so the home indicator is inside the padding.
+  /* The box reaches the bottom edge so the home indicator is inside the padding,
+     and stops at the side safe area so a tab never sits in a fold strip.
      The glass pill is the child. Pointer events stay on the pill. */
   background: transparent;
   border: 0;

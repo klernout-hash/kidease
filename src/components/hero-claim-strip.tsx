@@ -18,7 +18,7 @@ export function HeroClaimStrip({ lower = false }: { lower?: boolean } = {}) {
           className="mt-3 flex min-h-11 items-center gap-2 rounded-[18px] bg-sky-tint px-3 py-2.5 text-sm font-bold text-fg no-underline"
         >
           <span className="min-w-0 flex-1 text-balance">{t("heroDaycareLead")}</span>
-          <span className="shrink-0 text-sky">{t("heroClaimListing")}</span>
+          <span className="shrink-0 text-[#1a3790]">{t("heroClaimListing")}</span>
         </Link>
       )}
       {lower ? (

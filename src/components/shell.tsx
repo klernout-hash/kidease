@@ -34,6 +34,7 @@ import { KeyboardInset } from "@/components/keyboard-inset";
 import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
+import { LanguageSelect } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { cn } from "@/lib/utils";
 
@@ -124,10 +125,11 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
+          <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center gap-2 py-2">
             <Link to={homeTo} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
               <BrandMark size="sm" />
             </Link>
+            <LanguageSelect pill className="ml-auto shrink-0" />
           </div>
         </header>
         <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
@@ -147,6 +149,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
               <BrandMark size="sm" />
             </Link>
             <div className="ml-auto flex items-center gap-1">
+              <LanguageSelect pill className="shrink-0" />
               <FirstRunHelpButton />
               <HeaderAccount />
             </div>
@@ -168,7 +171,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
         <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
-          <div className={`flex w-full min-w-0 items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 flex-wrap md:min-h-16 md:flex-nowrap" : "h-14 max-md:h-auto max-md:min-h-14 md:h-16"}`}>
+          <div className={`flex w-full min-w-0 items-center gap-3 max-md:flex-wrap max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16 md:flex-nowrap" : "h-14 max-md:h-auto max-md:min-h-14 md:h-16"}`}>
             {menuLeaf ? <MenuLeafBack /> : null}
             <Link to={homeTo} className="relative z-20 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
               <BrandMark size="sm" />
@@ -181,7 +184,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 {headerCategories}
               </div>
             ) : null}
-            <div className="relative z-20 ml-auto flex items-center gap-2 bg-bg pl-1 max-md:min-w-0 max-md:max-w-full max-md:gap-1.5 md:shrink-0 [[data-channel=website]_&]:flex">
+            <div className="relative z-20 ml-auto flex items-center gap-2 bg-bg pl-1 max-md:min-w-0 max-md:max-w-full max-md:flex-wrap max-md:gap-1.5 md:shrink-0">
+              <LanguageSelect pill className="shrink-0" />
               {headerSignedIn && chrome.role === "provider" ? (
                 // A signed-in daycare already has a centre: send them to their desk, not the marketing page.
                 <Link
@@ -196,7 +200,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 <Link
                   to={localePath("/claim", locale)}
                   data-ke="list-your-daycare"
-                  className="ke-web-only hidden min-h-[44px] min-w-[44px] items-center px-1.5 text-[13px] font-medium text-muted underline-offset-4 hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 md:inline-flex"
+                  className="hidden min-h-[44px] min-w-[44px] touch-manipulation items-center px-1.5 text-[13px] font-medium text-muted underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex"
                 >
                   {t("navForDaycares")}
                 </Link>
@@ -206,12 +210,14 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
               <a
                 href={localePath("/menu", locale)}
                 data-ke="menu-trigger"
-                className="ke-web-only relative grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full text-fg transition-colors duration-150 ease-out hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation [[data-channel=website]_&]:grid"
+                className="relative grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full text-fg transition-colors duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary touch-manipulation"
                 aria-label={t("menu")}
                 aria-expanded={open}
                 aria-controls="ke-nav-drawer"
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  // Desks follow the link into the in-app menu. Marketing pages open the drawer.
+                  if (deskShell === "desk") return;
                   e.preventDefault();
                   e.stopPropagation();
                   setOpen(true);

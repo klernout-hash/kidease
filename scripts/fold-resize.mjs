@@ -228,8 +228,9 @@ export async function runFoldResizePass(browser, base) {
     });
     const origin = await webPage.evaluate(() => performance.timeOrigin);
     for (const step of [
+      // Home is a desk, so the app channel stays on at 1100 as well as at phone width.
       { name: "compact", width: 700, height: 800, channel: "app" },
-      { name: "regular", width: 1100, height: 800, channel: "website" },
+      { name: "regular", width: 1100, height: 800, channel: "app" },
       { name: "folded", width: 420, height: 800, channel: "app" },
     ]) {
       await webPage.setViewportSize({ width: step.width, height: step.height });
