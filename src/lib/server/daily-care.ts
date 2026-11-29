@@ -59,12 +59,19 @@ async function postCareThreadNotice(input: {
   email?: boolean;
 }): Promise<boolean> {
   const conversationId = (input.conversationId || "").trim();
-  if (!conversationId) return false;
-  const saved = await input.sql`
+  const parentUserId = (input.parentUserId || "").trim();
+  if (!conversationId || !parentUserId) return false;
+  // The thread must be this family's thread with this centre, checked in the same statement as the write.
+  const saved = await input.sql<{ id: string }>`
     insert into messages (id, conversation_id, sender, body, kind)
-    values (${nid("msg")}, ${conversationId}, ${"system"}, ${input.body}, ${"status"})
+    select ${nid("msg")}, c.id, ${"system"}, ${input.body}, ${"status"}
+    from conversations c
+    where c.id = ${conversationId}
+      and c.daycare_id = ${input.daycareId}
+      and c.user_id = ${parentUserId}
+    returning id
   `
-    .then(() => true)
+    .then((rows) => rows.length > 0)
     .catch(() => false);
   if (!saved) return false;
   await input.sql`update conversations set last_at = now() where id = ${conversationId}`.catch(() => undefined);
@@ -72,7 +79,7 @@ async function postCareThreadNotice(input: {
 
   const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
   const threadUrl = `${origin}/inbox/${conversationId}`;
-  const parent = input.parentUserId ? await lookupUser(input.parentUserId).catch(() => ({ email: null, name: null })) : null;
+  const parent = await lookupUser(parentUserId).catch(() => ({ email: null, name: null }));
   if (input.email !== false && parent?.email) {
     void notifyThreadParty({
       to: parent.email,
@@ -127,6 +134,16 @@ export async function loadEnrolledBooking(
     child_id: row.child_id,
     child_name: row.child_name,
   };
+}
+
+/** Staff care writes always land on an enrolment at this centre, never on request ids. */
+export async function requireEnrolledBooking(
+  sql: Awaited<ReturnType<typeof getSql>>,
+  input: { daycareId: string; bookingId?: string | null; parentUserId: string | null },
+): Promise<EnrolledBooking> {
+  const booking = await loadEnrolledBooking(sql, input);
+  if (!booking) throw new Error("Daily care is for enrolled children");
+  return booking;
 }
 
 /** In-app note only. Attendance, medication, and incident lines do not email. */
@@ -247,34 +264,18 @@ export const postDailyJournal = createServerFn({ method: "POST" })
     const sql = await getSql();
     await ensureJournalTable(sql);
     const daycareId = String(data.daycareId || "").trim();
-    const childName = String(data.childName || "").trim();
-    if (!daycareId || !childName) throw new Error("Pick a child");
+    if (!daycareId) throw new Error("Pick a child");
     await assertCanWrite(sql, context.userId, daycareId, "care");
-
-    const bookingId = String(data.bookingId || "").trim() || null;
-    if (bookingId) {
-      const booking = await sql<{ id: string; user_id: string; status: string; conversation_id: string | null; child_id: string | null }>`
-        select id, user_id, status, conversation_id, child_id
-        from bookings
-        where id = ${bookingId} and daycare_id = ${daycareId}
-        limit 1
-      `;
-      if (!booking[0] || !isEnrolledBookingStatus(booking[0].status)) {
-        throw new Error("Journal is for enrolled children");
-      }
-    }
+    const booking = await requireEnrolledBooking(sql, { daycareId, bookingId: data.bookingId, parentUserId: null });
 
     const photos = parseJournalPhotos(data.photos ?? []);
     const body = normalizeJournalBody(data.body);
     if (privatePhotoFeedEnabled() && photos.length) {
-      const bookingIdForPhoto = String(data.bookingId || "").trim();
-      const consent = bookingIdForPhoto
-        ? await sql<{ status: string; photo_consent_at: string | Date | null }>`
-            select status, photo_consent_at from bookings
-            where id = ${bookingIdForPhoto} and daycare_id = ${daycareId}
-            limit 1
-          `.catch(() => [])
-        : [];
+      const consent = await sql<{ status: string; photo_consent_at: string | Date | null }>`
+        select status, photo_consent_at from bookings
+        where id = ${booking.id} and daycare_id = ${daycareId} and user_id = ${booking.user_id}
+        limit 1
+      `.catch(() => []);
       const row = consent[0];
       const consentAt = row?.photo_consent_at instanceof Date ? row.photo_consent_at.toISOString() : row?.photo_consent_at || null;
       const allowed = classroomPhotoAllowed({
@@ -298,9 +299,6 @@ export const postDailyJournal = createServerFn({ method: "POST" })
 
     const day = data.day && /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : todayYmd();
     const id = nid("dj");
-    const parentUserId = String(data.parentUserId || "").trim() || null;
-    const conversationId = String(data.conversationId || "").trim() || null;
-    const childId = String(data.childId || "").trim() || null;
 
     await sql`
       insert into daily_journals (
@@ -308,8 +306,8 @@ export const postDailyJournal = createServerFn({ method: "POST" })
         parent_user_id, author_user_id, day, body, photos, media_private
       )
       values (
-        ${id}, ${daycareId}, ${bookingId}, ${conversationId}, ${childId}, ${childName},
-        ${parentUserId}, ${context.userId}, ${day}, ${body}, ${serializeJournalPhotos(photos)}::jsonb,
+        ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id}, ${booking.child_id}, ${booking.child_name},
+        ${booking.user_id}, ${context.userId}, ${day}, ${body}, ${serializeJournalPhotos(photos)}::jsonb,
         ${privateOn}
       )
     `;
@@ -318,11 +316,11 @@ export const postDailyJournal = createServerFn({ method: "POST" })
     const daycareName = centre[0]?.name || "the centre";
     await postCareThreadNotice({
       sql,
-      conversationId,
+      conversationId: booking.conversation_id,
       daycareId,
       daycareName,
-      parentUserId,
-      body: careStatusBody({ kind: "journal", childName, daycareName }),
+      parentUserId: booking.user_id,
+      body: careStatusBody({ kind: "journal", childName: booking.child_name, daycareName }),
       actorUserId: context.userId,
       email: false,
     });
@@ -353,9 +351,9 @@ export const logDailyCare = createServerFn({ method: "POST" })
     const sql = await getSql();
     await ensureJournalTable(sql);
     const daycareId = String(data.daycareId || "").trim();
-    const childName = String(data.childName || "").trim();
-    if (!daycareId || !childName) throw new Error("Pick a child");
+    if (!daycareId) throw new Error("Pick a child");
     await assertCanWrite(sql, context.userId, daycareId, "care");
+    const booking = await requireEnrolledBooking(sql, { daycareId, bookingId: data.bookingId, parentUserId: null });
     const locale = data.locale === "fr" ? "fr" : "en";
     let body = "";
     let kind: "meal" | "nap" = "meal";
@@ -371,36 +369,27 @@ export const logDailyCare = createServerFn({ method: "POST" })
       if (!mealLogReady({ slot, note }) || !isMealSlot(slot)) throw new Error("Add the meal");
       body = mealLogLine({ slot, note, locale });
     }
-    const bookingId = String(data.bookingId || "").trim() || null;
-    if (bookingId) {
-      const booking = await sql<{ status: string }>`
-        select status from bookings where id = ${bookingId} and daycare_id = ${daycareId} limit 1
-      `;
-      if (!booking[0] || !isEnrolledBookingStatus(booking[0].status)) throw new Error("Logs are for enrolled children");
-    }
     const day = data.day && /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : todayYmd();
     const id = nid("dj");
-    const parentUserId = String(data.parentUserId || "").trim() || null;
-    const conversationId = String(data.conversationId || "").trim() || null;
     await sql`
       insert into daily_journals (
         id, daycare_id, booking_id, conversation_id, child_id, child_name,
         parent_user_id, author_user_id, day, body, photos, media_private
       )
       values (
-        ${id}, ${daycareId}, ${bookingId}, ${conversationId}, ${null}, ${childName},
-        ${parentUserId}, ${context.userId}, ${day}, ${body}, ${"[]"}::jsonb, ${false}
+        ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id}, ${booking.child_id}, ${booking.child_name},
+        ${booking.user_id}, ${context.userId}, ${day}, ${body}, ${"[]"}::jsonb, ${false}
       )
     `;
     const centre = await sql<{ name: string }>`select name from daycares where id = ${daycareId} limit 1`;
     const daycareName = centre[0]?.name || "the centre";
     await postCareThreadNotice({
       sql,
-      conversationId,
+      conversationId: booking.conversation_id,
       daycareId,
       daycareName,
-      parentUserId,
-      body: careStatusBody({ kind, childName, daycareName, locale }),
+      parentUserId: booking.user_id,
+      body: careStatusBody({ kind, childName: booking.child_name, daycareName, locale }),
       actorUserId: context.userId,
       email: false,
     });

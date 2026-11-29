@@ -1,4 +1,5 @@
 import { googleServicesHidden, isNativeUserAgent, readClientStoreChannel } from "./native-entitlements.ts";
+import { readDevicePref } from "./device-prefs.ts";
 
 export type NativePlatform = "ios" | "android" | "web";
 
@@ -139,11 +140,62 @@ export function watchDeviceLocation(onFix: (pos: DeviceLocation) => void): () =>
   };
 }
 
+/** Native app, plugin present, and the person left Haptics on. Never on the website. */
+export function hapticsAllowed(input: { native: boolean; pluginAvailable: boolean; enabled: boolean }): boolean {
+  return input.native && input.pluginAvailable && input.enabled;
+}
+
+/** Capacitor Haptics is built into this app (false on the website and on builds without it). */
+export function hapticsSupported(): boolean {
+  if (!isNative()) return false;
+  const cap = (window as CapWindow & { Capacitor?: { isPluginAvailable?: (name: string) => boolean } }).Capacitor;
+  return cap?.isPluginAvailable ? cap.isPluginAvailable("Haptics") : true;
+}
+
+/** Every haptic call checks this first: native, plugin present, setting On. */
+export function hapticsActive(): boolean {
+  return hapticsAllowed({ native: isNative(), pluginAvailable: hapticsSupported(), enabled: readDevicePref("haptics") });
+}
+
+/** Primary taps. */
 export async function hapticLight(): Promise<void> {
-  if (!isNative()) return;
+  if (!hapticsActive()) return;
   try {
     const { Haptics, ImpactStyle } = await import("@capacitor/haptics");
     await Haptics.impact({ style: ImpactStyle.Light });
+  } catch {
+    /* web or denied */
+  }
+}
+
+async function hapticNotice(kind: "SUCCESS" | "ERROR"): Promise<void> {
+  if (!hapticsActive()) return;
+  try {
+    const { Haptics, NotificationType } = await import("@capacitor/haptics");
+    await Haptics.notification({ type: NotificationType[kind === "SUCCESS" ? "Success" : "Error"] });
+  } catch {
+    /* web or denied */
+  }
+}
+
+/** Saved. */
+export function hapticSuccess(): Promise<void> {
+  return hapticNotice("SUCCESS");
+}
+
+/** Could not save. */
+export function hapticError(): Promise<void> {
+  return hapticNotice("ERROR");
+}
+
+/** Switches and pickers. */
+export async function hapticSelection(): Promise<void> {
+  if (!hapticsActive()) return;
+  try {
+    const { Haptics } = await import("@capacitor/haptics");
+    await Haptics.selectionStart();
+    await Haptics.selectionChanged();
+    await Haptics.selectionEnd();
   } catch {
     /* web or denied */
   }
