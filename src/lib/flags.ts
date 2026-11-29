@@ -66,6 +66,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_FR_CA",
   "FEATURE_CURRICULUM_PACK",
   "FEATURE_CURRICULUM_PACK_LIVE",
+  "FEATURE_DEV_ASSESSMENTS",
   "FEATURE_STORY_CORNER",
   "FEATURE_COPARENT_LINK",
   "FEATURE_STAFF_TIMESHEETS",
@@ -366,6 +367,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_CURRICULUM_PACK: false,
   /** Parents see published stories. Off. Without this, publish is log-only. */
   FEATURE_CURRICULUM_PACK_LIVE: false,
+  /** Progress check-ins. Requires the curriculum pack. */
+  FEATURE_DEV_ASSESSMENTS: false,
   /** Local open picture books. Off. Does not hotlink book files. */
   FEATURE_STORY_CORNER: false,
   /** Second parent with their own login. Off. In-app invite link only. No email or SMS. */
@@ -1031,6 +1034,12 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/curriculum.md",
     summary:
       "Parents can read a published story and reply. Default off. While off, publish is only written to the log.",
+  },
+  {
+    key: "FEATURE_DEV_ASSESSMENTS",
+    defaultOn: false,
+    docs: "docs/curriculum.md",
+    summary: "Off. No progress tab. Existing stories and observations are unchanged. Nothing is sent.",
   },
   {
     key: "FEATURE_STORY_CORNER",

@@ -55,6 +55,7 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_FR_CA: "shared",
   FEATURE_CURRICULUM_PACK: "daycare",
   FEATURE_CURRICULUM_PACK_LIVE: "parent",
+  FEATURE_DEV_ASSESSMENTS: "daycare",
   FEATURE_STORY_CORNER: "parent",
   FEATURE_COPARENT_LINK: "parent",
   FEATURE_STAFF_TIMESHEETS: "daycare",

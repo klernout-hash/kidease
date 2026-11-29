@@ -410,6 +410,15 @@ export function curriculumPackLive(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_CURRICULUM_PACK_LIVE", env);
 }
 
+/** Progress check-ins need the curriculum pack. Parent access also needs live publishing. */
+export function devAssessmentsEnabled(env?: EnvMap): boolean {
+  return curriculumPackEnabled(env) && evaluateFeatureFlag("FEATURE_DEV_ASSESSMENTS", env);
+}
+
+export function devAssessmentsLive(env?: EnvMap): boolean {
+  return devAssessmentsEnabled(env) && curriculumPackLive(env);
+}
+
 /** Local CC BY picture books. Default off. */
 export function storyCornerEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STORY_CORNER", env);

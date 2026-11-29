@@ -52,6 +52,7 @@ Set on Vercel **kidease-git** Production as `1` on 22 Nov 2026, on Kyle's instru
 | `FEATURE_PROVINCIAL_VACANCY_INDEX` | off | Confirm history rows and `spots_updated_at` on a real confirm or spot-count change. | Per-province pages on `/vacancy-index?province=mb` (and `/fr`). Freshness bands and the province file total. | National `/vacancy-index` stays. No email or SMS. |
 | `FEATURE_CURRICULUM_PACK` | off | Province goals, story notes, plans, and coverage. | Learning desk on `/provider?desk=learning`. | Hidden. Listing is unchanged. |
 | `FEATURE_CURRICULUM_PACK_LIVE` | off | Show a published story to the enrolled parent. | Parent timeline and replies. | Publish is written to the log only. |
+| `FEATURE_DEV_ASSESSMENTS` | off | Progress check-ins require `FEATURE_CURRICULUM_PACK`. Parent access also needs `FEATURE_CURRICULUM_PACK_LIVE`. | Core logic only in LRN-08 part 1. | Off. No progress tab. Existing stories and observations are unchanged. Nothing is sent. |
 | `FEATURE_STORY_CORNER` | off | Read Global Digital Library CC BY books stored on disk. StoryWeaver stays off. Unite for Literacy is a link out. | Story corner inside the learning desk. | Shelf hidden. No remote book file is loaded. |
 | `FEATURE_COPARENT_LINK` | off | In-app invite link for one other parent. They share the main parent's children, tours, waitlists, messages, and bills. Access is full or view only. The main parent can remove them. | Parent desk → Share family. | Hidden. No email. No SMS. |
 | `FEATURE_CHILD_PORTFOLIO_GATE` | off | A daycare cannot approve a request until the child file is complete. | Parent sees Action required. Daycare sees Portfolio incomplete and Approve is off. | Hidden. Requests still work. |
@@ -139,6 +140,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_PROVINCIAL_VACANCY_INDEX` | no | Default **off**. Set `1` to show a page per province, confirm history, and freshness bands. The national index stays either way. |
 | `FEATURE_CURRICULUM_PACK` | no | Default **off**. Province learning pack. Does not turn on subscriptions, SMS, or push. |
 | `FEATURE_CURRICULUM_PACK_LIVE` | no | Default **off**. Parents see published stories only when this is also on. |
+| `FEATURE_DEV_ASSESSMENTS` | no | Default **off**. See [curriculum flags](./curriculum.md#progress-check-ins-lrn-08). |
 | `FEATURE_STORY_CORNER` | no | Default **off**. Local Global Digital Library books. StoryWeaver stays off until a token exists, and this build does not call it. Unite for Literacy is a link out. |
 | `FEATURE_COPARENT_LINK` | no | Default **off**. Set `1` to let a main parent share children, tours, waitlists, messages, and bills with one other login. The invite is a link in the app. No email or SMS. |
 | `FEATURE_STAFF_TIMESHEETS` | no | Default **off**. Set `1` to open staff hours on the daycare desk. Not payroll. No email or SMS. Does not turn on subscriptions. |

@@ -25,3 +25,11 @@ Unite for Literacy is a link out. It is not embedded.
 Government totals on `/gov` are counts only, with small groups hidden. They do not include child names, photos, or room names.
 
 Research notes and what is confirmed: `docs/curriculum/RESEARCH.md`.
+
+## Progress check-ins (LRN-08)
+
+`FEATURE_DEV_ASSESSMENTS` defaults **off** and requires `FEATURE_CURRICULUM_PACK`.
+Parent access also requires `FEATURE_CURRICULUM_PACK_LIVE`. Part 1 adds the validation,
+draft and access logic. The progress tab and publishing workflow are future work.
+
+Off. No progress tab. Existing stories and observations are unchanged. Nothing is sent.
