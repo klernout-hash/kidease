@@ -10,6 +10,11 @@
 import { envFlagOn, evaluateFeatureFlag, type EnvMap } from "./flags.ts";
 import { enabledToolIds, type CentreToolId } from "./centre-tools.ts";
 
+/** Trust Centre rollout flag. Defaults off. */
+export function trustCentreEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_TRUST_CENTRE", env);
+}
+
 export { envFlagOn, evaluateFeatureFlag, describeFeatureFlag } from "./flags.ts";
 export type { EnvMap, FeatureFlagKey, FlagDecision, FlagSource } from "./flags.ts";
 export {

@@ -158,6 +158,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PDF_EXPORT",
   "FEATURE_AUDIT_LOG",
   "FEATURE_SECURITY_PAGE",
+  "FEATURE_TRUST_CENTRE",
   "FEATURE_PRIVACY_REQUESTS",
   "FEATURE_START_DATE_SEARCH",
   "FEATURE_LEAD_CSV",
@@ -528,6 +529,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_PDF_EXPORT: false,
   FEATURE_AUDIT_LOG: false,
   FEATURE_SECURITY_PAGE: false,
+  FEATURE_TRUST_CENTRE: false,
   FEATURE_PRIVACY_REQUESTS: false,
   /** Search by a stored opening date. Off. A missing date is unknown. */
   FEATURE_START_DATE_SEARCH: false,
@@ -1460,6 +1462,7 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
   { key: "FEATURE_PDF_EXPORT", defaultOn: false, docs: "docs/flags.md", summary: "Check report lines before a PDF. Off. No new PDF vendor." },
   { key: "FEATURE_AUDIT_LOG", defaultOn: false, docs: "docs/flags.md", summary: "Append-only audit log. Off. Owners see only their centres." },
   { key: "FEATURE_SECURITY_PAGE", defaultOn: false, docs: "docs/flags.md", summary: "Public security statements with evidence. Off. No certification claim." },
+  { key: "FEATURE_TRUST_CENTRE", defaultOn: false, docs: "docs/flags.md", summary: "Off. /trust shows today's security page. No pack requests. Admin tracker hidden." },
   { key: "FEATURE_PRIVACY_REQUESTS", defaultOn: false, docs: "docs/flags.md", summary: "Privacy request filed for privacy@kidease.ca on Account > Export and Security. Off. No email is sent. Propose FEATURE_PRIVACY_REQUESTS=1. Do not turn it on in production from this change." },
   { key: "FEATURE_START_DATE_SEARCH", defaultOn: false, docs: "docs/flags.md", summary: "Match a stored opening date. Off. A missing date stays unknown." },
   { key: "FEATURE_LEAD_CSV", defaultOn: false, docs: "docs/flags.md", summary: "Import leads from a spreadsheet. Off. A row without a name is skipped. No email is sent." },

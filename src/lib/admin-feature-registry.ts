@@ -147,6 +147,7 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_PDF_EXPORT: "daycare",
   FEATURE_AUDIT_LOG: "daycare",
   FEATURE_SECURITY_PAGE: "shared",
+  FEATURE_TRUST_CENTRE: "shared",
   FEATURE_PRIVACY_REQUESTS: "admin",
   FEATURE_START_DATE_SEARCH: "parent",
   FEATURE_LEAD_CSV: "daycare",

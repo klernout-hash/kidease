@@ -34,6 +34,7 @@ Set on Vercel **kidease-git** Production as `1` on 22 Nov 2026, on Kyle's instru
 
 | Flag | Default | Server send / mint | Client / UI | Honest off-state |
 | --- | --- | --- | --- | --- |
+| `FEATURE_TRUST_CENTRE` | off | None | Reserved for the Trust Centre. `FEATURE_SECURITY_PAGE` still controls the existing facts. | Off. /trust shows today's security page. No pack requests. Admin tracker hidden. |
 | `FEATURE_SMS` | off | `sendSms` in `src/lib/server/sms.ts`. No-ops if flag off, secrets missing, or no CASL grant. Waitlist pulse + claim-status SMS. **Programmable SMS (Messages API), not Twilio Verify.** | Consent on profile / search alerts / Plus checkout always (capture before flip). Alerts show a stub until send is armed. | Chat lab + `alertSmsStub`. |
 | `FEATURE_PUSH` | off | `dispatchCustomerAlert` sends FCM / APNs and, when the VAPID pair exists, website Web Push. Register `POST /api/push/register` uses **armed** (Production requires a secret). | Signed-in www may prompt only when armed and both VAPID keys exist. Unsigned visitors never prompt. Native Capacitor after `getPushClientStatus().enabled`. | Chat lab dry-run. If push cannot send, email and the in-app bell still run. |
 | `FEATURE_VIDEO` | off | `createVideoRoom` / `createVideoAccessToken`. Admin `/video/lab` may mint to verify credentials. | Inbox Video icon only when `videoSurfaceEnabled` (flag armed **and** `VIDEO_SDK_WIRED`). `/video/$roomId` is honest when off / no secrets / SDK missing. | Coming-soon copy on `/video/$roomId`. |

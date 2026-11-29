@@ -15,6 +15,8 @@ const SCANNED = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|html|css)$/;
 
 /** file → snippets that make a hit legitimate. Every entry must still match. */
 const ALLOW = {
+  // The report framework IDs are data, gated by independent evidence below.
+  "src/lib/trust-centre.ts": ['framework: "SOC2_T1" | "SOC2_T2" | "ISO27001"'],
   // Payroll TD1 / TP-1015.3 form: the employee ticks "I certify" before signing.
   "src/components/payroll-staff-forms.tsx": [
     "const [certified, setCertified]",
@@ -102,6 +104,7 @@ function srcTree() {
 test("no SOC 2, ISO 27001 or 'certified' claim outside the allow-list", () => {
   const files = srcTree();
   assert.ok(files.has("src/lib/copy-en.ts") && files.has("src/lib/copy-fr.ts"), "copy files are scanned");
+  assert.ok(files.has("src/lib/trust-centre.ts"), "the Trust Centre helper is scanned");
   const { problems, stale } = scanForBadges(files);
   assert.deepEqual(problems, [], "New certification wording. KidEase has no audit report. Remove it, or add an honest use to ALLOW with a reason.");
   assert.deepEqual(stale, [], "Allow-list entries that no longer match. Remove them so the list stays tight.");
