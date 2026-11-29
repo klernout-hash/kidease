@@ -227,7 +227,7 @@ export function NavDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="ke-safe-x fixed inset-y-0 right-0 z-[90] flex w-[min(86vw,24rem)] min-w-0 flex-col overflow-y-auto overscroll-contain bg-bg shadow-lift ring-1 ring-border"
+        className="ke-safe-x fixed right-0 top-0 z-[90] flex max-h-dvh rounded-bl-xl w-[min(86vw,24rem)] min-w-0 flex-col overflow-y-auto overscroll-contain bg-bg shadow-lift ring-1 ring-border"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <BrandMark size="sm" align="start" />
@@ -263,7 +263,7 @@ export function NavDrawer({
             </Link>
           </div>
         ) : null}
-        <nav className="flex-1 px-3 py-3" inert={!rowsLive} data-ke="drawer-rows">
+        <nav className={cn("px-3 py-3", deskMenu && "pb-[max(0.75rem,var(--ke-safe-bottom,env(safe-area-inset-bottom)))]")} inert={!rowsLive} data-ke="drawer-rows">
           {guestMenu ? (
             <GuestDrawerLinks navExtra={navExtra} onClose={onClose} title={title} />
           ) : (
@@ -412,7 +412,7 @@ export function NavDrawer({
             </>
           ) : null}
         </nav>
-        <div className={cn("shrink-0 space-y-2 border-t border-border px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]", deskMenu && "hidden")}>
+        <div className={cn("shrink-0 space-y-2 border-t border-border px-3 py-3 pb-[max(0.75rem,var(--ke-safe-bottom,env(safe-area-inset-bottom)))]", deskMenu && "hidden")}>
           <div className="flex items-center gap-3 overflow-visible rounded-full bg-surface px-3 ring-1 ring-border">
             <MenuGlyph id="language" />
             <LanguageSelect className="w-full justify-start" />

@@ -75,65 +75,26 @@ export function isNativeSocialProvider(providerId: string): boolean {
   );
 }
 
-/** Apple, then Google, then Facebook. Huawei and Amazon follow on the screens that list them. */
-export const SOCIAL_SIGN_IN_ORDER = ["apple", "google", "facebook"] as const;
+/** Display order for configured social providers on every device. */
+export const SOCIAL_SIGN_IN_ORDER = ["apple", "google", "facebook", "huawei", "amazon"] as const;
 
-const EXTRA_SIGN_IN_ORDER = ["huawei", "amazon"] as const;
-
-export type SignInChoice = "apple" | "google" | "facebook" | "huawei" | "amazon" | "email";
-
-/**
- * Buttons that can work on that device. Email is always last.
- * Flags and missing keys still hide a button. This list is the ceiling.
- */
-const SIGN_IN_MATRIX: Record<string, readonly SignInChoice[]> = {
-  ios: ["apple", "google", "facebook", "huawei", "amazon", "email"],
-  apple: ["apple", "google", "facebook", "huawei", "amazon", "email"],
-  play: ["google", "facebook", "email"],
-  google: ["google", "facebook", "email"],
-  samsung: ["google", "facebook", "email"],
-  huawei: ["huawei", "facebook", "email"],
-  amazon: ["amazon", "facebook", "email"],
-  microsoft: ["apple", "google", "facebook", "huawei", "amazon", "email"],
-  web: ["apple", "google", "facebook", "huawei", "amazon", "email"],
-};
+export type SignInChoice = (typeof SOCIAL_SIGN_IN_ORDER)[number] | "email";
 
 export function socialSignInRank(idp: string): number {
-  const index = SOCIAL_SIGN_IN_ORDER.indexOf(idp as (typeof SOCIAL_SIGN_IN_ORDER)[number]);
-  if (index !== -1) return index;
-  const extra = EXTRA_SIGN_IN_ORDER.indexOf(idp as (typeof EXTRA_SIGN_IN_ORDER)[number]);
-  if (extra !== -1) return SOCIAL_SIGN_IN_ORDER.length + extra;
-  return SOCIAL_SIGN_IN_ORDER.length + EXTRA_SIGN_IN_ORDER.length;
+  const index = SOCIAL_SIGN_IN_ORDER.findIndex((choice) => choice === idp);
+  return index === -1 ? SOCIAL_SIGN_IN_ORDER.length : index;
 }
 
-/**
- * Sign-in choices for one store, in order.
- * `playServices: false` hides Google even on a Play or Galaxy Store build.
- */
+/** Every channel offers the same choices. Email is always last. */
 export function signInChoicesForChannel(
-  channel: string,
-  options?: { playServices?: boolean },
+  _channel: string,
+  _options?: { playServices?: boolean },
 ): SignInChoice[] {
-  const key = String(channel || "web").trim().toLowerCase();
-  const row = SIGN_IN_MATRIX[key] ?? SIGN_IN_MATRIX.web;
-  if (options?.playServices === false) return row.filter((id) => id !== "google");
-  return [...row];
+  return [...SOCIAL_SIGN_IN_ORDER, "email"];
 }
 
 export function orderSocialSignIn<T extends { idp: string }>(providers: readonly T[]): T[] {
   return [...providers].sort((a, b) => socialSignInRank(a.idp) - socialSignInRank(b.idp));
-}
-
-/** Keep only the providers that work on this store, in Apple / Google / Facebook / other order. */
-export function providersForStore<T extends { idp: string }>(
-  providers: readonly T[],
-  channel: string,
-  options?: { playServices?: boolean },
-): T[] {
-  const allowed = new Set<string>(
-    signInChoicesForChannel(channel, options).filter((id) => id !== "email"),
-  );
-  return orderSocialSignIn(providers.filter((provider) => allowed.has(provider.idp)));
 }
 
 export function visibleSignInProviders(opts: {

@@ -146,7 +146,7 @@ export function userAgentForStoreBuild(
   return `${next} ${token}`;
 }
 
-/** Hide Google sign-in when this WebView already learned Play services are missing. */
+/** Record Play Services availability for native features such as push. */
 export function userAgentWithPlayServices(agent: string | null | undefined, available: boolean): string {
   const next = String(agent || "")
     .replaceAll(NO_GMS_UA_TOKEN, "")
@@ -311,4 +311,6 @@ export const NATIVE_COMMERCE_SELECTORS = [
   "[data-ke='native-checkout']",
   "a[href*='checkout.stripe.com']",
   "a[href*='billing.stripe.com']",
+  // Hosted Stripe invoice pages are a pay step too (N-09). The PDF button stays.
+  "a[href*='invoice.stripe.com']",
 ].join(",");

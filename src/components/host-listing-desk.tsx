@@ -591,11 +591,11 @@ function HostEditor({
         {cover ? (
           <span className="relative mt-3 block h-48" data-ke="photo-tour-stack">
             {stack.map((src, index) => (
-              <span key={src} className="absolute top-0 w-[88%]" style={{ left: `${index * 6}%`, top: `${index * 8}px` }}>
+              <span key={src} className="absolute w-[88%]" style={{ left: `${index * 6}%`, top: `${index * 8}px`, bottom: `${(stack.length - 1 - index) * 8}px` }}>
                 <BuildingPhoto
                   src={src}
                   alt=""
-                  className="aspect-[16/10] w-full rounded-2xl object-cover shadow-card ring-1 ring-border"
+                  className="h-full w-full rounded-2xl object-cover shadow-card ring-1 ring-border"
                   width={640}
                   height={400}
                 />

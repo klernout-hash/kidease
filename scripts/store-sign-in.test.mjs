@@ -15,11 +15,12 @@ import {
 } from "../src/lib/native-entitlements.ts";
 import { brokerOAuthCallbackPath } from "../src/lib/auth/preview.ts";
 import {
-  providersForStore,
   signInChoicesForChannel,
   visibleSignInProviders,
 } from "../src/lib/auth/providers.ts";
-import { amazonLoginButtonReady, amazonSignInVisible, huaweiSignInVisible } from "../src/lib/auth/store-signin-flags.ts";
+import { amazonSignInVisible, huaweiSignInVisible } from "../src/lib/auth/store-signin-flags.ts";
+
+import { nativeSocialPlatform, providersForNativeShell } from "../src/lib/auth/native-oauth.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,31 +29,14 @@ function src(rel) {
 }
 
 const WITH_STORE_OAUTH = ["apple", "google", "facebook", "huawei", "amazon", "email"];
-const MATRIX = {
-  ios: WITH_STORE_OAUTH,
-  apple: WITH_STORE_OAUTH,
-  play: ["google", "facebook", "email"],
-  google: ["google", "facebook", "email"],
-  samsung: ["google", "facebook", "email"],
-  huawei: ["huawei", "facebook", "email"],
-  amazon: ["amazon", "facebook", "email"],
-  microsoft: WITH_STORE_OAUTH,
-  web: WITH_STORE_OAUTH,
-};
+const CHANNELS = ["ios", "apple", "play", "google", "samsung", "huawei", "amazon", "microsoft", "web", ""];
 
-test("each store shows only the sign-ins that work there, in order", () => {
-  for (const [channel, expected] of Object.entries(MATRIX)) {
-    assert.deepEqual(signInChoicesForChannel(channel), expected, channel);
-    assert.equal(expected.at(-1), "email", channel);
+test("every channel has the same sign-in choices with email last, even without Play Services", () => {
+  for (const channel of CHANNELS) {
+    for (const playServices of [true, false]) {
+      assert.deepEqual(signInChoicesForChannel(channel, { playServices }), WITH_STORE_OAUTH, channel);
+    }
   }
-  assert.deepEqual(signInChoicesForChannel("play", { playServices: false }), ["facebook", "email"]);
-  assert.deepEqual(signInChoicesForChannel("samsung", { playServices: false }), ["facebook", "email"]);
-  assert.deepEqual(signInChoicesForChannel("ios", { playServices: false }), ["apple", "facebook", "huawei", "amazon", "email"]);
-  assert.deepEqual(signInChoicesForChannel("web", { playServices: false }), ["apple", "facebook", "huawei", "amazon", "email"]);
-  assert.deepEqual(signInChoicesForChannel("microsoft", { playServices: false }), ["apple", "facebook", "huawei", "amazon", "email"]);
-  assert.deepEqual(signInChoicesForChannel("huawei", { playServices: true }), ["huawei", "facebook", "email"]);
-  assert.deepEqual(signInChoicesForChannel("amazon"), ["amazon", "facebook", "email"]);
-  assert.deepEqual(signInChoicesForChannel(""), MATRIX.web);
 });
 
 test("Huawei ID and Login with Amazon stay off until the flag and keys are set", () => {
@@ -69,12 +53,6 @@ test("Huawei ID and Login with Amazon stay off until the flag and keys are set",
   assert.equal(amazonSignInVisible({ ...amazonKeys, AMAZON_API_KEY: "key", FEATURE_SIGNIN_AMAZON: "0" }), false);
   assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_SIGNIN_AMAZON: "1" }), true);
   assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }), true);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }, "web", false), true);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }, "play", false), false);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }, "huawei", false), false);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }, "amazon", false), false);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }, "amazon", true), true);
-  assert.equal(amazonLoginButtonReady({ ...amazonKeys }, "web", false), false);
   const huaweiOAuth = huaweiOAuthConfig({ ...huaweiKeys, FEATURE_LOGIN_HUAWEI: "1" });
   assert.equal(huaweiOAuth?.authorizationUrl, "https://oauth-login.cloud.huawei.com/oauth2/v3/authorize");
   assert.deepEqual(huaweiOAuth?.scopes, ["openid", "profile", "email"]);
@@ -107,11 +85,15 @@ test("new providers are hidden until asked, then sort after Facebook", () => {
   assert.deepEqual(current, ["apple", "google", "facebook"]);
   const withStores = visibleSignInProviders({ ...base, nativeHuawei: true, nativeAmazon: true });
   assert.deepEqual(withStores.map((row) => row.idp), ["apple", "google", "facebook", "huawei", "amazon"]);
-  assert.deepEqual(providersForStore(withStores, "web").map((row) => row.idp), ["apple", "google", "facebook", "huawei", "amazon"]);
-  assert.deepEqual(providersForStore(withStores, "google").map((row) => row.idp), ["google", "facebook"]);
-  assert.deepEqual(providersForStore(withStores, "samsung").map((row) => row.idp), ["google", "facebook"]);
-  assert.deepEqual(providersForStore(withStores, "huawei").map((row) => row.idp), ["facebook", "huawei"]);
-  assert.deepEqual(providersForStore(withStores, "amazon").map((row) => row.idp), ["facebook", "amazon"]);
+  for (const channel of CHANNELS) {
+    const native = channel !== "web" && channel !== "microsoft" && channel !== "";
+    const userAgent = channel === "ios" ? "iPhone" : channel === "play" ? "Android" : "";
+    const platform = nativeSocialPlatform({ native, channel, userAgent });
+    const shown = providersForNativeShell([...withStores].reverse(), { native, platform });
+    assert.deepEqual(shown.map((row) => row.idp), WITH_STORE_OAUTH.slice(0, -1), channel);
+  }
+  assert.match(src("src/routes/login.tsx"), /<SocialSignInButtons[\s\S]*?data-ke=\{operator \? "admin-email-first" : "email-sign-in"\}/);
+  assert.match(src("src/components/parent-signup-form.tsx"), /<SocialSignInButtons[\s\S]*?id="parent-signup-email"/);
 });
 
 test("social profiles do not carry a role", () => {

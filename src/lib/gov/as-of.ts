@@ -31,11 +31,12 @@ export function govAsOfZone(province?: string | null, browserZone?: string | nul
 /**
  * Zones that stopped changing clocks in 2026. tzdata 2026e has the right UTC offsets, but
  * CLDR/ICU 78 still label them as daylight time (Winnipeg "CDT"/"HAC", Vancouver "PDT",
- * Edmonton "MDT"). After the change, show the official name where there is one
- * (Manitoba Standard Time: MBT / HNM, gov.mb.ca/timechange), otherwise the UTC offset.
+ * Edmonton "MDT"). After the change, Winnipeg shows the familiar "CT" / "HC" (Central
+ * Time / heure du Centre): it is now UTC−5 all year, so "CST" (UTC−6) and "CDT" would both
+ * be wrong. Vancouver and Edmonton show the UTC offset.
  */
 const PERMANENT_ZONE_LABELS: Record<string, { from: number; en: string; fr: string }> = {
-  "America/Winnipeg": { from: Date.UTC(2026, 10, 1, 7), en: "MBT", fr: "HNM" },
+  "America/Winnipeg": { from: Date.UTC(2026, 10, 1, 7), en: "CT", fr: "HC" },
   "America/Vancouver": { from: Date.UTC(2026, 10, 1, 9), en: "UTC−7", fr: "UTC−7" },
   "America/Edmonton": { from: Date.UTC(2026, 10, 1, 8), en: "UTC−6", fr: "UTC−6" },
 };
@@ -46,7 +47,7 @@ export function govZoneLabel(zone: string, date: Date, locale: "en" | "fr"): str
   return locale === "fr" ? rule.fr : rule.en;
 }
 
-/** "Nov 25, 2026, 4:01 p.m. MBT" / "25 nov. 2026, 16 h 01 HNM". Empty for a bad date. */
+/** "Nov 25, 2026, 4:01 p.m. CT" / "25 nov. 2026, 16 h 01 HC". Empty for a bad date. */
 export function formatGovAsOf(
   iso: string | null | undefined,
   province: string | null | undefined,

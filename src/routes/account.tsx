@@ -51,7 +51,6 @@ import { focusFirstInvalid } from "@/lib/profile-form";
 import { ProfileFacts, ProfileHeroCard, type ProfileFact } from "@/components/profile-hero";
 import { ChildCheckHistory } from "@/components/child-checkin-desk";
 import { ProfileChildren } from "@/components/profile-children";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ProfileDeskExtras } from "@/components/profile-public";
 import { profileRoleId, showProfileStats, yearsOnKidEase } from "@/lib/profile-hero";
 import { loadMenuProviderCards } from "@/lib/server/menu-summary";
@@ -759,7 +758,7 @@ function ProfilePane() {
 
   return (
     <AccountDeskFrame desk={desk} section={section}>
-      <main className={desk ? "max-w-lg pb-6" : "ke-gutter mx-auto max-w-lg pb-10 pt-6"}>
+      <main className={desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
         <FirstRunMenuLinks />
         {user ? (
           <input
@@ -885,7 +884,6 @@ function ProfilePane() {
             ) : null}
             <nav data-ke="account-sections" aria-label={t("menuAccountSettings")} className="mt-8 border-t border-border">
               <h2 className="px-1 pb-1 pt-4 text-sm font-semibold">{t("menuAccountSettings")}</h2>
-              <RoleSwitchPill />
               {sections
                 .filter((item) => item.id !== "profile")
                 .map((item) => (
@@ -996,7 +994,7 @@ function ProfilePane() {
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? t("loading") : t("accountSaveDetails")}
             </Button>
-            <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+            <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
               {saveOk && !saving ? t("accountSavedStatus") : ""}
             </p>
             <p className="text-[12px] text-subtle">
@@ -1166,7 +1164,7 @@ function ProfilePane() {
                 {smsNote}
               </p>
             ) : null}
-            <div className="sticky bottom-0 z-10 mt-8 bg-bg py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mt-8 bg-bg pt-3">
               <button
                 type="submit"
                 data-ke="account-save-details"
@@ -1175,7 +1173,7 @@ function ProfilePane() {
               >
                 {saving ? t("loading") : t("profileDone")}
               </button>
-              <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+              <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
                 {saveOk && !saving ? t("accountSavedStatus") : ""}
               </p>
             </div>

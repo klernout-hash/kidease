@@ -81,8 +81,9 @@ test("admin sees Parent, Daycare, and Admin as the top desk tabs", () => {
   const shell = src("src/components/desk-shell.tsx");
   const rowAt = shell.indexOf('data-ke="desk-switcher-slot"');
   assert.ok(rowAt > 0);
-  const aside = shell.slice(shell.indexOf("<aside"), shell.indexOf("</aside>"));
-  assert.match(aside, /<DeskSwitcher/);
+  // The restored desk sidebar puts the switcher above its navigation.
+  const side = shell.slice(rowAt, shell.indexOf('data-ke="desk-desktop-nav"'));
+  assert.match(side, /<DeskSwitcher/);
   assert.doesNotMatch(shell, /data-ke="desk-switcher-row"/);
   assert.match(shell, /showDeskSwitcher\(session\.desks, session\.role, session\.email\)/);
 
@@ -91,20 +92,23 @@ test("admin sees Parent, Daycare, and Admin as the top desk tabs", () => {
   assert.match(switcher, /data-ke="desk-switch-tab"/);
   assert.match(switcher, /data-desk=\{desk\}/);
   assert.match(switcher, /aria-current=\{on \? "page" : undefined\}/);
-  assert.match(switcher, /deskParent/);
-  assert.match(switcher, /deskDirector/);
-  assert.match(switcher, /deskAdmin/);
+  // Admin-only labels. The non-admin "Switch to Parent / Daycare" copy is gone.
+  assert.match(switcher, /switchToParentView/);
+  assert.match(switcher, /switchToDaycareView/);
+  assert.match(switcher, /switchToAdmin/);
+  assert.doesNotMatch(switcher, /"switchToParent"|"switchToDaycare"/);
   assert.doesNotMatch(src("src/components/menu-desk-tools.tsx"), /<DeskSwitcher/);
   assert.match(src("src/components/nav-drawer.tsx"), /<DeskSwitcher/);
   assert.doesNotMatch(src("src/components/shell.tsx"), /<DeskSwitcher/);
 });
 
-test("daycare owners can switch to Parent; parent-only stays on Parent", () => {
-  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider"), true);
-  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider", "kyle@kidease.ca"), true);
-  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider", "director@example.com"), true);
-  assert.deepEqual(headerDesks(desksFor({ role: "provider" }), "provider", "kyle@kidease.ca"), ["provider", "parent"]);
-  assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("parent"), true);
+test("one account per role: only Admin gets a desk switcher; owners and parents never do", () => {
+  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider"), false);
+  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider", "kyle@kidease.ca"), false);
+  assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider", "director@example.com"), false);
+  assert.deepEqual(desksFor({ role: "provider" }), ["provider"]);
+  assert.deepEqual(headerDesks(desksFor({ role: "provider" }), "provider", "kyle@kidease.ca"), ["provider"]);
+  assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("parent"), false);
   assert.equal(headerDesks(desksFor({ role: "provider" }), "provider").includes("admin"), false);
 
   assert.equal(showDeskSwitcher(desksFor({ role: "parent" }), "parent"), false);
@@ -114,10 +118,17 @@ test("daycare owners can switch to Parent; parent-only stays on Parent", () => {
   assert.equal(headerDesks(desksFor({ role: "parent" }), "parent").includes("provider"), false);
   assert.equal(headerDesks(desksFor({ role: "parent" }), "parent").includes("admin"), false);
 
-  assert.equal(showDeskSwitcher(desksFor({ role: "parent", ownsCentre: true }), "parent"), true);
-  assert.deepEqual(headerDesks(desksFor({ role: "parent", ownsCentre: true }), "parent"), ["provider", "parent"]);
+  assert.equal(showDeskSwitcher(desksFor({ role: "parent", ownsCentre: true }), "parent"), false);
+  // A parent-role account that owns or works at a centre is a daycare account: Daycare desk only.
+  assert.deepEqual(headerDesks(desksFor({ role: "parent", ownsCentre: true }), "parent"), ["provider"]);
   assert.equal(headerDesks(["admin", "parent", "provider"], "parent", "parent@example.com").includes("admin"), false);
-  assert.equal(headerDesks(["admin", "parent", "provider"], "parent", "parent@example.com").includes("parent"), true);
-  assert.equal(showDeskSwitcher(["admin", "parent", "provider"], "parent", "parent@example.com"), true);
-  assert.equal(showDeskSwitcher(["provider", "parent"], "provider", "kyle@kidease.ca"), true);
+  // A stale list with both desks still never shows Parent next to Daycare for a non-admin.
+  assert.equal(headerDesks(["admin", "parent", "provider"], "parent", "parent@example.com").includes("parent"), false);
+  assert.equal(showDeskSwitcher(["admin", "parent", "provider"], "parent", "parent@example.com"), false);
+  assert.equal(showDeskSwitcher(["provider", "parent"], "provider", "kyle@kidease.ca"), false);
+  for (const role of ["provider", "staff", "parent", "government", "support", "support_lead"]) {
+    assert.equal(showDeskSwitcher(["admin", "parent", "provider", "support"], role, "someone@example.com"), false, role);
+  }
+  // Admin keeps both desks.
+  assert.equal(showDeskSwitcher(desksFor({ role: "admin" }), "admin", "kyle@kidease.ca"), true);
 });

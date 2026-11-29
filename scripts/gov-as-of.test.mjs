@@ -24,10 +24,35 @@ test("#1014 item 6: Manitoba counts show Winnipeg time with a Manitoba zone labe
   assert.equal(govAsOfZone("MB"), "America/Winnipeg");
   const en = formatGovAsOf(NOV, "MB", "en");
   const fr = formatGovAsOf(NOV, "MB", "fr");
-  // Manitoba has been on permanent UTC-5 (Manitoba Standard Time) since Nov 1, 2026 (tzdata 2026e).
-  assert.equal(en, "Nov 25, 2026, 11:01 a.m. MBT");
-  assert.equal(fr, "25 nov. 2026, 11 h 01 HNM");
+  // Manitoba has been on permanent UTC-5 since Nov 1, 2026 (tzdata 2026e): "CT" / "HC", not CST or CDT.
+  assert.equal(en, "Nov 25, 2026, 11:01 a.m. CT");
+  assert.equal(fr, "25 nov. 2026, 11 h 01 HC");
   for (const text of [en, fr]) assert.doesNotMatch(text, /UTC|GMT|Z$|CDT|HAC|CST|HNC/);
+  assert.equal(govZoneLabel("America/Winnipeg", new Date(NOV), "en"), "CT");
+  assert.equal(govZoneLabel("America/Winnipeg", new Date(NOV), "fr"), "HC");
+});
+
+test("Kyle Nov 28: Winnipeg never shows MBT / HNM, EN or FR", () => {
+  const times = [
+    NOV,
+    "2026-11-01T07:00:00.000Z",
+    "2026-11-29T01:17:00.000Z",
+    "2027-07-01T16:01:00.000Z",
+  ];
+  for (const iso of times) {
+    for (const locale of ["en", "fr"]) {
+      for (const province of ["MB", "ALL"]) {
+        assert.doesNotMatch(
+          formatGovAsOf(iso, province, locale),
+          /MBT|HNM/,
+          `${iso} ${province} ${locale}`,
+        );
+      }
+    }
+  }
+  assert.equal(formatGovAsOf("2026-11-29T01:17:00.000Z", "MB", "en"), "Nov 28, 2026, 8:17 p.m. CT");
+  assert.equal(formatGovAsOf("2026-11-29T01:17:00.000Z", "MB", "fr"), "28 nov. 2026, 20 h 17 HC");
+  assert.doesNotMatch(src("src/lib/gov/as-of.ts"), /MBT|HNM/);
 });
 
 test("Manitoba before the switch keeps its old Central labels", () => {
