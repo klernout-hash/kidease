@@ -20,11 +20,11 @@ function officialLicenceNumber(raw, id) {
   return n;
 }
 
-test("home has one visible heading and cards name their photo links", () => {
+test("home keeps one accessible page heading and cards name their photo links", () => {
   const home = src("src/routes/index.tsx");
   const headings = home.match(/<h1\b[^>]*>/g) || [];
   assert.equal(headings.length, 1);
-  assert.doesNotMatch(headings[0], /sr-only/);
+  assert.match(headings[0], /sr-only/);
   assert.doesNotMatch(headings[0], /\bhidden\b/);
   assert.match(home, /<main\b/);
   assert.match(home, /\{t\("tagline"\)\}/);
