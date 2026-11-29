@@ -174,7 +174,7 @@ export function MenuPage() {
     const login = `${french ? "/fr/login" : "/login"}?intent=in&next=${encodeURIComponent(next)}`;
     return (
       <ShellLite appTabs>
-        <main className="ke-gutter mx-auto w-full max-w-lg py-10">
+        <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-10">
           <EmptyState
             title={french ? "Connectez-vous pour voir ceci" : "Sign in to see this"}
             body={

@@ -29,6 +29,7 @@ export function ShellLite({
         </div>
       </header>
       <div
+        data-ke={appTabs ? "menu-content" : undefined}
         className={
           appTabs
             ? "ke-tab-pad flex min-h-0 min-w-0 flex-1 flex-col [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
