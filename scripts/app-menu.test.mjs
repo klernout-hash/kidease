@@ -36,10 +36,11 @@ test("menus leave tab clearance to the shell and keep the last row close", () =>
   assert.doesNotMatch(menu, /ke-menu-main[^"\n]+flex-1/);
   assert.match(menu, /className="mt-6 flex flex-col gap-3" data-ke="menu-account-actions"/);
   assert.doesNotMatch(css, /\[data-ke="menu-account-actions"\] \{[^}]+padding-bottom/);
-  assert.match(css, /#main-content:not\(:has\(\[data-ke="menu-content"\]\)\)/);
+  assert.match(css, /#main-content:not\(:has\(> \[data-ke-compact\]\)\)/);
   assert.doesNotMatch(css, /\[data-ke="menu-content"\]\) body \{\s*padding-bottom:/);
   assert.match(css, /\.ke-phone-cats \{ padding: 0\.5rem 1\.25rem 1\.25rem; \}/);
-  assert.match(src("components/shell-lite.tsx"), /ke-tab-pad[^"\n]+4\.75rem\+var\(--ke-safe-bottom/);
+  assert.doesNotMatch(src("components/shell-lite.tsx"), /flex-1|min-h-dvh|ke-tab-pad/);
+  assert.match(css, /> \[data-ke="app-tab-bar"\] \{\s*position: sticky;/);
 });
 
 test("earnings and reviews stay hidden when there is no real data", () => {

@@ -456,7 +456,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_SUPPORT_SMS_ALERT: false,
   /** KidEase Top Rated. Off. Not a government rating. */
   FEATURE_TOP_RATED_BADGE: false,
-  /** Mobile Where / When / Who search. Off. The current search stays until this is on. */
+  /** Alternate mobile results and app-only result filters. Off by default. */
   FEATURE_MOBILE_SEARCH_V2: false,
   /** Phone shell: edge-to-edge home, menu, and account. Off. Today’s UI stays until this is on. */
   FEATURE_UI_AIRBNB_V1: false,
@@ -1321,7 +1321,7 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     defaultOn: false,
     docs: "docs/flags.md",
     summary:
-      "Mobile Home search: Where, When, and Who. Off. Desktop and the current search stay as they are. No paid place lookup.",
+      "Enable the alternate mobile search results layout and app-only licensed and top-rated filters. The search pill is always available.",
   },
   {
     key: "FEATURE_UI_AIRBNB_V1",

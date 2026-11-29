@@ -24,12 +24,10 @@ test("390px guest chrome wraps instead of forcing a horizontal page scroll", () 
   assert.match(map, /size-11 place-items-center text-fg/);
   const search = src("src/routes/search.tsx");
   assert.match(search, /min-w-0/);
-  assert.match(search, /ExploreSearchBar/);
+  assert.match(search, /MobileSearchResults/);
   assert.match(search, /ExploreFilterBar/);
-  const pill = src("src/components/explore-search-bar.tsx");
-  assert.match(pill, /flex-col/);
-  assert.match(pill, /lg:flex-row/);
-  assert.match(pill, /size-11 shrink-0/);
+  const pill = src("src/components/mobile-search-sheet.tsx");
+  assert.match(pill, /min-h-14 min-w-0 flex-1/);
 });
 
 test("PWA manifest is installable and points at pin icons", () => {

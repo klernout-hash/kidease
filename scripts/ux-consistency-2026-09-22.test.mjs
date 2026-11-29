@@ -90,8 +90,8 @@ describe("Canada distances stay in kilometres", () => {
     assert.match(label, /displayDistance(?:For)?\([^;]*km[^;]*, "km"(?:, input\.locale)?\)/);
     assert.doesNotMatch(card, /t\("miAway"\)/);
     assert.doesNotMatch(label, /"mi"/);
-    assert.match(src("src/components/explore-search-bar.tsx"), /\{km\} km/);
-    assert.match(home, /onRadiusChange=\{setRadiusKm\}/);
+    assert.match(src("src/components/mobile-search-sheet.tsx"), /\{km\} km/);
+    assert.match(home, /radiusKm=\{radiusKm\}/);
     assert.doesNotMatch(home, /unitsMi/);
     assert.match(search, /data-ke="radius-km"/);
     assert.doesNotMatch(search, /setDistanceUnit\("mi"\)/);

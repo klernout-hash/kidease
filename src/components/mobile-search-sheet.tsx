@@ -1,8 +1,15 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { List, Map, Search, SlidersHorizontal, X } from "lucide-react";
+import { isInCanada } from "@/lib/canada-origin";
+import { isGenericCareQuery } from "@/lib/generic-care-query";
+import { useAppStore } from "@/lib/store";
 import { popularHomeCities } from "@/lib/home-popular-cities";
-import { reverseGeocode } from "@/lib/geo";
+import { LocationConsentCard } from "@/components/location-consent";
+import { DaycareNameField } from "@/components/daycare-name-field";
+import { PlaceSearch, resolveLocationQuery, type ResolvedPlace } from "@/components/place-search";
+import { SEARCH_STARTS, type SearchStart } from "@/lib/search-start";
+import { geocode, postalSearchLabel, reverseGeocode } from "@/lib/geo";
 import { getDeviceLocation, hapticLight } from "@/lib/native";
 import {
   applyDateFlex,
@@ -11,7 +18,6 @@ import {
   childTotal,
   DATE_FLEX,
   emptyMobileSearch,
-  localWhereSuggestions,
   MOBILE_CATEGORIES,
   nextStep,
   pickStartDate,
@@ -38,6 +44,15 @@ import { localIsoDate as isoDay } from "@/lib/explore-search";
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
+
+export type SearchSheetPlace = ResolvedPlace & { source: "manual" | "gps" };
+
+const START_COPY: Record<SearchStart, CopyKey> = {
+  now: "searchStartNow",
+  "this-month": "searchStartThisMonth",
+  "next-month": "searchStartNextMonth",
+};
+const RADIUS_KM_OPTIONS = [1, 5, 10, 15, 25, 40, 50];
 
 const CATEGORY_KEY: Record<MobileCategory, CopyKey> = {
   all: "msv2All",
@@ -68,6 +83,25 @@ const SCHEDULE_KEY: Record<ScheduleChoice, CopyKey> = {
   "before-after": "msv2SchedSchool",
   "drop-in": "msv2DropIn",
 };
+
+function RadiusField({ value, onChange }: { value: number; onChange: (km: number) => void }) {
+  const { t } = useCopy();
+  return (
+    <label className="grid gap-1 text-sm font-semibold">
+      {t("searchRadius")}
+      <select
+        data-ke="msv2-radius"
+        className="min-h-11 rounded-xl bg-bg px-3 text-base ring-1 ring-border"
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      >
+        {[...new Set([...RADIUS_KM_OPTIONS, value])].sort((a, b) => a - b).map((km) => (
+          <option key={km} value={km}>{km} km</option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(false);
@@ -164,23 +198,30 @@ function MonthCalendar({
 
 export function MobileSearchHome({
   origin,
+  radiusKm,
   onCommit,
 }: {
   origin?: { lat: number; lng: number; label?: string | null };
-  onCommit: (params: MobileSearchParams, draft: MobileSearchDraft) => void;
+  radiusKm: number;
+  onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
 }) {
-  const { t, locale } = useCopy();
+  const { t } = useCopy();
   const [draft, setDraft] = useState<MobileSearchDraft>(emptyMobileSearch);
   const [open, setOpen] = useState(false);
   return (
-    <div data-ke="msv2-home">
+    <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
         <button
           type="button"
           data-ke="msv2-pill"
+          data-search-entry=""
           data-tour="search-where"
-          className="flex h-14 w-full items-center gap-3 rounded-full bg-bg px-4 text-left shadow-card ring-1 ring-border"
-          onClick={() => setOpen(true)}
+          className="flex min-h-14 w-full touch-manipulation items-center gap-3 rounded-full bg-bg px-4 text-left shadow-card ring-1 ring-border"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setDraft((current) => ({ ...current, km: radiusKm }));
+            setOpen(true);
+          }}
         >
           <Search className="size-5 shrink-0 text-fg" strokeWidth={2.4} aria-hidden="true" />
           <span className="min-w-0 flex-1 text-center text-base font-semibold text-fg">{t("msv2FindNear")}</span>
@@ -215,36 +256,39 @@ export function MobileSearchHome({
           origin={origin}
           onChange={setDraft}
           onClose={() => setOpen(false)}
-          onCommit={(params, next) => {
+          onCommit={(params, next, place) => {
             setDraft(next);
             setOpen(false);
-            onCommit(params, next);
+            onCommit(params, place);
           }}
         />
       ) : null}
-      <p className="sr-only">{locale === "fr" ? "Recherche mobile" : "Mobile search"}</p>
     </div>
   );
 }
 
 export function MobileSearchResults({
   draft,
+  origin,
   countLabel,
   onCommit,
   onFilters,
   filtersOpen = false,
   filterCount = 0,
+  showMobileActions = false,
   mapOn = false,
   onMap,
   chips,
   nearYou = false,
 }: {
   draft: MobileSearchDraft;
+  origin?: { lat: number; lng: number; label?: string | null };
   countLabel: string;
-  onCommit: (params: MobileSearchParams, draft: MobileSearchDraft) => void;
+  onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
   onFilters: () => void;
   filtersOpen?: boolean;
   filterCount?: number;
+  showMobileActions?: boolean;
   mapOn?: boolean;
   onMap?: () => void;
   chips: { id: string; label: string; on: boolean; onToggle: () => void }[];
@@ -259,7 +303,7 @@ export function MobileSearchResults({
   const sub = resultsSubline(draft, locale);
   return (
     <div data-ke="msv2-results" className="sticky top-[var(--ke-header-h,3.5rem)] z-30 bg-bg/95 pb-2 backdrop-blur-md">
-      <div className="flex items-center gap-2">
+      <div className="mx-auto flex w-full max-w-[45rem] items-center gap-2">
         <button
           type="button"
           data-ke="msv2-back"
@@ -274,9 +318,13 @@ export function MobileSearchResults({
         <button
           type="button"
           data-ke="msv2-summary"
+          data-search-entry=""
           data-tour="search-where"
-          className="min-w-0 flex-1 rounded-full bg-surface px-4 py-2 text-left ring-1 ring-border"
-          onClick={() => setOpen(true)}
+          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-left ring-1 ring-border"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setOpen(true);
+          }}
         >
           <span className="block truncate text-base font-semibold text-fg">{headline}</span>
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
@@ -299,22 +347,24 @@ export function MobileSearchResults({
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          data-ke="msv2-filters"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border"
-          aria-expanded={filtersOpen}
-          aria-controls="search-filters"
-          onClick={onFilters}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden />
-          {t("filters")}{filterCount ? ` · ${filterCount}` : ""}
-        </button>
-        {onMap ? (
+        {showMobileActions ? (
+          <button
+            type="button"
+            data-ke="msv2-filters"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={onFilters}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            {t("filters")}{filterCount ? ` · ${filterCount}` : ""}
+          </button>
+        ) : null}
+        {showMobileActions && onMap ? (
           <button
             type="button"
             data-ke="msv2-map-toggle"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
             aria-pressed={mapOn}
             onClick={onMap}
           >
@@ -331,15 +381,16 @@ export function MobileSearchResults({
       {open ? (
         <SearchSheet
           draft={current}
+          origin={origin}
           onChange={setCurrent}
           onClose={() => {
             setCurrent(draft);
             setOpen(false);
           }}
-          onCommit={(params, next) => {
+          onCommit={(params, next, place) => {
             setCurrent(next);
             setOpen(false);
-            onCommit(params, next);
+            onCommit(params, place);
           }}
         />
       ) : null}
@@ -358,15 +409,22 @@ function SearchSheet({
   origin?: { lat: number; lng: number; label?: string | null };
   onChange: (next: MobileSearchDraft) => void;
   onClose: () => void;
-  onCommit: (params: MobileSearchParams, draft: MobileSearchDraft) => void;
+  onCommit: (params: MobileSearchParams, draft: MobileSearchDraft, place?: SearchSheetPlace) => void;
 }) {
   const { t, locale } = useCopy();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const reduce = useReducedMotion();
-  const [whereFocus, setWhereFocus] = useState(false);
-  const [typed, setTyped] = useState(draft.where);
-  const [recent, setRecent] = useState(() => readMobileSearches());
+  const whereId = useId();
+  const nameId = useId();
+  const [place, setPlace] = useState<SearchSheetPlace>();
+  const [locationError, setLocationError] = useState(false);
+  const locationConsent = useAppStore((state) => state.locationConsent);
+  const [askLocation, setAskLocation] = useState(false);
+  const setLocationConsent = useAppStore((state) => state.setLocationConsent);
+  const [submitting, setSubmitting] = useState(false);
+  const pendingCommit = useRef<() => void>(undefined);
+  const [recent] = useState(() => readMobileSearches());
   const pushed = useRef(false);
 
   const closeRef = useRef(onClose);
@@ -375,33 +433,20 @@ function SearchSheet({
   useEffect(() => {
     const node = dialogRef.current;
     if (!node) return;
+    const trigger = document.activeElement;
     if (!node.open) node.showModal();
-    history.pushState({ msv2: 1 }, "");
+    history.pushState({ ...history.state, msv2: 1 }, "");
     pushed.current = true;
-    function onPop() {
+    const onPop = () => {
       pushed.current = false;
-      closeRef.current();
-    }
+      node.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      if (pendingCommit.current) pendingCommit.current();
+      else closeRef.current();
+    };
     window.addEventListener("popstate", onPop);
-    // Belt and braces for fold and unfold: a modal <dialog> whose box is hidden
-    // makes the whole page inert. If that ever happens, close it. The draft
-    // lives in the parent, so the typed text is kept for the next open.
-    const media = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 768px)") : null;
-    function onWidth() {
-      requestAnimationFrame(() => {
-        if (!node || !node.open || !node.isConnected) return;
-        const box = node.getBoundingClientRect();
-        if (box.width >= 1 && box.height >= 1) return;
-        if (pushed.current) {
-          pushed.current = false;
-          history.back();
-        } else closeRef.current();
-      });
-    }
-    media?.addEventListener("change", onWidth);
     return () => {
       window.removeEventListener("popstate", onPop);
-      media?.removeEventListener("change", onWidth);
       if (node.open) node.close();
     };
   }, []);
@@ -415,26 +460,33 @@ function SearchSheet({
     onClose();
   }
 
-  const suggestions = localWhereSuggestions(typed);
   const cities = popularHomeCities(
     origin ? { lat: origin.lat, lng: origin.lng, label: origin.label || undefined } : undefined,
     locale === "fr" ? "fr" : "en",
   );
   const whereFilled = whereAnswer(draft);
-  const whenFilled = whenAnswer(draft, locale);
+  const whenFilled = draft.start ? t(START_COPY[draft.start]) : whenAnswer(draft, locale);
   const whoFilled = whoAnswer(draft, locale);
 
-  function chooseWhere(label: string, nearMe = false) {
-    onChange({ ...draft, where: label, nearMe, step: "where" });
-    setTyped(label);
-    setWhereFocus(false);
+  function chooseWhere(hit: ResolvedPlace, source: SearchSheetPlace["source"] = "manual") {
+    const selected = { ...hit, source };
+    setPlace(selected);
+    setLocationError(false);
+    onChange({ ...draft, where: hit.label, nearMe: source === "gps" });
+    return selected;
   }
 
   async function chooseNearMe() {
+    setAskLocation(false);
     const pos = await getDeviceLocation({ precise: true });
-    if (!pos) return;
+    setLocationConsent(pos ? "granted" : "denied");
+    if (!dialogRef.current?.open) return;
+    if (!pos || !isInCanada(pos.lat, pos.lng)) {
+      setLocationError(true);
+      return;
+    }
     const label = reverseGeocode(pos.lat, pos.lng) || t("nearMe");
-    chooseWhere(label, true);
+    chooseWhere({ lat: pos.lat, lng: pos.lng, label }, "gps");
   }
 
   function goNext() {
@@ -446,30 +498,36 @@ function SearchSheet({
     onChange(setStep(draft, next));
   }
 
-  async function submit(selection = draft) {
-    let next = selection;
-    let nearLabel = "";
-    if (selection.nearMe && !selection.where.trim()) {
-      const pos = await getDeviceLocation({ precise: true });
-      if (!pos) return;
-      nearLabel = reverseGeocode(pos.lat, pos.lng) || origin?.label || t("nearMe");
-      next = { ...selection, where: nearLabel };
-    } else if (selection.nearMe) {
-      nearLabel = selection.where.trim();
+  async function submit(selection = draft, selected = place) {
+    if (submitting) return;
+    setSubmitting(true);
+    const query = selection.where.trim();
+    const hit = selected?.label === query ? selected : query ? await resolveLocationQuery(query) : null;
+    if (!dialogRef.current?.open) return;
+    if (query && !hit && !isGenericCareQuery(query)) {
+      setLocationError(true);
+      setSubmitting(false);
+      onChange(setStep(selection, "where"));
+      return;
     }
+    const resolved: SearchSheetPlace | undefined = hit ? {
+      ...hit, label: postalSearchLabel(query) || hit.label,
+      source: selected?.label === query ? selected.source : "manual",
+    } : undefined;
+    const next = resolved ? { ...selection, where: resolved.label } : selection;
     const saved = rememberMobileSearch(recent, next);
     writeMobileSearches(saved);
-    setRecent(saved);
     void hapticLight();
-    onCommit(mobileSearchParams(next, nearLabel), next);
+    const commit = () => onCommit({ ...mobileSearchParams(next), km: next.km }, next, resolved);
+    if (pushed.current) {
+      pendingCommit.current = commit;
+      history.back();
+    } else commit();
   }
 
   const last = draft.step === "who";
   if (typeof document === "undefined") return null;
 
-  // Portalled to <body>: the results header that opens this sheet sits in an
-  // md:hidden wrapper, and a modal <dialog> inside it shrinks to 0x0 when a
-  // phone unfolds past 768px, leaving the page stuck behind it.
   return createPortal(
     <dialog
       ref={dialogRef}
@@ -478,7 +536,7 @@ function SearchSheet({
       data-ke="msv2-sheet"
       data-step={draft.step}
       className={cn(
-        "msv2-dialog fixed inset-x-0 bottom-0 z-50 m-0 mt-10 h-[calc(100dvh-2.5rem)] w-full max-w-none rounded-t-3xl border-0 bg-bg py-0 pl-[var(--ke-safe-left,0px)] pr-[var(--ke-safe-right,0px)] text-fg shadow-card md:px-0",
+        "msv2-dialog fixed inset-x-0 bottom-0 z-50 m-0 w-full max-w-none rounded-t-3xl border-0 bg-bg py-0 pl-[var(--ke-safe-left,0px)] pr-[var(--ke-safe-right,0px)] text-fg shadow-card md:px-0",
         reduce ? "motion-reduce:transition-opacity" : "transition-transform duration-300",
       )}
       onCancel={(event) => {
@@ -486,8 +544,8 @@ function SearchSheet({
         close();
       }}
     >
-      <div className="flex h-full flex-col">
-        <div className="flex justify-end px-4 pt-4">
+      <div className="flex max-h-[inherit] flex-col">
+        <div className="flex shrink-0 justify-end px-4 pt-4">
           <button
             type="button"
             data-ke="msv2-close"
@@ -498,7 +556,7 @@ function SearchSheet({
             <X className="size-5" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-28">
+        <div className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3">
           <StepCard
             open={draft.step === "where"}
             title={t("msv2Where")}
@@ -507,68 +565,77 @@ function SearchSheet({
             placeholder={t("msv2AddLocation")}
             onOpen={() => onChange(setStep(draft, "where"))}
           >
-            {whereFocus ? null : <p className="sr-only">{t("msv2Where")}</p>}
-            <label className="block">
-              {whereFocus ? null : (
-                <span className="mb-2 block text-2xl font-semibold" id={draft.step === "where" ? undefined : titleId}>
-                  {t("msv2Where")}
-                </span>
-              )}
-              <input
-                data-ke="msv2-where-input"
-                value={typed}
-                placeholder={t("msv2WherePh")}
-                aria-label={t("msv2Where")}
-                enterKeyHint="search"
-                autoComplete="off"
-                className="h-14 w-full rounded-2xl bg-bg px-4 text-base outline-none ring-1 ring-border"
-                onFocus={() => setWhereFocus(true)}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                  const where = suggestions[0]?.label ?? typed.trim();
-                  if (!where) return;
-                  event.preventDefault();
-                  void submit({ ...draft, where, nearMe: false });
+            <div data-ke="msv2-where-input">
+              <PlaceSearch
+                id={whereId}
+                value={draft.where}
+                onChange={(where) => {
+                  setPlace(undefined);
+                  setLocationError(false);
+                  onChange({ ...draft, where, nearMe: false });
                 }}
-                onChange={(event) => {
-                  setTyped(event.target.value);
-                  onChange({ ...draft, where: event.target.value, nearMe: false });
+                onResolved={chooseWhere}
+                onEnter={() => void submit()}
+                onEnterResolved={(hit) => {
+                  const selected = chooseWhere(hit);
+                  void submit({ ...draft, where: hit.label, nearMe: false }, selected);
+                }}
+                placeholder={t("msv2WherePh")}
+                ariaLabel={t("msv2Where")}
+                ariaDescribedBy={locationError ? `${whereId}-error` : undefined}
+                invalid={locationError}
+                origin={origin}
+                inputClassName="min-h-14 w-full rounded-2xl bg-bg px-4 text-base ring-1 ring-border"
+                emptyMenu={{
+                  title: t("whereSuggested"),
+                  nearby: t("nearMe"),
+                  nearbyHint: t("whereNearbyHint"),
+                  onNearby: () => {
+                    if (locationConsent === "granted") void chooseNearMe();
+                    else setAskLocation(true);
+                  },
+                  cities: cities.flatMap(({ q, label }) => {
+                    const hit = geocode(q || label);
+                    return hit ? [{ ...hit, label: q || label }] : [];
+                  }),
                 }}
               />
-            </label>
-            <div className="mt-3 space-y-1" data-ke="msv2-where-list">
-              {typed.trim().length < 2 ? (
-                <>
-                  <ListButton label={t("nearMe")} hint={t("whereNearbyHint")} onClick={() => void chooseNearMe()} />
-                  {recent.length ? <p className="px-1 pt-3 text-base font-semibold text-muted">{t("recentSearches")}</p> : null}
-                  {recent.map((item) => (
-                    <ListButton
-                      key={`${item.where}-${item.at}`}
-                      label={item.where}
-                      hint={[item.from, whoAnswer(savedToDraft(item), locale)].filter(Boolean).join(" · ")}
-                      onClick={() => {
-                        onChange({ ...savedToDraft(item), category: draft.category });
-                        setTyped(item.where);
-                        setWhereFocus(false);
-                      }}
-                    />
-                  ))}
-                  <p className="px-1 pt-3 text-base font-semibold text-muted">{t("whereSuggested")}</p>
-                  {cities.map((city) => (
-                    <ListButton key={city.slug} label={city.label} onClick={() => chooseWhere(city.q || city.label)} />
-                  ))}
-                </>
-              ) : (
-                suggestions.map((row) => (
-                  <ListButton
-                    key={row.label}
-                    label={row.label}
-                    hint={row.secondary}
-                    onClick={() => chooseWhere(row.label)}
-                  />
-                ))
-              )}
             </div>
+            {askLocation ? (
+              <div className="mt-3">
+                <LocationConsentCard onAllow={() => void chooseNearMe()} onLater={() => setAskLocation(false)} />
+              </div>
+            ) : null}
+            {locationError ? <p id={`${whereId}-error`} role="alert" className="mt-2 text-sm text-danger">{t("searchWhereNotFound")}</p> : null}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <RadiusField value={draft.km} onChange={(km) => onChange({ ...draft, km })} />
+              <div className="grid gap-1">
+                <label id={`${nameId}-label`} htmlFor={nameId} className="text-sm font-semibold">{t("searchDaycare")}</label>
+                <DaycareNameField
+                  id={nameId}
+                  labelId={`${nameId}-label`}
+                  value={draft.name}
+                  onChange={(name) => onChange({ ...draft, name })}
+                  placeholder={t("searchDaycareHint")}
+                  inputClassName="min-h-11 w-full rounded-xl bg-bg px-3 text-base ring-1 ring-border"
+                />
+              </div>
+            </div>
+            {recent.length ? (
+              <div className="mt-3 space-y-1">
+                <p className="px-1 text-base font-semibold text-muted">{t("recentSearches")}</p>
+                {recent.map((item) => (
+                  <ListButton key={`${item.where}-${item.at}`} label={item.where}
+                    onClick={() => {
+                      setPlace(undefined);
+                      setLocationError(false);
+                      const { where, from, dateFlex, schedule, counts } = savedToDraft(item);
+                      onChange({ ...draft, where, from, to: "", dateFlex, schedule, counts, start: "", nearMe: false });
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
           </StepCard>
 
           <StepCard
@@ -590,6 +657,13 @@ function SearchSheet({
                 label={t("msv2Flexible")}
                 onClick={() => onChange(applyDateFlex(draft, "two-weeks"))}
               />
+            </div>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {SEARCH_STARTS.map((start) => (
+                <Chip key={start} on={draft.start === start} label={t(START_COPY[start])}
+                  onClick={() => onChange({ ...draft, start: draft.start === start ? "" : start, from: "", to: "", dateFlex: "" })}
+                />
+              ))}
             </div>
             <MonthCalendar
               selected={draft.from}
@@ -685,7 +759,7 @@ function SearchSheet({
             <p className="sr-only">{childTotal(draft.counts)}</p>
           </StepCard>
         </div>
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-border bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-bg px-4 py-3 max-md:pb-[calc(0.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]">
           <button
             type="button"
             className="min-h-12 px-2 text-base font-semibold underline"
@@ -693,12 +767,14 @@ function SearchSheet({
               if (last) {
                 const cleared = { ...emptyMobileSearch(), category: draft.category };
                 onChange(cleared);
-                setTyped("");
+                setPlace(undefined);
+                setLocationError(false);
               } else if (draft.step === "when") {
-                onChange({ ...draft, from: "", to: "", dateFlex: "", schedule: "" });
+                onChange({ ...draft, from: "", to: "", start: "", dateFlex: "", schedule: "" });
               } else {
-                onChange({ ...draft, where: "", nearMe: false });
-                setTyped("");
+                onChange({ ...draft, where: "", name: "", nearMe: false, km: emptyMobileSearch().km });
+                setPlace(undefined);
+                setLocationError(false);
               }
             }}
           >
@@ -708,6 +784,7 @@ function SearchSheet({
             <button
               type="button"
               data-ke="msv2-search"
+              disabled={submitting}
               className="inline-flex h-12 min-w-36 items-center justify-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-fg"
               onClick={() => void submit()}
             >
@@ -765,6 +842,7 @@ function StepCard({
   }
   return (
     <section data-ke="msv2-open" className="rounded-3xl bg-bg p-4 shadow-card" aria-labelledby={titleId}>
+      <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>
   );

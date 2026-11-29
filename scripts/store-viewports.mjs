@@ -226,6 +226,15 @@ async function armField(page, base, path, selector, value) {
     window.__keFoldMark = "stay";
     return performance.timeOrigin;
   });
+  if (selector.includes("msv2-where-input")) {
+    const entry = page.locator("[data-search-entry]");
+    await page.waitForFunction(() => {
+      const pill = document.querySelector("[data-search-entry]");
+      return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
+    });
+    await entry.click();
+    await page.locator(selector).waitFor();
+  }
   const field = page.locator(selector).locator("visible=true").first();
   if (await field.isVisible().catch(() => false)) {
     await field.fill(value);
@@ -259,7 +268,7 @@ async function readLive(page, expect) {
 
 async function liveFold(page, base, problems) {
   try {
-    const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+    const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
     if (!armed.ok) {
       problems.push(`fold-live / ${armed.reason}`);
       return;
@@ -276,7 +285,7 @@ async function liveFold(page, base, problems) {
       const found = await readLive(page, {
         channel: "app",
         shape: expectedShape(step.width, step.height),
-        field: "[data-ke='where-field'] input",
+        field: "[data-ke='msv2-where-input'] input",
         value: "Winnipeg",
         cap: step.width >= 768 ? pageCap(step.width) : 0,
       });
@@ -331,7 +340,7 @@ async function liveFold(page, base, problems) {
 
 async function liveWindow(page, base, problems) {
   try {
-    const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+    const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
     if (!armed.ok) {
       problems.push(`win-live / ${armed.reason}`);
       return;
@@ -351,7 +360,7 @@ async function liveWindow(page, base, problems) {
       const found = await readLive(page, {
         channel,
         shape: expectedShape(step.width, step.height),
-        field: "[data-ke='where-field'] input",
+        field: "[data-ke='msv2-where-input'] input",
         value: "Winnipeg",
         cap: channel === "app" && step.width >= 768 ? pageCap(step.width) : 0,
       });
@@ -520,7 +529,7 @@ export async function runStoreViewportPass(browser, base, stores = STORE_GROUP_N
     if (group.store === "samsung") await liveFold(page, base, problems);
     if (group.store === "huawei") {
       try {
-        const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+        const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
         if (!armed.ok) problems.push(`matex-live / ${armed.reason}`);
         else {
           for (const step of [
@@ -533,7 +542,7 @@ export async function runStoreViewportPass(browser, base, stores = STORE_GROUP_N
             const found = await readLive(page, {
               channel: "app",
               shape: expectedShape(step.width, step.height),
-              field: "[data-ke='where-field'] input",
+              field: "[data-ke='msv2-where-input'] input",
               value: "Winnipeg",
               cap: step.width >= 768 ? pageCap(step.width) : 0,
             });
