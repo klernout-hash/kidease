@@ -10,9 +10,11 @@ test("search results use two columns at 744 px and three in full-width tablet la
 
 test("the mobile Where field keeps its accessible name and submits the top suggestion on Enter", () => {
   const sheet = readFileSync(new URL("../src/components/mobile-search-sheet.tsx", import.meta.url), "utf8");
-  const where = sheet.slice(sheet.indexOf('data-ke="msv2-where-input"'), sheet.indexOf('data-ke="msv2-where-list"'));
-  assert.match(where, /aria-label=\{t\("msv2Where"\)\}/);
-  assert.match(where, /event\.key !== "Enter" \|\| event\.nativeEvent\.isComposing/);
-  assert.match(where, /suggestions\[0\]\?\.label \?\? typed\.trim\(\)/);
-  assert.match(where, /submit\(\{ \.\.\.draft, where, nearMe: false \}\)/);
+  const where = sheet.slice(sheet.indexOf('data-ke="msv2-where-input"'), sheet.indexOf("<RadiusField value={draft.km}"));
+  const places = readFileSync(new URL("../src/components/place-search.tsx", import.meta.url), "utf8");
+  assert.match(where, /ariaLabel=\{t\("msv2Where"\)\}/);
+  assert.match(where, /onEnterResolved=\{\(hit\) =>/);
+  assert.match(where, /onEnter=\{\(\) => void submit\(\)\}/);
+  assert.match(places, /if \(e\.nativeEvent\.isComposing\) return/);
+  assert.match(places, /pick\(hits\[active\]!, true\)/);
 });

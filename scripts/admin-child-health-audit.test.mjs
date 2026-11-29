@@ -53,6 +53,7 @@ test("Admin health reads audit each record and fail closed if the audit write fa
       "@tanstack/react-start": { createServerFn },
       "@/lib/auth/middleware": { authMiddleware: Symbol("authenticated") },
       "@/lib/db": { getSql: async () => sql },
+      "@/lib/immunization-share": { SHARED_IMMUNIZATION_RECORDS_SQL: "select null::text as child_id where false" },
       "@/lib/child-health-crypto": { openHealth: (value) => value },
       "@/lib/child-health-access": { canReadChildHealth, healthLogFields },
       "@/lib/server/child-access-log": audit,

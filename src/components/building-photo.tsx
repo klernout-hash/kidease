@@ -12,7 +12,13 @@ import {
   srcsetWidthsFor,
 } from "@/lib/photo";
 import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
-import { isFailedPhotoUrl, isStockListingPhoto, rememberFailedPhoto, safeListingImageSrc } from "@/lib/listing-photo";
+import {
+  isFailedPhotoUrl,
+  isStockListingPhoto,
+  listingImageSrcAttribute,
+  rememberFailedPhoto,
+  safeListingImageSrc,
+} from "@/lib/listing-photo";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
@@ -217,7 +223,8 @@ export function BuildingPhoto({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur, skipTransform, broken, delivered]);
 
-  if (broken) {
+  const paint = listingImageSrcAttribute(delivered);
+  if (broken || !paint) {
     return (
       <ListingPhotoFallback
         claim={claim}
@@ -232,7 +239,7 @@ export function BuildingPhoto({
       {loaded ? null : <ListingPhotoFallback quiet className="absolute inset-0 size-full" />}
       <img
         ref={ref}
-        src={delivered}
+        src={paint}
         srcSet={!skipTransform ? photoSrcSet(ready, srcsetWidthsFor(width)) : undefined}
         sizes={sizes}
         width={width}

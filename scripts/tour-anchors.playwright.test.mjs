@@ -1,5 +1,5 @@
 /**
- * Anchor targets for the guided tour. The bubble must point at the city field,
+ * Anchor targets for the guided tour. The bubble must point at the search pill,
  * and a replay from Help must open that tour from step 1 even after it was seen.
  * Geometry runs in Chromium when the browser is installed. The decisions run either way.
  */
@@ -20,28 +20,9 @@ import {
   welcomeSlides,
 } from "../src/lib/first-run.ts";
 
-const DESKTOP = `<!doctype html><meta charset="utf-8"><body style="margin:0">
-<div style="display:none"><button data-tour="search-where" style="width:320px;height:56px">Trouvez une garderie</button></div>
-<form data-tour="parent-search" style="display:flex;width:960px;height:56px;margin:24px">
-  <div data-tour="search-where" id="where" style="width:320px;height:56px">Where</div>
-  <div id="when" style="width:320px;height:56px">Care schedule</div>
-  <div id="name" style="width:276px;height:56px">Daycare</div>
-  <button data-ke="search-submit" style="width:44px;height:44px">Search</button>
-</form>
+const SEARCH_PILL = `<!doctype html><meta charset="utf-8"><body style="margin:0">
+<button data-tour="search-where" data-search-entry style="display:block;width:min(100%,45rem);height:56px;margin:auto">Find child care near you</button>
 <button data-ke="help-button" style="width:72px;height:44px">Help</button>
-</body>`;
-
-const PHONE_STACK = `<!doctype html><meta charset="utf-8"><body style="margin:0">
-<form data-tour="parent-search" style="display:flex;flex-direction:column;width:350px">
-  <div data-tour="search-where" id="where" style="height:56px">Où</div>
-  <div id="when" style="height:56px">Horaire</div>
-  <div id="name" style="height:56px">Garderie</div>
-</form>
-</body>`;
-
-const PHONE_PILL = `<!doctype html><meta charset="utf-8"><body style="margin:0">
-<div style="display:none"><form data-tour="parent-search" style="width:960px;height:56px"><div data-tour="search-where" style="width:320px;height:56px">Where</div></form></div>
-<button data-tour="search-where" data-ke="msv2-pill" id="pill" style="display:flex;width:350px;height:56px">Trouvez une garderie près de chez vous</button>
 </body>`;
 
 const HELP = `<!doctype html><meta charset="utf-8"><body style="margin:0">
@@ -101,7 +82,7 @@ test("replay from Help starts the home tour, and a seen tour still opens", () =>
   assert.equal(presentCoachSteps(welcomeSlides(WELCOME_PARENT), (selector) => selector.includes("help-button")).length, 0);
 });
 
-test("the search step anchors the city field on desktop and phone", async (t) => {
+test("the search step anchors the pill on desktop and phone", async (t) => {
   let browser;
   try {
     browser = await launch();
@@ -116,36 +97,16 @@ test("the search step anchors the city field on desktop and phone", async (t) =>
   try {
     const slides = welcomeSlides(WELCOME_PARENT);
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.setContent(DESKTOP);
-    const desktop = await measure(page, [...selectorsFor(slides), '[data-tour="parent-search"]', "#when"]);
-    const present = presentFrom(desktop);
-    assert.equal(openingAnchor(slides, present), SEARCH_WHERE_ANCHOR);
-    const where = firstBox(desktop, SEARCH_WHERE_ANCHOR);
-    const bar = firstBox(desktop, '[data-tour="parent-search"]');
-    const when = firstBox(desktop, "#when");
-    assert.ok(where && bar && when);
-    const whereCentre = where.left + where.width / 2;
-    const barCentre = bar.left + bar.width / 2;
-    assert.ok(whereCentre < bar.left + bar.width * 0.4, `where centre ${whereCentre} is not in the left of the bar`);
-    assert.ok(Math.abs(whereCentre - barCentre) > 80, "arrow must not sit on the middle of the bar");
-    assert.ok(whereCentre < when.left, "where field stays left of care schedule");
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.setContent(PHONE_STACK);
-    const stack = await measure(page, [SEARCH_WHERE_ANCHOR, '[data-tour="parent-search"]', "#when"]);
-    const stackedWhere = firstBox(stack, SEARCH_WHERE_ANCHOR);
-    const stackedBar = firstBox(stack, '[data-tour="parent-search"]');
-    assert.ok(stackedWhere && stackedBar);
-    assert.ok(stackedWhere.top <= stackedBar.top + 1);
-    assert.ok(stackedWhere.height < stackedBar.height / 2, "phone stack must not highlight the whole bar");
-    assert.equal(openingAnchor(slides, presentFrom(stack)), SEARCH_WHERE_ANCHOR);
-
-    await page.setContent(PHONE_PILL);
-    const pill = await measure(page, [SEARCH_WHERE_ANCHOR]);
-    const pillBox = firstBox(pill, SEARCH_WHERE_ANCHOR);
-    assert.ok(pillBox);
-    assert.ok(pillBox.width < 400, "phone pill is the where control, not the hidden desktop bar");
-    assert.equal(openingAnchor(slides, presentFrom(pill)), SEARCH_WHERE_ANCHOR);
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.setContent(SEARCH_PILL);
+      const pageBoxes = await measure(page, [SEARCH_WHERE_ANCHOR]);
+      const pill = firstBox(pageBoxes, SEARCH_WHERE_ANCHOR);
+      assert.ok(pill);
+      assert.equal(pill.width, Math.min(720, width));
+      assert.equal(pill.left + pill.width / 2, width / 2);
+      assert.equal(openingAnchor(slides, presentFrom(pageBoxes)), SEARCH_WHERE_ANCHOR);
+    }
 
     await page.setContent(HELP);
     const help = await measure(page, selectorsFor(slides));

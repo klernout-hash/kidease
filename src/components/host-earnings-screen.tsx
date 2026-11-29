@@ -40,7 +40,7 @@ export function HostEarningsScreen({ initial }: { initial?: EarningsResult | nul
   const empty = Boolean(desk && desk.paid.length === 0 && desk.upcoming.length === 0 && !showChart);
 
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-10 pt-4" data-ke="host-earnings">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="host-earnings">
       <EarningsHeader title={t("earningsTitle")} back={{}} gear />
 
       {data == null && mounted ? <SoftSkeleton /> : null}

@@ -523,7 +523,8 @@ export const auth = betterAuth({
       }
       if (body?.provider !== "facebook") return;
       if (body && "scopes" in body) delete body.scopes;
-      const host = ctx.request?.headers.get("host");
+      // Native OAuth starts through auth.api with headers and no Request.
+      const host = ctx.request?.headers.get("host") ?? ctx.headers?.get("host");
       if (!facebookRedirectUri(host)) {
         throw APIError.from("BAD_REQUEST", {
           message: FACEBOOK_HOST_UNAVAILABLE,

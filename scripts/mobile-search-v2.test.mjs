@@ -1,3 +1,4 @@
+import { register } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -5,14 +6,15 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { FLAG_DEFAULTS } from "../src/lib/flags.ts";
 import { mobileSearchV2Enabled } from "../src/lib/features.ts";
+import { suggestLocalPlaces } from "../src/lib/place-suggest.ts";
 import { geocode } from "../src/lib/geo.ts";
 import { indexedPlaceQuery, originFromSearchQuery } from "../src/lib/search-query.ts";
-import {
+register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
+const {
   applyDateFlex,
   changeCount,
   draftFromParams,
   emptyMobileSearch,
-  localWhereSuggestions,
   mobileSearchParams,
   nextStep,
   rememberMobileSearch,
@@ -23,7 +25,7 @@ import {
   whenAnswer,
   whereAnswer,
   whoAnswer,
-} from "../src/lib/mobile-search-v2.ts";
+} = await import("../src/lib/mobile-search-v2.ts");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -35,25 +37,20 @@ function draft(patch) {
   return { ...emptyMobileSearch(), ...patch, counts: { ...emptyMobileSearch().counts, ...(patch.counts || {}) } };
 }
 
-test("FEATURE_MOBILE_SEARCH_V2 stays off and the old search stays in the tree", () => {
+test("FEATURE_MOBILE_SEARCH_V2 defaults off for the results card variant", () => {
   assert.equal(FLAG_DEFAULTS.FEATURE_MOBILE_SEARCH_V2, false);
   assert.equal(mobileSearchV2Enabled({}), false);
   assert.equal(mobileSearchV2Enabled({ FEATURE_MOBILE_SEARCH_V2: "1" }), true);
   assert.match(src(".env.example"), /^FEATURE_MOBILE_SEARCH_V2=0$/m);
-  const home = src("src/routes/index.tsx");
   const search = src("src/routes/search.tsx");
   const sheet = src("src/components/mobile-search-sheet.tsx");
-  assert.match(home, /boot\.mobileSearchV2 \?/);
-  assert.match(home, /ExploreSearchBar/);
-  assert.match(home, /readMobileSearchV2/);
   assert.match(search, /boot\.mobileSearchV2 \?/);
-  assert.match(search, /ExploreSearchBar/);
+  assert.match(search, /MobileSearchResults/);
   assert.match(search, /withPaintBudget\(/);
   assert.match(search, /indexedPlaceQuery/);
   assert.match(search, /SQL_SETTLE_MS/);
   assert.match(search, /readMobileSearchV2/);
-  assert.doesNotMatch(sheet, /google-places|suggestPlaces/);
-  assert.match(sheet, /localWhereSuggestions/);
+  assert.match(sheet, /<PlaceSearch/);
   assert.match(sheet, /data-ke="msv2-pill"/);
   assert.match(sheet, /data-ke="msv2-sheet"/);
 });
@@ -129,9 +126,9 @@ test("Winnipeg and a postal code stay on the existing search index", () => {
   assert.equal(round.where, "Winnipeg");
   assert.equal(round.schedule, "full-time");
   assert.equal(round.counts.toddler, 1);
-  const suggestions = localWhereSuggestions("Winnipeg");
+  const suggestions = suggestLocalPlaces("Winnipeg");
   assert.ok(suggestions.some((row) => /Winnipeg/i.test(row.label)));
-  assert.ok(localWhereSuggestions("R3T").length > 0);
+  assert.ok(suggestLocalPlaces("R3T").length > 0);
 });
 
 test("recent searches keep the last five and do not use the old key", () => {
