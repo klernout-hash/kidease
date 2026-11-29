@@ -146,7 +146,7 @@ export function userAgentForStoreBuild(
   return `${next} ${token}`;
 }
 
-/** Hide Google sign-in when this WebView already learned Play services are missing. */
+/** Record Play Services availability for native features such as push. */
 export function userAgentWithPlayServices(agent: string | null | undefined, available: boolean): string {
   const next = String(agent || "")
     .replaceAll(NO_GMS_UA_TOKEN, "")

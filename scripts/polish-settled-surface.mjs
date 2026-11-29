@@ -34,7 +34,7 @@ export function inspectSearchGeography() {
     path: location.pathname,
     query: new URLSearchParams(location.search).get("q") || "",
     headings: [...document.querySelectorAll("h1")].filter(shown).map(text),
-    whereValues: [...document.querySelectorAll('[data-ke="where-field"] input,[data-ke="msv2-where-input"]')].filter(shown).map((node) => node.value),
+    whereValues: [...document.querySelectorAll('[data-ke="msv2-where-input"] input')].filter(shown).map((node) => node.value),
     distanceLabels,
     distanceLabelCount: distanceLabels.length,
   };

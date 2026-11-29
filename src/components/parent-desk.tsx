@@ -24,7 +24,7 @@ import { getFamily } from "@/lib/server/family";
 import { acceptShortlistShare } from "@/lib/server/parent-tracker";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import type { LeadRequest } from "@/lib/lead-requests";
-import { parentRequestRows, parentTourCounts, selectParentTours } from "@/lib/parent-request-rows";
+import { parentRequestRows } from "@/lib/parent-request-rows";
 import { listTourRequests } from "@/lib/server/tours";
 import { listLeadRequests } from "@/lib/server/lead-requests";
 import { listParentBills } from "@/lib/server/billing";
@@ -629,9 +629,8 @@ export function ParentDesk({
 
   return (
     <DeskShell desk="parent" active={tab === "subscription" ? "upgrade" : tab} onSelect={selectTab}>
-      <p className="text-muted" data-ke="parent-identity" data-user-id={user.id}>
-        {user.displayName ?? user.primaryEmail}
-      </p>
+      {/* Hook for e2e only. No visible name or email under the title. */}
+      <span className="sr-only" data-ke="parent-identity" data-user-id={user.id} aria-hidden="true" />
 
       {contentTab === "explore" ? (
         <>
@@ -761,7 +760,6 @@ export function ParentDesk({
                 <Suspense fallback={<div className="ke-skel h-24 rounded-xl" aria-hidden="true" />}>
                   <ParentRequestsList
                     items={parentRequestRows({ leads, tours, bookings })}
-                    tourCounts={parentTourCounts(selectParentTours(tours, new Date()))}
                   />
                 </Suspense>
               )}

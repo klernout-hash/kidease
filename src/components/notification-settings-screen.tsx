@@ -12,7 +12,7 @@ export function NotificationSettingsScreen() {
   const { user, isPending } = useCurrentUserState();
 
   return (
-    <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-10 pt-6" data-ke="notification-settings">
+    <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-5 pt-6" data-ke="notification-settings">
       <Link to="/menu" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
         {copy.back}
       </Link>

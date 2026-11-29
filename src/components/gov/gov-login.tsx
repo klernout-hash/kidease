@@ -50,7 +50,7 @@ function GovAppNote({ locale }: { locale: GovLocale }) {
   const { user, isPending } = useCurrentUserState();
   return (
     <main
-      className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+      className="mx-auto flex w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[calc(1.25rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
       data-ke="gov-native-note"
     >
       <p className="text-sm font-semibold text-primary">KidEase</p>
@@ -183,7 +183,7 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
   }
 
   return (
-    <div className="w-full min-h-dvh overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+    <div className="w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
       <header className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-4">
         <p className="font-display text-lg">KidEase</p>
         <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg px-4 pb-16" data-ke="gov-login">
+      <main className="mx-auto w-full max-w-lg px-4 pb-5" data-ke="gov-login">
         <p className="text-sm font-medium text-muted">{copy.what}</p>
         <h1 className="mt-1 font-display text-3xl">{copy.loginTitle}</h1>
         <p className="mt-2 text-base">{copy.why}</p>
@@ -274,7 +274,7 @@ export function AccountUnavailableNote({ locale }: { locale: GovLocale }) {
   const home = locale === "fr" ? "/fr" : "/";
   return (
     <main
-      className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+      className="mx-auto flex w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[calc(1.25rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
       data-ke="account-unavailable"
     >
       <p className="text-sm font-semibold text-primary">KidEase</p>

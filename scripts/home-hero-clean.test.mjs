@@ -66,23 +66,13 @@ test("home keeps a single trust disclaimer and the police-check wording", () => 
 });
 
 test("home search bar is a slim pill with a claim strip and a daycare header pill", () => {
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const home = src("src/routes/index.tsx");
   const fr = src("src/routes/fr.index.tsx");
   const shell = src("src/components/shell.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   const strip = src("src/components/hero-claim-strip.tsx");
-  assert.match(bar, /lg:h-\[56px\]/);
-  assert.match(bar, /whitespace-nowrap text-\[16px\] font-semibold leading-5 text-fg/);
-  assert.match(bar, /!text-\[12px\] font-normal leading-4 text-muted/);
-  assert.match(bar, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,1fr\)_minmax\(0,1fr\)_auto\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[2\.4\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[0\.85\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[1\.05\]/);
-  assert.match(bar, /lg:before:w-px/);
-  assert.match(bar, /quiet=\{prominent\}/);
-  assert.match(bar, /prominent \? "size-\[44px\]"/);
-  assert.match(home, /max-w-\[960px\]/);
+  assert.match(bar, /max-w-\[45rem\]/);
   assert.match(home, /data-ke="home-hero-pills"[\s\S]*?<HeroClaimStrip/);
   assert.match(fr, /<HomePage/);
   assert.match(fr, /pageSeoHead\(MARKETING_PAGE_SEO_FR\.home\)/);
@@ -128,15 +118,12 @@ test("header leaves tour requests on listings and keeps the daycare journey in t
 });
 
 test("search control has a Search button, radius, and no Care schedule subtitle", () => {
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const home = src("src/routes/index.tsx");
-  assert.match(bar, /data-ke="search-submit"/);
+  assert.match(bar, /data-ke="msv2-search"/);
   assert.match(bar, /t\("searchSubmit"\)/);
-  assert.match(bar, /data-ke="search-radius"/);
-  assert.match(bar, /data-ke="where-field"/);
-  assert.match(bar, /data-ke="where-controls"/);
-  assert.doesNotMatch(bar, /whenFilled \? whenLabel : t\("searchWhen"\)/);
-  assert.match(home, /onRadiusChange=\{setRadiusKm\}/);
+  assert.match(bar, /data-ke="msv2-radius"/);
+  assert.match(bar, /data-ke="msv2-where-input"/);
   assert.doesNotMatch(home, /displayDistance\(radiusKm/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /searchSubmit: "Search"/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /searchSubmit: "Rechercher"/);

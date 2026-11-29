@@ -144,8 +144,8 @@ export function parentTourBucket(tour: SelectableTour, now: Date): ParentTourBuc
 
 /**
  * Splits a parent's tours into upcoming, still-open, and past.
- * Home "Next tour", the Requests and Enrolled tabs, and the tour calendar all
- * read this, so their counts agree for the same list.
+ * Home and the tour calendar use these groups to select upcoming visits.
+ * The Requests tab counts the statuses on its complete list of request rows.
  */
 export function selectParentTours<T extends SelectableTour>(
   tours: readonly T[] | null | undefined,

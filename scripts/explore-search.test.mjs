@@ -58,21 +58,17 @@ test("explore search helpers parse dates, names, and compact query params", () =
   assert.equal(formatExploreDateRange("2026-09-15", "2026-10-01", "en").includes("15"), true);
 });
 
-test("Explore search bar is an Airbnb-style pill wired to /search params", () => {
-  const bar = src("src/components/explore-search-bar.tsx");
+test("The single search panel is wired to /search params", () => {
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const search = src("src/routes/search.tsx");
   const home = src("src/routes/index.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
 
-  assert.match(bar, /searchWhere/);
-  assert.match(bar, /searchWhen/);
   assert.match(bar, /searchDaycare/);
   assert.match(bar, /rounded-full bg-primary/);
   assert.match(bar, /SEARCH_STARTS/);
-  assert.match(bar, /searchWhenHint/);
-  assert.match(bar, /lg:flex-row/);
 
-  assert.match(search, /ExploreSearchBar/);
+  assert.match(search, /MobileSearchResults/);
   assert.match(search, /parseExploreSearchFields/);
   assert.match(search, /coerceSearchText\(incomingRaw\.q\)/);
   assert.match(search, /normalizeSearchResultFilters/);
@@ -84,11 +80,7 @@ test("Explore search bar is an Airbnb-style pill wired to /search params", () =>
   assert.match(search, /setView\(view === "map" \? "list" : "map"\)/);
   assert.match(search, /setFilters/);
 
-  assert.match(home, /ExploreSearchBar/);
-  assert.match(copy, /searchWhereHint: "Search destinations"/);
-  assert.match(copy, /searchWhenHint: "Start date"/);
-  assert.match(copy, /searchWhereHint: "Chercher une destination"/);
-  assert.match(copy, /searchWhenHint: "Date de début"/);
+  assert.match(home, /MobileSearchHome/);
   assert.match(copy, /searchDaycareHint: "Search by name"/);
 });
 
@@ -101,13 +93,11 @@ test("a start date in the next 14 days asks for a confirmed opening", () => {
   assert.equal(dateAsksForOpenSpot("2026-09-28", now), false);
   assert.equal(startWindowForDate("2026-09-30", now), "now");
   assert.equal(startWindowForDate("2026-10-20", now), "next-month");
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const search = src("src/routes/search.tsx");
-  assert.match(bar, /data-ke="when-calendar"/);
+  assert.match(bar, /<MonthCalendar/);
   assert.match(search, /start: incoming\.start, needBy, name: nameQuery/);
   assert.match(src("src/lib/search-result-filters.ts"), /dateAsksForOpenSpot\(filters\.needBy, new Date\(now\)\) && vacancy\.kind !== "open"/);
-  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /searchWhenNote:/);
-  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /confirmed opening/);
 });
 
 test("the shared result set combines name, age, and near-date opening predicates without reordering", () => {
@@ -145,7 +135,7 @@ test("daycare name search lists public records, not only the current radius", ()
   assert.match(srcName, /DAYCARE_NAME_MATCH_LIMIT = 40/);
   assert.match(field, /data-ke="daycare-name-hits"/);
   assert.match(field, /to="\/daycare\/\$slug"/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /DaycareNameField/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /DaycareNameField/);
 });
 
 test("a city hub shows the city with a capital letter", () => {
@@ -165,13 +155,11 @@ test("the combined guest helper supports names but the separate place fields do 
   const home = src("src/routes/index.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.doesNotMatch(home, /guestHeroSearch|homeName\.trim\(\) \|\| typed/);
-  assert.match(home, /const hit = await applyPlace\(typed, resolved\);\s*if \(!hit\) return false/);
   const search = src("src/routes/search.tsx");
   const handler = search.slice(search.indexOf("async function applyQuery"), search.indexOf("function followDevice"));
   assert.match(handler, /return false;/);
   assert.doesNotMatch(handler, /name: label/);
   assert.match(handler, /name: nameQuery/);
-  assert.match(home, /name: homeName/);
   assert.match(copy, /locationPh: "Address, city, postal code, or daycare"/);
   assert.match(copy, /locationPh: "Adresse, ville, code postal ou garderie"/);
 });
