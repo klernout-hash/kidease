@@ -33,7 +33,8 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
     captures: [],
   };
   try {
-    for (const locale of ["en", "fr"]) for (const look of ["classic", "clean"]) {
+    const look = "clean";
+    for (const locale of ["en", "fr"]) {
       for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
         const height = width === 390 ? 844 : 900;
         const path = locale === "fr" ? "/fr/get-app" : "/get-app";
@@ -49,7 +50,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
             localStorage.setItem("kidease-analytics-consent", "denied");
           }, { locale, theme });
           const page = await context.newPage();
-          const response = await page.goto(new URL(`${path}?look=${look}`, base).href, { waitUntil: "domcontentloaded", timeout: 45000 });
+          const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: 45000 });
           row.status = response?.status() ?? 0;
           assert.equal(row.status, 200, `${file}: public route HTTP status`);
           row.url = page.url();
@@ -57,7 +58,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
           assert.equal(new URL(page.url()).pathname, path);
           await page.locator("main [data-ke='app-store-status']").waitFor({ state: "visible" });
           await page.locator("#stores").waitFor({ state: "visible" });
-          await page.waitForFunction(({ theme, look }) => document.documentElement.dataset.resolvedTheme === theme && (document.documentElement.dataset.look || "classic") === look, { theme, look });
+          await page.waitForFunction(({ theme, look }) => document.documentElement.dataset.resolvedTheme === theme && document.documentElement.dataset.look === look, { theme, look });
           await page.evaluate(() => document.fonts.ready);
           await page.locator("#stores").scrollIntoViewIfNeeded();
           await page.waitForFunction(() => [...document.querySelectorAll("#stores img")].every((img) => img.complete && img.naturalWidth > 0));
@@ -67,7 +68,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
             const panels = [document.querySelector("main [data-ke='app-store-status']"), document.querySelector("#stores")];
             return {
               width: innerWidth, height: innerHeight, language: document.documentElement.lang, clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth,
-              dpr: devicePixelRatio, theme: document.documentElement.dataset.resolvedTheme, look: document.documentElement.dataset.look || "classic",
+              dpr: devicePixelRatio, theme: document.documentElement.dataset.resolvedTheme, look: document.documentElement.dataset.look,
               panels: panels.map((panel) => {
                 const tiles = [...panel.querySelectorAll("li")];
                 const huawei = tiles.find((li) => li.textContent.includes("Huawei AppGallery"));
@@ -108,7 +109,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
         }
       }
     }
-    assert.equal(manifest.captures.length, 16);
+    assert.equal(manifest.captures.length, 8);
     return { skipped: false, captures: manifest.captures.length };
   } finally {
     writeFileSync(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");

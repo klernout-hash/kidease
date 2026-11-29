@@ -16,6 +16,7 @@ test("phone and tablet portrait get tabs; tablet landscape and desktop get the s
     "390x844": "tabs",
     "820x1180": "tabs",
     "951x669": "rail",
+    "960x800": "tabs",
     "1080x960": "side",
     "1200x1920": "tabs",
     "1180x820": "side",

@@ -3336,7 +3336,7 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   bottom: calc(6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
 }
 /* Wide foldables use a leading rail to leave room around the crease. */
-@media (900px <= width < 1024px) and (min-aspect-ratio: 6/5) {
+@media (900px <= width < 1024px) and (aspect-ratio > 6/5) {
   html[data-channel="app"] {
     --ke-rail-w: 5.5rem;
   }

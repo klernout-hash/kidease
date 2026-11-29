@@ -170,7 +170,7 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   // N-47: same entries in every pose. 1024+ and wider than tall: the one sidebar.
   // A wide foldable keeps its leading rail. Other compact views use bottom tabs.
   assert.match(css, /@media \(min-width: 1024px\) and \(aspect-ratio > 1\/1\) \{\s*\[data-ke="app-tab-bar"\],[\s\S]*?display: none !important;/);
-  assert.match(css, /@media \(900px <= width < 1024px\) and \(min-aspect-ratio: 6\/5\) \{\s*html\[data-channel="app"\] \{\s*--ke-rail-w: 5\.5rem;/);
+  assert.match(css, /@media \(900px <= width < 1024px\) and \(aspect-ratio > 6\/5\) \{\s*html\[data-channel="app"\] \{\s*--ke-rail-w: 5\.5rem;/);
 
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*html\[data-channel="app"\] \[data-ke="app-tab-bar"\],/);
   assert.doesNotMatch(css, /orientation:\s*(landscape|portrait)/);

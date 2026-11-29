@@ -2250,8 +2250,8 @@ try {
       await runSignedInSessions(page, base);
     } else if (args.desktopVisualOnly) {
       const appStores = await captureAppStoreAvailability(browser, base, join(root, "artifacts/e2e/desktop-actual/app-store-availability"));
-      record("app-store-availability", appStores.skipped || appStores.captures === 16, {
-        note: appStores.skipped ? appStores.reason : "EN/FR, 390/1280, classic/clean, light/dark; actual public routes",
+      record("app-store-availability", appStores.skipped || appStores.captures === 8, {
+        note: appStores.skipped ? appStores.reason : "EN/FR, 390/1280, clean look, light/dark; actual public routes",
       });
       const desktopProblems = await runDesktopVisualPass(browser, base);
       record("desktop-visual", desktopProblems.length === 0, {

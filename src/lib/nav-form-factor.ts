@@ -18,7 +18,7 @@ export type NavFormFactor = "tabs" | "rail" | "side";
 /** A portrait or square window keeps the bottom tabs. */
 export function navFormFactor(width: number, height: number, microsoftStore = false): NavFormFactor {
   if (width >= SIDE_NAV_MIN_WIDTH && (microsoftStore || width > height)) return "side";
-  if (width >= 900 && width < SIDE_NAV_MIN_WIDTH && height > 0 && width / height >= 6 / 5) return "rail";
+  if (width >= 900 && width < SIDE_NAV_MIN_WIDTH && height > 0 && width / height > 6 / 5) return "rail";
   return "tabs";
 }
 
