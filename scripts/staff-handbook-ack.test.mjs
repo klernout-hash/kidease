@@ -25,6 +25,7 @@ import {
 } from "../src/lib/staff-handbook-ack.ts";
 import {
   HANDBOOK_FOOTER_EN,
+  HANDBOOK_RETENTION_YEARS,
   handbookContentSha256,
   withHandbookFooter,
 } from "../src/lib/staff-handbook.ts";
@@ -380,9 +381,20 @@ test("access table: team status list", () => {
   assert.deepEqual(gate("provider", member("owner", null), list), { ok: true });
   assert.deepEqual(
     gate("provider", member("manager", "manager"), list),
-    forbidden,
-    "manager without grant",
+    { ok: true },
+    "manager preset sees team status the same as the owner",
   );
+  assert.deepEqual(
+    gate("provider", member("manager", null), list),
+    { ok: true },
+    "legacy manager row with no preset",
+  );
+  assert.deepEqual(
+    gate("provider", member("manager", "custom", { ...MANAGER_GRANTS, handbook: "none" }), list),
+    forbidden,
+    "an owner can lower one manager with a custom grant",
+  );
+  assert.deepEqual(gate("provider", member("staff", "lead"), list), forbidden, "lead 403");
   const granted = member("manager", "custom", { ...MANAGER_GRANTS, handbook: "view" });
   assert.deepEqual(gate("provider", granted, list), { ok: true }, "manager with handbook view");
   assert.deepEqual(
@@ -398,7 +410,7 @@ test("access table: team status list", () => {
     "config can turn managers off",
   );
   assert.deepEqual(
-    gate("provider", member("manager", "manager"), list, {
+    gate("provider", member("manager", "custom", { ...MANAGER_GRANTS, handbook: "none" }), list, {
       config: {
         ...DEFAULT_HANDBOOK_ACK_ACCESS,
         managerTeamGrant: { area: "documents", level: "view" },
@@ -406,6 +418,13 @@ test("access table: team status list", () => {
     }),
     { ok: true },
     "the grant is config, not hard-coded",
+  );
+  assert.deepEqual(
+    gate("provider", member("manager", "manager"), list, {
+      config: { ...DEFAULT_HANDBOOK_ACK_ACCESS, managerTeamGrant: null },
+    }),
+    forbidden,
+    "config can still turn the manager preset off",
   );
   for (const role of ["guest", "parent", "government", "admin", "support", "support_lead"]) {
     assert.deepEqual(gate(role, ownerOnly, list), nf, role);
@@ -432,6 +451,11 @@ test("access table: records and receipts are private to the person and the owner
     gate("provider", granted, record("mM")),
     nf,
     "manager never opens others by default",
+  );
+  assert.deepEqual(
+    gate("provider", member("manager", "manager"), record("mM")),
+    nf,
+    "manager preset still does not open others' records by default",
   );
   assert.deepEqual(
     gate("provider", granted, record("mA", "mA")),
@@ -505,12 +529,24 @@ test("reminder schedule: due −3, due, +7, +14 by default; config overrides; no
   assert.deepEqual(sanitizeReminderConfig(null), DEFAULT_HANDBOOK_REMINDERS);
 });
 
-test("retention is input only: no value means keep", () => {
-  assert.equal(handbookAckRetentionEndsOn("2026-11-28T15:30:00Z", null), null);
-  assert.equal(handbookAckRetentionEndsOn("2026-11-28T15:30:00Z", undefined), null);
-  assert.equal(handbookAckRetentionEndsOn("2026-11-28T15:30:00Z", 0), null);
-  assert.equal(handbookAckRetentionEndsOn("2026-11-28T15:30:00Z", 30), "2026-12-28");
-  assert.doesNotMatch(read("src/lib/staff-handbook-ack.ts"), /RETENTION[A-Z_]*\s*=/);
+test("retention: 7 years by default (HR-01 constant), override can only make it longer", () => {
+  assert.equal(HANDBOOK_RETENTION_YEARS, 7);
+  const signed = "2026-11-28T15:30:00Z";
+  assert.equal(handbookAckRetentionEndsOn(signed), "2033-11-28");
+  assert.equal(handbookAckRetentionEndsOn(signed, null), "2033-11-28");
+  assert.equal(handbookAckRetentionEndsOn(signed, undefined), "2033-11-28");
+  assert.equal(handbookAckRetentionEndsOn(signed, 0), "2033-11-28", "bad override uses the default");
+  assert.equal(handbookAckRetentionEndsOn(signed, -5), "2033-11-28");
+  assert.equal(handbookAckRetentionEndsOn(signed, 1.5), "2033-11-28");
+  assert.equal(handbookAckRetentionEndsOn(signed, 30), "2033-11-28", "never shorter than 7 years");
+  assert.equal(handbookAckRetentionEndsOn(signed, 3650), "2036-11-25", "a longer override wins");
+  assert.equal(handbookAckRetentionEndsOn("2024-02-29T10:00:00Z"), "2031-03-01");
+  assert.equal(handbookAckRetentionEndsOn("not a date"), null, "bad date: keep");
+  const src = read("src/lib/staff-handbook-ack.ts");
+  assert.doesNotMatch(src, /RETENTION[A-Z_]*\s*=/, "uses the HR-01 constant, no second one");
+  assert.match(src, /handbookRetentionUntil/);
+  assert.match(src, /Staff read and sign on their own staff page/);
+  assert.match(src, /not on `desk=employees`/);
 });
 
 test("receipt data: the footer hash equals content_sha256 in the DB", async () => {

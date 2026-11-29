@@ -7,15 +7,25 @@
  * unverified (HR-03 facts table #1). The wording only says "I have read" this
  * exact version.
  *
- * Not decided yet by Kyle, so passed in as config and never a constant here:
- * reminder timings (a default is offered, callers override it), how long
- * records are kept (no default at all), and whether managers may open other
- * people's records (off unless the caller turns it on).
+ * Kyle's decisions (Nov 28, 2026):
+ * - Managers see team status the same as owners, through the manager preset
+ *   (`handbook: "edit"`, HR-01). It stays configurable per member: an owner
+ *   can lower one manager with a custom grant, and callers can pass a config.
+ * - Records are kept at least HANDBOOK_RETENTION_YEARS (7) years, the HR-01
+ *   default. A caller may pass a longer period; never shorter. No purge job
+ *   in the MVP.
+ * - Staff read and sign on their own staff page (the staff-facing
+ *   "My shift" / staff desk surface), not on `desk=employees`. No UI here.
+ *
+ * Still passed in as config: reminder timings (a default is offered, callers
+ * override it) and whether managers may open other people's records (off
+ * unless the caller turns it on).
  */
 
 import { ACCESS_NOT_FOUND } from "./access-control.ts";
 import {
   formatHandbookVersion,
+  handbookRetentionUntil,
   HANDBOOK_FOOTER_EN,
   HANDBOOK_FOOTER_FR,
   HANDBOOK_FOOTER_KEY,
@@ -432,13 +442,20 @@ export function planResignDueItems(input: {
 // ---------------------------------------------------------------------------
 
 export type HandbookAckAccessConfig = {
-  /** Grant a manager needs to see the team status. Null: managers never see it. */
+  /**
+   * Grant a manager needs to see the team status. The default (handbook view)
+   * is met by the manager preset, so managers see it the same as owners.
+   * Null: managers never see it.
+   */
   managerTeamGrant: { area: StaffArea; level: "view" | "edit" } | null;
   /** Managers opening other people's records. Off until Kyle decides. */
   managerCanOpenRecords: boolean;
 };
 
-/** Default only. Callers pass the centre's own setting when there is one. */
+/**
+ * Default only. Callers pass the centre's own setting when there is one.
+ * The manager preset has `handbook: "edit"`, so a manager passes by preset.
+ */
 export const DEFAULT_HANDBOOK_ACK_ACCESS: HandbookAckAccessConfig = {
   managerTeamGrant: { area: "handbook", level: "view" },
   managerCanOpenRecords: false,
@@ -455,9 +472,11 @@ const FORBIDDEN = { ok: false, status: 403, error: STAFF_AREA_DENIED } as const;
 
 /**
  * HR-03 role table. Guests, parents, Government, Admin and support: 404.
- * Staff sign and open only their own record; the team list is 403 for them.
- * Owner sees everything for their centre. A manager sees the team list only
- * with the configured grant, and others' records only if config allows.
+ * Staff sign (on their staff page) and open only their own record; the team
+ * list is 403 for them. Owner sees everything for their centre. A manager
+ * sees the team list the same as the owner by the manager preset (still the
+ * configured grant, so an owner can lower one manager), and others' records
+ * only if config allows.
  */
 export function decideHandbookAckAccess(
   input: HandbookActor & {
@@ -588,17 +607,26 @@ export function planHandbookReminders(input: {
 }
 
 /**
- * When a record may be deleted. How long to keep records is not decided, so
- * there is no default: with no `retentionDays`, this returns null (keep).
+ * First day (YYYY-MM-DD, UTC) a record may be deleted. Default: signed date
+ * plus HANDBOOK_RETENTION_YEARS (7) from HR-01. `retentionDays` is an
+ * optional override; it can make the period longer, never shorter than the
+ * 7-year floor. A missing or bad override uses the default. A bad `signedAt`
+ * returns null (keep). No purge job in the MVP.
  */
 export function handbookAckRetentionEndsOn(
   signedAt: string,
-  retentionDays: number | null | undefined,
+  retentionDays?: number | null,
 ): string | null {
-  if (!Number.isInteger(retentionDays) || (retentionDays as number) < 1) return null;
   const ms = Date.parse(signedAt);
   if (!Number.isFinite(ms)) return null;
-  return dayString(Math.floor(ms / DAY_MS) + (retentionDays as number));
+  const floor = handbookRetentionUntil(ms);
+  if (!floor) return null;
+  const floorDay = Math.floor(floor.getTime() / DAY_MS);
+  const override =
+    Number.isInteger(retentionDays) && (retentionDays as number) > 0
+      ? Math.floor(ms / DAY_MS) + (retentionDays as number)
+      : floorDay;
+  return dayString(Math.max(floorDay, override));
 }
 
 // ---------------------------------------------------------------------------
