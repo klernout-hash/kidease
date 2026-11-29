@@ -37,7 +37,7 @@ test("menus leave tab clearance to the shell and keep the last row close", () =>
   assert.match(menu, /className="mt-6 flex flex-col gap-3" data-ke="menu-account-actions"/);
   assert.doesNotMatch(css, /\[data-ke="menu-account-actions"\] \{[^}]+padding-bottom/);
   assert.match(css, /#main-content:not\(:has\(\[data-ke="menu-content"\]\)\)/);
-  assert.match(css, /\[data-ke="menu-content"\]\) body \{\s*padding-bottom: 5rem;/);
+  assert.doesNotMatch(css, /\[data-ke="menu-content"\]\) body \{\s*padding-bottom:/);
   assert.match(css, /\.ke-phone-cats \{ padding: 0\.5rem 1\.25rem 1\.25rem; \}/);
   assert.match(src("components/shell-lite.tsx"), /ke-tab-pad[^"\n]+4\.75rem\+var\(--ke-safe-bottom/);
 });

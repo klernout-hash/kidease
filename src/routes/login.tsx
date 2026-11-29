@@ -1001,7 +1001,7 @@ export function LoginScreen({
                   e.preventDefault();
                   leaveSignIn();
                 }}
-                className="absolute left-0 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
+                className="absolute left-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
               >
                 <ChevronLeft aria-hidden="true" className="size-6" />
               </a>

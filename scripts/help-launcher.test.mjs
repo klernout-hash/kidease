@@ -29,7 +29,7 @@ test("the help launcher is on the main routes for every role and channel", () =>
   assert.equal(helpLauncherFor({ pathname: "/fr/gov/login", role: "guest", channel: "web" }), false);
 });
 
-test("the launcher is mounted once, above the tab bar, and not under a search hide", () => {
+test("the launcher is mounted once, in page flow with bottom tab clearance", () => {
   const rootDoc = read("src/routes/__root.tsx");
   const shell = read("src/components/shell.tsx");
   const lite = read("src/components/shell-lite.tsx");
@@ -39,12 +39,10 @@ test("the launcher is mounted once, above the tab bar, and not under a search hi
   assert.doesNotMatch(lite, /LiveChatSlot|HelpBot/);
   assert.doesNotMatch(shell, /pathname\.startsWith\("\/search"\)/);
   assert.doesNotMatch(css, /ke-app-search\) \.ke-help-bot/);
-  assert.match(css, /html\[data-channel="app"\] \.ke-help-bot/);
-  assert.match(css, /html\[data-runtime="native"\] \.ke-help-bot/);
-  assert.match(css, /z-index:\s*45/);
-  const tab = css.indexOf("[data-ke=\"app-tab-bar\"]");
-  const tabRule = css.slice(tab, tab + 500);
-  assert.match(tabRule, /z-index:\s*50/);
+  assert.match(css, /\.ke-help-bot \{\s*display: flex;[^}]*justify-content: flex-end/);
+  assert.match(css, /:has\(\[data-ke="app-tab-bar"\]\) \.ke-help-bot \{\s*padding-block-end: calc\(5\.5rem/);
+  assert.doesNotMatch(css, /\.ke-help-bot \{[^}]*position:\s*(fixed|absolute)/);
+  assert.match(read("src/components/app-tab-bar.tsx"), /fixed inset-x-0 bottom-0 z-50/);
 });
 
 test("help chat drops a child's name, birthdate, and health details", () => {

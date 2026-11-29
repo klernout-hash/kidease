@@ -377,6 +377,7 @@ export function ExploreSearchBar({
           data-tour="search-where"
           className={cn(
             segmentClass("where", 0),
+            "touch-manipulation",
             prominent ? "lg:min-w-0" : "lg:min-w-[12rem] lg:flex-[1.2]",
           )}
           onClick={() => {

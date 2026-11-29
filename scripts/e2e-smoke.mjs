@@ -1991,11 +1991,11 @@ async function runSignedInSessions(page, base) {
     await gotoSettled(page, new URL("/?app=1", base).href);
     const govTabs = page.locator('[data-ke="app-tab-bar"][data-bar="government"] > div');
     await govTabs.waitFor({ state: "visible", timeout: timeoutMs });
-    for (const [pose, width, height, rail] of [
-      ["phone", 390, 844, false],
-      ["tablet-portrait", 820, 1180, false],
-      ["tablet-rail", 960, 800, true],
-      ["phone-return", 390, 844, false],
+    for (const [pose, width, height] of [
+      ["phone", 390, 844],
+      ["tablet-portrait", 820, 1180],
+      ["tablet-landscape", 960, 800],
+      ["phone-return", 390, 844],
     ]) {
       await page.setViewportSize({ width, height });
       const layout = await govTabs.evaluate((bar) => {
@@ -2009,12 +2009,11 @@ async function runSignedInSessions(page, base) {
           ids: tabs.map((tab) => tab.getAttribute("data-nav")).join(","),
           touchTargets: boxes.every((box) => box.width >= 44 && box.height >= 44),
           centered: boxes.length > 0 && Math.abs((boxes[0].left - frame.left) - (frame.right - boxes.at(-1).right)) <= 1,
-          stacked: boxes.every((box, i) => i === 0 || box.top >= boxes[i - 1].bottom),
         };
       });
       record(`gov-app-tabs-${pose}`,
         layout.ids === "gov,listings,account" && layout.touchTargets &&
-          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
+          layout.display === "grid" && layout.columns === 3 && layout.centered,
         { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {

@@ -22,7 +22,7 @@ function HelpLauncher() {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className="ke-help-bot" data-ke="help-launcher">
+      <div className="ke-help-bot ke-safe-x [--ke-pad-x:0.75rem]" data-ke="help-launcher">
         <Dialog.Trigger asChild>
           <button
             type="button"

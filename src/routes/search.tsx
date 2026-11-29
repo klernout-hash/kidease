@@ -2361,7 +2361,7 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        <div className="ke-explore-filter-sticky mt-3" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
+        <div className="ke-explore-filter-strip mt-3" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
         <ExploreFilterBar
           listingCount={items !== null ? resultCount : undefined}
           liveOn={liveOn}

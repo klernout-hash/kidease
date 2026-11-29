@@ -139,3 +139,11 @@ test("both Owner Menu layouts use the guarded compliance group", () => {
   assert.match(phone, /if \(!ownerDesk \|\| !ready \|\| chrome.guestView\) return null/);
   assert.match(phone, /visibleDeskNav\("daycare", \{\s*centreOwner: session\?\.centreOwner/);
 });
+
+test("tablet desk links scroll within the space between the header and bottom tabs", () => {
+  const shell = src("src/components/desk-shell.tsx");
+  const css = src("src/styles.css");
+  assert.match(shell, /md:overflow-y-auto[^\n]*ke-desk-scroll-nav md:sticky/);
+  assert.match(css, /max-height: calc\(100dvh - var\(--ke-desk-nav-top\) - var\(--ke-desk-nav-bottom, 1rem\)\)/);
+  assert.match(css, /--ke-desk-nav-bottom: calc\(5\.5rem \+ var\(--ke-safe-bottom/);
+});

@@ -284,24 +284,13 @@ export async function runPhoneIssuePass(browser, base) {
     });
     for (const note of privacy) problems.push(`privacy ${note}`);
 
-    /* A coordinate tap can hit a real link and reload the page. A window event
-       starts the same lazy help chunk without leaving this screen. */
-    await page.evaluate(() => {
-      window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    }).catch(() => undefined);
-    const launcher = page.locator("[data-ke='help-launcher']");
-    const deadline = Date.now() + 12000;
-    let seen = false;
-    while (Date.now() < deadline) {
-      seen = await launcher.isVisible().catch(() => false);
-      if (seen) break;
-      await page.waitForTimeout(250).catch(() => undefined);
-    }
-    if (!seen) {
+    const launcher = page.locator("[data-ke='help-launcher'] button");
+    if (!(await launcher.isVisible())) {
       problems.push("help launcher did not show");
     } else {
+      await launcher.scrollIntoViewIfNeeded();
       const overlap = await page.evaluate(() => {
-        const bot = document.querySelector(".ke-help-bot");
+        const bot = document.querySelector("[data-ke='help-launcher'] button");
         const bar = document.querySelector("[data-ke='app-tab-bar']");
         if (!bot || !bar) return "help or tab bar missing";
         const b = bot.getBoundingClientRect();
