@@ -242,6 +242,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL_SLIP_XML",
   "FEATURE_STAFF_JOB_BOARD",
   "FEATURE_STAFF_HANDBOOK",
+  "FEATURE_CODE_OF_CONDUCT",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
@@ -696,6 +697,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_STAFF_JOB_BOARD: false,
   /** HR-01 staff handbook: sections, numbered versions, compare, staff read view. Off. Sends nothing. */
   FEATURE_STAFF_HANDBOOK: false,
+  /** HR-04 staff code of conduct (needs FEATURE_STAFF_HANDBOOK): sign each cycle, owner chip. Off. Sends nothing. */
+  FEATURE_CODE_OF_CONDUCT: false,
 };
 
 /**
@@ -1676,6 +1679,13 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Staff handbook (HR-01): the owner writes sections in English and French and publishes numbered versions; staff read the current one. Off. No handbook menu, route or server function. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_CODE_OF_CONDUCT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Staff code of conduct (HR-04, also needs FEATURE_STAFF_HANDBOOK): staff read and sign it at onboarding and each cycle; the owner sees a chip on the Employees desk. Off. No code of conduct, no onboarding block, no chip. Nothing is sent.",
   },
 ];
 

@@ -501,6 +501,14 @@ export function staffHandbookEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STAFF_HANDBOOK", env);
 }
 
+/**
+ * HR-04 staff code of conduct. Default off. Also needs FEATURE_STAFF_HANDBOOK.
+ * Off means no code of conduct, no onboarding block and no chip. Nothing is sent.
+ */
+export function codeOfConductEnabled(env?: EnvMap): boolean {
+  return staffHandbookEnabled(env) && evaluateFeatureFlag("FEATURE_CODE_OF_CONDUCT", env);
+}
+
 /** Enrolment e-sign, sign page, and signed PDF. Default off. */
 export function enrolmentEsignEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_ENROLMENT_ESIGN", env);
