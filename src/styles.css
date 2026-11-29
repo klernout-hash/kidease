@@ -188,6 +188,16 @@
     display: block !important;
     pointer-events: auto !important;
   }
+  /* Same layer as the rule above, so a phone keyboard can hide the bar.
+     The side rail (700×600) stays, because it sits beside the keyboard. */
+  html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+    display: none !important;
+  }
+  @media (min-width: 700px) and (min-height: 600px) {
+    html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+      display: block !important;
+    }
+  }
   html[data-desk="1"] .ke-home-app.ke-app-only {
     display: block !important;
     pointer-events: auto !important;
@@ -2975,7 +2985,8 @@ html[data-resolved-theme="dark"] .ke-site-footer {
   z-index: 100 !important;
 }
 
-/* Keyboard open: the bottom tab bar steps aside instead of floating over content. */
+/* Keyboard open: the phone tab bar steps aside. The winning copy of this
+   rule lives in @layer base, next to the desk rule that forces the bar on. */
 html[data-keyboard="open"] [data-ke="app-tab-bar"] {
   display: none !important;
 }

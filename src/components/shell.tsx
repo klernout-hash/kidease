@@ -171,7 +171,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
         <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
-          <div className={`flex w-full min-w-0 items-center gap-3 max-md:flex-wrap max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16 md:flex-nowrap" : "h-14 max-md:h-auto max-md:min-h-14 md:h-16"}`}>
+          <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>
             {menuLeaf ? <MenuLeafBack /> : null}
             <Link to={homeTo} className="relative z-20 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
               <BrandMark size="sm" />

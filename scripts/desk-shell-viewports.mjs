@@ -41,11 +41,14 @@ export async function runDeskShellPass(browser, base) {
           const notes = [];
           if (root.dataset.desk !== "1") notes.push(`desk ${root.dataset.desk || "missing"}`);
           if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel || "missing"}`);
+          const path = location.pathname.replace(/^\/fr(?=\/|$)/, "") || "/";
+          const login = path === "/login" || path.startsWith("/login/");
           const bar = document.querySelector("[data-ke='app-tab-bar']");
           const shell = document.querySelector("[data-ke-shell='desk']");
           if (!shell) notes.push("shell missing");
-          if (!bar) notes.push("tab bar missing");
-          else {
+          // Unsigned parent and daycare routes land on sign-in. That form has no tab bar.
+          if (!bar && !login) notes.push("tab bar missing");
+          else if (bar && !login) {
             const box = bar.getBoundingClientRect();
             const style = getComputedStyle(bar);
             if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
