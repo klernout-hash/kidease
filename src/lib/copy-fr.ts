@@ -3213,6 +3213,7 @@ export const fr = {
     employeeAreaSchedule: "Horaire et heures du personnel",
     employeeAreaRequests: "Demandes et visites",
     employeeAreaDocuments: "Documents",
+    employeeAreaHandbook: "Guide du personnel",
     employeeRoleReadOnlyAccess: "Peut voir ce centre. Ne peut rien changer.",
     employeeStatusActive: "Actif",
     employeeStatusPending: "En attente",
