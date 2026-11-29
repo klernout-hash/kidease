@@ -3202,6 +3202,7 @@ export const en = {
     employeeAreaSchedule: "Staff schedule and hours",
     employeeAreaRequests: "Requests and tours",
     employeeAreaDocuments: "Documents",
+    employeeAreaHandbook: "Staff handbook",
     employeeRoleReadOnlyAccess: "Can look at this centre. Cannot change it.",
     employeeStatusActive: "Active",
     employeeStatusPending: "Pending",

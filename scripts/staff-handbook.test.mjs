@@ -9,6 +9,7 @@ import {
   HANDBOOK_FOOTER_EN,
   HANDBOOK_FOOTER_FR,
   HANDBOOK_PROVINCES,
+  HANDBOOK_RETENTION_YEARS,
   canonicalHandbookSections,
   decideHandbookEdit,
   decideHandbookRead,
@@ -17,6 +18,7 @@ import {
   formatHandbookVersion,
   handbookContentSha256,
   handbookLanguages,
+  handbookRetentionUntil,
   nextHandbookVersion,
   pickHandbookTemplate,
   prepareHandbookPublish,
@@ -24,12 +26,16 @@ import {
   sanitizeHandbookSections,
 } from "../src/lib/staff-handbook.ts";
 import {
+  LEAD_GRANTS,
   MANAGER_GRANTS,
   STAFF_AREAS,
   STAFF_EDITOR_AREAS,
   STAFF_GRANTS,
   STAFF_AREA_DENIED,
+  grantsForMember,
+  presetGrants,
   sanitizeGrants,
+  staffEditorAreas,
 } from "../src/lib/staff-permissions.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -307,13 +313,25 @@ test("role gate for publishing a handbook version", () => {
   assert.deepEqual(edit("provider", member("owner", null, null)), { ok: true });
   assert.deepEqual(
     edit("provider", member("manager", "manager", null)),
-    forbidden,
-    "manager without the grant",
+    { ok: true },
+    "manager preset edits the same as owners, no custom grant needed",
+  );
+  assert.deepEqual(
+    edit("provider", member("manager", null, null)),
+    { ok: true },
+    "legacy manager row with no preset falls back to the manager preset",
   );
   assert.deepEqual(
     edit("provider", member("manager", "custom", { ...MANAGER_GRANTS, handbook: "view" })),
     forbidden,
+    "an owner can lower one manager to view with a custom grant",
   );
+  assert.deepEqual(
+    edit("provider", member("manager", "custom", { ...MANAGER_GRANTS, handbook: "none" })),
+    forbidden,
+    "an owner can lower one manager to none with a custom grant",
+  );
+  assert.deepEqual(edit("provider", member("staff", "lead", null)), forbidden, "lead preset");
   assert.deepEqual(
     edit("provider", member("manager", "custom", { ...MANAGER_GRANTS, handbook: "edit" })),
     { ok: true },
@@ -353,16 +371,19 @@ test("role gate for reading the published handbook", () => {
   assert.deepEqual(readAs("provider", member("staff", "staff", null), false), nf, "flag off");
 });
 
-test("the handbook grant defaults to none and old rows keep the same access", () => {
+test("handbook grant: manager preset edits, staff/lead/read-only none, old custom rows keep the same access", () => {
   assert.equal(STAFF_AREAS.length, 9);
   assert.ok(STAFF_AREAS.includes("handbook"));
-  assert.equal(
-    STAFF_EDITOR_AREAS.includes("handbook"),
-    false,
-    "no editor row until the handbook screens ship",
-  );
+  assert.equal(STAFF_EDITOR_AREAS.includes("handbook"), false, "editor row hidden while the flag is off");
+  assert.equal(staffEditorAreas(false).includes("handbook"), false, "flag off: no handbook row");
+  assert.equal(staffEditorAreas(true).includes("handbook"), true, "flag on: handbook row shows");
+  assert.deepEqual([...staffEditorAreas(true)], [...STAFF_AREAS]);
   assert.equal(STAFF_GRANTS.handbook, "none");
-  assert.equal(MANAGER_GRANTS.handbook, "none");
+  assert.equal(LEAD_GRANTS.handbook, "none");
+  assert.equal(MANAGER_GRANTS.handbook, "edit");
+  assert.equal(presetGrants("manager").handbook, "edit");
+  assert.equal(grantsForMember({ role: "read_only", preset: null, permissions: null }).handbook, "none");
+  assert.equal(grantsForMember({ role: "manager", preset: null, permissions: null }).handbook, "edit");
   const old = {
     bills: "view",
     messages: "edit",
@@ -376,6 +397,36 @@ test("the handbook grant defaults to none and old rows keep the same access", ()
   const clean = sanitizeGrants(old);
   for (const [area, level] of Object.entries(old)) assert.equal(clean[area], level);
   assert.equal(clean.handbook, "none");
+});
+
+test("retention: archived versions and acknowledgements are kept 7 years", () => {
+  assert.equal(HANDBOOK_RETENTION_YEARS, 7);
+  assert.equal(
+    handbookRetentionUntil("2026-11-28T21:44:00.000Z")?.toISOString(),
+    "2033-11-28T21:44:00.000Z",
+  );
+  assert.equal(
+    handbookRetentionUntil(new Date("2026-01-01T00:00:00.000Z"))?.toISOString(),
+    "2033-01-01T00:00:00.000Z",
+  );
+  assert.equal(
+    handbookRetentionUntil(Date.UTC(2026, 5, 30, 12))?.toISOString(),
+    "2033-06-30T12:00:00.000Z",
+  );
+  assert.equal(
+    handbookRetentionUntil("2024-02-29T10:00:00.000Z")?.toISOString(),
+    "2031-03-01T10:00:00.000Z",
+    "Feb 29 rolls forward, never shorter than 7 years",
+  );
+  const start = new Date("2026-11-28T21:44:00.000Z");
+  const until = handbookRetentionUntil(start);
+  assert.equal(start.toISOString(), "2026-11-28T21:44:00.000Z", "input date is not changed");
+  assert.ok(until && until.getTime() - start.getTime() >= 7 * 365 * 24 * 3600 * 1000);
+  for (const bad of [null, undefined, "", "not a date"]) assert.equal(handbookRetentionUntil(bad), null);
+  const doc = read("src/lib/staff-handbook.ts");
+  assert.match(doc, /no purge job in the MVP/);
+  assert.match(doc, /Staff read \(and later sign\) the handbook on their own staff page/);
+  assert.match(doc, /Not on `desk=employees`/);
 });
 
 test("FEATURE_STAFF_HANDBOOK is registered and off by default", () => {
