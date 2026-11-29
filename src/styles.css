@@ -4185,15 +4185,6 @@ html[data-cookie-banner="open"] .ke-help-bot {
   transform: translateY(calc(-1 * var(--ke-cookie-height, 0px)));
 }
 
-html:has([data-ke="home-discovery-surface"]) {
-  --ke-explore-help-edge: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
-}
-
-html:has([data-ke="home-discovery-surface"]) .ke-help-bot[data-ke="help-launcher"] {
-  right: var(--ke-explore-help-edge);
-  bottom: calc(max(var(--ke-bottom-tabs, 0px), var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) + 0.75rem);
-}
-
 html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button {
   position: relative;
   width: 44px;
@@ -4207,10 +4198,6 @@ html:has([data-ke="home-discovery-surface"]) [data-ke="help-launcher"] > button 
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-html:has([data-ke="home-discovery-surface"]):has([data-ke="help-launcher"]) #main-content {
-  margin-bottom: 4rem;
 }
 
 /*
