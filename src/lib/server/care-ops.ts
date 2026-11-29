@@ -422,11 +422,17 @@ export const listCareOps = createServerFn({ method: "POST" })
                select id from bookings
                where user_id = $2 and status in ('accepted', 'active')
              )
-             or child_name in (
-               select coalesce(ch.name, b.parent_name, 'Child')
-               from bookings b
-               left join children ch on ch.id = b.child_id
-               where b.user_id = $2 and b.status in ('accepted', 'active')
+             or (
+               (daycare_id, child_name) in (
+                 select b.daycare_id, coalesce(ch.name, b.parent_name, 'Child')
+                 from bookings b
+                 left join children ch on ch.id = b.child_id
+                 where b.user_id = $2 and b.status in ('accepted', 'active')
+               )
+               and (
+                 booking_id is null
+                 or booking_id in (select id from bookings where user_id = $2)
+               )
              )
            )
            ${data.daycareId ? "and daycare_id = $3" : ""}`,
