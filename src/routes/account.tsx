@@ -38,6 +38,9 @@ import { getMySearchAnchors, saveMySearchAnchors } from "@/lib/server/search-anc
 import type { AnchorPoint } from "@/lib/dual-anchor";
 import { useAppStore } from "@/lib/store";
 import { AppearanceControl } from "@/components/appearance-control";
+import { TimeZoneSetting } from "@/components/time-zone-setting";
+import { HapticsSetting } from "@/components/haptics-setting";
+import { hapticError, hapticSuccess } from "@/lib/native";
 import { useInNativeShell, useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { SignedInDevices } from "@/components/signed-in-devices";
 import { AccountSecurity } from "@/components/account-security";
@@ -506,6 +509,7 @@ function ProfilePane() {
       // One toast only (#1014 item 9a): the catalog card says "Saved". A second
       // sonner toast.success here used to stack a "Profile saved" toast on top.
       confirmAction(t, "profileSaved");
+      void hapticSuccess();
       setSaveOk(true);
       try {
         const nextConsent = await saveMyCaslConsents({
@@ -576,6 +580,7 @@ function ProfilePane() {
         });
       }
     } catch (err) {
+      void hapticError();
       toast.error(err instanceof Error ? err.message : t("accountSaveFailed"));
     } finally {
       setSaving(false);
@@ -939,9 +944,13 @@ function ProfilePane() {
           </>
         ) : null}
         {section === "appearance" ? (
+          <>
           <section className="mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
             <AppearanceControl />
           </section>
+          {user ? <TimeZoneSetting variant="card" /> : null}
+          <HapticsSetting variant="card" />
+          </>
         ) : null}
         {staffBlockedSection ? (
           <div className="mt-8" data-ke="account-staff-owner-only">

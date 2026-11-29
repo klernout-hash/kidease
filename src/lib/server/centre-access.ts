@@ -54,7 +54,10 @@ export async function listAccessibleDaycareIds(sql: Sql, userId: string): Promis
  * read-only memberships are left out: owner numbers (insights, team) are not theirs (B05).
  */
 export async function listOwnerOrManagerDaycareIds(sql: Sql, userId: string): Promise<string[]> {
-  const [owned, members] = await Promise.all([listOwnedDaycareIds(sql, userId), listMemberGrants(sql, userId)]);
+  const [owned, members] = await Promise.all([
+    listOwnedDaycareIds(sql, userId),
+    listMemberGrants(sql, userId),
+  ]);
   const managed = members
     .filter((row) => row.role === "manager" || row.preset === "manager")
     .map((row) => row.daycareId);
@@ -90,7 +93,11 @@ export async function assertCentreCanMutateVacancies(sql: Sql, userId: string, d
   if (!centreCanMutateVacancies(role)) throw new Error(LISTING_NOT_YOURS);
 }
 
-export async function hasCentreDeskAccess(sql: Sql, userId: string, daycareId: string): Promise<boolean> {
+export async function hasCentreDeskAccess(
+  sql: Sql,
+  userId: string,
+  daycareId: string,
+): Promise<boolean> {
   return (await loadCentreRole(sql, userId, daycareId)) !== null;
 }
 
@@ -106,12 +113,42 @@ export async function familyFileAccess(
 ): Promise<"allowed" | "denied" | "absent"> {
   const owned = await listOwnedDaycareIds(sql, userId);
   if (owned.includes(daycareId)) return "allowed";
-  const membership = (await listMemberGrants(sql, userId)).find((row) => row.daycareId === daycareId) ?? null;
+  const membership =
+    (await listMemberGrants(sql, userId)).find((row) => row.daycareId === daycareId) ?? null;
+  return decideFamilyFile(membership);
+}
+
+function decideFamilyFile(membership: MemberAccess | null): "allowed" | "denied" | "absent" {
   const role = parseCentreMemberRole(membership?.role);
   if (!membership || !role) return "absent";
   if (role === "read_only") return "denied";
-  const decision = decideStaffArea({ ownsTarget: false, membership, hasOtherCentre: false, area: "documents", need: "view" });
+  const decision = decideStaffArea({
+    ownsTarget: false,
+    membership,
+    hasOtherCentre: false,
+    area: "documents",
+    need: "view",
+  });
   return decision.ok ? "allowed" : "denied";
+}
+
+/**
+ * Centres where familyFileAccess is "allowed", decided once from one read of
+ * owner rows and grants. Callers list shares only for these ids.
+ */
+export async function listFamilyFileDaycareIds(sql: Sql, userId: string): Promise<string[]> {
+  const [owned, memberships] = await Promise.all([
+    listOwnedDaycareIds(sql, userId),
+    listMemberGrants(sql, userId),
+  ]);
+  const ids = new Set<string>(owned);
+  const decided = new Set<string>();
+  for (const row of memberships) {
+    if (decided.has(row.daycareId)) continue;
+    decided.add(row.daycareId);
+    if (decideFamilyFile(row) === "allowed") ids.add(row.daycareId);
+  }
+  return [...ids];
 }
 
 export async function listMemberGrants(sql: Sql, userId: string): Promise<MemberAccess[]> {
@@ -149,13 +186,20 @@ async function centreActor(sql: Sql, userId: string, daycareId: string) {
   const [owned, memberships, admin] = await Promise.all([
     listOwnedDaycareIds(sql, userId),
     listMemberGrants(sql, userId),
-    import("@/lib/server/roles").then((mod) => mod.resolveAdminAccess(userId).then((row) => row.ok).catch(() => false)),
+    import("@/lib/server/roles").then((mod) =>
+      mod
+        .resolveAdminAccess(userId)
+        .then((row) => row.ok)
+        .catch(() => false),
+    ),
   ]);
   return {
     isAdmin: admin,
     ownsTarget: owned.includes(daycareId),
     membership: memberships.find((row) => row.daycareId === daycareId) ?? null,
-    hasOtherCentre: owned.some((id) => id !== daycareId) || memberships.some((row) => row.daycareId !== daycareId),
+    hasOtherCentre:
+      owned.some((id) => id !== daycareId) ||
+      memberships.some((row) => row.daycareId !== daycareId),
   };
 }
 
@@ -198,7 +242,12 @@ export async function daycareIdsForArea(
   const [owned, memberships, admin] = await Promise.all([
     listOwnedDaycareIds(sql, userId),
     listMemberGrants(sql, userId),
-    import("@/lib/server/roles").then((mod) => mod.resolveAdminAccess(userId).then((row) => row.ok).catch(() => false)),
+    import("@/lib/server/roles").then((mod) =>
+      mod
+        .resolveAdminAccess(userId)
+        .then((row) => row.ok)
+        .catch(() => false),
+    ),
   ]);
   if (admin) return [...new Set([...owned, ...memberships.map((row) => row.daycareId)])];
   if (area === "bills") {
@@ -223,7 +272,12 @@ export async function explainBillsList(sql: Sql, userId: string) {
   const [owned, memberships, admin] = await Promise.all([
     listOwnedDaycareIds(sql, userId),
     listMemberGrants(sql, userId),
-    import("@/lib/server/roles").then((mod) => mod.resolveAdminAccess(userId).then((row) => row.ok).catch(() => false)),
+    import("@/lib/server/roles").then((mod) =>
+      mod
+        .resolveAdminAccess(userId)
+        .then((row) => row.ok)
+        .catch(() => false),
+    ),
   ]);
   return decideBillsList({ isAdmin: admin, ownedIds: owned, memberships });
 }

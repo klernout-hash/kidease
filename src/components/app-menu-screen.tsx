@@ -34,6 +34,8 @@ import { useCopy } from "@/lib/use-copy";
 import { useAirbnbUi } from "@/lib/use-airbnb-ui";
 import { OwnerComplianceMenu, PhoneCategoryMenu } from "@/components/phone-category-menu";
 import { MonthBars } from "@/components/month-bars";
+import { TimeZoneSetting } from "@/components/time-zone-setting";
+import { HapticsSetting } from "@/components/haptics-setting";
 
 const AppearanceControl = lazy(() =>
   import("@/components/appearance-control").then((m) => ({ default: m.AppearanceControl })),
@@ -241,6 +243,8 @@ export function AppMenuScreen({
             </Suspense>
           </div>
         </div>
+        <TimeZoneSetting />
+        <HapticsSetting />
         <ShareKidEaseButton appearance="row" />
       </nav>
       <AppStoreStatus compact />
