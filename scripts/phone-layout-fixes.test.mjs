@@ -94,12 +94,12 @@ test("phone layout source keeps history back, photo frames, and the launcher abo
   assert.match(account, /accountBackDaycare/);
   assert.doesNotMatch(account, /router\.history\.back/);
   assert.doesNotMatch(tabs, /RoleSwitchPill/);
-  assert.match(menu, /RoleSwitchPill/);
+  assert.match(menu, /<DeskSwitcher \/>/);
   assert.match(css, /\.ke-photo-frame/);
   assert.match(css, /object-fit:\s*cover/);
   assert.match(css, /aspect-ratio:\s*4 \/ 3/);
   assert.match(css, /html\[data-channel="app"\] \.ke-help-bot/);
-  assert.match(css, /4\.75rem \+ 0\.75rem \+ var\(--ke-safe-bottom/);
+  assert.match(css, /5\.75rem \+ var\(--ke-safe-bottom/);
   assert.match(css, /\[data-ke="legal-page"\]/);
   assert.match(css, /\.ke-see-all-row/);
   assert.match(css, /\.ke-explore-filter-bar > \[data-chip-carousel\] \{\s*flex: 1 1 0;\s*max-width: 100%;/);

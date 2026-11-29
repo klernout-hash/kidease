@@ -250,7 +250,7 @@ export async function runPhoneIssuePass(browser, base) {
         const right = link.getBoundingClientRect().right;
         if (right > window.innerWidth - 8) notes.push(`see-all flush right ${Math.round(right)}`);
       }
-      if (document.querySelector("[data-ke='role-switch-pill']")) notes.push("floating role pill");
+      if (document.querySelector("[data-ke='desk-switcher']")) notes.push("guest desk switcher");
       return notes;
     });
     for (const note of home) problems.push(`home ${note}`);
