@@ -29,6 +29,7 @@ import {
 } from "./staff-permissions.ts";
 
 export const HANDBOOK_FLAG = "FEATURE_STAFF_HANDBOOK";
+export const HANDBOOK_STAFF_HREF = "/provider?desk=shift";
 
 /**
  * Archived handbook versions and their acknowledgement records are kept this

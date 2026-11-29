@@ -380,8 +380,8 @@ test("access table: team status list", () => {
   assert.deepEqual(gate("provider", member("owner", null), list), { ok: true });
   assert.deepEqual(
     gate("provider", member("manager", "manager"), list),
-    forbidden,
-    "manager without grant",
+    { ok: true },
+    "manager preset includes handbook access",
   );
   const granted = member("manager", "custom", { ...MANAGER_GRANTS, handbook: "view" });
   assert.deepEqual(gate("provider", granted, list), { ok: true }, "manager with handbook view");

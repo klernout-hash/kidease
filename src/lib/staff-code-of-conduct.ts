@@ -12,10 +12,7 @@
  * Admin-edited `conduct_province_refs` rows, which all start as placeholders.
  * A name is shown only when its row is `confirmed`.
  *
- * Not decided yet by Kyle, so it is all config passed in, never a constant
- * used directly: cycle length, reminder timings, how long records are kept,
- * whether a manager may edit, where staff read it, who writes the template
- * text, and how much of the desk the sign screen covers.
+ * Cycle length, reminder timings and the scope of the sign screen are configurable.
  */
 
 import { ACCESS_NOT_FOUND } from "./access-control.ts";
@@ -33,8 +30,11 @@ import {
 } from "./staff-handbook-ack.ts";
 import { STAFF_AREA_DENIED } from "./staff-permissions.ts";
 import {
+  HANDBOOK_RETENTION_YEARS,
+  HANDBOOK_STAFF_HREF,
   decideHandbookEdit,
   decideHandbookRead,
+  handbookRetentionUntil,
   pickHandbookTemplate,
   renderHandbookTemplate,
   type HandbookActor,
@@ -47,6 +47,10 @@ import {
 
 export const CODE_OF_CONDUCT_FLAG = "FEATURE_CODE_OF_CONDUCT";
 export const CODE_OF_CONDUCT_KIND = "code_of_conduct" as const;
+export const CONDUCT_SIGN_HREF = HANDBOOK_STAFF_HREF;
+
+/** Retain archived versions and their signature records under the handbook policy. */
+export const conductRetentionUntil = handbookRetentionUntil;
 
 // ---------------------------------------------------------------------------
 // Config (Kyle's open decisions). Defaults are offers from the spec, not rules.
@@ -62,14 +66,14 @@ export type CodeOfConductConfig = {
   createDaysBefore: number;
   /** HR-03 reminder timings (in-app rows only). */
   reminders: HandbookReminderConfig;
-  /** How long signed records are kept. No default: null means keep. */
-  retentionDays: number | null;
-  /** A manager may edit only with the owner-granted `handbook` area, and only if this is on. */
+  /** Minimum retention for archived versions and signatures. */
+  retentionYears: typeof HANDBOOK_RETENTION_YEARS;
+  /** A manager may edit only with the `handbook` edit grant, and only if this is on. */
   managerCanEdit: boolean;
   /** Who may see the team list and others' records (HR-03 config). */
   ackAccess: HandbookAckAccessConfig;
   /** Where staff read and sign it. The sign screen block sends people here. */
-  signPath: string;
+  signPath: typeof CONDUCT_SIGN_HREF;
   /** Paths the block never covers: sign out, help, language switch. */
   exemptPathPrefixes: string[];
   blockScope: ConductBlockScope;
@@ -84,10 +88,10 @@ export const DEFAULT_CODE_OF_CONDUCT_CONFIG: CodeOfConductConfig = {
   cycleMonths: 12,
   createDaysBefore: 0,
   reminders: DEFAULT_HANDBOOK_REMINDERS,
-  retentionDays: null,
+  retentionYears: HANDBOOK_RETENTION_YEARS,
   managerCanEdit: true,
   ackAccess: DEFAULT_HANDBOOK_ACK_ACCESS,
-  signPath: "/provider?desk=conduct",
+  signPath: CONDUCT_SIGN_HREF,
   exemptPathPrefixes: ["/sign-out", "/logout", "/help", "/language", "/fr/help"],
   blockScope: "desk_landing",
   templateAuthor: "admin_master",
@@ -104,14 +108,10 @@ export function sanitizeCycleMonths(value: unknown): number {
   );
 }
 
-/** Fill gaps with defaults and drop bad values. The sign path must be a local path. */
+/** Fill gaps with defaults and drop bad values. */
 export function sanitizeConductConfig(raw: unknown): CodeOfConductConfig {
   const d = DEFAULT_CODE_OF_CONDUCT_CONFIG;
   const s = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const path =
-    typeof s.signPath === "string" && /^\/(?!\/)[^\s\\]*$/.test(s.signPath)
-      ? s.signPath
-      : d.signPath;
   const exempt = Array.isArray(s.exemptPathPrefixes)
     ? s.exemptPathPrefixes.filter((p): p is string => typeof p === "string" && p.startsWith("/"))
     : d.exemptPathPrefixes;
@@ -119,13 +119,13 @@ export function sanitizeConductConfig(raw: unknown): CodeOfConductConfig {
     cycleMonths: sanitizeCycleMonths(s.cycleMonths),
     createDaysBefore: intIn(s.createDaysBefore, 0, 90) ?? d.createDaysBefore,
     reminders: s.reminders === undefined ? d.reminders : sanitizeReminderConfig(s.reminders),
-    retentionDays: intIn(s.retentionDays, 1, 36_500),
+    retentionYears: d.retentionYears,
     managerCanEdit: typeof s.managerCanEdit === "boolean" ? s.managerCanEdit : d.managerCanEdit,
     ackAccess:
       s.ackAccess && typeof s.ackAccess === "object"
         ? (s.ackAccess as HandbookAckAccessConfig)
         : d.ackAccess,
-    signPath: path,
+    signPath: d.signPath,
     exemptPathPrefixes: exempt,
     blockScope: s.blockScope === "all_provider_routes" ? "all_provider_routes" : d.blockScope,
     templateAuthor: s.templateAuthor === "owner_only" ? "owner_only" : d.templateAuthor,
@@ -194,8 +194,8 @@ export const CONDUCT_TOKENS = ["child_protection_statute", "ece_college_code"] a
 export type ConductToken = (typeof CONDUCT_TOKENS)[number];
 
 export const CONDUCT_CHECK_LAW: Record<HandbookLanguage, string> = {
-  en: "Check the current law in your province.",
-  fr: "Vérifiez la loi en vigueur dans votre province.",
+  en: "Verify for your province",
+  fr: "À vérifier pour votre province",
 };
 
 export type ConductTokenValue = {
@@ -206,7 +206,7 @@ export type ConductTokenValue = {
 
 /**
  * The text for one token in one language. A name is used only when the row is
- * `confirmed` and has a name in that language. Otherwise: the check-the-law line.
+ * `confirmed` and has a name in that language. Otherwise show the verification label.
  */
 export function conductTokenValue(
   ref: ConductProvinceRef | null | undefined,
@@ -219,10 +219,7 @@ export function conductTokenValue(
     const name = language === "fr" ? ref.childProtectionStatuteFr : ref.childProtectionStatuteEn;
     if (!name) return fallback;
     return {
-      text:
-        language === "fr"
-          ? `La loi qui s’applique ici : ${name}.`
-          : `The law that applies here: ${name}.`,
+      text: `${CONDUCT_CHECK_LAW[language]} — ${name}.`,
       url: ref.statuteUrl,
       status: "confirmed",
     };
@@ -232,15 +229,15 @@ export function conductTokenValue(
   return {
     text:
       language === "fr"
-        ? `Si vous êtes membre de l’ordre des éducatrices et éducateurs de la petite enfance, suivez aussi : ${code}.`
-        : `If you are a member of the early childhood educators’ college, also follow: ${code}.`,
+        ? `${CONDUCT_CHECK_LAW.fr}. Si vous êtes membre de l’ordre des éducatrices et éducateurs de la petite enfance, suivez aussi : ${code}.`
+        : `${CONDUCT_CHECK_LAW.en}. If you are a member of the early childhood educators’ college, also follow: ${code}.`,
     url: ref.eceCollegeUrl,
     status: "confirmed",
   };
 }
 
 // ---------------------------------------------------------------------------
-// Starter template (Admin can replace all of it). Plain policy, no legal claims.
+// Starter template for the owner or manager to edit before publishing.
 // ---------------------------------------------------------------------------
 
 const S = (
@@ -257,14 +254,14 @@ const S = (
   body_fr,
 });
 
-/** National starter text. Status `placeholder` until Admin reviews it. */
+/** Centre policy examples. See docs/hr04-starter-sources.md for sources. */
 export const CONDUCT_STARTER_SECTIONS: readonly HandbookSection[] = [
   S(
     "guidance",
     "Respectful guidance",
     "Accompagnement respectueux",
-    "Guide children with patience and respect. Never hit, shake, threaten, shame or yell at a child. Never take away food, rest or toilet use as a punishment.",
-    "Guidez les enfants avec patience et respect. Ne frappez, ne secouez, ne menacez, n’humiliez et ne criez jamais après un enfant. Ne privez jamais un enfant de nourriture, de repos ou de toilettes pour le punir.",
+    CONDUCT_CHECK_LAW.en + "\nGuide children with patience and respect. Never hit, shake, threaten, shame or yell at a child. Never take away food, rest or toilet use as a punishment.",
+    CONDUCT_CHECK_LAW.fr + "\nGuidez les enfants avec patience et respect. Ne frappez, ne secouez, ne menacez, n’humiliez et ne criez jamais après un enfant. Ne privez jamais un enfant de nourriture, de repos ou de toilettes pour le punir.",
   ),
   S(
     "duty-to-report",
@@ -277,15 +274,15 @@ export const CONDUCT_STARTER_SECTIONS: readonly HandbookSection[] = [
     "confidentiality",
     "Keep family information private",
     "Garder les renseignements des familles confidentiels",
-    "Do not share anything about a child or family outside work. Talk about it at work only with people who need to know.",
-    "Ne partagez rien sur un enfant ou une famille en dehors du travail. Au travail, parlez-en seulement aux personnes qui doivent le savoir.",
+    CONDUCT_CHECK_LAW.en + "\nKeep family information private. Share it only with people who need it for their work or when disclosure is required.",
+    CONDUCT_CHECK_LAW.fr + "\nProtégez les renseignements des familles. Communiquez-les seulement aux personnes qui en ont besoin pour leur travail ou lorsque leur divulgation est obligatoire.",
   ),
   S(
     "phones-photos",
     "Phones and photos",
     "Téléphones et photos",
-    "Never take photos or videos of children on your own phone. Photos go through KidEase, and only for children whose families said yes.",
-    "Ne prenez jamais de photos ni de vidéos d’enfants avec votre propre téléphone. Les photos passent par KidEase, et seulement pour les enfants dont la famille a dit oui.",
+    "Never take photos or videos of children on your own phone. Use the centre’s approved photo process and check the family’s consent.",
+    "Ne prenez jamais de photos ni de vidéos d’enfants avec votre propre téléphone. Suivez la procédure du service de garde et vérifiez le consentement de la famille.",
   ),
   S(
     "social-gifts-babysitting",
@@ -317,13 +314,22 @@ export const CONDUCT_STARTER_SECTIONS: readonly HandbookSection[] = [
   ),
 ];
 
-export function conductStarterTemplate(): HandbookTemplate & { status: WordingStatus } {
+type EditableConductStarter = HandbookTemplate & {
+  status: WordingStatus;
+  editorNote: Record<HandbookLanguage, string>;
+};
+
+export function conductStarterTemplate(): EditableConductStarter {
   return {
     kind: CODE_OF_CONDUCT_KIND,
     province: null,
     sections: CONDUCT_STARTER_SECTIONS.map((row) => ({ ...row })),
     version: 1,
     status: "placeholder",
+    editorNote: {
+      en: "Editable starter from KidEase. Adapt it to your centre before publishing.",
+      fr: "Modèle modifiable de KidEase. Adaptez-le à votre service de garde avant de le publier.",
+    },
   };
 }
 
@@ -332,7 +338,7 @@ export function conductTemplateForCentre(input: {
   templates: readonly HandbookTemplate[];
   province: string | null | undefined;
   config: CodeOfConductConfig;
-}): HandbookTemplate | null {
+}): (HandbookTemplate & Partial<Pick<EditableConductStarter, "editorNote">>) | null {
   if (input.config.templateAuthor === "owner_only") return null;
   return (
     pickHandbookTemplate(input.templates, CODE_OF_CONDUCT_KIND, input.province) ??
@@ -608,6 +614,7 @@ export function decideConductOnboardingBlock(input: {
 
 export type ConductAction =
   | { kind: "edit" }
+  | { kind: "distribute" }
   | { kind: "read" }
   | { kind: "sign" }
   | { kind: "team_status" }
@@ -617,9 +624,9 @@ const NOT_FOUND = { ok: false, status: 404, error: ACCESS_NOT_FOUND } as const;
 
 /**
  * HR-04 role table. Guests, parents, Government, Admin and support: 404 on
- * every centre action. Staff read and sign their own. Owner edits and sees
- * status. Manager edits only with the `handbook` grant and only if
- * `managerCanEdit` is on.
+ * every centre action. Staff read and sign their own. Owners and managers
+ * can edit, distribute and see team status by default. Custom grants can
+ * restrict a manager, and `managerCanEdit` controls edits and distribution.
  */
 export function decideConductAccess(
   input: HandbookActor & {
@@ -637,7 +644,7 @@ export function decideConductAccess(
     flagOn,
   };
   const { action } = input;
-  if (action.kind === "edit") {
+  if (action.kind === "edit" || action.kind === "distribute") {
     const isOwner = input.ownsTarget || input.membership?.role === "owner";
     if (
       flagOn &&

@@ -16,6 +16,7 @@ import {
   addMonthsClamped,
   conductMemberChip,
   conductStarterTemplate,
+  conductRetentionUntil,
   conductTemplateForCentre,
   createStubConductNotifier,
   decideConductAccess,
@@ -118,10 +119,10 @@ test("all 13 province rows start blank and placeholder; no statute name is in th
 test("a placeholder row shows no statute text, only the check-current-law line, EN and FR", () => {
   for (const provinceRef of [null, ref("MB", { status: "placeholder" })]) {
     const out = render("MB", provinceRef);
-    assert.match(body(out, "duty-to-report", "en"), /Check the current law in your province\.$/);
+    assert.match(body(out, "duty-to-report", "en"), /Verify for your province$/);
     assert.match(
       body(out, "duty-to-report", "fr"),
-      /Vérifiez la loi en vigueur dans votre province\.$/,
+      /À vérifier pour votre province$/,
     );
     assert.doesNotMatch(JSON.stringify(out.sections), /Sample Statute|Loi type/);
     assert.deepEqual(out.conductPlaceholders, ["child_protection_statute", "ece_college_code"]);
@@ -131,8 +132,8 @@ test("a placeholder row shows no statute text, only the check-current-law line, 
     "ON",
     ref("ON", { childProtectionStatuteEn: "", childProtectionStatuteFr: "" }),
   );
-  assert.match(body(blank, "duty-to-report", "en"), /Check the current law/, "confirmed but blank");
-  assert.equal(CONDUCT_CHECK_LAW.fr, "Vérifiez la loi en vigueur dans votre province.");
+  assert.match(body(blank, "duty-to-report", "en"), /Verify for your province/, "confirmed but blank");
+  assert.equal(CONDUCT_CHECK_LAW.fr, "À vérifier pour votre province");
 });
 
 test("a confirmed MB, ON, QC (FR), BC or AB row shows the statute name in the right language", () => {
@@ -140,11 +141,11 @@ test("a confirmed MB, ON, QC (FR), BC or AB row shows the statute name in the ri
     const out = render(province, ref(province));
     assert.match(
       body(out, "duty-to-report", "en"),
-      new RegExp(`The law that applies here: Sample Statute EN \\(${province}\\)\\.`),
+      new RegExp(`Verify for your province — Sample Statute EN \\(${province}\\)\\.`),
     );
     assert.match(
       body(out, "duty-to-report", "fr"),
-      new RegExp(`La loi qui s’applique ici : Loi type FR \\(${province}\\)\\.`),
+      new RegExp(`À vérifier pour votre province — Loi type FR \\(${province}\\)\\.`),
     );
     assert.doesNotMatch(
       body(out, "duty-to-report", "fr"),
@@ -181,6 +182,8 @@ test("the starter template covers the MVP sections and always ends with the advi
   assert.ok(CONDUCT_STARTER_SECTIONS.every((row) => row.title_fr && row.body_fr && row.body_en));
   assert.equal(conductStarterTemplate().status, "placeholder");
   assert.equal(conductStarterTemplate().kind, "code_of_conduct");
+  assert.match(conductStarterTemplate().editorNote.en, /Editable starter/);
+  assert.match(conductStarterTemplate().editorNote.fr, /Modèle modifiable/);
   const out = render("NS", null);
   assert.equal(out.sections.at(-1).body_en, HANDBOOK_FOOTER_EN);
   assert.equal(out.sections.at(-1).body_fr, HANDBOOK_FOOTER_FR);
@@ -382,7 +385,7 @@ const block = (extra = {}) =>
   });
 
 test("onboarding block: owner never, unsigned staff yes, signed staff no, and nobody is trapped", () => {
-  assert.deepEqual(block(), { blocked: true, redirectTo: DEFAULT_CODE_OF_CONDUCT_CONFIG.signPath });
+  assert.deepEqual(block(), { blocked: true, redirectTo: "/provider?desk=shift" });
   assert.deepEqual(block({ membershipRole: "manager" }).blocked, true);
   assert.deepEqual(block({ signedThisCycle: true }), { blocked: false });
   assert.deepEqual(block({ ownsTarget: true }), { blocked: false });
@@ -409,7 +412,7 @@ test("onboarding block: owner never, unsigned staff yes, signed staff no, and no
   });
   assert.deepEqual(block({ path: "/provider/leads", isDeskLanding: false, config: wide }), {
     blocked: true,
-    redirectTo: "/provider/conduct",
+    redirectTo: "/provider?desk=shift",
   });
   assert.deepEqual(block({ path: "/help", isDeskLanding: false, config: wide }), {
     blocked: false,
@@ -424,10 +427,10 @@ test("onboarding block: owner never, unsigned staff yes, signed staff no, and no
   );
 });
 
-test("open decisions stay config: retention has no default, cycle and reminders are passed in", () => {
-  assert.equal(DEFAULT_CODE_OF_CONDUCT_CONFIG.retentionDays, null);
-  assert.equal(sanitizeConductConfig({}).retentionDays, null);
-  assert.equal(sanitizeConductConfig({ retentionDays: 730 }).retentionDays, 730);
+test("retention uses the seven-year handbook policy, while cycle and reminders remain configurable", () => {
+  assert.equal(DEFAULT_CODE_OF_CONDUCT_CONFIG.retentionYears, 7);
+  assert.equal(sanitizeConductConfig({ retentionDays: 730, retentionYears: 2 }).retentionYears, 7);
+  assert.equal(conductRetentionUntil("2028-02-29")?.toISOString(), "2035-03-01T00:00:00.000Z");
   assert.equal(sanitizeConductConfig({ cycleMonths: 18 }).cycleMonths, 18);
   assert.equal(sanitizeConductConfig({ managerCanEdit: false }).managerCanEdit, false);
   assert.deepEqual(
@@ -464,6 +467,7 @@ const gate = (appRole, actor, action, extra = {}) =>
   });
 const ACTIONS = {
   edit: { kind: "edit" },
+  distribute: { kind: "distribute" },
   read: { kind: "read" },
   sign: { kind: "sign" },
   team: { kind: "team_status" },
@@ -494,6 +498,7 @@ test("role table: staff read and sign their own, never edit; owner does everythi
   assert.deepEqual(gate("provider", staff, ACTIONS.sign), ok);
   assert.deepEqual(gate("provider", staff, ACTIONS.own), ok);
   assert.deepEqual(gate("provider", staff, ACTIONS.edit), forbidden);
+  assert.deepEqual(gate("provider", staff, ACTIONS.distribute), forbidden);
   assert.deepEqual(gate("provider", staff, ACTIONS.team), forbidden);
   assert.deepEqual(
     gate("provider", staff, ACTIONS.other),
@@ -506,10 +511,16 @@ test("role table: staff read and sign their own, never edit; owner does everythi
   }
 });
 
-test("role table: a manager edits only with the handbook grant, and only if config allows", () => {
+test("role table: a manager can edit and see team status by default, subject to owner grants", () => {
   const plain = member("manager", "manager");
   const granted = member("manager", "custom", { ...MANAGER_GRANTS, handbook: "edit" });
-  assert.deepEqual(gate("provider", plain, ACTIONS.edit), forbidden, "no grant by default");
+  assert.deepEqual(gate("provider", plain, ACTIONS.edit), ok);
+  assert.deepEqual(gate("provider", plain, ACTIONS.distribute), ok);
+  assert.deepEqual(gate("provider", plain, ACTIONS.team), ok);
+  const lowered = member("manager", "custom", { ...MANAGER_GRANTS, handbook: "none" });
+  assert.deepEqual(gate("provider", lowered, ACTIONS.edit), forbidden);
+  assert.deepEqual(gate("provider", lowered, ACTIONS.distribute), forbidden);
+  assert.deepEqual(gate("provider", lowered, ACTIONS.team), forbidden);
   assert.deepEqual(gate("provider", granted, ACTIONS.edit), ok);
   const off = { config: { ...DEFAULT_CODE_OF_CONDUCT_CONFIG, managerCanEdit: false } };
   assert.deepEqual(gate("provider", granted, ACTIONS.edit, off), forbidden, "config turns it off");
