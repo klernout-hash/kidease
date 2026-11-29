@@ -17,7 +17,7 @@ export type DeviceSettingsCopy = {
 const EN: DeviceSettingsCopy = {
   section: "Date and time",
   autoLabel: "Set time zone automatically",
-  autoHint: "Uses your phone or computer clock. Tour and message times show in this zone.",
+  autoHint: "Uses your phone or computer clock. Message times show in this zone. Tours show the daycare’s time.",
   zoneLabel: "Time zone",
   zonePick: "Choose your time zone",
   zoneUnknown: "Not set",
@@ -33,7 +33,7 @@ const EN: DeviceSettingsCopy = {
 const FR: DeviceSettingsCopy = {
   section: "Date et heure",
   autoLabel: "Régler le fuseau horaire automatiquement",
-  autoHint: "Utilise l’horloge de votre téléphone ou ordinateur. Les heures des visites et des messages suivent ce fuseau.",
+  autoHint: "Utilise l’horloge de votre téléphone ou ordinateur. L’heure des messages suit ce fuseau. Les visites indiquent l’heure de la garderie.",
   zoneLabel: "Fuseau horaire",
   zonePick: "Choisissez votre fuseau horaire",
   zoneUnknown: "Non défini",
