@@ -36,7 +36,7 @@ describe("home live strip matches search honesty", () => {
     const home = src("src/routes/index.tsx");
     const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
     assert.match(home, /homeLiveStrip\(liveCount/);
-    assert.match(home, /liveCount=\{featuredReady \? strip\.liveCount : 0\}/);
+    assert.match(home, /strip\.liveCount > 0/);
     assert.doesNotMatch(home, /data-ke="home-zero-live"/);
     assert.doesNotMatch(home, /exploreBrowseHint/);
     assert.match(src("src/routes/search.tsx"), /exploreBrowseHint/);
@@ -91,9 +91,7 @@ describe("Canada distances stay in kilometres", () => {
     assert.doesNotMatch(card, /t\("miAway"\)/);
     assert.doesNotMatch(label, /"mi"/);
     assert.match(src("src/components/explore-search-bar.tsx"), /\{km\} km/);
-    // N-39 mockup 1: home has no radius control of its own; it forwards the saved km radius.
-    assert.match(home, /compactSearchRadius\(\{ km: radiusKm \}\)/);
-    assert.doesNotMatch(src("src/components/mobile-search-sheet.tsx"), /unitsMi|miAway/);
+    assert.match(home, /onRadiusChange=\{setRadiusKm\}/);
     assert.doesNotMatch(home, /unitsMi/);
     assert.match(search, /data-ke="radius-km"/);
     assert.doesNotMatch(search, /setDistanceUnit\("mi"\)/);
@@ -119,18 +117,15 @@ describe("subscription honesty is one localized line", () => {
   });
 });
 
-describe("cookie consent uses a fixed bottom bar", () => {
-  it("keeps both choices and reserves space below the route", () => {
+describe("cookie consent sits in the page flow", () => {
+  it("keeps Essential and Allow in a centring container before the route", () => {
     const banner = src("src/components/cookie-consent-banner.tsx");
     const root = src("src/routes/__root.tsx");
     assert.match(banner, /cookieConsentEssential/);
     assert.match(banner, /cookieConsentAllow/);
-    const css = src("src/styles.css");
-    assert.match(css, /\.ke-cookie-consent \{\s*position: fixed;[^}]*bottom: var\(--ke-bottom-tabs/);
-    assert.match(css, /padding-bottom: var\(--ke-cookie-height/);
-    assert.match(banner, /new ResizeObserver\(update\)/);
+    assert.doesNotMatch(banner, /\bfixed\b/);
     assert.match(banner, /ke-cookie-consent-panel mx-auto/);
     assert.match(banner, /dataset\.cookieBanner = "open"/);
-    assert.match(root, /<Outlet \/>\s*<\/div>\s*<CookieConsentBanner \/>/);
+    assert.match(root, /<CookieConsentBanner \/>\s*<Outlet \/>/);
   });
 });
