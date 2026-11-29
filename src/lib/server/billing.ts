@@ -3,12 +3,8 @@ import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { nid } from "@/lib/utils";
 import { connectLiveEnabled, parentChargeQuote, quoteShownOnPayPage } from "@/lib/connect-payments";
-import {
-  centreUsesTestStripe,
-  payerUsesTestStripe,
-  stripeCredentialsForMode,
-  type PaymentStripeMode,
-} from "@/lib/stripe-route";
+import { stripeCredentialsForMode, type PaymentStripeMode } from "@/lib/stripe-route";
+import { billStripeMode, stripeEventMayChangeBill, type CentreStripeFlags } from "@/lib/server/stripe-event-mode";
 import { currentPeriod, platformFeeBps } from "@/lib/stripe-methods";
 import { stripeChargesLive } from "@/lib/stripe-live";
 import {
@@ -137,45 +133,6 @@ async function loadInvoice(sql: Sql, id: string): Promise<InvoiceRow | null> {
   return found[0] ?? null;
 }
 
-type CentreStripeFlags = {
-  id?: string | null;
-  slug: string | null;
-  visibility: string | null;
-  is_test: number | boolean | null;
-  is_demo: number | boolean | null;
-};
-
-/**
- * The Stripe mode a bill is charged and settled in. Test only for a parent
- * with the server-set profiles.is_test flag or a QA centre; never from an email.
- */
-async function billStripeMode(
-  sql: Sql,
-  bill: Pick<Bill, "parentUserId" | "daycareId">,
-  centre?: CentreStripeFlags | null,
-): Promise<PaymentStripeMode> {
-  const payer = await sql<{ is_test: number | boolean | null }>`
-    select is_test from profiles where user_id = ${bill.parentUserId} limit 1
-  `.catch(() => [] as { is_test: number | boolean | null }[]);
-  const flags =
-    centre ??
-    (
-      await sql<CentreStripeFlags>`
-        select id, slug, visibility, is_test, is_demo from daycares where id = ${bill.daycareId} limit 1
-      `.catch(() => [] as CentreStripeFlags[])
-    )[0];
-  const qa =
-    payerUsesTestStripe({ isTest: payer[0]?.is_test }) ||
-    centreUsesTestStripe({
-      id: flags?.id || bill.daycareId,
-      slug: flags?.slug,
-      visibility: flags?.visibility,
-      isTest: flags?.is_test,
-      isDemo: flags?.is_demo,
-    });
-  return qa ? "test" : "live";
-}
-
 function nextBillNumber(id: string, at = new Date()) {
   const ym = `${at.getFullYear()}${String(at.getMonth() + 1).padStart(2, "0")}`;
   return `KE-${ym}-${id.slice(-4).toUpperCase()}`;
@@ -271,16 +228,34 @@ async function recordPaymentRow(
 export async function applyStripeBillEvent(input: {
   type: string;
   object?: StripeBillObject | null;
-  /** The signed event's livemode. Must agree with the object's own livemode. */
-  livemode?: boolean | null;
+  /**
+   * The mode Stripe vouched for: the verified webhook mode, or the livemode of
+   * an object read back from Stripe. Null changes nothing. Must agree with the
+   * object's own livemode.
+   */
+  livemode: boolean | null;
 }): Promise<{ ok: true; billId: string | null; status?: BillStatus; handled: string }> {
   const type = input.type || "";
   const ref = extractStripeBillRef(input.object, type);
   const sql = await getSql();
+  const livemode =
+    typeof input.livemode === "boolean" && (ref.livemode === null || ref.livemode === input.livemode)
+      ? input.livemode
+      : null;
 
   if (type === "charge.refunded" || type === "charge.refund.updated") {
     const bill = await findBillForStripe(sql, ref);
     if (!bill) return { ok: true, billId: null, handled: type };
+    const mode = await billStripeMode(sql, bill);
+    if (!stripePaymentSettlesBill({ ...ref, livemode }, { mode, amountCents: bill.amountCents, currency: bill.currency })) {
+      console.error("[kidease-bill] Stripe refund does not match the bill", {
+        billId: bill.id,
+        mode,
+        livemode,
+        amountCents: ref.amountCents,
+      });
+      return { ok: true, billId: bill.id, handled: type };
+    }
     // PE-8: refunded only for the full amount. A partial refund keeps the bill
     // Paid and sets refund_state = 'partly_refunded' (BillStatus is unchanged).
     const refund = planRefund(input.object as unknown as Parameters<typeof planRefund>[0]);
@@ -315,9 +290,6 @@ export async function applyStripeBillEvent(input: {
     return { ok: true, billId: bill.id, status: bill.status, handled: type };
   }
 
-  const eventLive = typeof input.livemode === "boolean" ? input.livemode : null;
-  const livemode =
-    eventLive !== null && ref.livemode !== null && eventLive !== ref.livemode ? null : (eventLive ?? ref.livemode);
   const mode = await billStripeMode(sql, bill);
   if (!stripePaymentSettlesBill({ ...ref, livemode }, { mode, amountCents: bill.amountCents, currency: bill.currency })) {
     console.error("[kidease-bill] Stripe payment does not match the bill", {
@@ -426,6 +398,8 @@ async function withPaymentState(sql: Sql, bills: Bill[]): Promise<Bill[]> {
 export async function applyStripePaymentStateEvent(input: {
   type: string;
   object?: StripeBillObject | null;
+  /** The verified webhook mode. Null changes nothing. */
+  livemode: boolean | null;
 }): Promise<{ ok: true; billId: string | null; paymentState: BillPaymentState | null; handled: string; skipped?: string }> {
   const type = input.type || "";
   const ref = extractStripeBillRef(input.object, type);
@@ -444,6 +418,9 @@ export async function applyStripePaymentStateEvent(input: {
       const row = rows[0] ? await loadInvoice(sql, rows[0].id) : null;
       if (row) found = mapBill(row);
     }
+  }
+  if (found && !(await stripeEventMayChangeBill(sql, found, input.livemode))) {
+    return { ok: true, billId: found.id, paymentState: null, handled: type, skipped: "mode" };
   }
   const current = found ? (await withPaymentState(sql, [found]))[0]! : null;
   const plan = planPaymentStateEvent(

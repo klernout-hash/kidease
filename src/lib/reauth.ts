@@ -12,6 +12,10 @@ function hmacHex(secret: string, body: string) {
   return nodeCrypto().createHmac("sha256", secret).update(body).digest("hex");
 }
 
+function hmacBase64url(secret: string, body: string) {
+  return nodeCrypto().createHmac("sha256", secret).update(body).digest("base64url");
+}
+
 function signaturesMatch(sig: string, expected: string) {
   const { timingSafeEqual } = nodeCrypto();
   const a = Buffer.from(sig);
@@ -209,6 +213,57 @@ export function anyReauthProofAllows(
     if (reauthProofAllows(parseReauthProof(raw, secret), userId, klass, nowMs, graceMs)) return true;
   }
   return false;
+}
+
+export const ADMIN_IDLE_PROOF_VERSION = 1;
+
+/**
+ * Admin idle cookie value. Bound to the user and the unsigned session token so
+ * it cannot be replayed on another session, and carries its own expiry so a
+ * copied value stops working after {@link ADMIN_IDLE_TTL_MS}.
+ */
+export function signAdminIdleProof(userId: string, sessionToken: string, expMs: number, secret: string): string {
+  const body = Buffer.from(
+    JSON.stringify({ v: ADMIN_IDLE_PROOF_VERSION, uid: userId, sid: sessionToken, exp: Math.floor(expMs) }),
+    "utf8",
+  ).toString("base64url");
+  return `${body}.${hmacBase64url(secret, `admin-idle:${body}`)}`;
+}
+
+export function adminIdleProofAllows(
+  raw: string | null | undefined,
+  userId: string,
+  sessionToken: string | null | undefined,
+  secret: string,
+  nowMs = Date.now(),
+): boolean {
+  if (!raw || !userId || !sessionToken || !secret) return false;
+  const dot = raw.lastIndexOf(".");
+  if (dot <= 0) return false;
+  const body = raw.slice(0, dot);
+  if (!signaturesMatch(raw.slice(dot + 1), hmacBase64url(secret, `admin-idle:${body}`))) return false;
+  let payload: { v?: unknown; uid?: unknown; sid?: unknown; exp?: unknown };
+  try {
+    payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  } catch {
+    return false;
+  }
+  if (!payload || payload.v !== ADMIN_IDLE_PROOF_VERSION) return false;
+  if (payload.uid !== userId || payload.sid !== sessionToken) return false;
+  const exp = payload.exp;
+  if (typeof exp !== "number" || !Number.isFinite(exp)) return false;
+  return exp > nowMs && exp <= nowMs + ADMIN_IDLE_TTL_MS + STEP_UP_SKEW_MS;
+}
+
+/** True when any cookie value is a valid idle proof for this user and session. */
+export function anyAdminIdleProofAllows(
+  raws: Array<string | null | undefined>,
+  userId: string,
+  sessionToken: string | null | undefined,
+  secret: string,
+  nowMs = Date.now(),
+): boolean {
+  return raws.some((raw) => adminIdleProofAllows(raw, userId, sessionToken, secret, nowMs));
 }
 
 export class ReauthRequiredError extends Error {

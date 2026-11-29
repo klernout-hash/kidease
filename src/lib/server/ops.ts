@@ -192,59 +192,34 @@ export const saveAttendance = createServerFn({ method: "POST" })
       bookingId: data.bookingId,
       parentUserId: staffOk ? null : context.userId,
     });
-    if (!staffOk && !booking) throw new Error("Not allowed");
-    const bookingId = booking ? booking.id : (data.bookingId ?? null);
-    const conversationId = booking ? booking.conversation_id : (data.conversationId ?? null);
-    const childName = booking ? booking.child_name : data.childName;
-    const parentUserId = booking ? booking.user_id : (data.parentUserId ?? context.userId);
+    if (!booking) throw new Error(staffOk ? "Attendance is for enrolled children" : "Not allowed");
+    const conversationId = booking.conversation_id;
+    const childName = booking.child_name;
     const id = nid("at");
     const dropOff = data.dropOff || "07:30";
     const pickUp = data.pickUp || "17:00";
     const notes = data.notes ?? "";
     // One row per enrolment and day (migration 0237). A child name never picks the row.
-    if (bookingId) {
-      await sql`
-        insert into attendance (
-          id, daycare_id, booking_id, conversation_id, child_name, parent_user_id,
-          day, drop_off, pick_up, status, notes, updated_by
-        )
-        values (
-          ${id}, ${data.daycareId}, ${bookingId}, ${conversationId},
-          ${childName}, ${parentUserId}, ${data.day},
-          ${dropOff}, ${pickUp}, ${data.status}, ${notes}, ${context.userId}
-        )
-        on conflict (daycare_id, booking_id, day) where booking_id is not null
-        do update set
-          drop_off = excluded.drop_off,
-          pick_up = excluded.pick_up,
-          status = excluded.status,
-          notes = excluded.notes,
-          updated_by = excluded.updated_by,
-          child_name = excluded.child_name,
-          conversation_id = coalesce(excluded.conversation_id, attendance.conversation_id)
-      `;
-    } else {
-      // Staff-only entry with no enrolment: keyed by name among unlinked rows only.
-      await sql`
-        insert into attendance (
-          id, daycare_id, booking_id, conversation_id, child_name, parent_user_id,
-          day, drop_off, pick_up, status, notes, updated_by
-        )
-        values (
-          ${id}, ${data.daycareId}, ${null}, ${conversationId},
-          ${childName}, ${parentUserId}, ${data.day},
-          ${dropOff}, ${pickUp}, ${data.status}, ${notes}, ${context.userId}
-        )
-        on conflict (daycare_id, child_name, day) where booking_id is null
-        do update set
-          drop_off = excluded.drop_off,
-          pick_up = excluded.pick_up,
-          status = excluded.status,
-          notes = excluded.notes,
-          updated_by = excluded.updated_by,
-          conversation_id = coalesce(excluded.conversation_id, attendance.conversation_id)
-      `;
-    }
+    await sql`
+      insert into attendance (
+        id, daycare_id, booking_id, conversation_id, child_name, parent_user_id,
+        day, drop_off, pick_up, status, notes, updated_by
+      )
+      values (
+        ${id}, ${data.daycareId}, ${booking.id}, ${conversationId},
+        ${childName}, ${booking.user_id}, ${data.day},
+        ${dropOff}, ${pickUp}, ${data.status}, ${notes}, ${context.userId}
+      )
+      on conflict (daycare_id, booking_id, day) where booking_id is not null
+      do update set
+        drop_off = excluded.drop_off,
+        pick_up = excluded.pick_up,
+        status = excluded.status,
+        notes = excluded.notes,
+        updated_by = excluded.updated_by,
+        child_name = excluded.child_name,
+        conversation_id = coalesce(excluded.conversation_id, attendance.conversation_id)
+    `;
 
     const action: CareAttendanceAction | null =
       data.status === "arrived"
@@ -265,7 +240,7 @@ export const saveAttendance = createServerFn({ method: "POST" })
         conversationId,
         daycareId: data.daycareId,
         daycareName,
-        parentUserId: booking ? booking.user_id : (data.parentUserId ?? null),
+        parentUserId: booking.user_id,
         body: careStatusBody({ kind: action, childName, daycareName }),
         actorUserId: context.userId,
       }).catch(() => undefined);

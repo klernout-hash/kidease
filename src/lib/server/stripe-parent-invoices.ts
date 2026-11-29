@@ -13,6 +13,7 @@ import { isAddressBlocked, readConsent } from "@/lib/server/casl-consent";
 import { sendSms } from "@/lib/server/sms";
 import { listCentreOwnerEmails } from "@/lib/server/thread-access";
 import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { stripeEventMayChangeBill } from "@/lib/server/stripe-event-mode";
 import { nextAlertSendAt } from "@/lib/alert-push";
 import { quietHourInZone } from "@/lib/family-time";
 import {
@@ -70,7 +71,8 @@ export async function applyParentStripeInvoice(input: {
   eventId?: string | null;
   type: string;
   object: unknown;
-  livemode?: boolean;
+  /** The verified webhook mode. Must match the mode the parent and centre are charged in. */
+  livemode: boolean | null;
 }): Promise<{
   ok: true;
   duplicate?: boolean;
@@ -106,13 +108,16 @@ export async function applyParentStripeInvoice(input: {
       unlinked: "database_unavailable",
     };
   }
+  if (!(await stripeEventMayChangeBill(sql, links, input.livemode))) {
+    return { ok: true, ignored: "mode", invoiceId: null, parentUserId: null, unlinked: null };
+  }
 
   if (eventId) {
     const claimed = await claimEvent(sql, eventId, type, input.livemode === true);
     if (!claimed) {
       const existing = invoiceId ? await loadRow(sql, invoiceId) : null;
       if (existing) {
-        const relinked = await relinkStoredInvoice(sql, invoiceId, links.parentUserId, customerEmail);
+        const relinked = await relinkStoredInvoice(sql, invoiceId, links.parentUserId, customerEmail, input.livemode === true);
         if (relinked.newlyLinked) {
           const parent = await parentParty(sql, links.parentUserId, customerEmail);
           const daycare = await daycareParty(sql, links.daycareId);
@@ -162,7 +167,9 @@ export async function applyParentStripeInvoice(input: {
     if (plan.outcome === "ignore" || !plan.invoice) {
       return { ok: true, ignored: plan.reason || type, invoiceId: invoiceId || null, parentUserId: null, unlinked: null };
     }
-    await upsertInvoice(sql, plan.invoice, input.livemode === true);
+    if (!(await upsertInvoice(sql, plan.invoice, input.livemode === true))) {
+      return { ok: true, ignored: "mode", invoiceId: null, parentUserId: null, unlinked: null };
+    }
     const unlinked = unlinkedInvoiceReason({
       parentUserId: plan.invoice.parentUserId,
       customerEmail: plan.invoice.customerEmail,
@@ -361,9 +368,9 @@ async function releaseEvent(sql: Sql, id: string): Promise<void> {
 }
 
 /** Database claim shared across server instances. True when this call owns the event. */
-export async function claimStripeWebhookEvent(id: string, type: string, livemode: boolean): Promise<boolean> {
+export async function claimStripeWebhookEvent(id: string, type: string, livemode: boolean | null): Promise<boolean> {
   const sql = await getSql();
-  return claimEvent(sql, id, type, livemode);
+  return claimEvent(sql, id, type, livemode === true);
 }
 
 export async function releaseStripeWebhookEvent(id: string): Promise<void> {
@@ -380,8 +387,9 @@ async function previousStatus(sql: Sql, id: string): Promise<ParentInvoiceStatus
   return null;
 }
 
-async function upsertInvoice(sql: Sql, invoice: ParentInvoiceDraft, livemode: boolean): Promise<void> {
-  await sql`
+/** False when a stored invoice from the other Stripe mode already holds this id. */
+async function upsertInvoice(sql: Sql, invoice: ParentInvoiceDraft, livemode: boolean): Promise<boolean> {
+  const rows = await sql<{ stripe_invoice_id: string }>`
     insert into stripe_parent_invoices (
       stripe_invoice_id, number, amount_cents, currency, status, paid_at,
       hosted_invoice_url, invoice_pdf, parent_user_id, daycare_id, customer_email, livemode, updated_at
@@ -413,7 +421,10 @@ async function upsertInvoice(sql: Sql, invoice: ParentInvoiceDraft, livemode: bo
       customer_email = coalesce(excluded.customer_email, stripe_parent_invoices.customer_email),
       livemode = excluded.livemode,
       updated_at = now()
+    where stripe_parent_invoices.livemode = excluded.livemode
+    returning stripe_invoice_id
   `;
+  return rows.length > 0;
 }
 
 async function deliverNotices(
@@ -777,6 +788,7 @@ async function relinkStoredInvoice(
   invoiceId: string,
   parentUserId: string | null,
   customerEmail: string | null,
+  livemode: boolean,
 ): Promise<{ parentUserId: string | null; unlinked: string | null; newlyLinked: boolean }> {
   if (!invoiceId) {
     const unlinked = unlinkedInvoiceReason({ parentUserId, customerEmail });
@@ -787,13 +799,15 @@ async function relinkStoredInvoice(
   const already = existing?.parent_user_id || null;
   if (already) return { parentUserId: already, unlinked: null, newlyLinked: false };
   if (parentUserId) {
-    await sql`
+    const linked = await sql<{ stripe_invoice_id: string }>`
       update stripe_parent_invoices
       set parent_user_id = ${parentUserId},
           customer_email = coalesce(${customerEmail}, customer_email),
           updated_at = now()
-      where stripe_invoice_id = ${invoiceId} and parent_user_id is null
-    `.catch(() => undefined);
+      where stripe_invoice_id = ${invoiceId} and parent_user_id is null and livemode = ${livemode}
+      returning stripe_invoice_id
+    `.catch(() => [] as { stripe_invoice_id: string }[]);
+    if (!linked.length) return { parentUserId: null, unlinked: null, newlyLinked: false };
     return { parentUserId, unlinked: null, newlyLinked: true };
   }
   const unlinked = unlinkedInvoiceReason({ parentUserId: null, customerEmail: existing?.customer_email || customerEmail });

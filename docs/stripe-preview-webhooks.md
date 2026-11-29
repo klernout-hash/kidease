@@ -6,6 +6,8 @@ The handler is `POST /api/stripe/webhook`.
 
 When the JSON body has `livemode: false`, the signature is checked with `STRIPE_WEBHOOK_SECRET_TEST`. If that variable is empty, the handler uses `STRIPE_WEBHOOK_SECRET` (and `STRIPE_CONNECT_WEBHOOK_SECRET` when set). Live events (`livemode` not false) never use the test secret.
 
+An event verified with `STRIPE_WEBHOOK_SECRET_TEST` is always a test event, whatever its body says. A test event only changes rows that are charged in test mode: bills, parent invoices, disputes and payment states for a QA parent (`profiles.is_test`) or a QA centre, Connect accounts and payouts for a QA centre, and plans, add-ons and fee-tax invoices only when `STRIPE_SECRET_KEY` is a test key. Live rows ignore it. A refund also has to match the bill's amount and currency.
+
 The same Stripe event id is stored once. A retry does not send the email or SMS again.
 
 ## Preview environment variables

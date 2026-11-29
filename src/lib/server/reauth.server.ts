@@ -8,17 +8,18 @@ import {
   isKideasePublicHost,
   KIDEASE_COOKIE_DOMAIN,
   parseCookieHeader,
-  pickCookieValue,
   SHARED_ADMIN_IDLE_COOKIE,
 } from "@/lib/auth/cookies";
 import {
   ADMIN_IDLE_TTL_MS,
   adminReauthGraceMs,
+  anyAdminIdleProofAllows,
   anyReauthProofAllows,
   REAUTH_COOKIE,
   ReauthRequiredError,
   REAUTH_WINDOW_MS,
   SHARED_REAUTH_COOKIE,
+  signAdminIdleProof,
   signReauthStamp,
   type StepUpClass,
 } from "@/lib/reauth";
@@ -97,31 +98,55 @@ export function assertGraceReauth(userId: string) {
   }
 }
 
-export function writeAdminIdleCookie() {
+/** Signed idle proof for this user and session. Without a session token nothing is written. */
+export function writeAdminIdleCookie(userId: string, sessionToken: string | null) {
+  if (!sessionToken) return;
   const maxAge = Math.ceil(ADMIN_IDLE_TTL_MS / 1000);
   const exp = Date.now() + ADMIN_IDLE_TTL_MS;
-  writePair(ADMIN_IDLE_COOKIE, SHARED_ADMIN_IDLE_COOKIE, "1", new Date(exp), maxAge);
+  writePair(
+    ADMIN_IDLE_COOKIE,
+    SHARED_ADMIN_IDLE_COOKIE,
+    signAdminIdleProof(userId, sessionToken, exp, secret()),
+    new Date(exp),
+    maxAge,
+  );
 }
 
-export function isAdminIdleFresh(): boolean {
-  if (getCookie(ADMIN_IDLE_COOKIE) || getCookie(SHARED_ADMIN_IDLE_COOKIE)) return true;
-  const header = getRequest()?.headers.get("cookie");
-  return Boolean(pickCookieValue(header, [ADMIN_IDLE_COOKIE, SHARED_ADMIN_IDLE_COOKIE]));
+function adminIdleCookieValues(): Array<string | null | undefined> {
+  const parsed = parseCookieHeader(getRequest()?.headers.get("cookie"));
+  return [
+    getCookie(ADMIN_IDLE_COOKIE),
+    getCookie(SHARED_ADMIN_IDLE_COOKIE),
+    parsed.get(ADMIN_IDLE_COOKIE),
+    parsed.get(SHARED_ADMIN_IDLE_COOKIE),
+  ];
+}
+
+/** True only for a signed, unexpired idle proof bound to this user and verified session token. */
+export function isAdminIdleProofValid(userId: string, verifiedSessionToken: string | null, nowMs = Date.now()): boolean {
+  if (!verifiedSessionToken) return false;
+  return anyAdminIdleProofAllows(adminIdleCookieValues(), userId, verifiedSessionToken, secret(), nowMs);
 }
 
 export const ADMIN_IDLE_MESSAGE = "Admin session timed out. Sign in again.";
 
+/**
+ * `verified` is true only when Better Auth verified the session for this user.
+ * The cookie fallback token may key the per-session DB rows, but an idle proof
+ * is only checked against a verified token.
+ */
 async function resolveCurrentSessionToken(userId: string): Promise<{
   token: string | null;
   createdAtMs: number;
+  verified: boolean;
 }> {
   const { getVerifiedAuthSession } = await import("@/lib/auth/verify.server");
   const verified = await getVerifiedAuthSession().catch(() => null);
   if (verified && verified.id === userId) {
-    return { token: verified.token, createdAtMs: verified.createdAtMs };
+    return { token: verified.token, createdAtMs: verified.createdAtMs, verified: Boolean(verified.token) };
   }
   const { readSessionToken } = await import("@/lib/auth/server");
-  return { token: readSessionToken(), createdAtMs: 0 };
+  return { token: readSessionToken(), createdAtMs: 0, verified: false };
 }
 
 async function lookupSessionCreatedAtMs(userId: string, token: string): Promise<number> {
@@ -157,22 +182,25 @@ async function touchAdminIdleSeen(userId: string, token: string | null): Promise
 }
 
 export async function markAdminIdleFresh(userId: string): Promise<void> {
-  writeAdminIdleCookie();
-  const { token } = await resolveCurrentSessionToken(userId);
+  const { token, verified } = await resolveCurrentSessionToken(userId);
+  writeAdminIdleCookie(userId, verified ? token : null);
   await touchAdminIdleSeen(userId, token);
 }
 
 /**
- * Idle cookie, per-session last-seen, or a brand-new Better Auth session
- * (created within ADMIN_IDLE_TTL_MS) may mint/refresh the idle window.
+ * A verified idle proof, per-session last-seen, or a brand-new Better Auth
+ * session (created within ADMIN_IDLE_TTL_MS) may mint/refresh the idle window.
+ * The session is resolved once; the proof check, last-seen, and the new proof
+ * all use that same token.
  *
  * Prefer `auth.api.getSession()` — it already unwraps the signed cookie.
  * `readSessionToken()` is the fallback and must strip Better Auth's HMAC
  * (base64urlnopad, not only padded base64).
  */
 export async function bootstrapAdminIdleFromSession(userId: string, nowMs = Date.now()): Promise<boolean> {
-  const cookiePresent = isAdminIdleFresh();
-  const { token, createdAtMs: verifiedCreatedAtMs } = await resolveCurrentSessionToken(userId);
+  const { token, createdAtMs: verifiedCreatedAtMs, verified } = await resolveCurrentSessionToken(userId);
+  const proofToken = verified ? token : null;
+  const idleProofValid = isAdminIdleProofValid(userId, proofToken, nowMs);
   let createdAtMs = verifiedCreatedAtMs;
   if (!createdAtMs && token) {
     createdAtMs = await lookupSessionCreatedAtMs(userId, token);
@@ -180,7 +208,7 @@ export async function bootstrapAdminIdleFromSession(userId: string, nowMs = Date
   const lastSeenAtMs = token ? await readAdminIdleSeenMs(userId, token) : null;
   if (
     !isAdminIdleWindowFresh({
-      idleCookiePresent: cookiePresent,
+      idleProofValid,
       sessionCreatedAtMs: createdAtMs,
       lastSeenAtMs,
       nowMs,
@@ -188,7 +216,7 @@ export async function bootstrapAdminIdleFromSession(userId: string, nowMs = Date
   ) {
     return false;
   }
-  writeAdminIdleCookie();
+  writeAdminIdleCookie(userId, proofToken);
   await touchAdminIdleSeen(userId, token);
   return true;
 }
