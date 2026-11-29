@@ -320,3 +320,16 @@ export function packFiles(input: { stubs: readonly ApprovedStub[]; remitter: Rem
     "xero-manual-journal.csv": xeroJournalCsv(input.stubs, input.accounts),
   };
 }
+
+const partnerDeductionFields = [
+  "cppCents", "cpp2Cents", "qppCents", "qpp2Cents", "eiCents", "qpipCents",
+  "federalTaxCents", "provincialTaxCents",
+] as const;
+
+/** Check the existing neutral JSON fields without adding a second export shape. */
+export function hasNeutralPayrollFields(row: Partial<ApprovedStub>): boolean {
+  const textFields = [row.personId, row.periodId, row.periodStart, row.periodEnd];
+  const amounts = [row.grossCents, row.netCents, ...partnerDeductionFields.map((field) => row[field])];
+  return textFields.every((value) => typeof value === "string" && value.trim().length > 0)
+    && amounts.every((value) => Number.isSafeInteger(value));
+}

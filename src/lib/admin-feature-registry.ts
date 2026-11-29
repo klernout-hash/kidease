@@ -229,6 +229,9 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_PAYROLL_ALERTS: "daycare",
   FEATURE_PAYROLL_ALERTS_LIVE: "admin",
   FEATURE_PAYROLL_SLIP_XML: "daycare",
+  FEATURE_PAYROLL_REMITTANCE: "daycare",
+  FEATURE_PAYROLL_ROE: "daycare",
+  FEATURE_PAYROLL_EFT_FILE: "daycare",
   FEATURE_STAFF_JOB_BOARD: "daycare",
 };
 

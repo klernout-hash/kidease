@@ -72,3 +72,14 @@ export function rejectionMessage(reason: AccessDenial["reason"], locale: "en" | 
   if (reason === "sign_in") return "Sign in with your centre account to check in.";
   return "Only the centre owner can open pay and the books.";
 }
+
+/** A centre-scoped owner role is required even for payroll editors. */
+export function decideBuildEftFile(role: string | null): 200 | 404 {
+  return decidePayBooks({ isOwner: normalizePayrollRole(role) === "owner" }).ok ? 200 : 404;
+}
+
+/** The requesting staff member or owner must own the requested document. */
+export function decideMyPayDocuments(role: string | null, samePerson: boolean): 200 | 404 {
+  const normalized = normalizePayrollRole(role);
+  return samePerson && (normalized === "staff" || normalized === "owner") ? 200 : 404;
+}

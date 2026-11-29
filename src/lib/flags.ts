@@ -240,6 +240,9 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL_ALERTS",
   "FEATURE_PAYROLL_ALERTS_LIVE",
   "FEATURE_PAYROLL_SLIP_XML",
+  "FEATURE_PAYROLL_REMITTANCE",
+  "FEATURE_PAYROLL_ROE",
+  "FEATURE_PAYROLL_EFT_FILE",
   "FEATURE_STAFF_JOB_BOARD",
 ] as const;
 
@@ -692,6 +695,9 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   /** Year-end T4, T4A, and RL-1 XML files to download. Off. Nothing is filed. */
   FEATURE_PAYROLL_SLIP_XML: false,
   /** Staff job board: staff profile, 3-step job post, explainable match, vetting checklist. Off. Sends nothing. */
+  FEATURE_PAYROLL_REMITTANCE: false,
+  FEATURE_PAYROLL_ROE: false,
+  FEATURE_PAYROLL_EFT_FILE: false,
   FEATURE_STAFF_JOB_BOARD: false,
 };
 
@@ -1659,6 +1665,24 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Year-end T4, T4A, and RL-1 XML files the centre downloads and checks before filing. Default off. KidEase does not file them. Staff enter their SIN on their own slip form.",
+  },
+  {
+    key: "FEATURE_PAYROLL_REMITTANCE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. The remittance summary stays as today. No paid tracking.",
+  },
+  {
+    key: "FEATURE_PAYROLL_ROE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. ROE guide only (today).",
+  },
+  {
+    key: "FEATURE_PAYROLL_EFT_FILE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Off. No bank file. KidEase never sends money.",
   },
   {
     key: "FEATURE_STAFF_JOB_BOARD",

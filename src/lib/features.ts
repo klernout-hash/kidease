@@ -470,6 +470,18 @@ export function payrollSlipXmlEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_PAYROLL_SLIP_XML", env);
 }
 
+export function payrollRemittanceEnabled(env?: EnvMap): boolean {
+  return providerPayrollEnabled(env) && evaluateFeatureFlag("FEATURE_PAYROLL_REMITTANCE", env);
+}
+
+export function payrollRoeEnabled(env?: EnvMap): boolean {
+  return providerPayrollEnabled(env) && evaluateFeatureFlag("FEATURE_PAYROLL_ROE", env);
+}
+
+export function payrollEftFileEnabled(env?: EnvMap): boolean {
+  return providerPayrollEnabled(env) && evaluateFeatureFlag("FEATURE_PAYROLL_EFT_FILE", env);
+}
+
 /** Outbound pay-date notices. Default off. No sender is wired. */
 export function payrollAlertsLiveEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_PAYROLL_ALERTS_LIVE", env);

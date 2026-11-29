@@ -83,6 +83,10 @@ function addDays(ymd: string, days: number): string {
   return `${y}-${m}-${d}`;
 }
 
+export function roeDueDate(finalPeriodEnd: string): string {
+  return addDays(finalPeriodEnd, 5);
+}
+
 function weekday(ymd: string): number {
   const [year, month, day] = ymd.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
@@ -198,7 +202,7 @@ export function buildDeadlines(input: DeadlineInput): Deadline[] {
       id: `${input.daycareId}:roe:${input.roePeriodEnd || "none"}`,
       daycareId: input.daycareId,
       kind: "roe",
-      due: input.roePeriodEnd ? addDays(input.roePeriodEnd, 5) : null,
+      due: input.roePeriodEnd ? roeDueDate(input.roePeriodEnd) : null,
       done: !input.roePeriodEnd,
       titleEn: "Record of employment",
       titleFr: "Relevé d'emploi",
