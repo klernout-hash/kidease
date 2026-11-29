@@ -36,6 +36,7 @@ import { RoleBoot } from "@/components/role-boot";
 const KidEaseToaster = lazy(() =>
   import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
 );
+const TimeZoneBoot = lazy(() => import("@/components/time-zone-boot").then((m) => ({ default: m.TimeZoneBoot })));
 const IncomingCallListener = lazy(() =>
   import("@/components/incoming-call-listener").then((m) => ({ default: m.IncomingCallListener })),
 );
@@ -412,6 +413,7 @@ function RootDocument() {
           <CookieConsentBanner />
           <LiveChatSlot />
           <AfterFirstPaint>
+            <TimeZoneBoot />
             <IncomingCallListener />
             <IncomingVideoAlert />
           </AfterFirstPaint>
