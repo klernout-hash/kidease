@@ -176,7 +176,8 @@ async function sweepSizes(page, base, viewports, problems) {
               const box = bar.getBoundingClientRect();
               if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
             }
-            const h1 = document.querySelector("h1");
+            // A visually hidden (sr-only) heading is clipped on purpose; check the first visible one.
+            const h1 = [...document.querySelectorAll("h1")].find((el) => !el.classList.contains("sr-only"));
             if (h1 && (h1.textContent || "").trim() && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
             const pageEl = document.querySelector("[data-ke='page']");
             const pageWidth = pageEl ? Math.round(pageEl.getBoundingClientRect().width) : null;
