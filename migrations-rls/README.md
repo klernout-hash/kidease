@@ -19,3 +19,7 @@ These files are applied by hand, not by `scripts/migrate.mjs`, and are not recor
 - The quarterly restore test restores with `--no-privileges`. Errors about the missing shadow role are expected there and are non-fatal.
 
 Rollback: run `rollback_002_001.sql` as the table owner. It drops the policies, disables RLS on the 13 tables, drops the 4 indexes, the grants, the function, the schema and the role. It never touches data, and running it twice is safe.
+
+## Application role (not in use)
+
+`003_app_role.sql` creates `kidease_app` with no login and no row-security bypass, plus the grants the app and its jobs use. It does not change the current login, table owners, or policies, and it does not turn row security on for the table owner. The cutover steps, the checks, and the gaps that would break the site if this role were used today are in `APP_ROLE.md`. Roll that role back with `rollback_003.sql` only. That file leaves the policies and the shadow role in place.
