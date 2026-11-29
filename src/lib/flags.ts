@@ -14,6 +14,9 @@
  * No @/ imports — scripts/flags.test.mjs loads this file in Node.
  */
 
+// Product terminology is pending review. Keep lesson-tracking feature names together.
+export const MONTESSORI_COPY = { program: "Montessori", classroom: "CASA" } as const;
+
 export type EnvMap = Record<string, string | undefined>;
 
 export const FEATURE_FLAG_KEYS = [
@@ -67,6 +70,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_CURRICULUM_PACK",
   "FEATURE_CURRICULUM_PACK_LIVE",
   "FEATURE_DEV_ASSESSMENTS",
+  "FEATURE_MONTESSORI",
   "FEATURE_STORY_CORNER",
   "FEATURE_COPARENT_LINK",
   "FEATURE_STAFF_TIMESHEETS",
@@ -369,6 +373,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_CURRICULUM_PACK_LIVE: false,
   /** Progress check-ins. Requires the curriculum pack. */
   FEATURE_DEV_ASSESSMENTS: false,
+  FEATURE_MONTESSORI: false,
   /** Local open picture books. Off. Does not hotlink book files. */
   FEATURE_STORY_CORNER: false,
   /** Second parent with their own login. Off. In-app invite link only. No email or SMS. */
@@ -1040,6 +1045,12 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     defaultOn: false,
     docs: "docs/curriculum.md",
     summary: "Off. No progress tab. Existing stories and observations are unchanged. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_MONTESSORI",
+    defaultOn: false,
+    docs: "docs/curriculum.md#lesson-tracking-lrn-10",
+    summary: `Off. No ${MONTESSORI_COPY.program} menu or route. Nothing is shared with families.`,
   },
   {
     key: "FEATURE_STORY_CORNER",

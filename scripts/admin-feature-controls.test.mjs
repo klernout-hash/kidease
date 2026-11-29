@@ -19,18 +19,19 @@ import { FEATURE_FLAG_KEYS, FLAG_DEFAULTS } from "../src/lib/flags.ts";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("the registry is the 225 product flags and the 14 switches, not routes", () => {
+test("the registry is the 226 product flags and the 14 switches, not routes", () => {
   const flags = productFlagRows();
   const switches = switchRows();
-  assert.equal(flags.length, 225);
-  assert.equal(FEATURE_FLAG_KEYS.length, 225);
+  assert.equal(flags.length, 226);
+  assert.equal(FEATURE_FLAG_KEYS.length, 226);
   assert.equal(switches.length, 14);
   assert.equal(FEATURE_SWITCHES.length, 14);
-  assert.equal(featureControlRegistry().length, 239);
-  assert.equal(new Set(flags.map((row) => row.key)).size, 225);
+  assert.equal(featureControlRegistry().length, 240);
+  assert.equal(new Set(flags.map((row) => row.key)).size, 226);
   assert.equal(flags.every((row) => row.writable === false && row.control === "deployment-configuration-required"), true);
   assert.equal(switches.every((row) => row.writable === true && row.control === "posthog-rollout"), true);
   assert.equal(flags.filter((row) => row.category === "government").map((row) => row.key).sort().join(","), "FEATURE_GOV_FILTERED_EXPORT,FEATURE_GOV_PORTAL,FEATURE_GOV_SCOPES,FEATURE_PROVINCE_REPORTS");
+  assert.equal(flags.find(({ key }) => key === "FEATURE_MONTESSORI")?.category, "daycare");
   assert.equal(FLAG_DEFAULTS.SUBSCRIPTIONS_ENABLED, false);
   assert.equal(paymentHoldNote("SUBSCRIPTIONS_ENABLED")?.includes("penalties"), true);
   assert.equal(canManageFeatureControls("parent"), false);

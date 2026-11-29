@@ -33,3 +33,15 @@ Parent access also requires `FEATURE_CURRICULUM_PACK_LIVE`. Part 1 adds the vali
 draft and access logic. The progress tab and publishing workflow are future work.
 
 Off. No progress tab. Existing stories and observations are unchanged. Nothing is sent.
+
+## Lesson tracking (LRN-10)
+
+`FEATURE_MONTESSORI` defaults **off**. It requires `FEATURE_CURRICULUM_PACK` and
+the centre's opt-in for lesson tracking. Off. No Montessori menu or route.
+Nothing is shared with families.
+
+Part 1 provides the lesson tree, access rules, progress history, planning and
+family summary logic. It ships with an empty master tree. Bilingual lesson
+content, sub-areas, age ranges, custom stages and final naming await review.
+Families can see selected moments for their enrolled child. Staff notes stay
+private. Room scoping is deferred, as in LRN-08.

@@ -141,6 +141,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_CURRICULUM_PACK` | no | Default **off**. Province learning pack. Does not turn on subscriptions, SMS, or push. |
 | `FEATURE_CURRICULUM_PACK_LIVE` | no | Default **off**. Parents see published stories only when this is also on. |
 | `FEATURE_DEV_ASSESSMENTS` | no | Default **off**. See [curriculum flags](./curriculum.md#progress-check-ins-lrn-08). |
+| `FEATURE_MONTESSORI` | no | Default **off**. Requires `FEATURE_CURRICULUM_PACK` and centre opt-in. Off. No Montessori menu or route. Nothing is shared with families. See [curriculum flags](./curriculum.md#lesson-tracking-lrn-10). |
 | `FEATURE_STORY_CORNER` | no | Default **off**. Local Global Digital Library books. StoryWeaver stays off until a token exists, and this build does not call it. Unite for Literacy is a link out. |
 | `FEATURE_COPARENT_LINK` | no | Default **off**. Set `1` to let a main parent share children, tours, waitlists, messages, and bills with one other login. The invite is a link in the app. No email or SMS. |
 | `FEATURE_STAFF_TIMESHEETS` | no | Default **off**. Set `1` to open staff hours on the daycare desk. Not payroll. No email or SMS. Does not turn on subscriptions. |

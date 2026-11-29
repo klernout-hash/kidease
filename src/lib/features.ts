@@ -419,6 +419,11 @@ export function devAssessmentsLive(env?: EnvMap): boolean {
   return devAssessmentsEnabled(env) && curriculumPackLive(env);
 }
 
+/** Global lesson-tracking flag. Centre access also needs centre opt-in. */
+export function montessoriEnabled(env?: EnvMap): boolean {
+  return curriculumPackEnabled(env) && evaluateFeatureFlag("FEATURE_MONTESSORI", env);
+}
+
 /** Local CC BY picture books. Default off. */
 export function storyCornerEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STORY_CORNER", env);
