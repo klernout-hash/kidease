@@ -3071,9 +3071,8 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 [data-ke="host-section"] {
   word-spacing: 0.14em;
 }
-/* P3-16: two columns from 1024px. Portrait tablets (768-1023) get the phone
-   layout: one column with the sticky action bar, so the side card never
-   squeezes or overlaps the main column. */
+/* P3-16: two columns from 1024px. Portrait tablets stay one full-width column
+   with the action bar pinned to the bottom of the viewport. */
 @media (min-width: 1024px) {
   .ke-listing-page {
     display: grid;
@@ -3155,6 +3154,20 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
   position: sticky;
   flex-shrink: 0;
 }
+/* A short menu used to leave the sticky bar in the middle of the screen. */
+@media (max-width: 699px), (max-height: 599px) {
+  html[data-channel="app"] [data-ke="app-tab-bar"] {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: var(--ke-safe-left, env(safe-area-inset-left, 0px));
+    right: var(--ke-safe-right, env(safe-area-inset-right, 0px));
+    width: auto;
+  }
+  html[data-channel="app"] [data-ke="menu-content"] {
+    padding-bottom: calc(6.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
 html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .ke-help-bot {
   padding-block-end: max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
@@ -3204,8 +3217,14 @@ html[data-channel="app"] [data-ke="menu-content"]:has(.ke-above-tabs) {
     padding-left: var(--ke-rail-slot);
   }
   html[data-channel="app"] [data-ke="listing-sticky-bar"] {
+    position: fixed !important;
     left: var(--ke-rail-slot);
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    right: 0;
+    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  }
+  html[data-channel="app"] :is(.ke-menu-main, .ke-listing-page, [data-ke="claim-page"], [data-ke="help-page"]) {
+    max-width: none !important;
+    width: 100%;
   }
   html[data-channel="app"] [data-ke="desk-layout"] {
     flex-direction: column;

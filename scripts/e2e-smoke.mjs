@@ -333,23 +333,22 @@ async function pageIsDesk(page) {
   return page.evaluate(() => document.documentElement.dataset.desk === "1").catch(() => false);
 }
 
-/** Desk Menu is a real link into the in-app menu. Marketing pages still open the drawer. */
+/** Desk Menu is a tab (or /menu itself). Marketing pages still open the drawer. */
 async function openAppMenu(page) {
   if (bareSmokePath(page.url()) === "/menu") {
     await page.locator('main[data-ke="app-menu"]').waitFor({ state: "visible", timeout: timeoutMs });
     return;
   }
-  const menu = page.locator(HEADER_MENU_SELECTOR).first();
-  await menu.waitFor({ state: "visible", timeout: timeoutMs });
-  await page.waitForFunction((selector) => {
-    const element = document.querySelector(selector);
-    const key = element && Object.keys(element).find((name) => name.startsWith("__reactProps$"));
-    return Boolean(key && typeof element[key]?.onClick === "function");
-  }, HEADER_MENU_SELECTOR, { timeout: timeoutMs });
-  await Promise.all([
-    page.waitForURL((url) => bareSmokePath(url.href) === "/menu", { timeout: timeoutMs }),
-    menu.click({ timeout: timeoutMs }),
-  ]);
+  const tab = page.locator("[data-ke='app-tab-bar'] a[href$='/menu'], [data-ke='app-tab-bar'] a[href*='/menu?']").first();
+  if (await tab.isVisible().catch(() => false)) {
+    await Promise.all([
+      page.waitForURL((url) => bareSmokePath(url.href) === "/menu", { timeout: timeoutMs }),
+      tab.click({ timeout: timeoutMs }),
+    ]);
+  } else {
+    const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
+    await page.goto(new URL(`${prefix}/menu`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+  }
   await page.locator('main[data-ke="app-menu"]').waitFor({ state: "visible", timeout: timeoutMs });
 }
 
@@ -865,7 +864,12 @@ async function runRoleFixture(page, base) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
     const phoneMenuButton = page.locator(HEADER_MENU_SELECTOR);
-    const phoneMenuVisible = await phoneMenuButton.isVisible().catch(() => false);
+    const oldHeaderMenu = await phoneMenuButton.isVisible().catch(() => false);
+    const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^Me$|^Moi$/ }).isVisible().catch(() => false);
+    const tabPinned = await page.locator("[data-ke='app-tab-bar']").evaluate((bar) => {
+      const box = bar.getBoundingClientRect();
+      return box.height > 40 && box.bottom >= window.innerHeight - 8;
+    }).catch(() => false);
     const requestsBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
     await requestsBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const drawerBadge = ((await requestsBadge.innerText().catch(() => "")) || "").trim();
@@ -879,14 +883,16 @@ async function runRoleFixture(page, base) {
     const phoneUpgradeOk = subscriptionsOff ? drawerUpgrade === 0 : drawerUpgrade > 0;
     record(
       "nav-phone-shell",
-      phoneMenuVisible &&
+      !oldHeaderMenu &&
+        meTab &&
+        tabPinned &&
         phoneUpgradeOk &&
         (await childrenRow.count()) > 0 &&
         (await accountRow.count()) > 0 &&
         phoneSwitcher === 0 &&
         /^(\d+|99\+)$/.test(drawerBadge),
       {
-        note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} menuVisible=${phoneMenuVisible} upgrade=${drawerUpgrade} children=${await childrenRow.count()} account=${await accountRow.count()} switcher=${phoneSwitcher} badge=${drawerBadge}`,
+        note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} oldMenu=${oldHeaderMenu} me=${meTab} pinned=${tabPinned} upgrade=${drawerUpgrade} children=${await childrenRow.count()} account=${await accountRow.count()} switcher=${phoneSwitcher} badge=${drawerBadge}`,
       },
     );
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -1400,8 +1406,8 @@ async function clientHandlerSmoke(page, base) {
     await page.waitForURL(/\/login/i, { timeout: timeoutMs }).catch(() => {});
     record("save-click-login", /\/login/i.test(page.url()) && /why=save/.test(page.url()), { note: "login" });
 
-    await page.goto(new URL("/", base).href, { waitUntil: "networkidle", timeout: timeoutMs });
-    const lang = page.locator("select").filter({ has: page.locator("option[value=fr]") }).first();
+    await page.goto(new URL("/menu", base).href, { waitUntil: "networkidle", timeout: timeoutMs });
+    const lang = page.locator("main[data-ke='app-menu'] select").filter({ has: page.locator("option[value=fr]") }).first();
     await lang.waitFor({ timeout: timeoutMs });
     await page.waitForFunction(() => {
       const sel = [...document.querySelectorAll("select")].find((node) =>

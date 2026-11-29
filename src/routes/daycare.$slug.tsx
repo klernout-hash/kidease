@@ -436,7 +436,7 @@ export function Listing() {
       <Shell>
         {/* min-h keeps the footer below the fold until the full listing paints;
             on tall tablets the footer flashed in and jumped away (CLS ~0.24). */}
-        <main className="ke-listing-page mx-auto min-h-[100dvh] max-w-5xl overflow-x-hidden">
+        <main className="ke-listing-page mx-auto min-h-[100dvh] w-full max-w-none overflow-x-hidden">
           <div className="lg:ke-gutter lg:pt-4">
             <div className="ke-listing-hero relative overflow-hidden lg:rounded-[14px]" data-empty={earlyReal ? undefined : "true"}>
               {earlyReal ? (
@@ -839,7 +839,7 @@ export function Listing() {
 
   return (
     <Shell>
-      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}

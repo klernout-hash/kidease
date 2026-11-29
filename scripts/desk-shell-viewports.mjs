@@ -15,6 +15,9 @@ const VIEWPORTS = [
 const ROUTES = [
   { desk: "guest", path: "/" },
   { desk: "guest-search", path: "/search" },
+  { desk: "guest-menu", path: "/menu" },
+  { desk: "guest-help", path: "/help" },
+  { desk: "guest-claim", path: "/claim" },
   { desk: "parent", path: "/parent" },
   { desk: "daycare", path: "/provider" },
   { desk: "admin", path: "/admin" },
@@ -67,15 +70,24 @@ export async function runDeskShellPass(browser, base) {
             const shown = getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 0;
             if (shown) notes.push(`old chrome ${marker}`);
           }
-          const menu = document.querySelector("[aria-controls='ke-nav-drawer']");
-          const menuBox = menu ? menu.getBoundingClientRect() : null;
-          if (!menu || getComputedStyle(menu).display === "none" || !menuBox || menuBox.height < 40 || menuBox.width < 40) {
-            notes.push("menu missing");
+          const shown = (el) => el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 8;
+          for (const marker of ["menu-trigger", "header-care-categories", "help-button"]) {
+            const el = document.querySelector(`header [data-ke='${marker}']`);
+            if (shown(el)) notes.push(`old header ${marker}`);
           }
-          const lang = [...document.querySelectorAll("select")].find((node) => [...node.options].some((option) => option.value === "fr"));
-          const langBox = lang ? lang.getBoundingClientRect() : null;
-          if (!lang || getComputedStyle(lang).display === "none" || getComputedStyle(lang).visibility === "hidden" || !langBox || langBox.height < 8 || langBox.width < 8) {
-            notes.push("language hidden");
+          const headerLang = document.querySelector("header select.ke-lang-select");
+          if (shown(headerLang)) notes.push("old header language");
+          const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");
+          if (!shown(signIn)) notes.push("header sign-in missing");
+          if (path === "/menu" || path === "/help" || path === "/claim") {
+            const main = document.querySelector("main");
+            const mainBox = main ? main.getBoundingClientRect() : null;
+            const railW = rail && bar ? bar.getBoundingClientRect().width : 0;
+            if (mainBox && mainBox.width < window.innerWidth - railW - 80) notes.push(`narrow ${Math.round(mainBox.width)}`);
+          }
+          if (!login && bar) {
+            const box = bar.getBoundingClientRect();
+            if (!rail && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");

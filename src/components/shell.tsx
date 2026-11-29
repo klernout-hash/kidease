@@ -34,6 +34,7 @@ import { KeyboardInset } from "@/components/keyboard-inset";
 import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
+import { DeskHeaderChrome } from "@/components/desk-header";
 import { LanguageSelect } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ const FULL_SHELL_FRAME = cn(SHELL_FRAME, "min-h-dvh");
 const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(6.5rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
+
 export function Shell({ children, headerCategories, fitViewport = false, pageClassName }: { children: ReactNode; headerCategories?: ReactNode; fitViewport?: boolean; pageClassName?: string }) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -125,12 +127,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center gap-2 py-2">
-            <Link to={homeTo} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
-              <BrandMark size="sm" />
-            </Link>
-            <LanguageSelect pill className="ml-auto shrink-0" />
-          </div>
+          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
         </header>
         <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
           {children}
@@ -141,19 +138,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (menuLite) {
     return (
-      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
+      <div className={cn(SHELL_FRAME, "min-h-dvh")} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
-            <Link to={homeTo} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
-              <BrandMark size="sm" />
-            </Link>
-            <div className="ml-auto flex items-center gap-1">
-              <LanguageSelect pill className="shrink-0" />
-              <FirstRunHelpButton />
-              <HeaderAccount />
-            </div>
-          </div>
+          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
         </header>
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("min-w-0", pageClassName)} data-ke="page">
@@ -170,6 +158,9 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <KeyboardInset />
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
+        {deskShell === "desk" ? (
+          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+        ) : (
         <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>
             {menuLeaf ? <MenuLeafBack /> : null}
@@ -216,8 +207,6 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 aria-controls="ke-nav-drawer"
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  // Desks follow the link into the in-app menu. Marketing pages open the drawer.
-                  if (deskShell === "desk") return;
                   e.preventDefault();
                   e.stopPropagation();
                   setOpen(true);
@@ -233,6 +222,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
             </div>
           </div>
         </div>
+        )}
       </header>
       {viewingGuest ? (
         <div data-ke="admin-guest-view-banner" className="border-b border-border bg-surface px-4 py-3">

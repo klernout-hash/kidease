@@ -103,13 +103,15 @@ test("home search bar is a slim pill with a claim strip and a daycare header pil
   assert.match(copy, /heroTrustFounding: "Outils de fiche gratuits"/);
   assert.doesNotMatch(strip, /free forever/i);
   assert.doesNotMatch(strip, /—/);
-  const marker = shell.indexOf('data-ke="list-your-daycare"');
-  const link = shell.slice(shell.lastIndexOf("<Link", marker), shell.indexOf("</Link>", marker) + 7);
+  const shellHeader = src("src/components/desk-header.tsx");
+  const marker = shellHeader.indexOf('data-ke="list-your-daycare"');
+  const link = shellHeader.slice(shellHeader.lastIndexOf("<Link", marker), shellHeader.indexOf("</Link>", marker) + 7);
   assert.match(link, /localePath\("\/claim", locale\)/);
   assert.match(link, /navForDaycares/);
-  assert.match(link, /hidden min-h-\[44px\] min-w-\[44px\]/);
-  assert.match(link, /md:inline-flex/);
-  assert.doesNotMatch(link, /border-primary|rounded-full|Building2/);
+  assert.match(link, /hidden min-h-11 min-w-11/);
+  assert.match(link, /min-\[700px\]:inline-flex/);
+  assert.match(link, /rounded-full/);
+  assert.doesNotMatch(link, /Building2/);
   assert.doesNotMatch(link, /listYourDaycare/);
 });
 
