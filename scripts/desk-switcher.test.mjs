@@ -81,8 +81,8 @@ test("admin sees Parent, Daycare, and Admin as the top desk tabs", () => {
   const shell = src("src/components/desk-shell.tsx");
   const rowAt = shell.indexOf('data-ke="desk-switcher-slot"');
   assert.ok(rowAt > 0);
-  // N-47: the switcher sits at the top of the desk part of the one sidebar.
-  const side = shell.slice(shell.indexOf("const sideNav = ("), shell.indexOf('data-ke="desk-desktop-nav"'));
+  // The restored desk sidebar puts the switcher above its navigation.
+  const side = shell.slice(rowAt, shell.indexOf('data-ke="desk-desktop-nav"'));
   assert.match(side, /<DeskSwitcher/);
   assert.doesNotMatch(shell, /data-ke="desk-switcher-row"/);
   assert.match(shell, /showDeskSwitcher\(session\.desks, session\.role, session\.email\)/);

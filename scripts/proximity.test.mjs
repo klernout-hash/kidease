@@ -93,18 +93,8 @@ describe("Places autocomplete stays on the server key", () => {
 
   it("search and home use PlaceSearch", () => {
     assert.match(read("src/routes/search.tsx"), /ExploreSearchBar/);
+    assert.match(read("src/routes/index.tsx"), /ExploreSearchBar/);
     assert.match(read("src/components/explore-search-bar.tsx"), /PlaceSearch/);
-    // N-39 mockup 1: home uses the Where/When/Who pill. Its Where step asks the same
-    // server-first Places lookup PlaceSearch uses, never a browser Google key.
-    const home = read("src/routes/index.tsx");
-    const sheet = read("src/components/mobile-search-sheet.tsx");
-    const places = read("src/components/place-search.tsx");
-    assert.match(home, /<MobileSearchHome/);
-    assert.match(sheet, /import \{ suggestWherePlaces \} from "@\/components\/place-search"/);
-    assert.match(sheet, /suggestWherePlaces\(placeQuery/);
-    assert.match(places, /export function suggestWherePlaces[\s\S]*?return loadSuggestions\(q, origin\)/);
-    assert.match(places, /remote = await suggestPlaces\(/);
-    assert.doesNotMatch(sheet, /process\.env\.GOOGLE_|loadGoogleMaps/);
   });
 });
 
@@ -127,8 +117,7 @@ describe("dual chrome and map clustering stay in place", () => {
     const search = read("src/routes/search.tsx");
     const shell = read("src/components/shell.tsx");
     assert.match(search, /ExploreCategoryChips/);
-    assert.match(shell, /<AppTabBar\b/);
-    assert.match(read("src/components/app-tab-bar.tsx"), /data-channel=app/);
+    assert.match(shell, /data-channel=app/);
     assert.match(search, /ke-gutter mx-auto max-w-7xl/);
     const map = read("src/components/map-view.tsx");
     assert.match(map, /markersForMapView/);

@@ -137,7 +137,7 @@ test("server HTML, the boot script, and both shells block Access before Safari",
   assert.match(rootHtml, /hideAdmin/);
   assert.match(rootHtml, /data-native/);
   assert.match(rootHtml, /nativeAdminNotePathFor\(/);
-  assert.match(rootHtml, /channel-boot\.js\?v=11/);
+  assert.match(rootHtml, /channel-boot\.js\?v=10/);
   assert.equal(nativeAdminRedirectTarget({ pathname: "/admin", userAgent: IOS }), NATIVE_ADMIN_NOTE_PATH);
   assert.equal(nativeAdminRedirectTarget({ pathname: "/admin", cookie: "ke_shell=native" }), NATIVE_ADMIN_NOTE_PATH);
   assert.equal(nativeAdminRedirectTarget({ pathname: "/admin", userAgent: WEB }), null);

@@ -22,6 +22,6 @@ test("the phone tab bar ends in Menu for every role", () => {
   assert.match(bar, /t\("messages"\)/);
   assert.match(bar, /t\("navMenu"\)/);
   assert.match(bar, /t\("navCalendar"\)/);
-  assert.match(bar, /t\("explore"\)/);
+  assert.match(bar, /t\("inbox"\)/);
   assert.doesNotMatch(bar, /coming soon/i);
 });

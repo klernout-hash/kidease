@@ -31,10 +31,7 @@ test("app tab bar always renders the same five lucide icons, including on Menu",
   assert.match(bar, /t\("navReview"\)/);
   assert.match(bar, /t\("navMenu"\)/);
   assert.match(bar, /t\("navCalendar"\)/);
-  // N-47: one tab set (the Airbnb set prod serves): Explore and Messages, never the old Search / Inbox pair.
-  assert.match(bar, /t\("explore"\)/);
-  assert.doesNotMatch(bar, /t\("inbox"\)/);
-  assert.doesNotMatch(bar, /useAirbnbUi/);
+  assert.match(bar, /t\("inbox"\)/);
   assert.match(bar, /icon=\{Calendar\}/);
   assert.match(bar, /icon=\{Menu\}/);
   assert.match(bar, /search=\{\{ tab: "queue" \}\}/);
@@ -56,9 +53,5 @@ test("app tab bar always renders the same five lucide icons, including on Menu",
   assert.match(menu, /<ShellLite appTabs>/);
 
   assert.match(shell, /<AppTabBar \/>/);
-  // N-47: the sidebar reuses the same entries instead of a second list.
-  assert.match(src("src/components/shell-sidebar.tsx"), /<AppTabBar variant="side"/);
-  assert.match(shell, /<ShellSidebar/);
-  assert.match(lite, /<ShellSidebar \/>/);
   assert.doesNotMatch(shell, /function Tab\(/);
 });

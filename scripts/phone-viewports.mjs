@@ -95,8 +95,7 @@ export async function runPhoneViewportPass(browser, base) {
               const box = bar.getBoundingClientRect();
               if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
             }
-            // A visually hidden (sr-only) heading is clipped on purpose; check the first visible one.
-            const h1 = [...document.querySelectorAll("h1")].find((el) => !el.classList.contains("sr-only"));
+            const h1 = document.querySelector("h1");
             if (h1 && (h1.textContent || "").trim()) {
               if (h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
               const box = h1.getBoundingClientRect();
@@ -111,7 +110,7 @@ export async function runPhoneViewportPass(browser, base) {
               const size = parseFloat(getComputedStyle(root).fontSize) || 0;
               if (Math.abs(size - 14 * scale) > 0.75) notes.push(`font ${scale} ${size.toFixed(1)}`);
               if (overflow()) notes.push(`type ${scale} overflow ${root.scrollWidth}>${root.clientWidth}`);
-              const title = [...document.querySelectorAll("h1")].find((el) => !el.classList.contains("sr-only"));
+              const title = document.querySelector("h1");
               if (title && (title.textContent || "").trim() && title.scrollWidth > title.clientWidth + 4) {
                 notes.push(`type ${scale} h1-clip`);
               }
@@ -251,7 +250,7 @@ export async function runPhoneIssuePass(browser, base) {
         const right = link.getBoundingClientRect().right;
         if (right > window.innerWidth - 8) notes.push(`see-all flush right ${Math.round(right)}`);
       }
-      if (document.querySelector("[data-ke='role-switch-pill']")) notes.push("floating role pill");
+      if (document.querySelector("[data-ke='desk-switcher']")) notes.push("guest desk switcher");
       return notes;
     });
     for (const note of home) problems.push(`home ${note}`);
@@ -285,24 +284,13 @@ export async function runPhoneIssuePass(browser, base) {
     });
     for (const note of privacy) problems.push(`privacy ${note}`);
 
-    /* A coordinate tap can hit a real link and reload the page. A window event
-       starts the same lazy help chunk without leaving this screen. */
-    await page.evaluate(() => {
-      window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    }).catch(() => undefined);
-    const launcher = page.locator("[data-ke='help-launcher']");
-    const deadline = Date.now() + 12000;
-    let seen = false;
-    while (Date.now() < deadline) {
-      seen = await launcher.isVisible().catch(() => false);
-      if (seen) break;
-      await page.waitForTimeout(250).catch(() => undefined);
-    }
-    if (!seen) {
+    const launcher = page.locator("[data-ke='help-launcher'] button");
+    if (!(await launcher.isVisible())) {
       problems.push("help launcher did not show");
     } else {
+      await launcher.scrollIntoViewIfNeeded();
       const overlap = await page.evaluate(() => {
-        const bot = document.querySelector(".ke-help-bot");
+        const bot = document.querySelector("[data-ke='help-launcher'] button");
         const bar = document.querySelector("[data-ke='app-tab-bar']");
         if (!bot || !bar) return "help or tab bar missing";
         const b = bot.getBoundingClientRect();

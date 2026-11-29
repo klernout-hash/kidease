@@ -212,7 +212,7 @@ function startupObserver() {
       data.skeletonStates.push({ at: performance.now(), visibleCount: skeletons });
       lastSkeletons = skeletons;
     }
-    const button = document.querySelector('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]');
+    const button = document.querySelector('header [aria-controls="ke-nav-drawer"]');
     if (button) {
       mark("menuButtonPresent");
       const propsKey = Object.keys(button).find((key) => key.startsWith("__reactProps$"));
@@ -338,7 +338,7 @@ function startupObserver() {
 
 async function buttonState(page) {
   return page.evaluate(() => {
-    const button = document.querySelector('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]');
+    const button = document.querySelector('header [aria-controls="ke-nav-drawer"]');
     const panel = document.querySelector("#ke-nav-drawer");
     const rect = button?.getBoundingClientRect();
     const propsKey = button && Object.keys(button).find((key) => key.startsWith("__reactProps$"));

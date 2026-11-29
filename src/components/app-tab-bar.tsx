@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, LifeBuoy, Menu, MessageCircle, Search } from "lucide-react";
-import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -16,29 +16,20 @@ import { allows, type StaffGrants } from "@/lib/staff-permissions";
 import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath } from "@/lib/sign-out-target";
 import { useCopy } from "@/lib/use-copy";
+import { useAirbnbUi } from "@/lib/use-airbnb-ui";
 import { cn } from "@/lib/utils";
 import { createAppTabOwnership } from "@/lib/app-tab-ownership";
 
 const tabOwnership = createAppTabOwnership();
 
-/** "bar": bottom tabs (phone, tablet portrait). "side": the same entries in the one sidebar (N-47). */
-export type AppTabVariant = "bar" | "side";
-const TabVariant = createContext<AppTabVariant>("bar");
-/** Sidebar only: the Shell's own Menu entry (it opens the drawer) stands in for the Menu tab. */
-const SideMenuSlot = createContext<ReactNode>(undefined);
-
 /**
- * The role's primary entries. The last one is Menu for every role but gov.
- * Phone and tablet portrait show them as the bottom bar; tablet landscape and
- * desktop show the same entries at the top of the one sidebar (see nav-form-factor.ts).
+ * Phone tab bar. The last tab is Menu for every role.
  * Daycare: Today, Calendar, Listings, Messages, Menu.
- * Parent: Explore, Saved, Requests, Messages, Menu.
- * Signed out: Explore, Saved, Messages, Menu.
- * Support and support lead: Support, Menu.
+ * Parent: Search, Saved, Requests, Inbox, Menu.
+ * Signed out: Search, Saved, Menu.
  */
 
-export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; menu?: ReactNode } = {}) {
-  const side = variant === "side";
+export function AppTabBar() {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const bare = stripLocalePrefix(pathname);
@@ -48,6 +39,7 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
   const chrome = useRoleChrome();
   const { session, sticky } = useSessionDesks();
   const hideAdmin = useNativeHidesAdmin();
+  const airbnb = useAirbnbUi();
   const kind = bottomBarKindInShell(
     bottomBarKind({
       role: chrome.role,
@@ -68,10 +60,10 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
     () => tabOwnership.isPrimary(token),
     () => true,
   );
-  useLayoutEffect(() => (side ? undefined : tabOwnership.mount(token)), [side, token]);
+  useLayoutEffect(() => tabOwnership.mount(token), [token]);
   // Keyboard open (visual viewport shrinks): hide the bar rather than lifting it mid-screen.
   useEffect(() => {
-    if (!primary || side) return;
+    if (!primary) return;
     const vv = window.visualViewport;
     if (!vv) return;
     const root = document.documentElement;
@@ -94,17 +86,37 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
       window.removeEventListener("focusout", check);
       delete root.dataset.keyboard;
     };
-  }, [primary, side]);
+  }, [primary]);
   const storeTabs = native ? nativeStoreTabs(kind) : null;
   const daycareGrants = session?.centreOwner ? null : session?.centreGrants;
   const daycareTabs = kind === "daycare" && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
   const requestBadge = attentionForItem(session?.attention, "bookings");
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
 
-  if (!primary && !side) return null;
+  if (!primary) return null;
 
-  const tabs = (
+  return (
     <>
+      <nav
+        data-ke="app-tab-bar"
+        data-bar={storeTabs ? "store" : kind}
+        className="ke-app-only fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
+      >
+        <div
+          className={cn(
+            "mx-auto grid max-w-lg gap-x-[8px] px-1 pt-1 md:max-w-3xl",
+            storeTabs
+              ? "grid-cols-4"
+              : daycareTabs > 0 && daycareTabs !== 5
+                ? "grid-cols-[repeat(var(--ke-tab-cols),minmax(0,1fr))]"
+              : kind === "guest"
+                ? (airbnb ? "grid-cols-4" : "grid-cols-3")
+                : kind === "government"
+                  ? "grid-cols-3"
+                  : "grid-cols-5",
+          )}
+          style={daycareTabs > 0 && daycareTabs !== 5 ? ({ "--ke-tab-cols": daycareTabs } as CSSProperties) : undefined}
+        >
           {storeTabs
             ? storeTabs.map((item) => (
                 <Tab
@@ -131,7 +143,44 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
               grants={session?.centreOwner ? null : session?.centreGrants}
             />
           ) : null}
-          {kind === "parent" && !storeTabs ? (
+          {kind === "parent" && !storeTabs && !airbnb ? (
+            <>
+              <Tab
+                to={localePath("/search", locale)}
+                label={t("search")}
+                icon={Search}
+                marker="search"
+                active={bare === "/search" || bare.startsWith("/search/")}
+              />
+              <Tab
+                to={parentDeskPath(pathname)}
+                search={{ tab: "saved" }}
+                label={t("saved")}
+                icon={Heart}
+                marker="saved"
+                active={bare.startsWith("/parent") && tab === "saved"}
+              />
+              <Tab
+                to={parentDeskPath(pathname)}
+                search={{ tab: "requests" }}
+                label={t("navRequestsShort")}
+                icon={ClipboardCheck}
+                marker="bookings"
+                badge={requestBadge}
+                active={bare.startsWith("/parent") && (tab === "requests" || tab === "enrolled" || tab === "waitlists" || tab === "tours")}
+              />
+              <Tab
+                to={inboxListPath(pathname)}
+                search={{ view: "family" }}
+                label={t("inbox")}
+                icon={MessageCircle}
+                marker="messages"
+                active={bare.startsWith("/inbox")}
+              />
+              <MenuTab active={menuActive} />
+            </>
+          ) : null}
+          {kind === "parent" && !storeTabs && airbnb ? (
             <>
               <Tab
                 to={localePath("/", locale)}
@@ -182,17 +231,29 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
               <Tab to={governmentHomePath(pathname, locale)} label={locale === "fr" ? "Bureau" : "Desk"} icon={Building2} marker="gov" active={bare.startsWith("/gov")} />
               <Tab to={localePath("/search", locale)} label={locale === "fr" ? "Fiches" : "Listings"} icon={Search} marker="listings" active={bare === "/search" || bare.startsWith("/search/") || bare.startsWith("/daycare")} />
               <Tab to="/account" search={{ tab: "profile" }} label={t("account")} icon={Menu} marker="account" active={bare.startsWith("/account")} />
-              {/* Gov has no Menu tab on a phone; the sidebar still offers the Shell's Menu entry. */}
-              {side ? menu : null}
             </>
           ) : null}
-          {kind === "support" && !storeTabs ? (
+          {kind === "guest" && !storeTabs && !airbnb ? (
             <>
-              <Tab to={supportDeskPath(pathname)} label={t("support")} icon={LifeBuoy} marker="support" active={bare.startsWith("/support")} />
+              <Tab
+                to={localePath("/search", locale)}
+                label={t("search")}
+                icon={Search}
+                marker="search"
+                active={bare === "/search" || bare.startsWith("/search/") || bare === "/"}
+              />
+              <Tab
+                to={localePath("/login", locale)}
+                search={{ next: "/parent?tab=saved" }}
+                label={t("saved")}
+                icon={Heart}
+                marker="saved"
+                active={false}
+              />
               <MenuTab active={menuActive} />
             </>
           ) : null}
-          {kind === "guest" && !storeTabs ? (
+          {kind === "guest" && !storeTabs && airbnb ? (
             <>
               <Tab
                 to={localePath("/", locale)}
@@ -220,72 +281,10 @@ export function AppTabBar({ variant = "bar", menu }: { variant?: AppTabVariant; 
               <MenuTab active={menuActive} />
             </>
           ) : null}
-    </>
-  );
-
-  if (side) {
-    return (
-      <TabVariant.Provider value="side">
-        <SideMenuSlot.Provider value={menu}>
-          <nav data-ke="side-nav" data-bar={storeTabs ? "store" : kind} aria-label={t("navMenu")} className="flex flex-col gap-1">
-            {tabs}
-          </nav>
-        </SideMenuSlot.Provider>
-      </TabVariant.Provider>
-    );
-  }
-
-  return (
-    <>
-      <nav
-        ref={publishTabBarHeight}
-        data-ke="app-tab-bar"
-        data-bar={storeTabs ? "store" : kind}
-        className="ke-app-only ke-side:hidden fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
-      >
-        <div
-          className={cn(
-            "mx-auto grid max-w-lg gap-x-[8px] px-1 pt-1 md:max-w-3xl",
-            storeTabs
-              ? "grid-cols-4"
-              : daycareTabs > 0 && daycareTabs !== 5
-                ? "grid-cols-[repeat(var(--ke-tab-cols),minmax(0,1fr))]"
-              : kind === "guest"
-                ? "grid-cols-4"
-                : kind === "government"
-                  ? "grid-cols-3"
-                  : kind === "support"
-                    ? "grid-cols-2"
-                    : "grid-cols-5",
-          )}
-          style={daycareTabs > 0 && daycareTabs !== 5 ? ({ "--ke-tab-cols": daycareTabs } as CSSProperties) : undefined}
-        >
-          {tabs}
         </div>
       </nav>
     </>
   );
-}
-
-/**
- * Publishes the bar's real height (safe-area inset included) as --ke-tabbar-h.
- * The help bubble sits that far up plus a gap, and page content ends above
- * both, so the last row and every link stay reachable. Hidden bar = 0px.
- */
-function publishTabBarHeight(node: HTMLElement | null) {
-  if (!node || typeof ResizeObserver === "undefined") return;
-  const root = document.documentElement;
-  const write = () => {
-    const { width, height } = node.getBoundingClientRect();
-    root.style.setProperty("--ke-tabbar-h", `${height <= width ? Math.round(height) : 0}px`);
-  };
-  write();
-  const observer = new ResizeObserver(write);
-  observer.observe(node);
-  return () => {
-    observer.disconnect();
-    root.style.removeProperty("--ke-tabbar-h");
-  };
 }
 
 function daycareTabCount(grants: StaffGrants | null | undefined, hostListing: boolean): number {
@@ -386,8 +385,6 @@ function storeTabActive(id: NativeStoreTabId, pathname: string, tab: string | un
 function MenuTab({ active }: { active: boolean }) {
   const { t } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const slot = useContext(SideMenuSlot);
-  if (slot !== undefined) return <>{slot}</>;
   return <Tab to={menuDeskPath(pathname)} search={{}} label={t("navMenu")} icon={Menu} marker="menu" active={active} />;
 }
 
@@ -410,27 +407,6 @@ function Tab({
   badge?: number;
   onClick?: () => void;
 }) {
-  const variant = useContext(TabVariant);
-  if (variant === "side") {
-    return (
-      <Link
-        to={to}
-        search={search}
-        onClick={onClick}
-        data-ke="side-nav-item"
-        data-nav={marker}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "flex min-h-11 w-full min-w-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium leading-snug no-underline touch-manipulation hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-          active ? "bg-primary/10 text-primary" : "text-fg hover:bg-surface-2",
-        )}
-      >
-        <Icon className="size-5 shrink-0" strokeWidth={active ? 2.2 : 1.7} fill={active && Icon === Heart ? "currentColor" : "none"} aria-hidden />
-        <span className="min-w-0 flex-1 wrap-anywhere">{label}</span>
-        <CountBadge count={badge} />
-      </Link>
-    );
-  }
   return (
     <Link
       to={to}
@@ -460,7 +436,7 @@ function Tab({
         />
         <CountBadge count={badge} className="absolute -right-2.5 -top-1.5" />
       </span>
-      <span className="line-clamp-1 w-full">{label}</span>
+      <span className="w-full break-words">{label}</span>
     </Link>
   );
 }

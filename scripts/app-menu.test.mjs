@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { footerLinkHrefs } from "../src/lib/site-footer-nav.ts";
-import * as appMenu from "../src/lib/app-menu.ts";
 import { menuGroupLinks, menuHighlight, uncoveredFooterHrefs } from "../src/lib/app-menu.ts";
 import { earningsThisMonthCents, menuReviewSummary } from "../src/lib/menu-summary.ts";
 
@@ -28,8 +28,18 @@ test("the highlighted card follows the open desk and never invents a host card",
   assert.equal(menuHighlight({ role: "admin", ownsCentre: true, currentDesk: "admin" }), "create");
 });
 
-test("there is no parent/daycare switch pill helper any more (one account per role)", () => {
-  assert.equal("roleSwitchTarget" in appMenu, false);
+test("menus leave tab clearance to the shell and keep the last row close", () => {
+  const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+  const menu = src("components/app-menu-screen.tsx");
+  const css = src("styles.css");
+  assert.match(menu, /ke-menu-main[^"\n]+pb-5/);
+  assert.doesNotMatch(menu, /ke-menu-main[^"\n]+flex-1/);
+  assert.match(menu, /className="mt-6 flex flex-col gap-3" data-ke="menu-account-actions"/);
+  assert.doesNotMatch(css, /\[data-ke="menu-account-actions"\] \{[^}]+padding-bottom/);
+  assert.match(css, /#main-content:not\(:has\(\[data-ke="menu-content"\]\)\)/);
+  assert.doesNotMatch(css, /\[data-ke="menu-content"\]\) body \{\s*padding-bottom:/);
+  assert.match(css, /\.ke-phone-cats \{ padding: 0\.5rem 1\.25rem 1\.25rem; \}/);
+  assert.match(src("components/shell-lite.tsx"), /ke-tab-pad[^"\n]+4\.75rem\+var\(--ke-safe-bottom/);
 });
 
 test("earnings and reviews stay hidden when there is no real data", () => {

@@ -11,10 +11,9 @@ import { presentAuthCopy } from "@/lib/auth/present-auth-copy";
 import { govLoginRedirectForNext } from "@/lib/auth/verify-2fa-session";
 import { TurnstileField, useTurnstileToken } from "@/components/turnstile-field";
 import { reviewerSignInSkipsTurnstile } from "@/lib/reviewer-accounts";
-import { nativeSocialPlatform, sanitizeNativeOAuthError, signInProvidersForDevice } from "@/lib/auth/native-oauth";
+import { nativeSocialPlatform, sanitizeNativeOAuthError, providersForNativeShell } from "@/lib/auth/native-oauth";
 import { type GrokProvider } from "@/lib/auth/providers";
 import { loadSignInProviders } from "@/lib/server/sign-in-providers";
-import { readClientPlayServices } from "@/lib/native-entitlements";
 import { useStoreChannel } from "@/lib/use-native-shell";
 import { isFrPath, localePath } from "@/lib/locale-path";
 import { withTimeout, withTimeoutFallback } from "@/lib/timeout";
@@ -327,9 +326,7 @@ export function LoginScreen({
     isFrPath(pathname) || (frAuthQc && locale === "fr") ? "/fr/forgot-password" : "/forgot-password";
   const storeChannel = useStoreChannel();
   const hideAdmin = useNativeHidesAdmin();
-  const shownProviders = signInProvidersForDevice(providers, {
-    channel: storeChannel,
-    playServices: readClientPlayServices(),
+  const shownProviders = providersForNativeShell(providers, {
     native: hideAdmin,
     platform: nativeSocialPlatform({ native: hideAdmin, channel: storeChannel }),
   });
@@ -891,6 +888,8 @@ export function LoginScreen({
             }
           : {}),
       }), LOGIN_POST_MS, "sign-in-timeout");
+      // Custom Tabs resolve when opened and can be dismissed without a callback.
+      if (isNative()) setBusy(false);
     } catch (err) {
       const message = err instanceof Error ? friendlyAuthError(err.message) : "Sign-in failed";
       captureLoginFunnel({ step: "failed", method: "social", reason: funnelFailReason(message), native: isNative() });
@@ -1001,7 +1000,7 @@ export function LoginScreen({
                   e.preventDefault();
                   leaveSignIn();
                 }}
-                className="absolute left-0 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
+                className="absolute left-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
               >
                 <ChevronLeft aria-hidden="true" className="size-6" />
               </a>
