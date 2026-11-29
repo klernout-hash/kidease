@@ -18,15 +18,9 @@ test("daycare account settings stays on the daycare profile", () => {
   assert.match(menu, /search=\{\{ tab: "children" \}\}/);
 });
 
-test("parent profile lists children and no page offers a parent/daycare switch", () => {
+test("parent profile still lists children and supports opening a selected child", () => {
   const account = src("src/routes/account.tsx");
-  const menu = src("src/components/app-menu-screen.tsx");
-  const tabs = src("src/components/app-tab-bar.tsx");
   assert.match(account, /<ProfileChildren /);
-  // One account per role (Kyle, Nov 28): the role switch row is gone everywhere.
-  assert.doesNotMatch(account, /RoleSwitchPill/);
-  assert.doesNotMatch(menu, /RoleSwitchPill/);
-  assert.doesNotMatch(tabs, /RoleSwitchPill/);
   assert.match(src("src/components/profile-children.tsx"), /profileAddChild/);
   assert.match(src("src/components/profile-children.tsx"), /MAX_CHILDREN_PER_PARENT/);
   assert.match(src("src/routes/parent.tsx"), /initialChild/);

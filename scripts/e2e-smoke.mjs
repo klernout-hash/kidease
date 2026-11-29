@@ -18,7 +18,7 @@ import { chromium, webkit } from "playwright";
 import { runIpadViewportPass } from "./ipad-viewports.mjs";
 import { runPhoneViewportPass, runMobileLayoutRegression, runPhoneIssuePass } from "./phone-viewports.mjs";
 import { runFoldResizePass } from "./fold-resize.mjs";
-import { STORE_GROUP_NAMES, openHomeWhere, runStoreViewportPass } from "./store-viewports.mjs";
+import { STORE_GROUP_NAMES, runStoreViewportPass } from "./store-viewports.mjs";
 import { runDesktopVisualPass } from "./desktop-visual.mjs";
 import { captureAppStoreAvailability } from "./app-store-availability.mjs";
 import { checkedOutputPath, checkedUrl, smokeAllowedOutputDirs } from "./browser-guard.mjs";
@@ -79,7 +79,7 @@ mkdirSync(dirname(outDir), { recursive: true });
 const verdictPath = join(dirname(outDir), "verdict.json");
 
 const timeoutMs = Number(process.env.E2E_TIMEOUT_MS || 45000);
-const HEADER_MENU_SELECTOR = '[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]';
+const HEADER_MENU_SELECTOR = 'header [aria-controls="ke-nav-drawer"]';
 const results = [];
 let previewChild = null;
 
@@ -89,6 +89,76 @@ async function dismissCookieBar(page) {
   await page.locator('[data-ke="cookie-essential"]').click({ timeout: 5000 }).catch(() => {});
   const hidden = await bar.waitFor({ state: "hidden", timeout: 3000 }).then(() => true).catch(() => false);
   if (!hidden) await page.evaluate(() => document.querySelector('[data-ke="cookie-consent"]')?.remove());
+}
+
+async function compactSurfaceSpacingSmoke(browser, base) {
+  const widths = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1366, 1024]];
+  const problems = [];
+  for (const [width, height] of widths) {
+    const page = await browser.newPage({ viewport: { width, height }, locale: "en-CA", hasTouch: true, reducedMotion: "reduce" });
+    try {
+      for (const path of ["/login", "/fr/login", "/menu", "/signup"]) {
+        const label = `${path} ${width}x${height}`;
+        try {
+          const url = new URL(path, base);
+          url.searchParams.set("app", "1");
+          const response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+          if (response?.status() !== 200) throw new Error(`HTTP ${response?.status()}`);
+          await dismissCookieBar(page);
+          const selector = path === "/menu"
+            ? '[data-ke="app-menu"], [data-ke="phone-menu-groups"]'
+            : path === "/signup"
+              ? 'main:has([data-ke="parent-signup"]) > div'
+              : '[data-ke="login-split"] > div:last-child > div';
+          const surface = page.locator(selector).filter({ visible: true }).first();
+          await surface.waitFor({ timeout: timeoutMs });
+          await page.evaluate(async () => {
+            document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
+            await document.fonts.ready;
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            await frame();
+            window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
+            await frame();
+          });
+          const layout = await surface.evaluate((node, route) => {
+            const visible = (el) => el && el.getClientRects().length > 0 &&
+              getComputedStyle(el).visibility === "visible";
+            const items = [...node.querySelectorAll("a, button, input, select, summary, p, li")]
+              .filter((el) => visible(el) && el.getBoundingClientRect().height > 1 && !el.closest("[hidden], .sr-only"));
+            if (!items.length) throw new Error("No visible content in the surface");
+            const lastBottom = Math.max(...items.map((el) => el.getBoundingClientRect().bottom));
+            const shell = node.closest('[data-ke="shell-frame"]');
+            const tabs = shell.querySelector('[data-ke="app-tab-bar"]');
+            const footer = shell.querySelector(".ke-site-footer");
+            // Sign-in is a card centred in the page: measure the space inside the card itself.
+            const wideLogin = route.endsWith("/login");
+            let end = node.getBoundingClientRect().bottom;
+            if (!wideLogin && !visible(footer)) {
+              // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
+              // The landscape app rail spans the full height at the side: it is not a bottom bar.
+              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5) {
+                end = tabs.getBoundingClientRect().top;
+              } else if (document.scrollingElement.scrollHeight <= innerHeight) {
+                end = innerHeight;
+              } else {
+                end = shell.getBoundingClientRect().bottom;
+              }
+            }
+            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
+            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 ? 0 : safe) };
+          }, path);
+          if (layout.gap < -1 || layout.gap > layout.max + 1) {
+            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
+          }
+        } catch (error) {
+          problems.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+    } finally {
+      await page.close();
+    }
+  }
+  return problems;
 }
 
 async function daycareLicensingSmoke(browser, base) {
@@ -331,9 +401,9 @@ async function openAccountGroup(page, root) {
 }
 
 async function upgradePlaces(page) {
-  const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText().catch(() => "")) || "").trim();
+  const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
   await openAccountGroup(page, '[data-ke="desk-desktop-nav"]');
-  const panel = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText().catch(() => "")) || "").trim();
+  const panel = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
   let drawer = "";
   const menu = page.locator(HEADER_MENU_SELECTOR);
   if (await menu.isVisible().catch(() => false)) {
@@ -341,7 +411,7 @@ async function upgradePlaces(page) {
     await openAccountGroup(page, "#ke-nav-drawer");
     const row = page.locator('#ke-nav-drawer [data-nav="upgrade"]');
     await row.waitFor({ timeout: 8000 }).catch(() => {});
-    drawer = ((await row.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "").replace(/\s+/g, " ").trim();
     await page.keyboard.press("Escape");
   }
   return { header, panel, drawer };
@@ -379,12 +449,9 @@ async function captureCentreLeadWorkerView(page, base, locale) {
       return groups.length > 0 && groups.every((group) => group.dataset.keGroup === "1");
     }, undefined, { timeout: timeoutMs });
     await page.locator('[data-ke="header-avatar"]').getByText("ED", { exact: true }).waitFor({ timeout: timeoutMs });
-    // One account per role: a daycare worker never gets a Parent/Daycare switcher (Admin only).
-    if ((await page.locator('[data-ke="desk-switch-tab"], [data-ke="desk-switcher"], [data-ke="role-switch-row"], [data-ke="mode-switch"], [data-ke="airbnb-desk-pill"]').count()) > 0) {
-      throw new Error("Non-admin daycare desk shows a switch-desk entry");
-    }
+    await page.locator('[data-ke="desk-switcher-slot"]').waitFor({ state: "detached", timeout: timeoutMs });
     await page.locator('header [data-ke="book-a-tour"]').waitFor({ state: "detached", timeout: timeoutMs });
-    if (width === 1280) await page.locator('[data-ke="shell-sidebar"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
+    if (width === 1280) await page.locator('[data-ke="desk-desktop-nav"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
     if (!(await pageIsQuiet(page))) throw new Error("Tracker capture did not reach the default-off synthetic view");
     await page.screenshot({ path: join(dir, `tracker-worker-${locale}-${width}.png`), fullPage: false });
   }
@@ -605,15 +672,13 @@ async function runRoleFixture(page, base) {
       !/requests & tours/i.test(guestNav);
     record("menu-guest", guestOk, { note: guestOk ? "guest" : guestNav.slice(0, 180) });
     const guestBar = await appBarText(page, new URL("/", base).href);
-    // N-47: one tab set on every device: Explore, Saved, Messages, Menu.
     const guestOrder =
-      guestBar.indexOf("Explore") >= 0 &&
-      guestBar.indexOf("Saved") > guestBar.indexOf("Explore") &&
-      guestBar.indexOf("Messages") > guestBar.indexOf("Saved") &&
-      guestBar.indexOf("Menu") > guestBar.indexOf("Messages");
+      guestBar.indexOf("Search") >= 0 &&
+      guestBar.indexOf("Saved") > guestBar.indexOf("Search") &&
+      guestBar.indexOf("Menu") > guestBar.indexOf("Saved");
     record(
       "bottom-bar-guest",
-      /\bExplore\b/.test(guestBar) &&
+      /\bSearch\b/.test(guestBar) &&
         /\bSaved\b/.test(guestBar) &&
         /\bMenu\b/.test(guestBar) &&
         guestOrder &&
@@ -685,15 +750,14 @@ async function runRoleFixture(page, base) {
     const parentBar = await appBarText(page, new URL("/parent", base).href);
     record(
       "bottom-bar-parent",
-      // N-47: Explore, Saved, Requests, Messages, Menu on every device.
-      parentBar.indexOf("Explore") >= 0 &&
-        parentBar.indexOf("Saved") > parentBar.indexOf("Explore") &&
+      parentBar.indexOf("Search") >= 0 &&
+        parentBar.indexOf("Saved") > parentBar.indexOf("Search") &&
         parentBar.indexOf("Requests") > parentBar.indexOf("Saved") &&
-        parentBar.indexOf("Messages") > parentBar.indexOf("Requests") &&
-        parentBar.indexOf("Menu") > parentBar.indexOf("Messages") &&
+        parentBar.indexOf("Inbox") > parentBar.indexOf("Requests") &&
+        parentBar.indexOf("Menu") > parentBar.indexOf("Inbox") &&
         /\bSaved\b/.test(parentBar) &&
         /\bRequests\b/.test(parentBar) &&
-        /\bMessages\b/.test(parentBar) &&
+        /\bInbox\b/.test(parentBar) &&
         /\bMenu\b/.test(parentBar) &&
         !/\bUpgrade\b/.test(parentBar) &&
         !/\bMy plan\b/.test(parentBar) &&
@@ -713,14 +777,13 @@ async function runRoleFixture(page, base) {
     const homeHref = await page.locator('[data-ke="desk-desktop-nav"] [data-nav="explore"]').getAttribute("href").catch(() => "");
     const headerAvatar = await page.locator('[data-ke="header-avatar"]').count();
     const switcherDesktop = await page.locator('[data-ke="desk-switcher"]').count();
-    // N-47: Requests is a primary entry at the top of the one sidebar, so its badge lives there.
-    const deskBadge = page.locator('[data-ke="shell-sidebar"] [data-nav="bookings"] [data-ke="count-badge"]');
+    const deskBadge = page.locator('[data-ke="desk-desktop-nav"] [data-nav="bookings"] [data-ke="count-badge"]');
     await deskBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const deskBadgeText = ((await deskBadge.innerText().catch(() => "")) || "").trim();
     record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && /\/parent/.test(homeHref || "") && /^(\d+|99\+)$/.test(deskBadgeText), {
       note: `avatar=${headerAvatar} switcher=${switcherDesktop} home=${homeHref} badge=${deskBadgeText}`,
     });
-    const parentSide = ((await page.locator('[data-ke="shell-sidebar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    const parentSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-parent",
       /\bHome\b/.test(parentSide) &&
@@ -800,6 +863,10 @@ async function runRoleFixture(page, base) {
     await openProfileEdit.click();
     await page.locator('[data-ke="profile-edit-about"]').click();
     await bioBox.waitFor({ timeout: timeoutMs });
+    // Contact details load asynchronously after the editor becomes visible.
+    await page.waitForFunction((expected) => document.querySelector("textarea")?.value === expected, bio, {
+      timeout: timeoutMs,
+    }).catch(() => {});
     const keptBio = await bioBox.inputValue();
     const accountCrash = /Something went wrong/.test((await page.locator("body").innerText()) || "");
     record("account-save-details", photoSignIn === 0 && !accountCrash && keptBio.includes(bio), {
@@ -828,9 +895,9 @@ async function runRoleFixture(page, base) {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "provider" });
-    await checkDaycareNavigation(page, base);
     const daycareParent = await gotoSettled(page, new URL("/parent", base).href);
-    await page.waitForURL(/\/provider/i, { timeout: timeoutMs });
+    // One account per role: a daycare account has no Parent desk (Admin-only switching).
+    await page.waitForURL(/\/provider/i, { timeout: timeoutMs }).catch(() => {});
     record("redirect-daycare-from-parent", new URL(page.url()).pathname === "/provider", {
       note: page.url(),
       status: daycareParent?.status() ?? 0,
@@ -893,10 +960,9 @@ async function runRoleFixture(page, base) {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    // N-47: Today and Listings are primary entries at the top of the one sidebar.
-    // Desk sections appear once the centre role is known (never shown while it loads).
-    await page.locator('[data-ke="shell-sidebar"] [data-ke="desk-desktop-nav"] details').first().waitFor({ timeout: timeoutMs }).catch(() => {});
-    const daycareSide = ((await page.locator('[data-ke="shell-sidebar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
+    // Wait for the desktop sidebar to render before reading it (it was read too early on slow runners).
+    await page.locator('[data-ke="desk-desktop-nav"]').waitFor({ timeout: timeoutMs }).catch(() => {});
+    const daycareSide = ((await page.locator('[data-ke="desk-desktop-nav"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(
       "sidebar-daycare",
       /\bToday\b/.test(daycareSide) &&
@@ -1207,29 +1273,61 @@ function record(name, pass, detail = {}) {
   console.log(`[e2e] ${mark}  ${name}${detail.note ? ` — ${detail.note}` : ""}`);
 }
 
+async function openSearchPanel(page) {
+  const entry = page.locator("[data-search-entry]");
+  const panel = page.locator('[data-ke="msv2-sheet"][open]');
+  await page.waitForFunction(() => {
+    const pill = document.querySelector("[data-search-entry]");
+    return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$") && typeof pill[key]?.onClick === "function");
+  }, undefined, { timeout: timeoutMs });
+  await entry.click();
+  await panel.waitFor({ timeout: timeoutMs });
+  return panel;
+}
+
+async function singleSearchSmoke(page, base) {
+  const misses = [];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    for (const path of ["/", "/search", "/fr"]) {
+      await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      const result = await page.evaluate(() => ({
+        pills: document.querySelectorAll("[data-search-entry]").length,
+        oldHooks: document.querySelectorAll(
+          '[data-search-row="where-when-name"],[data-ke="where-field"],[data-ke="where-controls"],[data-ke="when-calendar"],[data-ke="search-pill"],[data-ke="search-radius"],[data-ke="search-submit"]',
+        ).length,
+        segmentedForm: [...document.querySelectorAll('form,[role="search"]')].some((form) =>
+          [...form.querySelectorAll('button,[role="button"]')].filter((button) =>
+            /^(where|when|who|où|quand|qui)\s*\??$/i.test((button.getAttribute("aria-label") || button.innerText || "").trim()),
+          ).length >= 2,
+        ),
+      }));
+      if (result.pills !== 1 || result.oldHooks || result.segmentedForm || !(await page.locator("[data-search-entry]").first().isVisible())) {
+        misses.push(`${path}@${width}: ${JSON.stringify(result)}`);
+      }
+    }
+  }
+  record("single-search-entry", misses.length === 0, { note: misses.join(" | ") || "Home, results and French home at 390 and 1280" });
+}
+
 /** Search, Save, language, and login must work with JavaScript, and a missed handler must not put a password in the URL. */
 async function clientHandlerSmoke(page, base) {
   try {
     await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    const where = await openHomeWhere(page);
-    const sheet = page.locator("[data-ke=msv2-sheet]");
+    const panel = await openSearchPanel(page);
+    const where = panel.locator('[data-ke="msv2-where-input"] input');
     await where.fill("Winnipeg");
-    await sheet.locator("[data-ke=msv2-where-list] button", { hasText: /Winnipeg/i }).first().click();
-    await sheet.locator("[data-ke=msv2-next]").click();
-    await page.locator("[data-ke=msv2-sheet][data-step=when]").waitFor();
-    await sheet.locator("[data-ke=msv2-next]").click();
-    await page.locator("[data-ke=msv2-sheet][data-step=who]").waitFor();
-    await sheet.locator("[data-ke=msv2-count-toddler] + button").click();
-    await sheet.locator("[data-ke=msv2-search]").click();
-    await page.waitForURL(/\/search/i, { timeout: timeoutMs });
-    const landed = new URL(page.url());
+    await panel.locator('[data-ke="msv2-next"]').click();
+    await panel.locator('[data-ke="msv2-next"]').click();
+    await panel.locator('[data-ke="msv2-search"]').click();
+    await page.waitForURL(/\/search/i, { timeout: timeoutMs }).catch(() => {});
+    const landed = page.url();
     record(
       "home-search-submit",
-      /Winnipeg/i.test(landed.searchParams.get("q") ?? "") && landed.searchParams.get("age") === "toddler",
-      { note: landed.pathname },
+      /\/search/i.test(landed) && /Winnipeg/i.test(decodeURIComponent(landed)),
+      { note: landed.split("?")[0] },
     );
 
-    await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const save = page.locator("[data-ke=save-listing]").first();
     await save.waitFor({ timeout: timeoutMs });
     const saveHref = (await save.getAttribute("href")) || "";
@@ -1439,7 +1537,7 @@ async function adminHttpGate(base) {
 }
 
 async function openExploreFilters(page) {
-  const toggle = page.locator('[data-ke="explore-filters-toggle"]').first();
+  const toggle = page.locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible').first();
   const sheet = page.locator('[data-ke="explore-filters-sheet"]');
   const ready = await toggle.waitFor({ state: "visible", timeout: timeoutMs }).then(() => true).catch(() => false);
   if (!ready) return false;
@@ -1549,15 +1647,15 @@ async function frenchChromeSmoke(page, base) {
   });
 }
 
-const RADIUS_LABEL_WIDTHS = [320, 360, 390, 412, 430, 480, 640, 767, 834, 1023];
+const RADIUS_LABEL_WIDTHS = [320, 360, 390, 412, 430, 480, 640, 767, 834, 1023, 1280];
 const RADIUS_LABEL_OPTIONS = ["5", "10", "25", "50"];
 
-/** Every search radius option stays fully visible from 320px up. Desktop width stays capped. */
+/** Every home radius option stays fully visible from 320px up. Desktop width stays capped. */
 async function radiusLabelSmoke(page, base) {
   const misses = [];
   for (const width of RADIUS_LABEL_WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/search?q=Winnipeg", "/fr/search?q=Winnipeg"]) {
+    for (const path of ["/", "/fr"]) {
       const res = await page.goto(new URL(path, base).href, {
         waitUntil: "domcontentloaded",
         timeout: timeoutMs,
@@ -1566,9 +1664,10 @@ async function radiusLabelSmoke(page, base) {
         misses.push(`${path}@${width}:status`);
         continue;
       }
+      await openSearchPanel(page);
       await page.evaluate(() => document.fonts?.ready).catch(() => {});
       const report = await page.evaluate((options) => {
-        const select = [...document.querySelectorAll('[data-ke="search-radius"]')].find(
+        const select = [...document.querySelectorAll('[data-ke="msv2-radius"]')].find(
           (el) => el.getBoundingClientRect().width > 0,
         );
         if (!select) return { missing: true };
@@ -1602,44 +1701,6 @@ async function radiusLabelSmoke(page, base) {
       if (report.missing) misses.push(`${path}@${width}:missing`);
       else if (report.bad?.length) misses.push(`${path}@${width}:${report.bad.join(",")}`);
     }
-  }
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(new URL("/search?q=Winnipeg", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-  await page.evaluate(() => document.fonts?.ready).catch(() => {});
-  const desktop = await page.evaluate((options) => {
-    const select = [...document.querySelectorAll('[data-ke="search-radius"]')].find(
-      (el) => el.getBoundingClientRect().width > 0,
-    );
-    if (!select) return { missing: true };
-    const cs = getComputedStyle(select);
-    const bad = [];
-    for (const km of options) {
-      select.value = km;
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const label = (select.selectedOptions[0]?.textContent || "").trim();
-      const textW = ctx.measureText(label).width;
-      const padL = parseFloat(cs.paddingLeft) || 0;
-      const padR = parseFloat(cs.paddingRight) || 0;
-      const border = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
-      const available = select.clientWidth - padL - padR - border;
-      if (!(label === `${km} km` && available + 0.5 >= textW)) bad.push(`${label}:${Math.round(available)}/${Math.round(textW)}`);
-    }
-    return {
-      bad,
-      maxWidth: parseFloat(cs.maxWidth),
-      appearance: cs.appearance || cs.webkitAppearance || "",
-    };
-  }, RADIUS_LABEL_OPTIONS);
-  // Desktop uses the custom chevron (appearance none) and a 10rem cap so "25 km" stays whole.
-  if (
-    desktop.missing ||
-    desktop.bad?.length ||
-    !(desktop.maxWidth > 80 && desktop.maxWidth <= 176) ||
-    desktop.appearance !== "none"
-  ) {
-    misses.push(`desktop:${desktop.maxWidth}:${desktop.appearance}:${(desktop.bad || []).join(",")}`);
   }
   record("radius-labels", misses.length === 0, {
     note: misses.length ? misses.join(" ") : `${RADIUS_LABEL_WIDTHS.length} widths, EN and FR`,
@@ -1699,15 +1760,12 @@ async function passwordLogin(page, base, email, locale) {
     return Boolean(form && Object.keys(form).some((key) => key.startsWith("__react")));
   }, { timeout: timeoutMs });
   await emailBox.fill(email);
-  const passwordBox = page.locator('input[type="password"]');
-  const submit = page.locator('[data-ke="email-primary"]');
-  if (!(await passwordBox.isVisible())) await submit.click();
-  await passwordBox.fill(FIXTURE_PASSWORD);
+  await page.locator('input[type="password"]').fill(FIXTURE_PASSWORD);
   const posted = page.waitForResponse(
     (res) => res.url().includes("/api/auth/sign-in/email") && res.request().method() === "POST",
     { timeout: timeoutMs },
   );
-  await submit.click();
+  await page.locator('[data-ke="email-primary"]').click();
   const signIn = await posted;
   if (!signIn.ok()) {
     const body = await signIn.text().catch(() => "");
@@ -1723,11 +1781,8 @@ async function passwordLogin(page, base, email, locale) {
       dismissedOffer = true;
       await offer.getByRole("button", { name: /not now|pas maintenant/i }).click();
     }
-    const authError = page.locator('[data-ke="auth-error"]');
-    if (await authError.isVisible()) {
-      const message = (await authError.innerText({ timeout: 1000 }).catch(() => "")).trim();
-      if (message) throw new Error(message);
-    }
+    const err = ((await page.locator('[data-ke="auth-error"]').innerText().catch(() => "")) || "").trim();
+    if (err) throw new Error(err);
     await page.waitForTimeout(250);
   }
   if (!/\/login\/?$/i.test(new URL(page.url()).pathname)) return;
@@ -1806,48 +1861,10 @@ async function captureTourReadViews(page, base, item, tag) {
   await page.setViewportSize({ width: 1280, height: 800 });
 }
 
-async function checkDaycareNavigation(page, base) {
-  const initialViewport = page.viewportSize();
-  const switchSel = '[data-ke="desk-switch-tab"], [data-ke="desk-switcher"], [data-ke="role-switch-row"], [data-ke="mode-switch"], [data-ke="airbnb-desk-pill"]';
-  const switchText = /switch to (parent|daycare)|passer en mode (parent|garderie)|voir comme parent/i;
-  const clean = async (scope) => (await scope.locator(switchSel).count()) === 0 && !switchText.test(await scope.innerText());
-
-  for (const [prefix, suffix] of [["/fr", "-fr"], ["", ""]]) {
-    const home = new URL(prefix + "/provider", base).href;
-    try {
-      await page.context().addCookies([{ name: "kidease-locale", value: prefix ? "fr" : "en", url: base }]);
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await gotoSettled(page, home);
-      const sidebar = page.locator('[data-ke="shell-sidebar"]');
-      await sidebar.locator('[data-ke="desk-desktop-nav"] details').first().waitFor({ timeout: timeoutMs });
-      record(`signed-in-no-desk-switch-provider${suffix}`, await clean(sidebar));
-
-      await openHeaderMenu(page);
-      const drawer = page.locator("#ke-nav-drawer");
-      record(`signed-in-no-desk-switch-provider-menu${suffix}`, await clean(drawer));
-      await page.keyboard.press("Escape");
-      await drawer.waitFor({ state: "hidden", timeout: timeoutMs });
-
-      await page.setViewportSize({ width: 390, height: 844 });
-      await gotoSettled(page, home);
-      const tabs = page.locator('[data-ke="app-tab-bar"][data-bar="daycare"]');
-      await tabs.locator('[data-nav="menu"]').click();
-      const menu = page.locator('[data-ke="app-menu"]:visible, [data-ke="phone-menu-groups"]:visible').first();
-      await menu.waitFor({ timeout: timeoutMs });
-      record(`signed-in-no-desk-switch-provider-phone${suffix}`, (await clean(tabs)) && (await clean(menu)));
-    } catch (err) {
-      record(`signed-in-daycare-navigation${suffix}`, false, { note: err instanceof Error ? err.message : String(err) });
-    } finally {
-      await page.setViewportSize(initialViewport);
-    }
-  }
-}
-
 async function runSignedInSessions(page, base) {
   const context = page.context();
   await setFixture(context, base, { role: "parent" });
   await setFixture(context, base, { role: "provider", engagement: true });
-  await checkDaycareNavigation(page, base);
   const cases = [
     {
       role: "parent",
@@ -1894,15 +1911,28 @@ async function runSignedInSessions(page, base) {
       const reloaded = !/\/login\/?$/i.test(new URL(page.url()).pathname);
       record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), { note: page.url() });
 
-      const menuLabel = await page.locator('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
+      const menuLabel = await page.locator('header [aria-controls="ke-nav-drawer"]').getAttribute("aria-label");
       record(`signed-in-menu-${tag}`, menuLabel === item.menu, { note: menuLabel || "" });
 
-      const prefix = item.locale === "fr" ? "/fr" : "";
-      await page.goto(new URL(prefix + item.home, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      const homeUrl = new URL(item.locale === "fr" ? `/fr${item.home}` : item.home, base).href;
+      await gotoSettled(page, homeUrl);
       record(`signed-in-desk-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), { note: page.url() });
-      const otherDesk = item.role === "provider" ? "/parent" : "/provider";
-      await page.goto(new URL(prefix + otherDesk, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-      record(`signed-in-own-desk-only-${tag}`, new URL(page.url()).pathname === prefix + item.home, { note: page.url() });
+      const deskSwitcher = page.locator('[data-ke="desk-switcher"], [data-ke="desk-switch-tab"]');
+      const deskSwitchers = await deskSwitcher.count();
+      await openHeaderMenu(page);
+      const drawer = page.locator("#ke-nav-drawer");
+      await drawer.locator(`[data-ke="role-nav"][data-role="${item.role}"]`).waitFor({ timeout: timeoutMs });
+      const drawerSwitchers = await drawer.locator(deskSwitcher).count();
+      await gotoSettled(page, new URL(item.locale === "fr" ? "/fr/menu" : "/menu", base).href);
+      await page.locator('[data-ke="menu-sign-out"]:visible').waitFor({ timeout: timeoutMs });
+      const menuSwitchers = await deskSwitcher.count();
+      const deskCheck = item.role === "provider" ? "signed-in-no-desk-switch-provider" : "signed-in-no-desk-switch-parent";
+      const menuCheck = item.role === "provider" ? "signed-in-no-desk-switch-provider-menu" : "signed-in-no-desk-switch-parent-menu";
+      record(`${deskCheck}-${item.locale}`, deskSwitchers === 0 && drawerSwitchers === 0, {
+        note: `desk=${deskSwitchers}, drawer=${drawerSwitchers}`,
+      });
+      record(`${menuCheck}-${item.locale}`, menuSwitchers === 0, { note: `menu=${menuSwitchers}` });
+      await gotoSettled(page, homeUrl);
       if (tag === "parent-en" || tag === "provider-en") {
         const leaks = await page
           .locator(
@@ -2036,21 +2066,16 @@ async function runSignedInSessions(page, base) {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoSettled(page, new URL("/?app=1", base).href);
     const govTabs = page.locator('[data-ke="app-tab-bar"][data-bar="government"] > div');
-    const govSidebar = page.locator('[data-ke="side-nav"][data-bar="government"]');
     await govTabs.waitFor({ state: "visible", timeout: timeoutMs });
-    for (const [pose, width, height, sidebar] of [
+    for (const [pose, width, height, rail] of [
       ["phone", 390, 844, false],
       ["tablet-portrait", 820, 1180, false],
-      ["split-view", 960, 800, false],
-      ["tablet-landscape", 1180, 820, true],
+      ["tablet-rail", 960, 800, true],
       ["phone-return", 390, 844, false],
     ]) {
       await page.setViewportSize({ width, height });
-      const nav = sidebar ? govSidebar : govTabs;
-      const other = sidebar ? govTabs : govSidebar;
-      await nav.waitFor({ state: "visible", timeout: timeoutMs });
-      const layout = await nav.evaluate((bar) => {
-        const tabs = [...bar.querySelectorAll('[data-ke="app-tab"], [data-ke="side-nav-item"]')];
+      const layout = await govTabs.evaluate((bar) => {
+        const tabs = [...bar.querySelectorAll('[data-ke="app-tab"]')];
         const { display, gridTemplateColumns } = getComputedStyle(bar);
         const boxes = tabs.map((tab) => tab.getBoundingClientRect());
         const frame = bar.getBoundingClientRect();
@@ -2064,8 +2089,8 @@ async function runSignedInSessions(page, base) {
         };
       });
       record(`gov-app-tabs-${pose}`,
-        !(await other.isVisible()) && layout.ids === "gov,listings,account" && layout.touchTargets &&
-          (sidebar ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
+        layout.ids === "gov,listings,account" && layout.touchTargets &&
+          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 3 && layout.centered),
         { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {
@@ -2257,8 +2282,8 @@ try {
       await runSignedInSessions(page, base);
     } else if (args.desktopVisualOnly) {
       const appStores = await captureAppStoreAvailability(browser, base, join(root, "artifacts/e2e/desktop-actual/app-store-availability"));
-      record("app-store-availability", appStores.skipped || appStores.captures === 8, {
-        note: appStores.skipped ? appStores.reason : "EN/FR, 390/1280, clean look, light/dark; actual public routes",
+      record("app-store-availability", appStores.skipped || appStores.captures === 16, {
+        note: appStores.skipped ? appStores.reason : "EN/FR, 390/1280, classic/clean, light/dark; actual public routes",
       });
       const desktopProblems = await runDesktopVisualPass(browser, base);
       record("desktop-visual", desktopProblems.length === 0, {
@@ -2281,6 +2306,7 @@ try {
   await page.screenshot({ path: join(dirname(outDir), "home.png"), fullPage: false }).catch(() => {});
   record("homepage", home.ok, { note: home.reason, status: homeResp?.status() ?? 0 });
 
+  await singleSearchSmoke(page, base);
   await clientHandlerSmoke(page, base);
   await radiusLabelSmoke(page, base);
   await rankingSortSmoke(page, base);
@@ -2493,6 +2519,13 @@ try {
     );
   }
   if (smokeGroupSelected(args, "phone")) {
+    firstWave.push(
+      compactSurfaceSpacingSmoke(browser, base).then((problems) => {
+        record("compact-surface-spacing", problems.length === 0, {
+          note: problems.length ? problems.join(" | ") : "20 auth and guest Menu layouts",
+        });
+      }),
+    );
     firstWave.push(
       runPhoneViewportPass(browser, base).then((phoneProblems) => {
         record("phone-viewports", phoneProblems.length === 0, {

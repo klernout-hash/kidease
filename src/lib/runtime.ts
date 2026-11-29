@@ -25,18 +25,9 @@ function forceAppFromUrl(): boolean {
   return false;
 }
 
-export function resolveChannel(input: {
-  native: boolean;
-  widthPx: number;
-  heightPx?: number;
-  forceApp?: boolean;
-  microsoftStore?: boolean;
-}): Channel {
+export function resolveChannel(input: { native: boolean; widthPx: number; forceApp?: boolean }): Channel {
   if (input.forceApp || input.native) return "app";
-  if (input.widthPx < STOREFRONT_MIN_PX) return "app";
-  // Portrait tablets keep bottom tabs. Windows can rotate and still use the desktop layout.
-  if (!input.microsoftStore && input.heightPx !== undefined && input.widthPx <= input.heightPx) return "app";
-  return "website";
+  return input.widthPx >= STOREFRONT_MIN_PX ? "website" : "app";
 }
 
 export function runtime(): Runtime {
@@ -50,14 +41,7 @@ export function readWidth(): number {
 
 export function channel(): Channel {
   const uaNative = typeof navigator !== "undefined" && isNativeUserAgent(navigator.userAgent);
-  const heightPx = typeof window === "undefined" ? undefined : window.innerHeight;
-  return resolveChannel({
-    native: isNative() || uaNative,
-    widthPx: readWidth(),
-    heightPx,
-    forceApp: forceAppFromUrl(),
-    microsoftStore: readClientStoreChannel() === "microsoft",
-  });
+  return resolveChannel({ native: isNative() || uaNative, widthPx: readWidth(), forceApp: forceAppFromUrl() });
 }
 
 export function isApp() {

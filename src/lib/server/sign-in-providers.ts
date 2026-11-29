@@ -4,10 +4,10 @@ import { LOADER_SETTLE_MS, withTimeoutFallback } from "@/lib/timeout";
 import { appleLoginVisible } from "@/lib/auth/apple-login-flag";
 import { facebookLoginVisible, facebookOauthHost } from "@/lib/auth/facebook-idp";
 import { googleSignInOffered } from "@/lib/auth/google-login-flag";
-import { amazonLoginButtonReady, huaweiSignInVisible } from "@/lib/auth/store-signin-flags";
+import { huaweiSignInVisible } from "@/lib/auth/store-signin-flags";
 import { nativeShellHidesAdmin } from "@/lib/native-admin";
-import { googlePlayServicesAvailable, storeChannelFromSignals } from "@/lib/native-entitlements";
-import { nativeSocialPlatform, signInProvidersForDevice } from "@/lib/auth/native-oauth";
+import { storeChannelFromSignals } from "@/lib/native-entitlements";
+import { nativeSocialPlatform, providersForNativeShell } from "@/lib/auth/native-oauth";
 import { loginWithAmazonAllowed } from "@/lib/amazon/gate";
 import { visibleSignInProviders, type GrokProvider } from "@/lib/auth/providers";
 
@@ -23,7 +23,6 @@ import { visibleSignInProviders, type GrokProvider } from "@/lib/auth/providers"
  * Huawei when FEATURE_LOGIN_HUAWEI or FEATURE_SIGNIN_HUAWEI is on and the
  * app id and secret are set. Amazon when FEATURE_LOGIN_AMAZON or
  * FEATURE_SIGNIN_AMAZON is on and the client id and secret are set.
- * Play and Galaxy never show those two. The Amazon build also needs an Amazon device.
  */
 export const getSignInProviders = createServerFn({ method: "GET" }).handler((): GrokProvider[] => {
   const google = googleSignInOffered(process.env);
@@ -57,13 +56,11 @@ export const getSignInProviders = createServerFn({ method: "GET" }).handler((): 
     nativeFacebook,
     nativeApple,
     nativeHuawei: huaweiSignInVisible(process.env),
-    nativeAmazon: amazonLoginButtonReady(process.env, channel, loginWithAmazonAllowed(process.env, signals)),
+    nativeAmazon: loginWithAmazonAllowed(process.env),
     broker,
     preferNativeGoogle: preferNative,
   });
-  return signInProvidersForDevice(list, {
-    channel,
-    playServices: googlePlayServicesAvailable(ua),
+  return providersForNativeShell(list, {
     native,
     platform: nativeSocialPlatform({ native, channel, userAgent: ua }),
   });

@@ -51,7 +51,7 @@ test("N-31 / N-62: the note opens the website outside the WebView and has one pr
   // No parent or daycare home link while signed in.
   assert.doesNotMatch(note, /<Link to="\/"/);
   assert.match(note, /env\(safe-area-inset-top\)/);
-  assert.match(note, /min-h-dvh/);
+  assert.doesNotMatch(note, /min-h-dvh/);
 });
 
 test("N-31: every Gov route in the shell still shows this one note", () => {

@@ -371,7 +371,7 @@ export const DaycareCard = memo(function DaycareCard({
           </p>
           <CardMicroPills item={item} detourOnly />
           {ages ? (
-            <p className="mt-0.5 line-clamp-2 whitespace-normal text-[13px] font-medium leading-5 text-fg" data-ke="card-age-range" title={ages}>
+            <p className="mt-0.5 whitespace-normal break-words text-[13px] font-medium leading-5 text-fg" data-ke="card-age-range" title={ages}>
               {ages}
             </p>
           ) : null}

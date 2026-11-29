@@ -67,7 +67,7 @@ function observer() {
     if (document.querySelector("article[data-slug]")) mark("firstListingArticle");
     const entry = document.querySelector('script[type="module"][src]');
     if (entry && !data.entry) data.entry = { at: performance.now(), src: entry.src };
-    const menu = document.querySelector('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]');
+    const menu = document.querySelector('header [aria-controls="ke-nav-drawer"]');
     if (menu) {
       mark("menuElementPresent");
       const key = Object.keys(menu).find(k => k.startsWith("__reactProps$"));

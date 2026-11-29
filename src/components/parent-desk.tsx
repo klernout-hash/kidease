@@ -24,7 +24,7 @@ import { getFamily } from "@/lib/server/family";
 import { acceptShortlistShare } from "@/lib/server/parent-tracker";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import type { LeadRequest } from "@/lib/lead-requests";
-import { parentRequestRows, parentTourCounts, selectParentTours } from "@/lib/parent-request-rows";
+import { parentRequestRows } from "@/lib/parent-request-rows";
 import { listTourRequests } from "@/lib/server/tours";
 import { listLeadRequests } from "@/lib/server/lead-requests";
 import { listParentBills } from "@/lib/server/billing";
@@ -760,7 +760,6 @@ export function ParentDesk({
                 <Suspense fallback={<div className="ke-skel h-24 rounded-xl" aria-hidden="true" />}>
                   <ParentRequestsList
                     items={parentRequestRows({ leads, tours, bookings })}
-                    tourCounts={parentTourCounts(selectParentTours(tours, new Date()))}
                   />
                 </Suspense>
               )}

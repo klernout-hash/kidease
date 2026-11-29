@@ -12,7 +12,6 @@ import {
   splitLiveBrowseHint,
 } from "../src/lib/explore-search.ts";
 import { rankPlaceSuggestions, suggestLocalPlaces } from "../src/lib/place-suggest.ts";
-import { emptyMobileSearch, mobileSearchParams } from "../src/lib/mobile-search-v2.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -99,17 +98,12 @@ test("Live on KidEase is a shareable claim-verified filter", () => {
 test("the Where box keeps unresolved locations separate, and explicit name matches stay nearest first", () => {
   const search = src("src/routes/search.tsx");
   const resultSubmit = search.slice(search.indexOf("async function applyQuery"), search.indexOf("function followDevice"));
-  const home = src("src/routes/index.tsx");
   assert.match(resultSubmit, /return true;\s*\}\s*return false;/);
   assert.doesNotMatch(resultSubmit, /name: label/);
-  // N-39 mockup 1: the home pill sends the typed place as q only; /search resolves it and
-  // shows searchWhereNotFound. A place the pill cannot match never becomes a name search.
-  assert.match(home, /onCommit=\{\(params\) => goSearch\(params\.q, params\)\}/);
-  assert.doesNotMatch(home, /name: label|name: params/);
-  const unresolved = mobileSearchParams({ ...emptyMobileSearch(), where: "Nowhereville" });
-  assert.equal(unresolved.q, "Nowhereville");
-  assert.equal("name" in unresolved, false);
-  assert.match(src("src/components/explore-search-bar.tsx"), /searchWhereNotFound/);
+  const panel = src("src/components/mobile-search-sheet.tsx");
+  assert.match(panel, /if \(query && !hit/);
+  assert.match(panel, /searchWhereNotFound/);
+  assert.match(panel, /<DaycareNameField/);
   assert.match(src("src/components/place-search.tsx"), /centre:/);
   const ordered = orderNameMatches([
     { name: "Little Fox Vancouver", distanceKm: 1869 },

@@ -240,19 +240,20 @@ export function bottomBarKind(input: {
    * Only Admin can open both Parent and Daycare; nobody else switches.
    */
   highlightedDesk?: "parent" | "provider" | "admin" | "support" | null;
-}): "daycare" | "parent" | "admin" | "guest" | "government" | "support" {
+}): "daycare" | "parent" | "admin" | "guest" | "government" {
+  const path = barePath(input.pathname);
   if (input.role === "government") return "government";
+  // One account per role: only Admin moves between Parent and Daycare tabs.
   if (input.pending || input.role === "guest") return "guest";
   if (input.role === "provider") return "daycare";
-  if (input.role === "support") return "support";
   if (input.role === "parent") return "parent";
-
-  const path = barePath(input.pathname);
   if (path.startsWith("/provider")) return "daycare";
   if (path.startsWith("/parent")) return "parent";
   if (input.highlightedDesk === "parent") return "parent";
   if (input.highlightedDesk === "provider") return "daycare";
-  return "admin";
+  if (input.highlightedDesk === "admin") return "admin";
+  if (input.role === "admin") return "admin";
+  return "parent";
 }
 
 export function roleNavItems(input: { role: ChromeRole; paid?: boolean; subscriptionsOn?: boolean }): RoleNavItem[] {

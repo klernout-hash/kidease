@@ -13,6 +13,12 @@ export function keepLangParam(current: LangSearch | undefined, next: LangSearch)
   return { ...next, lang };
 }
 
+/** Canonical requests tab for the old direct URL. */
+export function parentRequestsAliasHref(pathname: string): string | null {
+  const match = /^(\/fr)?\/parent\/requests\/?$/.exec(pathname);
+  return match ? `${match[1] ?? ""}/parent?tab=requests` : null;
+}
+
 /** Parent pages that only have an English route file. /fr/<path> fell into the
  * /fr/parent desk and showed parent home (B-org #40). */
 const FR_PARENT_EN_ONLY = new Set([

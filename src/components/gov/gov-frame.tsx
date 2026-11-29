@@ -78,7 +78,7 @@ export function GovFrame({
   const searchNeedle = search.trim().toLowerCase();
   const townMatches = govTownMatches(cities, search);
   return (
-    <div className="w-full min-h-dvh overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+    <div className={`w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] ${page === "settings" ? "" : "min-h-dvh"}`}>
       <a href="#gov-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2">
         {title}
       </a>
@@ -113,7 +113,7 @@ export function GovFrame({
         data-ke="gov-menu"
         aria-label={fr ? "Pages du bureau" : "Government desk pages"}
       >
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-1 px-4 py-2 sm:flex-nowrap sm:overflow-x-auto">
+        <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 py-2">
           {GOV_MENU.map((item) => {
             const current = item.id === group;
             return (
@@ -136,7 +136,7 @@ export function GovFrame({
           })}
         </div>
         {groupPages.length > 1 ? (
-          <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-1 px-4 pb-2 sm:flex-nowrap sm:overflow-x-auto" data-ke="gov-subnav">
+          <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 pb-2" data-ke="gov-subnav">
             {groupPages.map((item) => {
               const current = page ? item.leaf === page : item.leaf === section;
               return (
@@ -158,7 +158,7 @@ export function GovFrame({
           </div>
         ) : null}
       </nav>
-      <main id="gov-main" className="mx-auto w-full max-w-5xl px-4 pb-16" data-ke="gov-dashboard">
+      <main id="gov-main" className={`mx-auto w-full max-w-5xl px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
         <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
         <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
@@ -167,7 +167,7 @@ export function GovFrame({
         </p>
         {summary}
         {regions ? (
-        <div className={`relative z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3 sm:sticky ${groupPages.length > 1 ? "sm:top-28" : "sm:top-14"}`} data-ke="gov-filters">
+        <div className={`sticky ${groupPages.length > 1 ? "top-28" : "top-14"} z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3`} data-ke="gov-filters">
           <label className="block text-sm font-medium" htmlFor="gov-search">
             {fr ? "Chercher un centre, un permis ou une ville" : "Search a centre, licence, or town"}
             <input

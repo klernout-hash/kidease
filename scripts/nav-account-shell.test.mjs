@@ -28,7 +28,7 @@ test("attention badges hide at 0 and cap at 99+", () => {
   assert.equal(attentionTotal(counts), 10);
 });
 
-test("desk switcher is admin only, and parent Home stays on /parent", () => {
+test("desk switcher is Admin-only, and parent Home stays on /parent", () => {
   assert.equal(showDeskSwitcher(desksFor({ role: "parent" }), "parent", "parent@example.com"), false);
   assert.equal(showDeskSwitcher(desksFor({ role: "provider" }), "provider", "director@example.com"), false);
   assert.equal(showDeskSwitcher(desksFor({ role: "parent", ownsCentre: true }), "parent", "parent@example.com"), false);

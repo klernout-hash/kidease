@@ -44,10 +44,11 @@ export function nativeOAuthReturnPath(next: string | null | undefined, hv?: stri
 
 export function nativeOAuthProvider(
   raw: string | null | undefined,
-): "google" | "facebook" | "apple" | "huawei" | "amazon" | null {
+): "google" | "facebook" | "apple" | "huawei" | "amazon" | "grok-google" | null {
   const provider = String(raw || "").trim().toLowerCase();
   if (
     provider === "google" ||
+    provider === "grok-google" ||
     provider === "facebook" ||
     provider === "apple" ||
     provider === "huawei" ||
@@ -149,7 +150,7 @@ export function nativeHandoffPath(input: NativeAuthFinish): string {
   return `${NATIVE_AUTH_HANDOFF_PATH}?${params.toString()}`;
 }
 
-import { orderSocialSignIn, providersForStore } from "./providers.ts";
+import { orderSocialSignIn } from "./providers.ts";
 import { safeInternalPath } from "../safe-internal-path.ts";
 
 export type NativeSocialPlatform = "ios" | "android" | "web";
@@ -167,22 +168,6 @@ export function providersForNativeShell<T extends { idp: string }>(
   if (providers.some((provider) => provider.idp === "apple")) return orderSocialSignIn(providers);
   // Guideline 4.8: no Google, Facebook, Huawei, or Amazon button until Apple is beside it.
   return [];
-}
-
-/** Store matrix, then the iOS rule that keeps email only until Apple is configured. */
-export function signInProvidersForDevice<T extends { idp: string }>(
-  providers: readonly T[],
-  input: {
-    channel: string;
-    playServices?: boolean;
-    native: boolean;
-    platform: NativeSocialPlatform;
-  },
-): T[] {
-  return providersForNativeShell(providersForStore(providers, input.channel, { playServices: input.playServices }), {
-    native: input.native,
-    platform: input.platform,
-  });
 }
 
 export function nativeSocialPlatform(input: {

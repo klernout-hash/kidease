@@ -35,14 +35,9 @@ test("home hero has no city pills and no Browse by city link", () => {
 
 test("live toggle stays off the home hero when the live count is 0", () => {
   const home = src("src/routes/index.tsx");
-  assert.match(home, /liveCount=\{featuredReady \? strip\.liveCount : 0\}/);
-  assert.doesNotMatch(home, /data-ke="home-live-strip"/);
-  assert.match(home, /featuredAgreement\.showSection/);
-  assert.match(home, /<h1 className="sr-only"/);
-  const sheet = src("src/components/mobile-search-sheet.tsx");
-  assert.match(sheet, /liveCount > 0\s*\? \["all", "live", \.\.\.MOBILE_CATEGORIES\.slice\(1\)\]/);
-  assert.match(sheet, /data-ke="msv2-categories"[\s\S]*categories\.map/);
-  assert.match(sheet, /id === "all" \|\| id === "live"\) \{\s*onLiveOnlyChange\(id === "live" && !liveOnly\)/);
+  assert.match(home, /featuredReady && strip\.liveCount > 0/);
+  assert.doesNotMatch(home, /data-ke="home-zero-live"/);
+  assert.doesNotMatch(home, /exploreBrowseHint/);
 });
 
 test("home keeps a single trust disclaimer and the police-check wording", () => {
@@ -51,8 +46,10 @@ test("home keeps a single trust disclaimer and the police-check wording", () => 
   assert.doesNotMatch(home, /t\("heroTrust"\)/);
   assert.doesNotMatch(src("src/routes/fr.index.tsx"), /t\("heroTrust"\)/);
   assert.match(home, /<TrustBar/);
-  assert.equal((home.match(/<TrustBar/g) ?? []).length, 1);
-  assert.ok(home.indexOf("<HomeDiscovery") < home.indexOf("{belowResults}"));
+  const web = home.slice(home.indexOf("ke-web-only"), home.indexOf("ke-app-only"));
+  const app = home.slice(home.indexOf("ke-app-only"));
+  assert.equal((web.match(/<TrustBar/g) ?? []).length, 1);
+  assert.equal((app.match(/<TrustBar/g) ?? []).length, 1);
   assert.match(copy, /trustBarLead: "Licensed centres only\. Screening on file means required documents were reviewed; KidEase does not run police checks\."/);
   assert.match(copy, /trustBarLead: "Centres permis seulement\. Dossier de filtrage signifie que les documents requis ont été examinés ; KidEase ne fait pas de contrôle policier\."/);
   assert.match(copy, /homeTrustVerify: "How we verify"/);
@@ -69,23 +66,13 @@ test("home keeps a single trust disclaimer and the police-check wording", () => 
 });
 
 test("home search bar is a slim pill with a claim strip and a daycare header pill", () => {
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const home = src("src/routes/index.tsx");
   const fr = src("src/routes/fr.index.tsx");
   const shell = src("src/components/shell.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   const strip = src("src/components/hero-claim-strip.tsx");
-  assert.match(bar, /lg:h-\[56px\]/);
-  assert.match(bar, /whitespace-nowrap text-\[16px\] font-semibold leading-5 text-fg/);
-  assert.match(bar, /!text-\[12px\] font-normal leading-4 text-muted/);
-  assert.match(bar, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,1fr\)_minmax\(0,1fr\)_auto\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[2\.4\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[0\.85\]/);
-  assert.doesNotMatch(bar, /lg:flex-\[1\.05\]/);
-  assert.match(bar, /lg:before:w-px/);
-  assert.match(bar, /quiet=\{prominent\}/);
-  assert.match(bar, /prominent \? "size-\[44px\]"/);
-  assert.match(src("src/components/mobile-search-sheet.tsx"), /max-w-\[60rem\]/);
+  assert.match(bar, /max-w-\[45rem\]/);
   assert.match(home, /data-ke="home-hero-pills"[\s\S]*?<HeroClaimStrip/);
   assert.match(fr, /<HomePage/);
   assert.match(fr, /pageSeoHead\(MARKETING_PAGE_SEO_FR\.home\)/);
@@ -131,15 +118,12 @@ test("header leaves tour requests on listings and keeps the daycare journey in t
 });
 
 test("search control has a Search button, radius, and no Care schedule subtitle", () => {
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const home = src("src/routes/index.tsx");
-  assert.match(bar, /data-ke="search-submit"/);
+  assert.match(bar, /data-ke="msv2-search"/);
   assert.match(bar, /t\("searchSubmit"\)/);
-  assert.match(bar, /data-ke="search-radius"/);
-  assert.match(bar, /data-ke="where-field"/);
-  assert.match(bar, /data-ke="where-controls"/);
-  assert.doesNotMatch(bar, /whenFilled \? whenLabel : t\("searchWhen"\)/);
-  assert.match(home, /compactSearchRadius\(\{ km: radiusKm \}\)/);
+  assert.match(bar, /data-ke="msv2-radius"/);
+  assert.match(bar, /data-ke="msv2-where-input"/);
   assert.doesNotMatch(home, /displayDistance\(radiusKm/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /searchSubmit: "Search"/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /searchSubmit: "Rechercher"/);

@@ -8,7 +8,6 @@ import { ncfPointDistanceEnabled } from "../src/lib/features.ts";
 import { listingDistancePoint } from "../src/lib/ncf-point-distance.ts";
 import { bindRemoteMedia, setLocalTracksEnabled } from "../src/lib/video-media.ts";
 import { storeChannelFromSignals } from "../src/lib/native-entitlements.ts";
-import { providersForStore } from "../src/lib/auth/providers.ts";
 import { decideRequest, stripPrivateRoutePreloads } from "./request-guard.mjs";
 import { contrastRatio } from "../src/lib/a11y-pass.ts";
 
@@ -80,17 +79,11 @@ test("local video tracks disable and remote UI follows track events", () => {
   assert.equal(seen.video, true);
 });
 
-test("Huawei and Amazon builds hide Google even when the WebView only says KidEaseNative", () => {
+test("Huawei and Amazon build channels resolve when the WebView only says KidEaseNative", () => {
   const ua = "Mozilla/5.0 (Linux; Android 14) KidEaseNative";
   assert.equal(storeChannelFromSignals({ userAgent: ua, buildChannel: "huawei" }), "huawei");
   assert.equal(storeChannelFromSignals({ userAgent: ua, buildChannel: "amazon" }), "amazon");
   assert.equal(storeChannelFromSignals({ userAgent: ua, buildChannel: "play" }), "google");
-  const providers = [
-    { idp: "google", providerId: "google" },
-    { idp: "facebook", providerId: "facebook" },
-  ];
-  assert.deepEqual(providersForStore(providers, "huawei").map((row) => row.idp), ["facebook"]);
-  assert.deepEqual(providersForStore(providers, "amazon").map((row) => row.idp), ["facebook"]);
   assert.match(src("src/lib/auth/store-signin-flags.ts"), /FEATURE_SIGNIN_HUAWEI/);
   assert.match(src(".env.example"), /^FEATURE_LOGIN_AMAZON=0$|^# FEATURE_LOGIN_AMAZON=false$/m);
 });

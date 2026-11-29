@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { isListingImageHost, safeListingImageSrc } from "../src/lib/listing-photo.ts";
+import { isListingImageHost, listingImageSrcAttribute, safeListingImageSrc } from "../src/lib/listing-photo.ts";
 import { R2_PUBLIC_DEV_ORIGIN, R2_PUBLIC_MEDIA_ORIGIN } from "../src/lib/photo.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,12 +63,28 @@ const blocked = [
 ];
 
 test("supported photo sources render unchanged", () => {
-  for (const value of legit) assert.equal(safeListingImageSrc(value), value, value);
+  for (const value of legit) {
+    assert.equal(safeListingImageSrc(value), value, value);
+    assert.equal(listingImageSrcAttribute(value), value, value);
+  }
   assert.equal(safeListingImageSrc("  /photos/wpg/1001.jpg  "), "/photos/wpg/1001.jpg");
+  assert.equal(listingImageSrcAttribute("https://pub-example.r2.dev/photos/wpg/1001.jpg"), "https://pub-example.r2.dev/photos/wpg/1001.jpg");
 });
 
 test("unsupported or active sources fall back to the placeholder", () => {
-  for (const value of blocked) assert.equal(safeListingImageSrc(value), "", JSON.stringify(value));
+  for (const value of blocked) {
+    assert.equal(safeListingImageSrc(value), "", JSON.stringify(value));
+    assert.equal(listingImageSrcAttribute(String(value ?? "")), "", JSON.stringify(value));
+  }
+  assert.equal(listingImageSrcAttribute("/etc/passwd"), "");
+  assert.equal(listingImageSrcAttribute("https://media.kidease.ca.evil.example/photo.jpg"), "");
+  assert.equal(listingImageSrcAttribute("data:image/svg+xml;base64,PHN2Zz4="), "");
+  assert.equal(listingImageSrcAttribute('/photos/a"<img>.jpg'), "/photos/aimg.jpg");
+  assert.equal(listingImageSrcAttribute("/photos/l'enfant.jpg"), "/photos/l'enfant.jpg");
+  assert.equal(
+    listingImageSrcAttribute("/img?src=%2Fphotos%2Fwpg%2F1001.jpg&w=480"),
+    "/img?src=%2Fphotos%2Fwpg%2F1001.jpg&w=480",
+  );
 });
 
 test("photo host allowlist matches the R2 media host rules", () => {
@@ -84,6 +100,9 @@ test("BuildingPhoto and raw listing <img> sites go through the allowlist", () =>
   const building = src("src/components/building-photo.tsx");
   assert.match(building, /const healed = safeListingImageSrc\(src\)/);
   assert.match(building, /const next = safeListingImageSrc\(src\)/);
+  assert.match(building, /const paint = listingImageSrcAttribute\(delivered\)/);
+  assert.match(building, /src=\{paint\}/);
+  assert.doesNotMatch(building, /src=\{delivered\}/);
   assert.doesNotMatch(building, /healMediaUrl\(src\)/);
   assert.match(
     src("src/components/listing-hero-gallery.tsx"),

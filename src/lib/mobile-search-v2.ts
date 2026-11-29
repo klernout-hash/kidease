@@ -4,17 +4,15 @@
  * URL fields are the ones Explore already understands.
  */
 
-import { localIsoDate } from "./explore-search.ts";
-import { geocode } from "./geo.ts";
-import { suggestLocalPlaces } from "./place-suggest.ts";
+import { searchRadiusFromParams, withSearchRadius } from "./search-radius.ts";
+import { isSearchStart, type SearchStart } from "./search-start.ts";
+import { formatExploreDateRange, localIsoDate, startWindowForDate } from "./explore-search.ts";
 import { nearYouHeadline } from "./generic-care-query.ts";
-
-export const MOBILE_SEARCH_FLAG = "FEATURE_MOBILE_SEARCH_V2";
 
 export const MOBILE_SEARCH_STEPS = ["where", "when", "who"] as const;
 export type MobileSearchStep = (typeof MOBILE_SEARCH_STEPS)[number];
 
-export const MOBILE_CATEGORIES = ["all", "centre", "preschool", "before-after", "home", "subsidy", "open", "french"] as const;
+export const MOBILE_CATEGORIES = ["all", "centre", "home", "open", "before-after", "french"] as const;
 export type MobileCategory = (typeof MOBILE_CATEGORIES)[number];
 
 export const DATE_FLEX = ["exact", "two-weeks", "month", "school-year"] as const;
@@ -32,6 +30,9 @@ export type MobileSearchDraft = {
   step: MobileSearchStep;
   where: string;
   nearMe: boolean;
+  name: string;
+  km: number;
+  start: SearchStart | "";
   from: string;
   to: string;
   dateFlex: DateFlex | "";
@@ -53,6 +54,9 @@ export type SavedMobileSearch = {
 
 export type MobileSearchParams = {
   q?: string;
+  name?: string;
+  km?: number;
+  start?: SearchStart;
   from?: string;
   to?: string;
   age?: string;
@@ -68,14 +72,17 @@ export type MobileSearchParams = {
 
 /** Editing Where/When/Who must not erase the advanced filters already applied. */
 export function mergeMobileSearchParams(previous: Record<string, unknown>, next: MobileSearchParams) {
-  const keys = ["q", "from", "to", "age", "ages", "sched", "fac", "cat", "openings", "subsidy", "inclusive", "spoken"] as const;
+  const keys = ["q", "name", "start", "from", "to", "age", "ages", "sched", "fac", "cat", "openings", "subsidy", "inclusive", "spoken"] as const;
   const applied = Object.fromEntries(keys.map((key) => [key, typeof previous[key] === "string" ? previous[key] : undefined]));
   const represented = mobileSearchParams(draftFromParams(applied));
-  const merged: Record<string, unknown> = { ...previous, page: undefined };
+  const merged: Record<string, unknown> = next.km === undefined
+    ? { ...previous, page: undefined }
+    : withSearchRadius(previous, next.km);
+  if (next.q !== (represented.q || previous.city)) merged.city = undefined;
   for (const key of keys) {
     // Preserve choices this smaller sheet cannot represent, such as multiple
     // facility types or languages, until their actual filter is changed.
-    if (next[key] === represented[key]) continue;
+    if (next[key] === (key === "start" ? previous.start : represented[key])) continue;
     if (key === "spoken") {
       const others = String(previous.spoken || "").split(",").filter((language) => language && language !== "fr");
       merged.spoken = [...others, ...(next.spoken === "fr" ? ["fr"] : [])].join(",") || undefined;
@@ -89,9 +96,9 @@ export function mergeMobileSearchParams(previous: Record<string, unknown>, next:
 const RECENT_KEY = "kidease-mobile-search-v2";
 const RECENT_LIMIT = 5;
 
-const AGE_BAND_LABEL = {
-  en: { infant: "Infant", toddler: "Toddler", preschool: "Preschool", "school-age": "School-age" },
-  fr: { infant: "Poupon", toddler: "Trottineur", preschool: "Préscolaire", "school-age": "Âge scolaire" },
+const AGE_SHORT = {
+  en: { infant: "0–18 mo", toddler: "2 yrs", preschool: "4 yrs", "school-age": "6 yrs" },
+  fr: { infant: "0–18 mois", toddler: "2 ans", preschool: "4 ans", "school-age": "6 ans" },
 } as const;
 
 export function emptyCounts(): ChildCounts {
@@ -103,6 +110,9 @@ export function emptyMobileSearch(): MobileSearchDraft {
     step: "where",
     where: "",
     nearMe: false,
+    name: "",
+    km: searchRadiusFromParams({}),
+    start: "",
     from: "",
     to: "",
     dateFlex: "",
@@ -163,27 +173,18 @@ export function schoolYearWindow(now = new Date()): { from: string; to: string }
 export function applyDateFlex(draft: MobileSearchDraft, flex: DateFlex, now = new Date()): MobileSearchDraft {
   const today = localIsoDate(now);
   if (flex === "exact") return { ...draft, dateFlex: "exact" };
-  if (flex === "two-weeks") return { ...draft, dateFlex: flex, from: today, to: addDays(today, 14) };
-  if (flex === "month") return { ...draft, dateFlex: flex, from: today, to: addDays(today, 30) };
+  if (flex === "two-weeks") return { ...draft, start: "", dateFlex: flex, from: today, to: addDays(today, 14) };
+  if (flex === "month") return { ...draft, start: "", dateFlex: flex, from: today, to: addDays(today, 30) };
   const year = schoolYearWindow(now);
-  return { ...draft, dateFlex: flex, from: year.from, to: year.to };
+  return { ...draft, start: "", dateFlex: flex, from: year.from, to: year.to };
 }
 
 export function pickStartDate(draft: MobileSearchDraft, iso: string): MobileSearchDraft {
-  return { ...draft, dateFlex: "exact", from: iso, to: "" };
+  return { ...draft, start: "", dateFlex: "exact", from: iso, to: "" };
 }
 
 function localeTag(locale: string): "fr" | "en" {
   return locale === "fr" ? "fr" : "en";
-}
-
-function formatDay(iso: string, locale: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
-  const date = new Date(`${iso}T12:00:00`);
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
-    month: "short",
-    day: "numeric",
-  }).format(date);
 }
 
 const SCHEDULE_LABEL = {
@@ -207,7 +208,7 @@ export function whereAnswer(draft: MobileSearchDraft): string {
 
 export function whenAnswer(draft: MobileSearchDraft, locale = "en"): string {
   const tag = localeTag(locale);
-  const day = draft.from ? formatDay(draft.from, tag) : "";
+  const day = formatExploreDateRange(draft.from, draft.to, tag);
   const start = day ? (tag === "fr" ? `Dès le ${day}` : `Starts ${day}`) : "";
   const sched = draft.schedule ? SCHEDULE_LABEL[tag][draft.schedule] : "";
   return [start, sched].filter(Boolean).join(", ");
@@ -219,7 +220,7 @@ export function whoAnswer(draft: MobileSearchDraft, locale = "en"): string {
   const tag = localeTag(locale);
   const bands = CHILD_BANDS.filter((band) => draft.counts[band] > 0);
   if (total === 1 && bands.length === 1) {
-    const age = AGE_BAND_LABEL[tag][bands[0]];
+    const age = AGE_SHORT[tag][bands[0]];
     return tag === "fr" ? `1 enfant, ${age}` : `1 child, ${age}`;
   }
   return tag === "fr" ? `${total} enfants` : `${total} children`;
@@ -234,7 +235,7 @@ export function resultsHeadline(where: string, locale = "en", nearYou = false): 
 
 export function resultsSubline(draft: MobileSearchDraft, locale = "en"): string {
   const tag = localeTag(locale);
-  const day = draft.from ? formatDay(draft.from, tag) : "";
+  const day = formatExploreDateRange(draft.from, draft.to, tag);
   const start = day ? (tag === "fr" ? `Dès le ${day}` : `Starts ${day}`) : "";
   const sched = draft.schedule ? SCHEDULE_LABEL[tag][draft.schedule] : "";
   const who = whoAnswer(draft, locale);
@@ -254,6 +255,10 @@ export function mobileSearchParams(draft: MobileSearchDraft, nearLabel = ""): Mo
   const out: MobileSearchParams = {};
   const q = (draft.nearMe ? nearLabel || draft.where : draft.where).trim();
   if (q) out.q = q;
+  if (draft.name.trim()) out.name = draft.name.trim();
+  if (draft.start) out.start = draft.start;
+  else if (draft.from) out.start = startWindowForDate(draft.from);
+  if (draft.km !== searchRadiusFromParams({})) out.km = draft.km;
   if (draft.from) out.from = draft.from;
   if (draft.to) out.to = draft.to;
   const ages = ageCsv(draft.counts);
@@ -266,12 +271,11 @@ export function mobileSearchParams(draft: MobileSearchDraft, nearLabel = ""): Mo
   else if (draft.schedule === "drop-in") out.sched = "flexible";
   else if (draft.schedule === "before-after") out.cat = "before-after";
   if (draft.category === "centre") out.fac = "child_care_centre";
-  else if (draft.category === "preschool") out.fac = "nursery_preschool";
   else if (draft.category === "home") out.fac = "family_home";
   else if (draft.category === "open") out.openings = "1";
   else if (draft.category === "before-after") out.cat = "before-after";
   else if (draft.category === "french") out.spoken = "fr";
-  if (draft.subsidy || draft.category === "subsidy") out.subsidy = "1";
+  if (draft.subsidy) out.subsidy = "1";
   if (draft.accessibility) out.inclusive = "1";
   if (draft.french) out.spoken = "fr";
   return out;
@@ -279,6 +283,9 @@ export function mobileSearchParams(draft: MobileSearchDraft, nearLabel = ""): Mo
 
 export function draftFromParams(input: {
   q?: string;
+  name?: string;
+  km?: number;
+  start?: string;
   from?: string;
   to?: string;
   age?: string;
@@ -293,6 +300,9 @@ export function draftFromParams(input: {
 }): MobileSearchDraft {
   const draft = emptyMobileSearch();
   draft.where = (input.q || "").trim();
+  draft.name = input.name || "";
+  draft.km = searchRadiusFromParams(input);
+  if (!input.from && isSearchStart(input.start)) draft.start = input.start;
   draft.from = input.from || "";
   draft.to = input.to || "";
   if (draft.from && draft.to) draft.dateFlex = "two-weeks";
@@ -313,23 +323,6 @@ export function draftFromParams(input: {
   draft.french = (input.spoken || "").split(",").includes("fr");
   if (draft.french && draft.category === "all") draft.category = "french";
   return draft;
-}
-
-export type WhereSuggestion = { label: string; secondary: string };
-
-/** City and postal matches from KidEase's own index. No paid place lookup. */
-export function localWhereSuggestions(query: string, limit = 6): WhereSuggestion[] {
-  const q = query.trim();
-  if (q.length < 2) return [];
-  const rows = suggestLocalPlaces(q, limit).map((row) => ({
-    label: row.label,
-    secondary: row.secondary,
-  }));
-  const hit = geocode(q);
-  if (hit && !rows.some((row) => row.label.toLowerCase() === hit.label.toLowerCase())) {
-    return [{ label: hit.label, secondary: "" }, ...rows].slice(0, limit);
-  }
-  return rows.slice(0, limit);
 }
 
 export function rememberMobileSearch(

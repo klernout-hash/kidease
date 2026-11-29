@@ -73,7 +73,7 @@ test("phone primary pills share the same chrome for buttons and Messages links",
   assert.match(button, /<button/);
 });
 
-test("phone desk destinations live in one hamburger, and the desktop sidebar stays (N-47: the one shell sidebar)", () => {
+test("phone desk destinations live in one hamburger, and the desktop sidebar stays", () => {
   const shell = src("src/components/desk-shell.tsx");
   const drawer = src("src/components/nav-drawer.tsx");
   assert.doesNotMatch(shell, /data-ke="desk-more-sheet"/);
@@ -82,16 +82,9 @@ test("phone desk destinations live in one hamburger, and the desktop sidebar sta
   assert.match(shell, /DeskMenuProvider/);
   assert.match(drawer, /useDeskMenu/);
   assert.doesNotMatch(drawer, /plan && "max-md:hidden"/);
-  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*ke-side:block/);
+  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*md:block/);
   assert.match(shell, /data-ke="desk-desktop-nav"/);
-  // N-47: the desk sections render inside the Shell's one sidebar, which only shows at
-  // tablet landscape and desktop. Phones and tablet portrait use the tabs and Menu.
-  assert.match(shell, /<Shell [^>]*sideNav=\{sideNav\}/);
-  assert.doesNotMatch(shell, /<aside/);
-  const sidebar = src("src/components/shell-sidebar.tsx");
-  assert.match(sidebar, /hidden ke-side:flex/);
-  assert.match(sidebar, /ke-side:sticky/);
-  assert.match(sidebar, /overflow-y-auto/);
+  assert.match(shell, /hidden flex-col gap-\[8px\] md:flex/);
   assert.equal(DESK_NAV.parent.find((item) => item.id === "explore")?.href, "/parent");
 });
 
@@ -145,4 +138,12 @@ test("both Owner Menu layouts use the guarded compliance group", () => {
   assert.match(phone, /<OwnerComplianceMenu ownerDesk=\{host\}/);
   assert.match(phone, /if \(!ownerDesk \|\| !ready \|\| chrome.guestView\) return null/);
   assert.match(phone, /visibleDeskNav\("daycare", \{\s*centreOwner: session\?\.centreOwner/);
+});
+
+test("tablet desk links scroll within the space between the header and bottom tabs", () => {
+  const shell = src("src/components/desk-shell.tsx");
+  const css = src("src/styles.css");
+  assert.match(shell, /md:overflow-y-auto[^\n]*ke-desk-scroll-nav md:sticky/);
+  assert.match(css, /max-height: calc\(100dvh - var\(--ke-desk-nav-top\) - var\(--ke-desk-nav-bottom, 1rem\)\)/);
+  assert.match(css, /--ke-desk-nav-bottom: calc\(5\.5rem \+ var\(--ke-safe-bottom/);
 });

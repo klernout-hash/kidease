@@ -64,27 +64,13 @@ test("changing radius keeps all unrelated URL fields, restarts pagination, and d
   assert.equal(radius.withSearchRadius(changed, 25).km, undefined);
 });
 
-test("home search serializes selected radius for English and French before navigation", () => {
-  for (const locale of ["en", "fr"]) {
-    let navigation;
-    const goSearch = routeFunction("goSearch", { locale, radiusKm: 5, navigate: (next) => { navigation = next; } }, "index");
-    // N-39 mockup 1: the home pill's Where/When/Who answers arrive as mobileSearchParams.
-    goSearch(" Winnipeg ", { q: " Winnipeg ", from: "2027-01-15", to: "2027-02-15", age: "infant", ages: "infant", sched: "full", subsidy: "1" });
-    assert.equal(navigation.to, locale === "fr" ? "/fr/search" : "/search");
-    assert.equal(navigation.search.km, 5);
-    assert.equal(navigation.search.q, "Winnipeg");
-    assert.equal(navigation.search.from, "2027-01-15");
-    assert.equal(navigation.search.to, "2027-02-15");
-    assert.equal(navigation.search.age, "infant");
-    assert.equal(navigation.search.ages, "infant");
-    assert.equal(navigation.search.sched, "full");
-    assert.equal(navigation.search.subsidy, "1");
-    assert.equal("mi" in navigation.search, false);
-    // The default 25 km stays out of the URL; "See all" passes only the area.
-    const plain = routeFunction("goSearch", { locale, radiusKm: 25, navigate: (next) => { navigation = next; } }, "index");
-    plain("Winnipeg, MB");
-    assert.deepEqual({ ...navigation.search }, { q: "Winnipeg, MB" });
-  }
+test("the search panel serializes radius, daycare name, dates and child age", async () => {
+  const { draftFromParams, mobileSearchParams } = await import("../src/lib/mobile-search-v2.ts");
+  const fields = { q: "Winnipeg", km: 5, name: "Synthetic Maple", from: "2027-01-15", age: "infant" };
+  const { start, ...params } = mobileSearchParams(draftFromParams(fields));
+  assert.ok(["now", "this-month", "next-month"].includes(start));
+  assert.deepEqual(params, { ...fields, ages: "infant" });
+  assert.match(readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8"), /locale === "fr" \? "\/fr\/search" : "\/search", search:/);
 });
 
 test("first server search read uses the URL radius without a later client correction", async () => {

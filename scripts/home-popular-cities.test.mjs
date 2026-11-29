@@ -111,18 +111,18 @@ test("Where menu lists the closest cities and keeps Nearby first", () => {
   const menu = src("src/components/place-search.tsx");
   assert.match(menu, /data-ke="where-nearby"/);
   assert.match(menu, /emptyMenu\.cities\.map/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /nearestCities\(origin, 6\)/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /popularHomeCities\(/);
 });
 
 test("guest home hero keeps the search bar and drops the city grid and trust duplicate", () => {
   const home = src("src/routes/index.tsx");
-  const hero = home.slice(home.indexOf("{featuredSearch}"), home.indexOf("{belowResults}"));
+  const hero = home.slice(home.indexOf("from-soft"), home.indexOf('id="how"'));
   assert.doesNotMatch(hero, /HomePopularCities/);
   assert.match(hero, /featuredSearch/);
   assert.doesNotMatch(hero, /heroCityBrowse/);
   assert.doesNotMatch(hero, /browseCities/);
   assert.match(src("src/components/place-search.tsx"), /data-ke="where-nearby"/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /PlaceSearch/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /PlaceSearch/);
   assert.doesNotMatch(hero, /hero-trust-chips/);
   assert.doesNotMatch(hero, /t\("trustLicensedOnly"\)/);
   assert.doesNotMatch(hero, /t\("heroTrust"\)/);

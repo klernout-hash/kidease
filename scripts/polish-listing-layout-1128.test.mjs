@@ -35,6 +35,7 @@ test("P3-16: the listing goes two-column only from 1024px; portrait tablets get 
   const bar = page.slice(page.lastIndexOf("<div", page.indexOf('data-ke="listing-sticky-bar"')), page.indexOf('data-ke="listing-sticky-bar"'));
   assert.match(bar, /lg:hidden/);
   assert.doesNotMatch(bar, /md:hidden/);
+  assert.ok(bar.includes(":not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]"));
   assert.match(page, /data-ke="listing-next-step-lead"/);
   assert.match(page, /text-muted lg:hidden" data-ke="listing-next-step-lead"/);
   assert.match(page, /<div className="mt-4 lg:hidden">\s*<EarlyListingActions/);
@@ -46,5 +47,5 @@ test("P3-16: on portrait tablets the sticky bar reserves room and does not cover
   const block = css.slice(at, css.indexOf("\n}\n", at));
   assert.match(block, /\.ke-listing-page \{\s*padding-bottom: calc\(7rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
   assert.match(block, /scroll-padding-bottom/);
-  assert.match(block, /\.ke-help-bot \{\s*bottom:/);
+  assert.match(src("src/components/use-help-bubble-position.ts"), /const bottomBars = .*listing-sticky-bar/);
 });

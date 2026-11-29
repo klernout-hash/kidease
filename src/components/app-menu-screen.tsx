@@ -77,7 +77,7 @@ export function AppMenuScreen({
 
   if (section) {
     return (
-      <main className="ke-menu-main ke-screen-enter ke-gutter mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col pb-6 pt-6" data-ke="app-menu" data-section={section}>
+      <main className="ke-menu-main ke-screen-enter ke-gutter mx-auto flex w-full max-w-lg flex-col pb-5 pt-6" data-ke="app-menu" data-section={section}>
         <HistoryBack fallbackHref={menuDeskPath(pathname)} fallbackLabel={t("navMenu")} fallbackAria={t("backToMenu")} marker="menu-section-back" />
         <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] [font-family:system-ui,Segoe_UI,sans-serif]">{t(GROUP_COPY[section].title)}</h1>
         <nav className="ke-menu-group mt-4" aria-label={t(GROUP_COPY[section].title)}>
@@ -114,7 +114,7 @@ export function AppMenuScreen({
           <PhoneCategoryMenu host={showCreate} />
         </div>
       ) : null}
-      <main className={`ke-menu-main ke-screen-enter ke-gutter mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col pb-6 pt-6${airbnb ? " ke-airbnb-hide-phone" : ""}`} data-ke="app-menu" data-role={chrome.role}>
+      <main className={`ke-menu-main ke-screen-enter ke-gutter mx-auto flex w-full max-w-lg flex-col pb-5 pt-6${airbnb ? " ke-airbnb-hide-phone" : ""}`} data-ke="app-menu" data-role={chrome.role}>
       {airbnb ? (
         <p className="text-[1.75rem] font-semibold tracking-[-0.03em] [font-family:system-ui,Segoe_UI,sans-serif]">{t("navMenu")}</p>
       ) : (
@@ -250,7 +250,7 @@ export function AppMenuScreen({
       <AppStoreStatus compact />
 
       {user ? (
-        <div className="relative z-[45] mt-auto flex flex-col gap-3 pt-8 pb-[max(3.25rem,env(safe-area-inset-bottom))]" data-ke="menu-account-actions">
+        <div className="mt-6 flex flex-col gap-3" data-ke="menu-account-actions">
           {/* N-37: Sign out comes first. It is never below Delete account. */}
           <button
             type="button"

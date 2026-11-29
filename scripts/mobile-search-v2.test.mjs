@@ -1,3 +1,4 @@
+import { register } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -5,14 +6,15 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { FLAG_DEFAULTS } from "../src/lib/flags.ts";
 import { mobileSearchV2Enabled } from "../src/lib/features.ts";
+import { suggestLocalPlaces } from "../src/lib/place-suggest.ts";
 import { geocode } from "../src/lib/geo.ts";
 import { indexedPlaceQuery, originFromSearchQuery } from "../src/lib/search-query.ts";
-import {
+register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
+const {
   applyDateFlex,
   changeCount,
   draftFromParams,
   emptyMobileSearch,
-  localWhereSuggestions,
   mobileSearchParams,
   nextStep,
   rememberMobileSearch,
@@ -23,7 +25,7 @@ import {
   whenAnswer,
   whereAnswer,
   whoAnswer,
-} from "../src/lib/mobile-search-v2.ts";
+} = await import("../src/lib/mobile-search-v2.ts");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -35,24 +37,20 @@ function draft(patch) {
   return { ...emptyMobileSearch(), ...patch, counts: { ...emptyMobileSearch().counts, ...(patch.counts || {}) } };
 }
 
-test("Home always shows the shared pill and the results experiment remains flagged", () => {
+test("FEATURE_MOBILE_SEARCH_V2 defaults off for the results card variant", () => {
   assert.equal(FLAG_DEFAULTS.FEATURE_MOBILE_SEARCH_V2, false);
   assert.equal(mobileSearchV2Enabled({}), false);
   assert.equal(mobileSearchV2Enabled({ FEATURE_MOBILE_SEARCH_V2: "1" }), true);
   assert.match(src(".env.example"), /^FEATURE_MOBILE_SEARCH_V2=0$/m);
-  const home = src("src/routes/index.tsx");
   const search = src("src/routes/search.tsx");
   const sheet = src("src/components/mobile-search-sheet.tsx");
-  assert.equal((home.match(/<MobileSearchHome/g) ?? []).length, 1);
-  assert.doesNotMatch(home, /readMobileSearchV2|<ExploreSearchBar/);
   assert.match(search, /boot\.mobileSearchV2 \?/);
-  assert.match(search, /ExploreSearchBar/);
+  assert.match(search, /MobileSearchResults/);
   assert.match(search, /withPaintBudget\(/);
   assert.match(search, /indexedPlaceQuery/);
   assert.match(search, /SQL_SETTLE_MS/);
   assert.match(search, /readMobileSearchV2/);
-  assert.doesNotMatch(sheet, /google-places|suggestPlaces/);
-  assert.match(sheet, /localWhereSuggestions/);
+  assert.match(sheet, /<PlaceSearch/);
   assert.match(sheet, /data-ke="msv2-pill"/);
   assert.match(sheet, /data-ke="msv2-sheet"/);
 });
@@ -79,17 +77,17 @@ test("closed cards and the results summary use the answer, in English and French
   assert.equal(whereAnswer(filled), "Winnipeg, R3T");
   assert.match(whenAnswer(filled, "en"), /Starts Jan/);
   assert.match(whenAnswer(filled, "en"), /Full-time/);
-  assert.equal(whoAnswer(filled, "en"), "1 child, Toddler");
+  assert.equal(whoAnswer(filled, "en"), "1 child, 2 yrs");
   assert.match(whenAnswer(filled, "fr"), /Dès le/);
   assert.match(whenAnswer(filled, "fr"), /Temps plein/);
-  assert.equal(whoAnswer(filled, "fr"), "1 enfant, Trottineur");
+  assert.equal(whoAnswer(filled, "fr"), "1 enfant, 2 ans");
   assert.equal(resultsHeadline("Winnipeg", "en"), "Child care in Winnipeg");
   assert.equal(resultsHeadline("Winnipeg", "fr"), "Garderies à Winnipeg");
   const sub = resultsSubline(filled, "en");
   assert.match(sub, /Starts Jan/);
   assert.match(sub, /Full-time/);
-  assert.match(sub, /1 child, Toddler/);
-  assert.match(resultsSubline(filled, "fr"), /1 enfant, Trottineur/);
+  assert.match(sub, /1 child, 2 yrs/);
+  assert.match(resultsSubline(filled, "fr"), /1 enfant, 2 ans/);
   assert.equal(whoAnswer(draft({ counts: { infant: 1, toddler: 1 } }), "en"), "2 children");
   assert.equal(whoAnswer(draft({ counts: { preschool: 2 } }), "fr"), "2 enfants");
 });
@@ -114,8 +112,6 @@ test("Winnipeg and a postal code stay on the existing search index", () => {
   const centre = mobileSearchParams(draft({ where: "Toronto", category: "centre", schedule: "part-time" }));
   assert.equal(centre.fac, "child_care_centre");
   assert.equal(centre.sched, "part");
-  assert.equal(mobileSearchParams(draft({ category: "preschool" })).fac, "nursery_preschool");
-  assert.equal(mobileSearchParams(draft({ category: "subsidy" })).subsidy, "1");
   const drop = mobileSearchParams(draft({ where: "Calgary", schedule: "drop-in", category: "open", subsidy: true, french: true }));
   assert.equal(drop.sched, "flexible");
   assert.equal(drop.openings, "1");
@@ -130,9 +126,9 @@ test("Winnipeg and a postal code stay on the existing search index", () => {
   assert.equal(round.where, "Winnipeg");
   assert.equal(round.schedule, "full-time");
   assert.equal(round.counts.toddler, 1);
-  const suggestions = localWhereSuggestions("Winnipeg");
+  const suggestions = suggestLocalPlaces("Winnipeg");
   assert.ok(suggestions.some((row) => /Winnipeg/i.test(row.label)));
-  assert.ok(localWhereSuggestions("R3T").length > 0);
+  assert.ok(suggestLocalPlaces("R3T").length > 0);
 });
 
 test("recent searches keep the last five and do not use the old key", () => {

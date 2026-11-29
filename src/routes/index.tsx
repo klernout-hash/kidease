@@ -10,12 +10,15 @@ const HomeHowVideo = lazy(() =>
 );
 import { TrustBar } from "@/components/trust-bar";
 import { Shell } from "@/components/shell";
+import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
+import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
 import { HomeDiscovery } from "@/components/home-discovery";
 import { RecentlyViewedRow } from "@/components/recently-viewed-row";
 import { Button } from "@/components/ui/button";
 import {
   FeelPhoto,
 } from "@/components/building-photo";
+import { ChipButton } from "@/components/chip";
 import { CARD_SIZES, CARD_WIDTHS, STEP_SIZES, photoSrcSet, photoUrl, listingThumb } from "@/lib/photo";
 import { featuredDaycares } from "@/lib/server/daycares";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
@@ -39,20 +42,22 @@ import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
-import { compactExploreSearch, readLiveSearchFlag } from "@/lib/explore-search";
+import { readLiveSearchFlag } from "@/lib/explore-search";
 import { compactSearchRadius } from "@/lib/search-radius";
 import { ResumeVisitCard } from "@/components/resume-visit";
 import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { featuredHomeAgreement, homeLiveStrip } from "@/lib/home-live-strip";
-import { homeGridItems } from "@/lib/now-loops";
-import type { MobileSearchParams } from "@/lib/mobile-search-v2";
 import type { DaycareCard as Card } from "@/lib/types";
+import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
 
 const RoleEnrollChooser = lazy(() =>
   import("@/components/role-enroll").then((m) => ({ default: m.RoleEnrollChooser })),
 );
 const RoleEnrollDialog = lazy(() =>
   import("@/components/role-enroll").then((m) => ({ default: m.RoleEnrollDialog })),
+);
+const AirbnbCareCategories = lazy(() =>
+  import("@/components/airbnb-screens").then((m) => ({ default: m.AirbnbCareCategories })),
 );
 
 export function homeValidateSearch(s: Record<string, unknown>) {
@@ -64,7 +69,10 @@ export function homeValidateSearch(s: Record<string, unknown>) {
   };
 }
 
-export async function loadProductHome() {
+export async function loadProductHome(knownAirbnbUi?: boolean) {
+  const airbnbUiRead = typeof knownAirbnbUi === "boolean"
+    ? Promise.resolve(knownAirbnbUi)
+    : import("@/lib/airbnb-ui-flag").then((mod) => mod.readAirbnbUi()).catch(() => false);
   const raw = await withTimeoutFallback(resolveRequestSearchOrigin(), ORIGIN_BUDGET_MS, productHomeOrigin());
   const origin = searchOriginOrWinnipeg(raw);
   try {
@@ -72,32 +80,40 @@ export async function loadProductHome() {
       featuredDaycares({ data: { lat: origin.lat, lng: origin.lng, label: origin.label, radiusKm: 25 } }),
       HOME_PAINT_BUDGET_MS,
     );
+    const airbnbUi = await airbnbUiRead;
     return {
       featured: Array.isArray(painted.value) ? painted.value : [],
       featuredReady: painted.ready,
       origin,
+      airbnbUi,
     };
   } catch {
+    const airbnbUi = await airbnbUiRead;
     return {
       featured: [],
       featuredReady: true,
       origin,
+      airbnbUi,
     };
   }
 }
 
 export type ProductHomeBoot = Awaited<ReturnType<typeof loadProductHome>>;
 
-/** Same photo the home grid marks priority. Preload that one, not a later card. */
+/** Same photo the first home rail marks eager. Preload that one, not a later claimed card. */
 function homeLcpPhoto(rows: Card[]): string | undefined {
-  return homeGridItems(rows)
+  const open = uniqueById(
+    homeRailItems(liveLookingOnly(rows)).filter((row) => honestVacancy(row).kind === "open"),
+  ).slice(0, 18);
+  const pool = open.length ? open : rows;
+  return pool
     .map((row) => listingThumb(row.photos))
     .find((photo) => Boolean(photo && !photo.includes("storefront-placeholder")));
 }
 
 export const Route = createFileRoute("/")({
   validateSearch: homeValidateSearch,
-  loader: loadProductHome,
+  loader: ({ context }) => loadProductHome(context.airbnbUi),
   staleTime: 60_000,
   pendingMs: 0,
   pendingMinMs: 0,
@@ -127,10 +143,10 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const search = Route.useSearch();
-  return <HomePage boot={Route.useLoaderData()} liveClaimed={search.live === 1} changeLocation={search.change === "1"} />;
+  return <HomePage boot={Route.useLoaderData()} liveClaimed={search.live === 1} />;
 }
 
-export function HomePage({ boot, liveClaimed = false, changeLocation = false }: { boot: ProductHomeBoot; liveClaimed?: boolean; changeLocation?: boolean }) {
+export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot; liveClaimed?: boolean }) {
   const { t, locale } = useCopy();
   const navigate = useNavigate();
   const origin = useAppStore((s) => s.origin);
@@ -139,6 +155,8 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
   const liveOnly = useAppStore((s) => s.liveOnly);
   const setLiveOnly = useAppStore((s) => s.setLiveOnly);
   const radiusKm = useAppStore((s) => s.radiusKm);
+  const [homeType, setHomeType] = useState<BrowseDaycareType | undefined>(() => getHomeCareType());
+  useEffect(() => subscribeHomeCareType(setHomeType), []);
   const [featured, setFeatured] = useState<Card[]>(publicListings(boot.featured ?? []));
   const [featuredReady, setFeaturedReady] = useState(boot.featuredReady !== false);
   const [recent, setRecent] = useState<Card[]>([]);
@@ -206,15 +224,9 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
     };
   }, [origin, originSource, radiusKm, boot.origin, boot.featuredReady]);
 
-  /** One way to /search: the pill's Where/When/Who answers, the chosen radius (km), EN or FR. */
-  function goSearch(label?: string, params: MobileSearchParams = {}) {
-    const search = {
-      ...params,
-      ...compactSearchRadius({ km: radiusKm }),
-      q: compactExploreSearch({ q: label ?? params.q }).q,
-    };
-    if (locale === "fr") void navigate({ to: "/fr/search", search });
-    else void navigate({ to: "/search", search });
+  function goSearch(label?: string) {
+    const search = { q: label, ...compactSearchRadius({ km: radiusKm }) };
+    void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search });
   }
 
   useEffect(() => {
@@ -243,33 +255,61 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
   );
 
   const featuredSearch = (
-    <MobileSearchHome
-      key={changeLocation ? "change-location" : "explore"}
-      origin={originSource ? origin : boot.origin}
-      initiallyOpen={changeLocation}
-      liveCount={featuredReady ? strip.liveCount : 0}
-      liveOnly={liveOnly}
-      onLiveOnlyChange={setLiveOnly}
-      onCommit={(params) => goSearch(params.q, params)}
-    />
-  );
-
-  // Promos and the trust note sit under the listings, so cards are the first thing a parent sees.
-  const belowResults = (
-    <div data-ke="home-below-results" className="ke-gutter mx-auto w-full space-y-4 pb-8">
-      <p className="max-w-2xl text-sm text-muted">{t(FEATURE_SPONSORED_LISTINGS ? "featuredBody" : "featuredBodyPlain")}</p>
+    <>
+      <MobileSearchHome
+        origin={originSource ? origin : boot.origin}
+        radiusKm={radiusKm}
+        onCommit={({ km, ...params }, place) => {
+          if (place) setOrigin({ ...place, explicit: true }, place.source);
+          void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
+        }}
+      />
       <SmartMatchEntry card />
-      <div data-ke="home-hero-pills" className="flex min-h-11 w-full flex-wrap items-center gap-x-2.5">
+      <div
+        data-ke="home-hero-pills"
+        className="mx-auto mt-2 flex min-h-11 w-full max-w-[960px] flex-wrap items-center justify-center gap-x-2.5 [&:has([data-ke=smart-match-open]):has([data-ke=resume-visit])_[data-ke=home-hero-dot]]:inline"
+      >
+        <span aria-hidden="true" data-ke="home-hero-dot" className="hidden text-muted">
+          ·
+        </span>
         <ResumeVisitCard quiet />
       </div>
-      <HeroClaimStrip lower />
-      <TrustBar />
-      <RecentlyViewedRow items={recentPublic} cards />
-    </div>
+      <HeroClaimStrip />
+
+      {featuredReady && strip.liveCount > 0 ? (
+        <div className="mt-4 flex min-h-11 flex-wrap gap-2" data-ke="home-live-strip">
+          <ChipButton on={liveOnly} onClick={() => setLiveOnly(true)}>
+            {t(strip.liveLabelKey).replace("{n}", String(strip.liveCount))}
+          </ChipButton>
+          {featuredAgreement.showChip ? (
+            <ChipButton on={!liveOnly} onClick={() => setLiveOnly(false)}>
+              {t(strip.secondaryLabelKey).replace("{n}", String(strip.secondaryCount))}
+            </ChipButton>
+          ) : null}
+        </div>
+      ) : null}
+
+    </>
   );
 
   return (
-    <Shell>
+    <Shell
+      headerCategories={boot.airbnbUi ? (
+        // Sized fallback: a null fallback collapsed the 102px category row for a frame
+        // after hydration and pushed the whole page (CLS ~0.28 on phones).
+        <Suspense fallback={<div className="ke-header-cats-fallback" aria-hidden="true" />}>
+          <AirbnbCareCategories />
+        </Suspense>
+      ) : (
+        <HomeCareTypeRow
+          compact
+          toSearch
+          selected={homeType}
+          onSelect={setHomeCareType}
+          city={origin.label}
+        />
+      )}
+    >
       <main className="w-full min-w-0">
       <div data-ke="launch-shell" role="status" aria-live="polite" className="w-full text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">KidEase</p>
@@ -278,26 +318,36 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
         </p>
       </div>
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
-      <div className="w-full min-w-0" data-ke="home-discovery-surface">
-      <h1 className="sr-only">
+      <div className="ke-home w-full min-w-0" data-ke="home-discovery-surface">
+      <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] leading-tight tracking-[-0.03em]">
         {t("tagline")}
       </h1>
-        <section data-ke="home-search" className="bg-bg">
-          <div className="ke-gutter mx-auto w-full pb-1 pt-2">
-            {featuredSearch}
-          </div>
-        </section>
+      <section data-ke="home-search-hero" className="from-soft border-b border-border bg-bg">
+        <div className="ke-gutter mx-auto w-full pb-10 pt-2 md:pb-14">
+          {featuredSearch}
+        </div>
+      </section>
+      <div className="ke-home-web ke-web-only w-full [[data-channel=app]_&]:hidden">
+        {/* Clean look: centres this family opened sit right under the search. */}
+        <div className="ke-clean-only ke-gutter mx-auto w-full pt-4">
+          <RecentlyViewedRow items={recentPublic} cards />
+        </div>
 
-        <section id="featured" className="ke-gutter mx-auto w-full pb-8 pt-1 md:pb-12">
-          {!featuredReady || featuredAgreement.showSection ? (
-            <h2 className="sr-only">{t(strip.featuredTitleKey)}</h2>
-          ) : null}
+        {!featuredReady || featuredAgreement.showSection ? (
+        <section id="featured" className="ke-gutter mx-auto w-full pb-8 pt-4 md:pb-12 md:pt-5">
+          <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only md:text-2xl">{t(strip.featuredTitleKey)}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted">{t(FEATURE_SPONSORED_LISTINGS ? "featuredBody" : "featuredBodyPlain")}</p>
           <HomeDiscovery
             ready={featuredReady}
             shown={liveClaimed ? claimedLive : shown}
+            publicFeatured={publicFeatured}
+            placeLabel={origin.label}
+            priorityFirst
             liveOnly={liveOnly}
             hasPublic={publicFeatured.length > 0}
             onShowAll={() => setLiveOnly(false)}
+            careType={homeType}
+            onCareType={(type) => setHomeCareType(type)}
             city={origin.label}
           />
           <div className="mt-6">
@@ -307,10 +357,12 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
             </Button>
           </div>
         </section>
+        ) : null}
 
-        {belowResults}
+        <div className="ke-gutter mx-auto w-full pt-2 md:pt-8">
+          <TrustBar />
+        </div>
 
-      <div className="ke-web-only w-full [[data-channel=app]_&]:hidden">
         <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
           <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
             {t("howVideoTitle")}
@@ -342,6 +394,15 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
             />
           </div>
         </section>
+
+        {/* Clean look: the claim line sits here, below the listings, instead of in the hero. */}
+        <div className="ke-clean-only ke-gutter mx-auto w-full pb-8">
+          <HeroClaimStrip lower />
+        </div>
+
+        <div className="ke-classic-only ke-gutter mx-auto w-full">
+          <RecentlyViewedRow items={recentPublic} cards />
+        </div>
 
         <section className="bg-surface">
           <div className="ke-gutter mx-auto w-full py-16">
@@ -402,6 +463,38 @@ export function HomePage({ boot, liveClaimed = false, changeLocation = false }: 
 
       </div>
 
+      <div className="ke-home-app ke-app-only hidden w-full [[data-channel=app]_&]:block">
+        <section className="ke-gutter mx-auto w-full pb-6 pt-6">
+          <div className="ke-clean-only pb-5">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
+          <TrustBar />
+          <h2 className="mt-4 scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only">{t(strip.featuredTitleKey)}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted">{t(FEATURE_SPONSORED_LISTINGS ? "featuredBody" : "featuredBodyPlain")}</p>
+          <HomeDiscovery
+            ready={featuredReady}
+            shown={liveClaimed ? claimedLive : shown}
+            publicFeatured={publicFeatured}
+            placeLabel={origin.label}
+            priorityFirst
+            liveOnly={liveOnly}
+            hasPublic={publicFeatured.length > 0}
+            onShowAll={() => setLiveOnly(false)}
+            careType={homeType}
+            onCareType={(type) => setHomeCareType(type)}
+            city={origin.label}
+          />
+          <div className="mt-6">
+            <Button size="md" variant="secondary" className="w-full rounded-[14px]" onClick={() => goSearch(origin.label)}>
+              <Search className="size-5" />
+              {t("heroCta")}
+            </Button>
+          </div>
+          <div className="ke-classic-only">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
+        </section>
+      </div>
       </div>
       </main>
 
