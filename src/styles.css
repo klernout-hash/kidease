@@ -3963,8 +3963,11 @@ html:not([data-look="clean"]) .ke-clean-only {
 }
 /* Keep three complete care categories in the phone header. The rest are
    available by scrolling the row, with each label free to wrap. */
+[data-ke="header-care-categories"] [data-ke="home-care-types"] {
+  padding-inline: 0;
+}
 @media (max-width: 767px) {
-  [data-ke="header-care-categories"] .ke-airbnb-cats {
+  [data-ke="header-care-categories"] :is(.ke-airbnb-cats, [data-ke="home-care-types"]) {
     scroll-snap-type: x mandatory;
   }
   [data-ke="header-care-categories"] .ke-airbnb-cat {
@@ -3975,12 +3978,22 @@ html:not([data-look="clean"]) .ke-clean-only {
   [data-ke="header-care-categories"] .ke-airbnb-cat-label {
     text-align: center;
   }
+  [data-ke="header-care-categories"] [data-ke="home-care-types"] > [data-browse-type] {
+    width: calc((100% - 2 * var(--spacing)) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
 }
 @media (768px <= width < 1024px) {
-  [data-ke="header-care-categories"] .ke-airbnb-cats .ke-airbnb-cat {
+  [data-ke="header-care-categories"] :is(.ke-airbnb-cats .ke-airbnb-cat, [data-ke="home-care-types"] > [data-browse-type]) {
     flex: 1 1 0;
     min-width: 0;
     text-align: center;
+  }
+}
+@media (width < 1024px) {
+  [data-ke="header-care-categories"] [data-ke="home-care-types"] > [data-browse-type] > span:last-child {
+    white-space: normal;
   }
 }
 [data-ke="app-tab"] {

@@ -1715,8 +1715,11 @@ async function passwordLogin(page, base, email, locale) {
       dismissedOffer = true;
       await offer.getByRole("button", { name: /not now|pas maintenant/i }).click();
     }
-    const err = ((await page.locator('[data-ke="auth-error"]').innerText().catch(() => "")) || "").trim();
-    if (err) throw new Error(err);
+    const authError = page.locator('[data-ke="auth-error"]');
+    if (await authError.isVisible()) {
+      const message = (await authError.innerText({ timeout: 1000 }).catch(() => "")).trim();
+      if (message) throw new Error(message);
+    }
     await page.waitForTimeout(250);
   }
   if (!/\/login\/?$/i.test(new URL(page.url()).pathname)) return;

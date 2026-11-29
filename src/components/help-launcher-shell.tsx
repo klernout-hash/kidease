@@ -16,13 +16,12 @@ export function LiveChatSlot() {
   return <HelpLauncher key={location.href} />;
 }
 
-const INTERACTIVE = 'a[href], button, input, select, textarea, summary, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+const PROTECTED_CONTENT = 'a[href], button, input, select, textarea, summary, label, p, h1, h2, h3, h4, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
 const OWN_CHROME = '[data-ke="app-tab-bar"], [data-ke="shell-sidebar"]';
 
 /**
- * Nov 28 (Kyle): the floating bubble never sits on top of a link or control.
- * While one is under it, the bubble steps aside (fades out, takes no taps) and
- * comes back once the spot is clear. Help is also in Menu, so it is never lost.
+ * The launcher gives way to links, controls and reading content. Help is
+ * also available in Menu while the launcher is hidden.
  */
 function useStepAside(open: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +37,7 @@ function useStepAside(open: boolean) {
       const keep = open || node.contains(document.activeElement);
       let covering = false;
       if (!keep) {
-        for (const el of document.querySelectorAll(INTERACTIVE)) {
+        for (const el of document.querySelectorAll(PROTECTED_CONTENT)) {
           if (node.contains(el) || el.closest(OWN_CHROME) || el.closest('[aria-hidden="true"], [inert]')) continue;
           const r = el.getBoundingClientRect();
           const left = Math.max(r.left, box.left);
