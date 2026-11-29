@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { helpLauncherVisible } from "@/lib/help-launcher";
+import { useHelpBubblePosition } from "@/components/use-help-bubble-position";
 import { useCopy } from "@/lib/use-copy";
 
 const HelpBotPanel = lazy(() =>
@@ -20,24 +21,27 @@ export function LiveChatSlot() {
 function HelpLauncher() {
   const { t } = useCopy();
   const [open, setOpen] = useState(false);
+  const { frameRef, side, buttonProps } = useHelpBubblePosition();
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className="ke-help-bot ke-safe-x [--ke-pad-x:0.75rem]" data-ke="help-launcher">
+      <div ref={frameRef} className="ke-help-bot" data-ke="help-launcher" data-side={side}>
         <Dialog.Trigger asChild>
           <button
             type="button"
-            className="flex min-h-11 min-w-11 touch-manipulation select-none flex-col items-center gap-1 rounded-2xl bg-surface px-2.5 py-2 shadow-lift ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex min-h-11 min-w-11 touch-none select-none flex-col items-center gap-1 rounded-2xl bg-surface px-2.5 py-2 shadow-lift ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label={t("helpBot")}
+            {...buttonProps}
           >
             <img
               src="/logo-transparent.svg?v=17"
               alt=""
+              draggable={false}
               width={44}
               height={44}
               className="size-11 object-contain"
               style={{ width: 44, height: 44, maxWidth: 44, maxHeight: 44, objectFit: "contain" }}
             />
-            <span className="max-w-[4.75rem] whitespace-normal text-center text-[12px] font-semibold leading-tight text-primary">
+            <span className="max-w-[4.75rem] max-lg:sr-only pointer-coarse:sr-only whitespace-normal text-center text-[12px] font-semibold leading-tight text-primary">
               {t("helpBot")}
             </span>
           </button>

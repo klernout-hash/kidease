@@ -1752,16 +1752,46 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     border: 0;
   }
   .ke-help-bot {
-    display: flex;
-    justify-content: flex-end;
-    padding-block: 0.75rem max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    position: fixed;
+    inset: calc(max(var(--ke-safe-top, 0px), var(--ke-help-header, var(--ke-header-h, 0px))) + 0.75rem)
+      calc(var(--ke-safe-right, 0px) + 0.75rem)
+      calc(max(var(--ke-help-bars, 0px), var(--ke-safe-bottom, 0px), var(--ke-keyboard, 0px), var(--ke-help-bottom, 0px)) + 0.75rem)
+      calc(var(--ke-safe-left, 0px) + 0.75rem);
+    z-index: 39;
+    display: grid;
+    place-items: end;
+    pointer-events: none;
   }
-  html[data-channel="app"]:has([data-ke="app-tab-bar"]) .ke-help-bot {
-    padding-block-end: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  .ke-help-bot > button {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .ke-help-bot > button[data-dragging] {
+    cursor: grabbing;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ke-help-bot > button[data-settling] {
+      transition: translate 180ms ease-out;
+    }
+  }
+  .ke-help-bot[data-no-room],
+  html:has([data-ke="thread-header"]) .ke-help-bot {
+    visibility: hidden;
+  }
+  html[data-channel="app"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
+    --ke-help-bottom: calc(4.75rem + var(--ke-safe-bottom, 0px));
   }
   @media (max-width: 767px) {
-    html[data-ui="airbnb-v1"]:has([data-ke="app-tab-bar"]) .ke-help-bot {
-      padding-block-end: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    html[data-ui="airbnb-v1"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
+      --ke-help-bottom: calc(4.75rem + var(--ke-safe-bottom, 0px));
+    }
+    html:has(.ke-help-bot[data-side="right"]) :is([data-ke="daycare-type-menu"], .ke-explore-filter-scroll, [data-ke="home-care-types"], [data-ke="msv2-categories"], [data-ke="msv2-result-chips"]) {
+      padding-right: 4.75rem;
+      scroll-padding-right: 4.75rem;
+    }
+    html:has(.ke-help-bot[data-side="left"]) :is([data-ke="daycare-type-menu"], .ke-explore-filter-scroll, [data-ke="home-care-types"], [data-ke="msv2-categories"], [data-ke="msv2-result-chips"]) {
+      padding-left: 4.75rem;
+      scroll-padding-left: 4.75rem;
     }
     html:has([data-ke="listing-sticky-bar"]) {
       scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -1771,14 +1801,6 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     }
     html:has([data-ke="listing-sticky-bar"]) #listing-reviews {
       scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
-    }
-  }
-  html:has([data-ke-viewport="inbox"]) .ke-help-bot {
-    display: none;
-  }
-  @media (max-width: 1023px) {
-    html:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-      margin-block-end: 5rem;
     }
   }
   .ke-sticky-action,
