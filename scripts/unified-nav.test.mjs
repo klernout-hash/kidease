@@ -93,3 +93,13 @@ test("gov keeps its Access-gated home link and the sidebar does not assume /gov 
   assert.match(bar, /to=\{governmentHomePath\(pathname, locale\)\}/);
   assert.doesNotMatch(src("src/components/shell-sidebar.tsx"), /\/gov/);
 });
+
+test("phone home waits for the help position check before showing the launcher", () => {
+  const css = src("src/styles.css");
+  const launcher = src("src/components/help-launcher-shell.tsx");
+  assert.match(
+    css,
+    /@media \(max-width: 767px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-help-bot:not\(\[data-position-checked\]\) \{\s*visibility: hidden;/,
+  );
+  assert.match(launcher, /else delete node\.dataset\.covering;\s*node\.dataset\.positionChecked = "1";/);
+});

@@ -3279,6 +3279,12 @@ html[data-runtime="native"] .ke-help-bot {
   bottom: calc(var(--ke-tabbar-h, var(--ke-tabbar-fallback)) + var(--ke-help-gap) + var(--ke-keyboard, 0px));
   z-index: 40;
 }
+/* On phone home, wait until the launcher checks the listing rail. Menu still offers Help. */
+@media (max-width: 767px) {
+  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-help-bot:not([data-position-checked]) {
+    visibility: hidden;
+  }
+}
 /* A link or control is under the bubble: it steps aside (see useStepAside). */
 .ke-help-bot {
   transition: opacity 160ms ease-out, visibility 0s linear 0s;

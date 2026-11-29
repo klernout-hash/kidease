@@ -57,6 +57,7 @@ function useStepAside(open: boolean) {
       }
       if (covering) node.dataset.covering = "1";
       else delete node.dataset.covering;
+      node.dataset.positionChecked = "1";
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(check);
@@ -69,6 +70,9 @@ function useStepAside(open: boolean) {
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     observer?.observe(document.body);
     observer?.observe(node);
+    const discovery = document.querySelector('[data-ke="home-discovery-surface"]');
+    const cardsObserver = new MutationObserver(schedule);
+    if (discovery) cardsObserver.observe(discovery, { childList: true, subtree: true });
     return () => {
       window.clearTimeout(settle);
       if (frame) window.cancelAnimationFrame(frame);
@@ -76,6 +80,7 @@ function useStepAside(open: boolean) {
       window.removeEventListener("resize", schedule);
       node.removeEventListener("focusout", schedule);
       observer?.disconnect();
+      cardsObserver.disconnect();
     };
   }, [open]);
   return ref;
