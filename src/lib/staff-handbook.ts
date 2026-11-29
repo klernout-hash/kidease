@@ -6,6 +6,17 @@
  * Province law and licensing names are not written here as fact. They come
  * from Admin-edited template text. Until Admin confirms a value, it renders a
  * plain, generic phrase and is reported as a placeholder.
+ *
+ * Kyle's decisions (Nov 28, 2026):
+ * - Owners and managers edit the handbook the same way. The `manager` preset
+ *   has `handbook: "edit"`; an owner can lower one manager with a custom grant.
+ *   Staff, lead and read-only presets stay `none`; they still read the
+ *   published version because they are members.
+ * - Staff read (and later sign) the handbook on their own staff page, the
+ *   staff-facing "My shift" / staff desk surface. Not on `desk=employees`,
+ *   which is the owner's team screen. No UI ships in this file.
+ * - Archived versions and their acknowledgement records are kept
+ *   HANDBOOK_RETENTION_YEARS (7) years. There is no purge job in the MVP.
  */
 
 import { ACCESS_NOT_FOUND } from "./access-control.ts";
@@ -18,6 +29,32 @@ import {
 } from "./staff-permissions.ts";
 
 export const HANDBOOK_FLAG = "FEATURE_STAFF_HANDBOOK";
+
+/**
+ * Archived handbook versions and their acknowledgement records are kept this
+ * many years after they were published or archived. Any future purge job must
+ * use this value and never hard-delete earlier. The MVP has no purge job.
+ */
+export const HANDBOOK_RETENTION_YEARS = 7;
+
+/**
+ * Earliest date a version (or its acknowledgements) may be purged: the
+ * published or archived time plus HANDBOOK_RETENTION_YEARS, in UTC.
+ * Feb 29 rolls to Mar 1, so it is never shorter than 7 years.
+ * Returns null for a missing or invalid date (keep the record).
+ */
+export function handbookRetentionUntil(
+  publishedOrArchivedAt: Date | string | number | null | undefined,
+): Date | null {
+  if (publishedOrArchivedAt === null || publishedOrArchivedAt === undefined || publishedOrArchivedAt === "") {
+    return null;
+  }
+  const start = new Date(publishedOrArchivedAt);
+  if (Number.isNaN(start.getTime())) return null;
+  const until = new Date(start.getTime());
+  until.setUTCFullYear(until.getUTCFullYear() + HANDBOOK_RETENTION_YEARS);
+  return until;
+}
 
 /** One section as stored in `handbook_versions.sections` (jsonb). */
 export type HandbookSection = {
@@ -458,8 +495,9 @@ const NOT_FOUND = { ok: false, status: 404, error: ACCESS_NOT_FOUND } as const;
 const FORBIDDEN = { ok: false, status: 403, error: STAFF_AREA_DENIED } as const;
 
 /**
- * Edit, publish, archive and compare. Owner yes. Manager only with the
- * `handbook` edit grant. Other members 403. Everyone else 404, Admin too:
+ * Edit, publish, archive and compare. Owner yes. Manager yes by the manager
+ * preset (`handbook: "edit"`), unless the owner lowered it with a custom grant.
+ * Other members 403. Everyone else 404, Admin too:
  * Admin keeps the master templates and never opens a centre's handbook.
  */
 export function decideHandbookEdit(input: HandbookActor & { flagOn: boolean }): HandbookDecision {
@@ -475,7 +513,10 @@ export function decideHandbookEdit(input: HandbookActor & { flagOn: boolean }): 
   return FORBIDDEN;
 }
 
-/** Read the current published version. Any active member of this centre, or its owner. */
+/**
+ * Read the current published version. Any active member of this centre, or
+ * its owner. Staff read it on their staff page, not on `desk=employees`.
+ */
 export function decideHandbookRead(input: HandbookActor & { flagOn: boolean }): HandbookDecision {
   if (!input.flagOn || input.appRole !== "provider") return NOT_FOUND;
   if (input.ownsTarget || input.membership) return { ok: true };

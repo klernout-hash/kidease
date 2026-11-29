@@ -11,9 +11,11 @@ import {
   updateCentreStaffPermissions,
   type CentreTeamPayload,
 } from "@/lib/server/centre-members";
+import { staffHandbookEnabled } from "@/lib/features";
 import {
-  STAFF_EDITOR_AREAS,
   presetGrants,
+  staffEditorAreas,
+  type StaffArea,
   type StaffGrants,
   type StaffLevel,
   type StaffPreset,
@@ -314,7 +316,8 @@ const AREA_COPY = {
   schedule: "employeeAreaSchedule",
   requests: "employeeAreaRequests",
   documents: "employeeAreaDocuments",
-} as const;
+  handbook: "employeeAreaHandbook",
+} as const satisfies Record<StaffArea, CopyKey>;
 
 function StaffAccessEditor({
   memberId,
@@ -346,7 +349,7 @@ function StaffAccessEditor({
     setLevels(presetGrants(next));
   }
 
-  function pickLevel(area: (typeof STAFF_EDITOR_AREAS)[number], level: StaffLevel) {
+  function pickLevel(area: StaffArea, level: StaffLevel) {
     setChoice("custom");
     setLevels((current) => ({ ...current, [area]: level }));
   }
@@ -389,7 +392,7 @@ function StaffAccessEditor({
         ))}
       </div>
       <div className="mt-3 grid gap-2">
-        {STAFF_EDITOR_AREAS.map((area) => (
+        {staffEditorAreas(staffHandbookEnabled()).map((area) => (
           <label key={area} className="grid gap-1 text-sm sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center">
             <span>{t(AREA_COPY[area])}</span>
             <select
