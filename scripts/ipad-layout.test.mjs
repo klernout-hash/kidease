@@ -200,7 +200,7 @@ test("iPhone Duo: folding keeps the search sheet, the reader's place and the key
   const sheet = src("src/components/mobile-search-sheet.tsx");
   assert.match(sheet, /createPortal\(/);
   assert.match(sheet, /document\.body/);
-  assert.match(sheet, /matchMedia\("\(min-width: 768px\)"\)/);
+  assert.match(src("src/styles.css"), /@media \(min-width: 768px\) \{\s*dialog\.msv2-dialog \{\s*margin: auto/);
   const anchor = src("src/lib/use-fold-scroll-anchor.ts");
   assert.match(anchor, /FOLD_WIDTH_STEP = 120/);
   assert.match(anchor, /dialog\[open\]/);

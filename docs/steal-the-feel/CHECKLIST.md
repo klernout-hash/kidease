@@ -15,7 +15,9 @@ Production is unchanged until a follow-up PR. This list is the implementable que
 
 ## 1. Home hero — search only primary above the fold
 
-Files: `src/routes/index.tsx`, `src/components/explore-search-bar.tsx`, `src/components/place-search.tsx`.
+Files: `src/routes/index.tsx`, `src/components/mobile-search-sheet.tsx`, `src/components/place-search.tsx`.
+
+Use one search pill on every device. Put location, radius, dates, care schedule, age and daycare name inside its panel.
 
 - [ ] First screen (website, ≥1024, guest): H1 + one subline + **one** search field + Search. No second `size="lg"` button in the hero.
 - [ ] How it works is a section below the fold, not a hero CTA.

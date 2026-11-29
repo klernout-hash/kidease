@@ -39,7 +39,7 @@ export function ExploreSheet({
         <span className="mb-2 h-1 w-10 rounded-full bg-border" />
         <p className="text-[13px] font-semibold text-fg">{label}</p>
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4", snap === "peek" && "overflow-hidden")}>
+      <div className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 pb-4", snap === "peek" && "overflow-hidden")}>
         {children}
       </div>
     </div>

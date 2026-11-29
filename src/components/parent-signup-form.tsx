@@ -26,11 +26,11 @@ import { ParentSmsFields } from "@/components/parent-sms-fields";
 import { SocialSignInButtons } from "@/components/social-sign-in-buttons";
 import { ContinueAgeNotice } from "@/components/continue-age-notice";
 import { markAdultConfirmedForSession } from "@/lib/adult-confirm";
-import { nativeSocialPlatform, signInProvidersForDevice } from "@/lib/auth/native-oauth";
+import { nativeSocialPlatform, providersForNativeShell } from "@/lib/auth/native-oauth";
 import { type GrokProvider } from "@/lib/auth/providers";
 import { facebookNewUserCallbackPath, socialSignupCallbackPath } from "@/lib/auth/social-callback";
 import { getSignInProviders } from "@/lib/server/sign-in-providers";
-import { readClientPlayServices } from "@/lib/native-entitlements";
+import { isNative } from "@/lib/native";
 import { useNativeHidesAdmin, useStoreChannel } from "@/lib/use-native-shell";
 
 function rememberToken(data: { token?: string | null } | null | undefined) {
@@ -49,9 +49,7 @@ export function ParentSignupForm({ providers: initialProviders = [] }: { provide
   const storeChannel = useStoreChannel();
   const hideAdmin = useNativeHidesAdmin();
   const [providers, setProviders] = useState<GrokProvider[]>(initialProviders);
-  const shownProviders = signInProvidersForDevice(providers, {
-    channel: storeChannel,
-    playServices: readClientPlayServices(),
+  const shownProviders = providersForNativeShell(providers, {
     native: hideAdmin,
     platform: nativeSocialPlatform({ native: hideAdmin, channel: storeChannel }),
   });
@@ -137,8 +135,8 @@ export function ParentSignupForm({ providers: initialProviders = [] }: { provide
   }
 
   return (
-    <main className="ke-auth-viewport mx-auto grid w-full min-w-0 place-items-center overflow-x-hidden px-[clamp(0.75rem,3vw,2rem)] py-8 sm:py-10">
-      <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:p-8">
+    <main className="mx-auto grid w-full min-w-0 place-items-center overflow-x-hidden px-[clamp(0.75rem,3vw,2rem)] pt-8">
+      <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:px-8 sm:pt-8">
         <form method="post" action="/signup" onSubmit={onSubmit} className="space-y-3 ph-no-capture" data-ke="parent-signup">
           <div className="flex justify-center pb-2">
             <BrandMark size="md" />
@@ -176,10 +174,14 @@ export function ParentSignupForm({ providers: initialProviders = [] }: { provide
                           }),
                         }
                       : {}),
-                  }).catch((err) => {
-                    setError(friendlyAuthError(authClientErrorMessage(err)) || "Sign-in failed");
-                    setBusy(false);
-                  });
+                  })
+                    .then(() => {
+                      if (isNative()) setBusy(false);
+                    })
+                    .catch((err) => {
+                      setError(friendlyAuthError(authClientErrorMessage(err)) || "Sign-in failed");
+                      setBusy(false);
+                    });
                 }}
               />
               <div className="mt-3">

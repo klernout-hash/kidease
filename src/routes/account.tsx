@@ -21,7 +21,8 @@ import { ProfileAvatar } from "@/components/profile-avatar";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
-import { isStaffOnlyLogin } from "@/lib/staff-permissions";
+import { accountSectionHiddenForStaff } from "@/lib/staff-permissions";
+import { getStaffAccountScope } from "@/lib/server/staff-account-guard";
 import { compressProfileFile, writeProfilePhoto } from "@/lib/profile-photo";
 import { polishProfilePhoto } from "@/lib/server/profile-photo";
 import { authClient, signOut } from "@/lib/auth/client";
@@ -37,6 +38,9 @@ import { getMySearchAnchors, saveMySearchAnchors } from "@/lib/server/search-anc
 import type { AnchorPoint } from "@/lib/dual-anchor";
 import { useAppStore } from "@/lib/store";
 import { AppearanceControl } from "@/components/appearance-control";
+import { TimeZoneSetting } from "@/components/time-zone-setting";
+import { HapticsSetting } from "@/components/haptics-setting";
+import { hapticError, hapticSuccess } from "@/lib/native";
 import { useInNativeShell, useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { SignedInDevices } from "@/components/signed-in-devices";
 import { AccountSecurity } from "@/components/account-security";
@@ -50,7 +54,6 @@ import { focusFirstInvalid } from "@/lib/profile-form";
 import { ProfileFacts, ProfileHeroCard, type ProfileFact } from "@/components/profile-hero";
 import { ChildCheckHistory } from "@/components/child-checkin-desk";
 import { ProfileChildren } from "@/components/profile-children";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ProfileDeskExtras } from "@/components/profile-public";
 import { profileRoleId, showProfileStats, yearsOnKidEase } from "@/lib/profile-hero";
 import { loadMenuProviderCards } from "@/lib/server/menu-summary";
@@ -71,8 +74,14 @@ export function accountBeforeLoad({
   return beforeLoadPrivate(privateReturnPath(location), context.roleChrome);
 }
 
-export function accountLoader() {
-  return connectPaymentsPublic();
+export async function accountLoader() {
+  // N-43: the server says whether this is a staff-only login on a centre
+  // account, so the first paint already hides the centre and family actions.
+  const [connect, staff] = await Promise.all([
+    connectPaymentsPublic(),
+    getStaffAccountScope(),
+  ]);
+  return { ...connect, staffScope: staff };
 }
 
 export function accountHead({
@@ -500,6 +509,7 @@ function ProfilePane() {
       // One toast only (#1014 item 9a): the catalog card says "Saved". A second
       // sonner toast.success here used to stack a "Profile saved" toast on top.
       confirmAction(t, "profileSaved");
+      void hapticSuccess();
       setSaveOk(true);
       try {
         const nextConsent = await saveMyCaslConsents({
@@ -570,6 +580,7 @@ function ProfilePane() {
         });
       }
     } catch (err) {
+      void hapticError();
       toast.error(err instanceof Error ? err.message : t("accountSaveFailed"));
     } finally {
       setSaving(false);
@@ -599,6 +610,11 @@ function ProfilePane() {
 
   const connect = useLoaderData({ strict: false }) as Awaited<ReturnType<typeof accountLoader>>;
   const hideUpgrade = desk === "admin" || desk === "provider" || chrome.subscriptionsEnabled !== true;
+  const staffScope = connect.staffScope;
+  // N-43: a staff-only login asking for a centre or family action by link
+  // gets the owner-only note (with a way back), never the action.
+  const staffBlockedSection =
+    search.section && accountSectionHiddenForStaff(search.section, staffScope) ? search.section : null;
   const section =
     search.section === "wallet" && !connect.enabled
       ? "profile"
@@ -630,6 +646,7 @@ function ProfilePane() {
     if (item.id === "wallet" && (!connect.enabled || !user)) return false;
     if (nativeShell && item.id === "subscription") return false;
     if (item.id === "subscription" && hideUpgrade) return false;
+    if (accountSectionHiddenForStaff(item.id, staffScope)) return false;
     return true;
   });
   const editing = search.edit === "1" && section === "profile";
@@ -746,7 +763,7 @@ function ProfilePane() {
 
   return (
     <AccountDeskFrame desk={desk} section={section}>
-      <main className={desk ? "max-w-lg pb-6" : "ke-gutter mx-auto max-w-lg pb-10 pt-6"}>
+      <main className={desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
         <FirstRunMenuLinks />
         {user ? (
           <input
@@ -872,7 +889,6 @@ function ProfilePane() {
             ) : null}
             <nav data-ke="account-sections" aria-label={t("menuAccountSettings")} className="mt-8 border-t border-border">
               <h2 className="px-1 pb-1 pt-4 text-sm font-semibold">{t("menuAccountSettings")}</h2>
-              <RoleSwitchPill />
               {sections
                 .filter((item) => item.id !== "profile")
                 .map((item) => (
@@ -928,12 +944,21 @@ function ProfilePane() {
           </>
         ) : null}
         {section === "appearance" ? (
+          <>
           <section className="mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
             <AppearanceControl />
           </section>
+          {user ? <TimeZoneSetting variant="card" /> : null}
+          <HapticsSetting variant="card" />
+          </>
         ) : null}
-        {section === "refer" && user ? <ReferFriendPanel /> : null}
-        {section === "subscription" ? (
+        {staffBlockedSection ? (
+          <div className="mt-8" data-ke="account-staff-owner-only">
+            <OwnerOnlyNotice />
+          </div>
+        ) : null}
+        {section === "refer" && user && !staffBlockedSection ? <ReferFriendPanel /> : null}
+        {section === "subscription" && !staffBlockedSection ? (
           <section className="ke-digital-plan mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="digital-plan">
             <h2 className="font-display text-xl">{t("navUpgrade")}</h2>
             <p className="mt-2 text-sm text-muted">{t("accountSubscriptionLead")}</p>
@@ -947,14 +972,12 @@ function ProfilePane() {
             </Button>
           </section>
         ) : null}
-        {section === "delete" && desk === "provider" && isStaffOnlyLogin({ centreOwner: session?.centreOwner, centreRole: session?.centreRole }) ? (
-          <OwnerOnlyNotice />
-        ) : section === "delete" ? (
+        {section === "delete" && !staffBlockedSection ? (
           <div data-ke="account-delete">
             <DeleteAccountPanel signedIn={Boolean(user) || (chrome.signedIn && !chrome.pending)} />
           </div>
         ) : null}
-        {section === "export" ? (
+        {section === "export" && !staffBlockedSection ? (
           <AccountExportPanel
             signedIn={Boolean(user) || (chrome.signedIn && !chrome.pending)}
             isAdmin={chrome.role === "admin"}
@@ -966,7 +989,7 @@ function ProfilePane() {
             <SignedInDevices />
           </div>
         ) : null}
-        {section === "wallet" && user && connect.enabled ? <ParentWallet state={connect} fixBillId={search.fix ?? null} /> : null}
+        {section === "wallet" && user && connect.enabled && !staffBlockedSection ? <ParentWallet state={connect} fixBillId={search.fix ?? null} /> : null}
         {section === "email-sms" && user ? (
           <form onSubmit={onSave} className="mt-8 space-y-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="account-email-sms">
             <h2 className="font-display text-lg tracking-[-0.02em]">{t("emailAndSms")}</h2>
@@ -980,7 +1003,7 @@ function ProfilePane() {
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? t("loading") : t("accountSaveDetails")}
             </Button>
-            <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+            <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
               {saveOk && !saving ? t("accountSavedStatus") : ""}
             </p>
             <p className="text-[12px] text-subtle">
@@ -1150,7 +1173,7 @@ function ProfilePane() {
                 {smsNote}
               </p>
             ) : null}
-            <div className="sticky bottom-0 z-10 mt-8 bg-bg py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mt-8 bg-bg pt-3">
               <button
                 type="submit"
                 data-ke="account-save-details"
@@ -1159,7 +1182,7 @@ function ProfilePane() {
               >
                 {saving ? t("loading") : t("profileDone")}
               </button>
-              <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+              <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
                 {saveOk && !saving ? t("accountSavedStatus") : ""}
               </p>
             </div>

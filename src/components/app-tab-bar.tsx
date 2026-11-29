@@ -115,7 +115,6 @@ export function AppTabBar() {
                   ? "grid-cols-3"
                   : "grid-cols-5",
           )}
-          // A CSS variable, not an inline grid template, so the side rail (styles.css) can stack the same tabs.
           style={daycareTabs > 0 && daycareTabs !== 5 ? ({ "--ke-tab-cols": daycareTabs } as CSSProperties) : undefined}
         >
           {storeTabs
@@ -437,7 +436,7 @@ function Tab({
         />
         <CountBadge count={badge} className="absolute -right-2.5 -top-1.5" />
       </span>
-      <span className="line-clamp-1 w-full">{label}</span>
+      <span className="w-full break-words">{label}</span>
     </Link>
   );
 }

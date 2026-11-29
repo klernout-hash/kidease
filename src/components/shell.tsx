@@ -37,7 +37,8 @@ import { FacebookRoleBoot } from "@/components/facebook-role-boot";
 import { cn } from "@/lib/utils";
 
 const SHELL_FRAME =
-  "flex min-h-dvh min-h-[100dvh] w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg";
+  "flex w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg";
+const FULL_SHELL_FRAME = cn(SHELL_FRAME, "min-h-dvh");
 const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(4.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]";
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
@@ -102,8 +103,9 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   const barePath = stripLocalePrefix(pathname);
   const hideTabs = barePath.startsWith("/login");
-  const verifyLite = pathname.startsWith("/verify-2fa");
-  const menuLite = pathname.startsWith("/menu");
+  const compact = ["/login", "/signup", "/forgot-password", "/reset-password", "/account"].includes(barePath);
+  const verifyLite = barePath.startsWith("/verify-2fa");
+  const menuLite = barePath.startsWith("/menu");
   const hideFooter =
     fitViewport ||
     hideTabs ||
@@ -117,7 +119,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (verifyLite) {
     return (
-      <div className={SHELL_FRAME} data-ke="shell-frame">
+      <div className={FULL_SHELL_FRAME} data-ke="shell-frame">
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
@@ -135,7 +137,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (menuLite) {
     return (
-      <div className={SHELL_FRAME} data-ke="shell-frame">
+      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
@@ -148,8 +150,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
             </div>
           </div>
         </header>
-        <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${APP_TAB_PAD}`}>
-          <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
+        <div className="flex min-w-0 flex-col" data-ke="menu-content">
+          <div className={cn("min-w-0", pageClassName)} data-ke="page">
             {children}
           </div>
         </div>
@@ -159,7 +161,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   }
 
   return (
-    <div ref={frameRef} className={SHELL_FRAME} data-ke="shell-frame" data-ke-viewport={fitViewport ? "inbox" : undefined}>
+    <div ref={frameRef} className={compact ? SHELL_FRAME : FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-compact={compact ? "" : undefined} data-ke-viewport={fitViewport ? "inbox" : undefined}>
       <KeyboardInset />
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
@@ -276,10 +278,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         headerExtra={null}
         navExtra={null}
       />
-      <div data-ke="shell-content" className={`flex min-h-0 min-w-0 flex-1 flex-col ${hideTabs ? "" : APP_TAB_PAD}`}>
+      <div data-ke="shell-content" className={cn("flex min-h-0 min-w-0 flex-col", !compact && "flex-1", !hideTabs && !compact && APP_TAB_PAD)}>
         <ApplyPendingShortlist />
         <ApplyReferral />
-        <div className={cn("ke-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
+        <div className={cn("ke-page min-h-0 min-w-0", !compact && "flex-1", pageClassName)} data-ke="page">
           {children}
           {hideFooter ? null : <SiteFooter />}
         </div>

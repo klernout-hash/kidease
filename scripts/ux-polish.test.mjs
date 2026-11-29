@@ -40,16 +40,17 @@ test("app home uses one location bar; website does not stack rails and the featu
   const appBlock = home.slice(home.indexOf("ke-app-only"));
   const webBlock = home.slice(home.indexOf("ke-web-only"), home.indexOf("ke-app-only"));
   assert.match(home, /const featuredSearch/);
-  assert.match(home, /<ExploreSearchBar/);
-  assert.match(appBlock, /featuredSearch/);
+  assert.match(home, /<MobileSearchHome/);
+  assert.doesNotMatch(appBlock, /featuredSearch/);
   assert.doesNotMatch(appBlock, /heroCityBrowse/);
   assert.doesNotMatch(appBlock, /CITY_CHIPS/);
-  assert.match(home, /function applyPlace/);
+  assert.match(home, /setOrigin\(\{ \.\.\.place, explicit: true \}, place.source\)/);
   assert.doesNotMatch(appBlock, /locationForm/);
   assert.doesNotMatch(appBlock, /useLocation\(\)/);
   assert.doesNotMatch(home, /ParentDeskRails/);
   assert.match(appBlock, /<HomeDiscovery/);
-  assert.match(webBlock, /featuredSearch/);
+  assert.doesNotMatch(webBlock, /featuredSearch/);
+  assert.match(home, /data-ke="home-search-hero"[\s\S]*?\{featuredSearch\}/);
   assert.doesNotMatch(webBlock, /heroCityBrowse/);
   assert.doesNotMatch(webBlock, /HomePopularCities/);
   assert.match(webBlock, /<HomeDiscovery/);
@@ -57,7 +58,7 @@ test("app home uses one location bar; website does not stack rails and the featu
   assert.doesNotMatch(webBlock, /ke-web-grid/);
   assert.doesNotMatch(home, /const locationForm/);
   assert.doesNotMatch(home, /const \[manual, setManual\]/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /PlaceSearch/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /PlaceSearch/);
 });
 
 test("listing nearby uses a rail; compare and missing listing use EmptyState copy", () => {

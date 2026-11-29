@@ -15,11 +15,11 @@ import { DUO_CREASE_X, DUO_POSES } from "./store-viewports.mjs";
 const NATIVE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 KidEaseNative";
 
 const ROUTES = [
-  { path: "/", field: "[data-ke='where-field'] input", value: "Winnipeg" },
-  { path: "/search", field: "[data-ke='where-field'] input", value: "Winnipeg" },
+  { path: "/", field: "[data-ke='msv2-where-input'] input", value: "Winnipeg" },
+  { path: "/search", field: "[data-ke='msv2-where-input'] input", value: "Winnipeg" },
   { path: "/login", field: "input[type='password']", value: "correct-horse" },
   { path: "/help", field: "input[autocomplete='name']", value: "Ada" },
-  { path: "/fr", field: "[data-ke='where-field'] input", value: "Winnipeg" },
+  { path: "/fr", field: "[data-ke='msv2-where-input'] input", value: "Winnipeg" },
   { path: "/call/demo", field: "input[type='email']", value: "ada@kidease.ca" },
   { path: "/video/demo", field: "input[type='email']", value: "ada@kidease.ca" },
 ];
@@ -73,6 +73,15 @@ export async function runFoldResizePass(browser, base) {
       if (status >= 500) {
         problems.push(`${label} status ${status}`);
         continue;
+      }
+      if (route.field?.includes("msv2-where-input")) {
+        const entry = page.locator("[data-search-entry]");
+        await page.waitForFunction(() => {
+          const pill = document.querySelector("[data-search-entry]");
+          return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
+        });
+        await entry.click();
+        await page.locator(route.field).waitFor();
       }
       const armed = await page.evaluate((field) => {
         window.__keFoldMark = "stay";
@@ -518,7 +527,7 @@ async function duoFoldSequence(browser, base, seen = []) {
 /**
  * C4a regression: the msv2 search sheet open with a postal code typed, then
  * unfold. The sheet stays visible with the text, and closing it leaves a page
- * that takes taps. Runs only when FEATURE_MOBILE_SEARCH_V2 renders the sheet.
+ * that takes taps. The search panel is available in every build.
  */
 async function duoSheetUnfold(page, base, poses) {
   const problems = [];
@@ -529,16 +538,13 @@ async function duoSheetUnfold(page, base, poses) {
     await page.goto(new URL("/search?q=Winnipeg", base).href, { waitUntil: "domcontentloaded", timeout: 25000 });
     await injectSafe(page, cover.safe);
     const opener = page.locator("[data-ke='msv2-summary']").first();
-    const shown = await opener
-      .waitFor({ state: "visible", timeout: 6000 })
-      .then(() => true)
-      .catch(() => false);
-    if (!shown) {
-      console.log("[fold-resize] duo-sheet skipped: the mobile search sheet is off in this build");
-      return problems;
-    }
+    await opener.waitFor({ state: "visible", timeout: 6000 });
+    await page.waitForFunction(() => {
+      const pill = document.querySelector("[data-search-entry]");
+      return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
+    });
     await opener.click();
-    const input = page.locator("[data-ke='msv2-sheet'] [data-ke='msv2-where-input']");
+    const input = page.locator("[data-ke='msv2-sheet'] [data-ke='msv2-where-input'] input");
     await input.waitFor({ state: "visible", timeout: 8000 });
     await input.fill("R3T 2N2");
     await page.setViewportSize({ width: inner.width, height: inner.height });
@@ -547,7 +553,7 @@ async function duoSheetUnfold(page, base, poses) {
     const after = await page.evaluate(() => {
       const sheet = document.querySelector("dialog[data-ke='msv2-sheet']");
       const box = sheet?.getBoundingClientRect();
-      const field = document.querySelector("[data-ke='msv2-where-input']");
+      const field = document.querySelector("[data-ke='msv2-where-input'] input");
       return { open: Boolean(sheet?.open), width: box?.width ?? 0, value: field?.value ?? null };
     });
     if (!after.open || after.width <= 300) problems.push(`duo-sheet unfold sheet ${after.open ? Math.round(after.width) : "closed"}`);
