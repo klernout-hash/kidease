@@ -3147,10 +3147,69 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
     margin-left: auto;
   }
 }
-/* The app uses the same bottom tabs in portrait and landscape. */
+/* Tablet and inner foldable display (app look): wider than tall gets the
+   leading rail (pre-#1138 look); otherwise the bottom bar. */
 @media (min-width: 768px) {
   html[data-ui="airbnb-v1"]:not([data-channel="app"]) [data-ke="app-tab-bar"] {
     display: none !important;
+  }
+}
+@media (min-width: 768px) and (min-aspect-ratio: 6/5) {
+  html[data-channel="app"] {
+    --ke-rail-w: 5.5rem;
+  }
+  html[data-channel="app"] [data-ke="app-tab-bar"] {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    left: 0;
+    width: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
+    border-top: 0;
+    border-right: 1px solid var(--color-border);
+    padding-top: calc(var(--ke-header-h, 3.5rem) + 0.5rem);
+    padding-right: 0;
+    overflow-y: auto;
+  }
+  html[data-channel="app"] [data-ke="app-tab-bar"] > div {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: none;
+    grid-template-columns: none !important;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+  /* Typing does not hide the rail: it is beside the keyboard, not under it. */
+  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
+    display: block !important;
+  }
+  /* Only frames that own a bar make room for it (/login and 2FA have none). */
+  html[data-channel="app"] [data-ke="shell-frame"]:has(> [data-ke="app-tab-bar"]) {
+    padding-left: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
+  }
+  /* The rail replaces the bottom bar: no bottom clearance for it. */
+  html[data-channel="app"] .ke-tab-pad {
+    padding-bottom: 0;
+  }
+  html[data-channel="app"] [data-ke-viewport="inbox"] > [data-ke="shell-content"] {
+    padding-bottom: 0;
+  }
+  html[data-channel="app"] .ke-page::after {
+    height: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  html[data-channel="app"] .ke-page.ke-provider-page {
+    padding-block-end: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
+  html[data-channel="app"] [data-ke="cookie-consent"] {
+    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
+  html[data-channel="app"] .ke-above-tabs {
+    bottom: var(--ke-keyboard, 0px);
+  }
+  html[data-channel="app"] [data-ke="push-explain"] {
+    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
 }
 html[data-channel="app"] .ke-page::after,

@@ -159,7 +159,7 @@ test("Play, Samsung, Huawei, and Windows sizes stay resizable", () => {
   assert.match(src("src/components/shell.tsx"), /focus-visible:ring-2/);
 });
 
-test("iPhone Duo: the inner display gets the full width, bottom tabs and two panes", () => {
+test("iPhone Duo: the inner display gets the full width, the rail and two panes", () => {
   const css = src("src/styles.css");
   // One width-only variant for the wide app look. No device or orientation checks.
   assert.match(css, /@custom-variant app-wide \{\s*@media \(min-width: 900px\) \{\s*html\[data-channel="app"\] & \{\s*@slot;/);
@@ -167,9 +167,9 @@ test("iPhone Duo: the inner display gets the full width, bottom tabs and two pan
   // The old 1024px -> 880px step is gone: 900+ covers it.
   assert.doesNotMatch(css, /\.ke-page \{\s*max-width: 880px/);
   assert.doesNotMatch(css, /max-width: 880px/);
-  // Keep a single bottom bar in every pose.
-  assert.doesNotMatch(css, /--ke-rail-w/);
-  assert.match(src("src/components/app-tab-bar.tsx"), /fixed inset-x-0 bottom-0/);
+  // Same tabs in every pose: a rail when wider than tall, the bottom bar otherwise.
+  assert.match(css, /@media \(min-width: 768px\) and \(min-aspect-ratio: 6\/5\) \{[\s\S]*\[data-ke="app-tab-bar"\][\s\S]*flex-direction: column/);
+  assert.match(css, /\[data-ke="shell-frame"\]:has\(> \[data-ke="app-tab-bar"\]\)/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*html\[data-channel="app"\] \[data-ke="app-tab-bar"\],/);
   assert.doesNotMatch(css, /orientation:\s*(landscape|portrait)/);
   const bar = src("src/components/app-tab-bar.tsx");

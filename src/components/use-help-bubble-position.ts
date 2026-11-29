@@ -55,6 +55,8 @@ export function useHelpBubblePosition() {
         }
         const rect = element.getBoundingClientRect();
         if (!rect.height || rect.bottom <= 0 || rect.top >= height) continue;
+        // A side rail (app landscape) spans the full height: it is not a bottom bar.
+        if (!element.matches(header) && rect.height > height * 0.5) continue;
         if (element.matches(header)) top = Math.max(top, rect.bottom);
         else bottom = Math.max(bottom, height - rect.top);
       }
