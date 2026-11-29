@@ -127,7 +127,8 @@ describe("dual chrome and map clustering stay in place", () => {
     const search = read("src/routes/search.tsx");
     const shell = read("src/components/shell.tsx");
     assert.match(search, /ExploreCategoryChips/);
-    assert.match(shell, /data-channel=app/);
+    assert.match(shell, /<AppTabBar\b/);
+    assert.match(read("src/components/app-tab-bar.tsx"), /data-channel=app/);
     assert.match(search, /ke-gutter mx-auto max-w-7xl/);
     const map = read("src/components/map-view.tsx");
     assert.match(map, /markersForMapView/);

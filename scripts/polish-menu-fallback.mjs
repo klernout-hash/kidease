@@ -45,7 +45,7 @@ try {
           const response = await page.goto(new URL(home, base).href, { waitUntil: "domcontentloaded" });
           row.homeStatus = response?.status();
           assert.equal(row.homeStatus, 200);
-          const trigger = page.locator('header [aria-controls="ke-nav-drawer"]');
+          const trigger = page.locator('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]');
           assert.equal(await trigger.evaluate((element) => element.tagName), "A");
           assert.equal(await trigger.getAttribute("href"), destination);
           row.triggerAtDcl = await trigger.boundingBox();
@@ -59,7 +59,7 @@ try {
             row.styledTrigger = box;
             assert.ok(box && box.width >= 44 && box.height >= 44);
             await page.waitForFunction(() => {
-              const element = document.querySelector('header [aria-controls="ke-nav-drawer"]');
+              const element = document.querySelector('[data-ke="shell-sidebar"] [aria-controls="ke-nav-drawer"]');
               const key = element && Object.keys(element).find((name) => name.startsWith("__reactProps$"));
               return Boolean(key && typeof element[key]?.onClick === "function");
             });
