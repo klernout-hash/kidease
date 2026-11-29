@@ -40,27 +40,28 @@ test("live toggle stays off the home hero when the live count is 0", () => {
   assert.doesNotMatch(home, /exploreBrowseHint/);
 });
 
-test("home keeps a single trust disclaimer and the police-check wording", () => {
+test("home fold skips the screening note and keeps Continue as a link", () => {
   const home = src("src/routes/index.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.doesNotMatch(home, /t\("heroTrust"\)/);
   assert.doesNotMatch(src("src/routes/fr.index.tsx"), /t\("heroTrust"\)/);
-  assert.match(home, /<TrustBar/);
-  const web = home.slice(home.indexOf("ke-web-only"), home.indexOf("ke-app-only"));
-  const app = home.slice(home.indexOf("ke-app-only"));
-  assert.equal((web.match(/<TrustBar/g) ?? []).length, 1);
-  assert.equal((app.match(/<TrustBar/g) ?? []).length, 1);
+  assert.doesNotMatch(home, /<TrustBar/);
+  assert.doesNotMatch(home, /trustBarLead/);
+  assert.doesNotMatch(home, /homeTrustVerify/);
+  assert.doesNotMatch(home, /featuredBody/);
   assert.match(copy, /trustBarLead: "Licensed centres only\. Screening on file means required documents were reviewed; KidEase does not run police checks\."/);
   assert.match(copy, /trustBarLead: "Centres permis seulement\. Dossier de filtrage signifie que les documents requis ont été examinés ; KidEase ne fait pas de contrôle policier\."/);
   assert.match(copy, /homeTrustVerify: "How we verify"/);
   assert.match(copy, /homeTrustVerify: "Comment nous vérifions"/);
   assert.doesNotMatch(copy, /trustBarLead:[\s\S]{0,220}—/);
+  assert.match(src("src/routes/verify.tsx"), /verifyScreeningBody/);
+  assert.match(src("src/lib/site-footer-nav.ts"), /copyLink\("\/verify", "verifyListings"\)/);
   assert.match(home, /<SmartMatchEntry card/);
   assert.match(home, /<ResumeVisitCard quiet/);
-  assert.match(src("src/components/trust-bar.tsx"), /data-ke="home-trust-line"/);
-  assert.match(src("src/components/trust-bar.tsx"), /localePath\("\/verify"/);
-  assert.doesNotMatch(src("src/components/trust-bar.tsx"), /grid-cols-2/);
-  assert.doesNotMatch(src("src/components/trust-bar.tsx"), /trustLicensedOnly/);
+  const resume = src("src/components/resume-visit.tsx");
+  assert.match(resume, /text-primary underline underline-offset-4/);
+  assert.doesNotMatch(resume, /text-muted/);
+  assert.match(resume, /if \(!href\) return null/);
   assert.doesNotMatch(home, /OptionalUpgrades/);
   assert.doesNotMatch(home, /showPayCtas/);
 });
@@ -80,6 +81,15 @@ test("home search bar is a slim pill with a claim strip and a daycare header pil
   assert.doesNotMatch(fr, /clamp\(2rem,6vw,3\.25rem\)/);
   assert.match(strip, /data-ke="home-claim-strip"/);
   assert.match(strip, /localePath\("\/claim"/);
+  assert.match(strip, /heroDaycareLead/);
+  assert.match(strip, /heroClaimListing/);
+  assert.match(strip, /size="lg"/);
+  assert.match(strip, /bg-\[#1a3790\]/);
+  assert.match(strip, /text-white/);
+  assert.match(strip, /w-full/);
+  assert.doesNotMatch(strip, /size="sm"/);
+  assert.doesNotMatch(strip, /heroTrustLicensed|heroTrustCount|heroTrustFounding/);
+  assert.doesNotMatch(strip, /lucide-react/);
   assert.match(copy, /heroDaycareLead: "Run a daycare\? Claim your free listing in 2 minutes"/);
   assert.match(copy, /heroDaycareLead: "Vous gérez une garderie\? Revendiquez votre fiche gratuite en 2 minutes"/);
   assert.match(copy, /heroClaimListing: "Claim listing"/);
