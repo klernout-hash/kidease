@@ -689,6 +689,7 @@ export const en = {
     live: "Live",
     liveBadge: "Live on KidEase",
     notOnKidEase: "Registry listing",
+    homeLiveNow: "Live now",
     liveOnly: "Live Listings",
     showAll: "All listings",
     unclaimedNotice: "This daycare hasn’t joined KidEase yet. You can still view their basic information.",
