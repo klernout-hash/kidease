@@ -258,8 +258,10 @@ export async function runPhoneIssuePass(browser, base) {
     await open("/search");
     const search = await page.evaluate(() => {
       const notes = [];
-      const toggle = document.querySelector("[data-ke='explore-map-toggle']");
-      const chips = document.querySelector(".ke-explore-filter-bar [data-chip-carousel]");
+      const visible = (node) => node.getBoundingClientRect().width > 0;
+      const toggle = [...document.querySelectorAll("[data-ke='explore-map-toggle'],[data-ke='msv2-map-toggle']")].find(visible);
+      const chips = toggle?.closest(".ke-explore-filter-bar,[data-ke='msv2-view-controls']")
+        ?.querySelector("[data-chip-carousel],[data-ke='msv2-result-chips']");
       if (toggle && chips) {
         const t = toggle.getBoundingClientRect();
         const c = chips.getBoundingClientRect();

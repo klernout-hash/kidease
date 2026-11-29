@@ -119,7 +119,7 @@ function useVerify2faSession() {
 function Verify2faChecking() {
   const { t } = useCopy();
   return (
-    <main className="ke-auth-viewport mx-auto grid place-items-center px-4 py-10" data-ke="verify-2fa-session-wait">
+    <main className="ke-auth-viewport mx-auto grid place-items-center px-4 pb-4 pt-10" data-ke="verify-2fa-session-wait">
       <div className="w-full max-w-md rounded-xl bg-surface p-5 shadow-card ring-1 ring-border sm:p-8" aria-busy="true">
         <div className="flex justify-center">
           <BrandMark size="md" />
@@ -394,7 +394,7 @@ function VerifyTwoFactorForm({ dest, userId }: { dest: string; userId: string })
   }, [code, ready, busy, turnstileReady]);
 
   return (
-    <main className="ke-auth-viewport ke-auth-top mx-auto grid place-items-center px-4 py-10" data-ke="verify-2fa">
+    <main className="ke-auth-viewport ke-auth-top mx-auto grid place-items-center px-4 pb-4 pt-10" data-ke="verify-2fa">
       <div className="w-full max-w-md rounded-xl bg-surface p-5 shadow-card ring-1 ring-border sm:p-8">
         <div className="flex justify-center">
           <BrandMark size="md" />

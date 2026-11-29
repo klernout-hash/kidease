@@ -1820,18 +1820,18 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     border-radius: 1.25rem 1.25rem 0 0;
     background: var(--color-surface);
     box-shadow: 0 -8px 28px -16px rgba(28, 36, 56, 0.28);
-    transition: height 180ms ease-out;
+    transition: max-height 180ms ease-out;
     overscroll-behavior: contain;
     touch-action: pan-y;
   }
   .ke-sheet[data-snap="peek"] {
-    height: 38dvh;
+    max-height: 38dvh;
   }
   .ke-sheet[data-snap="mid"] {
-    height: 58dvh;
+    max-height: 58dvh;
   }
   .ke-sheet[data-snap="full"] {
-    height: 86dvh;
+    max-height: 86dvh;
   }
   .ke-app-search {
     position: fixed;
@@ -1879,50 +1879,6 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   }
 }
 
-/* Home radius labels ("10 km", "25 km", "50 km") stay whole from 320px up.
-   Desktop uses the same chevron and at least 9rem so "25 km" clears the arrow. */
-@media (max-width: 1023px) {
-  select[data-ke="search-radius"] {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    width: auto;
-    /* 9rem fits "50 km" at normal type. 42vw stops Dynamic Type from widening the page on a 320px phone. */
-    min-width: min(9rem, 42vw) !important;
-    max-width: min(9rem, 42vw) !important;
-    flex-shrink: 1 !important;
-    padding-left: 0.55rem;
-    padding-right: 1.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%235c6578' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 0.75rem 0.5rem;
-  }
-  html[data-resolved-theme="dark"] select[data-ke="search-radius"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23b0b6c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-}
-
-@media (min-width: 1024px) {
-  select[data-ke="search-radius"] {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    width: auto;
-    min-width: 9rem !important;
-    max-width: 10rem !important;
-    padding-left: 0.75rem;
-    padding-right: 1.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%235c6578' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 0.75rem 0.5rem;
-  }
-  html[data-resolved-theme="dark"] select[data-ke="search-radius"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23b0b6c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-}
-
 html[data-channel="website"] .ke-listings {
   grid-template-columns: 1fr;
   gap: 0.65rem 0.5rem;
@@ -1962,9 +1918,10 @@ html[data-channel="website"] .ke-listings-narrow {
   height: 100vh;
   height: 100dvh;
 }
-.ke-auth-viewport {
-  min-height: calc(100vh - 4.5rem);
-  min-height: calc(100dvh - 4.5rem);
+@media (min-width: 1024px) {
+  [data-ke="login-split"] {
+    min-height: calc(100dvh - var(--ke-header-h, 4.5rem));
+  }
 }
 /* /verify-2fa on short windows (QA saw ~768x429): centring the code card in a
    full-height box pushed the security check and Verify below the fold. Pin the
@@ -2197,8 +2154,8 @@ html[data-channel="website"] .ke-web-grid > article {
 dialog.msv2-dialog {
   margin: 0;
   margin-top: auto;
-  height: calc(100dvh - 2.5rem);
-  max-height: none;
+  max-height: calc(100dvh - 2.5rem);
+  overflow: hidden;
   width: 100%;
   max-width: 100%;
   border: 0;
@@ -2219,7 +2176,7 @@ dialog.msv2-dialog::backdrop {
     margin: auto;
     width: min(36rem, calc(100% - 2rem));
     max-width: 36rem;
-    height: min(42rem, calc(100dvh - 4rem));
+    max-height: min(42rem, calc(100dvh - 4rem));
     border-radius: 1.5rem;
   }
 }
@@ -2791,17 +2748,15 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   html[data-channel="app"] .ke-sheet {
     top: 0.75rem;
     right: 0.75rem;
-    bottom: 0.75rem;
+    bottom: auto;
     left: auto;
     width: min(28rem, 46%);
-    height: auto;
-    max-height: none;
     border-radius: 1rem;
   }
   html[data-channel="app"] .ke-sheet[data-snap="peek"],
   html[data-channel="app"] .ke-sheet[data-snap="mid"],
   html[data-channel="app"] .ke-sheet[data-snap="full"] {
-    height: auto;
+    max-height: calc(100% - 1.5rem);
   }
 }
 
@@ -3131,8 +3086,23 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
     display: none !important;
   }
 }
-html[data-channel="app"] .ke-page::after,
-html[data-runtime="native"] .ke-page::after {
+/* On compact screens, the tabs reserve their actual height in the layout.
+   Sticky positioning keeps them accessible while a long menu is scrolled. */
+#main-content:has(> [data-ke-compact]) {
+  flex-grow: 0;
+}
+[data-ke-compact]:not(:has(> [data-ke="menu-content"] .ke-above-tabs)) > [data-ke="app-tab-bar"] {
+  position: sticky;
+  flex-shrink: 0;
+}
+html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .ke-help-bot {
+  padding-block-end: max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+html[data-channel="app"] [data-ke="menu-content"]:has(.ke-above-tabs) {
+  padding-block-end: calc(4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+html[data-channel="app"] .ke-page:not(:where([data-ke-compact] *))::after,
+html[data-runtime="native"] .ke-page:not(:where([data-ke-compact] *))::after {
   content: "";
   display: block;
   width: 100%;
@@ -3242,12 +3212,8 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   html[data-ui="airbnb-v1"]:has([data-ke="airbnb-home"], [data-ke="airbnb-menu"], [data-ke="airbnb-account"], [data-ke="airbnb-language"], [data-ke="airbnb-alerts"], [data-ke="airbnb-listing"]) .ke-site-footer {
     display: none;
   }
-  /* ShellLite owns tab clearance on Menu, including the Airbnb phone look. */
-  html[data-ui="airbnb-v1"] #main-content:not(:has([data-ke="menu-content"])) {
+  html[data-ui="airbnb-v1"] #main-content:not(:has(> [data-ke-compact])) {
     padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-  }
-  html[data-ui="airbnb-v1"] [data-ke="menu-content"] {
-    padding-bottom: calc(4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
 }
 .ke-airbnb-screen {
@@ -4076,7 +4042,7 @@ html[data-look="clean"] .bg-\[\#1f9d55\]:hover {
   html[data-look="clean"]:has(.ke-home) .ke-site-header .ke-gutter > .flex {
     height: 6rem;
   }
-  html[data-look="clean"] .ke-home-web > section:first-child {
+  html[data-look="clean"] [data-ke="home-search-hero"] {
     background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface-2) 100%);
   }
   html[data-look="clean"] .ke-home > h1 {
@@ -4099,7 +4065,7 @@ html[data-look="clean"] [data-ke="header-care-categories"] .ke-airbnb-cat.is-on:
 html[data-look="clean"] [data-ke="home-claim-strip"][data-place="hero"] {
   display: none;
 }
-html[data-look="clean"] .ke-home-web > section:first-child > div {
+html[data-look="clean"] [data-ke="home-search-hero"] > div {
   padding-bottom: 1rem;
 }
 html[data-look="clean"] .ke-home-web > div:has(> [data-ke="home-trust-line"]) {
@@ -4129,26 +4095,6 @@ html[data-look="clean"] .ke-home-web #featured > p {
   order: 3;
   margin-top: 1rem;
   font-size: 12.5px;
-}
-/* Search bar. The Where part shows the place and a small distance. "Nearby" is the first row
-   of the Where list, so the target button is not repeated in the bar. */
-html[data-look="clean"] [data-ke="where-controls"] > button {
-  display: none;
-}
-html[data-look="clean"] select[data-ke="search-radius"] {
-  width: auto;
-  min-width: 5.25rem !important;
-  height: max(44px, 2.75rem);
-  padding-left: 0.5rem;
-  border-color: transparent;
-  background-color: transparent;
-  box-shadow: none;
-  color: var(--color-muted);
-  font-size: 0.9rem;
-}
-html[data-look="clean"] select[data-ke="search-radius"]:hover {
-  background-color: var(--color-surface-2);
-  color: var(--color-fg);
 }
 /* Parts that the clean look shows in a new spot are hidden where today's look has them. */
 html[data-look="clean"] .ke-classic-only {

@@ -32,6 +32,10 @@ Match `package.json`. Do not add new libraries without saying why.
 ## Design and UX
 
 Ease, simplicity, convenience.
+### Search
+
+The single search pill and its panel are the standard on every screen and device. Put location, start date, schedule, child age and daycare name inside the panel. Do not introduce a segmented Where / When / Who search bar.
+
 
 - Every page must answer three things in plain words on the first screen: what KidEase is, why it helps this person, and the one next step. One primary button per screen.
 - Write for a tired parent on a phone. Short sentences, grade 6 reading level, no jargon or internal terms.

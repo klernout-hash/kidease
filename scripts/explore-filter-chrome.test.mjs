@@ -68,7 +68,7 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.match(chips, /localePath\("\/search", locale\)/);
   assert.doesNotMatch(chips, /ChipCarousel/);
 
-  const chrome = search.slice(search.indexOf("<ExploreSearchBar"), search.indexOf("{askLocation"));
+  const chrome = search.slice(search.indexOf("<MobileSearchResults"), search.indexOf("{askLocation"));
   assert.match(chrome, /ExploreFilterBar/);
   assert.match(chrome, /ExploreCategoryChips/);
   assert.doesNotMatch(chrome, /onLiveOnly=\{setLiveOnly\}/);
@@ -194,5 +194,5 @@ test("Filters badge counts only picked filters, not the commute anchor or age ra
 
 test("public search preserves readable age details and touch targets", () => {
   assert.match(src("src/components/daycare-card.tsx"), /whitespace-normal break-words[^>]+data-ke="card-age-range"/);
-  assert.match(src("src/components/explore-search-bar.tsx"), /segmentClass\("where", 0\),\s*"touch-manipulation"/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /min-h-14[^"]*touch-manipulation/);
 });

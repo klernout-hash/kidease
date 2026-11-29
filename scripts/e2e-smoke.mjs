@@ -91,6 +91,73 @@ async function dismissCookieBar(page) {
   if (!hidden) await page.evaluate(() => document.querySelector('[data-ke="cookie-consent"]')?.remove());
 }
 
+async function compactSurfaceSpacingSmoke(browser, base) {
+  const widths = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1366, 1024]];
+  const problems = [];
+  for (const [width, height] of widths) {
+    const page = await browser.newPage({ viewport: { width, height }, locale: "en-CA", hasTouch: true, reducedMotion: "reduce" });
+    try {
+      for (const path of ["/login", "/fr/login", "/menu", "/signup"]) {
+        const label = `${path} ${width}x${height}`;
+        try {
+          const url = new URL(path, base);
+          url.searchParams.set("app", "1");
+          const response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+          if (response?.status() !== 200) throw new Error(`HTTP ${response?.status()}`);
+          await dismissCookieBar(page);
+          const selector = path === "/menu"
+            ? '[data-ke="app-menu"], [data-ke="phone-menu-groups"]'
+            : path === "/signup"
+              ? 'main:has([data-ke="parent-signup"]) > div'
+              : '[data-ke="login-split"] > div:last-child > div';
+          const surface = page.locator(selector).filter({ visible: true }).first();
+          await surface.waitFor({ timeout: timeoutMs });
+          await page.evaluate(async () => {
+            document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
+            await document.fonts.ready;
+            window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
+          });
+          const layout = await surface.evaluate((node, route) => {
+            const visible = (el) => el && el.getClientRects().length > 0 &&
+              getComputedStyle(el).visibility === "visible";
+            const items = [...node.querySelectorAll("a, button, input, select, summary, p, li")]
+              .filter((el) => visible(el) && el.getBoundingClientRect().height > 1 && !el.closest("[hidden], .sr-only"));
+            if (!items.length) throw new Error("No visible content in the surface");
+            const lastBottom = Math.max(...items.map((el) => el.getBoundingClientRect().bottom));
+            const shell = node.closest('[data-ke="shell-frame"]');
+            const tabs = shell.querySelector('[data-ke="app-tab-bar"]');
+            const help = document.querySelector('[data-ke="help-launcher"]');
+            const footer = shell.querySelector(".ke-site-footer");
+            const wideLogin = route.endsWith("/login") && matchMedia("(min-width: 1024px)").matches;
+            let end = node.getBoundingClientRect().bottom;
+            if (!wideLogin && !visible(footer)) {
+              if (visible(tabs)) {
+                end = tabs.getBoundingClientRect().top;
+              } else if (visible(help)) {
+                end = help.getBoundingClientRect().top;
+              } else if (document.scrollingElement.scrollHeight <= innerHeight) {
+                end = innerHeight;
+              } else {
+                end = shell.getBoundingClientRect().bottom;
+              }
+            }
+            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
+            return { gap: end - lastBottom, max: 24 + (visible(tabs) ? 0 : safe) };
+          }, path);
+          if (layout.gap < -1 || layout.gap > layout.max + 1) {
+            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
+          }
+        } catch (error) {
+          problems.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+    } finally {
+      await page.close();
+    }
+  }
+  return problems;
+}
+
 async function daycareLicensingSmoke(browser, base) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "en-CA" });
   const prefix = "kidease.daycare-licensing.v1.";
@@ -331,9 +398,9 @@ async function openAccountGroup(page, root) {
 }
 
 async function upgradePlaces(page) {
-  const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText().catch(() => "")) || "").trim();
+  const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
   await openAccountGroup(page, '[data-ke="desk-desktop-nav"]');
-  const panel = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText().catch(() => "")) || "").trim();
+  const panel = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
   let drawer = "";
   const menu = page.locator(HEADER_MENU_SELECTOR);
   if (await menu.isVisible().catch(() => false)) {
@@ -341,7 +408,7 @@ async function upgradePlaces(page) {
     await openAccountGroup(page, "#ke-nav-drawer");
     const row = page.locator('#ke-nav-drawer [data-nav="upgrade"]');
     await row.waitFor({ timeout: 8000 }).catch(() => {});
-    drawer = ((await row.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "").replace(/\s+/g, " ").trim();
     await page.keyboard.press("Escape");
   }
   return { header, panel, drawer };
@@ -793,6 +860,10 @@ async function runRoleFixture(page, base) {
     await openProfileEdit.click();
     await page.locator('[data-ke="profile-edit-about"]').click();
     await bioBox.waitFor({ timeout: timeoutMs });
+    // Contact details load asynchronously after the editor becomes visible.
+    await page.waitForFunction((expected) => document.querySelector("textarea")?.value === expected, bio, {
+      timeout: timeoutMs,
+    }).catch(() => {});
     const keptBio = await bioBox.inputValue();
     const accountCrash = /Something went wrong/.test((await page.locator("body").innerText()) || "");
     record("account-save-details", photoSignIn === 0 && !accountCrash && keptBio.includes(bio), {
@@ -1199,14 +1270,53 @@ function record(name, pass, detail = {}) {
   console.log(`[e2e] ${mark}  ${name}${detail.note ? ` — ${detail.note}` : ""}`);
 }
 
+async function openSearchPanel(page) {
+  const entry = page.locator("[data-search-entry]");
+  const panel = page.locator('[data-ke="msv2-sheet"][open]');
+  await page.waitForFunction(() => {
+    const pill = document.querySelector("[data-search-entry]");
+    return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$") && typeof pill[key]?.onClick === "function");
+  }, undefined, { timeout: timeoutMs });
+  await entry.click();
+  await panel.waitFor({ timeout: timeoutMs });
+  return panel;
+}
+
+async function singleSearchSmoke(page, base) {
+  const misses = [];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    for (const path of ["/", "/search", "/fr"]) {
+      await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      const result = await page.evaluate(() => ({
+        pills: document.querySelectorAll("[data-search-entry]").length,
+        oldHooks: document.querySelectorAll(
+          '[data-search-row="where-when-name"],[data-ke="where-field"],[data-ke="where-controls"],[data-ke="when-calendar"],[data-ke="search-pill"],[data-ke="search-radius"],[data-ke="search-submit"]',
+        ).length,
+        segmentedForm: [...document.querySelectorAll('form,[role="search"]')].some((form) =>
+          [...form.querySelectorAll('button,[role="button"]')].filter((button) =>
+            /^(where|when|who|où|quand|qui)\s*\??$/i.test((button.getAttribute("aria-label") || button.innerText || "").trim()),
+          ).length >= 2,
+        ),
+      }));
+      if (result.pills !== 1 || result.oldHooks || result.segmentedForm || !(await page.locator("[data-search-entry]").first().isVisible())) {
+        misses.push(`${path}@${width}: ${JSON.stringify(result)}`);
+      }
+    }
+  }
+  record("single-search-entry", misses.length === 0, { note: misses.join(" | ") || "Home, results and French home at 390 and 1280" });
+}
+
 /** Search, Save, language, and login must work with JavaScript, and a missed handler must not put a password in the URL. */
 async function clientHandlerSmoke(page, base) {
   try {
     await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    const where = page.locator("[data-ke=where-field] input").first();
-    await where.waitFor({ timeout: timeoutMs });
+    const panel = await openSearchPanel(page);
+    const where = panel.locator('[data-ke="msv2-where-input"] input');
     await where.fill("Winnipeg");
-    await page.locator("[data-ke=search-submit]").first().click();
+    await panel.locator('[data-ke="msv2-next"]').click();
+    await panel.locator('[data-ke="msv2-next"]').click();
+    await panel.locator('[data-ke="msv2-search"]').click();
     await page.waitForURL(/\/search/i, { timeout: timeoutMs }).catch(() => {});
     const landed = page.url();
     record(
@@ -1424,7 +1534,7 @@ async function adminHttpGate(base) {
 }
 
 async function openExploreFilters(page) {
-  const toggle = page.locator('[data-ke="explore-filters-toggle"]').first();
+  const toggle = page.locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible').first();
   const sheet = page.locator('[data-ke="explore-filters-sheet"]');
   const ready = await toggle.waitFor({ state: "visible", timeout: timeoutMs }).then(() => true).catch(() => false);
   if (!ready) return false;
@@ -1534,7 +1644,7 @@ async function frenchChromeSmoke(page, base) {
   });
 }
 
-const RADIUS_LABEL_WIDTHS = [320, 360, 390, 412, 430, 480, 640, 767, 834, 1023];
+const RADIUS_LABEL_WIDTHS = [320, 360, 390, 412, 430, 480, 640, 767, 834, 1023, 1280];
 const RADIUS_LABEL_OPTIONS = ["5", "10", "25", "50"];
 
 /** Every home radius option stays fully visible from 320px up. Desktop width stays capped. */
@@ -1551,9 +1661,10 @@ async function radiusLabelSmoke(page, base) {
         misses.push(`${path}@${width}:status`);
         continue;
       }
+      await openSearchPanel(page);
       await page.evaluate(() => document.fonts?.ready).catch(() => {});
       const report = await page.evaluate((options) => {
-        const select = [...document.querySelectorAll('[data-ke="search-radius"]')].find(
+        const select = [...document.querySelectorAll('[data-ke="msv2-radius"]')].find(
           (el) => el.getBoundingClientRect().width > 0,
         );
         if (!select) return { missing: true };
@@ -1587,44 +1698,6 @@ async function radiusLabelSmoke(page, base) {
       if (report.missing) misses.push(`${path}@${width}:missing`);
       else if (report.bad?.length) misses.push(`${path}@${width}:${report.bad.join(",")}`);
     }
-  }
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-  await page.evaluate(() => document.fonts?.ready).catch(() => {});
-  const desktop = await page.evaluate((options) => {
-    const select = [...document.querySelectorAll('[data-ke="search-radius"]')].find(
-      (el) => el.getBoundingClientRect().width > 0,
-    );
-    if (!select) return { missing: true };
-    const cs = getComputedStyle(select);
-    const bad = [];
-    for (const km of options) {
-      select.value = km;
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const label = (select.selectedOptions[0]?.textContent || "").trim();
-      const textW = ctx.measureText(label).width;
-      const padL = parseFloat(cs.paddingLeft) || 0;
-      const padR = parseFloat(cs.paddingRight) || 0;
-      const border = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
-      const available = select.clientWidth - padL - padR - border;
-      if (!(label === `${km} km` && available + 0.5 >= textW)) bad.push(`${label}:${Math.round(available)}/${Math.round(textW)}`);
-    }
-    return {
-      bad,
-      maxWidth: parseFloat(cs.maxWidth),
-      appearance: cs.appearance || cs.webkitAppearance || "",
-    };
-  }, RADIUS_LABEL_OPTIONS);
-  // Desktop uses the custom chevron (appearance none) and a 10rem cap so "25 km" stays whole.
-  if (
-    desktop.missing ||
-    desktop.bad?.length ||
-    !(desktop.maxWidth > 80 && desktop.maxWidth <= 176) ||
-    desktop.appearance !== "none"
-  ) {
-    misses.push(`desktop:${desktop.maxWidth}:${desktop.appearance}:${(desktop.bad || []).join(",")}`);
   }
   record("radius-labels", misses.length === 0, {
     note: misses.length ? misses.join(" ") : `${RADIUS_LABEL_WIDTHS.length} widths, EN and FR`,
@@ -2229,6 +2302,7 @@ try {
   await page.screenshot({ path: join(dirname(outDir), "home.png"), fullPage: false }).catch(() => {});
   record("homepage", home.ok, { note: home.reason, status: homeResp?.status() ?? 0 });
 
+  await singleSearchSmoke(page, base);
   await clientHandlerSmoke(page, base);
   await radiusLabelSmoke(page, base);
   await rankingSortSmoke(page, base);
@@ -2441,6 +2515,13 @@ try {
     );
   }
   if (smokeGroupSelected(args, "phone")) {
+    firstWave.push(
+      compactSurfaceSpacingSmoke(browser, base).then((problems) => {
+        record("compact-surface-spacing", problems.length === 0, {
+          note: problems.length ? problems.join(" | ") : "20 auth and guest Menu layouts",
+        });
+      }),
+    );
     firstWave.push(
       runPhoneViewportPass(browser, base).then((phoneProblems) => {
         record("phone-viewports", phoneProblems.length === 0, {
