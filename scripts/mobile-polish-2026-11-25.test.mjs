@@ -123,7 +123,6 @@ test("small text and tap floors survive the 14px root", () => {
   assert.match(css, /--text-xs: max\(0\.75rem, 12px\)/);
   assert.match(css, /\.ke-chip,\n\.ke-crumb \{\n {2}font-size: max\(0\.75rem, 12px\)/);
   assert.match(css, /\.ke-listing-jump a \{[^}]*min-height: max\(44px, 2\.75rem\)/);
-  assert.match(css, /@media \(max-height: 500px\) and \(pointer: coarse\) \{\n {2}\.ke-help-bot > button > span/);
   assert.match(src("src/components/legal-doc.tsx"), /inline-flex min-h-11 items-center underline-offset-4/);
 });
 
@@ -214,7 +213,6 @@ test("French admin note page in the apps", async () => {
 test("small landscape, help launcher and search tip stay out of the way", () => {
   const css = src("src/styles.css");
   assert.match(css, /@media \(max-height: 430px\) and \(min-width: 560px\)/);
-  assert.match(css, /html:has\(main :is\(input, textarea, select\):focus\) \.ke-help-bot/);
   assert.match(css, /\[data-ke="listing-sticky-bar"\] :is\(\[data-ke="listing-sticky-cta"\]/);
   assert.match(src("src/components/first-run.tsx"), /tourKey === "tour:parent:search" && onLandingPage/);
   assert.match(src("src/components/mobile-search-sheet.tsx"), /size-12 min-h-\[44px\] min-w-\[44px\]/);

@@ -523,24 +523,8 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     gap: 0.4rem;
     padding-inline: 0.6rem;
   }
-  .ke-explore-filter-sticky {
-    position: sticky;
-    /* Phone search header is two rows (logo + care types). 3.2rem covered those tabs. */
-    top: var(--ke-header-h, calc(7.25rem + var(--ke-safe-top, env(safe-area-inset-top, 0px))));
-    z-index: 30;
-    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
-    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  .ke-explore-filter-strip {
     padding-block: 0.2rem 0.3rem;
-    background: color-mix(in oklab, var(--color-bg) 92%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  @media (min-width: 768px) {
-    .ke-explore-filter-sticky {
-      top: var(--ke-header-h, calc(4.25rem + var(--ke-safe-top, env(safe-area-inset-top, 0px))));
-    }
   }
   .ke-explore-filter-bar {
     display: flex;
@@ -1767,84 +1751,47 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     white-space: nowrap;
     border: 0;
   }
-  html:has([data-ke="centre-documents"]) .ke-help-bot {
-    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
-  }
-  html:has([data-ke="claim-page"]) .ke-help-bot {
-    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
-  }
   .ke-help-bot {
     position: fixed;
-    right: max(1.25rem, var(--ke-safe-right, env(safe-area-inset-right)));
-    bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
-    z-index: 45;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    width: max-content;
-    max-width: min(22rem, calc(100vw - 1.5rem));
+    inset: calc(max(var(--ke-safe-top, 0px), var(--ke-help-header, var(--ke-header-h, 0px))) + 0.75rem)
+      calc(var(--ke-safe-right, 0px) + 0.75rem)
+      calc(max(var(--ke-help-bars, 0px), var(--ke-safe-bottom, 0px), var(--ke-keyboard, 0px), var(--ke-help-bottom, 0px)) + 0.75rem)
+      calc(var(--ke-safe-left, 0px) + 0.75rem);
+    z-index: 39;
+    display: grid;
+    place-items: end;
     pointer-events: none;
   }
-  .ke-help-bot > * {
+  .ke-help-bot > button {
     pointer-events: auto;
+    cursor: grab;
   }
-  .ke-help-bot img {
-    width: 44px;
-    height: 44px;
-    max-width: 44px;
-    max-height: 44px;
-    object-fit: contain;
+  .ke-help-bot > button[data-dragging] {
+    cursor: grabbing;
   }
-  /* Sit above the native tab bar (z-index 50) without covering its icons. */
-  html[data-channel="app"] .ke-help-bot,
-  html[data-runtime="native"] .ke-help-bot {
-    right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right)));
-    bottom: calc(5.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
+  @media (prefers-reduced-motion: no-preference) {
+    .ke-help-bot > button[data-settling] {
+      transition: translate 180ms ease-out;
+    }
   }
-  html[data-channel="app"]:has([data-ke="role-switch-pill"]) .ke-help-bot,
-  html[data-runtime="native"]:has([data-ke="role-switch-pill"]) .ke-help-bot {
-    bottom: calc(8rem + var(--ke-safe-bottom, env(safe-area-inset-bottom)) + var(--ke-keyboard, 0px));
+  .ke-help-bot[data-no-room],
+  html:has([data-ke="thread-header"]) .ke-help-bot {
+    visibility: hidden;
   }
-  /* The chat bubble is fixed at the bottom-right. Clear it only while that bubble is on the page. */
+  html[data-channel="app"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
+    --ke-help-bottom: calc(4.75rem + var(--ke-safe-bottom, 0px));
+  }
   @media (max-width: 767px) {
-    html:has(.ke-help-bot) [data-ke="recently-viewed"] {
-      margin-bottom: 5.5rem;
+    html[data-ui="airbnb-v1"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
+      --ke-help-bottom: calc(4.75rem + var(--ke-safe-bottom, 0px));
     }
-    html:has(.ke-help-bot) [data-ke="recently-viewed"] .ke-chip-carousel {
-      margin-right: 5.5rem;
-    }
-    /* The help button sits on the right. Keep filter chips out from under it. */
-    html:has(.ke-help-bot) [data-ke="daycare-type-menu"],
-    html:has(.ke-help-bot) .ke-explore-filter-scroll,
-    html:has(.ke-help-bot) [data-ke="home-care-types"],
-    html:has(.ke-help-bot) [data-ke="msv2-categories"],
-    html:has(.ke-help-bot) [data-ke="msv2-result-chips"] {
+    html:has(.ke-help-bot[data-side="right"]) :is([data-ke="daycare-type-menu"], .ke-explore-filter-scroll, [data-ke="home-care-types"], [data-ke="msv2-categories"], [data-ke="msv2-result-chips"]) {
       padding-right: 4.75rem;
       scroll-padding-right: 4.75rem;
     }
-    /* EM8: Account > Children. The row arrow stays left of the Help bubble. */
-    html:has(.ke-help-bot) [data-ke="profile-child"] {
-      padding-right: 5rem;
-    }
-  }
-  @media (max-width: 767px) {
-    .ke-help-bot > button > span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    /* The bubble sits above page content and above the listing action bar. */
-    html:has(.ke-help-bot) body {
-      padding-bottom: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-    }
-    html:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-      bottom: calc(11rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
+    html:has(.ke-help-bot[data-side="left"]) :is([data-ke="daycare-type-menu"], .ke-explore-filter-scroll, [data-ke="home-care-types"], [data-ke="msv2-categories"], [data-ke="msv2-result-chips"]) {
+      padding-left: 4.75rem;
+      scroll-padding-left: 4.75rem;
     }
     html:has([data-ke="listing-sticky-bar"]) {
       scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -1855,13 +1802,6 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     html:has([data-ke="listing-sticky-bar"]) #listing-reviews {
       scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
     }
-    html:has([data-ke="thread-composer"]) .ke-help-bot {
-      bottom: calc(7.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-    }
-  }
-  html:has([data-ke="thread-header"]) .ke-help-bot {
-    visibility: hidden;
-    pointer-events: none;
   }
   .ke-sticky-action,
   .ke-sticky-label {
@@ -1882,7 +1822,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     min-height: 2.75rem;
   }
   @media (max-width: 1023px) {
-    .ke-explore-filter-sticky,
+    .ke-explore-filter-strip,
     .ke-visual-card,
     .ke-tile,
     [data-ke="explore-filters-sheet"],
@@ -1902,18 +1842,18 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     border-radius: 1.25rem 1.25rem 0 0;
     background: var(--color-surface);
     box-shadow: 0 -8px 28px -16px rgba(28, 36, 56, 0.28);
-    transition: height 180ms ease-out;
+    transition: max-height 180ms ease-out;
     overscroll-behavior: contain;
     touch-action: pan-y;
   }
   .ke-sheet[data-snap="peek"] {
-    height: 38dvh;
+    max-height: 38dvh;
   }
   .ke-sheet[data-snap="mid"] {
-    height: 58dvh;
+    max-height: 58dvh;
   }
   .ke-sheet[data-snap="full"] {
-    height: 86dvh;
+    max-height: 86dvh;
   }
   .ke-app-search {
     position: fixed;
@@ -1961,50 +1901,6 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
   }
 }
 
-/* Home radius labels ("10 km", "25 km", "50 km") stay whole from 320px up.
-   Desktop uses the same chevron and at least 9rem so "25 km" clears the arrow. */
-@media (max-width: 1023px) {
-  select[data-ke="search-radius"] {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    width: auto;
-    /* 9rem fits "50 km" at normal type. 42vw stops Dynamic Type from widening the page on a 320px phone. */
-    min-width: min(9rem, 42vw) !important;
-    max-width: min(9rem, 42vw) !important;
-    flex-shrink: 1 !important;
-    padding-left: 0.55rem;
-    padding-right: 1.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%235c6578' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 0.75rem 0.5rem;
-  }
-  html[data-resolved-theme="dark"] select[data-ke="search-radius"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23b0b6c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-}
-
-@media (min-width: 1024px) {
-  select[data-ke="search-radius"] {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    width: auto;
-    min-width: 9rem !important;
-    max-width: 10rem !important;
-    padding-left: 0.75rem;
-    padding-right: 1.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%235c6578' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 0.75rem 0.5rem;
-  }
-  html[data-resolved-theme="dark"] select[data-ke="search-radius"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23b0b6c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-}
-
 html[data-channel="website"] .ke-listings {
   grid-template-columns: 1fr;
   gap: 0.65rem 0.5rem;
@@ -2044,9 +1940,10 @@ html[data-channel="website"] .ke-listings-narrow {
   height: 100vh;
   height: 100dvh;
 }
-.ke-auth-viewport {
-  min-height: calc(100vh - 4.5rem);
-  min-height: calc(100dvh - 4.5rem);
+@media (min-width: 1024px) {
+  [data-ke="login-split"] {
+    min-height: calc(100dvh - var(--ke-header-h, 4.5rem));
+  }
 }
 /* /verify-2fa on short windows (QA saw ~768x429): centring the code card in a
    full-height box pushed the security check and Verify below the fold. Pin the
@@ -2279,8 +2176,8 @@ html[data-channel="website"] .ke-web-grid > article {
 dialog.msv2-dialog {
   margin: 0;
   margin-top: auto;
-  height: calc(100dvh - 2.5rem);
-  max-height: none;
+  max-height: calc(100dvh - 2.5rem);
+  overflow: hidden;
   width: 100%;
   max-width: 100%;
   border: 0;
@@ -2301,7 +2198,7 @@ dialog.msv2-dialog::backdrop {
     margin: auto;
     width: min(36rem, calc(100% - 2rem));
     max-width: 36rem;
-    height: min(42rem, calc(100dvh - 4rem));
+    max-height: min(42rem, calc(100dvh - 4rem));
     border-radius: 1.5rem;
   }
 }
@@ -2873,17 +2770,15 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   html[data-channel="app"] .ke-sheet {
     top: 0.75rem;
     right: 0.75rem;
-    bottom: 0.75rem;
+    bottom: auto;
     left: auto;
     width: min(28rem, 46%);
-    height: auto;
-    max-height: none;
     border-radius: 1rem;
   }
   html[data-channel="app"] .ke-sheet[data-snap="peek"],
   html[data-channel="app"] .ke-sheet[data-snap="mid"],
   html[data-channel="app"] .ke-sheet[data-snap="full"] {
-    height: auto;
+    max-height: calc(100% - 1.5rem);
   }
 }
 
@@ -3015,13 +2910,12 @@ html[data-runtime="android"] [data-ke="skip-link"],
 html[data-runtime="native"] [data-ke="skip-link"] {
   display: none !important;
 }
-/* Sign out sits above the cookie sheet and the role pill, under the tab bar. */
+/* Keep account actions above the cookie sheet and below the tab bar. */
 html[data-native="1"] [data-ke="menu-account-actions"],
 html[data-channel="app"] [data-ke="menu-account-actions"],
 html[data-runtime="native"] [data-ke="menu-account-actions"] {
   position: relative;
   z-index: 45;
-  padding-bottom: 3.25rem;
 }
 html[data-native="1"] [data-ke="push-explain"],
 html[data-runtime="native"] [data-ke="push-explain"] {
@@ -3056,43 +2950,6 @@ html[data-resolved-theme="dark"] .ke-site-footer {
 }
 [data-sonner-toaster] {
   z-index: 100 !important;
-}
-
-/*
-  Phone search: the care-type row lives in the sticky header. The filter
-  strip sticks under that header, never over it. `relative` utilities must
-  not turn this back into an overlay.
-*/
-.ke-explore-filter-sticky {
-  position: sticky;
-  z-index: 30;
-  top: var(--ke-header-h, calc(7.25rem + var(--ke-safe-top, env(safe-area-inset-top, 0px))));
-}
-@media (min-width: 768px) {
-  .ke-explore-filter-sticky {
-    top: var(--ke-header-h, calc(4.25rem + var(--ke-safe-top, env(safe-area-inset-top, 0px))));
-  }
-}
-
-@media (max-width: 767px) {
-  /* Website only. The app channel places the launcher above the tab bar. */
-  html:not([data-channel="app"]):not([data-runtime="native"]):has(.ke-help-bot) .ke-help-bot {
-    bottom: calc(var(--ke-help-clear, 5.75rem) + var(--ke-keyboard, 0px));
-  }
-  html:not([data-channel="app"]):not([data-runtime="native"]):has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-    bottom: calc(7.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
-  /* Search chips sit low on a phone. Keep the help button above them and the tab bar. */
-  html:has([data-ke="explore-filter-bar"]) .ke-help-bot,
-  html:has([data-ke="daycare-type-menu"]) .ke-help-bot,
-  html:has([data-ke="msv2-results"]) .ke-help-bot,
-  html:has([data-ke="msv2-categories"]) .ke-help-bot {
-    bottom: calc(8.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
-  /* An open More menu stays above the help button and the sticky actions. */
-  html:has([data-ke="listing-more"] [role="menu"]) .ke-help-bot {
-    z-index: 15;
-  }
 }
 
 /* Keyboard open: the bottom tab bar steps aside instead of floating over content. */
@@ -3206,9 +3063,7 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
   html:has([data-ke="listing-sticky-bar"]) {
     scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
   }
-  html:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-    bottom: calc(6rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
+
 }
 .ke-photo-frame > span,
 .ke-photo-frame > [data-ke="photo-fallback"],
@@ -3246,34 +3101,28 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
     z-index: 2;
     margin-left: auto;
   }
-  /* The help launcher sits in the bottom-right, just above the tab bar.
-     Keep the map and filter buttons to its left. */
-  html[data-channel="app"] .ke-explore-filter-bar,
-  html[data-runtime="native"] .ke-explore-filter-bar {
-    box-sizing: border-box;
-    padding-inline-end: 4.75rem;
-  }
 }
-html[data-channel="app"] .ke-help-bot,
-html[data-runtime="native"] .ke-help-bot {
-  right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
-  bottom: calc(4.75rem + 0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  z-index: 40;
-}
-html[data-channel="app"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot,
-html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
-  bottom: calc(6.75rem + 4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-}
-/* Tablet and inner foldable display. The app look keeps the same tabs as the
-   phone in every pose (Apple's iPhone Duo guidance: same functions on both
-   displays, bars at the side). Width and shape only, never device:
-   - wider than tall (min-aspect-ratio 6/5): a leading rail;
-   - otherwise (inner display rotated, iPad portrait, split view): the bottom bar.
-   The website look never shows the bar (Tailwind keeps it hidden there). */
+/* Tablet and inner foldable display (app look): wider than tall gets the
+   leading rail (pre-#1138 look); otherwise the bottom bar. */
 @media (min-width: 768px) {
   html[data-ui="airbnb-v1"]:not([data-channel="app"]) [data-ke="app-tab-bar"] {
     display: none !important;
   }
+}
+/* On compact screens, the tabs reserve their actual height in the layout.
+   Sticky positioning keeps them accessible while a long menu is scrolled. */
+#main-content:has(> [data-ke-compact]) {
+  flex-grow: 0;
+}
+[data-ke-compact]:not(:has(> [data-ke="menu-content"] .ke-above-tabs)) > [data-ke="app-tab-bar"] {
+  position: sticky;
+  flex-shrink: 0;
+}
+html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .ke-help-bot {
+  padding-block-end: max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+html[data-channel="app"] [data-ke="menu-content"]:has(.ke-above-tabs) {
+  padding-block-end: calc(4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 @media (min-width: 768px) and (min-aspect-ratio: 6/5) {
   html[data-channel="app"] {
@@ -3322,10 +3171,6 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
     padding-block-end: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
-  html[data-channel="app"] .ke-help-bot,
-  html[data-channel="app"]:is(:has([data-ke="listing-sticky-bar"]), :has([data-ke="role-switch-pill"]), :has([data-ke="centre-documents"]), :has([data-ke="claim-page"])) .ke-help-bot {
-    bottom: calc(1.25rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
   html[data-channel="app"] [data-ke="cookie-consent"] {
     bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
@@ -3336,9 +3181,13 @@ html[data-runtime="native"]:has([data-ke="listing-sticky-bar"]) .ke-help-bot {
   html[data-channel="app"] [data-ke="push-explain"] {
     bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
   }
+  /* Compact screens make the bottom bar sticky; the landscape rail stays fixed at the side. */
+  html[data-channel="app"] [data-ke-compact] > [data-ke="app-tab-bar"] {
+    position: fixed !important;
+  }
 }
-html[data-channel="app"] .ke-page::after,
-html[data-runtime="native"] .ke-page::after {
+html[data-channel="app"] .ke-page:not(:where([data-ke-compact] *))::after,
+html[data-runtime="native"] .ke-page:not(:where([data-ke-compact] *))::after {
   content: "";
   display: block;
   width: 100%;
@@ -3357,6 +3206,18 @@ html[data-runtime="native"] .ke-page.ke-provider-page::after {
   content: none;
 }
 main { min-width: 0; }
+
+@media (min-width: 768px) {
+  .ke-desk-scroll-nav {
+    --ke-desk-nav-top: calc(var(--ke-header-h, 3.5rem) + 0.5rem);
+    top: var(--ke-desk-nav-top);
+    max-height: calc(100dvh - var(--ke-desk-nav-top) - var(--ke-desk-nav-bottom, 1rem));
+    scrollbar-width: thin;
+  }
+  html[data-channel="app"]:has([data-ke="app-tab-bar"]) .ke-desk-scroll-nav {
+    --ke-desk-nav-bottom: calc(5.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
 
 /* The inbox owns one viewport. Only its list/transcript scrolls; page spacers
    otherwise let focus scroll the back control away and leave an empty tail. */
@@ -3409,7 +3270,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   --airbnb-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 .ke-airbnb-phone-only { display: none; }
-.ke-phone-cats { padding: 8px 20px 32px; }
+.ke-phone-cats { padding: 0.5rem 1.25rem 1.25rem; }
 .ke-phone-cats-title { display: flex; align-items: center; justify-content: space-between; }
 .ke-phone-cats-title h1, .ke-phone-cats-title p { margin: 8px 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
 .ke-phone-cats-profile { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; text-decoration: none; color: inherit; }
@@ -3436,13 +3297,24 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   html[data-ui="airbnb-v1"]:has([data-ke="airbnb-home"], [data-ke="airbnb-menu"], [data-ke="airbnb-account"], [data-ke="airbnb-language"], [data-ke="airbnb-alerts"], [data-ke="airbnb-listing"]) .ke-site-footer {
     display: none;
   }
-  html[data-ui="airbnb-v1"] #main-content {
+  html[data-ui="airbnb-v1"] #main-content:not(:has(> [data-ke-compact])) {
     padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 .ke-airbnb-screen {
   padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 1.15rem calc(7rem + env(safe-area-inset-bottom, 0px));
   color: var(--airbnb-text);
+}
+[data-ke="airbnb-menu"],
+[data-ke="menu-content"] :is(
+  [data-ke="airbnb-account"], [data-ke="airbnb-language"],
+  [data-ke="airbnb-alerts"], [data-ke="airbnb-subpage"],
+  [data-ke="blocked-list"], [data-ke="notification-settings"],
+  [data-ke="earnings-details"], [data-ke="earnings-payouts"],
+  [data-ke="host-earnings"], [data-ke="host-insights"],
+  [data-ke="earnings-statements"], [data-ke="earnings-statement"], [data-ke="parent-payments"]
+):not(:has(.ke-above-tabs)) {
+  padding-block-end: 1.25rem;
 }
 .ke-airbnb-screen h1 {
   margin: 0;
@@ -3953,22 +3825,6 @@ html:not([data-look="clean"]) .ke-clean-only {
 [data-ke="app-tab"] {
   font-size: max(0.72rem, 11px);
 }
-/* Phone landscape is wider than 767px but short. Drop the help label there so
-   the launcher stays a 44px icon and does not sit on the hero search button,
-   map controls, or the listing card. */
-@media (max-height: 500px) and (pointer: coarse) {
-  .ke-help-bot > button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-}
 /* Small phones on their side (640x360 and similar): the header, care strip
    and tab bar took about a third of the screen. Tighten them. */
 @media (max-height: 430px) and (min-width: 560px) {
@@ -4001,19 +3857,6 @@ html:not([data-look="clean"]) .ke-clean-only {
   [data-ke="app-tab"] {
     flex-direction: row;
     gap: 0.4rem;
-  }
-  /* Help is in the header here. The floating launcher sat on the search bar
-     and on Find my match. */
-  .ke-help-bot {
-    display: none;
-  }
-}
-/* Phones: the launcher covered form fields and the submit row (login, sign-up,
-   claim, the daycare intake). Help stays in the header and the menu. */
-@media (max-width: 767px) {
-  html:has(main form input:is([type="email"], [type="password"], [type="tel"])) .ke-help-bot,
-  html:has(main :is(input, textarea, select):focus) .ke-help-bot {
-    display: none;
   }
 }
 /* Narrow phones (folded iPhone Duo with the Safari sidebar, 320-420px): the
@@ -4049,7 +3892,7 @@ html:not([data-look="clean"]) .ke-clean-only {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  html[data-runtime="android"] :is(.ke-site-header, [data-ke="app-tab-bar"], .ke-explore-filter-sticky) {
+  html[data-runtime="android"] :is(.ke-site-header, [data-ke="app-tab-bar"], .ke-explore-filter-strip) {
     background-color: var(--color-bg);
   }
 }
@@ -4284,7 +4127,7 @@ html[data-look="clean"] .bg-\[\#1f9d55\]:hover {
   html[data-look="clean"]:has(.ke-home) .ke-site-header .ke-gutter > .flex {
     height: 6rem;
   }
-  html[data-look="clean"] .ke-home-web > section:first-child {
+  html[data-look="clean"] [data-ke="home-search-hero"] {
     background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface-2) 100%);
   }
   html[data-look="clean"] .ke-home > h1 {
@@ -4307,19 +4150,10 @@ html[data-look="clean"] [data-ke="header-care-categories"] .ke-airbnb-cat.is-on:
 html[data-look="clean"] [data-ke="home-claim-strip"][data-place="hero"] {
   display: none;
 }
-html[data-look="clean"] .ke-home-web > section:first-child > div {
+html[data-look="clean"] [data-ke="home-search-hero"] > div {
   padding-bottom: 1rem;
 }
-html[data-look="clean"] .ke-home-web > div:has(> [data-ke="home-trust-line"]) {
-  padding-top: 0.75rem;
-}
-html[data-look="clean"] [data-ke="home-trust-line"] {
-  max-width: none;
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-/* Home rails. Each row keeps its own title. The section title stays for screen readers,
-   and its note moves under the rows. */
+/* Home rails. Each row keeps its own title. The section title stays for screen readers. */
 html[data-look="clean"] .ke-home-web #featured {
   display: flex;
   flex-direction: column;
@@ -4332,31 +4166,6 @@ html[data-look="clean"] .ke-home-web #featured > h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-html[data-look="clean"] .ke-home-web #featured > p {
-  order: 3;
-  margin-top: 1rem;
-  font-size: 12.5px;
-}
-/* Search bar. The Where part shows the place and a small distance. "Nearby" is the first row
-   of the Where list, so the target button is not repeated in the bar. */
-html[data-look="clean"] [data-ke="where-controls"] > button {
-  display: none;
-}
-html[data-look="clean"] select[data-ke="search-radius"] {
-  width: auto;
-  min-width: 5.25rem !important;
-  height: max(44px, 2.75rem);
-  padding-left: 0.5rem;
-  border-color: transparent;
-  background-color: transparent;
-  box-shadow: none;
-  color: var(--color-muted);
-  font-size: 0.9rem;
-}
-html[data-look="clean"] select[data-ke="search-radius"]:hover {
-  background-color: var(--color-surface-2);
-  color: var(--color-fg);
 }
 /* Parts that the clean look shows in a new spot are hidden where today's look has them. */
 html[data-look="clean"] .ke-classic-only {
@@ -4493,13 +4302,10 @@ html[data-look="clean"]:has([data-ke="notification-bell"]) [data-ke="menu-trigge
   }
 }
 /* Airbnb comparison, batch 6. Clean look only. */
-/* Web home: the trust line moves under the listings, so cards come straight after the search. */
+/* Web home: later sections stay under the listing rows. */
 html[data-look="clean"] .ke-home-web {
   display: flex;
   flex-direction: column;
-}
-html[data-look="clean"] .ke-home-web > div:has(> [data-ke="home-trust-line"]) {
-  order: 1;
 }
 html[data-look="clean"] .ke-home-web > #featured ~ * {
   order: 2;

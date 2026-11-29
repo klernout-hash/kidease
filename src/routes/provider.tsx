@@ -728,7 +728,7 @@ export function ProviderPage() {
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? <ChildCheckinDesk /> : null}
       {desk === "today" && deskListings.length > 0 && !staffDesk ? (
-        <div data-ke="provider-setup-reserve" className="mb-4 min-h-[28rem]" />
+        <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
         <div data-ke="staff-today">
@@ -820,11 +820,11 @@ export function ProviderPage() {
         <div className="min-w-0 max-w-full space-y-6" data-tour="provider-requests">
         <h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>
         {canWrite ? <FormSharePreview /> : null}
-        {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 ? (
+        {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
           <EmptyState title={t("enquiriesEmptyTitle")} body={t("enquiriesEmptyLead")} extra={<FirstRunExample id="provider-requests" />} />
         ) : (
         <section className="space-y-8">
-          <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} />
+          {leads.length ? <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} /> : null}
           {pipeline.length ? <CentrePipeline cards={pipeline} /> : null}
           {tours.length ? (
           <div>

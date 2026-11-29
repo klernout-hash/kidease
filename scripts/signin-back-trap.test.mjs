@@ -42,7 +42,7 @@ test("N-78: sign-in has a 44px Back at the top, and both Backs and Android Back 
   const login = src("src/routes/login.tsx");
   assert.match(login, /data-ke="login-top-back"/);
   assert.match(login, /aria-label=\{t\("back"\)\}/);
-  assert.match(login, /min-h-11 min-w-11/);
+  assert.match(login, /data-ke="login-top-back"[\s\S]+?min-h-\[44px\] min-w-\[44px\]/);
   assert.match(login, /const plan = currentAuthPageBack\(router\.history\.canGoBack\(\), search\.next/);
   assert.equal((login.match(/leaveSignIn\(\);/g) || []).length, 2);
   assert.doesNotMatch(login, /currentAuthBackFallback/);

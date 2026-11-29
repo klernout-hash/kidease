@@ -138,6 +138,7 @@ export function PlaceSearch({
   onChange,
   onResolved,
   onEnterResolved,
+  onEnter,
   placeholder,
   className,
   inputClassName,
@@ -155,6 +156,7 @@ export function PlaceSearch({
   onChange: (q: string) => void;
   onResolved: (place: ResolvedPlace) => void;
   onEnterResolved?: (place: ResolvedPlace) => void;
+  onEnter?: () => void;
   placeholder?: string;
   className?: string;
   inputClassName?: string;
@@ -391,7 +393,13 @@ export function PlaceSearch({
               return;
             }
           }
-          if (!open || hits.length === 0) return;
+          if (!open || hits.length === 0) {
+            if (e.key === "Enter" && onEnter) {
+              e.preventDefault();
+              onEnter();
+            }
+            return;
+          }
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setActive((i) => (i + 1) % hits.length);

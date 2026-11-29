@@ -4,7 +4,7 @@ import { readResumePath } from "@/lib/retention";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
-/** Quiet return link. Reads localStorage after mount so SSR stays empty. */
+/** Return link. Reads localStorage after mount so SSR stays empty. */
 export function ResumeVisitCard({ className, quiet = false }: { className?: string; quiet?: boolean }) {
   const { t } = useCopy();
   const [href, setHref] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export function ResumeVisitCard({ className, quiet = false }: { className?: stri
         href={href}
         data-ke="resume-visit"
         className={cn(
-          "inline-flex min-h-11 items-center px-1 text-sm font-medium text-muted underline-offset-4 hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation",
+          "inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation",
           className,
         )}
       >

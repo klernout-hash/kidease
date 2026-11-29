@@ -32,9 +32,8 @@ test("credential forms post, and sign-in stays clickable", () => {
   assert.match(login, /disabled=\{busy\}/);
   assert.doesNotMatch(login, /disabled=\{!formReady/);
   assert.match(login, /onAnimationStart/);
-  const search = page("../src/components/explore-search-bar.tsx");
-  assert.match(search, /method="get"/);
-  assert.match(search, /action=\{locale === "fr" \? "\/fr\/search" : "\/search"\}/);
+  const search = page("../src/components/mobile-search-sheet.tsx");
+  assert.match(search, /data-search-entry/);
   assert.match(page("../src/components/save-listing-button.tsx"), /data-ke="save-listing"/);
   for (const rel of [
     "../src/routes/forgot-password.tsx",
