@@ -1,4 +1,3 @@
-import { FEATURE_SPONSORED_LISTINGS } from "@/lib/sponsored-flag";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
@@ -8,7 +7,6 @@ import { HeroClaimStrip } from "@/components/hero-claim-strip";
 const HomeHowVideo = lazy(() =>
   import("@/components/home-how-video").then((m) => ({ default: m.HomeHowVideo })),
 );
-import { TrustBar } from "@/components/trust-bar";
 import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
@@ -336,7 +334,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         {!featuredReady || featuredAgreement.showSection ? (
         <section id="featured" className="ke-gutter mx-auto w-full pb-8 pt-4 md:pb-12 md:pt-5">
           <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only md:text-2xl">{t(strip.featuredTitleKey)}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">{t(FEATURE_SPONSORED_LISTINGS ? "featuredBody" : "featuredBodyPlain")}</p>
           <HomeDiscovery
             ready={featuredReady}
             shown={liveClaimed ? claimedLive : shown}
@@ -358,10 +355,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           </div>
         </section>
         ) : null}
-
-        <div className="ke-gutter mx-auto w-full pt-2 md:pt-8">
-          <TrustBar />
-        </div>
 
         <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
           <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
@@ -468,9 +461,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-clean-only pb-5">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
-          <TrustBar />
-          <h2 className="mt-4 scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only">{t(strip.featuredTitleKey)}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">{t(FEATURE_SPONSORED_LISTINGS ? "featuredBody" : "featuredBodyPlain")}</p>
+          <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only">{t(strip.featuredTitleKey)}</h2>
           <HomeDiscovery
             ready={featuredReady}
             shown={liveClaimed ? claimedLive : shown}
