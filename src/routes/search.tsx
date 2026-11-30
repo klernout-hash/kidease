@@ -1079,7 +1079,12 @@ export function SearchScreen({
   ) : !currentMapResult ? (
     <p className="text-sm text-muted" role="status">{t("mapLoading")}{resultTotal > 0 ? ` · ${resultTotal}` : ""}</p>
   ) : (
-    <div className="text-sm text-muted" role="status" data-ke="search-map-count">
+    <div
+      className="text-sm text-muted"
+      role="status"
+      data-ke="search-map-count"
+      data-duplicate={!mapCoverage.incomplete && searchMapPins.length >= Math.max(currentMapResult.total, resultTotal) ? "1" : "0"}
+    >
       <p>{searchMapCount(
         searchMapPins.length,
         Math.max(currentMapResult.total, resultTotal),
@@ -2132,8 +2137,8 @@ export function SearchScreen({
           draft={mobileDraft}
           origin={origin}
           nearYou={nearYou}
-          countLabel={boot.mobileSearchV2 ? (items === null || refreshing ? t("searchCountLoading") : searchCountLine) : ""}
-          showMobileActions={boot.mobileSearchV2}
+          countLabel={items === null || refreshing ? t("searchCountLoading") : searchCountLine}
+          showMobileActions
           onCommit={commitMobileSearch}
           onFilters={() => setFilters((open) => !open)}
           filtersOpen={filters}
@@ -2235,7 +2240,7 @@ export function SearchScreen({
         ) : null}
         <SmartMatchEntry inline quiet />
         </div>
-        <div className={cn("mt-2 flex items-end justify-between gap-3 max-md:flex-wrap max-md:gap-y-1", boot.mobileSearchV2 && "max-md:hidden")}>
+        <div data-ke="search-heading" className={cn("mt-2 flex items-end justify-between gap-3 max-md:flex-wrap max-md:gap-y-1", boot.mobileSearchV2 && "max-md:hidden")}>
           <div className="min-w-0 max-md:max-w-full max-md:flex-1 max-md:basis-[min(100%,12rem)]">
             <h1
               className="font-display text-[1.35rem] leading-tight tracking-[-0.03em] text-balance max-md:break-words"

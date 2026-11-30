@@ -329,7 +329,7 @@ export function MobileSearchResults({
   const headline = resultsHeadline(whereAnswer(draft), locale, nearYou);
   const sub = resultsSubline(draft, locale);
   return (
-    <div data-ke="msv2-results" className="sticky top-[var(--ke-header-h,3.5rem)] z-30 bg-bg/95 pb-2 backdrop-blur-md">
+    <div data-ke="msv2-results" className="sticky top-0 z-30 bg-bg pb-2">
       <div className="mx-auto flex w-full max-w-[45rem] items-center gap-2">
         <button
           type="button"
@@ -357,8 +357,8 @@ export function MobileSearchResults({
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-2" data-ke="msv2-view-controls">
-        <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
+      <div className="mt-2" data-ke="msv2-view-controls">
+        <div data-ke="msv2-result-chips" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
           {chips.map((chip) => (
             <button
               key={chip.id}
@@ -375,29 +375,31 @@ export function MobileSearchResults({
           ))}
         </div>
         {showMobileActions ? (
-          <button
-            type="button"
-            data-ke="msv2-filters"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
-            aria-expanded={filtersOpen}
-            aria-controls="search-filters"
-            onClick={onFilters}
-          >
-            <SlidersHorizontal className="size-4" aria-hidden />
-            {t("filters")}{filterCount ? ` · ${filterCount}` : ""}
-          </button>
-        ) : null}
-        {showMobileActions && onMap ? (
-          <button
-            type="button"
-            data-ke="msv2-map-toggle"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
-            aria-pressed={mapOn}
-            onClick={onMap}
-          >
-            {mapOn ? <List className="size-4" aria-hidden /> : <Map className="size-4" aria-hidden />}
-            {mapOn ? t("list") : t("map")}
-          </button>
+          <div className="mt-1 flex items-center justify-end gap-2" data-ke="msv2-view-actions">
+            <button
+              type="button"
+              data-ke="msv2-filters"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border min-[1024px]:hidden"
+              aria-expanded={filtersOpen}
+              aria-controls="search-filters"
+              onClick={onFilters}
+            >
+              <SlidersHorizontal className="size-4" aria-hidden />
+              {t("filters")}{filterCount ? ` · ${filterCount}` : ""}
+            </button>
+            {onMap ? (
+              <button
+                type="button"
+                data-ke="msv2-map-toggle"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border min-[1024px]:hidden"
+                aria-pressed={mapOn}
+                onClick={onMap}
+              >
+                {mapOn ? <List className="size-4" aria-hidden /> : <Map className="size-4" aria-hidden />}
+                {mapOn ? t("list") : t("map")}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {countLabel ? (

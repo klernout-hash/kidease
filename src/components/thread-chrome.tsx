@@ -202,7 +202,7 @@ export function ThreadHeader({
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {face ? <PersonFace name={face.name} image={face.image} large /> : null}
         <div className="min-w-0">
-          <p className="line-clamp-2 break-words text-[15px] font-semibold leading-5">{title}</p>
+          <p className="truncate text-[15px] font-semibold leading-5">{title}</p>
           {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
         </div>
       </div>
@@ -254,7 +254,7 @@ export function ThreadComposer({
 }) {
   const locked = Boolean(lockedNote);
   return (
-    <form onSubmit={(event) => { if (locked) { event.preventDefault(); return; } onSubmit(event); }} data-ke="thread-composer" data-locked={locked ? "true" : undefined} className="sticky bottom-0 z-20 border-t border-border/60 bg-bg/95 backdrop-blur px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <form onSubmit={(event) => { if (locked) { event.preventDefault(); return; } onSubmit(event); }} data-ke="thread-composer" data-locked={locked ? "true" : undefined} className="sticky bottom-0 z-20 border-t border-border/60 bg-bg px-3 py-2">
       {error ? (
         <p className="mb-2 text-sm text-danger" role="alert">
           {error}

@@ -163,7 +163,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
           <>
             <DeskWorkHeader />
             <div data-ke="desk-guest-header">
-              <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+              <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} menuTo={localePath("/menu", locale)} />
             </div>
           </>
         ) : (

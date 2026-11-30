@@ -544,6 +544,10 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
                 ) : null}
               </div>
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <div className="flex flex-col gap-1 min-[900px]:hidden" data-ke="thread-detail-safety">
+                  <SafetyReportButton target="thread" conversationId={id} />
+                  <BlockMessagesButton conversationId={id} side={isParent ? "daycare" : "family"} />
+                </div>
                 {details ? (
                   <ConversationDetailsBody
                     details={details}

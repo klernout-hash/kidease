@@ -66,9 +66,20 @@ export async function runDeskShellPass(browser, base) {
             if (shown) notes.push(`old chrome ${marker}`);
           }
           const shown = (el) => el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 8;
-          for (const marker of ["menu-trigger", "header-care-categories", "help-button"]) {
+          for (const marker of ["header-care-categories", "help-button"]) {
             const el = document.querySelector(`header [data-ke='${marker}']`);
             if (shown(el)) notes.push(`old header ${marker}`);
+          }
+          const menu = document.querySelector("header [data-ke='menu-trigger']");
+          const onMenuPage = path === "/menu" || path.startsWith("/menu/");
+          if (onMenuPage) {
+            if (shown(menu)) notes.push("menu button on the menu page");
+          } else if (!shown(menu)) {
+            notes.push("menu button missing");
+          } else if (!(menu instanceof HTMLAnchorElement) || !(menu.getAttribute("href") || "").includes("/menu")) {
+            notes.push("menu button does not open the menu page");
+          } else if (menu.getBoundingClientRect().width < 40 || menu.getBoundingClientRect().height < 40) {
+            notes.push("menu button too small");
           }
           const headerLang = document.querySelector("header select.ke-lang-select");
           if (shown(headerLang)) notes.push("old header language");

@@ -452,7 +452,14 @@ async function windowsInputs(browser, base, problems) {
       });
       // These checks belong to the original home screen, even if Menu navigates.
       for (const note of found) problems.push(`win-touch ${note}`);
-      if (await touchPage.locator("[data-ke='menu-trigger']").isVisible().catch(() => false)) problems.push("win-touch old-menu");
+      const menu = touchPage.locator("header [data-ke='menu-trigger']");
+      if (!(await menu.isVisible().catch(() => false))) problems.push("win-touch menu missing");
+      else {
+        const href = (await menu.getAttribute("href")) || "";
+        const box = await menu.boundingBox();
+        if (!href.includes("/menu")) problems.push("win-touch menu href");
+        if (!box || box.width < 40 || box.height < 40) problems.push("win-touch menu size");
+      }
       const signIn = touchPage.locator("[data-ke='header-login']");
       if (await signIn.isVisible().catch(() => false)) {
         const box = await signIn.boundingBox();

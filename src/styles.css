@@ -3143,11 +3143,12 @@ html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore
     padding: 0;
     pointer-events: none;
   }
-  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]),
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]):not([data-ke="menu-trigger"]),
   html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
     display: none !important;
   }
-  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] {
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"],
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="menu-trigger"] {
     pointer-events: auto;
     display: grid;
   }
@@ -3336,9 +3337,6 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
     border-radius: 1rem;
     padding-block: 0.4rem;
   }
-  html[data-desk="1"] [data-ke="home-claim-strip"] {
-    display: none;
-  }
   html[data-desk="1"] [data-ke="home-discovery-surface"] {
     display: flex;
     flex-direction: column;
@@ -3357,7 +3355,8 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
     padding-top: 0.15rem;
   }
   html[data-desk="1"] [data-ke="msv2-home"] {
-    max-width: none;
+    max-width: 45rem;
+    margin-inline: auto;
   }
   html[data-desk="1"] [data-ke="msv2-home"] .sticky {
     position: static;
@@ -4988,6 +4987,140 @@ html[data-channel="app"] [data-ke="msv2-pill"] {
   box-shadow: none;
 }
 
+/* Phone, tablet, and desktop polish. The Menu page and the bottom bar keep their look. */
+html[data-desk="1"] [data-ke="age-tile-open"],
+html[data-desk="1"] [data-ke="age-tile-open"] span {
+  color: #fff !important;
+}
+html[data-desk="1"] [data-ke="home-hero-pills"]:has([data-ke="resume-visit"]) [data-ke="desk-continue"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="home-claim-strip"] :is(a, p, span) {
+  color: #0d1433;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+html[data-desk="1"] [data-ke="home-claim-strip"] a > span:last-child {
+  color: #1a3790;
+}
+html[data-desk="1"] [data-ke="home-search-hero"] [data-ke="msv2-home"] .sticky {
+  background: transparent;
+  box-shadow: none;
+}
+html[data-desk="1"] [data-ke="home-search-hero"] [data-ke="msv2-pill"] {
+  background: transparent;
+  box-shadow: none;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]):not([data-ke="menu-trigger"]) {
+  display: none !important;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="menu-trigger"] {
+  display: grid !important;
+  pointer-events: auto !important;
+}
+html[data-desk="1"] [data-ke="desk-work-header"] {
+  padding-right: 7.5rem;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) > .ke-dense {
+  padding-top: 0;
+}
+html[data-desk="1"] [data-ke="msv2-results"] {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-inline: calc(var(--desk-gutter, 1.25rem) * -1);
+  padding-inline: var(--desk-gutter, 1.25rem);
+  background: #f6f8fd;
+}
+html[data-desk="1"] [data-ke="msv2-result-chips"] {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.75rem;
+  scrollbar-width: none;
+  padding-inline: 0.15rem;
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.4rem), transparent);
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="search-coverage"]) [data-ke="search-map-coverage"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="msv2-result-chips"] > button {
+  flex: 0 0 auto;
+}
+@media (max-width: 1023px) {
+  html[data-desk="1"] [data-ke="msv2-split"] [data-ke="search-map-count"][data-duplicate="1"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="msv2-map"] {
+    margin-top: 0.35rem;
+  }
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) .ke-explore-filter-strip,
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) [data-ke="search-heading"] {
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) {
+  html[data-desk="1"] [data-ke="msv2-view-controls"],
+  html[data-desk="1"] [data-ke="msv2-count"] {
+    display: none;
+  }
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] > div {
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-desk="1"] [data-ke="shell-frame"]:has([data-ke="thread-page"]) {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+html[data-desk="1"] [data-ke="shell-content"]:has([data-ke="thread-page"]) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+}
+html[data-desk="1"] [data-ke="shell-content"]:has([data-ke="thread-page"]) :is(.ke-page, [data-ke="desk-page"], [data-ke="desk-layout"]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-desk="1"] [data-ke="thread-page"] {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+html[data-desk="1"] [data-ke="thread-composer"] {
+  background: #f6f8fd;
+}
+@media (max-width: 1279px) {
+  html[data-desk="1"] [data-ke="page"] :is(.max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl) {
+    max-width: none;
+  }
+  html[data-desk="1"] [data-ke="page"] {
+    width: 100%;
+  }
+}
+@media (min-width: 1280px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"],
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) > .ke-dense,
+  html[data-desk="1"] [data-ke="page"] [data-ke="desk-page"],
+  html[data-desk="1"] header.ke-site-header > .ke-gutter,
+  html[data-desk="1"] header.ke-site-header [data-ke="desk-guest-header"] > .ke-gutter,
+  html[data-desk="1"] header.ke-site-header [data-ke="desk-work-header"] {
+    width: min(100%, 90rem);
+    max-width: 90rem;
+    margin-inline: auto;
+  }
+  html[data-desk="1"] [data-ke="help-page"],
+  html[data-desk="1"] [data-ke="claim-page"],
+  html[data-desk="1"] [data-ke="menu-content"] {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets
   data-look="clean" on <html>. Without it, today's look is unchanged.
@@ -5450,4 +5583,17 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 }
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
+}
+/* The claim line above the desk map keeps its words. The web home hides this
+   copy and shows it lower down; that lower block is not on a desk. */
+html[data-look="clean"][data-desk="1"] [data-ke="home-claim-strip"][data-place="hero"] {
+  display: block;
+}
+html[data-look="clean"][data-desk="1"] [data-ke="home-claim-strip"][data-place="hero"] :is(a, span, p) {
+  color: #0d1433;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+html[data-look="clean"][data-desk="1"] [data-ke="home-claim-strip"][data-place="hero"] a > span:last-child {
+  color: #1a3790;
 }

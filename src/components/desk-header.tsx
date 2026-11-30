@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn } from "lucide-react";
+import { LogIn, Menu } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { HeaderAccount } from "@/components/header-account";
 import { localePath } from "@/lib/locale-path";
@@ -11,11 +11,14 @@ export function DeskHeaderChrome({
   locale,
   showForDaycares,
   signedIn,
+  menuTo,
 }: {
   homeTo: string;
   locale: string;
   showForDaycares: boolean;
   signedIn: boolean;
+  /** Home and desks link here. The Menu page leaves this unset so its header stays as it is. */
+  menuTo?: string;
 }) {
   const { t } = useCopy();
   return (
@@ -45,6 +48,16 @@ export function DeskHeaderChrome({
             {t("signIn")}
           </Link>
         )}
+        {menuTo ? (
+          <Link
+            to={menuTo}
+            data-ke="menu-trigger"
+            aria-label={t("menu")}
+            className="grid size-12 min-h-11 min-w-11 shrink-0 place-items-center rounded-full text-fg touch-manipulation hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Menu className="size-6" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        ) : null}
       </div>
     </div>
   );

@@ -91,11 +91,12 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-heade
   padding: 0;
   pointer-events: none;
 }
-html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]),
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]):not([data-ke="menu-trigger"]),
 html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
   display: none !important;
 }
-html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] {
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"],
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="menu-trigger"] {
   pointer-events: auto !important;
   display: grid !important;
 }

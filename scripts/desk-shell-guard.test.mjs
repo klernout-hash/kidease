@@ -69,7 +69,11 @@ test("nothing restores the old desk chrome", () => {
   assert.doesNotMatch(tab, /useAirbnbUi/);
   assert.doesNotMatch(read("src/components/shell.tsx"), /old-shell|legacy-nav|data-ui-fallback/);
   const deskHeader = read("src/components/desk-header.tsx");
-  assert.doesNotMatch(deskHeader, /LanguageSelect|menu-trigger|help-button|header-care-categories/);
+  assert.doesNotMatch(deskHeader, /LanguageSelect|help-button|header-care-categories|NavDrawer|setOpen/);
+  assert.match(deskHeader, /data-ke="menu-trigger"/);
+  assert.match(deskHeader, /menuTo/);
+  assert.match(read("src/components/shell.tsx"), /menuTo=\{localePath\("\/menu", locale\)\}/);
+  assert.doesNotMatch(read("src/components/shell-lite.tsx"), /menuTo=/);
   assert.match(deskHeader, /data-ke="header-login"/);
   assert.match(deskHeader, /data-ke="list-your-daycare"/);
 });
