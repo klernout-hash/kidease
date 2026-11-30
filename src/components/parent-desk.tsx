@@ -4,6 +4,10 @@ import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import type { UpgradeSearch } from "@/components/checkout-return";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
+import { ExploreAgeTiles } from "@/components/explore-age-tiles";
+import { MobileSearchHome } from "@/components/mobile-search-sheet";
+import { SmartMatchEntry } from "@/components/smart-match";
+import { compactSearchRadius } from "@/lib/search-radius";
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { ParentShortlist } from "@/components/parent-shortlist";
@@ -653,6 +657,19 @@ export function ParentDesk({
           onRetry={retryHome}
           care={<ParentHomeCare bookings={bookings} userId={user.id} />}
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
+          explore={
+            <div data-ke="parent-home-explore" className="mt-3">
+              <MobileSearchHome
+                origin={origin}
+                radiusKm={radiusKm}
+                onCommit={({ km, ...params }) => {
+                  void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
+                }}
+              />
+              <SmartMatchEntry card />
+              <ExploreAgeTiles audience="parent" />
+            </div>
+          }
           parentFirst={firstWord(user.displayName)}
           childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={

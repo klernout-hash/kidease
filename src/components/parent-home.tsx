@@ -43,6 +43,7 @@ export function ParentHome({
   care,
   attention,
   matches,
+  explore,
   onRetry,
   onDismiss,
   onOpenPayments,
@@ -67,6 +68,8 @@ export function ParentHome({
   care?: ReactNode;
   attention?: ReactNode;
   matches?: ReactNode;
+  /** Approved parent top: search pill, Find my match, age chips. Replaces the intro button. */
+  explore?: ReactNode;
   onRetry?: () => void;
   onDismiss?: () => void;
   /** Signed-in parent’s first name. Empty when the account has no name. */
@@ -363,6 +366,7 @@ export function ParentHome({
               ? "Votre espace parent KidEase"
               : "Your KidEase parent home"}
         </h1>
+        {explore ? null : (
         <p className="mt-2 text-sm text-muted">
           {stage === "enrolled"
             ? fr
@@ -372,7 +376,29 @@ export function ParentHome({
               ? "Trouvez une garderie permise et suivez vos demandes. Cherchez une garde près de chez vous."
               : "Find licensed care and follow your requests. Search for care nearby."}
         </p>
-        {stage !== "pending" && !loadError ? (
+        )}
+        {explore}
+        {explore && nextTour && extrasState === "ready" ? (
+          <Link
+            to={parentPath}
+            search={{ tab: "tours" }}
+            data-ke="parent-next-tour-card"
+            data-status={nextTourConfirmed ? "good" : "wait"}
+            className="mt-3 flex min-h-11 items-center gap-3 rounded-[22px] bg-[#F1EEFF] px-4 py-3 no-underline touch-manipulation"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold text-[#0D1433]">{t("parentNextTour")}</span>
+              <span className="block truncate text-sm text-[#4B5675]">{nextTour.daycareName}</span>
+            </span>
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${nextTourConfirmed ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#B26F00]"}`}
+            >
+              <span aria-hidden="true">{nextTourConfirmed ? "✓" : "•"}</span>
+              {nextTourConfirmed ? t("parentTourConfirmed") : t("parentTourWaiting")}
+            </span>
+          </Link>
+        ) : null}
+        {stage !== "pending" && !loadError && !explore ? (
           <Button asChild className="mt-3">
             {stage === "enrolled" ? (
               <Link to={parentPath} search={{ tab: "care" }}>

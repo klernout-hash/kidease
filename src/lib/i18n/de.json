@@ -3829,5 +3829,6 @@
   "deskSpotsOpenIn": "Freie Plätze in {city}",
   "deskSpotsLicensedIn": "Lizenzierte Kitas in {city}",
   "deskSpotsLicensed": "Lizenzierte Kitas",
-  "deskSpotsLicensedNear": "Lizenzierte Kitas in Ihrer Nähe"
+  "deskSpotsLicensedNear": "Lizenzierte Kitas in Ihrer Nähe",
+  "attentionAllCaughtUp": "Alles erledigt"
 }

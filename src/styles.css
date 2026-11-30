@@ -5675,3 +5675,42 @@ html[data-desk="1"] [data-status="closed"] { color: #6b7591; }
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;
 }
+
+/* Messages, 900–1199px inside the list + thread split: two panes, not three.
+   Details open from the header button as a side sheet instead of a squeezed column. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-page"] {
+    display: flex !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="false"] {
+    display: none !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="true"] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 80 !important;
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(13, 20, 51, 0.4) !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="true"] > [role="dialog"] {
+    width: min(24rem, 90vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 22px 0 0 22px;
+    box-shadow: var(--desk-shadow-2);
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-backdrop"],
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="inbox-detail-close"],
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="inbox-detail-open"] {
+    display: inline-flex !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-backdrop"] {
+    display: block !important;
+  }
+}
+/* Messages: the name gets the room; the call and report actions stay compact. */
+html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
+  min-width: 8rem;
+}

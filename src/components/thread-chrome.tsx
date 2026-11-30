@@ -139,8 +139,9 @@ export function ThreadTranscript({
                 <p
                   className={cn(
                     "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
-                    mine ? "rounded-br-md bg-fg text-bg" : "rounded-bl-md bg-surface text-fg ring-1 ring-border",
+                    mine ? "rounded-br-md bg-[#1E40AF] text-white" : "rounded-bl-md bg-[#EEF1F7] text-[#0D1433]",
                   )}
+                  data-ke={mine ? "bubble-mine" : "bubble-theirs"}
                 >
                   {m.body}
                 </p>
@@ -294,7 +295,7 @@ export function ThreadComposer({
           type="submit"
           aria-label={sendLabel}
           disabled={locked || !value.trim()}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1E40AF] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40"
         >
           <ArrowUp className="size-5" aria-hidden />
         </button>

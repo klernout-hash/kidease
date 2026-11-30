@@ -4069,4 +4069,5 @@ export const fr = {
     deskSpotsLicensedIn: "Garderies agréées à {city}",
     deskSpotsLicensed: "Garderies agréées",
     deskSpotsLicensedNear: "Garderies agréées près de vous",
+    attentionAllCaughtUp: "Tout est à jour",
 } as const satisfies Record<CopyKey, string>;

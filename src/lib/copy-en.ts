@@ -4054,6 +4054,7 @@ export const en = {
     deskSpotsLicensedIn: "Licensed daycares in {city}",
     deskSpotsLicensed: "Licensed daycares",
     deskSpotsLicensedNear: "Licensed daycares near you",
+    attentionAllCaughtUp: "All caught up",
 } as const;
 
 export type CopyKey = keyof typeof en;

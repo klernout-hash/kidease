@@ -525,9 +525,9 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
         ) : null}
         </div>
         {loadState === "ready" ? (
-          <div className={detailOpen ? "fixed inset-0 z-[80] flex items-end bg-fg/40 max-[899px]:pl-[var(--ke-safe-left,0px)] max-[899px]:pr-[var(--ke-safe-right,0px)] min-[900px]:static min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:bg-transparent" : "hidden min-[900px]:block"} role="presentation">
+          <div className={detailOpen ? "fixed inset-0 z-[80] flex items-end bg-fg/40 max-[899px]:pl-[var(--ke-safe-left,0px)] max-[899px]:pr-[var(--ke-safe-right,0px)] min-[900px]:static min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:bg-transparent" : "hidden min-[900px]:block"} role="presentation" data-ke="thread-details-wrap" data-open={detailOpen ? "true" : "false"}>
             {detailOpen ? (
-              <button type="button" className="absolute inset-0 min-[900px]:hidden" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
+              <button type="button" className="absolute inset-0 min-[900px]:hidden" data-ke="thread-details-backdrop" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
             ) : null}
             <div
               role="dialog"

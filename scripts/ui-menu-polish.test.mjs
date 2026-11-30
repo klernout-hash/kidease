@@ -134,3 +134,31 @@ test("daycare Today keeps its links, verbs, and real counts", () => {
   // Never invent a ratio problem: only a saved in-ratio flag shows a status.
   assert.doesNotMatch(today, /Over ratio/);
 });
+
+test("parent desk: approved top, plain day label, calm attention, one message row, upcoming tours", async () => {
+  const desk = read("src/components/parent-desk.tsx");
+  assert.match(desk, /explore=\{\s*<div data-ke="parent-home-explore"[\s\S]*?<MobileSearchHome[\s\S]*?<SmartMatchEntry card \/>[\s\S]*?<ExploreAgeTiles audience="parent" \/>/);
+  const home = read("src/components/parent-home.tsx");
+  assert.match(home, /data-ke="parent-next-tour-card"/);
+  assert.match(home, /\{stage !== "pending" && !loadError && !explore \? \(/);
+  const care = read("src/components/parent-home-care.tsx");
+  assert.doesNotMatch(care, /\{attendance\.localDay\}<\/time>|No saved note for this day/);
+  assert.match(care, /"No notes yet today\."/);
+  const { careDayLabel } = await import("../src/components/parent-home-care.tsx").catch(() => ({}));
+  if (careDayLabel) {
+    const label = careDayLabel("2026-11-30", "America/Winnipeg", false, new Date("2026-11-30T18:00:00Z"));
+    assert.match(label, /^Today · Mon, Nov\.? 30 · /);
+    assert.doesNotMatch(label, /America\/Winnipeg|2026-11-30/);
+  }
+  const attention = read("src/components/attention-list.tsx");
+  assert.match(attention, /data-ke="attention-all-clear"/);
+  assert.match(attention, /attentionAllCaughtUp/);
+  const list = read("src/components/inbox-list.tsx");
+  assert.match(list, /<SupportDeskBar open=\{supportOpen\} onOpen=\{setSupportOpen\} supportChipOnly \/>\s*<\/div>/);
+  assert.match(read("src/routes/inbox.tsx"), /data-ke="inbox-pick-empty"/);
+  assert.match(read("src/components/thread-chrome.tsx"), /bg-\[#1E40AF\] text-white/);
+  const tours = read("src/components/tour-calendar-page.tsx");
+  assert.match(tours, /data-ke="tour-upcoming"/);
+  assert.match(tours, /Find a centre to tour/);
+  assert.doesNotMatch(tours, /does not email, text, or call|n’envoie pas de courriel, de texto/);
+});

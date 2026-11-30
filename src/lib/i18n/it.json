@@ -3829,5 +3829,6 @@
   "deskSpotsOpenIn": "Posti liberi a {city}",
   "deskSpotsLicensedIn": "Asili autorizzati a {city}",
   "deskSpotsLicensed": "Asili autorizzati",
-  "deskSpotsLicensedNear": "Asili autorizzati vicino a te"
+  "deskSpotsLicensedNear": "Asili autorizzati vicino a te",
+  "attentionAllCaughtUp": "Tutto a posto"
 }

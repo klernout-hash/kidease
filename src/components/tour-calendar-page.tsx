@@ -124,6 +124,12 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
+  const upcoming = [...events]
+    .filter((event) => event.startAt.slice(0, 10) >= today)
+    .sort((a, b) => a.startAt.localeCompare(b.startAt))
+    .filter((event, index, all) => all.findIndex((item) => item.tourId === event.tourId) === index)
+    .slice(0, 6);
+
   async function remind() {
     if (!selected) return;
     const plan = tourReminderPlan(selected.startAt);
@@ -153,13 +159,10 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
       <div>
         <p className="text-sm font-semibold text-primary">KidEase</p>
         <h1 className="mt-2 font-display text-3xl" data-tour="provider-tours-title">{title}</h1>
-        <p className="mt-3 text-base">
+        <p className="mt-2 text-base text-muted">
           {fr
-            ? "Voici les visites encore ouvertes. Le rappel reste dans vos avis."
-            : "These are the visits that are still open. The reminder stays in your notices."}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {fr ? "KidEase n’envoie pas de courriel, de texto ou d’appel." : "KidEase does not email, text, or call."}
+            ? "Vos visites à venir. Les rappels restent dans vos avis."
+            : "Your upcoming visits. Reminders stay in your notices."}
         </p>
         {toursReady ? (
           <div className="mt-4">
@@ -174,6 +177,40 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
           </div>
         ) : null}
       </div>
+      {audience === "parent" && toursReady ? (
+        upcoming.length ? (
+          <section data-ke="tour-upcoming" aria-labelledby="tour-upcoming-title" className="rounded-[22px] bg-white px-4 py-3 shadow-[var(--desk-shadow)]">
+            <h2 id="tour-upcoming-title" className="font-display text-lg font-extrabold">{fr ? "Visites à venir" : "Upcoming tours"}</h2>
+            <ul className="mt-1">
+              {upcoming.map((event) => {
+                const confirmed = event.status === "accepted";
+                return (
+                  <li key={event.id} className="flex items-center gap-3 border-t border-[#E7EBF4] py-2.5 first:border-t-0" data-ke="tour-upcoming-row">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14.5px] font-bold">{event.title}</span>
+                      <span className="block text-[13px] text-muted">{upcomingWhen(event.startAt, fr)}</span>
+                    </span>
+                    <span
+                      data-status={confirmed ? "good" : "wait"}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${confirmed ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#B26F00]"}`}
+                    >
+                      <span aria-hidden="true">{confirmed ? "✓" : "•"}</span>
+                      {confirmed ? (fr ? "Confirmée" : "Confirmed") : fr ? "En attente de réponse" : "Waiting for reply"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : (
+          <EmptyState
+            title={fr ? "Aucune visite prévue" : "No tours booked yet"}
+            body={fr ? "Choisissez une garderie et demandez une visite. Elle apparaîtra ici." : "Pick a daycare and ask for a visit. It shows up here."}
+            action={fr ? "Trouver un centre à visiter" : "Find a centre to tour"}
+            actionTo="/search"
+          />
+        )
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-xl capitalize">{monthLabel}</h2>
         <div className="flex gap-2">
@@ -223,14 +260,7 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
             <p className="text-sm text-muted">{fr ? "Aucune visite ouverte." : "No open visit."}</p>
             <FirstRunExample id="provider-tours" />
           </div>
-        ) : (
-          <EmptyState
-            title={fr ? "Aucune visite ouverte" : "No open visit"}
-            body={fr ? "Une garderie doit publier une heure, ou vous en demandez une." : "A daycare posts a time, or you ask for one."}
-            action={fr ? "Chercher une garderie" : "Search daycares"}
-            actionTo="/search"
-          />
-        )
+        ) : null
       ) : (
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <h2 className="font-display text-xl">{picked ? picked : fr ? "Choisissez un jour" : "Pick a day"}</h2>
@@ -253,4 +283,15 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
       )}
     </section>
   );
+}
+
+/** "Tue, Dec 1 · 10:00": the visit's own local wall time, as the centre posted it. */
+function upcomingWhen(startAt: string, fr: boolean): string {
+  const day = startAt.slice(0, 10);
+  const time = startAt.slice(11, 16);
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!parts) return time;
+  const date = new Date(Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 12));
+  const label = new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
+  return time ? `${label} · ${time}` : label;
 }

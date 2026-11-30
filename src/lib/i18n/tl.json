@@ -3829,5 +3829,6 @@
   "deskSpotsOpenIn": "Bakanteng slot sa {city}",
   "deskSpotsLicensedIn": "Mga lisensyadong daycare sa {city}",
   "deskSpotsLicensed": "Mga lisensyadong daycare",
-  "deskSpotsLicensedNear": "Mga lisensyadong daycare malapit sa iyo"
+  "deskSpotsLicensedNear": "Mga lisensyadong daycare malapit sa iyo",
+  "attentionAllCaughtUp": "Tapos na lahat"
 }
