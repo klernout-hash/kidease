@@ -610,6 +610,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     <TwoFactorGate next={adminDeskHref(search)} pending={initialBootstrap ? <AdminQueueBootstrapFallback initial={initialBootstrap} /> : undefined}>
     <LoginFunnelDeskLand desk="admin" />
     <DeskShell desk="admin" active={tab === "payouts" ? "connect" : tab} onSelect={(id) => setTab(id as AdminDeskTab)}>
+      <details className="mb-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Saved filters</summary>
       <AdminSavedFilters
         tab={tab}
         stat={stat}
@@ -641,6 +643,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           });
         }}
       />
+      </details>
       {centresError ? (
         <AdminCentresLoadBanner
           message={centresError}
@@ -776,13 +779,18 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
         </>
       ) : tab === "queue" ? (
         <>
-          <div data-ke="admin-overview">
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
-            <p className="mt-1 text-sm text-muted">
-              {queueLoading || queueUnavailable ? "The queue is still loading." : `${counts.waiting} waiting. Other counts on this page are the live ones.`}
-            </p>
-          </div>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div data-ke="admin-overview" className="grid gap-3 min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div>
+              <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
+              <article className="mt-3 rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white">
+                <p className="text-sm text-white/80">Needs a person</p>
+                <p className="font-display text-4xl font-extrabold tracking-[-0.03em]">
+                  {queueLoading || queueUnavailable ? "—" : `${counts.waiting} in queue`}
+                </p>
+              </article>
+            </div>
+            <div className="min-w-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
@@ -809,7 +817,10 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <Stat compact label="Leads declined" value={leadCounts.declined} accent={stat === "leads-declined"} filterId="leads-declined" onSelect={() => onSelectStat("leads-declined")} />
             </div>
           </details>
-          <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
+          <details className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Catalogue notes</summary>
+            <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
+          </details>
           {!showQaFixtures && qaCount > 0 ? (
             <p className="mt-3 text-sm text-muted">
               {qaCount} QA fixture{qaCount === 1 ? "" : "s"} stay off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.
@@ -844,6 +855,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               onMergeHiddenReview={onMergeHiddenReview}
             />
           )}
+            </div>
+          </div>
         </>
       ) : tab === "daycares" ? (
         <>

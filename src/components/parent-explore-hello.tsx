@@ -19,7 +19,7 @@ export function DeskHomeTitle({ guest }: { guest?: ReactNode }) {
   const { t, locale } = useCopy();
   const chrome = useRoleChrome();
   const { user } = useCurrentUserState();
-  const parent = chrome.role === "parent" && Boolean(user);
+  const parent = chrome.role === "parent" && !chrome.guestView;
   const [childFirst, setChildFirst] = useState("");
   const userId = user?.id;
 

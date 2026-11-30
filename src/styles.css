@@ -3225,8 +3225,14 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
     line-height: 1.1;
     padding-top: 0.15rem;
   }
+  html[data-desk="1"] [data-ke="msv2-home"] {
+    max-width: none;
+  }
+  html[data-desk="1"] [data-ke="msv2-home"] .sticky {
+    position: static;
+  }
   html[data-desk="1"] [data-ke="desk-map"] {
-    height: 6.25rem !important;
+    height: 7.25rem !important;
     margin-bottom: 0.25rem !important;
   }
   html[data-desk="1"] [data-ke="home-hero-pills"] {
@@ -3243,7 +3249,7 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
     aspect-ratio: 16 / 10;
-    max-height: 8rem !important;
+    max-height: 9rem !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"] article {
     min-width: 0;
@@ -3271,6 +3277,18 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] a {
     grid-row: 1 / span 6;
   }
 }
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="msv2-open"] {
+    padding: 0.6rem 0.75rem !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-when-body"] > * {
+    margin-top: 0 !important;
+    margin-bottom: 0.2rem !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-when-body"] {
+    padding-bottom: 3rem;
+  }
+}
 html[data-desk="1"] [data-ke="msv2-open"] [data-ke="where-destinations"] ul {
   max-height: 11.5rem;
   overflow-y: auto;
@@ -3282,7 +3300,7 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   box-sizing: border-box;
   height: 100dvh;
   max-height: 100dvh;
-  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 html[data-desk="1"] [data-ke="shell-content"] {

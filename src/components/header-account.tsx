@@ -46,9 +46,7 @@ export function HeaderAccount() {
               size="sm"
             />
           ) : (
-            <span className="ke-avatar grid size-9 place-items-center rounded-full bg-surface text-primary">
-              <UserRound className="size-4" strokeWidth={2.25} aria-hidden />
-            </span>
+            <span className="ke-avatar grid size-9 place-items-center rounded-full bg-surface text-sm font-semibold text-primary" aria-hidden />
           )}
         </Link>
       ) : (

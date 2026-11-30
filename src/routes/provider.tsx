@@ -729,33 +729,33 @@ export function ProviderPage() {
           owner={centreOwner}
         />
       ) : null}
-      {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? <ChildCheckinDesk /> : null}
+      {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
+        <div id="provider-check-in">
+          <ChildCheckinDesk />
+        </div>
+      ) : null}
       {desk === "today" && deskListings.length > 0 && !staffDesk ? (
         <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
-        <div data-ke="staff-today" className="space-y-4">
+        <div data-ke="staff-today" className="space-y-3">
           <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
-          <div className="grid gap-3 min-[700px]:grid-cols-2">
-            <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
-              <ChildCheckinDesk />
-            </article>
-            <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
-              <Link
-                to="/provider"
-                search={{ desk: "hours" }}
-                data-ke="staff-hours-link"
-                className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation"
-              >
-                {locale === "fr" ? "Vos heures" : "Your hours"}
-              </Link>
-              <div className="mt-4">
-                <Suspense fallback={null}>
-                  <MyEceCerts />
-                </Suspense>
-              </div>
-            </article>
-          </div>
+          <ChildCheckinDesk />
+          <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
+            <Link
+              to="/provider"
+              search={{ desk: "hours" }}
+              data-ke="staff-hours-link"
+              className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation"
+            >
+              {locale === "fr" ? "Vos heures" : "Your hours"}
+            </Link>
+          </article>
+          <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
+            <Suspense fallback={null}>
+              <MyEceCerts />
+            </Suspense>
+          </article>
         </div>
       ) : null}
       {desk === "today" && hostListing && deskListings.length > 0 && !staffDesk ? (

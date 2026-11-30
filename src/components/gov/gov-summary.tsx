@@ -40,9 +40,15 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
         </ul>
       ) : <p className="text-sm text-muted" role="status">{unavailable}</p>}
 
+      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
+        <h3 className="font-display text-lg">{fr ? "Places par âge" : "Spaces by age"}</h3>
+        <p className="mt-2 text-sm text-muted">{unavailable}</p>
+      </section>
+
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
-          <h3 className="font-display text-lg">{fr ? "À traiter" : "Needs attention"}</h3>
+          <h3 className="font-display text-lg">{fr ? "Inspections" : "Inspections"}</h3>
+          <p className="mt-1 text-sm text-muted">{fr ? "À traiter" : "Needs attention"}</p>
           {data?.attention.length ? (
             <ul className="mt-2 divide-y divide-border">
               {data.attention.map((row) => (
