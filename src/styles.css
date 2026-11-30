@@ -5500,6 +5500,31 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
   font-size: 13px !important;
   color: var(--desk-ink, #0d1433);
 }
+@media (max-width: 699px) {
+  /* Five equal tiles. The label wraps instead of being cut off. */
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    overflow: visible !important;
+    gap: 6px !important;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 4.25rem !important;
+    padding: 8px 2px !important;
+    border-radius: 16px !important;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+    line-height: 1.1 !important;
+  }
+}
 @media (min-width: 1100px) and (max-height: 820px) {
   html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
   html[data-desk="1"] [data-ke="parent-explore-hello"] h1,
