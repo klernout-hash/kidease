@@ -3175,6 +3175,28 @@ html[data-desk="1"] [data-ke="desk-layout"] > div {
   max-width: none;
   width: 100%;
 }
+html[data-desk="1"] body {
+  background: #f6f8fd;
+}
+/* Same interior as the locked desks: white cards, soft shadow, roomy type.
+   The search pill and its overlay stay as they are. */
+html[data-desk="1"] :is(
+  [data-ke="host-calendar"],
+  [data-ke="claim-page"],
+  [data-ke="help-page"],
+  [data-ke="menu-content"],
+  [data-ke="login-split"],
+  [data-ke="parent-home"],
+  [data-ke="page"]
+) :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl) {
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(13 20 51 / 0.06);
+}
+html[data-desk="1"] :is([data-ke="page"], [data-ke="menu-content"], [data-ke="help-page"], [data-ke="claim-page"], [data-ke="host-calendar"]) :is(h1, h2) {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
 html[data-desk="1"]:has([data-ke="app-tab-bar"]) .ke-help-bot {
   display: none;
 }
