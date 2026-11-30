@@ -1,9 +1,15 @@
 import { Map } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
+import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { DaycareCard } from "@/components/daycare-card";
 import { DeskSpotMap } from "@/components/desk-spot-map";
+import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { useCopy } from "@/lib/use-copy";
 import type { DaycareCard as Card } from "@/lib/types";
+
+function hasVerifiedPhoto(item: Card): boolean {
+  return (item.photos || []).some((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
+}
 
 /**
  * Desk Explore spots. Phone keeps a Map link and the listing card.
@@ -19,7 +25,11 @@ export function DeskOpenSpots({
   placeLabel?: string | null;
 }) {
   const { t, locale } = useCopy();
-  const rows = items.filter((item) => item.slug).slice(0, 4);
+  const rows = items
+    .filter((item) => item.slug)
+    .slice()
+    .sort((a, b) => Number(hasVerifiedPhoto(b)) - Number(hasVerifiedPhoto(a)))
+    .slice(0, 4);
   const city = (placeLabel || "").split(",")[0].trim();
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (

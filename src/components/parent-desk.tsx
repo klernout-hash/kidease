@@ -653,7 +653,7 @@ export function ParentDesk({
           onRetry={retryHome}
           care={<ParentHomeCare bookings={bookings} userId={user.id} />}
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
-          parentFirst={firstWord(user.name)}
+          parentFirst={firstWord(user.displayName)}
           childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={
             <section data-ke="parent-home-matches" className="min-h-56">

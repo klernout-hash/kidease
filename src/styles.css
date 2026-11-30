@@ -3170,7 +3170,7 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
     aspect-ratio: 16 / 8;
-    max-height: 4.75rem;
+    max-height: 5.25rem;
   }
 }
 html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] .ke-unclaimed-mark,
