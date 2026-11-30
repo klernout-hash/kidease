@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, LifeBuoy, LogIn, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
+import { Building2, Calendar, CircleHelp, ClipboardCheck, ClipboardList, Heart, Home, LogIn, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
@@ -253,7 +253,7 @@ export function AppTabBar() {
               <Tab
                 to={localePath("/help", locale)}
                 label={t("navHelp")}
-                icon={LifeBuoy}
+                icon={CircleHelp}
                 marker="help"
                 active={bare === "/help" || bare.startsWith("/help/")}
               />

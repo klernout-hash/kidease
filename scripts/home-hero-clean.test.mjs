@@ -90,10 +90,10 @@ test("home search bar is a slim pill with a claim strip and a daycare header pil
   assert.doesNotMatch(strip, /size="sm"/);
   assert.doesNotMatch(strip, /heroTrustLicensed|heroTrustCount|heroTrustFounding/);
   assert.doesNotMatch(strip, /lucide-react/);
-  assert.match(copy, /heroDaycareLead: "Run a daycare\? Claim your free listing in 2 minutes"/);
-  assert.match(copy, /heroDaycareLead: "Vous gérez une garderie\? Revendiquez votre fiche gratuite en 2 minutes"/);
-  assert.match(copy, /heroClaimListing: "Claim listing"/);
-  assert.match(copy, /heroClaimListing: "Revendiquer la fiche"/);
+  assert.match(copy, /heroDaycareLead: "Run a daycare\? Claim it free"/);
+  assert.match(copy, /heroDaycareLead: "Vous gérez une garderie\? Revendiquez-la gratuitement"/);
+  assert.match(copy, /heroClaimListing: "Claim"/);
+  assert.match(copy, /heroClaimListing: "Revendiquer"/);
   assert.match(copy, /heroTrustLicensed: "Licensed centres only"/);
   assert.match(copy, /heroTrustLicensed: "Centres permis seulement"/);
   assert.match(copy, /heroTrustCount: "Listed from public registries"/);

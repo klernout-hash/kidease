@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Baby, GraduationCap, School, Smile, Sparkles } from "lucide-react";
+import { Baby, GraduationCap, Languages, School, Smile, Sparkles, Utensils } from "lucide-react";
 import type { CopyKey } from "@/lib/copy";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
@@ -9,23 +9,29 @@ const TILES: Array<{
   id: string;
   labelKey: CopyKey;
   icon: typeof Sparkles;
-  search: { age?: string; openings?: "1" };
+  search: { age?: string; openings?: "1"; meals?: "1"; spoken?: string };
   featured?: boolean;
+  /** Parent iPad uses Meals and French instead of School-age. */
+  parentWide?: boolean;
+  guestOnly?: boolean;
 }> = [
   { id: "open", labelKey: "openNow", icon: Sparkles, search: { openings: "1" }, featured: true },
   { id: "infant", labelKey: "infant", icon: Baby, search: { age: "infant" } },
   { id: "toddler", labelKey: "toddler", icon: Smile, search: { age: "toddler" } },
   { id: "preschool", labelKey: "preschool", icon: GraduationCap, search: { age: "preschool" } },
-  { id: "school-age", labelKey: "schoolAge", icon: School, search: { age: "school-age" } },
+  { id: "school-age", labelKey: "schoolAge", icon: School, search: { age: "school-age" }, guestOnly: true },
+  { id: "meals", labelKey: "filterMeals", icon: Utensils, search: { meals: "1" }, parentWide: true },
+  { id: "french", labelKey: "msv2French", icon: Languages, search: { spoken: "fr" }, parentWide: true },
 ];
 
-/** Five equal age tiles. Open now is first. Words wrap instead of clipping in French. */
-export function ExploreAgeTiles() {
+/** Five equal age tiles on a phone. A chip row from tablet width. Parent iPad swaps School-age for Meals and French. */
+export function ExploreAgeTiles({ audience = "guest" }: { audience?: "guest" | "parent" }) {
   const { t, locale } = useCopy();
   const to = localePath("/search", locale);
+  const tiles = TILES.filter((tile) => audience === "parent" || !tile.parentWide);
   return (
-    <div className="mt-3 grid grid-cols-5 gap-1.5" data-ke="explore-age-tiles" role="group" aria-label={t("exploreCategories")}>
-      {TILES.map((tile) => {
+    <div className="mt-3 grid grid-cols-5 gap-1.5 min-[700px]:flex min-[700px]:flex-wrap" data-ke="explore-age-tiles" data-audience={audience} role="group" aria-label={t("exploreCategories")}>
+      {tiles.map((tile) => {
         const Icon = tile.icon;
         return (
           <Link
@@ -34,7 +40,7 @@ export function ExploreAgeTiles() {
             search={tile.search}
             data-ke={`age-tile-${tile.id}`}
             className={cn(
-              "flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-[700px]:w-auto min-[700px]:flex-row min-[700px]:rounded-full min-[700px]:px-3",
               tile.featured ? "bg-fg text-white" : "bg-surface text-muted shadow-1",
             )}
           >

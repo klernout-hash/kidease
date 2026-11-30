@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LogIn } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { HeaderAccount } from "@/components/header-account";
 import { localePath } from "@/lib/locale-path";
@@ -38,8 +39,9 @@ export function DeskHeaderChrome({
           <Link
             to={localePath("/login", locale)}
             data-ke="header-login"
-            className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-[#1A3790] touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
+            <LogIn className="size-4" aria-hidden="true" />
             {t("signIn")}
           </Link>
         )}

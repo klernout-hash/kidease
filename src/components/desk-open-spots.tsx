@@ -24,6 +24,17 @@ export function DeskOpenSpots({
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
     <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
+      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.4rem] ring-1 ring-border" data-ke="desk-map">
+        <DeskSpotMap items={rows} />
+        <a
+          href={searchHref}
+          data-ke="desk-full-map"
+          className="absolute bottom-2 right-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border"
+        >
+          <Map className="size-4" aria-hidden="true" />
+          {locale === "fr" ? "Carte complète" : "Full map"}
+        </a>
+      </div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">
           {city ? `${t("sortOpen")} in ${city}` : t("sortOpen")}
@@ -35,17 +46,6 @@ export function DeskOpenSpots({
         >
           <Map className="size-4" aria-hidden="true" />
           {t("map")}
-        </a>
-      </div>
-      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.4rem] ring-1 ring-border" data-ke="desk-map">
-        <DeskSpotMap items={rows} />
-        <a
-          href={searchHref}
-          data-ke="desk-full-map"
-          className="absolute bottom-2 right-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border"
-        >
-          <Map className="size-4" aria-hidden="true" />
-          {locale === "fr" ? "Carte complète" : "Full map"}
         </a>
       </div>
       <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">
