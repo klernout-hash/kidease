@@ -214,7 +214,9 @@ export function GovFrame({
               )
             ) : null}
           </div>
-          <form className="mt-3 grid gap-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
+          <details className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{fr ? "Province, région et ville" : "Province, region, and city"}</summary>
+          <form className="mt-3 grid gap-3 pb-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
             <label className="block text-sm font-medium">
               {copy.province}
               <select className="ke-input mt-1 w-full" value={province} disabled data-ke="gov-province-lock">
@@ -246,6 +248,7 @@ export function GovFrame({
               </select>
             </label>
           </form>
+          </details>
           <div className="relative mt-3" data-ke="gov-pills">
             <div className="flex min-w-0 gap-2 overflow-x-auto pr-10">
               <a className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-primary" href={fr ? "/fr/search" : "/search"} data-ke="gov-browse-public">

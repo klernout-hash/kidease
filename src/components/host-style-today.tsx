@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { finishListingCopy, requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { listingCompleteness } from "@/lib/listing-readiness";
@@ -11,6 +12,7 @@ export function HostStyleToday({
   listings,
   owner,
   now,
+  children,
 }: {
   locale: "en" | "fr";
   leads: readonly TodayLead[];
@@ -18,6 +20,7 @@ export function HostStyleToday({
   listings: readonly Daycare[];
   owner: boolean;
   now?: Date;
+  children?: ReactNode;
 }) {
   const fr = locale === "fr";
   const day = todayKey(now);
@@ -96,6 +99,7 @@ export function HostStyleToday({
             <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
             <p className="mt-2 text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
           </article>
+          {children}
         </div>
       </div>
     </section>

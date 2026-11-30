@@ -259,7 +259,10 @@ export function BuildingPhoto({
         alt={_alt}
         aria-hidden={_alt ? undefined : true}
         data-ke-photo={loaded ? "ok" : "pending"}
-        className="ke-photo relative size-full bg-surface-2 object-cover text-transparent"
+        className={cn(
+          "ke-photo size-full bg-surface-2 object-cover text-transparent",
+          loaded ? "relative" : "invisible absolute inset-0",
+        )}
         loading={priority || eager ? "eager" : "lazy"}
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : eager ? "auto" : "low"}

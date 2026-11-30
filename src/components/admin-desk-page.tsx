@@ -789,8 +789,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
                 </p>
               </article>
             </div>
-            <div className="min-w-0">
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="flex min-w-0 flex-col">
+          <div className="order-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
@@ -829,10 +829,11 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
             <p className="mt-3 text-sm text-muted">QA fixtures are in this list for an admin. They are not published.</p>
           ) : null}
           {approvalHealth ? (
-            <div className="mt-4">
+            <div className="order-2 mt-4">
               <ApprovalHealthNotice health={approvalHealth} />
             </div>
           ) : null}
+          <div className="order-first">
           {isAdminLeadStat(stat) ? (
             <LeadStatPanel stat={stat} count={leadCounts[ADMIN_LEAD_STAT_META[stat].countKey]} />
           ) : (
@@ -855,6 +856,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               onMergeHiddenReview={onMergeHiddenReview}
             />
           )}
+          </div>
             </div>
           </div>
         </>

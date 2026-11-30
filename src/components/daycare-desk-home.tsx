@@ -71,8 +71,8 @@ export function DaycareDeskHome({
         </p>
       ) : null}
 
-      <section className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border">
-        <h2 className="font-display text-xl">{t("deskHomeEnquiries")}</h2>
+      <section className="rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border" data-ke="today-enquiries">
+        <h2 className="font-display text-lg font-extrabold">{t("deskHomeEnquiries")}</h2>
         {waiting === 0 ? (
           <p className="mt-1 text-sm text-muted">{t("deskHomeNothingWaiting")}</p>
         ) : (

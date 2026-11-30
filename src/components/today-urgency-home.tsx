@@ -251,10 +251,12 @@ export function TodayUrgencyHome({
           }))}
         />
       ) : null}
+      {quietSetup ? null : (
       <div>
         <h2 className="font-display text-2xl" data-tour="provider-today">{t("todayHome")}</h2>
         <p className="mt-1 text-sm text-muted">{t("todayHomeLead")}</p>
       </div>
+      )}
       {quietSetup ? (
         <details className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border" data-ke="finish-listing-progress">
           <summary className="flex min-h-11 cursor-pointer items-center font-medium">

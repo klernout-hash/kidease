@@ -727,7 +727,45 @@ export function ProviderPage() {
           tours={tours}
           listings={deskListings}
           owner={centreOwner}
-        />
+        >
+          {!hostListing ? (
+            <>
+              <DaycareDeskHome
+                listings={deskListings}
+                leads={leads}
+                tours={tours}
+                planName={
+                  subscription?.paid
+                    ? subscription.selectedPlan === "network"
+                      ? "Network"
+                      : "Pro"
+                    : FOUNDING_PAGE[foundingLocale(locale)].daycarePill
+                }
+                paid={Boolean(subscription?.paid)}
+                renewsOn={chrome.renewsOn}
+                inquiryUsed={subscription?.inquiryUsed ?? 0}
+                inquiryCap={subscription?.inquiryCap ?? null}
+                dismissed={upgradeDismissed}
+                settled={deskSettled}
+                onDismiss={() => {
+                  void dismissUpgradeCard()
+                    .then(() => setUpgradeDismissed(true))
+                    .catch(() => setUpgradeDismissed(false));
+                }}
+                hideListingGaps={hostToday}
+              />
+              <TodayUrgencyHome
+                listings={listings}
+                tours={tours}
+                leads={leads}
+                onChanged={() => void load()}
+                onOpenDesk={(next) => setDesk(next)}
+                quietSetup={hostToday}
+              />
+              <FamilyEmailPreview centreName={listings[0]?.name || ""} />
+            </>
+          ) : null}
+        </HostStyleToday>
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
         <div id="provider-check-in">
@@ -771,7 +809,7 @@ export function ProviderPage() {
           }}
         />
       ) : null}
-      {desk === "today" && !hostListing && deskListings.length > 0 && !staffDesk ? (
+      {desk === "today" && !hostToday && !hostListing && deskListings.length > 0 && !staffDesk ? (
         <>
         <DaycareDeskHome
           listings={deskListings}
