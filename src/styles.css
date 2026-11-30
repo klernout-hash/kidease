@@ -3682,10 +3682,7 @@ html[data-desk="1"] [data-ke="search-split"],
 html[data-desk="1"] [data-ke="msv2-list"] {
   padding-bottom: 5.5rem;
 }
-html[data-desk="1"] [data-ke="msv2-wide-chips"],
-html[data-desk="1"] [data-ke="msv2-result-chips"],
-html[data-desk="1"] [data-ke="msv2-categories"],
-html[data-desk="1"] .ke-explore-filter-strip {
+html[data-desk="1"] [data-ke="msv2-categories"] {
   display: none;
 }
 @media (max-height: 720px) and (min-width: 900px) {

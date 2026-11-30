@@ -2801,7 +2801,7 @@ export function SearchScreen({
             </div>
           ) : null}
         </div>
-        {showSplitMap && mapEnabled && currentMapResult ? (
+        {showSplitMap && mapEnabled ? (
           <aside
             data-ke="search-split-map"
             aria-label={t("map")}
@@ -2810,7 +2810,7 @@ export function SearchScreen({
             <Suspense fallback={<div className="ke-skel size-full" aria-hidden="true" />}>
               <MapView
                 items={shownList}
-                searchPins={searchMapPins}
+                searchPins={currentMapResult ? searchMapPins : EMPTY_MAP_PINS}
                 origin={mapOrigin}
                 placeLabel={whereLabel || origin.label}
                 secondOrigin={anchors.intersect && workOrigin ? workOrigin : null}
