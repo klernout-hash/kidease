@@ -21,8 +21,11 @@ test("P3-4: the hidden-from-public notice sits below the title row, full width",
 });
 
 test("P3-16: the listing goes two-column only from 1024px; portrait tablets get one column", () => {
-  const grid = css.slice(css.indexOf(".ke-listing-page {\n    display: grid;") - 80, css.indexOf(".ke-listing-page {\n    display: grid;"));
+  const marker = 'html:not([data-desk="1"]) .ke-listing-page {\n    display: grid;';
+  const grid = css.slice(css.indexOf(marker) - 80, css.indexOf(marker));
   assert.match(grid, /@media \(min-width: 1024px\)/);
+  assert.doesNotMatch(css, /@media \(min-width: 1024px\) \{\s*\.ke-listing-page \{\s*display: grid;/);
+  assert.match(css, /html\[data-desk="1"\] \.ke-listing-page \{\s*display: block !important;/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*\.ke-listing-page \{\s*display: grid;/);
   // Side cards and the phone action bar switch at the same breakpoint.
   const asides = page.match(/<aside className="ke-listing-summary[^"]*"/g) ?? [];

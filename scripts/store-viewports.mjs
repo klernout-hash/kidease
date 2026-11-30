@@ -101,7 +101,7 @@ export function expectedShape(width, height) {
 function expectedChannel(store, width, path = "/") {
   if (store !== "microsoft") return "app";
   const bare = path.startsWith("/fr/") ? path.slice(3) : path === "/fr" ? "/" : path;
-  const desk = bare === "/" || ["/search", "/daycare", "/parent", "/provider", "/inbox", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"].some((prefix) => bare === prefix || bare.startsWith(`${prefix}/`) || bare.startsWith(`${prefix}-`));
+  const desk = bare === "/" || ["/search", "/daycare", "/parent", "/provider", "/inbox", "/saved", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"].some((prefix) => bare === prefix || bare.startsWith(`${prefix}/`) || bare.startsWith(`${prefix}-`));
   if (desk) return "app";
   return width < 1024 ? "app" : "website";
 }

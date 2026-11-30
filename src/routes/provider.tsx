@@ -1008,11 +1008,8 @@ export function ProviderPage() {
           <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
           <div className="mt-3 w-full max-w-xl rounded-[1.5rem] bg-surface p-4 ring-1 ring-border">
             <MonthFrame locale={locale} />
-            <p className="mt-3 text-base font-semibold text-fg">{t("comingSoon")}</p>
-            <p className="mt-2 max-w-prose text-sm text-muted">
-              {locale === "fr"
-                ? "Les visites s'affichent ici quand un centre est sur ce bureau."
-                : "Tours show up here when a centre is on this desk."}
+            <p className="mt-3 text-sm text-muted">
+              {locale === "fr" ? "Aucune visite sur ce calendrier." : "No tours on this calendar."}
             </p>
           </div>
         </section>

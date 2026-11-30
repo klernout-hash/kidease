@@ -20,6 +20,7 @@ test("every desk path stays on the app shell, including a 1920px window", () => 
     ["/parent", "parent"],
     ["/fr/parent", "parent"],
     ["/inbox", "parent"],
+    ["/saved", "parent"],
     ["/provider", "daycare"],
     ["/fr/provider", "daycare"],
     ["/provider/leads", "daycare"],

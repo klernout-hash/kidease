@@ -95,7 +95,7 @@ function keAccessPath(href) {
     }
     r.dataset.store = store;
     var blocksCommerce = Object.prototype.hasOwnProperty.call(STORE_PAYMENTS_ENABLED, store) && STORE_PAYMENTS_ENABLED[store] === false;
-    var deskPrefixes = ["/search", "/daycare", "/parent", "/provider", "/inbox", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"];
+    var deskPrefixes = ["/search", "/daycare", "/parent", "/provider", "/inbox", "/saved", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"];
     var barePath = function (path) {
       var q = path.indexOf("?");
       if (q >= 0) path = path.slice(0, q);

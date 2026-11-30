@@ -361,7 +361,7 @@ export function ListingCardGrid({ listings, onAdd }: { listings: Daycare[]; onAd
   if (!listings.length) return null;
   return (
     <div className="mb-4" data-ke="locked-listing-grid">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 min-[1100px]:flex-nowrap">
         <div>
           <p className="text-sm text-muted">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
           <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Fiches" : "Listings"}</h2>

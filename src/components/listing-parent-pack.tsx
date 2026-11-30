@@ -47,6 +47,8 @@ export function ListingHeaderPills({
   const provincialAges = provincial?.ageLabel === "All ages" ? t("provincialOpeningsAllAges") : "";
   const hoursText = hours.trim();
   const showHours = Boolean(hoursText && hoursText !== "—" && hoursText !== "-");
+  const showAvailability = Boolean(opening) || vacancy.kind === "open" || vacancy.kind === "waitlist";
+  const showFee = feeFrom > 0;
   return (
     <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 border-y border-border py-5 sm:grid-cols-2" data-listing-header-pills data-ke="listing-highlights">
       {agesLabel ? (
@@ -61,6 +63,7 @@ export function ListingHeaderPills({
           <dd className="mt-1 text-base font-medium">{hoursText}</dd>
         </div>
       ) : null}
+      {showAvailability ? (
       <div>
         <dt className="text-sm text-muted">{t("availability")}</dt>
         <dd className="mt-1 text-base font-medium" data-ke="listing-availability">{availability}</dd>
@@ -71,6 +74,8 @@ export function ListingHeaderPills({
           </dd>
         ) : null}
       </div>
+      ) : null}
+      {showFee ? (
       <div>
         <dt className="text-sm text-muted">{loc === "fr" ? "Frais mensuels" : "Monthly fees"}</dt>
         <dd className={`mt-1 text-base font-medium ${feeFrom > 0 ? "text-fg" : "text-muted"}`}>
@@ -79,6 +84,7 @@ export function ListingHeaderPills({
           </a>
         </dd>
       </div>
+      ) : null}
     </dl>
   );
 }

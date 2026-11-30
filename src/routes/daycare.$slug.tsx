@@ -597,7 +597,11 @@ export function Listing() {
   const approved = publicApprovalEligible(d);
   const verifiedCheck = showVerifiedCheck(d);
   const facilityLabel = t(facilityTypeLabelKey(classifyFacilityType(d).type));
-  const publicPlace = d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
+  const neighbourhood = (d.addressPlace || "")
+    .split(/[·,]/)
+    .map((part) => part.trim())
+    .find((part) => part && part.toLowerCase() !== d.city.toLowerCase() && !/\d/.test(part));
+  const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
   const updatedAt = d.lastVacancyUpdatedAt || d.lastPhotoUpdatedAt;
   const updatedLabel = updatedAt
     ? new Date(updatedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
@@ -844,7 +848,7 @@ export function Listing() {
 
   return (
     <Shell>
-      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+      <article data-ke="listing-desk" className={`ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
@@ -863,7 +867,7 @@ export function Listing() {
           />
         </div>
         <div className="ke-gutter">
-        <nav className="relative z-10 mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-0 bg-bg text-muted md:flex">
+        <nav className="ke-listing-crumb relative z-10 mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-0 bg-bg text-muted md:flex">
           <Link to={localePath("/", locale)} className="ke-crumb hover:text-fg hover:underline">
             KidEase
           </Link>
@@ -1531,7 +1535,7 @@ function EarlyListingActions({ locale }: { locale: string }) {
   const fr = locale === "fr";
   return (
     <div className="mt-3 space-y-2" data-ke="listing-early-actions">
-      <p className="text-sm text-muted">
+      <p className="sr-only">
         {fr ? "La fiche se charge. Vous pouvez déjà faire une demande." : "This listing is loading. You can already send a request."}
       </p>
       <div className="flex flex-wrap gap-2">

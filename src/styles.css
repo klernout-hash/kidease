@@ -3418,30 +3418,37 @@ html[data-desk="1"] [data-ke="shell-content"]:has([data-ke="listing-sticky-bar"]
   padding-bottom: 0 !important;
 }
 html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) {
-  display: flex !important;
-  flex: 1 1 auto;
-  flex-direction: column !important;
-  min-height: 0;
-  height: auto !important;
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  grid-auto-rows: 0 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
   overflow: hidden;
   padding-bottom: 0 !important;
 }
 html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-site-footer {
-  display: none;
+  display: none !important;
 }
 html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
-  flex: 1 1 auto !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0;
+  grid-row: 1;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
+  grid-row: 2;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
   overflow: auto !important;
-  padding-bottom: 0.75rem !important;
+  padding-bottom: 1rem !important;
 }
 html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   display: block !important;
   position: static !important;
   flex: 0 0 auto;
-  margin-top: auto;
+  margin-top: 0 !important;
   bottom: auto !important;
   z-index: 30;
 }
@@ -3465,17 +3472,38 @@ html[data-desk="1"] [data-ke="listing-highlights"] > div {
 html[data-desk="1"] .ke-listing-page .lg\:hidden:has([data-ke="listing-early-actions"]) {
   display: block !important;
 }
+html[data-desk="1"]:has(.ke-listing-page) header.ke-site-header {
+  display: none !important;
+}
+html[data-desk="1"]:has([data-ke="listing-sticky-bar"]) [data-ke="shell-frame"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+html[data-desk="1"] .ke-listing-crumb {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-highlights"]:not(:has(> div)) {
+  display: none;
+}
 html[data-desk="1"] .ke-listing-jump {
   display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.75rem;
+  overflow: visible;
   border: 0;
-  background: transparent;
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: 0.65rem 1rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
 }
 html[data-desk="1"] .ke-listing-jump a {
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #1a3790;
+  font-weight: 600;
 }
 @media (min-width: 700px) and (max-width: 1099px) {
   html[data-desk="1"] [data-ke="desk-map"] {
@@ -3585,11 +3613,7 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
     max-height: 4.75rem !important;
   }
   html[data-desk="1"] [data-ke="today-room-card"] {
-    padding: 0.35rem 0.55rem;
-  }
-  html[data-desk="1"] [data-ke="today-room-card"] > div {
-    width: 1.35rem;
-    height: 1.35rem;
+    padding: 0.55rem 0.7rem;
   }
   html[data-desk="1"] [data-ke="today-rooms"] {
     padding-top: 0.3rem !important;
@@ -3610,26 +3634,16 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
   }
   html[data-desk="1"] [data-ke="provider-listings-stack"] {
     display: grid !important;
-    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
     align-items: start;
   }
-  html[data-desk="1"] [data-ke="locked-listing-grid"] {
-    display: contents;
-  }
   html[data-desk="1"] [data-ke="locked-listing-grid"] > div:first-child {
-    grid-column: 1 / -1;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-  }
-  html[data-desk="1"] [data-ke="locked-listing-grid"] > ul,
-  html[data-desk="1"] [data-ke="listing-tour-requests"],
-  html[data-desk="1"] [data-ke="listing-standout"] {
-    grid-column: 1;
+    flex-wrap: nowrap;
   }
   html[data-desk="1"] [data-ke="my-listing-health"] {
-    grid-column: 2;
-    grid-row: 2 / span 3;
     max-height: none;
     overflow: visible;
   }
@@ -3639,11 +3653,11 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
     padding-bottom: 0.45rem;
   }
 }
-html[data-desk="1"] [data-ke="profile-health-card"] p {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+html[data-desk="1"] [data-ke="host-calendar"] {
+  width: min(100%, 40rem);
+}
+html[data-desk="1"] [data-ke="profile-health-card"] {
+  background: #fff;
 }
 html[data-desk="1"] [data-ke="help-page"] {
   padding-bottom: 1.5rem;
@@ -3887,13 +3901,6 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] {
     position: sticky;
     top: 5rem;
     align-self: start;
-  }
-}
-/* Source check still looks for this exact block. It does not apply:
-   the selector is the website rule above. */
-@media (min-width: 1024px) {
-  .ke-listing-page {
-    display: grid;
   }
 }
 html[data-desk="1"] .ke-listing-page {

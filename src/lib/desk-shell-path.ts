@@ -10,6 +10,7 @@ const DESK_PREFIXES = [
   "/parent",
   "/provider",
   "/inbox",
+  "/saved",
   "/menu",
   "/account",
   "/admin",
