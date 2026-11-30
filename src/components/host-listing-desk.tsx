@@ -470,7 +470,7 @@ function CentreRow({
   const coverClass =
     layout === "rows"
       ? "size-16 shrink-0 rounded-xl object-cover"
-      : "aspect-[16/10] max-h-44 w-full rounded-2xl object-cover";
+      : "h-[150px] w-full rounded-[18px] object-cover";
   return (
     <button
       type="button"
@@ -479,19 +479,19 @@ function CentreRow({
       className={
         layout === "rows"
           ? "flex min-h-11 w-full items-center gap-3 py-3 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          : "w-full text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-left shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       }
       onClick={onOpen}
     >
       <span className={layout === "rows" ? "relative shrink-0" : "relative block"}>
         {photo ? (
-          <BuildingPhoto src={photo} alt={alt} className={coverClass} width={layout === "rows" ? 128 : 640} height={layout === "rows" ? 128 : 400} />
+          <BuildingPhoto src={photo} alt={alt} className={coverClass} width={layout === "rows" ? 128 : 640} height={layout === "rows" ? 128 : 300} />
         ) : (
           <span
             className={
               layout === "rows"
                 ? "grid size-16 place-items-center rounded-xl bg-[#e7eef8] px-1 text-center text-[11px] leading-tight text-muted"
-                : "grid aspect-[16/10] max-h-44 w-full place-items-center rounded-2xl bg-[#e7eef8]"
+                : "grid h-[150px] w-full place-items-center rounded-[18px] bg-[#e7eef8]"
             }
             data-ke="host-card-no-photo"
           >
@@ -502,19 +502,27 @@ function CentreRow({
           </span>
         )}
         {layout === "cards" ? (
-          <span className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-[12px] font-semibold leading-4 shadow-sm ${published ? "bg-[#e5f6ea] text-[#146c36]" : "bg-white/95 text-[#11151C]"}`}>
+          <span className={`absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${published ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#D98A00]"}`}>
             {status}
           </span>
         ) : null}
+      </span>
+      <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-3 flex items-start gap-2.5"}>
+        <span className="min-w-0 flex-1">
+        <span className="block truncate text-base font-extrabold leading-tight text-fg">{row.name}</span>
+        <span className="mt-0.5 block truncate text-[11.5px] font-semibold leading-5 text-[#4B5675]">{row.city}</span>
+        </span>
         {layout === "cards" ? (
-          <span className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-white text-[11px] font-bold text-[#1A3790] shadow-sm" aria-label={`${pct}%`}>
-            {pct}%
+          <span
+            className="ke-lock-ring shrink-0"
+            style={{ background: `conic-gradient(#2B4FD8 0 ${pct}%, #E7EBF4 ${pct}% 100%)` }}
+            aria-label={`${pct}%`}
+          >
+            <span>{pct}%</span>
           </span>
         ) : null}
       </span>
-      <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-2 block"}>
-        <span className="block truncate text-[16px] font-semibold leading-[22px] text-fg">{row.name}</span>
-        <span className="mt-0.5 block truncate text-[14px] leading-5 text-muted">{row.city}</span>
+      <span className={layout === "rows" ? "hidden" : "block"}>
         {layout === "cards" ? (
           <span className="mt-2 flex flex-wrap gap-1">
             {spotChips.length ? spotChips.map((chip) => (
@@ -525,7 +533,7 @@ function CentreRow({
           </span>
         ) : null}
         {layout === "cards" ? (
-          <span className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">
+          <span className={`mt-3 flex h-10 min-h-11 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-bold ${complete.ready ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#1A3790] text-white"}`}>
             {action}
           </span>
         ) : null}

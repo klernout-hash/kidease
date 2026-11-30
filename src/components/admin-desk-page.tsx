@@ -1563,35 +1563,38 @@ function AdminOverview({
       <div>
         <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
         <h2 className="ke-desk-title">Overview</h2>
-        <article className="mt-3 rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white">
+        <article className="ke-lock-hero mt-3" data-ke="admin-hero">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm text-white/80">Needs a person</p>
-            {oldestText ? <p className="text-right text-sm text-white/80">Oldest<br />{oldestText.replace(" ago", "")}</p> : null}
-          </div>
-          <p className="font-display text-4xl font-extrabold tracking-[-0.03em]">
-            {loading ? "—" : `${waiting} in queue`}
-          </p>
-          {!loading ? (
-            <div className="mt-3" data-ke="admin-queue-composition">
-              <div className="flex h-2 overflow-hidden rounded-full bg-white/20">
-                {[
-                  { n: waiting, color: "#c4b5fd" },
-                  { n: incomplete, color: "#fde68a" },
-                  { n: live, color: "#86efac" },
-                  { n: declined, color: "#e5e7eb" },
-                ].filter((part) => part.n > 0).map((part) => (
-                  <span key={part.color} style={{ width: `${(part.n / Math.max(1, waiting + incomplete + live + declined)) * 100}%`, background: part.color }} />
-                ))}
-              </div>
-              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/85">
-                <span>Waiting {waiting}</span>
-                <span>Needs complete {incomplete}</span>
-                <span>Live {live}</span>
-                <span>Declined {declined}</span>
+            <div>
+              <p className="text-[13px] font-semibold text-white/80">Needs a person</p>
+              <p className="text-[34px] font-extrabold leading-tight tracking-[-0.8px]">
+                {loading ? "—" : `${waiting} in queue`}
               </p>
             </div>
+            {oldestText ? (
+              <p className="text-right text-[13px] font-semibold text-white/85">
+                Oldest<br /><b className="text-base">{oldestText.replace(" ago", "")}</b>
+              </p>
+            ) : null}
+          </div>
+          {!loading ? (
+            <div className="mt-3.5 flex gap-2" data-ke="admin-queue-composition">
+              {[
+                { n: waiting, color: "#7CF0C4", label: "Waiting" },
+                { n: incomplete, color: "#9DB4FF", label: "Needs complete" },
+                { n: live, color: "#86efac", label: "Live" },
+                { n: declined, color: "#FFB4A3", label: "Declined" },
+              ].filter((part) => part.n > 0).map((part) => (
+                <div key={part.label} style={{ flex: part.n }}>
+                  <div className="h-2 rounded" style={{ background: part.color }} />
+                  <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold text-white/90">{part.label} {part.n}</p>
+                </div>
+              ))}
+            </div>
           ) : null}
-          <button type="button" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>Open the queue</button>
+          <button type="button" className="mt-4 inline-flex h-[50px] min-h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[15px] font-bold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>
+            {waiting > 0 ? `Review ${waiting} claims` : "Open the queue"}
+          </button>
         </article>
       </div>
       <section className="flex flex-col rounded-[1.4rem] bg-surface ring-1 ring-border">
@@ -1627,7 +1630,7 @@ function AdminOverview({
           { label: "Live", value: loading ? null : live, tone: "bg-[#e5f6ea]" },
           { label: "Declined", value: loading ? null : declined, tone: "bg-[#e7eef8]" },
         ].map((tile) => (
-          <article key={tile.label} className={`rounded-[1.4rem] px-4 py-4 ring-1 ring-border ${tile.tone}`}>
+          <article key={tile.label} className={`rounded-[20px] px-3.5 py-3 ${tile.tone}`} data-ke="admin-overview-tile">
             <p className="text-sm text-muted">{tile.label}</p>
             <p className={tile.value == null ? "mt-2 text-lg font-semibold text-muted" : "font-display text-4xl font-extrabold tabular-nums tracking-[-0.04em]"}>
               {tile.value == null ? "Not tracked" : tile.value.toLocaleString("en-CA")}

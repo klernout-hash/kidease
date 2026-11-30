@@ -40,6 +40,7 @@ import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { localePath } from "@/lib/locale-path";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
+import { ParentNextTour } from "@/components/parent-next-tour";
 import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
@@ -483,6 +484,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-clean-only pb-5">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
+          <ParentNextTour />
           <DeskOpenSpots
             items={shown}
             origin={originSource ? origin : boot.origin}

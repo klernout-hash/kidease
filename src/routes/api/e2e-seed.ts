@@ -224,9 +224,9 @@ async function seed(request: Request) {
           }
         }
         const rooms = [
-          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,in-ratio", roster: "roster:18/24/6,door:2468,arrive:Noah O.|Toddlers|9:15,arrive:Emma S.|Toddlers|2 min away,arrive:Aria R.|Infants|9:20,arrive:Kai D.|Preschool|9:25" },
-          { roomId: "e2e-room-toddlers", roomName: "Toddlers", facts: "kids:6,staff:2,in-ratio", roster: "" },
-          { roomId: "e2e-room-preschool", roomName: "Preschool", facts: "kids:7,staff:1,in-ratio", roster: "" },
+          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,cap:8,in-ratio", roster: "roster:18/24/6,door:2468,arrive:Noah O.|Toddlers|9:15,arrive:Emma S.|Toddlers|2 min away,arrive:Aria R.|Infants|9:20,arrive:Kai D.|Preschool|9:25" },
+          { roomId: "e2e-room-toddlers", roomName: "Toddlers", facts: "kids:6,staff:2,cap:8,in-ratio", roster: "" },
+          { roomId: "e2e-room-preschool", roomName: "Preschool", facts: "kids:7,staff:1,cap:8,in-ratio", roster: "" },
         ];
         await sql`
           update daycares
@@ -307,6 +307,46 @@ async function seed(request: Request) {
       values (${`e2e-child-${userId}`.slice(0, 40)}, ${userId}, ${"Leo Parent"}, ${"2023-04-01"})
       on conflict (id) do update set name = excluded.name, user_id = excluded.user_id
     `.catch(() => undefined);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tourDay = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    const tourTimes = JSON.stringify([{ date: tourDay, time: "10:00" }]);
+    await sql`
+      insert into daycares (
+        id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+        address, city, province, postal_code, lat, lng, hours, hours_fr,
+        age_min_months, age_max_months, photos, listing_active, claim_status, is_test
+      ) values (
+        ${"e2e-qa-centre"}, ${"e2e-qa-centre"}, ${"E2E QA Centre"}, ${"E2E QA Centre"},
+        ${"Licensed centre"}, ${"Centre permis"},
+        ${"Seeded centre for the parent tour card."}, ${"Centre créé pour la visite."},
+        ${"2 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+        ${49.89}, ${-97.14},
+        ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+        ${6}, ${72}, ${"/photos/buildings/mb-1206.jpg"}, ${1}, ${"approved"}, ${0}
+      )
+      on conflict (slug) do update set photos = excluded.photos, is_test = 0, claim_status = 'approved'
+    `.catch(() => undefined);
+    const tourCentre = await sql<{ id: string }>`select id from daycares where slug = 'e2e-qa-centre' limit 1`.catch(() => []);
+    const tourCentreId = tourCentre[0]?.id;
+    if (tourCentreId) {
+      await sql`
+        insert into conversations (id, user_id, daycare_id, last_at)
+        values (${"e2e-parent-tour-convo"}, ${userId}, ${tourCentreId}, now())
+        on conflict (user_id, daycare_id) do nothing
+      `.catch(() => undefined);
+      const parentConvos = await sql<{ id: string }>`
+        select id from conversations where user_id = ${userId} and daycare_id = ${tourCentreId} limit 1
+      `.catch(() => [] as { id: string }[]);
+      const parentConvo = parentConvos[0]?.id;
+      if (parentConvo) {
+        await sql`
+          insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
+          values (${"e2e-parent-tour"}, ${parentConvo}, ${userId}, ${tourCentreId}, ${"Leo Parent"}, ${tourTimes}, ${"accepted"}, now())
+          on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', user_id = excluded.user_id, daycare_id = excluded.daycare_id
+        `.catch(() => undefined);
+      }
+    }
   }
   if (role === "parent" && unlockHome) {
     const homeId = "bc-423";

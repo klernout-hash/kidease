@@ -51,9 +51,9 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
         {METRICS.map((metric) => (
           <li key={metric.key}>
-            <article className="flex h-full min-h-32 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
-              <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
-              <span className="font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]">
+            <article className="flex h-full flex-col rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="gov-summary-tile">
+              <span className="text-[13px] font-bold text-[#4B5675]">{fr ? metric.fr : metric.en}</span>
+              <span className="mt-1 font-display text-[28px] font-extrabold tabular-nums tracking-[-0.6px]">
                 {liveValue(metric.key)}
               </span>
               <span className="mt-1 text-sm text-muted">{liveValue(metric.key) === "—" ? emptyLine(metric.key) : fr ? "Chiffre du bureau." : "From this desk."}</span>
@@ -66,11 +66,12 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
         <div className="space-y-3">
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
             <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-3">
               {ages.map((age) => (
-                <li key={age.en} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-white px-3 text-sm ring-1 ring-border">
-                  <span className="font-semibold">{fr ? age.fr : age.en}</span>
-                  <span className="text-muted">{fr ? "Pas confirmé" : "Not confirmed"}</span>
+                <li key={age.en} className="flex min-h-11 items-center gap-2.5 text-sm">
+                  <span className="w-20 shrink-0 font-bold">{fr ? age.fr : age.en}</span>
+                  <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F7]" aria-hidden="true" />
+                  <span className="w-24 shrink-0 text-right text-[13px] font-semibold text-[#4B5675]">{fr ? "Pas confirmé" : "Not confirmed"}</span>
                 </li>
               ))}
             </ul>
