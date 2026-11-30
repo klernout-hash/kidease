@@ -10,7 +10,7 @@ function src(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("app tab bar always renders the same five lucide icons, including on Menu", () => {
+test("app tab bar uses one tab set per desk, including on Menu", () => {
   const bar = src("src/components/app-tab-bar.tsx");
   const lite = src("src/components/shell-lite.tsx");
   const shell = src("src/components/shell.tsx");
@@ -23,20 +23,21 @@ test("app tab bar always renders the same five lucide icons, including on Menu",
   assert.match(bar, /icon=\{Home\}/);
   assert.match(bar, /icon=\{Building2\}/);
   assert.match(bar, /icon=\{ClipboardList\}/);
-  assert.match(bar, /icon=\{LifeBuoy\}/);
-  assert.match(bar, /t\("todayHome"\)/);
-  assert.match(bar, /t\("deskNavListings"\)/);
-  assert.match(bar, /t\("navHome"\)/);
-  assert.match(bar, /t\("navRequestsShort"\)/);
-  assert.match(bar, /t\("navReview"\)/);
-  assert.match(bar, /t\("navMenu"\)/);
-  assert.match(bar, /t\("navCalendar"\)/);
-  assert.match(bar, /t\("inbox"\)/);
+  assert.match(bar, /icon=\{CircleHelp\}/);
   assert.match(bar, /icon=\{Calendar\}/);
   assert.match(bar, /icon=\{Menu\}/);
+  assert.match(bar, /icon=\{User\}/);
+  assert.match(bar, /icon=\{Users\}/);
+  assert.match(bar, /icon=\{Smile\}/);
+  assert.match(bar, /icon=\{LogIn\}/);
+  for (const key of ["todayHome", "deskNavListings", "navMenu", "navCalendar", "explore", "saved", "navTours", "navMe", "navMyRoom", "navOverview", "navQueue", "navCentres", "navUsers", "navInspections", "navReports", "navHelp", "navForDaycares", "signIn", "messages"]) {
+    assert.match(bar, new RegExp(`t\\("${key}"\\)`));
+  }
   assert.match(bar, /search=\{\{ tab: "queue" \}\}/);
-  assert.match(bar, /search=\{\{ tab: "verify" \}\}/);
-  assert.match(bar, /search=\{\{ tab: "mail" \}\}/);
+  assert.match(bar, /search=\{\{ tab: "queue", stat: "waiting" \}\}/);
+  assert.match(bar, /search=\{\{ tab: "daycares" \}\}/);
+  assert.match(bar, /search=\{\{ tab: "people" \}\}/);
+  assert.match(bar, /search=\{\{ tab: "tours" \}\}/);
   assert.doesNotMatch(bar, /navImParent/);
   assert.doesNotMatch(bar, /navImDaycare/);
   assert.match(bar, /bottomBarKind/);
@@ -54,4 +55,20 @@ test("app tab bar always renders the same five lucide icons, including on Menu",
 
   assert.match(shell, /<AppTabBar \/>/);
   assert.doesNotMatch(shell, /function Tab\(/);
+});
+
+test("staff desk uses the locked bottom bar, not the old side rail", () => {
+  const bar = src("src/components/app-tab-bar.tsx");
+  const staff = bar.slice(bar.indexOf("staffDesk ? ("), bar.indexOf('kind === "parent"'));
+  assert.ok(staff.length > 80);
+  assert.match(staff, /search=\{\{ desk: "today" \}\}/);
+  assert.match(staff, /t\("todayHome"\)/);
+  assert.match(staff, /search=\{\{ desk: "care" \}\}/);
+  assert.match(staff, /t\("navMyRoom"\)/);
+  assert.match(staff, /search=\{\{ view: "centre" \}\}/);
+  assert.match(staff, /t\("messages"\)/);
+  assert.match(staff, /t\("navMe"\)/);
+  assert.doesNotMatch(staff, /menu-trigger|app-rail|hamburger/i);
+  assert.match(src("src/routes/provider.tsx"), /<DeskShell/);
+  assert.match(src("src/styles.css"), /html\[data-desk="1"\] \[data-ke="desk-layout"\] > aside/);
 });

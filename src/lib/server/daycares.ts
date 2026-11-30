@@ -1204,6 +1204,7 @@ export const getListingSeo = createServerFn({ method: "GET" })
     const sealed = await sealPublicHomes(toDaycare(found));
     return {
       noindex: isExactSlugDemoListing(found),
+      id: sealed.id,
       slug: sealed.slug,
       name: sealed.name,
       nameFr: sealed.nameFr,

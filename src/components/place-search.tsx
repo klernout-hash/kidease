@@ -151,6 +151,7 @@ export function PlaceSearch({
   invalid,
   emptyMenu,
   onCentre,
+  alwaysSuggest = false,
 }: {
   value: string;
   onChange: (q: string) => void;
@@ -170,6 +171,8 @@ export function PlaceSearch({
   invalid?: boolean;
   /** Shown on focus before a city is typed. Nearby stays first. */
   emptyMenu?: WhereEmptyMenu;
+  /** Keep Nearby and suggested places in the card, not only after a tap. */
+  alwaysSuggest?: boolean;
   /** A daycare name in the Where box opens that listing. */
   onCentre?: (hit: { slug: string; label: string }) => void;
 }) {
@@ -186,7 +189,7 @@ export function PlaceSearch({
   const holdDest = useRef(false);
   const onCentreRef = useRef(onCentre);
   onCentreRef.current = onCentre;
-  const showDestinations = Boolean(emptyMenu) && destOpen && !open && (value.trim().length < 2 || value === focusedValue.current);
+  const showDestinations = Boolean(emptyMenu) && (destOpen || alwaysSuggest) && !open && (value.trim().length < 2 || value === focusedValue.current);
 
   function close() {
     setOpen(false);
@@ -415,7 +418,9 @@ export function PlaceSearch({
       {showDestinations && emptyMenu ? (
         <div
           data-ke="where-destinations"
-          className="absolute left-0 top-[calc(100%+0.5rem)] z-30 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-surface py-3 shadow-lift ring-1 ring-border max-md:static max-md:inset-auto max-md:z-auto max-md:mt-2 max-md:w-full"
+          className={alwaysSuggest
+            ? "mt-3 w-full overflow-hidden rounded-2xl bg-transparent py-1"
+            : "absolute left-0 top-[calc(100%+0.5rem)] z-30 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-surface py-3 shadow-lift ring-1 ring-border max-md:static max-md:inset-auto max-md:z-auto max-md:mt-2 max-md:w-full"}
         >
           <p className="px-4 pb-1 pt-1 text-xs font-semibold text-muted">{emptyMenu.title}</p>
           <ul>

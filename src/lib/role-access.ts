@@ -69,7 +69,7 @@ export function homeForRole(role: string | null | undefined): string {
     case "provider":
       return "/provider";
     case "parent":
-      return "/parent";
+      return "/";
     default:
       return "/";
   }

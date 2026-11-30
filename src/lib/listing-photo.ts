@@ -391,6 +391,23 @@ export function listingPhotosChanged(before: string, after: string): boolean {
   return splitPhotoList(before).join(",") !== splitPhotoList(after).join(",");
 }
 
+/**
+ * The JPEG live cards request. Prefer a buildings path already on the row.
+ * Otherwise the public id path, never a /photos/wpg/ street-view.
+ */
+export function liveBuildingPhoto(id: string | null | undefined, photos: readonly string[] | undefined): string {
+  const listed = (photos || []).find((src) => {
+    const path = src.split("?")[0] || "";
+    return path.startsWith("/photos/buildings/") && !path.includes("placeholder") && !isRejectedStorefrontSrc(path);
+  });
+  if (listed) return listed.split("?")[0] || "";
+  const safe = String(id || "").trim();
+  if (!/^[a-z]{2}-[a-z0-9-]+$/i.test(safe)) return "";
+  const candidate = `/photos/buildings/${safe}.jpg`;
+  if (isRejectedStorefrontSrc(candidate)) return "";
+  return candidate;
+}
+
 export function isOfficialBuildingPhoto(src: string | undefined): boolean {
   return Boolean(src && src.startsWith("/photos/buildings/") && !src.includes("..") && !src.includes("-logo"));
 }

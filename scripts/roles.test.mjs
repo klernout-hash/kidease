@@ -74,7 +74,7 @@ test("admin role unlocks all four desks; a daycare account gets only Daycare", (
   assert.equal(landingPath(["admin", "support", "provider", "parent"]), "/admin");
   assert.equal(landingPath(["support", "parent"]), "/support");
   assert.equal(landingPath(["provider", "parent"]), "/provider");
-  assert.equal(landingPath(["parent"]), "/parent");
+  assert.equal(landingPath(["parent"]), "/");
   assert.equal(showDeskSwitcher(["parent"]), false);
   assert.equal(showDeskSwitcher(["provider", "parent"]), false);
   assert.equal(showDeskSwitcher(["provider", "parent"], "provider"), false);
@@ -181,22 +181,22 @@ test("post-login dest honors /parent for admin instead of dumping them on Provid
   );
   assert.equal(
     resolvePostLoginPath({ role: "parent", desks: adminDesks }),
-    "/parent",
+    "/",
   );
   assert.equal(
     resolvePostLoginPath({ role: "provider", desks: adminDesks }),
     "/provider",
   );
   assert.equal(resolvePostLoginPath({ desks: adminDesks }), "/admin");
-  assert.equal(resolvePostLoginPath({ role: "parent", sticky: "admin" }), "/parent");
+  assert.equal(resolvePostLoginPath({ role: "parent", sticky: "admin" }), "/");
   assert.equal(resolvePostLoginPath({ role: "provider", sticky: "admin" }), "/provider");
-  assert.equal(resolvePostLoginPath({ next: "/admin", role: "parent" }), "/parent");
+  assert.equal(resolvePostLoginPath({ next: "/admin", role: "parent" }), "/");
   assert.equal(resolvePostLoginPath({ next: "/support", desk: "provider" }), "/provider");
   assert.equal(resolvePostLoginPath({ next: "/admin" }), "/admin");
   assert.equal(resolvePostLoginPath({ next: "/search", desks: ["parent"] }), "/search");
   assert.equal(resolvePostLoginPath({ next: "/login?next=/parent", desks: adminDesks }), "/parent");
   assert.equal(resolvePostLoginPath({ next: "/verify-2fa?next=/provider" }), "/provider");
-  assert.equal(resolvePostLoginPath({ next: "/", role: "parent" }), "/parent");
+  assert.equal(resolvePostLoginPath({ next: "/", role: "parent" }), "/");
   assert.equal(resolvePostLoginPath({}), "/parent");
   assert.equal(sanitizePostLoginNext("/login"), null);
   assert.equal(sanitizePostLoginNext("//evil.example"), null);

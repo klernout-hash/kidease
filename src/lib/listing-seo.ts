@@ -38,6 +38,7 @@ const DEFAULT_OG_IMAGE = `${SITEMAP_ORIGIN}/og.jpg`;
 export type ListingSeoLocale = "en" | "fr";
 
 export type ListingSeoSource = {
+  id?: string | null;
   slug?: string | null;
   name?: string | null;
   nameFr?: string | null;
