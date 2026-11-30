@@ -24,15 +24,10 @@ export function turnstileSecretKey() {
   return env("TURNSTILE_SECRET_KEY");
 }
 
-export function isProductionRuntime() {
-  return env("VERCEL_ENV") === "production";
-}
-
 export function currentTurnstileMode() {
   return turnstileMode({
     siteKey: turnstileSiteKey(),
     secretKey: turnstileSecretKey(),
-    production: isProductionRuntime(),
   });
 }
 

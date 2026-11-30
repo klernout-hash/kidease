@@ -86,12 +86,8 @@ describe("Turnstile siteverify", () => {
     assert.equal(readTurnstileTokenFromBody({ email: "a@b.c" }), "");
   });
 
-  it("skips when mode is off or optional without a token", async () => {
+  it("skips only when mode is off; enforce refuses a missing token", async () => {
     assert.deepEqual(await verifyTurnstileResponse({ token: "", secret: "s", mode: "off" }), {
-      ok: true,
-      skipped: true,
-    });
-    assert.deepEqual(await verifyTurnstileResponse({ token: "", secret: "s", mode: "optional" }), {
       ok: true,
       skipped: true,
     });
@@ -191,23 +187,36 @@ describe("Turnstile siteverify", () => {
     assert.equal(calls, 1);
   });
 
-  it("fails open in optional mode when siteverify rejects", async () => {
+  it("refuses a rejected token instead of failing open", async () => {
     const result = await verifyTurnstileResponse({
       token: "bad",
       secret: "s",
-      mode: "optional",
+      mode: "enforce",
       fetch: async () => jsonResponse({ success: false, "error-codes": ["invalid-input-response"] }),
     });
-    assert.equal(result.ok, true);
-    assert.equal(result.skipped, true);
+    assert.equal(result.ok, false);
+    assert.equal(result.skipped, false);
+  });
+
+  it("refuses when siteverify is unreachable", async () => {
+    const result = await verifyTurnstileResponse({
+      token: "network-down",
+      secret: "s",
+      mode: "enforce",
+      retryDelayMs: 1,
+      fetch: async () => {
+        throw new Error("offline");
+      },
+    });
+    assert.equal(result.ok, false);
   });
 });
 
 describe("Turnstile login surfaces and production gate", () => {
-  it("enforces only in production when both keys are set", () => {
-    assert.equal(turnstileMode({ siteKey: "", secretKey: "", production: true }), "off");
-    assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret", production: false }), "optional");
-    assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret", production: true }), "enforce");
+  it("enforces on every host, including previews, when both keys are set", () => {
+    assert.equal(turnstileMode({ siteKey: "", secretKey: "" }), "off");
+    assert.equal(turnstileMode({ siteKey: "site", secretKey: "" }), "off");
+    assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret" }), "enforce");
   });
 
   it("mounts a visible managed widget on parent, daycare, admin, FR, and reauth password paths", () => {
