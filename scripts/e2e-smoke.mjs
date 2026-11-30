@@ -353,11 +353,11 @@ async function openAppMenu(page) {
 }
 
 async function openWebsiteMenu(page) {
-  const trigger = page.locator(HEADER_MENU_SELECTOR).first();
-  if ((await pageIsDesk(page)) && (await trigger.isVisible().catch(() => false))) {
+  if (await pageIsDesk(page)) {
     await openAppMenu(page);
     return;
   }
+  const trigger = page.locator(HEADER_MENU_SELECTOR).first();
   if (!(await trigger.isVisible().catch(() => false))) {
     const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
     await page.goto(new URL(`${prefix}/about`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
@@ -457,7 +457,7 @@ async function upgradePlaces(page) {
   let drawer = "";
   const menu = page.locator(HEADER_MENU_SELECTOR);
   const desk = (await pageIsDesk(page)) || bareSmokePath(page.url()) === "/menu";
-  if (desk && ((await menu.isVisible().catch(() => false)) || bareSmokePath(page.url()) === "/menu")) {
+  if (desk) {
     const back = page.url();
     await openAppMenu(page);
     const row = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
@@ -841,12 +841,14 @@ async function runRoleFixture(page, base) {
     const deskBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
     await deskBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const deskBadgeText = ((await deskBadge.innerText().catch(() => "")) || "").trim();
-    const rail = await page.locator('[data-ke="app-tab-bar"]').evaluate((bar) => {
+    const bottomBar = await page.locator('[data-ke="app-tab-bar"]').evaluate((bar) => {
       const box = bar.getBoundingClientRect();
-      return box.width < 160 && box.height > window.innerHeight * 0.7;
+      const pill = bar.querySelector(":scope > div");
+      const display = pill ? getComputedStyle(pill).display : "";
+      return box.height < window.innerHeight * 0.5 && box.bottom >= window.innerHeight - 2 && box.width >= window.innerWidth * 0.8 && display === "grid";
     }).catch(() => false);
-    record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && oldSidebar === 0 && rail && /^(\d+|99\+)$/.test(deskBadgeText), {
-      note: `avatar=${headerAvatar} switcher=${switcherDesktop} sidebar=${oldSidebar} rail=${rail} explore=${homeHref} badge=${deskBadgeText}`,
+    record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && oldSidebar === 0 && bottomBar && /^(\d+|99\+)$/.test(deskBadgeText), {
+      note: `avatar=${headerAvatar} switcher=${switcherDesktop} sidebar=${oldSidebar} bottom=${bottomBar} explore=${homeHref} badge=${deskBadgeText}`,
     });
     const parentTabs = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     record(

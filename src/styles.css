@@ -2198,21 +2198,21 @@ html[data-channel="website"] .ke-web-grid > article {
 
 dialog.msv2-dialog {
   margin: 0;
-  margin-top: auto;
   max-height: calc(100dvh - 2.5rem);
   overflow: hidden;
   width: 100%;
   max-width: 100%;
   border: 0;
-  /* Left and right padding come from the class list: the safe insets on a phone. */
   padding-block: 0;
-  background: var(--color-bg);
+  background: transparent;
   color: var(--color-fg);
-  border-radius: 1.5rem 1.5rem 0 0;
-  animation: msv2-rise 300ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  border-radius: 0;
+  animation: msv2-drop 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 dialog.msv2-dialog::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(246 248 253 / 0.45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 /* Tablet and the inner foldable display: a centred sheet, not a full-bleed one.
    The sheet is portalled to <body>, so it stays visible when a phone unfolds. */
@@ -2225,11 +2225,13 @@ dialog.msv2-dialog::backdrop {
     border-radius: 1.5rem;
   }
 }
-@keyframes msv2-rise {
+@keyframes msv2-drop {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(-1.25rem);
   }
   to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -3063,8 +3065,11 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 }
 /* This file's space is about 0.17em. A normal word space is closer to 0.28em,
    and the heading tracking makes the gap look like the words ran together. */
-/* Listing and the provider editor are the surfaces this change owns.
-   The font's space is about 0.17em. Keep the correction off the rest of the site. */
+/* The font's space is about 0.17em. Desk pages use the same correction so
+   "Sign in", "For daycares", and "City or postal code" stay separate words. */
+html[data-desk="1"] :where(body, button, a, input, textarea, select, label, p, span, h1, h2, h3, li) {
+  word-spacing: 0.22em;
+}
 .ke-listing-page,
 [data-ke="host-listings"],
 [data-ke="host-editor"],
@@ -3750,6 +3755,20 @@ dialog.msv2-dialog,
   background-color: color-mix(in srgb, var(--color-bg) 92%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   backdrop-filter: blur(16px) saturate(180%);
+}
+/* Open search is a top overlay. The blur sits on the backdrop, over the tab bar.
+   The dialog itself stays clear so the Where / When / Who cards read on top. */
+dialog.msv2-dialog {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .ke-avatar,
 [data-ke="header-avatar"] .rounded-full,

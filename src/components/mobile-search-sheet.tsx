@@ -563,7 +563,7 @@ function SearchSheet({
       data-ke="msv2-sheet"
       data-step={draft.step}
       className={cn(
-        "msv2-dialog fixed inset-x-0 bottom-0 z-50 m-0 w-full max-w-none rounded-t-3xl border-0 bg-bg py-0 pl-[var(--ke-safe-left,0px)] pr-[var(--ke-safe-right,0px)] text-fg shadow-card md:px-0",
+        "msv2-dialog fixed inset-0 z-50 m-0 h-dvh w-full max-w-none rounded-none border-0 bg-transparent p-0 text-fg shadow-none",
         reduce ? "motion-reduce:transition-opacity" : "transition-transform duration-300",
       )}
       onCancel={(event) => {
@@ -571,19 +571,19 @@ function SearchSheet({
         close();
       }}
     >
-      <div className="flex max-h-[inherit] flex-col">
-        <div className="flex shrink-0 justify-end px-4 pt-4">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="flex shrink-0 justify-end">
           <button
             type="button"
             data-ke="msv2-close"
-            className="grid size-12 place-items-center rounded-full bg-bg shadow-card"
+            className="grid size-11 min-h-11 min-w-11 place-items-center rounded-full bg-white shadow-card"
             aria-label={t("msv2Close")}
             onClick={close}
           >
             <X className="size-5" />
           </button>
         </div>
-        <div className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3">
+        <div className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 flex-1 pt-3">
           <StepCard
             open={draft.step === "where"}
             title={t("msv2Where")}
@@ -786,7 +786,7 @@ function SearchSheet({
             <p className="sr-only">{childTotal(draft.counts)}</p>
           </StepCard>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-bg px-4 py-3 max-md:pb-[calc(0.75rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-transparent bg-transparent px-1 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             className="min-h-12 px-2 text-base font-semibold underline"
@@ -857,7 +857,7 @@ function StepCard({
       <button
         type="button"
         data-ke="msv2-closed"
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-bg px-4 text-left shadow-card"
+        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-white px-5 text-left shadow-card"
         onClick={onOpen}
       >
         <span className="text-base font-semibold text-fg">{title}</span>
@@ -868,7 +868,7 @@ function StepCard({
     );
   }
   return (
-    <section data-ke="msv2-open" className="rounded-3xl bg-bg p-4 shadow-card" aria-labelledby={titleId}>
+    <section data-ke="msv2-open" className="rounded-[1.5rem] bg-white p-4 shadow-card" aria-labelledby={titleId}>
       <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>
