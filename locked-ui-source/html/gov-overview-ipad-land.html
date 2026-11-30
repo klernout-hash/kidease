@@ -1,0 +1,154 @@
+<!doctype html><html><head><meta charset="utf-8"><title>gov-overview-ipad-land</title><style>
+:root{
+ --brand:#1A3790; --brand2:#2B4FD8; --brand3:#5B7BFF; --tint:#EBF0FF; --tint2:#F4F7FF;
+ --ink:#0D1433; --ink2:#4B5675; --ink3:#8A93AD; --line:#E7EBF4; --bg:#F6F8FD; --card:#FFFFFF;
+ --mint:#0E9F6E; --mintT:#E2F7EE; --sun:#D98A00; --sunT:#FFF3D6; --coral:#E5553B; --coralT:#FFEBE5;
+ --lilac:#6E4FF0; --lilacT:#EFEAFF; --sky:#0F86C9; --skyT:#E1F3FC;
+ --r-xl:28px; --r-lg:22px; --r-md:16px; --r-sm:12px;
+ --sh1:0 1px 2px rgba(13,20,51,.05),0 4px 14px rgba(13,20,51,.06);
+ --sh2:0 2px 6px rgba(13,20,51,.06),0 14px 36px rgba(13,20,51,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.device{position:relative;overflow:hidden;background:var(--bg)}
+.ic{flex:none;display:block}
+/* status bars */
+.sb-ios{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:14px 34px 0 44px;font-weight:700;font-size:16.5px;z-index:50}
+.sb-ios .r{display:flex;gap:6px;align-items:center}
+.sb-ipad{position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:600;font-size:13px;z-index:50}
+.sb-and{position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:600;font-size:13px;z-index:50;color:var(--ink)}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#0D1433;z-index:60}
+.and-nav{position:absolute;bottom:0;left:0;right:0;height:44px;display:flex;justify-content:center;gap:120px;align-items:center;background:rgba(246,248,253,.92);z-index:60;color:#2b3350}
+.batt{width:27px;height:13px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.batt:after{content:'';position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:70%;background:currentColor;border-radius:1.5px}
+/* type */
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink2)}
+.h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+.h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.h3{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.muted{color:var(--ink2)} .faint{color:var(--ink3)}
+.sm{font-size:13px} .xs{font-size:11.5px}
+.row{display:flex;align-items:center} .gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh1)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.sm{height:24px;padding:0 9px;font-size:11.5px;gap:5px}
+.c-mint{background:var(--mintT);color:var(--mint)} .c-sun{background:var(--sunT);color:var(--sun)} .c-coral{background:var(--coralT);color:var(--coral)}
+.c-lilac{background:var(--lilacT);color:var(--lilac)} .c-brand{background:var(--tint);color:var(--brand2)} .c-sky{background:var(--skyT);color:var(--sky)}
+.c-grey{background:#EEF1F7;color:var(--ink2)} .c-white{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;position:relative;flex:none}
+.pulse:after{content:'';position:absolute;inset:-4px;border-radius:50%;background:currentColor;opacity:.22}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn.pri{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;box-shadow:0 6px 18px rgba(43,79,216,.35)}
+.btn.sec{background:var(--tint);color:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.white{background:#fff;color:var(--brand)}
+.btn.s{height:36px;padding:0 14px;font-size:13.5px}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:var(--sh1);position:relative;flex:none}
+.badge{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+.g1{background:linear-gradient(135deg,#5B7BFF,#2B4FD8)} .g2{background:linear-gradient(135deg,#FFB454,#F07A3B)} .g3{background:linear-gradient(135deg,#3DD6A0,#0E9F6E)}
+.g4{background:linear-gradient(135deg,#B49BFF,#6E4FF0)} .g5{background:linear-gradient(135deg,#5CC8F5,#0F86C9)} .g6{background:linear-gradient(135deg,#FF8FA3,#E5553B)}
+.brandmark{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--brand);letter-spacing:-.4px}
+.brandmark img{height:28px}
+/* floating tab bar (phone) */
+.tabbar{position:absolute;left:14px;right:14px;bottom:26px;height:68px;border-radius:26px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(13,20,51,.14),inset 0 0 0 1px rgba(255,255,255,.7);display:flex;justify-content:space-around;align-items:center;z-index:40;padding:0 6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink3);width:64px;position:relative;white-space:nowrap;letter-spacing:-.1px}
+.tab .pill{width:52px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.tab.on{color:var(--brand)} .tab.on .pill{background:var(--tint);color:var(--brand2)}
+.tab .nb{position:absolute;top:-2px;right:8px;min-width:17px;height:17px;border-radius:9px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
+.fade-bottom{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom,rgba(246,248,253,0),rgba(246,248,253,.95) 65%);z-index:30;pointer-events:none}
+/* tablet rail */
+.rail{position:absolute;left:14px;width:88px;border-radius:28px;background:#fff;box-shadow:var(--sh2);display:flex;flex-direction:column;align-items:center;padding:18px 0 14px;z-index:40}
+.rail .logo{width:34px;margin-bottom:22px}
+.rail .tab{width:80px;text-align:center;margin-bottom:12px;font-size:11.5px}
+.rail .tab .pill{width:56px;height:38px;border-radius:14px}
+.rail .spacer{flex:1}
+.main{position:absolute;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:12px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;height:46px;padding:0 18px;box-shadow:var(--sh1);color:var(--ink3);font-size:14.5px;font-weight:500}
+.switcher{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;height:46px;padding:0 14px 0 6px;box-shadow:var(--sh1);font-weight:700;font-size:14.5px;white-space:nowrap}
+.switcher .av{width:34px;height:34px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center}
+.switcher .av img{height:20px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.link{color:var(--brand2);font-weight:700;font-size:14px}
+.ph{background-size:cover;background-position:center}
+.glass{background:rgba(255,255,255,.88);backdrop-filter:blur(10px)}
+.roster>div:first-child,.nxt>div:nth-child(2){border-top:0!important}
+.sample{position:absolute;z-index:70;font-size:10px;font-weight:700;letter-spacing:.2px;color:var(--ink3);background:rgba(255,255,255,.8);padding:3px 8px;border-radius:8px}
+</style></head><body><div class="device" style="width:1133px;height:744px"><div class="sb-ipad"><span>9:41&nbsp;&nbsp;Mon Nov 30</span><span class="row gap6"><svg class="ic " style="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 20h.01" />
+  <path d="M2 8.82a15 15 0 0 1 20 0" />
+  <path d="M5 12.859a10 10 0 0 1 14 0" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+</svg><span>100%</span><span class="batt" style="width:24px;height:12px"></span></span></div><div class="main" style="left:0;right:0;top:26px;bottom:0;padding:12px 22px 118px 22px"><div class="topbar"><div class="switcher" style="padding-left:14px"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 18v-7" />
+  <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />
+  <path d="M14 18v-7" />
+  <path d="M18 18v-7" />
+  <path d="M3 22h18" />
+  <path d="M6 18v-7" />
+</svg>Government desk<svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 9 6 6 6-6" />
+</svg></div><div class="search grow"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg>Search licensed centres</div><div class="iconbtn"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</svg><span class="badge"></span></div></div>
+<div class="row between" style="margin:18px 0 16px"><div><div class="eyebrow">Week of Nov 30</div><div class="h1" style="margin-top:2px">Overview</div></div><div class="row gap10"><span class="chip c-sun"><svg class="ic " style="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" />
+</svg>Sample data · not real figures</span><span class="btn ghost s" style="height:42px">Winnipeg region<svg class="ic " style="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 9 6 6 6-6" />
+</svg></span></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"><div class="card" style="padding:16px 18px;border-radius:22px"><div class="sm muted" style="font-weight:700">Licensed centres</div><div style="font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px">412</div><span class="chip sm c-mint" style="margin-top:6px">+3 this month</span></div><div class="card" style="padding:16px 18px;border-radius:22px"><div class="sm muted" style="font-weight:700">Open spaces now</div><div style="font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px">385</div><span class="chip sm c-brand" style="margin-top:6px">Live from listings</span></div><div class="card" style="padding:16px 18px;border-radius:22px"><div class="sm muted" style="font-weight:700">Inspections due</div><div style="font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px">17</div><span class="chip sm c-sun" style="margin-top:6px">Next 30 days</span></div><div class="card" style="padding:16px 18px;border-radius:22px"><div class="sm muted" style="font-weight:700">Follow-ups open</div><div style="font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px">4</div><span class="chip sm c-coral" style="margin-top:6px">2 past due</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-top:14px">
+<div style="display:flex;flex-direction:column;gap:14px"><div class="card" style="padding:16px 18px"><div class="row between"><div class="h3">Spaces by age</div><div class="row gap8 xs" style="font-weight:700"><span class="row gap4"><span class="dot" style="color:var(--brand2)"></span>Filled</span><span class="row gap4"><span class="dot" style="color:#3DD6A0"></span>Open</span></div></div><div class="row gap10" style="margin-top:12px"><div style="width:80px;font-weight:700;font-size:13.5px">Infant</div><div class="grow" style="height:12px;border-radius:6px;background:#EEF1F7;overflow:hidden;display:flex"><div style="width:88%;background:var(--brand2)"></div><div style="width:4%;background:#7CF0C4"></div></div><div style="width:64px;text-align:right;font-weight:800;font-size:13px">31 open</div></div><div class="row gap10" style="margin-top:12px"><div style="width:80px;font-weight:700;font-size:13.5px">Toddler</div><div class="grow" style="height:12px;border-radius:6px;background:#EEF1F7;overflow:hidden;display:flex"><div style="width:80%;background:var(--brand2)"></div><div style="width:9%;background:#7CF0C4"></div></div><div style="width:64px;text-align:right;font-weight:800;font-size:13px">64 open</div></div><div class="row gap10" style="margin-top:12px"><div style="width:80px;font-weight:700;font-size:13.5px">Preschool</div><div class="grow" style="height:12px;border-radius:6px;background:#EEF1F7;overflow:hidden;display:flex"><div style="width:74%;background:var(--brand2)"></div><div style="width:14%;background:#7CF0C4"></div></div><div style="width:64px;text-align:right;font-weight:800;font-size:13px">102 open</div></div><div class="row gap10" style="margin-top:12px"><div style="width:80px;font-weight:700;font-size:13.5px">School-age</div><div class="grow" style="height:12px;border-radius:6px;background:#EEF1F7;overflow:hidden;display:flex"><div style="width:61%;background:var(--brand2)"></div><div style="width:22%;background:#7CF0C4"></div></div><div style="width:64px;text-align:right;font-weight:800;font-size:13px">188 open</div></div></div>
+<div class="card nxt" style="padding:14px 18px 4px"><div class="h3" style="margin-bottom:4px">Reports ready</div><div class="row gap10" style="padding:9px 0;border-top:1px solid var(--line)"><div style="width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center" class="c-brand"><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></div><div class="grow" style="font-weight:700;font-size:13.5px">November spaces summary</div><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</svg></div><div class="row gap10" style="padding:9px 0;border-top:1px solid var(--line)"><div style="width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center" class="c-brand"><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></div><div class="grow" style="font-weight:700;font-size:13.5px">Inspection follow-ups</div><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</svg></div></div></div>
+<div class="card" style="padding:16px 18px 4px"><div class="row between" style="margin-bottom:6px"><div class="h3">Inspections</div><span class="link sm">Export CSV</span></div><div class="row xs faint" style="font-weight:700;padding-bottom:6px"><div style="flex:2.2">Centre</div><div style="flex:1">Area</div><div style="flex:1.2">Inspection</div><div style="flex:1.2">Status</div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Little Maple Early Learning</div><div style="flex:1" class="muted">Osborne</div><div style="flex:1.2" class="muted">Oct 12, 2026</div><div style="flex:1.2"><span class="chip sm c-mint">Passed</span></div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Riverbend Children’s Centre</div><div style="flex:1" class="muted">St. Vital</div><div style="flex:1.2" class="muted">Dec 4, 2026</div><div style="flex:1.2"><span class="chip sm c-sun">Due in 5 days</span></div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Northgate Home Daycare</div><div style="flex:1" class="muted">North End</div><div style="flex:1.2" class="muted">Nov 2, 2026</div><div style="flex:1.2"><span class="chip sm c-coral">Follow-up open</span></div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Prairie Sun Preschool</div><div style="flex:1" class="muted">Transcona</div><div style="flex:1.2" class="muted">Sep 28, 2026</div><div style="flex:1.2"><span class="chip sm c-mint">Passed</span></div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Maple Leaf Nursery School</div><div style="flex:1" class="muted">Fort Garry</div><div style="flex:1.2" class="muted">Dec 9, 2026</div><div style="flex:1.2"><span class="chip sm c-brand">Scheduled</span></div></div><div class="row" style="padding:11px 0;border-top:1px solid var(--line);font-size:14px"><div style="flex:2.2;font-weight:700">Kildonan Kids Co-op</div><div style="flex:1" class="muted">Kildonan</div><div style="flex:1.2" class="muted">Aug 30, 2026</div><div style="flex:1.2"><span class="chip sm c-mint">Passed</span></div></div></div></div></div><div class="fade-bottom"></div><div class="tabbar" style="left:20px;right:20px;bottom:22px"><div class="tab on"><div class="pill"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M18 17V9" />
+  <path d="M13 17V5" />
+  <path d="M8 17v-3" />
+</svg></div>Overview</div><div class="tab "><div class="pill"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 12h4" />
+  <path d="M10 8h4" />
+  <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+  <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+</svg></div>Centres</div><div class="tab "><div class="pill"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" />
+</svg></div>Inspections</div><div class="tab "><div class="pill"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></div>Reports</div><div class="tab "><div class="pill"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</svg></div>Menu</div></div><div class="home-ind" style="width:200px"></div></div></body></html>
