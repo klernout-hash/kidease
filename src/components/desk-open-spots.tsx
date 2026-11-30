@@ -1,15 +1,9 @@
 import { Map } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
-import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { DaycareCard } from "@/components/daycare-card";
 import { DeskSpotMap } from "@/components/desk-spot-map";
-import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { useCopy } from "@/lib/use-copy";
 import type { DaycareCard as Card } from "@/lib/types";
-
-function hasVerifiedPhoto(item: Card): boolean {
-  return (item.photos || []).some((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
-}
 
 /**
  * Desk Explore spots. Phone keeps a Map link and the listing card.
@@ -25,16 +19,12 @@ export function DeskOpenSpots({
   placeLabel?: string | null;
 }) {
   const { t, locale } = useCopy();
-  const rows = items
-    .filter((item) => item.slug)
-    .slice()
-    .sort((a, b) => Number(hasVerifiedPhoto(b)) - Number(hasVerifiedPhoto(a)))
-    .slice(0, 4);
+  const rows = items.filter((item) => item.slug).slice(0, 8);
   const city = (placeLabel || "").split(",")[0].trim();
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
     <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
-      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.4rem] ring-1 ring-border" data-ke="desk-map">
+      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.6rem] ring-1 ring-border min-[700px]:h-[10.5rem] min-[1100px]:h-[3rem]" data-ke="desk-map">
         <DeskSpotMap items={rows} />
         <a
           href={searchHref}

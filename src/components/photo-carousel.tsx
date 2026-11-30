@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
-import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
+import { catalogueBuildingOnDisk, isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { healMediaUrl, isFailedPhotoUrl, isStockListingPhoto } from "@/lib/listing-photo";
+import { R2_PUBLIC_MEDIA_ORIGIN } from "@/lib/photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { cn } from "@/lib/utils";
+
+/** Local JPEG when this checkout has the file. Otherwise the public media host, same object live cards use. */
+function cardPhotoSrc(src: string): string {
+  const path = src.split("?")[0] || "";
+  if (path.startsWith("/photos/buildings/") && (isMissingCatalogueBuilding(path) || !catalogueBuildingOnDisk(path))) {
+    return `${R2_PUBLIC_MEDIA_ORIGIN}${path}`;
+  }
+  return src;
+}
 
 export function PhotoCarousel({
   photos,
@@ -27,11 +37,12 @@ export function PhotoCarousel({
       (p) =>
         p &&
         !p.includes("-logo") &&
+        !p.includes("/photos/wpg/") &&
         isRealListingPhoto(p) &&
         !isStockListingPhoto(p) &&
-        !isMissingCatalogueBuilding(p) &&
         !isFailedPhotoUrl(p),
-    );
+    )
+    .map(cardPhotoSrc);
   const list = slides;
   const [i, setI] = useState(0);
 

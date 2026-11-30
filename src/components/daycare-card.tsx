@@ -40,6 +40,7 @@ import {
   honestVacancy,
   liveLookingGaps,
 } from "@/lib/now-loops";
+import { liveBuildingPhoto } from "@/lib/listing-photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { MIN_REVIEW_COUNT } from "@/lib/quality";
 import { parentRatingShown } from "@/lib/review-reports";
@@ -275,8 +276,15 @@ export const DaycareCard = memo(function DaycareCard({
         labelFar: farAway || labelFar,
       }),
   });
-  const photos = (Array.isArray(item.photos) ? item.photos : []).filter((p) => p && !p.includes("-logo"));
-  const hollowPhoto = !photos.some((p) => isRealListingPhoto(p));
+  const listedPhotos = (Array.isArray(item.photos) ? item.photos : []).filter((p) => p && !p.includes("-logo"));
+  const building = liveBuildingPhoto(item.id, listedPhotos);
+  const photos = building && !listedPhotos.includes(building) ? [building, ...listedPhotos] : listedPhotos;
+  const hollowPhoto = !photos.some((p) => isRealListingPhoto(p) && !p.includes("/photos/wpg/"));
+  const provinceCode = (item.province || "").trim().toUpperCase();
+  const licensedHere =
+    Boolean(provinceCode && item.licenseNumber) &&
+    (item.licenseStatus === "matched" || item.registryMatchState === "matched") &&
+    String(item.amenities || "").toLowerCase().includes("licensed");
 
   const license = publicLicenseBadge(item);
   const cardTrust = trustBadgesFor(item, "card");
@@ -347,6 +355,11 @@ export const DaycareCard = memo(function DaycareCard({
             showLivePill={showLivePill}
             licenseWarning={licenseWarning}
           />
+          {licensedHere ? (
+            <span className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
+              {locale === "fr" ? "Permis" : "Licensed"} · {provinceCode}
+            </span>
+          ) : null}
           {parentActions ? <SaveListingButton daycareId={item.id} /> : null}
         </div>
         <ListingAnchor slug={item.slug} data-ke="card-view-details" label={`${t("viewDetails")} · ${name}`} className="mt-2 flex min-h-11 flex-1 flex-col text-inherit no-underline">

@@ -40,7 +40,7 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
   const pills: Pill[] = [];
   rows.forEach((item, index) => {
     const vacancy = honestVacancy(item);
-    const x = 16 + ((item.lng - minLng) / lngSpan) * 62;
+    const x = Math.min(58, 16 + ((item.lng - minLng) / lngSpan) * 48);
     const y = 28 + ((maxLat - item.lat) / latSpan) * 44;
     const id = item.id || item.slug || String(index);
     if (index === 0) {
