@@ -1,21 +1,21 @@
-import { lazy, Suspense } from "react";
+import { Map } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { DaycareCard } from "@/components/daycare-card";
+import { DeskSpotMap } from "@/components/desk-spot-map";
 import { useCopy } from "@/lib/use-copy";
 import type { DaycareCard as Card } from "@/lib/types";
 
-const HomeMap = lazy(() => import("@/components/map-view").then((m) => ({ default: m.MapView })));
-
-/** Desk Explore: a real map and the real listings under the search, not the category rails. */
+/**
+ * Desk Explore spots. Phone keeps a Map link and the listing card.
+ * Tablet and landscape show the stylized spot map, then the cards.
+ */
 export function DeskOpenSpots({
   items,
-  origin,
-  radiusKm,
   placeLabel,
 }: {
   items: Card[];
-  origin: { lat: number; lng: number };
-  radiusKm: number;
+  origin?: { lat: number; lng: number };
+  radiusKm?: number;
   placeLabel?: string | null;
 }) {
   const { t, locale } = useCopy();
@@ -23,30 +23,29 @@ export function DeskOpenSpots({
   const city = (placeLabel || "").split(",")[0].trim();
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
-    <section data-ke="desk-spots" className="pb-2">
-      <div className="mb-2 flex items-baseline justify-between gap-3">
+    <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">
           {city ? `${t("sortOpen")} in ${city}` : t("sortOpen")}
         </h2>
-      </div>
-      <div className="relative mb-3 overflow-hidden rounded-2xl ring-1 ring-border" data-ke="desk-map">
-        <Suspense fallback={<div className="h-full bg-[#E7EEF8]" aria-hidden="true" />}>
-          <HomeMap
-            items={rows}
-            itemsOnly
-            origin={origin}
-            radiusKm={radiusKm}
-            placeLabel={placeLabel}
-            onSelect={() => {
-              window.location.assign(searchHref);
-            }}
-          />
-        </Suspense>
         <a
           href={searchHref}
-          className="absolute bottom-2 right-2 z-[500] inline-flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border"
+          data-ke="desk-map-link"
+          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#1A3790]"
         >
-          {t("fullMapExplore")}
+          <Map className="size-4" aria-hidden="true" />
+          {t("map")}
+        </a>
+      </div>
+      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.4rem] ring-1 ring-border" data-ke="desk-map">
+        <DeskSpotMap items={rows} />
+        <a
+          href={searchHref}
+          data-ke="desk-full-map"
+          className="absolute bottom-2 right-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border"
+        >
+          <Map className="size-4" aria-hidden="true" />
+          {locale === "fr" ? "Carte complète" : "Full map"}
         </a>
       </div>
       <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">

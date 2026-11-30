@@ -627,7 +627,6 @@ export function ParentDesk({
   }
   const showParentPlus = Boolean(desksReady && desks?.subscriptionsEnabled === true && canBuyParentUpgrade(upgradeBuyer));
   const activeChild = children.find((c) => c.id === childFocus) ?? children[0] ?? null;
-  const origin = useAppStore((state) => state.origin);
 
   return (
     <DeskShell desk="parent" active={tab === "subscription" ? "upgrade" : tab} onSelect={selectTab}>

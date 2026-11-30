@@ -622,10 +622,12 @@ function SearchSheet({
                     if (locationConsent === "granted") void chooseNearMe();
                     else setAskLocation(true);
                   },
-                  cities: cities.flatMap(({ q, label }) => {
-                    const hit = geocode(q || label);
-                    return hit ? [{ ...hit, label: q || label }] : [];
-                  }),
+                  cities: recent.length
+                    ? []
+                    : cities.flatMap(({ q, label }) => {
+                        const hit = geocode(q || label);
+                        return hit ? [{ ...hit, label: q || label }] : [];
+                      }),
                 }}
               />
             </div>
@@ -637,9 +639,8 @@ function SearchSheet({
             {locationError ? <p id={`${whereId}-error`} role="alert" className="mt-2 text-sm text-danger">{t("searchWhereNotFound")}</p> : null}
             {recent.length ? (
               <div className="mt-3 space-y-1" data-ke="msv2-recents">
-                <p className="px-1 text-base font-semibold text-muted">{t("recentSearches")}</p>
                 {recent.map((item) => (
-                  <ListButton key={`${item.where}-${item.at}`} label={item.where}
+                  <ListButton key={`${item.where}-${item.at}`} label={item.where} hint={locale === "fr" ? "Récent" : "Recent"}
                     onClick={() => {
                       setPlace(undefined);
                       setLocationError(false);
