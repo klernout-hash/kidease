@@ -776,8 +776,21 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
         </>
       ) : tab === "queue" ? (
         <>
-          <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
-          <div role="group" aria-label="Filter this list" className="mt-3 flex gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
+          <div data-ke="admin-overview">
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
+            <p className="mt-1 text-sm text-muted">
+              {queueLoading || queueUnavailable ? "The queue is still loading." : `${counts.waiting} waiting. Other counts on this page are the live ones.`}
+            </p>
+          </div>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
+            <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
+              <input type="checkbox" checked={showQaFixtures} onChange={(e) => setQaFixtures(e.target.checked)} />
+              Show QA fixtures{qaCount ? ` · ${qaCount}` : ""}
+            </label>
+          </div>
+          <div role="group" aria-label="Filter this list" className="mt-3 flex flex-wrap gap-1 rounded-full bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
             <Stat compact label={t("adminStatWaiting")} value={queueStat(counts.waiting)} accent={stat === "waiting"} filterId="waiting" onSelect={() => onSelectStat("waiting")} />
             <Stat compact label={t("adminStatIncomplete")} value={queueStat(incompleteQueue.length)} accent={stat === "incomplete"} filterId="incomplete" onSelect={() => onSelectStat("incomplete")} />
             <Stat compact label={t("adminStatLive")} value={queueStat(counts.approved)} accent={stat === "live"} filterId="live" onSelect={() => onSelectStat("live")} />
@@ -796,14 +809,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <Stat compact label="Leads declined" value={leadCounts.declined} accent={stat === "leads-declined"} filterId="leads-declined" onSelect={() => onSelectStat("leads-declined")} />
             </div>
           </details>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
-            <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
-              <input type="checkbox" checked={showQaFixtures} onChange={(e) => setQaFixtures(e.target.checked)} />
-              Show QA fixtures{qaCount ? ` · ${qaCount}` : ""}
-            </label>
-          </div>
+          <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
           {!showQaFixtures && qaCount > 0 ? (
             <p className="mt-3 text-sm text-muted">
               {qaCount} QA fixture{qaCount === 1 ? "" : "s"} stay off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.

@@ -84,7 +84,7 @@ export function GovFrame({
       <a href="#gov-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2">
         {title}
       </a>
-      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4" data-ke="gov-header">
+      <header className="mx-auto hidden w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 [[data-desk=0]_&]:flex" data-ke="gov-header">
         <p className="font-display text-lg">KidEase</p>
         <div className="flex flex-wrap items-center gap-2">
           <GovHelp locale={locale} />
@@ -110,7 +110,7 @@ export function GovFrame({
           </button>
         </div>
       </header>
-      <nav className="mx-auto flex w-full flex-wrap gap-1 px-4 pt-2" aria-label={fr ? "Pages du bureau" : "Government desk pages"}>
+      <nav className="mx-auto hidden w-full flex-wrap gap-1 px-4 pt-2 [[data-desk=0]_&]:flex" aria-label={fr ? "Pages du bureau" : "Government desk pages"}>
         {GOV_MENU.map((item) => {
           const current = item.id === group;
           return (

@@ -583,7 +583,7 @@ function SearchSheet({
             <X className="size-5" />
           </button>
         </div>
-        <div className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 flex-1 pt-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-3 pt-3">
           <StepCard
             open={draft.step === "where"}
             title={t("msv2Where")}
@@ -675,6 +675,7 @@ function SearchSheet({
             placeholder={t("msv2AddDate")}
             onOpen={() => onChange(setStep(draft, "when"))}
           >
+            <div data-ke="msv2-when-body">
             <div className="mb-3 flex gap-2" role="tablist" aria-label={t("msv2When")}>
               <Tab
                 on={draft.dateFlex === "" || draft.dateFlex === "exact"}
@@ -718,6 +719,7 @@ function SearchSheet({
                   onClick={() => onChange({ ...draft, schedule: draft.schedule === id ? "" : id })}
                 />
               ))}
+            </div>
             </div>
           </StepCard>
 
@@ -859,7 +861,7 @@ function StepCard({
       <button
         type="button"
         data-ke="msv2-closed"
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-white px-5 text-left shadow-card"
+        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-left shadow-card"
         onClick={onOpen}
       >
         <span className="text-base font-semibold text-fg">{title}</span>
@@ -870,7 +872,7 @@ function StepCard({
     );
   }
   return (
-    <section data-ke="msv2-open" className="rounded-[1.5rem] bg-white p-4 shadow-card" aria-labelledby={titleId}>
+    <section data-ke="msv2-open" className="min-h-0 flex-1 overflow-y-auto rounded-[1.5rem] bg-white p-4 shadow-card" aria-labelledby={titleId}>
       <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>

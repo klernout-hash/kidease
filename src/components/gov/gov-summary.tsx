@@ -28,7 +28,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
           {data.items.map((item) => (
             <li key={item.leaf}>
-              <a href={govPageHref(locale, item.leaf)} className="flex h-full min-h-20 flex-col rounded-xl bg-surface p-3 ring-1 ring-border hover:bg-surface-2 touch-manipulation" data-ke="gov-summary-tile">
+              <a href={govPageHref(locale, item.leaf)} className="flex h-full min-h-24 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border hover:bg-surface-2 touch-manipulation" data-ke="gov-summary-tile">
                 <span className="font-display text-2xl tabular-nums">{item.state === "live" ? item.value?.toLocaleString(localeTag) ?? "—" : "—"}</span>
                 <span className="text-sm font-semibold">{govPageTitle(item.leaf, locale)}</span>
                 <span className="text-sm text-muted">
@@ -41,7 +41,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
       ) : <p className="text-sm text-muted" role="status">{unavailable}</p>}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
+        <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
           <h3 className="font-display text-lg">{fr ? "À traiter" : "Needs attention"}</h3>
           {data?.attention.length ? (
             <ul className="mt-2 divide-y divide-border">
@@ -64,7 +64,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
             <a href={changeHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{govPageTitle("change-requests", locale)}</a>
           </div>
         </section>
-        <section className="rounded-xl bg-surface p-4 ring-1 ring-border" data-ke="gov-data-request-queue">
+        <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-data-request-queue">
           <h3 className="font-display text-lg">{govPageTitle("data-requests", locale)}</h3>
           {data?.requests.length ? (
             <ul className="mt-2 divide-y divide-border">
