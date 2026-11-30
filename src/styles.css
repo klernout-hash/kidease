@@ -3153,7 +3153,8 @@ html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore
     display: grid;
   }
   html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-work-header"] {
-    padding-right: 3.75rem;
+    /* Avatar plus the menu button. 3.75rem only fitted the photo, so the menu covered the search and bell. */
+    padding-right: 7.5rem;
   }
 }
 html[data-desk="1"] main:has([data-ke="parent-signup"]) > div {
@@ -5021,6 +5022,14 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="menu-trigger"] {
 html[data-desk="1"] [data-ke="desk-work-header"] {
   padding-right: 7.5rem;
 }
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="desk-work-header"] summary.switcher {
+    max-width: 7.5rem !important;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] summary.switcher > span {
+    max-width: 5.25rem !important;
+  }
+}
 html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) > .ke-dense {
   padding-top: 0;
 }
@@ -5103,6 +5112,10 @@ html[data-desk="1"] [data-ke="thread-composer"] {
   }
 }
 @media (min-width: 1280px) {
+  /* The work row is centred. The avatar and menu are absolute, so they follow that same right edge. */
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+    right: max(0.75rem, calc((100% - 90rem) / 2 + 0.75rem));
+  }
   html[data-desk="1"] [data-ke="home-discovery-surface"],
   html[data-desk="1"] [data-ke="page"]:has([data-ke="msv2-results"]) > .ke-dense,
   html[data-desk="1"] [data-ke="page"] [data-ke="desk-page"],
