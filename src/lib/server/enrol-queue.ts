@@ -36,7 +36,7 @@ type IncomingRow = {
   province: string | null;
 };
 
-function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
+function mapRequest(b: IncomingRow, child: Child | null, fileOpen: boolean): SpotRequest {
   return {
     id: b.id,
     daycareId: b.daycare_id,
@@ -59,12 +59,16 @@ function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
     birthdate: b.birthdate,
     parentUserId: b.user_id,
     province: b.province,
-    allergies: child?.allergies || openHealth(b.allergies) || "",
-    epiPen: Boolean(
-      b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true" || child?.epiPen,
-    ),
-    child,
+    allergies: fileOpen ? child?.allergies || openHealth(b.allergies) || "" : "",
+    epiPen:
+      fileOpen &&
+      Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true" || child?.epiPen),
+    child: fileOpen ? child : null,
   };
+}
+
+function withoutChildFile(row: SpotRequest): SpotRequest {
+  return { ...row, child: null, allergies: "", epiPen: false, portfolioComplete: undefined, portfolioGaps: undefined };
 }
 
 export const listDaycareIncoming = createServerFn({ method: "GET" })
@@ -103,7 +107,10 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
       limit 80
     `;
 
-    const childIds = [...new Set(rows.map((r) => r.child_id).filter(Boolean))] as string[];
+    const { childFileDaycareIds } = await import("@/lib/server/centre-access");
+    const fileCentres = new Set(await childFileDaycareIds(sql, context.userId));
+    const fileOpen = (row: { daycare_id: string }) => fileCentres.has(row.daycare_id);
+    const childIds = [...new Set(rows.filter(fileOpen).map((r) => r.child_id).filter(Boolean))] as string[];
     const kids = childIds.length
       ? await sql.query<ChildRow>(
           `select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
@@ -126,11 +133,15 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
     const visibleIds = new Set(visible.map((row) => row.id));
     const mapped = rows
       .filter((row) => visibleIds.has(row.id))
-      .map((r) => mapRequest(r, r.child_id ? byId.get(r.child_id) ?? null : null));
+      .map((r) => mapRequest(r, fileOpen(r) && r.child_id ? byId.get(r.child_id) ?? null : null, fileOpen(r)));
     const { decorateCentreRequests } = await import("@/lib/server/child-portfolio");
-    const decorated = await decorateCentreRequests(sql, mapped);
+    const decorated = (await decorateCentreRequests(sql, mapped)).map((row) =>
+      fileCentres.has(row.daycareId) ? row : withoutChildFile(row),
+    );
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
-    const gate = await healthAccessDecision(context.userId, "provider");
+    const gate = await healthAccessDecision(context.userId, "provider", {
+      seesHealth: rows.some(fileOpen),
+    });
     return gate.redact ? decorated.map((row) => hideHealthText(row)) : decorated;
   });
 
@@ -174,13 +185,10 @@ export const shareChildWithCentres = createServerFn({ method: "POST" })
     const parent = await sql<{ name: string | null }>`select name from "user" where id = ${context.userId} limit 1`;
     const start =
       data.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? data.startDate : defaultStart();
-    const noteBits = [
-      data.message?.trim(),
-      child.allergies ? `Allergies: ${child.allergies}` : "",
-      child.epiPen ? "Carries an EpiPen" : "",
-      child.medicalNotes ? `Medical: ${child.medicalNotes}` : "",
-      child.emergencyName ? `Emergency: ${child.emergencyName} ${child.emergencyPhone}` : "",
-    ].filter(Boolean);
+    // Health and emergency details travel with the linked child file, which only
+    // members with the children grant can open. The request note reaches every
+    // member who sees requests or messages, so it must not copy them.
+    const note = data.message?.trim() || undefined;
     const sent: Array<{ daycareId: string; bookingId: string; conversationId: string; reused: boolean }> = [];
 
     for (const daycareId of [...new Set(data.daycareIds.map((id) => id.trim()).filter(Boolean))]) {
@@ -208,7 +216,7 @@ export const shareChildWithCentres = createServerFn({ method: "POST" })
           startDate: start,
           schedule: "full",
           days: [],
-          message: noteBits.join(" · ") || undefined,
+          message: note,
           parentName: parent[0]?.name ?? undefined,
           intakeEntry: "assisted_enrol",
         },

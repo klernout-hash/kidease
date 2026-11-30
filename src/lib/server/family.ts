@@ -1145,7 +1145,12 @@ export const getThread = createServerFn({ method: "GET" })
     `;
     const b = booking[0];
     let child: Child | null = null;
-    if (b?.child_id) {
+    const fileOpen =
+      access.role !== "centre" ||
+      (await import("@/lib/server/centre-access")
+        .then((mod) => mod.childFileDaycareIds(sql, context.userId))
+        .then((ids) => ids.includes(conv[0].daycare_id)));
+    if (b?.child_id && fileOpen) {
       const kids = await sql<ChildRow>`
         select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
@@ -1684,6 +1689,8 @@ export const getProvider = createServerFn({ method: "GET" })
       order by b.created_at desc
       limit 40
     `;
+    const { childFileDaycareIds } = await import("@/lib/server/centre-access");
+    const fileCentres = new Set(await childFileDaycareIds(sql, context.userId));
     return {
       listings,
       stats,
@@ -1709,29 +1716,33 @@ export const getProvider = createServerFn({ method: "GET" })
         )[0]?.dismissed,
       ),
       inbox,
-      requests: requests.map((b) => ({
-        id: b.id,
-        daycareId: b.daycare_id,
-        daycareName: b.daycare_name,
-        daycareSlug: b.slug,
-        childId: null,
-        childName: b.child_name,
-        startMonth: b.start_month,
-        startDate: b.start_date,
-        schedule: b.schedule,
-        days: b.days,
-        parentNote: b.parent_note,
-        parentName: b.parent_name,
-        conversationId: b.conversation_id,
-        ageGroup: b.age_group,
-        status: b.status,
-        monthlyAmount: b.monthly_amount,
-        createdAt: String(b.created_at),
-        paymentStatus: b.payment_status,
-        birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
-        epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
-      })),
+      requests: requests.map((b) => {
+        const fileOpen = fileCentres.has(b.daycare_id);
+        return {
+          id: b.id,
+          daycareId: b.daycare_id,
+          daycareName: b.daycare_name,
+          daycareSlug: b.slug,
+          childId: null,
+          childName: b.child_name,
+          startMonth: b.start_month,
+          startDate: b.start_date,
+          schedule: b.schedule,
+          days: b.days,
+          parentNote: b.parent_note,
+          parentName: b.parent_name,
+          conversationId: b.conversation_id,
+          ageGroup: b.age_group,
+          status: b.status,
+          monthlyAmount: b.monthly_amount,
+          createdAt: String(b.created_at),
+          paymentStatus: b.payment_status,
+          birthdate: b.birthdate,
+          allergies: fileOpen ? openHealth(b.allergies ?? "") : "",
+          epiPen:
+            fileOpen && Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
+        };
+      }),
     };
   });
 

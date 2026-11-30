@@ -260,12 +260,12 @@ function inviteTokenHash(token) {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-async function insertInvite(id, role = "staff", token = `${id}-token`) {
+async function insertInvite(id, role = "staff", token = `${id}-token`, preset = role) {
   await pg.query(
     `insert into centre_invites (
       id, daycare_id, email, name, role, token_hash, status, invited_by, expires_at, permission_preset
-    ) values ($1, $2, $3, 'New hire', $4, $5, 'pending', $6, now() + interval '7 days', $4)`,
-    [id, daycareId, hireStored, role, inviteTokenHash(token), otherId],
+    ) values ($1, $2, $3, 'New hire', $4, $5, 'pending', $6, now() + interval '7 days', $7)`,
+    [id, daycareId, hireStored, role, inviteTokenHash(token), otherId, preset],
   );
   return token;
 }
@@ -461,8 +461,9 @@ describe("unverified mailbox must not take a staff invite", { concurrency: false
     assert.equal((await inviteRow("inv-token")).status, "accepted");
   });
 
-  test("a verified mailbox can accept and then read the enrolled child's notes", async () => {
-    await insertInvite("inv-verified");
+  test("a verified mailbox can accept a lead invite and then read the enrolled child's notes", async () => {
+    // Child notes need the children view grant; the Lead preset has it, the Staff preset does not.
+    await insertInvite("inv-verified", "staff", undefined, "lead");
     await pg.query(`update "user" set "emailVerified" = true where id = $1`, [attackerId]);
     const listed = await listMyStaffInvites();
     assert.deepEqual(listed.invites, [
