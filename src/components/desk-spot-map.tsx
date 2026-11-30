@@ -38,24 +38,28 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
   const latSpan = maxLat - minLat || 0.02;
   const lngSpan = maxLng - minLng || 0.02;
   const pills: Pill[] = [];
+  const selected = rows[0];
+  if (selected) {
+    const label = displayCentreName(selected.name).trim();
+    pills.push({
+      id: `${selected.id || selected.slug || "sel"}-name`,
+      x: 42,
+      y: 42,
+      label,
+      kind: "sel",
+    });
+  }
   rows.forEach((item, index) => {
     const vacancy = honestVacancy(item);
     const x = Math.min(58, 16 + ((item.lng - minLng) / lngSpan) * 48);
     const y = 28 + ((maxLat - item.lat) / latSpan) * 44;
     const id = item.id || item.slug || String(index);
     if (vacancy.kind === "open" && vacancy.spots > 0) {
-      pills.push({ id: `${id}-open`, x: Math.min(62, x), y, label: `${vacancy.spots} ${openWord}`, kind: vacancy.spots > 1 ? "open" : "few" });
+      pills.push({ id: `${id}-open`, x, y, label: `${vacancy.spots} ${openWord}`, kind: vacancy.spots > 1 ? "open" : "few" });
     } else if (vacancy.kind === "waitlist") {
-      pills.push({ id: `${id}-wait`, x: Math.min(62, x), y, label: waitWord, kind: "wait" });
+      pills.push({ id: `${id}-wait`, x, y, label: waitWord, kind: "wait" });
     }
   });
-  if (!pills.some((pill) => pill.kind !== "sel")) return [];
-  const selected = rows[0];
-  if (selected) {
-    const label = displayCentreName(selected.name).trim();
-    const x = Math.min(62, 16 + ((selected.lng - minLng) / lngSpan) * 48);
-    pills.unshift({ id: `${selected.id || selected.slug || "sel"}-name`, x, y: 36, label, kind: "sel" });
-  }
   return spread(pills);
 }
 
@@ -101,11 +105,7 @@ export function DeskSpotMap({ items }: { items: DaycareCard[] }) {
           <path d="M168 0 L180 180" />
         </g>
       </svg>
-      {pills.length === 0 ? (
-        <p className="absolute inset-0 flex items-center px-4 text-[13px] font-semibold text-[#1A3790]" data-ke="desk-map-empty">
-          {fr ? "Aucune place confirmée sur cette carte." : "No confirmed open spots on this map."}
-        </p>
-      ) : pills.map((pill) => (
+      {pills.map((pill) => (
         <span
           key={pill.id}
           className={`absolute inline-flex max-w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-[0_4px_12px_rgba(13,20,51,0.18)] ${PILL_CLASS[pill.kind]}`}

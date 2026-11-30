@@ -210,8 +210,8 @@ export function AppTabBar() {
           ) : null}
           {kind === "admin" && !storeTabs ? (
             <>
-              <Tab to="/admin" search={{ tab: "queue" }} label={t("navOverview")} icon={Home} marker="overview" active={pathname.startsWith("/admin") && (!tab || tab === "queue") && stat !== "waiting"} />
-              <Tab to="/admin" search={{ tab: "queue", stat: "waiting" }} label={t("navQueue")} icon={ClipboardList} marker="queue" active={pathname.startsWith("/admin") && tab === "queue" && stat === "waiting"} />
+              <Tab to="/admin" search={{ tab: "queue" }} label={t("navOverview")} icon={Home} marker="overview" includeSearch active={pathname.startsWith("/admin") && (!tab || tab === "queue") && stat !== "waiting"} />
+              <Tab to="/admin" search={{ tab: "queue", stat: "waiting" }} label={t("navQueue")} icon={ClipboardList} marker="queue" includeSearch active={pathname.startsWith("/admin") && tab === "queue" && stat === "waiting"} />
               <Tab to="/admin" search={{ tab: "daycares" }} label={t("navCentres")} icon={Building2} marker="centres" active={pathname.startsWith("/admin") && tab === "daycares"} />
               <Tab to="/admin" search={{ tab: "people" }} label={t("navUsers")} icon={Users} marker="users" active={pathname.startsWith("/admin") && tab === "people"} />
               <MenuTab active={menuActive} />
@@ -382,6 +382,7 @@ function Tab({
   marker,
   badge = 0,
   onClick,
+  includeSearch = false,
 }: {
   to: string;
   label: string;
@@ -391,12 +392,14 @@ function Tab({
   marker?: string;
   badge?: number;
   onClick?: () => void;
+  includeSearch?: boolean;
 }) {
   return (
     <Link
       to={to}
       search={search}
       onClick={onClick}
+      activeOptions={includeSearch ? { includeSearch: true, exact: false } : undefined}
       data-ke="app-tab"
       data-nav={marker}
       aria-current={active ? "page" : undefined}

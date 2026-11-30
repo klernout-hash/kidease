@@ -3164,24 +3164,16 @@ html[data-desk="1"] .ke-help-bot > button > span {
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
-    aspect-ratio: 16 / 9;
-    max-height: 11rem;
+    aspect-ratio: 16 / 10;
+    max-height: none;
   }
 }
 @media (min-width: 700px) {
-  html[data-desk="1"] [data-ke="desk-map"] {
-    display: flex;
-    align-items: center;
-  }
-  html[data-desk="1"] [data-ke="desk-spot-map"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 100%;
-  }
   html[data-desk="1"] [data-ke="desk-full-map"] {
-    position: static;
-    margin-right: 0.5rem;
-    flex: none;
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 2;
   }
   html[data-desk="1"] [data-ke="desk-spots"] article:nth-child(n + 5) {
     display: none;
@@ -3191,12 +3183,16 @@ html[data-desk="1"] .ke-help-bot > button > span {
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
-    aspect-ratio: 16 / 9;
-    max-height: 7.25rem;
+    aspect-ratio: 16 / 10;
+    max-height: none;
   }
 }
 html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   display: none;
+}
+html[data-desk="1"] [data-ke="desk-spots"] h3,
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
+  min-height: 0 !important;
 }
 @media (min-width: 700px) {
   html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="parent"] {
@@ -3284,8 +3280,18 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   html[data-desk="1"] [data-ke="explore-age-tiles"] {
     margin-top: 0.2rem;
   }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 0.65rem;
+  }
   html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] a {
     min-height: 4.25rem;
+  }
+  html[data-desk="1"] .ke-home-app {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.35rem;
   }
   html[data-desk="1"] [data-ke="home-eyebrow"] {
     padding-top: 0;
@@ -3346,6 +3352,24 @@ html[data-desk="1"] [data-ke="photo-fallback"] svg,
 html[data-desk="1"] [data-ke="photo-fallback"] img,
 html[data-desk="1"] [data-ke="photo-fallback"] a {
   display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-photo-empty"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+html[data-desk="1"] .ke-listing-hero,
+html[data-desk="1"] [data-ke="listing-hero"] {
+  aspect-ratio: 16 / 10;
+  border-radius: 1.25rem;
+  background: #e7eef8;
+  overflow: hidden;
 }
 @media (min-width: 1000px) and (max-height: 820px) {
   html[data-desk="1"] [data-ke="msv2-when-body"] {
@@ -3486,9 +3510,14 @@ html[data-desk="1"] [data-ke="admin-overview"] > section {
   min-width: 0;
   align-self: start;
 }
+html[data-desk="1"] [data-ke="staff-today-grid"] {
+  align-items: start;
+  align-content: start;
+}
 html[data-desk="1"] [data-ke="staff-today-grid"] > * {
   height: auto;
   min-width: 0;
+  align-self: start;
 }
 html[data-desk="1"] [data-ke="my-ece-certs"] {
   container-type: inline-size;

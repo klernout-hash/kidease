@@ -352,14 +352,32 @@ export function HostListingsDesk({
   );
 }
 
-export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
+export function ListingCardGrid({ listings, onAdd }: { listings: Daycare[]; onAdd?: () => void }) {
   const { locale } = useCopy();
   const copy = hostCopy(locale);
-  const noPhoto = locale === "fr" ? "Photo non disponible" : "Photo not available";
+  const fr = locale === "fr";
+  const noPhoto = fr ? "Photo non disponible" : "Photo not available";
+  const live = listings.filter((row) => row.live).length;
   if (!listings.length) return null;
   return (
     <div className="mb-4" data-ke="locked-listing-grid">
-      <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-muted">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
+          <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Fiches" : "Listings"}</h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/claim" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
+            {fr ? "Trouver mon centre" : "Find my centre to claim"}
+          </Link>
+          {onAdd ? (
+            <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={onAdd}>
+              {fr ? "Ajouter un centre" : "Add a centre"}
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <ul className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))" }}>
         {listings.map((row) => (
           <li key={row.id} className="rounded-[1.4rem] bg-surface p-3 ring-1 ring-border">
             <CentreRow
@@ -372,7 +390,11 @@ export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
           </li>
         ))}
       </ul>
-      <ListingStandout row={listings[0]} fr={locale === "fr"} />
+      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="listing-tour-requests">
+        <h2 className="font-display text-lg font-extrabold">{fr ? "Demandes de visite" : "Tour requests from your listings"}</h2>
+        <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande de visite." : "No tour requests yet."}</p>
+      </section>
+      <ListingStandout row={listings[0]} fr={fr} />
     </div>
   );
 }

@@ -860,7 +860,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           </details>
           {!showQaFixtures && qaCount > 0 ? (
             <p className="mt-3 text-sm text-muted">
-              {qaCount} QA fixture{qaCount === 1 ? "" : "s"} stay off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.
+              {qaCount} QA fixture{qaCount === 1 ? " stays" : "s stay"} off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.
             </p>
           ) : showQaFixtures ? (
             <p className="mt-3 text-sm text-muted">QA fixtures are in this list for an admin. They are not published.</p>
@@ -1555,9 +1555,8 @@ function AdminOverview({
     return best == null || ms < best ? ms : best;
   }, null);
   const oldestText = oldest == null ? null : waitedLabel(new Date(oldest).toISOString());
-  const stat = (value: number) => (loading ? "—" : value);
   return (
-    <div data-ke="admin-overview" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
+    <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3 min-[700px]:grid-cols-2">
       <div>
         <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
         <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
@@ -1569,16 +1568,30 @@ function AdminOverview({
           <p className="font-display text-4xl font-extrabold tracking-[-0.03em]">
             {loading ? "—" : `${waiting} in queue`}
           </p>
+          {!loading ? (
+            <div className="mt-3" data-ke="admin-queue-composition">
+              <div className="flex h-2 overflow-hidden rounded-full bg-white/20">
+                {[
+                  { n: waiting, color: "#c4b5fd" },
+                  { n: incomplete, color: "#fde68a" },
+                  { n: live, color: "#86efac" },
+                  { n: declined, color: "#e5e7eb" },
+                ].filter((part) => part.n > 0).map((part) => (
+                  <span key={part.color} style={{ width: `${(part.n / Math.max(1, waiting + incomplete + live + declined)) * 100}%`, background: part.color }} />
+                ))}
+              </div>
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/85">
+                <span>Waiting {waiting}</span>
+                <span>Needs complete {incomplete}</span>
+                <span>Live {live}</span>
+                <span>Declined {declined}</span>
+              </p>
+            </div>
+          ) : null}
           <button type="button" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>Open the queue</button>
         </article>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <article className="rounded-[1.2rem] bg-[#efe8ff] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(waiting)}</p><p className="text-sm font-semibold">Waiting</p></article>
-          <article className="rounded-[1.2rem] bg-[#fff1d6] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(incomplete)}</p><p className="text-sm font-semibold">Needs complete</p></article>
-          <article className="rounded-[1.2rem] bg-[#e5f6ea] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(live)}</p><p className="text-sm font-semibold">Live</p></article>
-          <article className="rounded-[1.2rem] bg-surface px-3 py-3 ring-1 ring-border"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(declined)}</p><p className="text-sm font-semibold">Declined</p></article>
-        </div>
       </div>
-      <section className="flex h-full flex-col rounded-[1.4rem] bg-surface ring-1 ring-border">
+      <section className="flex flex-col rounded-[1.4rem] bg-surface ring-1 ring-border">
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <h3 className="font-display text-lg font-extrabold">Queue</h3>
           <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1A3790]" onClick={onOpenQueue}>Open queue</button>
@@ -1593,7 +1606,10 @@ function AdminOverview({
               <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{row.name}</p>
-                  <p className="text-sm text-muted">{[row.claimStatus ? row.claimStatus.charAt(0).toUpperCase() + row.claimStatus.slice(1) : "Waiting", reason, waited].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+                    <span className="rounded-full bg-[#eef1ff] px-2 py-0.5 text-xs font-semibold text-[#1A3790]">{row.claimStatus ? row.claimStatus.charAt(0).toUpperCase() + row.claimStatus.slice(1) : "Waiting"}</span>
+                    <span>{[reason, waited].filter(Boolean).join(" · ")}</span>
+                  </p>
                 </div>
                 <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation" onClick={onOpenQueue}>Review</button>
               </li>

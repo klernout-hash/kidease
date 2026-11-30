@@ -1051,7 +1051,7 @@ export function ProviderPage() {
         )
       ) : null}
       {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen && !hostListing ? (
-        <ListingCardGrid listings={listingRows} />
+        <ListingCardGrid listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
       ) : null}
       {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
         <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
