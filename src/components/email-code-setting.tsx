@@ -154,9 +154,9 @@ export function HealthSecondFactorBanner() {
   const canHide = healthBannerCanHide(state);
   const message = state.locked || !date ? t("healthCodeLocked") : t("healthCodePrompt").replace("{date}", date);
   return (
-    <section className="mb-4 rounded-xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="health-second-factor">
-      <p className="text-sm">{message}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+    <section className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2 ring-1 ring-border" data-ke="health-second-factor">
+      <p className="min-w-0 text-sm"><span className="font-semibold">{locale === "fr" ? "À traiter. " : "Needs your attention. "}</span>{message}</p>
+      <div className="flex flex-wrap items-center gap-2">
         <Button type="button" className="min-h-11" asChild>
           <Link to="/verify-2fa" search={{ next: "/provider" }}>
             {t("healthCodeAction")}
