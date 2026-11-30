@@ -664,7 +664,6 @@ export function ProviderPage() {
       }}
     >
       {/* P3-5: inline in the content column, never under the rail or system bars. */}
-      {desk === "today" ? null : <HealthSecondFactorBanner />}
       <Suspense fallback={
         <div role="status" aria-live="polite" aria-label={t("loading")}>
           <DeskSkeleton />
