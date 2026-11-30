@@ -95,7 +95,7 @@ function challengeFetch(paths, challengedPaths, extra = {}) {
       paths.push(`VERCEL:${init.method}`);
       return { ok: true, status: 200, json: async () => ({}), text: async () => "", headers: { get: () => null } };
     }
-    if (String(url).startsWith("https://api.vercel.com")) {
+    if (new URL(url).hostname === "api.vercel.com") {
       paths.push("VERCEL:list");
       return {
         ok: true,
