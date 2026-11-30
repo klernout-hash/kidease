@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "Posti confermati negli ultimi 14 giorni",
   "topRatedRuleSafety": "Nessuna segnalazione di sicurezza confermata negli ultimi 12 mesi",
   "msv2FindNear": "Trova un asilo vicino a te",
+  "msv2PillTitle": "Trova asili autorizzati",
+  "msv2PillHint": "Città o codice postale · Età · Data di inizio",
   "msv2All": "Tutti",
   "msv2Centres": "Centri",
   "msv2Homes": "Asili a casa",

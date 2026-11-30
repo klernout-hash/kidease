@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "Cupos confirmados en los últimos 14 días",
   "topRatedRuleSafety": "Ningún informe de seguridad confirmado en los últimos 12 meses",
   "msv2FindNear": "Encuentra cuidado infantil cerca de ti",
+  "msv2PillTitle": "Encuentra guarderías con licencia",
+  "msv2PillHint": "Ciudad o código postal · Edad · Fecha de inicio",
   "msv2All": "Todo",
   "msv2Centres": "Centros",
   "msv2Homes": "Cuidado en casa",

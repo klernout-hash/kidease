@@ -26,7 +26,7 @@ export function SmartMatchEntry({ inline = false, quiet = false, card = false }:
       data-ke="smart-match-open"
       data-flag={on ? "on" : "off"}
     >
-      {locale === "fr" ? "Trouver ma garderie" : "Find my match"} <span aria-hidden="true">→</span>
+      {t("smartMatchCta")} <span aria-hidden="true">→</span>
     </Button>
   ) : quiet ? (
     <button

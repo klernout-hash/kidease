@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "空位在过去 14 天内确认",
   "topRatedRuleSafety": "过去 12 个月没有被认定的安全报告",
   "msv2FindNear": "在您附近找托儿",
+  "msv2PillTitle": "查找持牌托儿所",
+  "msv2PillHint": "城市或邮政编码 · 年龄 · 开始日期",
   "msv2All": "全部",
   "msv2Centres": "中心",
   "msv2Homes": "家庭托儿",

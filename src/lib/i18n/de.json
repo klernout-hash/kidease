@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "Freie Plätze in den letzten 14 Tagen bestätigt",
   "topRatedRuleSafety": "Kein bestätigter Sicherheitsbericht in den letzten 12 Monaten",
   "msv2FindNear": "Kinderbetreuung in deiner Nähe finden",
+  "msv2PillTitle": "Lizenzierte Kitas finden",
+  "msv2PillHint": "Stadt oder Postleitzahl · Alter · Startdatum",
   "msv2All": "Alle",
   "msv2Centres": "Zentren",
   "msv2Homes": "Tagespflege zu Hause",

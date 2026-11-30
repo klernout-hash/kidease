@@ -205,9 +205,14 @@ export function MobileSearchHome({
   radiusKm: number;
   onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
 }) {
-  const { t } = useCopy();
+  const { t, locale } = useCopy();
   const [draft, setDraft] = useState<MobileSearchDraft>(emptyMobileSearch);
   const [open, setOpen] = useState(false);
+  const openSheet = () => {
+    setDraft((current) => ({ ...current, km: radiusKm }));
+    setOpen(true);
+  };
+  const filled = [whereAnswer(draft), whenAnswer(draft, locale), whoAnswer(draft, locale)].filter(Boolean).join(" · ");
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
@@ -220,8 +225,7 @@ export function MobileSearchHome({
             className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-left"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
-              setDraft((current) => ({ ...current, km: radiusKm }));
-              setOpen(true);
+              openSheet();
             }}
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1A3790] text-white" aria-hidden="true">
@@ -229,8 +233,14 @@ export function MobileSearchHome({
             </span>
             <span className="min-w-0 flex-1">
               <span className="sr-only">{t("msv2FindNear")}</span>
-              <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
-              <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted">{t("msv2PillHint")}</span>
+              {filled ? (
+                <span className="block truncate text-[15px] font-bold leading-tight text-fg">{filled}</span>
+              ) : (
+                <>
+                  <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
+                  <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted">{t("msv2PillHint")}</span>
+                </>
+              )}
             </span>
           </button>
           <button
@@ -238,10 +248,7 @@ export function MobileSearchHome({
             data-ke="msv2-home-filters"
             className="grid size-11 min-h-11 min-w-11 shrink-0 touch-manipulation place-items-center rounded-full text-[#1A3790] ring-1 ring-border"
             aria-label={t("filters")}
-            onClick={() => {
-              setDraft((current) => ({ ...current, km: radiusKm }));
-              setOpen(true);
-            }}
+            onClick={openSheet}
           >
             <SlidersHorizontal className="size-5" aria-hidden="true" />
           </button>

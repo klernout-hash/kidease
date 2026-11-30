@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "Mga bakante na kinumpirma sa huling 14 na araw",
   "topRatedRuleSafety": "Walang pinagtibay na ulat sa kaligtasan sa huling 12 buwan",
   "msv2FindNear": "Maghanap ng child care malapit sa iyo",
+  "msv2PillTitle": "Maghanap ng lisensyadong daycare",
+  "msv2PillHint": "Lungsod o postal code · Edad · Petsa ng simula",
   "msv2All": "Lahat",
   "msv2Centres": "Mga sentro",
   "msv2Homes": "Daycare sa bahay",

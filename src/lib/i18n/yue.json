@@ -3539,6 +3539,8 @@
   "topRatedRuleSpots": "空位喺過去 14 日內確認",
   "topRatedRuleSafety": "過去 12 個月冇被裁定嘅安全報告",
   "msv2FindNear": "喺你附近搵托兒",
+  "msv2PillTitle": "搵持牌托兒",
+  "msv2PillHint": "城市或郵政編碼 · 年齡 · 開始日期",
   "msv2All": "全部",
   "msv2Centres": "中心",
   "msv2Homes": "家庭托兒",
