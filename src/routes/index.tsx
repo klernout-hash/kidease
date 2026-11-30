@@ -323,7 +323,17 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       </div>
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
       <div className="ke-home w-full min-w-0" data-ke="home-discovery-surface">
-      <DeskHomeTitle />
+      <DeskHomeTitle
+        guest={
+          <>
+            <p className="ke-gutter mx-auto hidden w-full pt-3 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
+            <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
+              <span data-ke="home-tagline">{t("tagline")}</span>
+              <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
+            </h1>
+          </>
+        }
+      />
       <section data-ke="home-search-hero" className="from-soft border-b border-border bg-bg">
         <div className="ke-gutter mx-auto w-full pb-10 pt-2 md:pb-14">
           {featuredSearch}

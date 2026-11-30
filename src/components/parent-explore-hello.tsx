@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRoleChrome } from "@/components/role-chrome";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { getFamily } from "@/lib/server/family";
@@ -15,7 +15,7 @@ function firstWord(value: string | null | undefined): string {
  * The name and child come from the signed-in profile. No child keeps the
  * existing parent-home fallback. No name omits the greeting.
  */
-export function DeskHomeTitle() {
+export function DeskHomeTitle({ guest }: { guest?: ReactNode }) {
   const { t, locale } = useCopy();
   const chrome = useRoleChrome();
   const { user } = useCurrentUserState();
@@ -41,11 +41,15 @@ export function DeskHomeTitle() {
   if (!parent) {
     return (
       <>
-        <p className="ke-gutter mx-auto hidden w-full pt-3 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
-        <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
-          <span data-ke="home-tagline">{t("tagline")}</span>
-          <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
-        </h1>
+        {guest ?? (
+          <>
+            <p className="ke-gutter mx-auto hidden w-full pt-3 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
+            <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
+              <span data-ke="home-tagline">{t("tagline")}</span>
+              <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
+            </h1>
+          </>
+        )}
       </>
     );
   }
