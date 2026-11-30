@@ -258,7 +258,7 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] {
 }
 
 html[data-desk="1"] .ke-desk-chips > *,
-html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+html[data-desk="1"] [data-ke="explore-age-tiles"] a:not([data-ke="age-tile-open"]) {
   min-height: var(--desk-chip);
   border-radius: 999px;
   padding: 0 14px;
@@ -266,6 +266,10 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a {
   font-weight: 600;
   background: #fff;
   box-shadow: var(--desk-shadow);
+}
+html[data-desk="1"] [data-ke="age-tile-open"] {
+  background: #0d1433 !important;
+  color: #fff !important;
 }
 
 html[data-desk="1"] .ke-desk-pill {
