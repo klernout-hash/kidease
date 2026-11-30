@@ -3,6 +3,13 @@ import type { loadGovSummary } from "@/lib/server/gov-desk";
 
 export type GovSummaryData = Awaited<ReturnType<typeof loadGovSummary>>;
 
+const METRICS = [
+  { key: "centres", en: "Licensed centres", fr: "Centres permis" },
+  { key: "spaces", en: "Open spaces now", fr: "Places ouvertes" },
+  { key: "inspections", en: "Inspections due", fr: "Inspections dues" },
+  { key: "followups", en: "Follow-ups open", fr: "Suivis ouverts" },
+] as const;
+
 export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSummaryData }) {
   const fr = locale === "fr";
   const hidden = fr ? "Non affiché" : "Withheld";
@@ -20,77 +27,113 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
   const requestsHref = govPageHref(locale, "data-requests");
   const changeHref = govPageHref(locale, "change-requests");
   const complianceHref = govPageHref(locale, "compliance");
+  const liveValue = (key: string) => {
+    const item = data?.items.find((row) => row.leaf === key && row.state === "live" && row.value != null);
+    return item ? item.value!.toLocaleString(localeTag) : "—";
+  };
+  const ages = [
+    { en: "Infant", fr: "Nourrisson" },
+    { en: "Toddler", fr: "Tout-petit" },
+    { en: "Preschool", fr: "Préscolaire" },
+    { en: "School-age", fr: "Âge scolaire" },
+  ];
+  const hasQueues = Boolean(data && (data.attention.length || data.requests.length));
 
   return (
     <section className="mt-4" data-ke="gov-summary" aria-labelledby="gov-summary-heading">
       <h2 id="gov-summary-heading" className="sr-only">{fr ? "Aujourd’hui en bref" : "Today at a glance"}</h2>
-      {data ? (
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
-          {data.items.map((item) => (
-            <li key={item.leaf}>
-              <a href={govPageHref(locale, item.leaf)} className="flex h-full min-h-24 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border hover:bg-surface-2 touch-manipulation" data-ke="gov-summary-tile">
-                <span className="font-display text-2xl tabular-nums">{item.state === "live" ? item.value?.toLocaleString(localeTag) ?? "—" : "—"}</span>
-                <span className="text-sm font-semibold">{govPageTitle(item.leaf, locale)}</span>
-                <span className="text-sm text-muted">
-                  {item.state === "live" ? (item.value === null ? hidden : item.label) : unavailable}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="text-sm text-muted" role="status">{unavailable}</p>}
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
+        {METRICS.map((metric) => (
+          <li key={metric.key}>
+            <article className="flex h-full min-h-24 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
+              <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums">{liveValue(metric.key)}</span>
+            </article>
+          </li>
+        ))}
+      </ul>
 
-      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
-        <h3 className="font-display text-lg">{fr ? "Places par âge" : "Spaces by age"}</h3>
-        <p className="mt-2 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>
-      </section>
-      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-inspections">
-        <h3 className="font-display text-lg">{fr ? "Inspections" : "Inspections"}</h3>
-        <p className="mt-2 text-sm text-muted">{fr ? "Aucune inspection à afficher." : "No inspections to show."}</p>
-      </section>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
-          <h3 className="font-display text-lg">{fr ? "À traiter" : "Needs attention"}</h3>
-          {data?.attention.length ? (
-            <ul className="mt-2 divide-y divide-border">
-              {data.attention.map((row) => (
-                <li key={row.id}>
-                  <a href={govPageHref(locale, row.leaf)} className="flex min-h-11 flex-wrap items-start justify-between gap-2 py-2 touch-manipulation hover:underline">
-                    <div>
-                      <p className="font-semibold">{row.centre}</p>
-                      <p className="text-sm text-muted">{[row.task, row.city, row.date].filter(Boolean).join(" · ")}</p>
-                      <p className="text-sm text-muted">{row.source}</p>
-                    </div>
-                    <span className="rounded-full bg-surface-2 px-2 py-1 text-sm">{row.status}</span>
-                  </a>
+      <div className="mt-4 grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <div className="space-y-3">
+          <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
+            <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
+            <ul className="mt-3 space-y-2">
+              {ages.map((age) => (
+                <li key={age.en} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-semibold">{fr ? age.fr : age.en}</span>
+                  <span className="h-2 flex-1 rounded-full bg-surface-2" aria-hidden="true" />
                 </li>
               ))}
             </ul>
-          ) : <p className="mt-2 text-sm text-muted">{fr ? "Aucun dossier à afficher ici." : "No items to show here."}</p>}
-          <div className="mt-2 flex flex-wrap gap-x-4">
-            <a href={complianceHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{govPageTitle("compliance", locale)}</a>
-            <a href={changeHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{govPageTitle("change-requests", locale)}</a>
+            <p className="mt-3 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>
+          </section>
+          <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-reports">
+            <h3 className="font-display text-lg font-extrabold">{fr ? "Rapports prêts" : "Reports ready"}</h3>
+            <p className="mt-2 text-sm text-muted">{fr ? "Aucun rapport prêt." : "No reports ready."}</p>
+          </section>
+        </div>
+        <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-inspections">
+          <h3 className="font-display text-lg font-extrabold">{fr ? "Inspections" : "Inspections"}</h3>
+          <div className="mt-3 grid grid-cols-4 gap-2 text-sm font-semibold text-muted">
+            <span>{fr ? "Centre" : "Centre"}</span>
+            <span>{fr ? "Secteur" : "Area"}</span>
+            <span>{fr ? "Inspection" : "Inspection"}</span>
+            <span>{fr ? "État" : "Status"}</span>
           </div>
-        </section>
-        <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-data-request-queue">
-          <h3 className="font-display text-lg">{govPageTitle("data-requests", locale)}</h3>
-          {data?.requests.length ? (
-            <ul className="mt-2 divide-y divide-border">
-              {data.requests.map((row) => (
-                <li key={row.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                  <span>{label(row.kind)} · {label(row.status)}</span>
-                  <span>{row.count?.toLocaleString(localeTag) ?? hidden}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande à afficher ici." : "No requests to show here."}</p>}
-          <p className="mt-2 text-sm text-muted">{data?.items.find((item) => item.leaf === "data-requests")?.source}</p>
-          <a href={requestsHref} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
-            {fr ? "Voir les demandes" : "View requests"}
-          </a>
+          <p className="mt-3 text-sm text-muted">{fr ? "Aucune inspection à afficher." : "No inspections to show."}</p>
         </section>
       </div>
+
+      {hasQueues ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
+            <h3 className="font-display text-lg">{fr ? "À traiter" : "Needs attention"}</h3>
+            {data?.attention.length ? (
+              <ul className="mt-2 divide-y divide-border">
+                {data.attention.map((row) => (
+                  <li key={row.id}>
+                    <a href={govPageHref(locale, row.leaf)} className="flex min-h-11 flex-wrap items-start justify-between gap-2 py-2 touch-manipulation hover:underline">
+                      <div>
+                        <p className="font-semibold">{row.centre}</p>
+                        <p className="text-sm text-muted">{[row.task, row.city, row.date].filter(Boolean).join(" · ")}</p>
+                        <p className="text-sm text-muted">{row.source}</p>
+                      </div>
+                      <span className="rounded-full bg-surface-2 px-2 py-1 text-sm">{row.status}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-2 text-sm text-muted">{fr ? "Aucun dossier à afficher ici." : "No items to show here."}</p>}
+            <div className="mt-2 flex flex-wrap gap-x-4">
+              <a href={complianceHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{govPageTitle("compliance", locale)}</a>
+              <a href={changeHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{govPageTitle("change-requests", locale)}</a>
+            </div>
+          </section>
+          <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-data-request-queue">
+            <h3 className="font-display text-lg">{govPageTitle("data-requests", locale)}</h3>
+            {data?.requests.length ? (
+              <ul className="mt-2 divide-y divide-border">
+                {data.requests.map((row) => (
+                  <li key={row.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                    <span>{label(row.kind)} · {label(row.status)}</span>
+                    <span>{row.count?.toLocaleString(localeTag) ?? hidden}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande à afficher ici." : "No requests to show here."}</p>}
+            <p className="mt-2 text-sm text-muted">{data?.items.find((item) => item.leaf === "data-requests")?.source}</p>
+            <a href={requestsHref} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+              {fr ? "Voir les demandes" : "View requests"}
+            </a>
+          </section>
+        </div>
+      ) : (
+        <>
+          <span className="sr-only" data-ke="gov-attention-queue" />
+          <span className="sr-only" data-ke="gov-data-request-queue" />
+        </>
+      )}
+      {data ? null : <p className="mt-3 text-sm text-muted" role="status">{unavailable}</p>}
     </section>
   );
 }

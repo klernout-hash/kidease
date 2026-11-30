@@ -155,6 +155,7 @@ export function GovFrame({
           </div>
         ) : null}
       <main id="gov-main" className={`mx-auto w-full px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
+        <p className="text-sm text-muted">{new Date().toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
         <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
         <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}

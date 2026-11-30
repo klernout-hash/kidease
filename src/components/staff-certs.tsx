@@ -174,8 +174,8 @@ function CertFields({
   copy: Copy;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <label className="block text-sm">
+    <div className="grid grid-cols-2 gap-2 min-[700px]:grid-cols-3">
+      <label className="block min-w-0 text-sm">
         {copy.level}
         <input
           className="ke-input mt-1 min-h-11 w-full"
@@ -183,7 +183,7 @@ function CertFields({
           onChange={(e) => setForm({ ...form, level: e.target.value })}
         />
       </label>
-      <label className="block text-sm">
+      <label className="block min-w-0 text-sm">
         {copy.number}
         <input
           className="ke-input mt-1 min-h-11 w-full"
@@ -192,11 +192,11 @@ function CertFields({
           autoComplete="off"
         />
       </label>
-      <label className="block text-sm">
+      <label className="col-span-2 block min-w-0 text-sm min-[700px]:col-span-1">
         {copy.expires}
         <input
           type="date"
-          className="ke-input mt-1 min-h-11 w-full"
+          className="ke-input mt-1 min-h-11 w-full min-w-0 max-w-full"
           value={form.expiresOn}
           onChange={(e) => setForm({ ...form, expiresOn: e.target.value })}
           required
@@ -366,14 +366,14 @@ export function MyEceCerts() {
 
   return (
     <section
-      className="mt-2 rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
+      className="rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
       data-ke="my-ece-certs"
     >
       <h2 className="font-display text-xl">{copy.mineTitle}</h2>
       <p className="mt-1 text-sm text-muted">{copy.mineLead}</p>
       <CertList certs={state.certs} copy={copy} onChanged={load} />
       {state.centres.length ? (
-        <form className="mt-4 space-y-3" onSubmit={(e) => void onSave(e)}>
+        <form className="mt-3 space-y-2" onSubmit={(e) => void onSave(e)}>
           {state.centres.length > 1 ? (
             <label className="block text-sm">
               {copy.centre}
@@ -391,6 +391,7 @@ export function MyEceCerts() {
             </label>
           ) : null}
           <CertFields form={form} setForm={setForm} copy={copy} />
+          <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg">
             {copy.file}
             <input
@@ -403,6 +404,7 @@ export function MyEceCerts() {
           <Button type="submit" variant="secondary" disabled={busy}>
             {copy.save}
           </Button>
+          </div>
         </form>
       ) : (
         <p className="mt-3 text-sm text-muted">{copy.noCentre}</p>

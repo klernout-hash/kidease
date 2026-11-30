@@ -239,6 +239,13 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     });
   }
 
+  function openWaitingQueue() {
+    void navigate({
+      to: "/admin",
+      search: { tab: "queue", stat: "waiting" },
+    });
+  }
+
   async function refresh() {
     // Centre rows paint as soon as they return. Money, contracts, and the
     // second batch must not keep Daycares or Needs complete on the skeleton.
@@ -611,7 +618,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     <TwoFactorGate next={adminDeskHref(search)} pending={initialBootstrap ? <AdminQueueBootstrapFallback initial={initialBootstrap} /> : undefined}>
     <LoginFunnelDeskLand desk="admin" />
     <DeskShell desk="admin" active={tab === "payouts" ? "connect" : tab} onSelect={(id) => setTab(id as AdminDeskTab)}>
-      {stat === "waiting" ? (
+      {showQueueTools ? (
       <details className="mb-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Saved filters</summary>
       <AdminSavedFilters
@@ -780,22 +787,19 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
             </div>
           </section>
         </>
+      ) : tab === "queue" && !showQueueTools ? (
+        <AdminOverview
+          loading={queueLoading || queueUnavailable}
+          waiting={counts.waiting}
+          incomplete={incompleteQueue.length}
+          live={counts.approved}
+          declined={counts.declined}
+          rows={queueRows.slice(0, 4)}
+          onOpenQueue={openWaitingQueue}
+        />
       ) : tab === "queue" ? (
         <>
-          <div data-ke="admin-overview" className="grid gap-3 min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div>
-              <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
-              <article className="mt-3 rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white">
-                <p className="text-sm text-white/80">Needs a person</p>
-                <p className="font-display text-4xl font-extrabold tracking-[-0.03em]">
-                  {queueLoading || queueUnavailable ? "—" : `${counts.waiting} in queue`}
-                </p>
-              </article>
-            </div>
-            <div className="flex min-w-0 flex-col">
-          {showQueueTools ? (
-          <>
-          <div className="order-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
@@ -834,25 +838,11 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
             <p className="mt-3 text-sm text-muted">QA fixtures are in this list for an admin. They are not published.</p>
           ) : null}
           {approvalHealth ? (
-            <div className="order-2 mt-4">
+            <div className="mt-4">
               <ApprovalHealthNotice health={approvalHealth} />
             </div>
           ) : null}
-          </>
-          ) : null}
-          <ul className="order-first mb-3 divide-y divide-border overflow-hidden rounded-[1.4rem] bg-surface ring-1 ring-border" data-ke="admin-overview-queue">
-            {queueRows.slice(0, 4).map((row) => (
-              <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{row.name}</p>
-                  <p className="text-sm text-muted">{row.claimStatus || "Waiting"}</p>
-                </div>
-                <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={() => onSelectStat("waiting")}>Review</button>
-              </li>
-            ))}
-          </ul>
-          {showQueueTools ? (
-          <details id="admin-full-review" className="order-last mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+          <details id="admin-full-review" className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Full review</summary>
           <div>
           {isAdminLeadStat(stat) ? (
@@ -879,9 +869,6 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           )}
           </div>
           </details>
-          ) : null}
-            </div>
-          </div>
         </>
       ) : tab === "daycares" ? (
         <>
@@ -1502,6 +1489,90 @@ function AdminCentresLoadBanner({
           </Link>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function waitedLabel(iso: string | null): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  const hours = Math.floor((Date.now() - ms) / 3_600_000);
+  if (hours < 1) return null;
+  if (hours < 48) return `${hours} hr ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+}
+
+function AdminOverview({
+  loading,
+  waiting,
+  incomplete,
+  live,
+  declined,
+  rows,
+  onOpenQueue,
+}: {
+  loading: boolean;
+  waiting: number;
+  incomplete: number;
+  live: number;
+  declined: number;
+  rows: AdminCentreRow[];
+  onOpenQueue: () => void;
+}) {
+  const oldest = rows.reduce<number | null>((best, row) => {
+    const ms = Date.parse(row.submittedAt || "");
+    if (!Number.isFinite(ms)) return best;
+    return best == null || ms < best ? ms : best;
+  }, null);
+  const oldestText = oldest == null ? null : waitedLabel(new Date(oldest).toISOString());
+  const stat = (value: number) => (loading ? "—" : value);
+  return (
+    <div data-ke="admin-overview" className="grid items-stretch gap-3 min-[700px]:grid-cols-2">
+      <div>
+        <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+        <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
+        <article className="mt-3 rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm text-white/80">Needs a person</p>
+            {oldestText ? <p className="text-right text-sm text-white/80">Oldest<br />{oldestText.replace(" ago", "")}</p> : null}
+          </div>
+          <p className="font-display text-4xl font-extrabold tracking-[-0.03em]">
+            {loading ? "—" : `${waiting} in queue`}
+          </p>
+          <button type="button" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>Open the queue</button>
+        </article>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <article className="rounded-[1.2rem] bg-[#efe8ff] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(waiting)}</p><p className="text-sm font-semibold">Waiting</p></article>
+          <article className="rounded-[1.2rem] bg-[#fff1d6] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(incomplete)}</p><p className="text-sm font-semibold">Needs complete</p></article>
+          <article className="rounded-[1.2rem] bg-[#e5f6ea] px-3 py-3"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(live)}</p><p className="text-sm font-semibold">Live</p></article>
+          <article className="rounded-[1.2rem] bg-surface px-3 py-3 ring-1 ring-border"><p className="font-display text-2xl font-extrabold tabular-nums">{stat(declined)}</p><p className="text-sm font-semibold">Declined</p></article>
+        </div>
+      </div>
+      <section className="flex h-full flex-col rounded-[1.4rem] bg-surface ring-1 ring-border">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4">
+          <h3 className="font-display text-lg font-extrabold">Queue</h3>
+          <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1A3790]" onClick={onOpenQueue}>Open queue</button>
+        </div>
+        <ul className="mt-2 divide-y divide-border" data-ke="admin-overview-queue">
+          {rows.length === 0 ? (
+            <li className="px-4 py-4 text-sm text-muted">{loading ? "—" : "Nothing is waiting."}</li>
+          ) : rows.map((row) => {
+            const waited = waitedLabel(row.submittedAt);
+            const reason = row.reviewNote?.trim() || "";
+            return (
+              <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{row.name}</p>
+                  <p className="text-sm text-muted">{[row.claimStatus ? row.claimStatus.charAt(0).toUpperCase() + row.claimStatus.slice(1) : "Waiting", reason, waited].filter(Boolean).join(" · ")}</p>
+                </div>
+                <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation" onClick={onOpenQueue}>Review</button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

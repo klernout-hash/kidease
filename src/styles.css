@@ -3400,8 +3400,49 @@ html[data-desk="1"] [data-ke="health-second-factor"] {
 html[data-desk="1"] [data-ke="host-style-today"] {
   margin-bottom: 0.5rem;
 }
+html[data-desk="1"] [data-ke="today-grid"] {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-areas:
+    "arrivals"
+    "tiles"
+    "next"
+    "rooms";
+}
+html[data-desk="1"] [data-ke="today-arrivals"] { grid-area: arrivals; }
+html[data-desk="1"] [data-ke="today-tiles"] { grid-area: tiles; }
+html[data-desk="1"] [data-ke="today-up-next"] { grid-area: next; }
+html[data-desk="1"] [data-ke="today-rooms"] { grid-area: rooms; }
+@media (min-width: 700px) and (max-width: 1099px) {
+  html[data-desk="1"] [data-ke="today-grid"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "arrivals arrivals"
+      "tiles tiles"
+      "next rooms";
+  }
+}
+@media (min-width: 1100px) {
+  html[data-desk="1"] [data-ke="today-grid"] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+    grid-template-areas:
+      "arrivals next"
+      "tiles next"
+      "rooms next";
+  }
+}
 html[data-desk="1"] [data-ke="host-style-today"] article {
   padding-block: 0.55rem;
+}
+html[data-desk="1"] [data-ke="today-timeline"] section,
+html[data-desk="1"] [data-ke="today-timeline"] [data-ke="attention-list"],
+html[data-desk="1"] [data-ke="today-timeline"] details,
+html[data-desk="1"] [data-ke="today-timeline"] [data-ke="daycare-desk"] {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0;
+  box-shadow: none;
 }
 html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] {
   background: linear-gradient(160deg, #e7eef8, #f6f8fd);

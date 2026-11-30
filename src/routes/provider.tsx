@@ -776,10 +776,16 @@ export function ProviderPage() {
         <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
-        <div data-ke="staff-today" className="space-y-3 pb-6">
-          <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
+        <div data-ke="staff-today" className="space-y-3 pb-4">
+          <div>
+            <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
+          </div>
           <ChildCheckinDesk />
-          <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
+          <div className="grid items-start gap-3 min-[700px]:grid-cols-2">
+          <article className="rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link
               to="/provider"
               search={{ desk: "hours" }}
@@ -788,12 +794,12 @@ export function ProviderPage() {
             >
               {locale === "fr" ? "Vos heures" : "Your hours"}
             </Link>
+            </div>
           </article>
-          <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">
             <Suspense fallback={null}>
               <MyEceCerts />
             </Suspense>
-          </article>
+          </div>
         </div>
       ) : null}
       {desk === "today" && hostListing && deskListings.length > 0 && !staffDesk ? (

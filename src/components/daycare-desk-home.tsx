@@ -63,6 +63,30 @@ export function DaycareDeskHome({
         ? t("daycareCapNear").replace("{used}", String(inquiryUsed)).replace("{cap}", String(inquiryCap ?? ""))
         : null;
 
+  if (hideListingGaps) {
+    if (!capCopy && waiting === 0) return null;
+    return (
+      <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>
+        {capCopy ? (
+          <p className="rounded-xl bg-surface px-4 py-3 text-sm text-fg ring-1 ring-border" data-ke="daycare-cap-prompt">
+            {capCopy}
+          </p>
+        ) : null}
+        {waiting > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3" data-ke="today-enquiries">
+            <div>
+              <p className="font-semibold">{t("deskHomeEnquiries")}</p>
+              <p className="text-sm text-fg">{t("deskHomeWaiting").replace("{n}", String(waiting))}</p>
+            </div>
+            <Link to="/provider" search={{ desk: "requests" }} className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-4 text-sm font-semibold">
+              {t("deskHomeOpenEnquiries")}
+            </Link>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="mb-6 space-y-3" data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>
       {capCopy ? (
