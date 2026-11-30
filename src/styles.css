@@ -3277,8 +3277,8 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
-    aspect-ratio: 16 / 10;
-    max-height: 80px !important;
+    aspect-ratio: 4 / 3 !important;
+    max-height: 188px !important;
     overflow: hidden;
     background: #e7eef8;
   }
@@ -3317,10 +3317,16 @@ html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo {
 html[data-desk="1"] [data-ke="desk-spots"] img.ke-photo[data-ke-photo="pending"] {
   opacity: 0;
 }
-html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] .ke-unclaimed-mark,
-html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] img,
-html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] a {
-  display: none;
+html[data-desk="1"] [data-ke="photo-fallback"],
+html[data-desk="1"] [data-ke="photo-fallback"] .ke-unclaimed-wash {
+  background: #e7eef8 !important;
+  overflow: hidden;
+}
+html[data-desk="1"] [data-ke="photo-fallback"] .ke-unclaimed-mark,
+html[data-desk="1"] [data-ke="photo-fallback"] svg,
+html[data-desk="1"] [data-ke="photo-fallback"] img,
+html[data-desk="1"] [data-ke="photo-fallback"] a {
+  display: none !important;
 }
 @media (min-width: 1000px) and (max-height: 820px) {
   html[data-desk="1"] [data-ke="msv2-when-body"] {
@@ -3335,6 +3341,9 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] a {
   }
 }
 @media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="msv2-schedule"] > button {
+    flex-shrink: 0;
+  }
   html[data-desk="1"] [data-ke="msv2-open"] {
     padding: 0.6rem 0.75rem !important;
   }

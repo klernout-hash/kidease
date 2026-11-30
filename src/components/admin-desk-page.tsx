@@ -411,6 +411,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     return [...listed, ...qaFixtureRows.filter((row) => !seen.has(row.daycareId))];
   }, [listed, qaFixtureRows, showQaFixtures]);
   const counts = useMemo(() => tallyAdminCentreStats(staffCentres), [staffCentres]);
+  const showQueueTools = String(stat) === "waiting";
 
   const activityKind = parseAdminActivityKind(search.kind);
   const peopleRole = search.role === "parent" || search.role === "provider" ? search.role : "all";
@@ -610,6 +611,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     <TwoFactorGate next={adminDeskHref(search)} pending={initialBootstrap ? <AdminQueueBootstrapFallback initial={initialBootstrap} /> : undefined}>
     <LoginFunnelDeskLand desk="admin" />
     <DeskShell desk="admin" active={tab === "payouts" ? "connect" : tab} onSelect={(id) => setTab(id as AdminDeskTab)}>
+      {stat === "waiting" ? (
       <details className="mb-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Saved filters</summary>
       <AdminSavedFilters
@@ -644,6 +646,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
         }}
       />
       </details>
+      ) : null}
       {centresError ? (
         <AdminCentresLoadBanner
           message={centresError}
@@ -790,6 +793,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               </article>
             </div>
             <div className="flex min-w-0 flex-col">
+          {showQueueTools ? (
+          <>
           <div className="order-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
@@ -833,6 +838,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <ApprovalHealthNotice health={approvalHealth} />
             </div>
           ) : null}
+          </>
+          ) : null}
           <ul className="order-first mb-3 divide-y divide-border overflow-hidden rounded-[1.4rem] bg-surface ring-1 ring-border" data-ke="admin-overview-queue">
             {queueRows.slice(0, 4).map((row) => (
               <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -840,10 +847,11 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
                   <p className="truncate font-semibold">{row.name}</p>
                   <p className="text-sm text-muted">{row.claimStatus || "Waiting"}</p>
                 </div>
-                <a href="#admin-full-review" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">Review</a>
+                <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={() => onSelectStat("waiting")}>Review</button>
               </li>
             ))}
           </ul>
+          {showQueueTools ? (
           <details id="admin-full-review" className="order-last mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Full review</summary>
           <div>
@@ -871,6 +879,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           )}
           </div>
           </details>
+          ) : null}
             </div>
           </div>
         </>

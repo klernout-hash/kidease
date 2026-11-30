@@ -162,7 +162,7 @@ export function GovFrame({
           {copy.asOf} {asOf}
         </p>
         {summary}
-        {regions ? (
+        {regions && group !== "overview" ? (
         <div className={`sticky ${groupPages.length > 1 ? "top-28" : "top-14"} z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3`} data-ke="gov-filters">
           <label className="block text-sm font-medium" htmlFor="gov-search">
             {fr ? "Chercher un centre, un permis ou une ville" : "Search a centre, licence, or town"}

@@ -369,12 +369,14 @@ export function TodayUrgencyHome({
           ))}
         </ul>
       ) : null}
+      {quietSetup ? null : (
       <details className="rounded-xl border border-border bg-surface p-4">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium">{t("dailyCare")}</summary>
         <div className="mt-4">
           <DailyCareDesk role="provider" />
         </div>
       </details>
+      )}
     </section>
   );
 }

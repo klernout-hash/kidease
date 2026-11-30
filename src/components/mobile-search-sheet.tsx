@@ -710,7 +710,7 @@ function SearchSheet({
                 />
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 max-[699px]:flex-nowrap max-[699px]:overflow-x-auto" data-ke="msv2-schedule">
               {SCHEDULES.map((id) => (
                 <Chip
                   key={id}
