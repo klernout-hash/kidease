@@ -20,6 +20,7 @@ import { emptyChild, mapChild, type ChildRow } from "@/lib/child-profile";
 import { openHealth, revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
 import { hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
+import { REQUEST_HEALTH_STATUSES, childHealthCentreIds, requestHealthSql, sqlFlag } from "@/lib/server/request-health";
 import { childBirthdateMessage, childBirthdateProblem } from "@/lib/child-birthdate";
 import type { AgeGroup, Booking, BookingStatus, Child, Conversation, Locale, Message, PayMethod, Schedule } from "@/lib/types";
 
@@ -1118,7 +1119,9 @@ export const getThread = createServerFn({ method: "GET" })
       select id, sender, body, created_at, kind from messages
       where conversation_id = ${conversationId} order by created_at
     `;
-    const booking = await sql<{
+    const familyView = access.role === "parent";
+    const healthCentres = familyView ? [] : await childHealthCentreIds(sql, context.userId);
+    const booking = await sql.query<{
       id: string;
       status: BookingStatus;
       child_id: string | null;
@@ -1132,20 +1135,24 @@ export const getThread = createServerFn({ method: "GET" })
       parent_name: string | null;
       monthly_amount: number;
       payment_status: string | null;
-    }>`
-      select b.id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
+      health_ok: boolean | number | string | null;
+    }>(
+      `select b.id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
              b.schedule, b.days, b.parent_note, b.parent_name, b.monthly_amount,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$4", "$5")} as health_ok
       from bookings b
       left join children ch on ch.id = b.child_id
-      where b.conversation_id = ${conversationId}
-         or (b.user_id = ${conv[0].user_id} and b.daycare_id = ${conv[0].daycare_id})
-      order by b.created_at desc
-      limit 1
-    `;
+      where b.conversation_id = $1
+         or (b.user_id = $2 and b.daycare_id = $3)
+      order by case when b.conversation_id = $1 then 0 else 1 end, b.created_at desc
+      limit 1`,
+      [conversationId, conv[0].user_id, conv[0].daycare_id, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
     const b = booking[0];
+    const childHealth = familyView || sqlFlag(b?.health_ok);
     let child: Child | null = null;
-    if (b?.child_id) {
+    if (b?.child_id && childHealth) {
       const kids = await sql<ChildRow>`
         select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
@@ -1228,7 +1235,7 @@ export const getThread = createServerFn({ method: "GET" })
             id: b.id,
             status: b.status,
             childName: b.child_name,
-            birthdate: b.birthdate,
+            birthdate: childHealth ? b.birthdate : null,
             startDate: b.start_date,
             startMonth: b.start_month,
             schedule: b.schedule,
@@ -1649,7 +1656,8 @@ export const getProvider = createServerFn({ method: "GET" })
         )
       order by c.last_at desc
     `;
-    const requests = await sql<{
+    const healthCentres = await childHealthCentreIds(sql, context.userId);
+    const requests = await sql.query<{
       id: string;
       daycare_id: string;
       daycare_name: string;
@@ -1670,20 +1678,23 @@ export const getProvider = createServerFn({ method: "GET" })
       allergies: string | null;
       epi_pen: boolean | number | string | null;
       payment_status: string | null;
-    }>`
-      select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
+      health_ok: boolean | number | string | null;
+    }>(
+      `select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
              ch.allergies, ch.epi_pen,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$2", "$3")} as health_ok
       from bookings b
       join daycares d on d.id = b.daycare_id
       left join children ch on ch.id = b.child_id
-      where exists (select 1 from provider_daycares p where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id)
-         or exists (select 1 from centre_members m where m.user_id = ${context.userId} and m.daycare_id = b.daycare_id and m.status = 'active')
+      where exists (select 1 from provider_daycares p where p.user_id = $1 and p.daycare_id = b.daycare_id)
+         or exists (select 1 from centre_members m where m.user_id = $1 and m.daycare_id = b.daycare_id and m.status = 'active')
       order by b.created_at desc
-      limit 40
-    `;
+      limit 40`,
+      [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
     return {
       listings,
       stats,
@@ -1709,29 +1720,32 @@ export const getProvider = createServerFn({ method: "GET" })
         )[0]?.dismissed,
       ),
       inbox,
-      requests: requests.map((b) => ({
-        id: b.id,
-        daycareId: b.daycare_id,
-        daycareName: b.daycare_name,
-        daycareSlug: b.slug,
-        childId: null,
-        childName: b.child_name,
-        startMonth: b.start_month,
-        startDate: b.start_date,
-        schedule: b.schedule,
-        days: b.days,
-        parentNote: b.parent_note,
-        parentName: b.parent_name,
-        conversationId: b.conversation_id,
-        ageGroup: b.age_group,
-        status: b.status,
-        monthlyAmount: b.monthly_amount,
-        createdAt: String(b.created_at),
-        paymentStatus: b.payment_status,
-        birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
-        epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
-      })),
+      requests: requests.map((b) => {
+        const health = sqlFlag(b.health_ok);
+        return {
+          id: b.id,
+          daycareId: b.daycare_id,
+          daycareName: b.daycare_name,
+          daycareSlug: b.slug,
+          childId: null,
+          childName: b.child_name,
+          startMonth: b.start_month,
+          startDate: b.start_date,
+          schedule: b.schedule,
+          days: b.days,
+          parentNote: b.parent_note,
+          parentName: b.parent_name,
+          conversationId: b.conversation_id,
+          ageGroup: b.age_group,
+          status: b.status,
+          monthlyAmount: b.monthly_amount,
+          createdAt: String(b.created_at),
+          paymentStatus: b.payment_status,
+          birthdate: health ? b.birthdate : null,
+          allergies: health ? openHealth(b.allergies ?? "") : "",
+          epiPen: health && sqlFlag(b.epi_pen),
+        };
+      }),
     };
   });
 

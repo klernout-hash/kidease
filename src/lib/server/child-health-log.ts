@@ -21,52 +21,25 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    const rows = await sql<Row>`
-      select ch.id, ch.name, ch.user_id as owner_id,
-        (
-          exists (
-            select 1 from bookings b
-            where b.child_id = ch.id
-              and b.status in ('accepted', 'active')
-              and (
-                exists (
-                  select 1 from provider_daycares p
-                  where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id
-                )
-                or exists (
-                  select 1 from centre_members m
-                  where m.user_id = ${context.userId}
-                    and m.daycare_id = b.daycare_id
-                    and m.status = 'active'
-                    and m.role in ('owner', 'manager', 'staff')
-                )
-              )
-          )
-        ) as enrolled,
-        ch.immunization_status, ch.immunization_note, ch.allergies, ch.medications
-      from children ch
-      where ch.user_id = ${context.userId}
-         or exists (
-            select 1 from bookings b
-            where b.child_id = ch.id
-              and b.status in ('accepted', 'active')
-              and (
-                exists (
-                  select 1 from provider_daycares p
-                  where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id
-                )
-                or exists (
-                  select 1 from centre_members m
-                  where m.user_id = ${context.userId}
-                    and m.daycare_id = b.daycare_id
-                    and m.status = 'active'
-                    and m.role in ('owner', 'manager', 'staff')
-                )
-              )
-         )
-      order by ch.name
-      limit 40
-    `.catch(() => [] as Row[]);
+    const { REQUEST_HEALTH_STATUSES, childHealthCentreIds, requestHealthSql, sqlFlag } = await import(
+      "@/lib/server/request-health"
+    );
+    const healthCentres = await childHealthCentreIds(sql, context.userId);
+    const enrolled = `exists (
+      select 1 from bookings b
+      where b.child_id = ch.id and ${requestHealthSql("b", "$2", "$3")}
+    )`;
+    const rows = await sql
+      .query<Row>(
+        `select ch.id, ch.name, ch.user_id as owner_id, ${enrolled} as enrolled,
+          ch.immunization_status, ch.immunization_note, ch.allergies, ch.medications
+        from children ch
+        where ch.user_id = $1 or ${enrolled}
+        order by ch.name
+        limit 40`,
+        [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
+      )
+      .catch(() => [] as Row[]);
     const linked = rows.length
       ? await (async () => {
           const { daycareIdsForArea } = await import("@/lib/server/centre-access");
@@ -84,7 +57,7 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
           viewer: own ? "parent" : "provider",
           viewerId: context.userId,
           childOwnerId: row.owner_id,
-          enrolledAtCentre: Boolean(row.enrolled),
+          enrolledAtCentre: sqlFlag(row.enrolled),
         });
         if (!allowed) return [];
         const fields = healthLogFields({

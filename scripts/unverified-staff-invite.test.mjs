@@ -181,6 +181,7 @@ await pg.exec(`
     child_id text,
     status text not null
   );
+  create table child_profile_shares (child_id text, daycare_id text, shared int, primary key (child_id, daycare_id));
   create table security_events (
     id text primary key,
     at timestamptz not null default now(),
@@ -223,7 +224,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`
-    truncate "user", "account", profiles, daycares, provider_daycares, centre_members, centre_invites, children, bookings, security_events;
+    truncate "user", "account", profiles, daycares, provider_daycares, centre_members, centre_invites, children, bookings, child_profile_shares, security_events;
   `);
   await pg.query(
     `insert into "user" (id, name, email, "emailVerified") values
@@ -241,6 +242,7 @@ beforeEach(async () => {
     `insert into bookings (id, user_id, daycare_id, child_id, status) values ($1, $2, $3, $4, 'active')`,
     ["booking-synthetic", parentId, daycareId, childId],
   );
+  await pg.query(`insert into child_profile_shares (child_id, daycare_id, shared) values ($1, $2, 1)`, [childId, daycareId]);
   const sql = async (strings, ...values) => {
     let text = strings[0];
     for (let i = 0; i < values.length; i += 1) text += `$${i + 1}${strings[i + 1]}`;
@@ -463,6 +465,8 @@ describe("unverified mailbox must not take a staff invite", { concurrency: false
 
   test("a verified mailbox can accept and then read the enrolled child's notes", async () => {
     await insertInvite("inv-verified");
+    // Default staff cannot open child records; a lead invite grants children view.
+    await pg.query(`update centre_invites set permission_preset = 'lead' where id = 'inv-verified'`);
     await pg.query(`update "user" set "emailVerified" = true where id = $1`, [attackerId]);
     const listed = await listMyStaffInvites();
     assert.deepEqual(listed.invites, [

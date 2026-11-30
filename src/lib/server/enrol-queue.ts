@@ -7,6 +7,14 @@ import { hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import type { AgeGroup, BookingStatus, Child, Schedule, SpotRequest } from "@/lib/types";
 import { createSpotRequest, updateRequestStatus } from "@/lib/server/family";
+import { childPortfolioGateEnabled } from "@/lib/features";
+import {
+  REQUEST_HEALTH_STATUSES,
+  childHealthCentreIds,
+  requestHealthSql,
+  sqlFlag,
+  withoutRequestHealth,
+} from "@/lib/server/request-health";
 
 const OPEN: BookingStatus[] = ["requested", "under_review", "waitlist"];
 
@@ -34,6 +42,7 @@ type IncomingRow = {
   epi_pen: boolean | number | string | null;
   user_id: string | null;
   province: string | null;
+  health_ok: boolean | number | string | null;
 };
 
 function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
@@ -80,30 +89,44 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
     );
     if (!owned.length) return [] as SpotRequest[];
 
-    const rows = await sql<IncomingRow>`
-      select b.id, b.user_id, b.daycare_id, d.name as daycare_name, d.slug, d.province, b.child_id,
+    const healthCentres = await childHealthCentreIds(sql, context.userId);
+    const rows = await sql.query<IncomingRow>(
+      `select b.id, b.user_id, b.daycare_id, d.name as daycare_name, d.slug, d.province, b.child_id,
              ch.name as child_name, ch.birthdate, ch.allergies, ch.epi_pen,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$2", "$3")} as health_ok
       from bookings b
       join daycares d on d.id = b.daycare_id
       left join children ch on ch.id = b.child_id
       where exists (
           select 1 from provider_daycares pd
-          where pd.daycare_id = b.daycare_id and pd.user_id = ${context.userId}
+          where pd.daycare_id = b.daycare_id and pd.user_id = $1
         )
          or exists (
           select 1 from centre_members m
-          where m.daycare_id = b.daycare_id and m.user_id = ${context.userId} and m.status = 'active'
+          where m.daycare_id = b.daycare_id and m.user_id = $1 and m.status = 'active'
         )
       order by
         case when b.status in ('requested','under_review') then 0 else 1 end,
         b.created_at desc
-      limit 80
-    `;
+      limit 80`,
+      [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
+    const healthRows = new Set(rows.filter((r) => sqlFlag(r.health_ok)).map((r) => r.id));
+    const healthChildIds = new Set(
+      rows.filter((r) => healthRows.has(r.id)).map((r) => r.child_id).filter(Boolean) as string[],
+    );
 
-    const childIds = [...new Set(rows.map((r) => r.child_id).filter(Boolean))] as string[];
+    // The portfolio gate reads every child file to list missing fields; health is removed below.
+    const childIds = [
+      ...new Set(
+        (childPortfolioGateEnabled() ? rows : rows.filter((r) => healthRows.has(r.id)))
+          .map((r) => r.child_id)
+          .filter(Boolean),
+      ),
+    ] as string[];
     const kids = childIds.length
       ? await sql.query<ChildRow>(
           `select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
@@ -115,7 +138,7 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
         )
       : [];
     const byId = new Map(kids.map((k) => [k.id, mapChild(revealChildHealth(k))]));
-    for (const id of childIds) {
+    for (const id of healthChildIds) {
       void logChildProfileAccess(sql, { childId: id, actorId: context.userId, action: "read" });
     }
     const { omitHiddenParents } = await import("@/lib/server/safety");
@@ -128,7 +151,9 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
       .filter((row) => visibleIds.has(row.id))
       .map((r) => mapRequest(r, r.child_id ? byId.get(r.child_id) ?? null : null));
     const { decorateCentreRequests } = await import("@/lib/server/child-portfolio");
-    const decorated = await decorateCentreRequests(sql, mapped);
+    const decorated = (await decorateCentreRequests(sql, mapped)).map((row) =>
+      healthRows.has(row.id) ? row : withoutRequestHealth(row),
+    );
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
     const gate = await healthAccessDecision(context.userId, "provider");
     return gate.redact ? decorated.map((row) => hideHealthText(row)) : decorated;
