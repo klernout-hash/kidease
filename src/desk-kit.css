@@ -86,9 +86,37 @@ html[data-desk="1"] header.ke-site-header {
   backdrop-filter: none;
 }
 
-/* The desk dropdown and wide search are the website bar. Desks keep the logo row. */
+/* Daycare, admin, and government use the lock top row: switcher, search, bell. */
 html[data-desk="1"] [data-ke="desk-work-header"] {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding-right: 3.25rem;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+  position: absolute !important;
+  top: 0.45rem;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  z-index: 40;
+  width: auto;
+  height: auto;
+  padding: 0;
+  pointer-events: none;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]),
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
   display: none !important;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] {
+  pointer-events: auto !important;
+  display: grid !important;
+}
+html[data-desk="1"] [data-ke="health-second-factor"],
+html[data-desk="1"] [data-ke="health-second-factor-folded"] {
+  max-width: 36rem;
+  padding: 10px 14px;
+  margin-bottom: 10px;
 }
 
 html[data-desk="1"] [data-ke="home-search-hero"] {
@@ -302,7 +330,7 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
   color: var(--desk-ink, #0d1433);
 }
 @media (max-width: 699px) {
-  /* Five equal tiles. The label wraps instead of being cut off. */
+  /* Lock phone: five pills, icon over one line, nothing cut off. */
   html[data-desk="1"] [data-ke="explore-age-tiles"] {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -313,16 +341,16 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
     flex-direction: column !important;
     width: auto !important;
     min-width: 0 !important;
-    max-width: none !important;
-    min-height: 4.25rem !important;
-    padding: 8px 2px !important;
-    border-radius: 16px !important;
+    min-height: 4.4rem !important;
+    padding: 8px 1px !important;
+    border-radius: 18px !important;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
-    white-space: normal !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
     overflow: visible !important;
     text-overflow: clip !important;
-    max-width: none !important;
+    letter-spacing: -0.04em;
     line-height: 1.1 !important;
   }
 }

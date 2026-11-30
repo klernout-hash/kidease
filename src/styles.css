@@ -3243,12 +3243,12 @@ html[data-desk="1"] .ke-help-bot > button > span {
     overflow-x: auto;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"] a {
-    flex-direction: row !important;
+    flex-direction: column !important;
     width: auto !important;
-    min-height: 2.75rem !important;
-    border-radius: 999px !important;
-    padding: 0.3rem 0.45rem !important;
-    flex: 0 1 auto;
+    min-height: 4.4rem !important;
+    border-radius: 18px !important;
+    padding: 8px 1px !important;
+    flex: 1 1 0;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
     overflow: visible !important;

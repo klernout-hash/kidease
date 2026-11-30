@@ -28,7 +28,7 @@ export function DeskWorkHeader() {
   const fallback = role === "government" ? "Government desk" : role === "admin" || role === "support" ? "Admin desk" : "Daycare desk";
   const label = work.label || fallback;
   return (
-    <div className="ke-gutter mx-auto hidden min-h-14 w-full items-center gap-3 py-2 min-[700px]:flex" data-ke="desk-work-header">
+    <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
       <details className="relative shrink-0">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
           <span className="max-w-[12rem] truncate">{label}</span>
