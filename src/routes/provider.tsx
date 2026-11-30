@@ -1006,7 +1006,7 @@ export function ProviderPage() {
       {desk === "calendar" && hostListingKnown && !hostListing ? (
         <section className="w-full" data-ke="host-calendar">
           <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
-          <div className="mt-3 w-full max-w-xl rounded-[1.5rem] bg-surface p-4 ring-1 ring-border">
+          <div className="mt-3 w-full rounded-[1.5rem] bg-surface p-4 ring-1 ring-border min-[1100px]:p-6">
             <MonthFrame locale={locale} />
             <p className="mt-3 text-sm text-muted">
               {locale === "fr" ? "Aucune visite sur ce calendrier." : "No tours on this calendar."}
@@ -1794,7 +1794,7 @@ function MonthFrame({ locale }: { locale: string }) {
         {cells.map((day, index) => (
           <span
             key={index}
-            className={day === today ? "grid h-9 place-items-center rounded-full bg-[#1A3790] font-semibold text-white" : "grid h-9 place-items-center text-fg"}
+            className={day === today ? "grid min-h-11 place-items-center rounded-full bg-[#1A3790] font-semibold text-white" : "grid min-h-11 place-items-center text-fg"}
           >
             {day ?? ""}
           </span>

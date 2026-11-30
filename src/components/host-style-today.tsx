@@ -34,11 +34,32 @@ export function HostStyleToday({
   const hours = listings
     .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
     .find((value) => hasListedHours(value));
-  const roomLabels = listings
+  const roomBands = [
+    { en: "Infants", fr: "Nourrissons", spots: (listing: Daycare) => listing.spotsInfant || 0 },
+    { en: "Toddlers", fr: "Tout-petits", spots: (listing: Daycare) => listing.spotsToddler || 0 },
+    { en: "Preschool", fr: "Préscolaire", spots: (listing: Daycare) => listing.spotsPreschool || 0 },
+  ] as const;
+  const namedRooms = listings
     .flatMap((listing) => standardAgeLabelsForListing(listing, fr ? "fr" : "en"))
-    .filter((label, index, all) => all.indexOf(label) === index)
-    .slice(0, 3);
-  const roomCards = roomLabels.length ? roomLabels : [fr ? "Salles" : "Rooms"];
+    .filter((label, index, all) => all.indexOf(label) === index);
+  const roomCards = roomBands.map((band) => {
+    const known = listings.filter((listing) => listing.availabilityKnown === true);
+    const count = known.reduce((sum, listing) => sum + band.spots(listing), 0);
+    return {
+      label: fr ? band.fr : band.en,
+      detail: known.length
+        ? fr
+          ? `${count} ${count === 1 ? "enfant" : "enfants"}`
+          : `${count} ${count === 1 ? "child" : "children"}`
+        : namedRooms.length
+          ? fr
+            ? "Aucune salle confirmée."
+            : "No room confirmed."
+          : fr
+            ? "Aucune salle confirmée."
+            : "No room confirmed.",
+    };
+  });
   const confirmed = listings.filter((listing) => listing.availabilityKnown === true);
   const openSpots = confirmed.reduce(
     (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
@@ -142,27 +163,27 @@ export function HostStyleToday({
             <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
-            {roomCards.map((label) => (
-              <div key={label} className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
+            {roomCards.map((room) => (
+              <div key={room.label} className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
                 <span className="grid size-9 place-items-center rounded-full bg-[#e8eeff] text-sm font-bold text-[#1A3790]" aria-hidden="true">
-                  {label.slice(0, 1)}
+                  {room.label.slice(0, 1)}
                 </span>
-                <p className="mt-3 text-sm font-semibold text-fg">{label}</p>
-                <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+                <p className="mt-3 text-sm font-semibold text-fg">{room.label}</p>
+                <p className="mt-1 text-sm text-muted">{room.detail}</p>
               </div>
             ))}
           </div>
         </article>
+        <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-arriving">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
+            <p className="text-sm text-muted">{fr ? "Aucune attendue" : "None expected"}</p>
+          </div>
+          <ul className="mt-2 divide-y divide-border">
+            <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
+          </ul>
+        </article>
       </div>
-      <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-arriving">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
-          <p className="text-sm text-muted">{fr ? "Aucune attendue" : "None expected"}</p>
-        </div>
-        <ul className="mt-2 divide-y divide-border">
-          <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
-        </ul>
-      </article>
     </section>
   );
 }

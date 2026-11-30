@@ -1050,12 +1050,12 @@ export function Listing() {
               ) : null}
             </section>
 
-            <section id="listing-location" className="scroll-mt-24">
+            <section id="listing-location" className="scroll-mt-24" data-ke="listing-location">
               <div className="flex items-end justify-between gap-3">
-                <h2 className="font-display text-2xl">{t("onMap")}</h2>
+                <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{t("onMap")}</h2>
                 <DirectionsButton className="shrink-0" />
               </div>
-              <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-border">
+              <div className="mt-3 overflow-hidden rounded-[1.25rem] ring-1 ring-border" data-ke="listing-map-frame">
                 <ListingMap
                   lat={d.lat}
                   lng={d.lng}
@@ -1067,7 +1067,7 @@ export function Listing() {
               <p className="mt-3 text-sm text-muted" data-ke="listing-address">
                 {d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${address}, ${d.city}, ${d.province} ${d.postalCode}`}
               </p>
-              <p className="mt-2">
+              <p className="mt-2" data-ke="listing-open-maps">
                 <OpenInMapsLink
                   address={d.addressProtected ? d.addressPlace || d.city : `${address}, ${d.city}, ${d.province} ${d.postalCode}`}
                   lat={d.lat}
