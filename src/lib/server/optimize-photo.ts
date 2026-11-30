@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { trustedClientIp } from "../client-ip.ts";
 import { listingStemFromSrc, shouldReplaceWithPerListingPlaceholder } from "../photo-honesty.ts";
 import { PHOTO_WIDTHS, canCfTransformBase, publicPhotoUrl, r2PublicBaseUrl } from "../photo.ts";
 import { listingSrcToR2Key, r2ReadOriginalsEnabled, sha256Hex } from "./r2.ts";
@@ -69,14 +70,7 @@ export async function encodePerListingPlaceholder(
 const imageBuckets = new Map<string, { count: number; start: number }>();
 
 function imageClient(headers: Headers): string {
-  return (
-    headers.get("cf-connecting-ip") ||
-    headers.get("x-real-ip") ||
-    headers.get("x-forwarded-for")?.split(",")[0] ||
-    "unknown"
-  )
-    .trim()
-    .slice(0, 64);
+  return trustedClientIp(headers) ?? "unknown";
 }
 
 export async function optimizePhoto(request: Request): Promise<Response> {

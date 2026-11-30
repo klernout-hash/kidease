@@ -1,9 +1,11 @@
 /**
  * In-memory token bucket for TanStack server functions.
  * One warm isolate only — enough to cheaply shed a stuck tab, not a global ban.
- * Missing CF-Connecting-IP fails open so a header we cannot trust never locks
- * a visitor out.
+ * No trusted visitor address fails open so a header we cannot trust never
+ * locks a visitor out.
  */
+
+import { trustedClientIp } from "./client-ip.ts";
 
 export const SERVER_FN_BURST = 48;
 export const SERVER_FN_REFILL_PER_SEC = 3;
@@ -21,11 +23,7 @@ type Store = Map<string, TokenBucket>;
 const buckets: Store = new Map();
 
 export function clientIpFromHeaders(headers: { get(name: string): string | null } | null | undefined): string {
-  const cf = headers?.get("cf-connecting-ip")?.trim() || headers?.get("CF-Connecting-IP")?.trim();
-  if (!cf) return "";
-  // One address. A list would mean the header was not overwritten by Cloudflare.
-  if (cf.includes(",")) return "";
-  return cf.slice(0, 80);
+  return trustedClientIp(headers) ?? "";
 }
 
 export function takeToken(

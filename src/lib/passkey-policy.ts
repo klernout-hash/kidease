@@ -4,6 +4,8 @@
  * derived from the same cert fingerprints as assetlinks.json.
  */
 
+import { trustedClientIp } from "./client-ip.ts";
+
 export const PASSKEY_RP_ID = "kidease.ca";
 export const PASSKEY_RP_NAME = "KidEase";
 export const PASSKEY_WEB_ORIGINS = ["https://www.kidease.ca", "https://kidease.ca"] as const;
@@ -74,12 +76,7 @@ export function cleanDeviceName(raw: string | null | undefined): string {
 }
 
 export function clientIpFromHeaders(headers: Headers): string {
-  const cf = headers.get("cf-connecting-ip")?.trim();
-  if (cf) return cf.slice(0, 64);
-  const real = headers.get("x-real-ip")?.trim();
-  if (real) return real.slice(0, 64);
-  const fwd = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return (fwd || "unknown").slice(0, 64);
+  return trustedClientIp(headers) ?? "unknown";
 }
 
 export function isPasskeyProduction(): boolean {

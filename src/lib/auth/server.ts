@@ -89,6 +89,7 @@ import { EMAIL_STATUS_MAX, EMAIL_STATUS_WINDOW_S, emailStatusPlugin } from "./em
 import { AUTH_FORGOT_MAX, AUTH_LOGIN_MAX, AUTH_SIGNUP_MAX } from "@/lib/auth-rate-limit";
 import { passkeyPlugin } from "./passkey-plugin";
 import { PASSKEY_RATE_MAX } from "@/lib/passkey-policy";
+import { AUTH_CLIENT_IP_HEADER, requestWithTrustedClientIp } from "@/lib/client-ip";
 import { persistentSessionsEnabled, WEB_REMEMBER_SEC } from "@/lib/persistent-session";
 import {
   authHostAllowed,
@@ -392,7 +393,7 @@ const socialProviders = {
     : {}),
 };
 
-export const auth = betterAuth({
+const betterAuthInstance = betterAuth({
   baseURL,
   // Deployed apps must set BETTER_AUTH_SECRET. Preview: process-stable secret on
   // globalThis so HMR doesn't invalidate PGLite-backed sessions (see above).
@@ -497,8 +498,11 @@ export const auth = betterAuth({
     // on session_token. __Host- names refuse Domain (sibling toss). Admin idle
     // is a shorter 30-min cookie than Parent's 30-day trusted-device path.
     defaultCookieAttributes: { secure: true, sameSite: "lax", path: "/", httpOnly: true },
+    // Rate-limit key. `auth.handler` rewrites this header to the trusted
+    // visitor address, so a caller-sent cf-connecting-ip on *.vercel.app
+    // cannot pick a fresh bucket per request.
     ipAddress: {
-      ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-vercel-forwarded-for", "x-forwarded-for"],
+      ipAddressHeaders: [AUTH_CLIENT_IP_HEADER],
     },
     cookies: {
       session_token: { name: SESSION_TOKEN_COOKIE },
@@ -560,6 +564,14 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
 });
+
+const trustedIpHandler = (request: Request) => betterAuthInstance.handler(requestWithTrustedClientIp(request));
+
+export const auth: typeof betterAuthInstance = {
+  ...betterAuthInstance,
+  handler: trustedIpHandler,
+  fetch: trustedIpHandler,
+};
 
 export function readSessionToken(): string | null {
   // DB + idle bootstrap need the unsigned token; cookie value is signed.

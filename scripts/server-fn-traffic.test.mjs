@@ -57,9 +57,22 @@ test("per-IP server function budget sheds a stuck tab and fails open", () => {
 
   assert.equal(consumeServerFnBudget("", "getFamily", now, store).ok, true);
   assert.equal(clientIpFromHeaders(new Headers()), "");
-  assert.equal(clientIpFromHeaders(new Headers({ "cf-connecting-ip": "203.0.113.8" })), "203.0.113.8");
-  assert.equal(clientIpFromHeaders(new Headers({ "cf-connecting-ip": "203.0.113.8, 10.0.0.1" })), "");
-  assert.equal(clientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.8" })), "");
+  const viaCloudflare = { "x-vercel-forwarded-for": "172.70.1.1" };
+  assert.equal(
+    clientIpFromHeaders(new Headers({ ...viaCloudflare, "cf-connecting-ip": "203.0.113.8" })),
+    "203.0.113.8",
+  );
+  assert.equal(
+    clientIpFromHeaders(new Headers({ ...viaCloudflare, "cf-connecting-ip": "203.0.113.8, 10.0.0.1" })),
+    "172.70.1.1",
+  );
+  // A *.vercel.app caller can send any Cf-Connecting-Ip; Vercel's address wins.
+  assert.equal(clientIpFromHeaders(new Headers({ "cf-connecting-ip": "203.0.113.8" })), "");
+  assert.equal(
+    clientIpFromHeaders(new Headers({ "x-vercel-forwarded-for": "198.51.100.4", "cf-connecting-ip": "203.0.113.8" })),
+    "198.51.100.4",
+  );
+  assert.equal(clientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.8, 10.0.0.1" })), "");
   resetServerFnBudget();
 });
 
