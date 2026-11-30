@@ -128,30 +128,26 @@ export function HealthSecondFactorBanner() {
 
   if (mode === "folded") {
     return (
-      <NoticeCard
-        marker="health-second-factor-folded"
-        action={
-          <>
-            <Link
-              to="/verify-2fa"
-              search={{ next: "/provider" }}
-              className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
-            >
-              {t("healthCodeAction")}
-            </Link>
-            <button
-              type="button"
-              className="inline-flex min-h-11 touch-manipulation items-center text-muted underline underline-offset-4"
-              data-ke="health-second-factor-show"
-              onClick={() => setHidden(null)}
-            >
-              {t("healthCodeShow")}
-            </button>
-          </>
-        }
-      >
-        {t("healthCodeFolded").replace("{date}", date)}
-      </NoticeCard>
+      <section className="ke-desk-notice" data-ke="health-second-factor-folded">
+        <p className="ke-desk-body min-w-0">{t("healthCodeFolded").replace("{date}", date)}</p>
+        <div className="ke-desk-notice-actions">
+          <Link
+            to="/verify-2fa"
+            search={{ next: "/provider" }}
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          >
+            {t("healthCodeAction")}
+          </Link>
+          <button
+            type="button"
+            className="inline-flex min-h-11 touch-manipulation items-center text-muted underline underline-offset-4"
+            data-ke="health-second-factor-show"
+            onClick={() => setHidden(null)}
+          >
+            {t("healthCodeShow")}
+          </button>
+        </div>
+      </section>
     );
   }
 
