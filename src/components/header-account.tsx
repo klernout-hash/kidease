@@ -42,7 +42,7 @@ export function HeaderAccount() {
             <ProfileAvatar
               userId={headerUser.id}
               fallback={headerUser.profileImageUrl}
-              name={headerUser.displayName || headerUser.primaryEmail}
+              name={headerUser.displayName}
               size="sm"
             />
           ) : null}

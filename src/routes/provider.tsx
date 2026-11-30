@@ -776,7 +776,7 @@ export function ProviderPage() {
         <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
-        <div data-ke="staff-today" className="space-y-3">
+        <div data-ke="staff-today" className="space-y-3 pb-6">
           <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
           <ChildCheckinDesk />
           <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border">

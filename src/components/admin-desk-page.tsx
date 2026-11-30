@@ -833,7 +833,20 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <ApprovalHealthNotice health={approvalHealth} />
             </div>
           ) : null}
-          <div className="order-first">
+          <ul className="order-first mb-3 divide-y divide-border overflow-hidden rounded-[1.4rem] bg-surface ring-1 ring-border" data-ke="admin-overview-queue">
+            {queueRows.slice(0, 4).map((row) => (
+              <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{row.name}</p>
+                  <p className="text-sm text-muted">{row.claimStatus || "Waiting"}</p>
+                </div>
+                <a href="#admin-full-review" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">Review</a>
+              </li>
+            ))}
+          </ul>
+          <details id="admin-full-review" className="order-last mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Full review</summary>
+          <div>
           {isAdminLeadStat(stat) ? (
             <LeadStatPanel stat={stat} count={leadCounts[ADMIN_LEAD_STAT_META[stat].countKey]} />
           ) : (
@@ -857,6 +870,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
             />
           )}
           </div>
+          </details>
             </div>
           </div>
         </>

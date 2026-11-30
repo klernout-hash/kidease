@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { finishListingCopy, requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
-import { listingCompleteness } from "@/lib/listing-readiness";
+import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import type { Daycare } from "@/lib/types";
 
 /** Arrivals, today's tours, and requests waiting. One primary step: open requests when any are waiting. */
@@ -26,8 +25,7 @@ export function HostStyleToday({
   const day = todayKey(now);
   const booked = toursBookedOn(tours, day);
   const waiting = requestsWaiting(leads, tours);
-  const missing = listings[0] ? listingCompleteness(listings[0]).missing.length : 0;
-  const finish = owner ? finishListingCopy(locale, missing) : null;
+  void owner;
   const dateLabel = (now ?? new Date()).toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" });
   return (
     <section className="space-y-3" data-ke="host-style-today">
@@ -72,15 +70,6 @@ export function HostStyleToday({
               )}
             </article>
           </div>
-          {finish ? (
-            <details className="rounded-[1.4rem] bg-surface px-4 py-3 text-sm ring-1 ring-border" data-ke="finish-listing">
-              <summary className="flex min-h-11 cursor-pointer items-center font-medium">{finish.title}</summary>
-              <p className="mt-2 text-muted">{finish.body}</p>
-              <Link to="/provider" search={{ desk: "listings" }} className="mt-2 inline-flex min-h-11 items-center font-medium text-primary">
-                {fr ? "Ouvrir la fiche" : "Open the listing"}
-              </Link>
-            </details>
-          ) : null}
         </div>
         <div className="space-y-3">
           <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-up-next">
