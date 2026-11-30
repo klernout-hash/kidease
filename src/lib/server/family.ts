@@ -17,7 +17,7 @@ import { isAdminOnlyListing, listingVisibilityForOwners, providerDeskListingVisi
 import { callerMayUseAdminOnlyListing } from "@/lib/server/public-listing";
 import { fromPrice, mapDaycare, spotsTotal, type DaycareRow } from "./map-row";
 import { emptyChild, mapChild, type ChildRow } from "@/lib/child-profile";
-import { openHealth, revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
+import { revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
 import { hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import { childBirthdateMessage, childBirthdateProblem } from "@/lib/child-birthdate";
@@ -1145,15 +1145,29 @@ export const getThread = createServerFn({ method: "GET" })
     `;
     const b = booking[0];
     let child: Child | null = null;
-    if (b?.child_id) {
+    if (b?.child_id && access.role === "parent") {
       const kids = await sql<ChildRow>`
         select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
                toilet, home_language, soothes, fears, emergency_name, emergency_phone, pickup_people,
                photo_ok, sunscreen_ok, notes, immunization_status, immunization_note, home_address
-        from children where id = ${b.child_id} limit 1
+        from children where id = ${b.child_id} and user_id = ${conv[0].user_id} limit 1
       `;
-      if (kids[0]) child = mapChild(revealChildHealth(kids[0]));
+      if (kids[0]) {
+        const { healthAccessDecision } = await import("@/lib/server/second-factor");
+        const { childrenForViewer } = await import("@/lib/server/child-portfolio");
+        const parentGate = await healthAccessDecision(context.userId, "parent");
+        const revealed = mapChild(revealChildHealth(kids[0]));
+        const shown = parentGate.redact ? hideHealthText(revealed) : revealed;
+        const viewed = await childrenForViewer(sql, context.userId, await familyHome(context.userId), [shown]);
+        child = viewed.children[0] ?? null;
+      }
+    } else if (b?.child_id && access.role === "centre") {
+      const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+      const files = await loadCentreChildFiles(sql, context.userId, [
+        { childId: b.child_id, daycareId: conv[0].daycare_id, parentUserId: conv[0].user_id, status: b.status },
+      ]);
+      child = files.get(centreChildFileKey(b.child_id, conv[0].daycare_id)) ?? null;
     }
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
@@ -1667,12 +1681,12 @@ export const getProvider = createServerFn({ method: "GET" })
       status: BookingStatus;
       monthly_amount: number;
       created_at: string;
-      allergies: string | null;
-      epi_pen: boolean | number | string | null;
+      child_id: string | null;
+      user_id: string | null;
       payment_status: string | null;
     }>`
       select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
-             ch.allergies, ch.epi_pen,
+             b.child_id, b.user_id,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
              (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
@@ -1684,6 +1698,14 @@ export const getProvider = createServerFn({ method: "GET" })
       order by b.created_at desc
       limit 40
     `;
+    const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+    const files = await loadCentreChildFiles(
+      sql,
+      context.userId,
+      requests.map((b) => ({ childId: b.child_id, daycareId: b.daycare_id, parentUserId: b.user_id, status: b.status })),
+    );
+    const fileFor = (b: { child_id: string | null; daycare_id: string }) =>
+      b.child_id ? files.get(centreChildFileKey(b.child_id, b.daycare_id)) : undefined;
     return {
       listings,
       stats,
@@ -1729,8 +1751,8 @@ export const getProvider = createServerFn({ method: "GET" })
         createdAt: String(b.created_at),
         paymentStatus: b.payment_status,
         birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
-        epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
+        allergies: fileFor(b)?.allergies ?? "",
+        epiPen: fileFor(b)?.epiPen === true,
       })),
     };
   });

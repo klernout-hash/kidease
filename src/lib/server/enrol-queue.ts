@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { mapChild, type ChildRow } from "@/lib/child-profile";
-import { openHealth, revealChildHealth } from "@/lib/child-health-crypto";
+import { revealChildHealth } from "@/lib/child-health-crypto";
 import { hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import type { AgeGroup, BookingStatus, Child, Schedule, SpotRequest } from "@/lib/types";
@@ -30,8 +30,6 @@ type IncomingRow = {
   monthly_amount: number;
   created_at: string;
   payment_status: string | null;
-  allergies: string | null;
-  epi_pen: boolean | number | string | null;
   user_id: string | null;
   province: string | null;
 };
@@ -59,10 +57,8 @@ function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
     birthdate: b.birthdate,
     parentUserId: b.user_id,
     province: b.province,
-    allergies: child?.allergies || openHealth(b.allergies) || "",
-    epiPen: Boolean(
-      b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true" || child?.epiPen,
-    ),
+    allergies: child?.allergies || "",
+    epiPen: child?.epiPen === true,
     child,
   };
 }
@@ -82,7 +78,7 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
 
     const rows = await sql<IncomingRow>`
       select b.id, b.user_id, b.daycare_id, d.name as daycare_name, d.slug, d.province, b.child_id,
-             ch.name as child_name, ch.birthdate, ch.allergies, ch.epi_pen,
+             ch.name as child_name, ch.birthdate,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
              (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
@@ -103,20 +99,15 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
       limit 80
     `;
 
-    const childIds = [...new Set(rows.map((r) => r.child_id).filter(Boolean))] as string[];
-    const kids = childIds.length
-      ? await sql.query<ChildRow>(
-          `select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
-                  doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
-                  toilet, home_language, soothes, fears, emergency_name, emergency_phone, pickup_people,
-                  photo_ok, sunscreen_ok, notes, immunization_status, immunization_note, home_address
-           from children where id = any($1::text[])`,
-          [childIds],
-        )
-      : [];
-    const byId = new Map(kids.map((k) => [k.id, mapChild(revealChildHealth(k))]));
-    for (const id of childIds) {
-      void logChildProfileAccess(sql, { childId: id, actorId: context.userId, action: "read" });
+    const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+    const files = await loadCentreChildFiles(
+      sql,
+      context.userId,
+      rows.map((r) => ({ childId: r.child_id, daycareId: r.daycare_id, parentUserId: r.user_id, status: r.status })),
+    );
+    const fileFor = (r: IncomingRow) => (r.child_id ? files.get(centreChildFileKey(r.child_id, r.daycare_id)) ?? null : null);
+    for (const child of new Set([...files.values()].map((file) => file.id))) {
+      void logChildProfileAccess(sql, { childId: child, actorId: context.userId, action: "read" });
     }
     const { omitHiddenParents } = await import("@/lib/server/safety");
     const visible = await omitHiddenParents(
@@ -126,7 +117,7 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
     const visibleIds = new Set(visible.map((row) => row.id));
     const mapped = rows
       .filter((row) => visibleIds.has(row.id))
-      .map((r) => mapRequest(r, r.child_id ? byId.get(r.child_id) ?? null : null));
+      .map((r) => mapRequest(r, fileFor(r)));
     const { decorateCentreRequests } = await import("@/lib/server/child-portfolio");
     const decorated = await decorateCentreRequests(sql, mapped);
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
