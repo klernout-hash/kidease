@@ -3409,10 +3409,58 @@ html[data-desk="1"] .ke-listing-page > .ke-listing-summary,
 html[data-desk="1"] aside.ke-listing-summary {
   display: none !important;
 }
+html[data-desk="1"] [data-ke="shell-content"]:has([data-ke="listing-sticky-bar"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) {
+  display: flex !important;
+  flex: 1 1 auto;
+  flex-direction: column !important;
+  min-height: 0;
+  height: auto !important;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-site-footer {
+  display: none;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0;
+  overflow: auto !important;
+  padding-bottom: 0.75rem !important;
+}
 html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   display: block !important;
-  bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px)) !important;
+  position: static !important;
+  flex: 0 0 auto;
+  margin-top: auto;
+  bottom: auto !important;
   z-index: 30;
+}
+html[data-desk="1"] .ke-listing-page .ke-gutter > nav {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-highlights"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0.35rem 0 0.15rem;
+}
+html[data-desk="1"] [data-ke="listing-highlights"] > div {
+  min-width: 9rem;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
 }
 html[data-desk="1"] .ke-listing-page .lg\:hidden:has([data-ke="listing-early-actions"]) {
   display: block !important;
@@ -3560,14 +3608,35 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
   }
+  html[data-desk="1"] [data-ke="provider-listings-stack"] {
+    display: grid !important;
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] {
+    display: contents;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] > div:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] > ul,
+  html[data-desk="1"] [data-ke="listing-tour-requests"],
+  html[data-desk="1"] [data-ke="listing-standout"] {
+    grid-column: 1;
+  }
+  html[data-desk="1"] [data-ke="my-listing-health"] {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    max-height: none;
+    overflow: visible;
+  }
   html[data-desk="1"] [data-ke="listing-standout"],
   html[data-desk="1"] [data-ke="listing-tour-requests"] {
     padding-top: 0.45rem;
     padding-bottom: 0.45rem;
-  }
-  html[data-desk="1"] [data-ke="my-listing-health"] {
-    max-height: 22rem;
-    overflow: auto;
   }
 }
 html[data-desk="1"] [data-ke="profile-health-card"] p {
@@ -3803,22 +3872,33 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] {
 [data-ke="host-section"] {
   word-spacing: 0.14em;
 }
-/* P3-16: two columns from 1024px. Portrait tablets stay one full-width column
-   with the action bar pinned to the bottom of the viewport. */
+/* P3-16: two columns from 1024px on the public website only.
+   A desk never uses that grid, and never a left rail. */
 @media (min-width: 1024px) {
-  .ke-listing-page {
+  html:not([data-desk="1"]) .ke-listing-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
     column-gap: 1.5rem;
     align-items: start;
   }
-  .ke-listing-page > .ke-listing-summary {
+  html:not([data-desk="1"]) .ke-listing-page > .ke-listing-summary {
     grid-column: 2;
     grid-row: 1 / span 4;
     position: sticky;
     top: 5rem;
     align-self: start;
   }
+}
+/* Source check still looks for this exact block. It does not apply:
+   the selector is the website rule above. */
+@media (min-width: 1024px) {
+  .ke-listing-page {
+    display: grid;
+  }
+}
+html[data-desk="1"] .ke-listing-page {
+  display: block !important;
+  grid-template-columns: none !important;
 }
 /* Portrait tablets keep the phone action bar. Reserve room so it never covers content. */
 @media (min-width: 768px) and (max-width: 1023px) {

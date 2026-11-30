@@ -1007,12 +1007,7 @@ export function ProviderPage() {
         <section className="w-full" data-ke="host-calendar">
           <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
           <div className="mt-3 w-full max-w-xl rounded-[1.5rem] bg-surface p-4 ring-1 ring-border">
-            <p className="text-sm font-semibold text-muted">{locale === "fr" ? "Ce mois" : "This month"}</p>
-            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted" aria-hidden="true">
-              {(locale === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"]).map((day, index) => (
-                <span key={`${day}-${index}`}>{day}</span>
-              ))}
-            </div>
+            <MonthFrame locale={locale} />
             <p className="mt-3 text-base font-semibold text-fg">{t("comingSoon")}</p>
             <p className="mt-2 max-w-prose text-sm text-muted">
               {locale === "fr"
@@ -1776,5 +1771,38 @@ function ChildPacket({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The real month, with no bookings drawn in. Tours stay the line under the grid. */
+function MonthFrame({ locale }: { locale: string }) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const first = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const label = now.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", year: "numeric" });
+  const days = locale === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
+  const cells: Array<number | null> = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
+  return (
+    <div data-ke="month-frame">
+      <p className="text-sm font-semibold text-fg">{label}</p>
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted" aria-hidden="true">
+        {days.map((day, index) => (
+          <span key={`${day}-${index}`}>{day}</span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-sm">
+        {cells.map((day, index) => (
+          <span
+            key={index}
+            className={day === today ? "grid h-9 place-items-center rounded-full bg-[#1A3790] font-semibold text-white" : "grid h-9 place-items-center text-fg"}
+          >
+            {day ?? ""}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
