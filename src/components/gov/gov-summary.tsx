@@ -53,10 +53,10 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
           <li key={metric.key}>
             <article className="flex h-full min-h-32 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
               <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
-              <span className={liveValue(metric.key) === "—" ? "mt-2 text-lg font-semibold leading-snug text-muted" : "font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]"}>
-                {liveValue(metric.key) === "—" ? emptyLine(metric.key) : liveValue(metric.key)}
+              <span className="font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]">
+                {liveValue(metric.key)}
               </span>
-              {liveValue(metric.key) === "—" ? null : <span className="mt-1 text-sm text-muted">{fr ? "Chiffre du bureau." : "From this desk."}</span>}
+              <span className="mt-1 text-sm text-muted">{liveValue(metric.key) === "—" ? emptyLine(metric.key) : fr ? "Chiffre du bureau." : "From this desk."}</span>
             </article>
           </li>
         ))}
@@ -68,9 +68,9 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
             <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
             <ul className="mt-3 space-y-2">
               {ages.map((age) => (
-                <li key={age.en} className="flex items-center justify-between gap-3 text-sm">
+                <li key={age.en} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-white px-3 text-sm ring-1 ring-border">
                   <span className="font-semibold">{fr ? age.fr : age.en}</span>
-                  <span className="h-3 flex-1 rounded-full bg-surface-2" aria-hidden="true" />
+                  <span className="text-muted">{fr ? "Pas confirmé" : "Not confirmed"}</span>
                 </li>
               ))}
             </ul>

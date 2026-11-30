@@ -27,16 +27,20 @@ export function DeskOpenSpots({
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
     <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
-      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.6rem] ring-1 ring-border min-[700px]:h-[14rem] min-[1100px]:h-14" data-ke="desk-map">
-        <DeskSpotMap items={rows} />
+      <div className="relative mb-3 overflow-hidden rounded-[1.6rem] bg-[#e7eef8] ring-1 ring-border" data-ke="desk-map">
+        <div className="h-[9.5rem] min-[700px]:h-[11rem] min-[1100px]:h-[9rem]" data-ke="desk-map-canvas">
+          <DeskSpotMap items={rows} />
+        </div>
+        <div className="flex justify-end bg-white px-2 py-1">
         <a
           href={searchHref}
           data-ke="desk-full-map"
-          className="absolute bottom-2 right-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] ring-1 ring-border"
         >
           <Map className="size-4" aria-hidden="true" />
           {locale === "fr" ? "Carte complète" : "Full map"}
         </a>
+        </div>
       </div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">

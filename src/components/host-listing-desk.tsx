@@ -420,11 +420,13 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
   return (
     <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="listing-standout">
       <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul className="mt-3 grid gap-2">
         {items.map((item) => (
-          <li key={item.label} className="flex min-h-11 items-center gap-2">
-            <span className={item.on ? "text-[#146c36]" : "text-muted"} aria-hidden="true">{item.on ? "✓" : "○"}</span>
-            <span className={item.on ? "font-medium" : "text-muted"}>{item.label}</span>
+          <li key={item.label} className="flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-3 ring-1 ring-border">
+            <span className={item.on ? "font-semibold text-fg" : "text-muted"}>{item.label}</span>
+            <span className={item.on ? "rounded-full bg-[#e5f6ea] px-2 py-1 text-xs font-semibold text-[#146c36]" : "rounded-full bg-surface-2 px-2 py-1 text-xs font-semibold text-muted"}>
+              {item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}
+            </span>
           </li>
         ))}
       </ul>

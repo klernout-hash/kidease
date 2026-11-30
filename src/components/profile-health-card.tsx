@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, ChevronRight } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HEALTHY_PHOTO_COUNT, type HealthCheck, type HealthCheckId, type ProfileHealth } from "@/lib/profile-health";
 
@@ -27,7 +27,7 @@ const COPY = {
     todo: "Still open",
     done: "Done",
     fix: "Open",
-    why: `Complete listings show up in more searches. Parents filter by fees and ages, and Best match ranks listings with ages and up-to-date open spots higher. Aim for every item green and ${HEALTHY_PHOTO_COUNT} or more photos.`,
+    why: `Parents filter by fees and ages. A complete listing, with ${HEALTHY_PHOTO_COUNT} or more photos, shows up in more searches.`,
     allGreen: "Every item is done. Parents see a complete listing.",
   },
   fr: {
@@ -38,7 +38,7 @@ const COPY = {
     todo: "Encore ouvert",
     done: "Fait",
     fix: "Ouvrir",
-    why: `Une fiche complète apparaît dans plus de recherches. Les parents filtrent par frais et par âge, et le meilleur résultat place plus haut les fiches avec les âges et des places à jour. Visez tout en vert et au moins ${HEALTHY_PHOTO_COUNT} photos.`,
+    why: `Les parents filtrent par frais et par âge. Une fiche complète, avec au moins ${HEALTHY_PHOTO_COUNT} photos, apparaît dans plus de recherches.`,
     allGreen: "Tout est fait. Les parents voient une fiche complète.",
   },
 } as const;
@@ -87,7 +87,7 @@ export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealt
 
 function CheckIcon({ check }: { check: HealthCheck }) {
   if (check.state === "good") return <CircleCheck className="size-4 shrink-0 text-ok" aria-hidden="true" />;
-  return <CircleAlert className="size-4 shrink-0 text-[#2B4FD8]" aria-hidden="true" />;
+  return <span className="size-2.5 shrink-0 rounded-full bg-[#d9e2ff]" aria-hidden="true" />;
 }
 
 /** Green / amber / red checklist. Admin reads it at a glance; a daycare gets a Fix link on each red or amber row. */
@@ -124,21 +124,18 @@ export function HealthChecklist({
     );
   }
   return (
-    <div className="space-y-3" data-ke="health-checklist">
+    <div className="space-y-2" data-ke="health-checklist">
       {open.length ? (
-        <ul className="overflow-hidden rounded-2xl bg-white ring-1 ring-border">
+        <ul className="grid gap-2">
           {open.map((check) => (
-            <li key={check.id} className="border-t border-border first:border-t-0" data-ke-health-check={check.id} data-ke-health-state={check.state}>
+            <li key={check.id} data-ke-health-check={check.id} data-ke-health-state={check.state}>
               <Link
                 to="/provider"
                 search={{ desk: FIX_DESK[check.id] } as never}
-                className="flex min-h-11 items-center gap-2 px-3 text-sm hover:bg-surface-2"
+                className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm ring-1 ring-border"
               >
-                <CheckIcon check={check} />
-                <span className="min-w-0 flex-1 font-medium text-fg">
-                  {check.label[locale]}
-                </span>
-                <ChevronRight className="size-4 text-muted" aria-hidden="true" />
+                <span className="min-w-0 flex-1 font-semibold text-fg">{check.label[locale]}</span>
+                <span className="shrink-0 rounded-full bg-[#eef2ff] px-2 py-1 text-xs font-semibold text-[#1A3790]">{c.todo}</span>
               </Link>
             </li>
           ))}
@@ -147,17 +144,15 @@ export function HealthChecklist({
         <p className="text-sm text-ok">{c.allGreen}</p>
       )}
       {done.length ? (
-        <div>
-          <p className="text-xs font-medium text-ok">{c.done}</p>
-          <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1 text-sm text-ok sm:grid-cols-2">
-            {done.map((check) => (
-              <li key={check.id} className="flex min-w-0 items-center gap-1.5" data-ke-health-check={check.id} data-ke-health-state="good">
-                <CheckIcon check={check} />
-                <span className="truncate">{check.label[locale]}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {done.map((check) => (
+            <li key={check.id} className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm ring-1 ring-border" data-ke-health-check={check.id} data-ke-health-state="good">
+              <CheckIcon check={check} />
+              <span className="min-w-0 flex-1 truncate font-medium text-fg">{check.label[locale]}</span>
+              <span className="shrink-0 rounded-full bg-[#e5f6ea] px-2 py-1 text-xs font-semibold text-[#146c36]">{c.done}</span>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );

@@ -656,7 +656,7 @@ export function ParentDesk({
           parentFirst={firstWord(user.displayName)}
           childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={
-            <section data-ke="parent-home-matches" className="min-h-56">
+            <section data-ke="parent-home-matches">
               {explore.length ? (
                 <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} heading={locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you"} />
               ) : null}

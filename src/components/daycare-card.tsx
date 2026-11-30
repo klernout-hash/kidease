@@ -383,8 +383,9 @@ export const DaycareCard = memo(function DaycareCard({
   const showParentAverage = parentRatingShown(item.parentReviewCount, item.parentRatingX10, ratingFloor);
   const verifiedCheck = showVerifiedCheck(item);
 
+  const placeLine = [item.city, away];
   if (presentation === "visual") {
-    const placeLine = [cardArea(item), away].filter(Boolean).join(" · ");
+    const areaLine = [cardArea(item), away].filter(Boolean).join(" · ");
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
     const feeChip = !ontarioCap && priceAmount ? `${priceAmount}${priceUnit}` : "";
@@ -409,7 +410,7 @@ export const DaycareCard = memo(function DaycareCard({
             licenseWarning={licenseWarning}
             spotLabel={spotLabel}
           />
-          {licensedHere ? (
+          {licensedHere && !hollowPhoto ? (
             <span className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
               <Check className="size-3.5" aria-hidden="true" />
               {locale === "fr" ? "Permis" : "Licensed"} · {provinceCode}
@@ -435,7 +436,7 @@ export const DaycareCard = memo(function DaycareCard({
           </div>
           <FoundingMemberBadge show={item.foundingMember} className="mt-1" />
           <p className="mt-0.5 min-h-5 truncate text-[13px] leading-5 text-muted" data-ke="card-area" data-far={farAway ? "1" : undefined}>
-            {placeLine || "\u00a0"}
+            {areaLine || "\u00a0"}
           </p>
           <CardMicroPills item={item} detourOnly />
           {ages ? (
@@ -514,9 +515,8 @@ export const DaycareCard = memo(function DaycareCard({
           ) : null}
           {showDistance ? (
             <p className="truncate text-[12px] font-normal leading-4 text-muted">
-              {item.city}
+              {placeLine.filter(Boolean).join(" · ")}
               {farAway ? ` · ${item.province}` : ""}
-              {away ? ` · ${away}` : ""}
             </p>
           ) : (
             <p className="truncate text-[12px] font-normal leading-4 text-muted">
