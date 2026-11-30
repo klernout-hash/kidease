@@ -138,11 +138,16 @@ try {
   }
   const parentPage = await parent.newPage();
   await parentPage.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-  await parentPage.waitForTimeout(1500);
   await parentPage.reload({ waitUntil: "domcontentloaded" });
-  await parentPage.waitForTimeout(1500);
+  const accepted = await parentPage.waitForFunction(
+    () => {
+      const text = document.body.innerText || "";
+      return text.includes("Confirmed") || text.includes("Confirmée");
+    },
+    null,
+    { timeout: 20000 },
+  ).then(() => true).catch(() => false);
   const parentTours = await textOf(parentPage);
-  const accepted = /Confirmed|Confirmée/.test(parentTours);
   report("daycare accept shows for parent after reload", accepted, accepted ? "" : parentTours.slice(0, 180).replaceAll("\n", " "));
 
   const guestPage = await guest.newPage();
