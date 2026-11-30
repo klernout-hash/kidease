@@ -3718,7 +3718,7 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
   }
   html[data-desk="1"] [data-ke="provider-listings-stack"] {
     display: grid !important;
-    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 24rem);
     align-items: start;
   }
   html[data-desk="1"] [data-ke="locked-listing-grid"] > div:first-child {

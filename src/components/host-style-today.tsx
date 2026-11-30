@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
 import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
-import { standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import type { Daycare } from "@/lib/types";
+
+export type TodayRoom = { name: string };
 
 /** Arrivals, today's tours, and requests waiting. One primary step: check in. */
 export function HostStyleToday({
@@ -11,6 +13,7 @@ export function HostStyleToday({
   leads,
   tours,
   listings,
+  rooms = [],
   owner,
   now,
   settled = false,
@@ -20,6 +23,8 @@ export function HostStyleToday({
   leads: readonly TodayLead[];
   tours: readonly TodayTour[];
   listings: readonly Daycare[];
+  /** Named rooms saved for this centre. Empty means no room is confirmed. */
+  rooms?: readonly TodayRoom[];
   owner: boolean;
   now?: Date;
   settled?: boolean;
@@ -34,32 +39,11 @@ export function HostStyleToday({
   const hours = listings
     .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
     .find((value) => hasListedHours(value));
-  const roomBands = [
-    { en: "Infants", fr: "Nourrissons", spots: (listing: Daycare) => listing.spotsInfant || 0 },
-    { en: "Toddlers", fr: "Tout-petits", spots: (listing: Daycare) => listing.spotsToddler || 0 },
-    { en: "Preschool", fr: "Préscolaire", spots: (listing: Daycare) => listing.spotsPreschool || 0 },
-  ] as const;
-  const namedRooms = listings
-    .flatMap((listing) => standardAgeLabelsForListing(listing, fr ? "fr" : "en"))
-    .filter((label, index, all) => all.indexOf(label) === index);
-  const roomCards = roomBands.map((band) => {
-    const known = listings.filter((listing) => listing.availabilityKnown === true);
-    const count = known.reduce((sum, listing) => sum + band.spots(listing), 0);
-    return {
-      label: fr ? band.fr : band.en,
-      detail: known.length
-        ? fr
-          ? `${count} ${count === 1 ? "enfant" : "enfants"}`
-          : `${count} ${count === 1 ? "child" : "children"}`
-        : namedRooms.length
-          ? fr
-            ? "Aucune salle confirmée."
-            : "No room confirmed."
-          : fr
-            ? "Aucune salle confirmée."
-            : "No room confirmed.",
-    };
-  });
+  const roomCards = rooms
+    .map((room) => room.name.trim())
+    .filter((name, index, all) => name && all.indexOf(name) === index)
+    .slice(0, 3)
+    .map((name) => ({ label: name, detail: "" }));
   const confirmed = listings.filter((listing) => listing.availabilityKnown === true);
   const openSpots = confirmed.reduce(
     (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
@@ -81,11 +65,9 @@ export function HostStyleToday({
       <div data-ke="today-grid">
         <article className="rounded-[1.6rem] bg-gradient-to-br from-[#1A3790] to-[#2B4FD8] px-5 py-5 text-white" data-ke="today-arrivals">
           <div className="flex items-center gap-4">
-            <div className="relative grid size-24 shrink-0 place-items-center" aria-hidden="true" data-ke="today-arrival-ring">
-              <div className="absolute inset-0 rounded-full bg-[conic-gradient(#8ef0b2_0_12%,rgba(255,255,255,0.22)_12%_100%)]" />
-              <div className="relative grid size-[4.4rem] place-items-center rounded-full bg-[#1A3790]">
-                <span className="font-display text-3xl font-extrabold leading-none">0</span>
-              </div>
+            <div className="relative grid size-16 shrink-0 place-items-center" aria-hidden="true" data-ke="today-arrival-ring">
+              <div className="absolute inset-0 rounded-full bg-white/15" />
+              <div className="relative size-11 rounded-full bg-[#1A3790] ring-4 ring-white/35" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-display text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold tracking-[-0.03em]">
@@ -124,7 +106,7 @@ export function HostStyleToday({
             )}
           </article>
           <article className="rounded-[1.4rem] bg-[#e5f6ea] px-4 py-4" data-ke="today-spots">
-            <p className="font-display text-3xl font-extrabold tabular-nums text-[#146c36]">{confirmed.length ? openSpots : 0}</p>
+            <p className="font-display text-3xl font-extrabold tabular-nums text-[#146c36]">{confirmed.length ? openSpots : "—"}</p>
             <h3 className="mt-1 font-semibold">{fr ? "Places ouvertes" : "Open spots"}</h3>
             {confirmed.length ? null : <p className="mt-1 text-sm text-[#146c36]">{fr ? "Pas confirmé." : "Not confirmed."}</p>}
           </article>
@@ -158,27 +140,28 @@ export function HostStyleToday({
           </div>
         </article>
         <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-rooms">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
-            <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
-            {roomCards.map((room) => (
+          <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
+          <div className={roomCards.length > 1 ? "mt-3 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3" : "mt-3"}>
+            {roomCards.length ? roomCards.map((room) => (
               <div key={room.label} className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
                 <span className="grid size-9 place-items-center rounded-full bg-[#e8eeff] text-sm font-bold text-[#1A3790]" aria-hidden="true">
                   {room.label.slice(0, 1)}
                 </span>
                 <p className="mt-3 text-sm font-semibold text-fg">{room.label}</p>
-                <p className="mt-1 text-sm text-muted">{room.detail}</p>
               </div>
-            ))}
+            )) : (
+              <div className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
+                <span className="grid size-9 place-items-center rounded-full bg-[#e8eeff] text-sm font-bold text-[#1A3790]" aria-hidden="true">
+                  {fr ? "S" : "R"}
+                </span>
+                <p className="mt-3 text-sm font-semibold text-fg">{fr ? "Salles" : "Rooms"}</p>
+                <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+              </div>
+            )}
           </div>
         </article>
         <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-arriving">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
-            <p className="text-sm text-muted">{fr ? "Aucune attendue" : "None expected"}</p>
-          </div>
+          <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
           <ul className="mt-2 divide-y divide-border">
             <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
           </ul>
@@ -186,4 +169,31 @@ export function HostStyleToday({
       </div>
     </section>
   );
+}
+
+/** Loads saved rooms for this centre, then paints Today. No rooms stays one empty card. */
+export function HostStyleTodayRooms({
+  daycareId,
+  ...props
+}: Parameters<typeof HostStyleToday>[0] & { daycareId?: string }) {
+  const [rooms, setRooms] = useState<TodayRoom[] | null>(null);
+  useEffect(() => {
+    if (!daycareId) {
+      setRooms([]);
+      return;
+    }
+    let live = true;
+    void listListingSpaces({ data: { daycareId } })
+      .then((group) => {
+        if (!live) return;
+        setRooms((group?.spaces ?? []).map((space) => ({ name: space.name })));
+      })
+      .catch(() => {
+        if (live) setRooms([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [daycareId]);
+  return <HostStyleToday {...props} rooms={rooms ?? []} />;
 }

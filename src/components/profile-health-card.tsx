@@ -138,8 +138,7 @@ export function HealthChecklist({
                 <span className="min-w-0 flex-1 font-medium text-fg">
                   {check.label[locale]}
                 </span>
-                <span className="text-xs font-semibold text-[#1A3790]">{c.fix}</span>
-                <ChevronRight className="size-4 text-[#1A3790]" aria-hidden="true" />
+                <ChevronRight className="size-4 text-muted" aria-hidden="true" />
               </Link>
             </li>
           ))}

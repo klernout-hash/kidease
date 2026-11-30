@@ -136,12 +136,12 @@ import { providerListingsEntry } from "@/lib/provider-listings-entry";
 import { useRoleChrome } from "@/components/role-chrome";
 import { DaycareDeskHome } from "@/components/daycare-desk-home";
 import { HostTodayHome } from "@/components/host-today-home";
-import { HostStyleToday } from "@/components/host-style-today";
+import { HostStyleTodayRooms } from "@/components/host-style-today";
 import { hostTodayFlag } from "@/lib/server/host-today";
 import { hostSectionFromFocus } from "@/lib/host-action";
 import { isHostSection } from "@/lib/host-listing";
 import { syncHostActionNotices } from "@/lib/server/host-action";
-import { HostListingsDesk, ListingCardGrid } from "@/components/host-listing-desk";
+import { HostListingsDesk, ListingCardGrid, ListingDeskHeader } from "@/components/host-listing-desk";
 const AgeOpenSpotsDesk = lazy(() =>
   import("@/components/age-open-spots-desk").then((m) => ({ default: m.AgeOpenSpotsDesk })),
 );
@@ -736,11 +736,12 @@ export function ProviderPage() {
         </p>
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
-        <HostStyleToday
+        <HostStyleTodayRooms
           locale={locale === "fr" ? "fr" : "en"}
           leads={leads}
           tours={tours}
           listings={deskListings}
+          daycareId={deskListings[0]?.id}
           owner={centreOwner}
           settled={deskSettled}
         >
@@ -780,7 +781,7 @@ export function ProviderPage() {
               />
             </>
           ) : null}
-        </HostStyleToday>
+        </HostStyleTodayRooms>
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
         <div id="provider-check-in">
@@ -1056,8 +1057,11 @@ export function ProviderPage() {
         )
       ) : null}
       {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen && !hostListing ? (
-        <div data-ke="provider-listings-stack" className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
-          <ListingCardGrid listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
+        <div data-ke="provider-listings-stack" className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1.2fr)_minmax(18rem,24rem)]">
+          <div className="min-[1100px]:col-span-2">
+            <ListingDeskHeader listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
+          </div>
+          <ListingCardGrid listings={listingRows} />
           <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
         </div>
       ) : listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (

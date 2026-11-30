@@ -457,28 +457,11 @@ export function Listing() {
             </div>
           </div>
           <div className="ke-gutter">
-            {earlyName ? <h1 className="mt-3 font-display text-[1.75rem] leading-tight md:text-[2rem]">{earlyName}</h1> : null}
+            {earlyName ? <h1 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.03em] md:text-[2rem]">{earlyName}</h1> : null}
             <p className="mt-1 text-sm text-muted">{[seo?.city, seo?.province].filter(Boolean).join(", ")}</p>
-            <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 border-y border-border py-5 sm:grid-cols-2" data-ke="listing-first-paint-facts">
-              {earlyHours ? (
-                <div>
-                  <dt className="text-sm text-muted">{t("hours")}</dt>
-                  <dd className="mt-1 text-base font-medium">{earlyHours}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-sm text-muted">{t("availability")}</dt>
-                <dd className="mt-1 text-base font-medium">{locale === "fr" ? "Non confirmée" : "Not confirmed"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</dt>
-                <dd className="mt-1 text-sm text-muted">
-                  {locale === "fr"
-                    ? "Frais non confirmés. Un plafond quotidien n’est pas une facture mensuelle."
-                    : "Fees not confirmed. A daily cap is not a monthly bill."}
-                </dd>
-              </div>
-            </dl>
+            {earlyHours ? (
+              <p className="mt-2 text-sm text-muted">{t("hours")} · {earlyHours}</p>
+            ) : null}
             <div className="mt-4 lg:hidden">
               <EarlyListingActions locale={locale} />
             </div>
@@ -534,14 +517,6 @@ export function Listing() {
             </div>
           </div>
           <aside className="ke-listing-summary ke-panel mx-4 mb-6 hidden h-fit px-4 py-4 shadow-card lg:mx-0 lg:block" data-ke="listing-action-summary">
-            <p className="text-sm font-semibold">{locale === "fr" ? "Disponibilité" : "Availability"}</p>
-            <p className="text-sm text-muted">{locale === "fr" ? "Non confirmée" : "Not confirmed"}</p>
-            <p className="mt-3 text-sm font-semibold">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</p>
-            <p className="text-sm text-muted">
-              {locale === "fr"
-                ? "Frais non confirmés. Un plafond quotidien n’est pas une facture mensuelle."
-                : "Fees not confirmed. A daily cap is not a monthly bill."}
-            </p>
             <EarlyListingActions locale={locale} />
           </aside>
         </main>
@@ -896,7 +871,7 @@ export function Listing() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1" data-ke="listing-name">
               <div className="flex flex-wrap items-start gap-x-1">
-                <h1 className="min-w-0 font-display text-[24px] font-semibold leading-[30px] md:text-[30px] md:leading-9">{name}</h1>
+                <h1 className="min-w-0 font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] md:text-[2rem]">{name}</h1>
                 {verifiedCheck ? <VerifiedCheck className="mt-1 shrink-0" /> : null}
                 {data.documentsVerified ? (
                   <p className="mt-2 inline-flex min-h-11 items-center rounded-full bg-ok/10 px-3 text-sm font-medium text-ok" data-ke="documents-verified">
@@ -917,6 +892,11 @@ export function Listing() {
               data-ke="hidden-from-public"
             >
               {t("hiddenFromPublic")}
+            </p>
+          ) : null}
+          {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
+            <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
+              {locale === "fr" ? "Permis" : "Licensed"} · {d.province}
             </p>
           ) : null}
           <p className="mt-2 text-base text-muted" data-ke="listing-place-type">{facilityLabel} · {publicPlace}</p>

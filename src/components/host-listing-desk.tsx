@@ -352,31 +352,39 @@ export function HostListingsDesk({
   );
 }
 
-export function ListingCardGrid({ listings, onAdd }: { listings: Daycare[]; onAdd?: () => void }) {
+export function ListingDeskHeader({ listings, onAdd }: { listings: Daycare[]; onAdd?: () => void }) {
+  const { locale } = useCopy();
+  const fr = locale === "fr";
+  const live = listings.filter((row) => row.live).length;
+  if (!listings.length) return null;
+  return (
+    <div className="mb-3 flex w-full min-w-0 flex-wrap items-end justify-between gap-3 min-[900px]:flex-nowrap" data-ke="listings-desk-header">
+      <div className="min-w-0">
+        <p className="text-sm text-muted">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
+        <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Fiches" : "Listings"}</h2>
+      </div>
+      <div className="ml-auto flex flex-wrap justify-end gap-2">
+        <Link to="/claim" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
+          {fr ? "Trouver mon centre" : "Find my centre to claim"}
+        </Link>
+        {onAdd ? (
+          <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={onAdd}>
+            {fr ? "Ajouter un centre" : "Add a centre"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
   const { locale } = useCopy();
   const copy = hostCopy(locale);
   const fr = locale === "fr";
   const noPhoto = fr ? "Photo non disponible" : "Photo not available";
-  const live = listings.filter((row) => row.live).length;
   if (!listings.length) return null;
   return (
     <div className="mb-4" data-ke="locked-listing-grid">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 min-[1100px]:flex-nowrap">
-        <div>
-          <p className="text-sm text-muted">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
-          <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Fiches" : "Listings"}</h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/claim" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
-            {fr ? "Trouver mon centre" : "Find my centre to claim"}
-          </Link>
-          {onAdd ? (
-            <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={onAdd}>
-              {fr ? "Ajouter un centre" : "Add a centre"}
-            </button>
-          ) : null}
-        </div>
-      </div>
       <ul className="grid justify-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 20rem))" }}>
         {listings.map((row) => (
           <li key={row.id} className="rounded-[1.4rem] bg-surface p-3 ring-1 ring-border">
