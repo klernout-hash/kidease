@@ -615,3 +615,7 @@ html[data-desk="1"] [data-ke="app-tab"] > span:last-child {
   text-overflow: clip;
   width: auto;
 }
+html[data-desk="1"] .ke-draft-photo {
+  background: repeating-linear-gradient(135deg, #f1f4fa 0 12px, #e9edf6 12px 24px);
+  color: #8a93ad;
+}

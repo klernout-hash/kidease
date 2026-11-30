@@ -65,12 +65,11 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
     return fr ? "Chiffre du bureau." : "From this desk.";
   };
   const ageBars = [
-    { en: "Infant", fr: "Nourrisson", open: board?.open.infant ?? 0 },
-    { en: "Toddler", fr: "Tout-petit", open: board?.open.toddler ?? 0 },
-    { en: "Preschool", fr: "Préscolaire", open: board?.open.preschool ?? 0 },
-    { en: "School-age", fr: "Âge scolaire", open: 0 },
+    { en: "Infant", fr: "Nourrisson", open: board?.open.infant ?? 0, filled: board?.filled.infant ?? 0 },
+    { en: "Toddler", fr: "Tout-petit", open: board?.open.toddler ?? 0, filled: board?.filled.toddler ?? 0 },
+    { en: "Preschool", fr: "Préscolaire", open: board?.open.preschool ?? 0, filled: board?.filled.preschool ?? 0 },
+    { en: "School-age", fr: "Âge scolaire", open: 0, filled: 0 },
   ];
-  const widest = Math.max(1, ...ageBars.map((age) => age.open));
 
   return (
     <section className="mt-4" data-ke="gov-summary" aria-labelledby="gov-summary-heading">
@@ -92,17 +91,29 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
       <div className="mt-4 grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="space-y-3">
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
-            <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
+              <div className="flex items-center gap-2 text-[11.5px] font-bold text-[#4B5675]">
+                <span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-[#2B4FD8]" aria-hidden="true" />{fr ? "Occupé" : "Filled"}</span>
+                <span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-[#3DD6A0]" aria-hidden="true" />{fr ? "Libre" : "Open"}</span>
+              </div>
+            </div>
             <ul className="mt-3 space-y-3">
-              {ageBars.map((age) => (
-                <li key={age.en} className="flex min-h-11 items-center gap-2.5 text-sm">
-                  <span className="w-20 shrink-0 text-[13.5px] font-bold">{fr ? age.fr : age.en}</span>
-                  <span className="flex h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F7]" aria-hidden="true">
-                    {age.open > 0 ? <span className="h-full bg-[#7CF0C4]" style={{ width: `${Math.max(8, Math.round((age.open / widest) * 100))}%` }} /> : null}
-                  </span>
-                  <span className="w-16 shrink-0 text-right text-[13px] font-extrabold">{age.open > 0 ? `${age.open} open` : (fr ? "Pas confirmé" : "Not confirmed")}</span>
-                </li>
-              ))}
+              {ageBars.map((age) => {
+                const sum = age.filled + age.open;
+                const filledWidth = sum > 0 ? (age.filled / sum) * 92 : 0;
+                const openWidth = sum > 0 ? (age.open / sum) * 92 : 0;
+                return (
+                  <li key={age.en} className="flex h-8 items-center gap-2.5 text-sm">
+                    <span className="w-20 shrink-0 whitespace-nowrap text-[13.5px] font-bold">{fr ? age.fr : age.en}</span>
+                    <span className="flex h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F7]" aria-hidden="true">
+                      {filledWidth > 0 ? <span className="h-full bg-[#2B4FD8]" style={{ width: `${filledWidth}%` }} /> : null}
+                      {openWidth > 0 ? <span className="h-full bg-[#7CF0C4]" style={{ width: `${openWidth}%` }} /> : null}
+                    </span>
+                    <span className="w-16 shrink-0 whitespace-nowrap text-right text-[13px] font-extrabold">{age.open > 0 ? `${age.open} open` : "n/a"}</span>
+                  </li>
+                );
+              })}
             </ul>
             {openSpots > 0 ? null : <p className="mt-3 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>}
           </section>

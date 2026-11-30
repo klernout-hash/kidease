@@ -256,7 +256,7 @@ async function seed(request: Request) {
               on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
             `.catch(() => undefined);
           }
-          const photo = centreId === "e2e-qa-centre" ? "/photos/buildings/mb-1206.jpg" : centreId === "e2e-north-centre" ? "/photos/buildings/mb-1214.jpg" : "/photos/buildings/mb-1150.jpg";
+          const photo = centreId === "e2e-qa-centre" ? "/photos/buildings/mb-1206.jpg" : centreId === "e2e-north-centre" ? "" : "/photos/buildings/mb-1150.jpg";
           await sql`update daycares set photos = ${photo} where id = ${centreId}`.catch(() => undefined);
         }
         await sql`
@@ -361,7 +361,7 @@ async function seed(request: Request) {
       )
       on conflict (slug) do update set photos = excluded.photos, is_test = 0, claim_status = 'approved'
     `.catch(() => undefined);
-    const tourCentre = await sql<{ id: string }>`select id from daycares where slug = 'e2e-qa-centre' limit 1`.catch(() => []);
+    const tourCentre = await sql<{ id: string }>`select id from daycares where slug = 'e2e-centre' or slug = 'e2e-qa-centre' order by slug limit 1`.catch(() => []);
     const tourCentreId = tourCentre[0]?.id;
     if (tourCentreId) {
       await sql`
@@ -378,6 +378,25 @@ async function seed(request: Request) {
           insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
           values (${"e2e-parent-tour"}, ${parentConvo}, ${userId}, ${tourCentreId}, ${"Leo Parent"}, ${tourTimes}, ${"accepted"}, now())
           on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', user_id = excluded.user_id, daycare_id = excluded.daycare_id
+        `.catch(() => undefined);
+        await sql`
+          insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, parent_note)
+          values (${"e2e-cross-tour"}, ${parentConvo}, ${userId}, ${tourCentreId}, ${"Leo Parent"}, ${tourTimes}, ${"pending"}, ${"Toddler"})
+          on conflict (id) do update set
+            status = case when tour_requests.status = 'accepted' then tour_requests.status else 'pending' end,
+            user_id = excluded.user_id,
+            daycare_id = excluded.daycare_id,
+            child_name = excluded.child_name
+        `;
+        await sql`
+          insert into messages (id, conversation_id, sender, body, kind)
+          values (${"e2e-cross-msg"}, ${parentConvo}, ${"parent"}, ${"Tour request for Leo"}, ${"chat"})
+          on conflict (id) do nothing
+        `.catch(() => undefined);
+        await sql`
+          insert into lead_requests (id, kind, status, user_id, daycare_id, message)
+          values (${"e2e-cross-lead"}, ${"waitlist"}, ${"requested"}, ${userId}, ${tourCentreId}, ${"10:00|Leo Parent tour"})
+          on conflict (id) do update set status = 'requested', message = excluded.message
         `.catch(() => undefined);
       }
     }
@@ -626,7 +645,8 @@ async function seed(request: Request) {
         insert into daycares (
           id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
           address, city, province, postal_code, lat, lng, hours, hours_fr,
-          age_min_months, age_max_months, photos, claim_status, is_test, claimed_at
+          age_min_months, age_max_months, photos, claim_status, is_test, claimed_at,
+          license_number, license_status, license_expiry
         ) values (
           ${row.qid}, ${row.slug}, ${row.name}, ${row.name},
           ${"Licensed centre"}, ${"Centre permis"},
@@ -634,9 +654,17 @@ async function seed(request: Request) {
           ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
           ${49.89}, ${-97.14},
           ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
-          ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, now()
+          ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, now(),
+          ${`MB-Q-${row.qid}`}, ${"matched"}, ${"2028-12-31"}
         )
-        on conflict (slug) do update set claim_status = 'waiting', name = excluded.name, description = excluded.description, is_test = 0
+        on conflict (slug) do update set
+          claim_status = 'waiting',
+          name = excluded.name,
+          description = excluded.description,
+          is_test = 0,
+          license_number = excluded.license_number,
+          license_status = 'matched',
+          license_expiry = excluded.license_expiry
       `.catch(() => undefined);
       await sql`
         insert into listing_claims (id, daycare_id, user_id, code, status, review_note, created_at)
@@ -648,6 +676,11 @@ async function seed(request: Request) {
       update listing_claims set created_at = now() - interval '1 day' where id = 'e2e-q-fee-claim'
     `.catch(() => undefined);
     await sql`update daycares set claim_status = 'approved' where slug = 'e2e-q-north'`.catch(() => undefined);
+    await sql`
+      update daycares
+      set claim_status = 'waiting', license_status = 'matched', license_expiry = '2028-12-31'
+      where slug = 'e2e-qa-centre'
+    `.catch(() => undefined);
   }
   if (role === "government" && showcase) {
     const inspections = [
@@ -678,7 +711,7 @@ async function seed(request: Request) {
         ) values (
           ${row.id}, ${row.id}, ${row.name}, ${row.name},
           ${"Licensed centre"}, ${"Centre permis"},
-          ${row.area}, ${row.area},
+          ${index === 0 ? "filled:682,569,539" : row.area}, ${row.area},
           ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
           ${49.89}, ${-97.14},
           ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},

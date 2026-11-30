@@ -793,6 +793,7 @@ export function ProviderPage() {
           <div>
             <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
             <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
+            {deskListings[0]?.name ? <p className="mt-1 text-sm font-semibold" data-ke="staff-centre">{deskListings[0].name}</p> : null}
           </div>
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">

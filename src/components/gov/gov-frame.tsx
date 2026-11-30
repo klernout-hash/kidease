@@ -200,10 +200,9 @@ export function GovFrame({
             </label>
           ) : null}
         </div>
-        <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
-        <p className="mt-1 text-base" data-ke="gov-as-of" suppressHydrationWarning>
-          {copy.asOf} {asOf}
+        <p className="mt-0.5 text-[13px] font-semibold text-[#4B5675]" data-ke="gov-as-of" suppressHydrationWarning>
+          {copy.org}: {orgName} · {copy.asOf} {asOf}
         </p>
         {summary}
         {regions && group !== "overview" ? (

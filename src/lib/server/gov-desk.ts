@@ -1043,6 +1043,10 @@ export const loadGovDeskBoard = createServerFn({ method: "GET" })
       from daycares
       where upper(province) = ${province} and coalesce(is_test, 0) = 0
     `.catch(() => []);
+    const filledRows = await sql<{ description: string | null }>`
+      select description from daycares
+      where upper(province) = ${province} and coalesce(is_test, 0) = 0 and description like 'filled:%'
+    `.catch(() => []);
     const inspections = await sql<{ name: string | null; city: string | null; inspected_on: string; outcome: string; summary: string }>`
       select d.name, d.city, i.inspected_on::text as inspected_on, i.outcome, i.summary
       from listing_inspections i
@@ -1052,12 +1056,21 @@ export const loadGovDeskBoard = createServerFn({ method: "GET" })
       limit 6
     `.catch(() => []);
     const spot = spots[0] ?? { infant: 0, toddler: 0, preschool: 0 };
+    const filled = { infant: 0, toddler: 0, preschool: 0 };
+    for (const row of filledRows) {
+      const match = /^filled:(\d+),(\d+),(\d+)/.exec(row.description || "");
+      if (!match) continue;
+      filled.infant += Number(match[1]);
+      filled.toddler += Number(match[2]);
+      filled.preschool += Number(match[3]);
+    }
     return {
       open: {
         infant: Number(spot.infant) || 0,
         toddler: Number(spot.toddler) || 0,
         preschool: Number(spot.preschool) || 0,
       },
+      filled,
       inspections: inspections.map((row) => ({
         centre: row.name || "Centre",
         area: row.summary || row.city || "",

@@ -1,4 +1,5 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
+import { BadgeCheck, FileOutput, Flag, LifeBuoy, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { StatTile } from "@/components/desk-kit";
@@ -168,6 +169,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
   const stat = resolveAdminStat(tab, search.stat);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof listPlatformEvents>>>([]);
   const [people, setPeople] = useState<AdminPersonRow[]>([]);
+  const [peopleReady, setPeopleReady] = useState(false);
   const [centres, setCentres] = useState<AdminCentreRow[]>([]);
   const [centresError, setCentresError] = useState<string | null>(null);
   const [centresReady, setCentresReady] = useState(false);
@@ -315,6 +317,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     ]);
     setRows(events);
     setPeople(accounts);
+    setPeopleReady(true);
     setLedger(cash);
     setContracts(envelopes.rows);
     setContractMode(envelopes.mode);
@@ -825,6 +828,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           declined={counts.declined}
           rows={queueRows.slice(0, 14)}
           catalogueCount={catalogHealth && catalogHealth.publicCount > 0 ? catalogHealth.publicCount : null}
+          userCount={peopleReady ? people.length : null}
           onOpenQueue={openWaitingQueue}
         />
       ) : tab === "queue" ? (
@@ -1541,13 +1545,22 @@ function queueKind(note: string): QueueKind {
   return "claim";
 }
 
-const QUEUE_TAG: Record<QueueKind, { label: string; chip: string }> = {
-  claim: { label: "Claim", chip: "bg-[#EBF0FF] text-[#2B4FD8]" },
-  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0F86C9]" },
-  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#E5553B]" },
-  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6E4FF0]" },
-  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#D98A00]" },
+const QUEUE_TAG: Record<QueueKind, { label: string; chip: string; icon: string }> = {
+  claim: { label: "Claim", chip: "bg-[#EBF0FF] text-[#2B4FD8]", icon: "bg-[#EBF0FF] text-[#2B4FD8]" },
+  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0F86C9]", icon: "bg-[#E1F3FC] text-[#0F86C9]" },
+  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#E5553B]", icon: "bg-[#FFEBE5] text-[#E5553B]" },
+  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6E4FF0]", icon: "bg-[#EFEAFF] text-[#6E4FF0]" },
+  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#D98A00]", icon: "bg-[#FFF3D6] text-[#D98A00]" },
 };
+
+function QueueGlyph({ kind }: { kind: QueueKind }) {
+  const className = "size-[18px]";
+  if (kind === "support") return <LifeBuoy className={className} aria-hidden="true" />;
+  if (kind === "flag") return <Flag className={className} aria-hidden="true" />;
+  if (kind === "data") return <FileOutput className={className} aria-hidden="true" />;
+  if (kind === "escalation") return <TriangleAlert className={className} aria-hidden="true" />;
+  return <BadgeCheck className={className} aria-hidden="true" />;
+}
 
 function AdminOverview({
   loading,
@@ -1557,6 +1570,7 @@ function AdminOverview({
   declined,
   rows,
   catalogueCount,
+  userCount,
   onOpenQueue,
 }: {
   loading: boolean;
@@ -1566,6 +1580,7 @@ function AdminOverview({
   declined: number;
   rows: AdminCentreRow[];
   catalogueCount: number | null;
+  userCount: number | null;
   onOpenQueue: () => void;
 }) {
   void incomplete;
@@ -1603,7 +1618,7 @@ function AdminOverview({
   const inQueue = fixture ? tagged.length : waiting;
   const tiles = [
     { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#0E9F6E" },
-    { label: "Users", value: null as number | null, tone: "#E1F3FC", ink: "#0F86C9" },
+    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0F86C9" },
     { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
     { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
   ];
@@ -1709,6 +1724,9 @@ function AdminOverview({
               const primary = action === "Approve";
               return (
                 <li key={item.row.daycareId} className="flex items-center gap-3 border-t border-[#E7EBF4] py-[11px]">
+                  <span className={`grid size-[38px] shrink-0 place-items-center rounded-xl ${tag.icon}`} aria-hidden="true">
+                    <QueueGlyph kind={item.kind} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
                     <p className="mt-1 flex items-center gap-1.5">

@@ -430,7 +430,7 @@ export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
             <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande de visite." : "No tour requests yet."}</p>
           ) : (
             <ul>
-              {tours.slice(0, 4).map((tour) => {
+              {tours.slice(0, 6).map((tour) => {
                 const slot = tour.preferredTimes[0];
                 const detail = [tour.parentNote, slot?.time, tour.daycareName].filter(Boolean).join(" · ");
                 return (
@@ -546,13 +546,13 @@ function CentreRow({
             className={
               layout === "rows"
                 ? "grid size-16 place-items-center rounded-xl bg-[#e7eef8] px-1 text-center text-[11px] leading-tight text-muted"
-                : "grid h-[150px] w-full place-items-center rounded-[18px] bg-[#e7eef8]"
+                : "ke-draft-photo grid h-[150px] w-full place-items-center rounded-[18px]"
             }
             data-ke="host-card-no-photo"
           >
             <span className="sr-only">{noPhoto}</span>
             {layout === "cards" ? (
-              <span className="text-sm font-semibold text-[#1A3790]">{fr ? "Ajouter des photos" : "Add photos"}</span>
+              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#8A93AD]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
             ) : null}
           </span>
         )}
@@ -580,9 +580,12 @@ function CentreRow({
       <span className={layout === "rows" ? "hidden" : "block"}>
         {layout === "cards" ? (
           <span className="mt-2 flex flex-wrap gap-1">
-            {spotChips.length ? spotChips.map((chip) => (
-              <span key={chip} className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium">{chip}</span>
-            )) : (
+            {spotChips.length ? spotChips.map((chip) => {
+              const full = /full|complet/i.test(chip);
+              const sun = /preschool|préscolaire/i.test(chip) && !full;
+              const tone = full ? "bg-[#EEF1F7] text-[#4B5675]" : sun ? "bg-[#FFF3D6] text-[#D98A00]" : "bg-[#E2F7EE] text-[#0E9F6E]";
+              return <span key={chip} className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tone}`}>{chip}</span>;
+            }) : (
               <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">{fr ? "Aucune place indiquée" : "No spots set"}</span>
             )}
           </span>

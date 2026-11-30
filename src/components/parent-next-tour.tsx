@@ -64,7 +64,7 @@ export function ParentNextTour() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14.5px] font-extrabold text-[#0D1433]">{heading}</span>
-        <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-[#4B5675]">{tour.daycareName}</span>
+        <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-[#4B5675]">{tour.status === "accepted" ? (fr ? "Confirmée · " : "Confirmed · ") : ""}{tour.daycareName}</span>
       </span>
       <span className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-[#6E4FF0] px-3 text-[13.5px] font-bold text-white">
         {fr ? "Y aller" : "Go"}
