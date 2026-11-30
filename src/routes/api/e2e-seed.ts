@@ -224,7 +224,7 @@ async function seed(request: Request) {
           }
         }
         const rooms = [
-          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,in-ratio", roster: "roster:18/24/6,door:2468" },
+          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,in-ratio", roster: "roster:18/24/6,door:2468,arrive:Noah O.|Toddlers|9:15,arrive:Emma S.|Toddlers|2 min away,arrive:Aria R.|Infants|9:20,arrive:Kai D.|Preschool|9:25" },
           { roomId: "e2e-room-toddlers", roomName: "Toddlers", facts: "kids:6,staff:2,in-ratio", roster: "" },
           { roomId: "e2e-room-preschool", roomName: "Preschool", facts: "kids:7,staff:1,in-ratio", roster: "" },
         ];
@@ -246,12 +246,18 @@ async function seed(request: Request) {
               is_test = 0
           where slug = 'e2e-qa-centre'
         `.catch(() => undefined);
-        for (const [index, room] of rooms.entries()) {
-          await sql`
-            insert into listing_spaces (id, daycare_id, name, space_type, sort_order, amenities, accessibility)
-            values (${room.roomId}, ${id}, ${room.roomName}, ${"care"}, ${index}, ${room.facts}, ${room.roster})
-            on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
-          `.catch(() => undefined);
+        const roomCentres = [id, "e2e-qa-centre", "e2e-north-centre"];
+        for (const centreId of roomCentres) {
+          for (const [index, room] of rooms.entries()) {
+            const spaceId = `${room.roomId}-${centreId}`.slice(0, 40);
+            await sql`
+              insert into listing_spaces (id, daycare_id, name, space_type, sort_order, amenities, accessibility)
+              values (${spaceId}, ${centreId}, ${room.roomName}, ${"care"}, ${index}, ${room.facts}, ${room.roster})
+              on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
+            `.catch(() => undefined);
+          }
+          const photo = centreId === "e2e-qa-centre" ? "/photos/buildings/mb-1206.jpg" : centreId === "e2e-north-centre" ? "/photos/buildings/mb-1214.jpg" : "/photos/buildings/mb-1150.jpg";
+          await sql`update daycares set photos = ${photo} where id = ${centreId}`.catch(() => undefined);
         }
         await sql`
           insert into conversations (id, user_id, daycare_id, last_at)
@@ -294,6 +300,13 @@ async function seed(request: Request) {
         }
       }
     }
+  }
+  if (role === "parent" && showcase) {
+    await sql`
+      insert into children (id, user_id, name, birthdate)
+      values (${`e2e-child-${userId}`.slice(0, 40)}, ${userId}, ${"Leo Parent"}, ${"2023-04-01"})
+      on conflict (id) do update set name = excluded.name, user_id = excluded.user_id
+    `.catch(() => undefined);
   }
   if (role === "parent" && unlockHome) {
     const homeId = "bc-423";
@@ -517,6 +530,31 @@ async function seed(request: Request) {
     "set-cookie",
     `${TWO_FACTOR_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(TWO_FACTOR_SESSION_TTL_MS / 1000)}`,
   );
+  if (role === "admin" && showcase) {
+    const queued = [
+      { qid: "e2e-q-maple", slug: "e2e-q-maple", name: "Little Maple Early Learning", note: "Licence number matches" },
+      { qid: "e2e-q-prairie", slug: "e2e-q-prairie", name: "Prairie Sun Preschool", note: "Licence mismatch" },
+      { qid: "e2e-q-north", slug: "e2e-q-north", name: "Northgate Home Daycare", note: "Listing photo reported" },
+    ];
+    for (const row of queued) {
+      await sql`
+        insert into daycares (
+          id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+          address, city, province, postal_code, lat, lng, hours, hours_fr,
+          age_min_months, age_max_months, photos, claim_status, is_test
+        ) values (
+          ${row.qid}, ${row.slug}, ${row.name}, ${row.name},
+          ${"Licensed centre"}, ${"Centre permis"},
+          ${row.note}, ${row.note},
+          ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+          ${49.89}, ${-97.14},
+          ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+          ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}
+        )
+        on conflict (slug) do update set claim_status = 'waiting', name = excluded.name, description = excluded.description
+      `.catch(() => undefined);
+    }
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: cookieHeaders });
 }
 

@@ -3,10 +3,13 @@ import { localePath } from "@/lib/locale-path";
 import { DaycareCard } from "@/components/daycare-card";
 import { DeskSpotMap } from "@/components/desk-spot-map";
 import { useCopy } from "@/lib/use-copy";
+import { isRealListingPhoto } from "@/lib/listing-readiness";
 import type { DaycareCard as Card } from "@/lib/types";
 
 function hasCataloguePhoto(item: Card): boolean {
   return (item.photos || []).some((src) => {
+    if (!isRealListingPhoto(src)) return false;
+    if (src.startsWith("/photos/buildings/")) return true;
     try {
       const url = new URL(src);
       return url.protocol === "https:" && url.hostname === "media.kidease.ca" && url.pathname.startsWith("/photos/");

@@ -16,6 +16,7 @@ type RoomFact = {
   capacity: number;
   arriving: number;
   door: string;
+  arrivals: { name: string; room: string; when: string }[];
 };
 
 function roomFact(room: TodayRoom): RoomFact {
@@ -30,6 +31,10 @@ function roomFact(room: TodayRoom): RoomFact {
     capacity: roster ? Number(roster[2]) : 0,
     arriving: roster ? Number(roster[3]) : 0,
     door: /door:([0-9]+)/.exec(text)?.[1] || "",
+    arrivals: [...text.matchAll(/arrive:([^,]+)/g)].map((match) => {
+      const [name, room, when] = match[1].split("|");
+      return { name: name || "", room: room || "", when: when || "" };
+    }).filter((row) => row.name),
   };
 }
 
@@ -215,7 +220,13 @@ export function HostStyleToday({
         <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-arriving">
           <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
           <ul className="mt-2 divide-y divide-border">
-            <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
+            {(roster?.arrivals.length ? roster.arrivals : []).map((child) => (
+              <li key={`${child.name}-${child.when}`} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="font-semibold">{child.name}</span>
+                <span className="text-muted">{[child.room, child.when].filter(Boolean).join(" · ")}</span>
+              </li>
+            ))}
+            {roster?.arrivals.length ? null : <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>}
           </ul>
         </article>
       </div>
