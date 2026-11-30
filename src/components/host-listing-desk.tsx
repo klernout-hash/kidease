@@ -20,6 +20,8 @@ import {
 } from "@/lib/host-listing";
 import { hostCopy } from "@/lib/host-listing-copy";
 import { loadFamilyGuide, saveFamilyGuide } from "@/lib/server/host-calendar";
+import { listTourRequests, respondTourRequest } from "@/lib/server/tours";
+import type { TourRequest } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
@@ -377,17 +379,37 @@ export function ListingDeskHeader({ listings, onAdd }: { listings: Daycare[]; on
   );
 }
 
+function tourInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "•";
+}
+
 export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
   const { locale } = useCopy();
   const copy = hostCopy(locale);
   const fr = locale === "fr";
   const noPhoto = fr ? "Photo non disponible" : "Photo not available";
+  const [tours, setTours] = useState<TourRequest[]>([]);
+  useEffect(() => {
+    let live = true;
+    void listTourRequests({ data: { desk: "centre" } })
+      .then((rows) => {
+        if (live) setTours(rows.filter((row) => row.status === "pending"));
+      })
+      .catch(() => {
+        if (live) setTours([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [listings.length]);
   if (!listings.length) return null;
+  const standout = [...listings].sort((a, b) => listingCompleteness(a).score - listingCompleteness(b).score)[0];
   return (
     <div className="mb-4" data-ke="locked-listing-grid">
-      <ul className="grid justify-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 20rem))" }}>
+      <ul className="grid justify-start gap-4 min-[1100px]:grid-cols-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 1fr))" }}>
         {listings.map((row) => (
-          <li key={row.id} className="rounded-[1.4rem] bg-surface p-3 ring-1 ring-border">
+          <li key={row.id}>
             <CentreRow
               row={row}
               copy={copy}
@@ -398,11 +420,44 @@ export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
           </li>
         ))}
       </ul>
-      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="listing-tour-requests">
-        <h2 className="font-display text-lg font-extrabold">{fr ? "Demandes de visite" : "Tour requests from your listings"}</h2>
-        <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande de visite." : "No tour requests yet."}</p>
-      </section>
-      <ListingStandout row={listings[0]} fr={fr} />
+      <div className="mt-4 grid gap-4 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <section className="rounded-[22px] bg-white px-[18px] py-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-tour-requests">
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <h2 className="font-display text-base font-extrabold">{fr ? "Demandes de visite" : "Tour requests from your listings"}</h2>
+            <Link to="/provider" search={{ desk: "tours" }} className="text-sm font-bold text-[#2B4FD8]">{fr ? "Toutes" : "All requests"}</Link>
+          </div>
+          {tours.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande de visite." : "No tour requests yet."}</p>
+          ) : (
+            <ul>
+              {tours.slice(0, 4).map((tour) => {
+                const slot = tour.preferredTimes[0];
+                const detail = [tour.parentNote, slot?.time, tour.daycareName].filter(Boolean).join(" · ");
+                return (
+                  <li key={tour.id} className="flex items-center gap-3 border-t border-[#E7EBF4] py-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFB454] to-[#F07A3B] text-[13px] font-extrabold text-white" aria-hidden="true">{tourInitials(tour.childName || tour.parentName || "Tour")}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold">{tour.childName || tour.parentName || (fr ? "Visite" : "Tour")}</span>
+                      <span className="block truncate text-[11.5px] font-semibold text-[#4B5675]">{detail}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-[#EBF0FF] px-3 text-[13px] font-bold text-[#2B4FD8] touch-manipulation"
+                      onClick={() => { void respondTourRequest({ data: { tourId: tour.id, status: "accepted" } }).then(() => setTours((prev) => prev.filter((item) => item.id !== tour.id))); }}
+                    >
+                      {fr ? "Accepter" : "Accept"}
+                    </button>
+                    <Link to="/provider" search={{ desk: "tours" }} className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-white px-3 text-[13px] font-bold text-[#0D1433] shadow-[inset_0_0_0_1.5px_#E7EBF4]">
+                      {fr ? "Autre heure" : "New time"}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <ListingStandout row={standout} fr={fr} />
+      </div>
     </div>
   );
 }
@@ -418,17 +473,17 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
     { on: row.availabilityKnown === true, label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
   ];
   return (
-    <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="listing-standout">
+    <section className="rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-standout">
       <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
-      <ul className="mt-3 grid gap-2">
+      <ul className="mt-3 grid gap-2.5">
         {items.map((item) => (
-          <li key={item.label} className="flex min-h-11 items-center gap-3 rounded-2xl bg-white px-3 ring-1 ring-border">
+          <li key={item.label} className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
             {item.on ? (
-              <Check className="size-5 shrink-0 text-[#146c36]" aria-hidden="true" />
+              <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
             ) : (
-              <Circle className="size-5 shrink-0 text-muted" aria-hidden="true" />
+              <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
             )}
-            <span className={item.on ? "font-semibold text-fg" : "text-fg"}>{item.label}</span>
+            <span>{item.label}</span>
             <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
           </li>
         ))}
@@ -458,10 +513,10 @@ function CentreRow({
   const pct = Math.round((complete.score / 5) * 100);
   const spotChips = row.availabilityKnown
     ? [
-        row.spotsToddler > 0 ? `${row.spotsToddler} ${fr ? "tout-petit" : "toddler"}` : "",
-        row.spotsPreschool > 0 ? `${row.spotsPreschool} ${fr ? "préscolaire" : "preschool"}` : "",
-        row.spotsInfant > 0 ? `${row.spotsInfant} ${fr ? "nourrisson" : "infant"}` : "",
-      ].filter(Boolean)
+        row.spotsToddler > 0 ? `${fr ? "Tout-petit" : "Toddler"} ${row.spotsToddler} ${fr ? "ouverte" : "open"}` : (fr ? "Tout-petit complet" : "Toddler full"),
+        row.spotsPreschool > 0 ? `${fr ? "Préscolaire" : "Preschool"} ${row.spotsPreschool}` : (fr ? "Préscolaire complet" : "Preschool full"),
+        row.spotsInfant > 0 ? `${fr ? "Nourrisson" : "Infant"} ${row.spotsInfant} ${fr ? "ouverte" : "open"}` : (fr ? "Nourrisson complet" : "Infant full"),
+      ]
     : [];
   const action = complete.ready
     ? fr ? "Modifier les places et les heures" : "Edit spots and hours"

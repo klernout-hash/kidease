@@ -561,10 +561,24 @@ html[data-desk="1"] [data-ke="admin-hero"] button {
 html[data-desk="1"] [data-ke="admin-overview-tile"] {
   box-shadow: none !important;
 }
-html[data-desk="1"] [data-ke="admin-overview-stats"] article:nth-child(1) { background: #efeaff !important; }
-html[data-desk="1"] [data-ke="admin-overview-stats"] article:nth-child(2) { background: #fff3d6 !important; }
-html[data-desk="1"] [data-ke="admin-overview-stats"] article:nth-child(3) { background: #e2f7ee !important; }
-html[data-desk="1"] [data-ke="admin-overview-stats"] article:nth-child(4) { background: #e1f3fc !important; }
+html[data-desk="1"] [data-ke="admin-overview-grid"] {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] [data-ke="admin-overview-grid"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      "hero queue"
+      "tiles queue"
+      "health queue";
+  }
+  html[data-desk="1"] [data-ke="admin-hero"] { grid-area: hero; }
+  html[data-desk="1"] [data-ke="admin-overview-stats"] { grid-area: tiles; }
+  html[data-desk="1"] [data-ke="admin-system-health"] { grid-area: health; }
+  html[data-desk="1"] [data-ke="admin-overview-queue-card"] { grid-area: queue; }
+}
 html[data-desk="1"] .ke-lock-ring {
   width: 44px;
   height: 44px;

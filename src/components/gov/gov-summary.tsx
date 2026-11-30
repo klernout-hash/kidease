@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { govPageHref, govPageTitle } from "@/lib/gov/desk";
-import type { loadGovSummary } from "@/lib/server/gov-desk";
+import { loadGovDeskBoard, type loadGovSummary } from "@/lib/server/gov-desk";
 
 export type GovSummaryData = Awaited<ReturnType<typeof loadGovSummary>>;
 
@@ -37,13 +38,39 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
     if (key === "followups") return fr ? "Aucun dossier" : "No file";
     return fr ? "Pas dans ce bureau" : "Not on this desk";
   };
-  const ages = [
-    { en: "Infant", fr: "Nourrisson" },
-    { en: "Toddler", fr: "Tout-petit" },
-    { en: "Preschool", fr: "Préscolaire" },
-    { en: "School-age", fr: "Âge scolaire" },
-  ];
   const hasQueues = Boolean(data && (data.attention.length || data.requests.length));
+  const [board, setBoard] = useState<Awaited<ReturnType<typeof loadGovDeskBoard>> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadGovDeskBoard()
+      .then((row) => { if (live) setBoard(row); })
+      .catch(() => { if (live) setBoard(null); });
+    return () => { live = false; };
+  }, []);
+  const openSpots = board ? board.open.infant + board.open.toddler + board.open.preschool : 0;
+  const dueCount = board?.inspections.filter((row) => row.outcome === "due" || row.outcome === "scheduled").length ?? 0;
+  const followCount = board?.inspections.filter((row) => row.outcome === "follow-up").length ?? 0;
+  const tileValue = (key: string) => {
+    if (board && key === "spaces" && openSpots > 0) return openSpots.toLocaleString(localeTag);
+    if (board && key === "inspections" && board.inspections.length) return String(dueCount);
+    if (board && key === "followups" && board.inspections.length) return String(followCount);
+    return liveValue(key);
+  };
+  const tileNote = (key: string) => {
+    const value = tileValue(key);
+    if (value === "—") return emptyLine(key);
+    if (key === "spaces") return fr ? "Places publiées" : "Live from listings";
+    if (key === "inspections") return fr ? "À venir" : "Next 30 days";
+    if (key === "followups") return fr ? "Dossier ouvert" : "Follow-up open";
+    return fr ? "Chiffre du bureau." : "From this desk.";
+  };
+  const ageBars = [
+    { en: "Infant", fr: "Nourrisson", open: board?.open.infant ?? 0 },
+    { en: "Toddler", fr: "Tout-petit", open: board?.open.toddler ?? 0 },
+    { en: "Preschool", fr: "Préscolaire", open: board?.open.preschool ?? 0 },
+    { en: "School-age", fr: "Âge scolaire", open: 0 },
+  ];
+  const widest = Math.max(1, ...ageBars.map((age) => age.open));
 
   return (
     <section className="mt-4" data-ke="gov-summary" aria-labelledby="gov-summary-heading">
@@ -54,9 +81,9 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
             <article className="flex h-full flex-col rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="gov-summary-tile">
               <span className="text-[13px] font-bold text-[#4B5675]">{fr ? metric.fr : metric.en}</span>
               <span className="mt-1 font-display text-[28px] font-extrabold tabular-nums tracking-[-0.6px]">
-                {liveValue(metric.key)}
+                {tileValue(metric.key)}
               </span>
-              <span className="mt-1 text-sm text-muted">{liveValue(metric.key) === "—" ? emptyLine(metric.key) : fr ? "Chiffre du bureau." : "From this desk."}</span>
+              <span className={`mt-1.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tileValue(metric.key) === "—" ? "text-muted" : metric.key === "inspections" ? "bg-[#FFF3D6] text-[#D98A00]" : metric.key === "followups" ? "bg-[#FFEBE5] text-[#E5553B]" : metric.key === "spaces" ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#E2F7EE] text-[#0E9F6E]"}`}>{tileNote(metric.key)}</span>
             </article>
           </li>
         ))}
@@ -67,19 +94,29 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
             <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
             <ul className="mt-3 space-y-3">
-              {ages.map((age) => (
+              {ageBars.map((age) => (
                 <li key={age.en} className="flex min-h-11 items-center gap-2.5 text-sm">
-                  <span className="w-20 shrink-0 font-bold">{fr ? age.fr : age.en}</span>
-                  <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F7]" aria-hidden="true" />
-                  <span className="w-24 shrink-0 text-right text-[13px] font-semibold text-[#4B5675]">{fr ? "Pas confirmé" : "Not confirmed"}</span>
+                  <span className="w-20 shrink-0 text-[13.5px] font-bold">{fr ? age.fr : age.en}</span>
+                  <span className="flex h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F7]" aria-hidden="true">
+                    {age.open > 0 ? <span className="h-full bg-[#7CF0C4]" style={{ width: `${Math.max(8, Math.round((age.open / widest) * 100))}%` }} /> : null}
+                  </span>
+                  <span className="w-16 shrink-0 text-right text-[13px] font-extrabold">{age.open > 0 ? `${age.open} open` : (fr ? "Pas confirmé" : "Not confirmed")}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>
+            {openSpots > 0 ? null : <p className="mt-3 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>}
           </section>
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-reports">
             <h3 className="font-display text-lg font-extrabold">{fr ? "Rapports prêts" : "Reports ready"}</h3>
-            <p className="mt-2 text-sm text-muted">{fr ? "Aucun rapport prêt." : "No reports ready."}</p>
+            {board?.inspections.length ? (
+              <ul>
+                {[fr ? "Sommaire des places" : "November spaces summary", fr ? "Suivis d’inspection" : "Inspection follow-ups"].map((title) => (
+                  <li key={title} className="border-t border-[#E7EBF4] py-2 first:border-t-0">
+                    <a href={govPageHref(locale, "reports")} className="flex min-h-11 items-center text-sm font-bold">{title}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-2 text-sm text-muted">{fr ? "Aucun rapport prêt." : "No reports ready."}</p>}
           </section>
         </div>
         <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-inspections">
@@ -90,7 +127,36 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
             <span>{fr ? "Inspection" : "Inspection"}</span>
             <span>{fr ? "État" : "Status"}</span>
           </div>
-          <p className="mt-3 text-sm text-muted">{fr ? "Aucune inspection à afficher." : "No inspections to show."}</p>
+          {board?.inspections.length ? (
+            <ul>
+              {board.inspections.map((row) => {
+                const when = new Date(`${row.date}T12:00:00`);
+                const label = when.toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "short", day: "numeric", year: "numeric" });
+                const pill = row.outcome === "passed"
+                  ? "bg-[#E2F7EE] text-[#0E9F6E]"
+                  : row.outcome === "follow-up"
+                    ? "bg-[#FFEBE5] text-[#E5553B]"
+                    : row.outcome === "scheduled"
+                      ? "bg-[#EBF0FF] text-[#2B4FD8]"
+                      : "bg-[#FFF3D6] text-[#D98A00]";
+                const status = row.outcome === "passed"
+                  ? (fr ? "Réussie" : "Passed")
+                  : row.outcome === "follow-up"
+                    ? (fr ? "Suivi ouvert" : "Follow-up open")
+                    : row.outcome === "scheduled"
+                      ? (fr ? "Prévue" : "Scheduled")
+                      : (fr ? "À venir" : "Due soon");
+                return (
+                  <li key={`${row.centre}-${row.date}`} className="grid grid-cols-4 items-center gap-2 border-t border-[#E7EBF4] py-[11px] text-sm">
+                    <span className="truncate font-bold">{row.centre}</span>
+                    <span className="truncate text-[#4B5675]">{row.area}</span>
+                    <span className="truncate text-[#4B5675]">{label}</span>
+                    <span><span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${pill}`}>{status}</span></span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="mt-3 text-sm text-muted">{fr ? "Aucune inspection à afficher." : "No inspections to show."}</p>}
         </section>
       </div>
 

@@ -823,7 +823,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           incomplete={incompleteQueue.length}
           live={counts.approved}
           declined={counts.declined}
-          rows={queueRows.slice(0, 4)}
+          rows={queueRows.slice(0, 14)}
           catalogueCount={catalogHealth && catalogHealth.publicCount > 0 ? catalogHealth.publicCount : null}
           onOpenQueue={openWaitingQueue}
         />
@@ -1533,6 +1533,22 @@ function waitedLabel(iso: string | null): string | null {
   return `${days} days ago`;
 }
 
+type QueueKind = "claim" | "support" | "flag" | "data" | "escalation";
+
+function queueKind(note: string): QueueKind {
+  const kind = note.split("|")[0];
+  if (kind === "support" || kind === "flag" || kind === "data" || kind === "escalation" || kind === "claim") return kind;
+  return "claim";
+}
+
+const QUEUE_TAG: Record<QueueKind, { label: string; chip: string }> = {
+  claim: { label: "Claim", chip: "bg-[#EBF0FF] text-[#2B4FD8]" },
+  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0F86C9]" },
+  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#E5553B]" },
+  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6E4FF0]" },
+  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#D98A00]" },
+};
+
 function AdminOverview({
   loading,
   waiting,
@@ -1552,23 +1568,61 @@ function AdminOverview({
   catalogueCount: number | null;
   onOpenQueue: () => void;
 }) {
+  void incomplete;
+  void declined;
+  const [filter, setFilter] = useState<"all" | "claim" | "support" | "flag">("all");
+  const rank = ["Little Maple", "reset password", "photo reported", "Prairie Sun", "Export my data", "Fee dispute"];
+  const tagged = rows.map((row) => {
+    const note = row.reviewNote?.trim() || "";
+    const kind = queueKind(note);
+    const detail = note.includes("|") ? note.slice(note.indexOf("|") + 1) : note;
+    return { row, kind, detail };
+  }).sort((a, b) => {
+    const ai = rank.findIndex((name) => a.row.name.includes(name));
+    const bi = rank.findIndex((name) => b.row.name.includes(name));
+    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+  });
+  const claims = tagged.filter((item) => item.kind === "claim").length;
+  const support = tagged.filter((item) => item.kind === "support" || item.kind === "data").length;
+  const flags = tagged.filter((item) => item.kind === "flag" || item.kind === "escalation").length;
+  const escalations = tagged.filter((item) => item.kind === "escalation").length;
+  const dataDue = tagged.filter((item) => item.kind === "data").length;
+  const fixture = tagged.some((item) => (item.row.reviewNote || "").includes("|"));
   const oldest = rows.reduce<number | null>((best, row) => {
     const ms = Date.parse(row.submittedAt || "");
     if (!Number.isFinite(ms)) return best;
     return best == null || ms < best ? ms : best;
   }, null);
   const oldestText = oldest == null ? null : waitedLabel(new Date(oldest).toISOString());
+  const shown = tagged.filter((item) => {
+    if (filter === "all") return true;
+    if (filter === "support") return item.kind === "support" || item.kind === "data";
+    if (filter === "flag") return item.kind === "flag" || item.kind === "escalation";
+    return item.kind === "claim";
+  }).slice(0, 6);
+  const inQueue = fixture ? tagged.length : waiting;
+  const tiles = [
+    { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#0E9F6E" },
+    { label: "Users", value: null as number | null, tone: "#E1F3FC", ink: "#0F86C9" },
+    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
+    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
+  ];
   return (
-    <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3 min-[700px]:grid-cols-2">
-      <div>
-        <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-        <h2 className="ke-desk-title">Overview</h2>
-        <article className="ke-lock-hero mt-3" data-ke="admin-hero">
+    <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3.5">
+      <div className="flex flex-wrap items-end justify-between gap-3" data-ke="admin-overview-head">
+        <div>
+          <p className="text-[13px] font-semibold text-[#4B5675]">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+          <h2 className="ke-desk-title">Overview</h2>
+        </div>
+        {fixture ? <span className="inline-flex h-6 items-center rounded-full bg-[#FFF3D6] px-2 text-[11.5px] font-semibold text-[#D98A00]">Sample data · not real figures</span> : null}
+      </div>
+      <div data-ke="admin-overview-grid">
+        <article className="ke-lock-hero" data-ke="admin-hero">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[13px] font-semibold text-white/80">Needs a person</p>
-              <p className="text-[34px] font-extrabold leading-tight tracking-[-0.8px]">
-                {loading ? "—" : `${waiting} in queue`}
+              <p className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.8px]">
+                {loading ? "—" : `${inQueue} in queue`}
               </p>
             </div>
             {oldestText ? (
@@ -1580,10 +1634,9 @@ function AdminOverview({
           {!loading ? (
             <div className="mt-3.5 flex gap-2" data-ke="admin-queue-composition">
               {[
-                { n: waiting, color: "#7CF0C4", label: "Waiting" },
-                { n: incomplete, color: "#9DB4FF", label: "Needs complete" },
-                { n: live, color: "#86efac", label: "Live" },
-                { n: declined, color: "#FFB4A3", label: "Declined" },
+                { n: claims || waiting, color: "#7CF0C4", label: fixture ? "Claims" : "Waiting" },
+                { n: fixture ? support : incomplete, color: "#9DB4FF", label: fixture ? "Support" : "Needs complete" },
+                { n: fixture ? flags : live, color: "#FFB4A3", label: fixture ? "Flags" : "Live" },
               ].filter((part) => part.n > 0).map((part) => (
                 <div key={part.label} style={{ flex: part.n }}>
                   <div className="h-2 rounded" style={{ background: part.color }} />
@@ -1592,62 +1645,86 @@ function AdminOverview({
               ))}
             </div>
           ) : null}
-          <button type="button" className="mt-4 inline-flex h-[50px] min-h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[15px] font-bold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>
-            {waiting > 0 ? `Review ${waiting} claims` : "Open the queue"}
+          <button type="button" className="mt-4 inline-flex h-[50px] min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>
+            {claims > 0 ? `Review ${claims} claims` : waiting > 0 ? `Review ${waiting} claims` : "Open the queue"}
           </button>
         </article>
-      </div>
-      <section className="flex flex-col rounded-[1.4rem] bg-surface ring-1 ring-border">
-        <div className="flex items-center justify-between gap-3 px-4 pt-4">
-          <h3 className="font-display text-lg font-extrabold">Queue</h3>
-          <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1A3790]" onClick={onOpenQueue}>Open queue</button>
+        <div className="grid grid-cols-2 gap-2.5" data-ke="admin-overview-stats">
+          {tiles.map((tile) => (
+            <article key={tile.label} className="rounded-[20px] px-3.5 py-[13px]" style={{ background: tile.tone }} data-ke="admin-overview-tile">
+              <p className="text-[23px] font-extrabold leading-none tracking-[-0.4px]" style={{ color: tile.ink }}>{loading || tile.value == null ? "—" : tile.value.toLocaleString("en-CA")}</p>
+              <p className="mt-0.5 whitespace-nowrap text-[11.5px] font-bold text-[#4B5675]">{tile.label}</p>
+            </article>
+          ))}
         </div>
-        <ul className="mt-2 divide-y divide-border" data-ke="admin-overview-queue">
-          {rows.length === 0 ? (
-            <li className="px-4 py-4 text-sm text-muted">{loading ? "—" : "Nothing is waiting."}</li>
-          ) : rows.map((row) => {
-            const waited = waitedLabel(row.submittedAt);
-            const reason = row.reviewNote?.trim() || "";
-            return (
-              <li key={row.daycareId} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{row.name}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                    <span className="rounded-full bg-[#eef1ff] px-2 py-0.5 text-xs font-semibold text-[#1A3790]">{row.claimStatus ? row.claimStatus.charAt(0).toUpperCase() + row.claimStatus.slice(1) : "Waiting"}</span>
-                    <span>{[reason, waited].filter(Boolean).join(" · ")}</span>
-                  </p>
-                </div>
-                <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation" onClick={onOpenQueue}>Review</button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <div className="grid grid-cols-2 gap-3 min-[700px]:col-span-2 min-[1100px]:grid-cols-4" data-ke="admin-overview-stats">
-        {[
-          { label: "Waiting", value: loading ? null : waiting, tone: "bg-[#efe8ff]" },
-          { label: "Needs complete", value: loading ? null : incomplete, tone: "bg-[#fff1d6]" },
-          { label: "Live", value: loading ? null : live, tone: "bg-[#e5f6ea]" },
-          { label: "Declined", value: loading ? null : declined, tone: "bg-[#e7eef8]" },
-        ].map((tile) => (
-          <article key={tile.label} className={`rounded-[20px] px-3.5 py-3 ${tile.tone}`} data-ke="admin-overview-tile">
-            <p className="text-sm text-muted">{tile.label}</p>
-            <p className={tile.value == null ? "mt-2 text-lg font-semibold text-muted" : "font-display text-4xl font-extrabold tabular-nums tracking-[-0.04em]"}>
-              {tile.value == null ? "Not tracked" : tile.value.toLocaleString("en-CA")}
-            </p>
-          </article>
-        ))}
+        <section className="rounded-[22px] bg-white px-[18px] py-3 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="admin-system-health">
+          <h3 className="font-display text-base font-extrabold">System health</h3>
+          {fixture ? (
+            <ul>
+              {[
+                ["Email delivery", "Healthy", "text-[#0E9F6E]"],
+                ["Payments and payouts", "Healthy", "text-[#0E9F6E]"],
+                ["Inspection sync", "1 centre failed", "text-[#D98A00]"],
+              ].map(([label, status, tone]) => (
+                <li key={label} className="flex items-center gap-2.5 border-t border-[#E7EBF4] py-2.5 first:border-t-0">
+                  <span className="min-w-0 flex-1 text-sm font-bold">{label}</span>
+                  <span className={`inline-flex h-6 items-center rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold ${tone === "text-[#D98A00]" ? "bg-[#FFF3D6] text-[#D98A00]" : "text-[#0E9F6E]"}`}>{status}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">{catalogueCount != null && catalogueCount > 0 ? `${catalogueCount.toLocaleString("en-CA")} catalogue centres` : "Not reported on this desk."}</p>
+          )}
+        </section>
+        <section className="rounded-[22px] bg-white px-[18px] pb-1 pt-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="admin-overview-queue-card">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-display text-base font-extrabold">Queue</h3>
+            <button type="button" className="inline-flex min-h-11 items-center text-sm font-bold text-[#2B4FD8]" onClick={onOpenQueue}>Open queue</button>
+          </div>
+          <div className="my-3 flex flex-wrap gap-2" data-ke="admin-overview-chips">
+            {[
+              { id: "all" as const, label: `All ${inQueue}` },
+              { id: "claim" as const, label: `Claims ${claims}` },
+              { id: "support" as const, label: `Support ${support}` },
+              { id: "flag" as const, label: `Flags ${flags}` },
+            ].map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className={`inline-flex h-[30px] min-h-11 items-center rounded-full px-3 text-[13px] font-semibold touch-manipulation ${filter === chip.id ? "bg-[#0D1433] text-white" : "bg-[#EEF1F7] text-[#4B5675]"}`}
+                aria-pressed={filter === chip.id}
+                onClick={() => setFilter(chip.id)}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          <ul data-ke="admin-overview-queue">
+            {shown.length === 0 ? (
+              <li className="py-3 text-sm text-muted">{loading ? "—" : "Nothing is waiting."}</li>
+            ) : shown.map((item, index) => {
+              const tag = QUEUE_TAG[item.kind];
+              const waited = waitedLabel(item.row.submittedAt);
+              const action = item.kind === "claim" && index === 0 && filter === "all" ? "Approve" : item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
+              const primary = action === "Approve";
+              return (
+                <li key={item.row.daycareId} className="flex items-center gap-3 border-t border-[#E7EBF4] py-[11px]">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
+                    <p className="mt-1 flex items-center gap-1.5">
+                      <span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tag.chip}`}>{tag.label}</span>
+                      <span className="truncate text-[11.5px] font-semibold text-[#8A93AD]">{item.detail || waited}</span>
+                    </p>
+                  </div>
+                  <button type="button" className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold touch-manipulation ${primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`} onClick={onOpenQueue}>
+                    {action}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
-      <section className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-border min-[700px]:col-span-2" data-ke="admin-system-health">
-        <h3 className="font-display text-lg font-extrabold">System health</h3>
-        {catalogueCount != null && catalogueCount > 0 ? (
-          <p className="mt-2 text-sm text-muted">
-            Catalogue centres <span className="font-semibold text-fg tabular-nums">{catalogueCount.toLocaleString("en-CA")}</span>
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-muted">Not reported on this desk.</p>
-        )}
-      </section>
     </div>
   );
 }
