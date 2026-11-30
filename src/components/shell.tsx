@@ -35,6 +35,7 @@ import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
 import { DeskHeaderChrome } from "@/components/desk-header";
+import { DeskWorkHeader } from "@/components/desk-work-header";
 import { LanguageSelect } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { cn } from "@/lib/utils";
@@ -159,7 +160,12 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
         {deskShell === "desk" ? (
-          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+          <>
+            <DeskWorkHeader />
+            <div data-ke="desk-guest-header">
+              <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+            </div>
+          </>
         ) : (
         <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>

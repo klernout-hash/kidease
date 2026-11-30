@@ -16,6 +16,7 @@ import { useCurrentUserState, useLocallySignedOut } from "@/lib/auth/use-current
 import { AdminSignedOut } from "@/components/admin-signed-out";
 import { useSessionDesks } from "@/components/desk-switcher";
 import { canVisitDesk } from "@/lib/desks";
+import { setDeskWork } from "@/lib/desk-work";
 import { formatStamp } from "@/lib/family-time";
 import { canUseOperatorTools } from "@/lib/operator-tools";
 import { listCsv } from "@/lib/phase0-desk";
@@ -185,10 +186,37 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
   const [approvalHealth, setApprovalHealth] = useState<ApprovalHealth | null>(null);
   const [note, setNote] = useState("");
   const [q, setQ] = useState("");
+  useEffect(() => {
+    setDeskWork({
+      label: "Admin desk",
+      options: [
+        { id: "overview", label: "Overview", href: "/admin?tab=queue" },
+        { id: "queue", label: "Queue", href: "/admin?tab=queue&stat=waiting" },
+        { id: "centres", label: "Centres", href: "/admin?tab=daycares" },
+        { id: "users", label: "Users", href: "/admin?tab=people" },
+      ],
+    });
+    function onDeskSearch(event: Event) {
+      const value = String((event as CustomEvent<string>).detail || "");
+      setQ(value);
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => {
+      window.removeEventListener("kidease-desk-search", onDeskSearch);
+      setDeskWork({ label: "", options: [] });
+    };
+  }, []);
   const [moneyQ, setMoneyQ] = useState("");
   const [moneyDir, setMoneyDir] = useState<"all" | "in" | "out">("all");
   const [activityQ, setActivityQ] = useState("");
   const [peopleQ, setPeopleQ] = useState(search.q || "");
+  useEffect(() => {
+    function onDeskSearch(event: Event) {
+      setPeopleQ(String((event as CustomEvent<string>).detail || ""));
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => window.removeEventListener("kidease-desk-search", onDeskSearch);
+  }, []);
   const [showQaFixtures, setShowQaFixtures] = useState(false);
   const [listCsvOn, setListCsvOn] = useState(false);
   function setQaFixtures(on: boolean) {

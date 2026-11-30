@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import { memo, type ReactNode } from "react";
 import type { DaycareCard as Card } from "@/lib/types";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
@@ -91,6 +91,51 @@ function whyMatchLine(
 const LIVE_PILL =
   "inline-flex items-center rounded-full bg-ok font-bold leading-none text-surface shadow-card";
 
+function spotBadgeLabel(item: Card, locale: string): string | null {
+  const vacancy = honestVacancy(item);
+  const fr = locale === "fr";
+  if (vacancy.kind === "waitlist") return fr ? "Liste d’attente" : "Waitlist";
+  if (vacancy.kind !== "open" || vacancy.spots <= 0) return null;
+  const bands = [
+    item.spotsInfant > 0 ? { n: item.spotsInfant, en: "infant", fr: "nourrisson" } : null,
+    item.spotsToddler > 0 ? { n: item.spotsToddler, en: "toddler", fr: "tout-petit" } : null,
+    item.spotsPreschool > 0 ? { n: item.spotsPreschool, en: "preschool", fr: "préscolaire" } : null,
+  ].filter((band): band is { n: number; en: string; fr: string } => band != null);
+  const count = bands.length === 1 ? bands[0].n : vacancy.spots;
+  const age = bands.length === 1 ? (fr ? bands[0].fr : bands[0].en) : "";
+  const word = count === 1 ? (fr ? "place" : "spot") : fr ? "places" : "spots";
+  return age ? `${count} ${age} ${word}` : `${count} ${word}`;
+}
+
+/** Short chips the locked card shows. Unknown amenities are left off. */
+function lockedAmenityChips(item: Card, locale: string): string[] {
+  const fr = locale === "fr";
+  const keys = new Set(
+    String(item.amenities || "")
+      .toLowerCase()
+      .split(/[^a-z0-9-]+/)
+      .filter(Boolean),
+  );
+  const languages = `${item.languages || ""} ${(item.staffLanguages || []).join(" ")}`.toLowerCase();
+  const chips: string[] = [];
+  if (keys.has("meals") || item.financial?.meals) chips.push(fr ? "Repas" : "Meals");
+  if (keys.has("outdoor") || keys.has("yard") || keys.has("garden")) chips.push(fr ? "Extérieur" : "Outdoor");
+  if (keys.has("french") || keys.has("bilingual") || /\bfr(ench|ançais)?\b/.test(languages)) chips.push(fr ? "Français" : "French");
+  if (keys.has("home") || keys.has("group-home") || item.facilityType === "family_home") chips.push(fr ? "En milieu familial" : "Home-based");
+  return chips.slice(0, 3);
+}
+
+function cardArea(item: Card): string {
+  const city = (item.city || "").trim();
+  const place = (item.addressPlace || "").trim();
+  if (!place) return city;
+  const neighbourhood = place
+    .split(/[·,]/)
+    .map((part) => part.trim())
+    .find((part) => part && part.toLowerCase() !== city.toLowerCase() && !/^[A-Z]\d[A-Z]/i.test(part));
+  return neighbourhood || city;
+}
+
 function CardPhotoBadges({
   item,
   compact,
@@ -98,6 +143,7 @@ function CardPhotoBadges({
   showLivePill,
   licenseWarning,
   showSubsidy = true,
+  spotLabel = null,
 }: {
   item: Card;
   compact: boolean;
@@ -105,6 +151,7 @@ function CardPhotoBadges({
   showLivePill: boolean;
   licenseWarning: TrustBadgeModel | null;
   showSubsidy?: boolean;
+  spotLabel?: string | null;
 }) {
   const { t } = useCopy();
   const pill = compact ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[12px]";
@@ -117,6 +164,12 @@ function CardPhotoBadges({
       )}
     >
       <SponsoredMark show={item.featuredCity} />
+      {spotLabel ? (
+        <span data-ke="card-spot-badge" className={cn("inline-flex items-center gap-1 rounded-full bg-white font-bold text-fg shadow-card", pill)}>
+          <span className={cn("size-2 rounded-full", spotLabel.toLowerCase().includes("wait") || spotLabel.toLowerCase().includes("attente") ? "bg-[#8A93AD]" : "bg-[#0E9F6E]")} />
+          {spotLabel}
+        </span>
+      ) : null}
       {showLivePill || (showSubsidy && listingSubsidy(item)) ? (
         <div className="flex flex-wrap items-center gap-1" data-ke="card-photo-pills">
           {showLivePill ? (
@@ -329,12 +382,14 @@ export const DaycareCard = memo(function DaycareCard({
           : "";
   const priceOnPhoto = daily && !isOntarioCapMonthly(item.fromPrice);
   const ontarioCap = showFees && String(item.province || "").toUpperCase() === "ON" && isOntarioCapMonthly(item.fromPrice);
-  const statusLine = openSpotsLine || (ontarioCap ? t("ontarioCapFee") : priceAmount ? `${priceAmount}${priceUnit}` : freshnessText);
   const showParentAverage = parentRatingShown(item.parentReviewCount, item.parentRatingX10, ratingFloor);
   const verifiedCheck = showVerifiedCheck(item);
 
   if (presentation === "visual") {
-    const placeLine = [item.city, away].filter(Boolean).join(" · ");
+    const placeLine = [cardArea(item), away].filter(Boolean).join(" · ");
+    const spotLabel = spotBadgeLabel(item, locale);
+    const amenityChips = lockedAmenityChips(item, locale);
+    const feeChip = !ontarioCap && priceAmount ? `${priceAmount}${priceUnit}` : "";
     return (
       <article data-slug={item.slug} data-ke="visual-card" className="ke-visual-card group flex h-full w-full min-w-0 flex-col">
         <div className="relative">
@@ -354,9 +409,11 @@ export const DaycareCard = memo(function DaycareCard({
             hollowPhoto={hollowPhoto}
             showLivePill={showLivePill}
             licenseWarning={licenseWarning}
+            spotLabel={spotLabel}
           />
           {licensedHere ? (
-            <span className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
+            <span className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
+              <Check className="size-3.5" aria-hidden="true" />
               {locale === "fr" ? "Permis" : "Licensed"} · {provinceCode}
             </span>
           ) : null}
@@ -379,7 +436,7 @@ export const DaycareCard = memo(function DaycareCard({
             ) : null}
           </div>
           <FoundingMemberBadge show={item.foundingMember} className="mt-1" />
-          <p className="mt-0.5 min-h-5 truncate text-[13px] leading-5 text-muted" data-far={farAway ? "1" : undefined}>
+          <p className="mt-0.5 min-h-5 truncate text-[13px] leading-5 text-muted" data-ke="card-area" data-far={farAway ? "1" : undefined}>
             {placeLine || "\u00a0"}
           </p>
           <CardMicroPills item={item} detourOnly />
@@ -388,14 +445,22 @@ export const DaycareCard = memo(function DaycareCard({
               {ages}
             </p>
           ) : null}
+          {feeChip || amenityChips.length ? (
+            <p className="mt-1 flex flex-nowrap gap-1 overflow-hidden" data-ke="card-amenity-chips">
+              {feeChip ? <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-fg">{feeChip}</span> : null}
+              {amenityChips.map((chip) => (
+                <span key={chip} className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-fg">{chip}</span>
+              ))}
+            </p>
+          ) : null}
         </ListingAnchor>
-        {statusLine ? (
+        {openSpotsLine || ontarioCap ? (
           <p className="mt-0.5 truncate text-[13px] leading-5 text-fg" data-ke={openSpotsLine ? "card-open-spots" : "card-status"}>
             {ontarioCap ? (
               <a href="https://www.ontario.ca/page/child-care-ontario" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" target="_blank" rel="noreferrer">
                 {t("ontarioCapFee")}
               </a>
-            ) : statusLine}
+            ) : openSpotsLine}
           </p>
         ) : null}
       </article>

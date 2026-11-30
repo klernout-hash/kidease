@@ -1,5 +1,5 @@
 import { govTownMatches } from "@/lib/gov/town-search";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Shell } from "@/components/shell";
 import { GovHelp } from "@/components/gov/gov-help";
 import { signOut } from "@/lib/auth/client";
@@ -7,6 +7,7 @@ import { govCopy, govPath } from "@/lib/gov/copy";
 import { GOV_MENU, govGroupOf, govMenuHref, govMenuLabel, type GovSection } from "@/lib/gov/menu";
 import { govGroupPages, govPageHref, govPageTitle, type GovLeaf } from "@/lib/gov/desk";
 import { regionLabel } from "@/lib/gov/places";
+import { setDeskWork } from "@/lib/desk-work";
 import type { GovLocale } from "@/lib/gov/aggregate";
 
 function withSearch(path: string, province: string, region: string, city: string) {
@@ -69,12 +70,33 @@ export function GovFrame({
   const cities = citiesProp ?? [];
   const search = searchProp ?? "";
   const onSearch = onSearchProp ?? (() => undefined);
+  const onSearchRef = useRef(onSearch);
+  onSearchRef.current = onSearch;
   const onFilter = onFilterProp ?? (() => undefined);
   const otherHref = page ? govPageHref(other, page) : govMenuHref(other, section);
   useEffect(() => {
     document.title = title;
     scrollGovMain();
   }, [title, section]);
+  useEffect(() => {
+    setDeskWork({
+      label: fr ? "Bureau du gouvernement" : "Government desk",
+      options: [
+        { id: "overview", label: fr ? "Aperçu" : "Overview", href: fr ? "/fr/gov" : "/gov" },
+        { id: "centres", label: fr ? "Centres" : "Centres", href: fr ? "/fr/gov/centres" : "/gov/centres" },
+        { id: "inspections", label: fr ? "Inspections" : "Inspections", href: fr ? "/fr/gov/inspection-sync" : "/gov/inspection-sync" },
+        { id: "reports", label: fr ? "Rapports" : "Reports", href: fr ? "/fr/gov/reports" : "/gov/reports" },
+      ],
+    });
+    function onDeskSearch(event: Event) {
+      onSearchRef.current(String((event as CustomEvent<string>).detail || ""));
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => {
+      window.removeEventListener("kidease-desk-search", onDeskSearch);
+      setDeskWork({ label: "", options: [] });
+    };
+  }, [fr]);
 
   const searchNeedle = search.trim().toLowerCase();
   const townMatches = govTownMatches(cities, search);
@@ -155,8 +177,29 @@ export function GovFrame({
           </div>
         ) : null}
       <main id="gov-main" className={`mx-auto w-full px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
-        <p className="text-sm text-muted">{new Date().toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-        <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm text-muted">{new Date().toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+            <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
+          </div>
+          {regions && group === "overview" ? (
+            <label className="text-sm font-semibold">
+              <span className="sr-only">{copy.region}</span>
+              <select
+                className="h-11 min-w-40 rounded-full bg-white px-3 text-sm ring-1 ring-border"
+                value={region}
+                data-ke="gov-region"
+                onChange={(event) => onFilter({ region: event.target.value, city: "ALL" })}
+              >
+                {regions.map((item) => (
+                  <option key={item} value={item}>
+                    {item === "ALL" ? (fr ? "Toutes les régions" : "All regions") : regionLabel(item, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
         <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
         <p className="mt-1 text-base" data-ke="gov-as-of" suppressHydrationWarning>

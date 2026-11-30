@@ -24,6 +24,7 @@ import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
+import { setDeskWork } from "@/lib/desk-work";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import {
   DUPLICATE_LISTING_MESSAGE,
@@ -140,7 +141,7 @@ import { hostTodayFlag } from "@/lib/server/host-today";
 import { hostSectionFromFocus } from "@/lib/host-action";
 import { isHostSection } from "@/lib/host-listing";
 import { syncHostActionNotices } from "@/lib/server/host-action";
-import { HostListingsDesk } from "@/components/host-listing-desk";
+import { HostListingsDesk, ListingCardGrid } from "@/components/host-listing-desk";
 const AgeOpenSpotsDesk = lazy(() =>
   import("@/components/age-open-spots-desk").then((m) => ({ default: m.AgeOpenSpotsDesk })),
 );
@@ -536,6 +537,20 @@ export function ProviderPage() {
     return () => window.clearTimeout(timer);
   }, [desk, listings.length]);
 
+  useEffect(() => {
+    const name = listings[0]?.name || "";
+    const fr = locale === "fr";
+    setDeskWork({
+      label: name || (staffDesk ? (fr ? "Aujourd’hui" : "Today") : fr ? "Bureau du centre" : "Daycare desk"),
+      options: listings.slice(0, 8).map((row) => ({
+        id: row.id,
+        label: row.name,
+        href: `/provider?desk=${desk}&centre=${encodeURIComponent(row.id)}`,
+      })),
+    });
+    return () => setDeskWork({ label: "", options: [] });
+  }, [listings, locale, staffDesk, desk]);
+
   if (childRoute) return <Outlet />;
 
   if (locallyOut) {
@@ -783,7 +798,7 @@ export function ProviderPage() {
           </div>
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
-          <article className="h-full min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
             <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link
@@ -795,6 +810,7 @@ export function ProviderPage() {
               {locale === "fr" ? "Vos heures" : "Your hours"}
             </Link>
             </div>
+            <p className="mt-1 text-sm text-muted">{locale === "fr" ? "Aucune heure enregistrée pour cette semaine." : "No hours saved for this week."}</p>
           </article>
             <Suspense fallback={null}>
               <MyEceCerts />
@@ -1033,6 +1049,9 @@ export function ProviderPage() {
             body={locale === "fr" ? "Aucune fiche n’est associée à ce bureau." : "No listings are linked to this desk."}
           />
         )
+      ) : null}
+      {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen && !hostListing ? (
+        <ListingCardGrid listings={listingRows} />
       ) : null}
       {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
         <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />

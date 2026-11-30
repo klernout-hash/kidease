@@ -9,6 +9,7 @@ import { ProviderTrustChecklist } from "@/components/provider-trust";
 import { publicApprovalEligible } from "@/lib/approve-live";
 import { managedListingPhotos, realManagedListingPhotos } from "@/lib/listing-photo";
 import { centrePublication, filterOwnedCentres } from "@/lib/host-listings-overview";
+import { listingCompleteness } from "@/lib/listing-readiness";
 import {
   CENTRE_SECTIONS,
   GUIDE_SECTIONS,
@@ -65,6 +66,22 @@ export function HostListingsDesk({
     } catch {
       /* private mode */
     }
+    try {
+      const queued = sessionStorage.getItem("ke-desk-search");
+      if (queued) {
+        setQuery(queued);
+        setSearchOpen(true);
+      }
+    } catch {
+      /* private mode */
+    }
+    function onDeskSearch(event: Event) {
+      const value = String((event as CustomEvent<string>).detail || "");
+      setQuery(value);
+      setSearchOpen(value.length > 0);
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => window.removeEventListener("kidease-desk-search", onDeskSearch);
   }, []);
 
   useEffect(() => {
@@ -261,6 +278,7 @@ export function HostListingsDesk({
           </button>
         </section>
       ) : null}
+      {matches[0] ? <ListingStandout row={matches[0]} fr={locale === "fr"} /> : null}
       <div className="mt-4 space-y-6">
         {groups.map((group) => (
           <section key={group.id} aria-label={group.label}>
@@ -334,6 +352,56 @@ export function HostListingsDesk({
   );
 }
 
+export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
+  const { locale } = useCopy();
+  const copy = hostCopy(locale);
+  const noPhoto = locale === "fr" ? "Photo non disponible" : "Photo not available";
+  if (!listings.length) return null;
+  return (
+    <div className="mb-4" data-ke="locked-listing-grid">
+      <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3">
+        {listings.map((row) => (
+          <li key={row.id} className="rounded-[1.4rem] bg-surface p-3 ring-1 ring-border">
+            <CentreRow
+              row={row}
+              copy={copy}
+              noPhoto={noPhoto}
+              layout="cards"
+              onOpen={() => document.querySelector('[data-ke="age-open-spots"], [data-ke="my-listing-health"]')?.scrollIntoView({ block: "start" })}
+            />
+          </li>
+        ))}
+      </ul>
+      <ListingStandout row={listings[0]} fr={locale === "fr"} />
+    </div>
+  );
+}
+
+function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
+  const complete = listingCompleteness(row);
+  const items = [
+    {
+      on: Boolean(row.name && (row.address || "").trim() && row.city && complete.hasLicense),
+      label: fr ? "Nom, adresse et permis" : "Name, address and licence",
+    },
+    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos" },
+    { on: row.availabilityKnown === true, label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
+  ];
+  return (
+    <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="listing-standout">
+      <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
+      <ul className="mt-2 space-y-1 text-sm">
+        {items.map((item) => (
+          <li key={item.label} className="flex min-h-11 items-center gap-2">
+            <span className={item.on ? "text-[#146c36]" : "text-muted"} aria-hidden="true">{item.on ? "✓" : "○"}</span>
+            <span className={item.on ? "font-medium" : "text-muted"}>{item.label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function CentreRow({
   row,
   copy,
@@ -348,7 +416,21 @@ function CentreRow({
   onOpen: () => void;
 }) {
   const photo = managedListingPhotos(row.photos)[0] ?? "";
-  const status = centrePublication(row.live) === "listed" ? copy.listed : copy.notPublished;
+  const published = centrePublication(row.live) === "listed";
+  const fr = copy.listed === "Publiée";
+  const status = published ? (fr ? "En ligne" : "Live") : fr ? "Brouillon" : "Draft";
+  const complete = listingCompleteness(row);
+  const pct = Math.round((complete.score / 5) * 100);
+  const spotChips = row.availabilityKnown
+    ? [
+        row.spotsToddler > 0 ? `${row.spotsToddler} ${fr ? "tout-petit" : "toddler"}` : "",
+        row.spotsPreschool > 0 ? `${row.spotsPreschool} ${fr ? "préscolaire" : "preschool"}` : "",
+        row.spotsInfant > 0 ? `${row.spotsInfant} ${fr ? "nourrisson" : "infant"}` : "",
+      ].filter(Boolean)
+    : [];
+  const action = complete.ready
+    ? fr ? "Modifier les places et les heures" : "Edit spots and hours"
+    : fr ? "Continuer la fiche" : "Continue setup";
   const alt = photo ? row.name : "";
   const coverClass =
     layout === "rows"
@@ -373,23 +455,40 @@ function CentreRow({
           <span
             className={
               layout === "rows"
-                ? "grid size-16 place-items-center rounded-xl bg-surface-2 px-1 text-center text-[11px] leading-tight text-muted"
-                : "grid aspect-[16/10] max-h-44 w-full place-items-center rounded-2xl bg-surface-2 px-4 text-center text-sm text-muted"
+                ? "grid size-16 place-items-center rounded-xl bg-[#e7eef8] px-1 text-center text-[11px] leading-tight text-muted"
+                : "grid aspect-[16/10] max-h-44 w-full place-items-center rounded-2xl bg-[#e7eef8]"
             }
             data-ke="host-card-no-photo"
           >
-            {noPhoto}
+            <span className={layout === "cards" ? "sr-only" : undefined}>{noPhoto}</span>
           </span>
         )}
         {layout === "cards" ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-semibold leading-4 text-[#11151C] shadow-sm">
+          <span className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-[12px] font-semibold leading-4 shadow-sm ${published ? "bg-[#e5f6ea] text-[#146c36]" : "bg-white/95 text-[#11151C]"}`}>
             {status}
+          </span>
+        ) : null}
+        {layout === "cards" ? (
+          <span className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-white text-[11px] font-bold text-[#1A3790] shadow-sm" aria-label={`${pct}%`}>
+            {pct}%
           </span>
         ) : null}
       </span>
       <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-2 block"}>
         <span className="block truncate text-[16px] font-semibold leading-[22px] text-fg">{row.name}</span>
         <span className="mt-0.5 block truncate text-[14px] leading-5 text-muted">{row.city}</span>
+        {layout === "cards" && spotChips.length ? (
+          <span className="mt-2 flex flex-wrap gap-1">
+            {spotChips.map((chip) => (
+              <span key={chip} className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium">{chip}</span>
+            ))}
+          </span>
+        ) : null}
+        {layout === "cards" ? (
+          <span className="mt-2 inline-flex min-h-11 items-center rounded-full bg-[#eef1ff] px-4 text-sm font-semibold text-[#1A3790]">
+            {action}
+          </span>
+        ) : null}
       </span>
       {layout === "rows" ? (
         <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12px] font-semibold leading-4 text-fg ring-1 ring-border">

@@ -52,11 +52,11 @@ export function HostStyleToday({
         ) : null}
       </div>
       <div data-ke="today-grid">
-        <article className="rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white" data-ke="today-arrivals">
-          <p className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+        <article className="rounded-[1.6rem] bg-gradient-to-br from-[#1A3790] to-[#2B4FD8] px-5 py-5 text-white" data-ke="today-arrivals">
+          <p className="font-display text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold tracking-[-0.03em]">
             {fr ? "Aucune arrivée enregistrée" : "No arrivals recorded"}
           </p>
-          <p className="mt-1 text-sm text-white/80">
+          <p className="mt-1 max-w-md text-sm text-white/80">
             {fr ? "Personne n'est en route." : "No one is arriving."}
           </p>
           <a

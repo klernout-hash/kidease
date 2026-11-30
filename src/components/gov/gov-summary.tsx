@@ -45,9 +45,10 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
         {METRICS.map((metric) => (
           <li key={metric.key}>
-            <article className="flex h-full min-h-24 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
+            <article className="flex h-full min-h-28 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
               <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums">{liveValue(metric.key)}</span>
+              <span className="font-display text-4xl font-extrabold tabular-nums tracking-[-0.03em]">{liveValue(metric.key)}</span>
+              <span className="mt-1 text-sm text-muted">{liveValue(metric.key) === "—" ? (fr ? "Pas indiqué ici." : "Not reported here.") : (fr ? "Chiffre du bureau." : "From this desk.")}</span>
             </article>
           </li>
         ))}

@@ -3110,6 +3110,11 @@ html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-tagline
 html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore-headline"] {
   display: none !important;
 }
+@media (min-width: 700px) {
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+    display: none;
+  }
+}
 html[data-desk="1"] [data-ke="desk-layout"] > aside {
   position: absolute;
   width: 1px;
@@ -3164,6 +3169,20 @@ html[data-desk="1"] .ke-help-bot > button > span {
   }
 }
 @media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="desk-map"] {
+    display: flex;
+    align-items: center;
+  }
+  html[data-desk="1"] [data-ke="desk-spot-map"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+  }
+  html[data-desk="1"] [data-ke="desk-full-map"] {
+    position: static;
+    margin-right: 0.5rem;
+    flex: none;
+  }
   html[data-desk="1"] [data-ke="desk-spots"] article:nth-child(n + 5) {
     display: none;
   }
@@ -3458,17 +3477,17 @@ html[data-desk="1"] [data-ke="today-rooms"] { grid-area: rooms; }
       "rooms next";
   }
   html[data-desk="1"] [data-ke="today-up-next"] {
-    height: 100%;
-    align-self: stretch;
+    height: auto;
+    align-self: start;
   }
 }
 html[data-desk="1"] [data-ke="admin-overview"] > section {
-  height: 100%;
+  height: auto;
   min-width: 0;
-  align-self: stretch;
+  align-self: start;
 }
 html[data-desk="1"] [data-ke="staff-today-grid"] > * {
-  height: 100%;
+  height: auto;
   min-width: 0;
 }
 html[data-desk="1"] [data-ke="my-ece-certs"] {
@@ -3494,6 +3513,18 @@ html[data-desk="1"] [data-ke="staff-cert-fields"] label > span {
 }
 html[data-desk="1"] [data-ke="host-style-today"] article {
   padding-block: 0.55rem;
+}
+html[data-desk="1"] [data-ke="today-arrivals"] {
+  padding: 1.15rem 1.25rem !important;
+  background: linear-gradient(145deg, #1a3790 0%, #2b4fd8 100%);
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="today-arrivals"] {
+    padding: 0.7rem 0.9rem !important;
+  }
+  html[data-desk="1"] [data-ke="today-arrivals"] p {
+    margin-top: 0.15rem;
+  }
 }
 html[data-desk="1"] [data-ke="today-timeline"] section,
 html[data-desk="1"] [data-ke="today-timeline"] [data-ke="attention-list"],

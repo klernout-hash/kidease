@@ -43,17 +43,19 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
     const x = Math.min(58, 16 + ((item.lng - minLng) / lngSpan) * 48);
     const y = 28 + ((maxLat - item.lat) / latSpan) * 44;
     const id = item.id || item.slug || String(index);
-    if (index === 0) {
-      const words = displayCentreName(item.name).split(/\s+/).filter(Boolean);
-      const label = words[1] === "&" && words[2] ? words.slice(0, 3).join(" ") : words.slice(0, 2).join(" ");
-      pills.push({ id: `${id}-name`, x, y: Math.min(40, Math.max(22, y - 8)), label, kind: "sel" });
-    }
     if (vacancy.kind === "open" && vacancy.spots > 0) {
-      pills.push({ id: `${id}-open`, x, y, label: `${vacancy.spots} ${openWord}`, kind: vacancy.spots > 1 ? "open" : "few" });
+      pills.push({ id: `${id}-open`, x: Math.min(62, x), y, label: `${vacancy.spots} ${openWord}`, kind: vacancy.spots > 1 ? "open" : "few" });
     } else if (vacancy.kind === "waitlist") {
-      pills.push({ id: `${id}-wait`, x, y, label: waitWord, kind: "wait" });
+      pills.push({ id: `${id}-wait`, x: Math.min(62, x), y, label: waitWord, kind: "wait" });
     }
   });
+  if (!pills.some((pill) => pill.kind !== "sel")) return [];
+  const selected = rows[0];
+  if (selected) {
+    const label = displayCentreName(selected.name).trim();
+    const x = Math.min(62, 16 + ((selected.lng - minLng) / lngSpan) * 48);
+    pills.unshift({ id: `${selected.id || selected.slug || "sel"}-name`, x, y: 36, label, kind: "sel" });
+  }
   return spread(pills);
 }
 
@@ -79,7 +81,7 @@ export function DeskSpotMap({ items }: { items: DaycareCard[] }) {
   const fr = locale === "fr";
   const pills = pillsFor(items, fr ? "ouvertes" : "open", fr ? "Liste d’attente" : "Waitlist");
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#EEF2EA]" data-ke="desk-spot-map" aria-hidden="true">
+    <div className="relative h-full w-full overflow-hidden bg-[#EEF2EA]" data-ke="desk-spot-map" aria-hidden={pills.length ? true : undefined}>
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice">
         <rect width="600" height="180" fill="#EEF2EA" />
         <path d="M-20 112 C 120 90, 210 154, 330 126 S 510 80, 640 100" stroke="#BFDDF2" strokeWidth="26" fill="none" />
@@ -99,14 +101,18 @@ export function DeskSpotMap({ items }: { items: DaycareCard[] }) {
           <path d="M168 0 L180 180" />
         </g>
       </svg>
-      {pills.map((pill) => (
+      {pills.length === 0 ? (
+        <p className="absolute inset-0 flex items-center px-4 text-[13px] font-semibold text-[#1A3790]" data-ke="desk-map-empty">
+          {fr ? "Aucune place confirmée sur cette carte." : "No confirmed open spots on this map."}
+        </p>
+      ) : pills.map((pill) => (
         <span
           key={pill.id}
-          className={`absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-[0_4px_12px_rgba(13,20,51,0.18)] ${PILL_CLASS[pill.kind]}`}
+          className={`absolute inline-flex max-w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-[0_4px_12px_rgba(13,20,51,0.18)] ${PILL_CLASS[pill.kind]}`}
           style={{ left: `${pill.x}%`, top: `${pill.y}%` }}
         >
           <span className={`size-2 shrink-0 rounded-full ${DOT_CLASS[pill.kind]}`} />
-          <span>{pill.label}</span>
+          <span className="truncate">{pill.label}</span>
         </span>
       ))}
     </div>
