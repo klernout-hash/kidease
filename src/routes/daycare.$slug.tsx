@@ -848,7 +848,7 @@ export function Listing() {
 
   return (
     <Shell>
-      <article data-ke="listing-desk" className={`ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+      <article data-ke="listing-desk" className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]">
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
@@ -991,12 +991,15 @@ export function Listing() {
                 ) : (
                   <p className="mt-2 max-w-prose text-base leading-7 text-fg">{desc}</p>
                 )}
+                {!hasPublicFees ? (
+                  <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
+                ) : null}
               </section>
             ) : null}
 
             <ListingProgramsTable item={d} />
 
-            <section id="listing-fees" className="scroll-mt-24" data-ke="fees-and-support">
+            <section id="listing-fees" className={hasPublicFees ? "scroll-mt-24" : "sr-only"} data-ke="fees-and-support">
               <h2 className="font-display text-2xl">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</h2>
               {hasPublicFees ? (
                 <ul className="mt-3 divide-y divide-border">
@@ -1031,11 +1034,12 @@ export function Listing() {
                 </p>
               ) : null}
               {!hasPublicFees ? (
-                <p className="mt-2 max-w-prose text-sm text-muted" data-ke="fee-ask-centre">
+                <p className="sr-only" data-ke="fee-ask-centre">
                   <span className="font-medium text-fg">{t("feeAskCentre")}</span>
                 </p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
+              {hasPublicFees ? (
               <div className="mt-4">
                 <NetCostCalculator
                   province={d.province}
@@ -1043,6 +1047,7 @@ export function Listing() {
                   participating={listingSubsidy(d) != null}
                 />
               </div>
+              ) : null}
             </section>
 
             <section id="listing-location" className="scroll-mt-24">

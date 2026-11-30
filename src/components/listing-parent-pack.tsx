@@ -167,6 +167,7 @@ export function ListingProgramsTable({ item }: { item: Daycare }) {
       </section>
     );
   }
+  if (!rows.length && !showPart) return null;
   return (
     <section id="listing-programs" className="scroll-mt-24">
       <h2 className="font-display text-2xl">{t("programsTitle")}</h2>
@@ -214,9 +215,7 @@ export function ListingProgramsTable({ item }: { item: Daycare }) {
             </tbody>
           </table>
         </div>
-      ) : (
-        <p className="ke-empty mt-2 text-left">{t("programsAsk")}</p>
-      )}
+      ) : null}
       {confidence === "estimate" ? (
         <p className="mt-2 text-sm text-muted" data-ke="fee-confidence">{t("feeProvincialEstimate")}. {t("feeProvincialEstimateLead")}</p>
       ) : null}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
+import { standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import type { Daycare } from "@/lib/types";
 
 /** Arrivals, today's tours, and requests waiting. One primary step: check in. */
@@ -33,6 +34,11 @@ export function HostStyleToday({
   const hours = listings
     .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
     .find((value) => hasListedHours(value));
+  const roomLabels = listings
+    .flatMap((listing) => standardAgeLabelsForListing(listing, fr ? "fr" : "en"))
+    .filter((label, index, all) => all.indexOf(label) === index)
+    .slice(0, 3);
+  const roomCards = roomLabels.length ? roomLabels : [fr ? "Salles" : "Rooms"];
   const confirmed = listings.filter((listing) => listing.availabilityKnown === true);
   const openSpots = confirmed.reduce(
     (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
@@ -136,13 +142,15 @@ export function HostStyleToday({
             <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
-            <div className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
-              <span className="grid size-9 place-items-center rounded-full bg-[#e8eeff] text-sm font-bold text-[#1A3790]" aria-hidden="true">
-                {fr ? "S" : "R"}
-              </span>
-              <p className="mt-3 text-sm font-semibold text-fg">{fr ? "Salles" : "Rooms"}</p>
-              <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
-            </div>
+            {roomCards.map((label) => (
+              <div key={label} className="rounded-[1.25rem] bg-white p-3 ring-1 ring-border" data-ke="today-room-card">
+                <span className="grid size-9 place-items-center rounded-full bg-[#e8eeff] text-sm font-bold text-[#1A3790]" aria-hidden="true">
+                  {label.slice(0, 1)}
+                </span>
+                <p className="mt-3 text-sm font-semibold text-fg">{label}</p>
+                <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+              </div>
+            ))}
           </div>
         </article>
       </div>

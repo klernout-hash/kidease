@@ -3426,7 +3426,8 @@ html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) {
   height: 100% !important;
   max-height: none !important;
   overflow: hidden;
-  padding-bottom: 0 !important;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0.5rem !important;
 }
 html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-site-footer {
   display: none !important;
@@ -3452,7 +3453,8 @@ html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   bottom: auto !important;
   z-index: 30;
 }
-html[data-desk="1"] .ke-listing-page .ke-gutter > nav {
+html[data-desk="1"] .ke-listing-page .ke-gutter > nav,
+html[data-desk="1"] [data-ke="programs-unknown-once"] {
   display: none !important;
 }
 html[data-desk="1"] [data-ke="listing-highlights"] {
