@@ -3449,10 +3449,11 @@ html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data
 }
 html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
   min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
+  height: calc(100% - 1.5rem) !important;
+  max-height: calc(100% - 1.5rem) !important;
+  margin-bottom: 1.5rem;
   overflow: auto !important;
-  padding-bottom: 1.75rem !important;
+  padding-bottom: 0.5rem !important;
 }
 html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   display: block !important;
