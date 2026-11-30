@@ -2801,16 +2801,16 @@ export function SearchScreen({
             </div>
           ) : null}
         </div>
-        {showSplitMap && mapEnabled ? (
+        {showSplitMap && mapEnabled && currentMapResult ? (
           <aside
             data-ke="search-split-map"
             aria-label={t("map")}
-            className="sticky top-[calc(var(--ke-header-h,4.5rem)+1rem)] mt-2 h-[calc(100dvh-var(--ke-header-h,4.5rem)-2rem)] min-h-[24rem] overflow-hidden rounded-2xl ring-1 ring-border app-wide:h-[calc(var(--ke-viewport-height,100dvh)-var(--ke-header-h,4.5rem)-2rem-var(--ke-safe-bottom,0px))] app-wide:min-h-[18rem]"
+            className="sticky top-[calc(var(--ke-header-h,4.5rem)+1rem)] mt-2 h-[calc(100dvh-var(--ke-header-h,4.5rem)-6rem)] min-h-[16rem] overflow-hidden rounded-2xl ring-1 ring-border app-wide:h-[calc(var(--ke-viewport-height,100dvh)-var(--ke-header-h,4.5rem)-6rem-var(--ke-safe-bottom,0px))] app-wide:min-h-[16rem]"
           >
             <Suspense fallback={<div className="ke-skel size-full" aria-hidden="true" />}>
               <MapView
                 items={shownList}
-                itemsOnly
+                searchPins={searchMapPins}
                 origin={mapOrigin}
                 placeLabel={whereLabel || origin.label}
                 secondOrigin={anchors.intersect && workOrigin ? workOrigin : null}

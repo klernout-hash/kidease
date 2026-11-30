@@ -3179,6 +3179,27 @@ html[data-desk="1"] .ke-help-bot > button > span {
   border: 0;
 }
 @media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+    flex-direction: row !important;
+    width: auto !important;
+    min-height: 2.75rem !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 0.45rem !important;
+    flex: 0 1 auto;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    max-width: none !important;
+    font-size: 11px !important;
+  }
   html[data-desk="1"] [data-ke="desk-spots"][data-phone-map="0"] [data-ke="desk-map"] {
     display: none;
   }
@@ -3470,10 +3491,16 @@ html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-l
 }
 @media (max-width: 899px) {
   html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
-    height: calc(100% - 1.25rem) !important;
-    max-height: calc(100% - 1.25rem) !important;
-    margin-bottom: 1.25rem;
+    height: calc(100% - 5.25rem) !important;
+    max-height: calc(100% - 5.25rem) !important;
+    margin-bottom: 0.5rem;
   }
+}
+html[data-desk="1"] [data-ke="listing-about"] .line-clamp-4 {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   display: block !important;
@@ -3624,7 +3651,33 @@ html[data-desk="1"] [data-ke="parent-home"] {
   align-items: stretch;
   height: auto;
   gap: 0.65rem;
-  padding-bottom: 0.75rem;
+  padding-bottom: 6.5rem;
+}
+html[data-desk="1"] [data-ke="admin-users"] {
+  margin-bottom: 5.5rem;
+}
+html[data-desk="1"] [data-ke="search-split"],
+html[data-desk="1"] [data-ke="msv2-list"] {
+  padding-bottom: 5.5rem;
+}
+html[data-desk="1"] [data-ke="msv2-wide-chips"],
+html[data-desk="1"] [data-ke="msv2-result-chips"],
+html[data-desk="1"] [data-ke="msv2-categories"],
+html[data-desk="1"] .ke-explore-filter-strip {
+  display: none;
+}
+@media (max-height: 720px) and (min-width: 900px) {
+  html[data-desk="1"] .ke-listing-hero,
+  html[data-desk="1"] [data-ke="listing-hero"] {
+    min-height: 0 !important;
+    max-height: 8.5rem !important;
+    aspect-ratio: 16 / 6 !important;
+  }
+  html[data-desk="1"] [data-ke="listing-map-frame"] {
+    height: 6.5rem;
+    min-height: 6.5rem;
+    max-height: 6.5rem;
+  }
 }
 html[data-desk="1"] [data-ke="parent-home-matches"] {
   flex: 0 0 auto;
@@ -3754,6 +3807,15 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
   html[data-desk="1"] [data-ke="provider-listings-stack"] {
     display: flex !important;
     flex-direction: column;
+    align-items: stretch !important;
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="listings-desk-header"] {
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] ul {
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   }
   html[data-desk="1"] [data-ke="today-room-card"] {
     min-height: 7.5rem;
@@ -3853,7 +3915,7 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   box-sizing: border-box;
   height: 100dvh;
   max-height: 100dvh;
-  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 /* Menu and sign-up keep the tab bar in the page flow. The fixed-bar padding
@@ -3876,9 +3938,18 @@ html[data-desk="1"] [data-ke="shell-content"] {
   padding-bottom: 2.5rem;
 }
 html[data-desk="1"] [data-ke="daycare-type-menu"],
-html[data-desk="1"] [data-ke="msv2-where-extra"],
+html[data-desk="1"] [data-ke="msv2-name-field"],
 html[data-desk="1"] [data-ke="msv2-schedule"] {
   display: none !important;
+}
+/* The radius select stays on screen. The home smoke measures 5/10/25/50 km. */
+html[data-desk="1"] [data-ke="msv2-where-extra"] {
+  display: block;
+}
+html[data-desk="1"] [data-ke="msv2-radius"] {
+  width: 100%;
+  max-width: 11rem;
+  min-height: 2.75rem;
 }
 html[data-desk="1"] [data-ke="msv2-when-body"] {
   display: flex;
@@ -3938,7 +4009,10 @@ html[data-desk="1"] [data-ke="today-arrivals"] { grid-area: arrivals; }
 html[data-desk="1"] [data-ke="today-tiles"] { grid-area: tiles; }
 html[data-desk="1"] [data-ke="today-up-next"] { grid-area: next; }
 html[data-desk="1"] [data-ke="today-rooms"] { grid-area: rooms; }
-html[data-desk="1"] [data-ke="today-arriving"] { grid-area: arrive; margin-bottom: 0.75rem; }
+html[data-desk="1"] [data-ke="today-arriving"] { grid-area: arrive; margin-bottom: 5.5rem; }
+html[data-desk="1"] [data-ke="today-room-card"] {
+  min-height: 7.5rem;
+}
 @media (min-width: 700px) and (max-width: 1099px) {
   html[data-desk="1"] [data-ke="today-grid"] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

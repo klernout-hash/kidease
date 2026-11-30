@@ -651,9 +651,9 @@ function SearchSheet({
                 ))}
               </div>
             ) : null}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2" data-ke="msv2-where-extra">
+            <div className="mt-4 grid gap-3" data-ke="msv2-where-extra">
               <RadiusField value={draft.km} onChange={(km) => onChange({ ...draft, km })} />
-              <div className="grid gap-1">
+              <div className="grid gap-1" data-ke="msv2-name-field">
                 <label id={`${nameId}-label`} htmlFor={nameId} className="text-sm font-semibold">{t("searchDaycare")}</label>
                 <DaycareNameField
                   id={nameId}

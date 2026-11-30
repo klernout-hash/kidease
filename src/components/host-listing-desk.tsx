@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { BuildingPhoto } from "@/components/building-photo";
 import { CapacityForm } from "@/components/provider-listing-forms";
@@ -422,11 +422,14 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
       <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
       <ul className="mt-3 grid gap-2">
         {items.map((item) => (
-          <li key={item.label} className="flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-white px-3 ring-1 ring-border">
-            <span className={item.on ? "font-semibold text-fg" : "text-muted"}>{item.label}</span>
-            <span className={item.on ? "rounded-full bg-[#e5f6ea] px-2 py-1 text-xs font-semibold text-[#146c36]" : "rounded-full bg-surface-2 px-2 py-1 text-xs font-semibold text-muted"}>
-              {item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}
-            </span>
+          <li key={item.label} className="flex min-h-11 items-center gap-3 rounded-2xl bg-white px-3 ring-1 ring-border">
+            {item.on ? (
+              <Check className="size-5 shrink-0 text-[#146c36]" aria-hidden="true" />
+            ) : (
+              <Circle className="size-5 shrink-0 text-muted" aria-hidden="true" />
+            )}
+            <span className={item.on ? "font-semibold text-fg" : "text-fg"}>{item.label}</span>
+            <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
           </li>
         ))}
       </ul>
