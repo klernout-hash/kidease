@@ -135,9 +135,6 @@ export function HostStyleToday({
               })}
             </ul>
           )}
-          <div className="mt-1 divide-y divide-border" data-ke="today-timeline">
-            <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>{children}</div>
-          </div>
         </article>
         <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-rooms">
           <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
@@ -166,6 +163,9 @@ export function HostStyleToday({
             <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
           </ul>
         </article>
+      </div>
+      <div className="mt-3" data-ke="today-timeline">
+        <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>{children}</div>
       </div>
     </section>
   );

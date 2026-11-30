@@ -1334,7 +1334,7 @@ function PeoplePanel({
           ))}
         </div>
       </div>
-      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-[1.5rem] bg-surface pb-4 shadow-card ring-1 ring-border" data-ke="admin-users">
+      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-[1.5rem] bg-surface pb-16 shadow-card ring-1 ring-border" data-ke="admin-users">
         {looking ? (
           <li className="p-8 text-center text-sm text-muted">Looking up accounts…</li>
         ) : shown.length === 0 ? (
@@ -1373,7 +1373,7 @@ function PeoplePanel({
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <p className="text-right text-xs text-muted">
-                    {viewerZone ? formatStamp(new Date(p.createdAt), viewerZone) : new Date(p.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).replace(/\s*UTC$/, "")}
+                    {new Date(p.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", ...(viewerZone ? { timeZone: viewerZone } : {}) })}
                   </p>
                   <ViewAsButton userId={p.userId} />
                 </div>

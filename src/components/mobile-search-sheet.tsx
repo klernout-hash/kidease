@@ -4,12 +4,12 @@ import { List, Map, Search, SlidersHorizontal, X } from "lucide-react";
 import { isInCanada } from "@/lib/canada-origin";
 import { isGenericCareQuery } from "@/lib/generic-care-query";
 import { useAppStore } from "@/lib/store";
-import { popularHomeCities } from "@/lib/home-popular-cities";
 import { LocationConsentCard } from "@/components/location-consent";
 import { DaycareNameField } from "@/components/daycare-name-field";
 import { PlaceSearch, resolveLocationQuery, type ResolvedPlace } from "@/components/place-search";
 import { SEARCH_STARTS, type SearchStart } from "@/lib/search-start";
 import { geocode, postalSearchLabel, reverseGeocode } from "@/lib/geo";
+import { popularHomeCities } from "@/lib/home-popular-cities";
 import { getDeviceLocation, hapticLight } from "@/lib/native";
 import {
   applyDateFlex,
@@ -491,6 +491,7 @@ function SearchSheet({
     origin ? { lat: origin.lat, lng: origin.lng, label: origin.label || undefined } : undefined,
     locale === "fr" ? "fr" : "en",
   );
+  const recentLabels = new Set(recent.map((item) => item.where.toLowerCase()));
   const whereFilled = whereAnswer(draft);
   const whenFilled = draft.start ? t(START_COPY[draft.start]) : whenAnswer(draft, locale);
   const whoFilled = whoAnswer(draft, locale);
@@ -622,12 +623,11 @@ function SearchSheet({
                     if (locationConsent === "granted") void chooseNearMe();
                     else setAskLocation(true);
                   },
-                  cities: recent.length
-                    ? []
-                    : cities.flatMap(({ q, label }) => {
-                        const hit = geocode(q || label);
-                        return hit ? [{ ...hit, label: q || label }] : [];
-                      }),
+                  cities: cities.flatMap(({ q, label }) => {
+                    const hit = geocode(q || label);
+                    if (!hit || !recentLabels.has((q || label).toLowerCase())) return [];
+                    return [{ ...hit, label: q || label }];
+                  }),
                 }}
               />
             </div>
@@ -651,7 +651,7 @@ function SearchSheet({
                 ))}
               </div>
             ) : null}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2" data-ke="msv2-where-extra">
               <RadiusField value={draft.km} onChange={(km) => onChange({ ...draft, km })} />
               <div className="grid gap-1">
                 <label id={`${nameId}-label`} htmlFor={nameId} className="text-sm font-semibold">{t("searchDaycare")}</label>
@@ -688,7 +688,7 @@ function SearchSheet({
                 onClick={() => onChange(applyDateFlex(draft, "two-weeks"))}
               />
             </div>
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-3 flex flex-wrap gap-2" data-ke="msv2-starts">
               {SEARCH_STARTS.map((start) => (
                 <Chip key={start} on={draft.start === start} label={t(START_COPY[start])}
                   onClick={() => onChange({ ...draft, start: draft.start === start ? "" : start, from: "", to: "", dateFlex: "" })}
@@ -700,10 +700,11 @@ function SearchSheet({
               locale={locale}
               onPick={(iso) => onChange(pickStartDate(draft, iso))}
             />
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-flex">
               {DATE_FLEX.map((id) => (
                 <Chip
                   key={id}
+                  dataFlex={id}
                   on={draft.dateFlex === id}
                   label={t(FLEX_KEY[id])}
                   onClick={() => onChange(applyDateFlex({ ...draft, from: draft.from || isoDay(new Date()) }, id))}
@@ -905,10 +906,11 @@ function Tab({ on, label, onClick }: { on: boolean; label: string; onClick: () =
   );
 }
 
-function Chip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+function Chip({ on, label, onClick, dataFlex }: { on: boolean; label: string; onClick: () => void; dataFlex?: string }) {
   return (
     <button
       type="button"
+      data-flex={dataFlex}
       aria-pressed={on}
       className={cn(
         "inline-flex h-11 items-center rounded-full px-3 text-base font-semibold",

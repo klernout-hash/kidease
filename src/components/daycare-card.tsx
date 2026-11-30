@@ -411,7 +411,7 @@ export const DaycareCard = memo(function DaycareCard({
             spotLabel={spotLabel}
           />
           {licensedHere && !hollowPhoto ? (
-            <span className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
+            <span data-ke="card-licensed" className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
               <Check className="size-3.5" aria-hidden="true" />
               {locale === "fr" ? "Permis" : "Licensed"} · {provinceCode}
             </span>
