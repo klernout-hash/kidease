@@ -3793,7 +3793,7 @@ export const en = {
     navHelp: "Help",
     navTours: "Tours",
     exploreHeadline: "Find licensed daycares near you.",
-    exploreEyebrow: "Free for families",
+    exploreEyebrow: "Free for families in Manitoba",
     menuEarningsMonth: "Earnings this month",
     menuReviews: "Reviews",
     menuCreateListing: "Create a new listing",

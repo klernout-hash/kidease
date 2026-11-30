@@ -38,6 +38,7 @@ import { publicListings } from "@/lib/listing-visibility";
 import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
+import { localePath } from "@/lib/locale-path";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -276,6 +277,13 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           ·
         </span>
         <ResumeVisitCard quiet />
+        <a
+          href={localePath("/search", locale)}
+          data-ke="desk-continue"
+          className="hidden min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 [[data-desk=1]_&]:inline-flex"
+        >
+          {t("resumeVisitPill")}
+        </a>
       </div>
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
       {chrome.role === "parent" ? null : <HeroClaimStrip />}

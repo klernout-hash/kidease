@@ -224,9 +224,9 @@ async function seed(request: Request) {
           }
         }
         const rooms = [
-          { roomId: "e2e-room-infants", roomName: "Infants" },
-          { roomId: "e2e-room-toddlers", roomName: "Toddlers" },
-          { roomId: "e2e-room-preschool", roomName: "Preschool" },
+          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,in-ratio", roster: "roster:18/24/6,door:2468" },
+          { roomId: "e2e-room-toddlers", roomName: "Toddlers", facts: "kids:6,staff:2,in-ratio", roster: "" },
+          { roomId: "e2e-room-preschool", roomName: "Preschool", facts: "kids:7,staff:1,in-ratio", roster: "" },
         ];
         await sql`
           update daycares
@@ -248,9 +248,9 @@ async function seed(request: Request) {
         `.catch(() => undefined);
         for (const [index, room] of rooms.entries()) {
           await sql`
-            insert into listing_spaces (id, daycare_id, name, space_type, sort_order)
-            values (${room.roomId}, ${id}, ${room.roomName}, ${"care"}, ${index})
-            on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id
+            insert into listing_spaces (id, daycare_id, name, space_type, sort_order, amenities, accessibility)
+            values (${room.roomId}, ${id}, ${room.roomName}, ${"care"}, ${index}, ${room.facts}, ${room.roster})
+            on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
           `.catch(() => undefined);
         }
         await sql`
@@ -268,10 +268,28 @@ async function seed(request: Request) {
             values (${"e2e-desk-tour-am"}, ${convoId}, ${userId}, ${id}, ${"Patel family"}, ${times}, ${"accepted"}, now())
             on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', child_name = excluded.child_name
           `.catch(() => undefined);
+          const afternoon = JSON.stringify([{ date: day, time: "16:00" }]);
+          await sql`
+            insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
+            values (${"e2e-desk-tour-pm"}, ${convoId}, ${userId}, ${id}, ${"Okafor family"}, ${afternoon}, ${"accepted"}, now())
+            on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', child_name = excluded.child_name
+          `.catch(() => undefined);
           await sql`
             insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status)
             values (${"e2e-desk-tour-wait"}, ${convoId}, ${userId}, ${id}, ${"Chen family"}, ${times}, ${"pending"})
             on conflict (id) do update set status = 'pending', child_name = excluded.child_name
+          `.catch(() => undefined);
+        }
+        const notes = [
+          { leadId: "e2e-desk-licence", kind: "info", message: "11:30|Licence renewal" },
+          { leadId: "e2e-desk-waitlist", kind: "waitlist", message: "1:00|Chen family" },
+          { leadId: "e2e-desk-message", kind: "info", message: "2:30|Jordan R. sent a message" },
+        ];
+        for (const note of notes) {
+          await sql`
+            insert into lead_requests (id, kind, status, user_id, daycare_id, message)
+            values (${note.leadId}, ${note.kind}, ${"requested"}, ${userId}, ${id}, ${note.message})
+            on conflict (id) do update set message = excluded.message, kind = excluded.kind, status = 'requested'
           `.catch(() => undefined);
         }
       }

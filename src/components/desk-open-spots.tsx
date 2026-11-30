@@ -5,6 +5,10 @@ import { DeskSpotMap } from "@/components/desk-spot-map";
 import { useCopy } from "@/lib/use-copy";
 import type { DaycareCard as Card } from "@/lib/types";
 
+function hasCataloguePhoto(item: Card): boolean {
+  return (item.photos || []).some((src) => src.includes("https://media.kidease.ca/photos/"));
+}
+
 /**
  * Desk Explore spots. Phone keeps a Map link and the listing card.
  * Tablet and landscape show the stylized spot map, then the cards.
@@ -22,7 +26,10 @@ export function DeskOpenSpots({
   heading?: string | null;
 }) {
   const { t, locale } = useCopy();
-  const rows = items.filter((item) => item.slug).slice(0, 8);
+  const rows = [...items]
+    .filter((item) => item.slug)
+    .sort((a, b) => Number(hasCataloguePhoto(b)) - Number(hasCataloguePhoto(a)))
+    .slice(0, 8);
   const city = (placeLabel || "").split(",")[0].trim();
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (

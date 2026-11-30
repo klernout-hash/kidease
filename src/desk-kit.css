@@ -115,10 +115,45 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] 
 html[data-desk="1"] [data-ke="health-second-factor"],
 html[data-desk="1"] [data-ke="health-second-factor-folded"] {
   max-width: 36rem;
-  padding: 10px 14px;
-  margin-bottom: 10px;
+  padding: 8px 12px;
+  margin: 0;
+  box-shadow: none !important;
+  background: transparent;
+}
+html[data-desk="1"] [data-ke="today-up-next"] [data-ke="health-second-factor"] {
+  padding: 0;
 }
 
+html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.35rem;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] img {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  max-width: 1.75rem !important;
+  max-height: 1.75rem !important;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] span {
+  margin-top: 0 !important;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #1a3790;
+}
+html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+  font-weight: 700 !important;
+}
+html[data-desk="1"] [data-ke="home-live-strip"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="app-tab"] > span:last-child {
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: -0.03em;
+}
 html[data-desk="1"] [data-ke="home-search-hero"] {
   border: 0;
   background: transparent;

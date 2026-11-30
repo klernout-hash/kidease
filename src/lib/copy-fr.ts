@@ -3808,7 +3808,7 @@ export const fr = {
     navHelp: "Aide",
     navTours: "Visites",
     exploreHeadline: "Trouvez des garderies autorisées près de chez vous.",
-    exploreEyebrow: "Gratuit pour les familles",
+    exploreEyebrow: "Gratuit pour les familles au Manitoba",
     menuEarningsMonth: "Revenus ce mois-ci",
     menuReviews: "Avis",
     menuCreateListing: "Créer une nouvelle fiche",

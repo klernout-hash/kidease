@@ -3243,11 +3243,13 @@ html[data-desk="1"] .ke-help-bot > button > span {
     overflow-x: auto;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"] a {
-    flex-direction: column !important;
+    flex-direction: row !important;
     width: auto !important;
-    min-height: 4.4rem !important;
-    border-radius: 18px !important;
-    padding: 8px 1px !important;
+    min-height: 2.75rem !important;
+    height: 2.75rem;
+    border-radius: 999px !important;
+    padding: 0 0.55rem !important;
+    gap: 0.25rem;
     flex: 1 1 0;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
@@ -3255,7 +3257,10 @@ html[data-desk="1"] .ke-help-bot > button > span {
     text-overflow: clip !important;
     white-space: nowrap !important;
     max-width: none !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
+  }
+  html[data-desk="1"] [data-ke="age-tile-open"] span {
+    color: #fff !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"][data-phone-map="0"] [data-ke="desk-map"] {
     display: none;
