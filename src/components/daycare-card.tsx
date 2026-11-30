@@ -3,7 +3,7 @@ import { Check, Star } from "lucide-react";
 import { memo, type ReactNode } from "react";
 import type { DaycareCard as Card } from "@/lib/types";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
-import { PhotoCarousel } from "@/components/photo-carousel";
+import { explorePhotoSlides, PhotoCarousel } from "@/components/photo-carousel";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { SaveListingButton } from "@/components/save-listing-button";
 import { localePath } from "@/lib/locale-path";
@@ -40,7 +40,6 @@ import {
   honestVacancy,
   liveLookingGaps,
 } from "@/lib/now-loops";
-import { liveBuildingPhoto } from "@/lib/listing-photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { MIN_REVIEW_COUNT } from "@/lib/quality";
 import { parentRatingShown } from "@/lib/review-reports";
@@ -329,9 +328,8 @@ export const DaycareCard = memo(function DaycareCard({
         labelFar: farAway || labelFar,
       }),
   });
-  const listedPhotos = (Array.isArray(item.photos) ? item.photos : []).filter((p) => p && !p.includes("-logo"));
-  const building = liveBuildingPhoto(item.id, listedPhotos);
-  const photos = building && !listedPhotos.includes(building) ? [building, ...listedPhotos] : listedPhotos;
+  const listedPhotos = Array.isArray(item.photos) ? item.photos : [];
+  const photos = explorePhotoSlides(item.id, listedPhotos);
   const hollowPhoto = !photos.some((p) => isRealListingPhoto(p) && !p.includes("/photos/wpg/"));
   const provinceCode = (item.province || "").trim().toUpperCase();
   const licensedHere =

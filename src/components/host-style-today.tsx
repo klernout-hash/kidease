@@ -52,22 +52,24 @@ export function HostStyleToday({
         ) : null}
       </div>
       <div data-ke="today-grid">
-        <article className="flex items-center gap-4 rounded-[1.6rem] bg-gradient-to-br from-[#1A3790] to-[#2B4FD8] px-5 py-5 text-white" data-ke="today-arrivals">
-          <div className="size-16 shrink-0 rounded-full bg-white/15 ring-4 ring-white/25" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-extrabold tracking-[-0.03em]">
-              {fr ? "Aucune arrivée enregistrée" : "No arrivals recorded"}
-            </p>
-            <p className="mt-1 text-sm text-white/80">
-              {fr ? "Personne n'est en route." : "No one is arriving."}
-            </p>
-            <a
-              href="#provider-check-in"
-              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] touch-manipulation"
-            >
-              {fr ? "Faire l'arrivée" : "Check in"}
-            </a>
+        <article className="rounded-[1.6rem] bg-gradient-to-br from-[#1A3790] to-[#2B4FD8] px-5 py-5 text-white" data-ke="today-arrivals">
+          <div className="flex items-center gap-4">
+            <div className="size-24 shrink-0 rounded-full bg-white/10 ring-8 ring-white/25" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold tracking-[-0.03em]">
+                {fr ? "Aucune arrivée enregistrée" : "No arrivals recorded"}
+              </p>
+              <p className="mt-1 text-sm text-white/80">
+                {fr ? "Personne n'est en route." : "No one is arriving."}
+              </p>
+            </div>
           </div>
+          <a
+            href="#provider-check-in"
+            className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-white px-4 text-base font-semibold text-[#1A3790] touch-manipulation"
+          >
+            {fr ? "Faire l'arrivée" : "Check in"}
+          </a>
         </article>
         <div className="grid grid-cols-3 gap-3" data-ke="today-tiles">
           <article className="rounded-[1.4rem] bg-[#efe8ff] px-4 py-4" data-ke="today-tours">
@@ -100,15 +102,23 @@ export function HostStyleToday({
           {booked.length === 0 ? (
             <p className="mt-2 text-sm text-muted">{fr ? "Aucune visite réservée aujourd'hui." : "No tours booked today."}</p>
           ) : (
-            <ul className="mt-2 space-y-2 text-sm">
-              {booked.slice(0, 4).map((tour) => (
-                <li key={tour.id} className="flex items-center justify-between gap-3 py-2">
-                  <p className="font-semibold">{tour.childName || tour.parentName || (fr ? "Visite" : "Tour")}</p>
-                  <Link to="/provider" search={{ desk: "tours" }} className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-3 text-sm font-semibold">
-                    {fr ? "Ouvrir" : "Open"}
-                  </Link>
-                </li>
-              ))}
+            <ul className="mt-2 divide-y divide-border text-sm">
+              {booked.slice(0, 4).map((tour) => {
+                const slot = tour.preferredTimes?.find((item) => item.time || item.date);
+                const who = tour.childName || tour.parentName || (fr ? "Visite" : "Tour");
+                return (
+                  <li key={tour.id} className="flex items-center gap-3 py-2">
+                    <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-muted">{slot?.time || ""}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{who}</p>
+                      <span className="mt-1 inline-flex rounded-full bg-[#efe8ff] px-2 py-0.5 text-xs font-semibold text-[#5b3cc4]">{fr ? "Visite" : "Tour"}</span>
+                    </div>
+                    <Link to="/provider" search={{ desk: "tours" }} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#eef1ff] px-3 text-sm font-semibold text-[#1A3790]">
+                      {fr ? "Ouvrir" : "Open"}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <div className="mt-1 divide-y divide-border" data-ke="today-timeline">
@@ -120,8 +130,10 @@ export function HostStyleToday({
             <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
             <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
           </div>
-          <div className="mt-3 rounded-2xl bg-surface-2 px-3 py-3">
-            <p className="text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
+          <div className="mt-3 grid grid-cols-1 gap-2">
+            <div className="rounded-2xl bg-surface px-3 py-4 ring-1 ring-border">
+              <p className="text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
+            </div>
           </div>
         </article>
       </div>
@@ -130,7 +142,9 @@ export function HostStyleToday({
           <h3 className="font-display text-lg font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
           <p className="text-sm text-muted">{fr ? "Aucune attendue" : "None expected"}</p>
         </div>
-        <p className="mt-2 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</p>
+        <ul className="mt-2 divide-y divide-border">
+          <li className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</li>
+        </ul>
       </article>
     </section>
   );

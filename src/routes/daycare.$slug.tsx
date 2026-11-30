@@ -25,7 +25,8 @@ import { JoinWaitlist } from "@/components/join-waitlist";
 import { getListingPipelineState } from "@/lib/server/spot-offers";
 import { GoogleRating } from "@/components/google-rating";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
-import { LISTING_PLACEHOLDER, classifyListingPhotos, isOfficialBuildingPhoto, primaryListingPhoto } from "@/lib/listing-photo";
+import { LISTING_PLACEHOLDER, classifyListingPhotos, isOfficialBuildingPhoto, isStockListingPhoto, primaryListingPhoto } from "@/lib/listing-photo";
+import { explorePhotoSlides } from "@/components/photo-carousel";
 import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { DETAIL_SIZES, LISTING_LCP_WIDTHS, photoSrcSet, photoUrl } from "@/lib/photo";
@@ -419,8 +420,8 @@ export function Listing() {
 
   if (!data) {
     const earlyPhoto = primaryListingPhoto(seo?.photos);
-    const earlyReal =
-      earlyPhoto && isRealListingPhoto(earlyPhoto) && !isMissingCatalogueBuilding(earlyPhoto) ? earlyPhoto : "";
+    const earlySlides = explorePhotoSlides(seo?.id, Array.isArray(seo?.photos) ? seo.photos : earlyPhoto ? [earlyPhoto] : []);
+    const earlyReal = earlySlides[0] || (earlyPhoto && isRealListingPhoto(earlyPhoto) && !isMissingCatalogueBuilding(earlyPhoto) ? earlyPhoto : "");
     const earlyName = seo ? displayCentreName(locale === "fr" ? seo.nameFr : seo.name) : "";
     const earlyDesc = displayListingText(locale === "fr" ? seo?.descriptionFr : seo?.description);
     const earlyHours = displayListingText(locale === "fr" ? seo?.hoursFr : seo?.hours);
@@ -579,8 +580,12 @@ export function Listing() {
     list.sort((a, b) => Number(isOfficialBuildingPhoto(b)) - Number(isOfficialBuildingPhoto(a)));
     return list.length ? list : [LISTING_PLACEHOLDER];
   })();
-  const gallery = [...new Set([...photos, ...(data.spaces?.spaces ?? []).flatMap((space) => space.photos)])]
-    .filter((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
+  const cardSlides = explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER));
+  const gallery = [...new Set([
+    ...cardSlides,
+    ...photos,
+    ...(data.spaces?.spaces ?? []).flatMap((space) => space.photos),
+  ])].filter((src) => src && src !== LISTING_PLACEHOLDER && isRealListingPhoto(src) && !isStockListingPhoto(src) && !src.includes("/photos/wpg/") && (cardSlides.includes(src) || !isMissingCatalogueBuilding(src)));
   const roomPhotos = interiors.filter((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
   const prices = [d.infantMonthly, d.toddlerMonthly, d.preschoolMonthly]
     .map((amount) => publicMonthlyFee(amount, d))

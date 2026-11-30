@@ -128,21 +128,21 @@ export function HealthChecklist({
     <div className="space-y-3" data-ke="health-checklist">
       {open.length ? (
         <div>
-          <p className="text-xs font-medium text-danger">{c.todo}</p>
-          <ul className="mt-1.5 overflow-hidden rounded-xl ring-1 ring-danger/30">
+          <p className="text-xs font-semibold text-muted">{c.todo}</p>
+          <ul className="mt-1.5 overflow-hidden rounded-2xl bg-surface ring-1 ring-border">
             {open.map((check) => (
-              <li key={check.id} className="border-t border-danger/20 first:border-t-0" data-ke-health-check={check.id} data-ke-health-state={check.state}>
+              <li key={check.id} className="border-t border-border first:border-t-0" data-ke-health-check={check.id} data-ke-health-state={check.state}>
                 <Link
                   to="/provider"
                   search={{ desk: FIX_DESK[check.id] } as never}
-                  className="flex min-h-11 items-center gap-2 bg-danger/5 px-3 text-sm hover:bg-danger/10"
+                  className="flex min-h-11 items-center gap-2 px-3 text-sm hover:bg-surface-2"
                 >
                   <CheckIcon check={check} />
-                  <span className={cn("min-w-0 flex-1", check.state === "missing" ? "font-medium text-danger" : "text-warn")}>
+                  <span className="min-w-0 flex-1 font-medium text-fg">
                     {check.label[locale]}
                   </span>
-                  <span className="text-xs font-medium text-danger">{c.fix}</span>
-                  <ChevronRight className="size-4 text-danger" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-[#1A3790]">{c.fix}</span>
+                  <ChevronRight className="size-4 text-[#1A3790]" aria-hidden="true" />
                 </Link>
               </li>
             ))}

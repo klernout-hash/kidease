@@ -377,7 +377,7 @@ export function ListingCardGrid({ listings, onAdd }: { listings: Daycare[]; onAd
           ) : null}
         </div>
       </div>
-      <ul className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))" }}>
+      <ul className="grid justify-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 20rem))" }}>
         {listings.map((row) => (
           <li key={row.id} className="rounded-[1.4rem] bg-surface p-3 ring-1 ring-border">
             <CentreRow

@@ -366,7 +366,7 @@ export function MyEceCerts() {
 
   return (
     <section
-      className="h-full w-full min-w-0 rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
+      className="w-full min-w-0 self-start rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
       data-ke="my-ece-certs"
     >
       <h2 className="font-display text-xl">{copy.mineTitle}</h2>

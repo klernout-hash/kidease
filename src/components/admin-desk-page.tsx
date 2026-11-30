@@ -823,6 +823,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           live={counts.approved}
           declined={counts.declined}
           rows={queueRows.slice(0, 4)}
+          catalogueCount={catalogHealth && catalogHealth.publicCount > 0 ? catalogHealth.publicCount : null}
           onOpenQueue={openWaitingQueue}
         />
       ) : tab === "queue" ? (
@@ -1539,6 +1540,7 @@ function AdminOverview({
   live,
   declined,
   rows,
+  catalogueCount,
   onOpenQueue,
 }: {
   loading: boolean;
@@ -1547,6 +1549,7 @@ function AdminOverview({
   live: number;
   declined: number;
   rows: AdminCentreRow[];
+  catalogueCount: number | null;
   onOpenQueue: () => void;
 }) {
   const oldest = rows.reduce<number | null>((best, row) => {
@@ -1616,6 +1619,31 @@ function AdminOverview({
             );
           })}
         </ul>
+      </section>
+      <div className="grid grid-cols-2 gap-3 min-[700px]:col-span-2 min-[1100px]:grid-cols-4" data-ke="admin-overview-stats">
+        {[
+          { label: "Waiting", value: loading ? null : waiting },
+          { label: "Needs complete", value: loading ? null : incomplete },
+          { label: "Live", value: loading ? null : live },
+          { label: "Declined", value: loading ? null : declined },
+        ].map((tile) => (
+          <article key={tile.label} className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-border">
+            <p className="text-sm text-muted">{tile.label}</p>
+            <p className={tile.value == null ? "mt-2 text-lg font-semibold text-muted" : "font-display text-4xl font-extrabold tabular-nums tracking-[-0.04em]"}>
+              {tile.value == null ? "Not tracked" : tile.value.toLocaleString("en-CA")}
+            </p>
+          </article>
+        ))}
+      </div>
+      <section className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-border min-[700px]:col-span-2" data-ke="admin-system-health">
+        <h3 className="font-display text-lg font-extrabold">System health</h3>
+        {catalogueCount != null && catalogueCount > 0 ? (
+          <p className="mt-2 text-sm text-muted">
+            Catalogue centres <span className="font-semibold text-fg tabular-nums">{catalogueCount.toLocaleString("en-CA")}</span>
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Not reported on this desk.</p>
+        )}
       </section>
     </div>
   );

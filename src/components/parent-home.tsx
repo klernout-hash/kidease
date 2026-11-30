@@ -3,7 +3,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { parentDeskPath } from "@/lib/desk-nav";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { AreaWaitlistForm } from "@/components/area-waitlist-form";
-import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { useRoleChrome } from "@/components/role-chrome";
 import { RoleUpgradeCard } from "@/components/role-upgrade-card";
 import { Button } from "@/components/ui/button";
@@ -355,7 +354,7 @@ export function ParentHome({
             {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
           </p>
         ) : null}
-        <h1 className="font-display text-2xl" data-ke="parent-explore-headline">
+        <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]" data-ke="parent-home-title">
           {childFirst
             ? fr
               ? `Trouvez une garde que ${childFirst} va aimer.`
@@ -364,7 +363,6 @@ export function ParentHome({
               ? "Votre espace parent KidEase"
               : "Your KidEase parent home"}
         </h1>
-        <ExploreAgeTiles audience="parent" />
         <p className="mt-2 text-sm text-muted">
           {stage === "enrolled"
             ? fr

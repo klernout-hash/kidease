@@ -1004,9 +1004,16 @@ export function ProviderPage() {
         </section>
       ) : null}
       {desk === "calendar" && hostListingKnown && !hostListing ? (
-        <section className="mx-auto max-w-2xl px-4 py-6" data-ke="host-calendar">
-          <h1 className="font-display text-2xl">{t("navCalendar")}</h1>
-          <p className="mt-2 text-sm text-muted">{t("comingSoon")}</p>
+        <section className="flex min-h-[24rem] w-full flex-col" data-ke="host-calendar">
+          <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
+          <div className="mt-3 flex flex-1 flex-col rounded-[1.5rem] bg-surface p-5 ring-1 ring-border">
+            <p className="text-sm font-semibold text-fg">{t("comingSoon")}</p>
+            <p className="mt-2 max-w-prose text-sm text-muted">
+              {locale === "fr"
+                ? "Les visites s'affichent ici quand un centre est sur ce bureau."
+                : "Tours show up here when a centre is on this desk."}
+            </p>
+          </div>
         </section>
       ) : null}
       {listingState === "pending" ? (

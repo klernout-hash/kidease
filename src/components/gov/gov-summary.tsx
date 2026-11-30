@@ -47,7 +47,9 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
           <li key={metric.key}>
             <article className="flex h-full min-h-32 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
               <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
-              <span className="font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]">{liveValue(metric.key) === "—" ? (fr ? "Aucun" : "None") : liveValue(metric.key)}</span>
+              <span className={liveValue(metric.key) === "—" ? "mt-2 text-lg font-semibold text-muted" : "font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]"}>
+                {liveValue(metric.key) === "—" ? (fr ? "Pas suivi" : "Not tracked") : liveValue(metric.key)}
+              </span>
               {liveValue(metric.key) === "—" ? null : <span className="mt-1 text-sm text-muted">{fr ? "Chiffre du bureau." : "From this desk."}</span>}
             </article>
           </li>
