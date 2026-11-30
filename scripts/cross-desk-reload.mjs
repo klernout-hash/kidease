@@ -179,9 +179,12 @@ try {
     adminDetail = (await qaApprove.count()) ? "approved E2E QA Centre" : "approved a licensed queue row";
   }
   await providerPage.goto(`${base}/provider?desk=listings`, { waitUntil: "domcontentloaded" });
-  await providerPage.waitForTimeout(1000);
-  const afterAdmin = await textOf(providerPage);
-  report("admin queue action reflected for the daycare", adminOk && afterAdmin.includes("E2E"), adminDetail);
+  const reflected = await providerPage.waitForFunction(
+    () => (document.body.innerText || "").includes("E2E"),
+    null,
+    { timeout: 20000 },
+  ).then(() => true).catch(() => false);
+  report("admin queue action reflected for the daycare", adminOk && reflected, adminDetail);
 
   const govPage = await gov.newPage();
   await govPage.goto(`${base}/gov`, { waitUntil: "domcontentloaded" });
