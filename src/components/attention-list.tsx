@@ -71,12 +71,12 @@ export function AttentionList({
       <ul className="divide-y divide-border" data-ke="attention-list">
         <li className="sr-only" data-ke="attention-count">{buckets.open.length}</li>
         {buckets.open.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="min-w-0">
-              <p className="font-semibold">{item.title}</p>
-              <p className="text-sm text-muted">{t(DETAIL_KEY[item.detail])}</p>
+          <li key={item.id} className="flex items-center gap-3 py-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{item.title}</p>
+              <span className="mt-1 inline-flex rounded-full bg-[#efe8ff] px-2 py-0.5 text-xs font-semibold text-[#5b3cc4]">{t(DETAIL_KEY[item.detail])}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <a href={item.href} className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation">
                 {t("todayOpenItem")}
               </a>

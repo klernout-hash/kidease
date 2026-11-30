@@ -980,6 +980,7 @@ const SUMMARY: Array<[GovLeaf, string]> = [
   ["compliance", "past"],
   ["inspection-sync", "records"],
   ["data-requests", "requests"],
+  ["centres", "listed"],
 ];
 
 /** Reuse the province-scoped page data. Only expose fields used by the overview. */

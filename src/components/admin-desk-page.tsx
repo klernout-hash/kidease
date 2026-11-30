@@ -1622,12 +1622,12 @@ function AdminOverview({
       </section>
       <div className="grid grid-cols-2 gap-3 min-[700px]:col-span-2 min-[1100px]:grid-cols-4" data-ke="admin-overview-stats">
         {[
-          { label: "Waiting", value: loading ? null : waiting },
-          { label: "Needs complete", value: loading ? null : incomplete },
-          { label: "Live", value: loading ? null : live },
-          { label: "Declined", value: loading ? null : declined },
+          { label: "Waiting", value: loading ? null : waiting, tone: "bg-[#efe8ff]" },
+          { label: "Needs complete", value: loading ? null : incomplete, tone: "bg-[#fff1d6]" },
+          { label: "Live", value: loading ? null : live, tone: "bg-[#e5f6ea]" },
+          { label: "Declined", value: loading ? null : declined, tone: "bg-[#e7eef8]" },
         ].map((tile) => (
-          <article key={tile.label} className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-border">
+          <article key={tile.label} className={`rounded-[1.4rem] px-4 py-4 ring-1 ring-border ${tile.tone}`}>
             <p className="text-sm text-muted">{tile.label}</p>
             <p className={tile.value == null ? "mt-2 text-lg font-semibold text-muted" : "font-display text-4xl font-extrabold tabular-nums tracking-[-0.04em]"}>
               {tile.value == null ? "Not tracked" : tile.value.toLocaleString("en-CA")}

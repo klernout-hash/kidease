@@ -54,7 +54,12 @@ export function HostStyleToday({
       <div data-ke="today-grid">
         <article className="rounded-[1.6rem] bg-gradient-to-br from-[#1A3790] to-[#2B4FD8] px-5 py-5 text-white" data-ke="today-arrivals">
           <div className="flex items-center gap-4">
-            <div className="size-24 shrink-0 rounded-full bg-white/10 ring-8 ring-white/25" aria-hidden="true" />
+            <div className="relative grid size-24 shrink-0 place-items-center" aria-hidden="true" data-ke="today-arrival-ring">
+              <div className="absolute inset-0 rounded-full bg-[conic-gradient(#8ef0b2_0_12%,rgba(255,255,255,0.22)_12%_100%)]" />
+              <div className="relative grid size-[4.4rem] place-items-center rounded-full bg-[#1A3790]">
+                <span className="font-display text-3xl font-extrabold leading-none">0</span>
+              </div>
+            </div>
             <div className="min-w-0 flex-1">
               <p className="font-display text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold tracking-[-0.03em]">
                 {fr ? "Aucune arrivée enregistrée" : "No arrivals recorded"}
@@ -130,8 +135,8 @@ export function HostStyleToday({
             <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
             <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
           </div>
-          <div className="mt-3 grid grid-cols-1 gap-2">
-            <div className="rounded-2xl bg-surface px-3 py-4 ring-1 ring-border">
+          <div className="mt-3">
+            <div className="rounded-2xl bg-[#f4f7ff] px-4 py-4" data-ke="today-room-card">
               <p className="text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
             </div>
           </div>

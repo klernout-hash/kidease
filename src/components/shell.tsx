@@ -108,7 +108,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   const barePath = stripLocalePrefix(pathname);
   const deskShell = isDeskShellPath(pathname) ? "desk" : "site";
-  const hideTabs = barePath.startsWith("/login");
+  const hideTabs = false;
   const compact = ["/login", "/signup", "/forgot-password", "/reset-password", "/account"].includes(barePath);
   const verifyLite = barePath.startsWith("/verify-2fa");
   const menuLite = barePath.startsWith("/menu");

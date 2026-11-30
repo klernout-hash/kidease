@@ -31,6 +31,12 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
     const item = data?.items.find((row) => row.leaf === key && row.state === "live" && row.value != null);
     return item ? item.value!.toLocaleString(localeTag) : "—";
   };
+  const emptyLine = (key: string) => {
+    if (key === "spaces") return fr ? "Aucune place confirmée" : "No confirmed count";
+    if (key === "inspections") return fr ? "Aucun calendrier" : "No schedule";
+    if (key === "followups") return fr ? "Aucun dossier" : "No file";
+    return fr ? "Pas dans ce bureau" : "Not on this desk";
+  };
   const ages = [
     { en: "Infant", fr: "Nourrisson" },
     { en: "Toddler", fr: "Tout-petit" },
@@ -47,8 +53,8 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
           <li key={metric.key}>
             <article className="flex h-full min-h-32 flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-summary-tile">
               <span className="text-sm text-muted">{fr ? metric.fr : metric.en}</span>
-              <span className={liveValue(metric.key) === "—" ? "mt-2 text-lg font-semibold text-muted" : "font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]"}>
-                {liveValue(metric.key) === "—" ? (fr ? "Pas suivi" : "Not tracked") : liveValue(metric.key)}
+              <span className={liveValue(metric.key) === "—" ? "mt-2 text-lg font-semibold leading-snug text-muted" : "font-display text-5xl font-extrabold tabular-nums tracking-[-0.04em]"}>
+                {liveValue(metric.key) === "—" ? emptyLine(metric.key) : liveValue(metric.key)}
               </span>
               {liveValue(metric.key) === "—" ? null : <span className="mt-1 text-sm text-muted">{fr ? "Chiffre du bureau." : "From this desk."}</span>}
             </article>

@@ -1004,10 +1004,11 @@ export function ProviderPage() {
         </section>
       ) : null}
       {desk === "calendar" && hostListingKnown && !hostListing ? (
-        <section className="flex min-h-[24rem] w-full flex-col" data-ke="host-calendar">
+        <section className="w-full" data-ke="host-calendar">
           <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
-          <div className="mt-3 flex flex-1 flex-col rounded-[1.5rem] bg-surface p-5 ring-1 ring-border">
-            <p className="text-sm font-semibold text-fg">{t("comingSoon")}</p>
+          <div className="mt-3 rounded-[1.5rem] bg-surface p-5 ring-1 ring-border">
+            <p className="text-sm font-semibold text-muted">{locale === "fr" ? "Ce mois" : "This month"}</p>
+            <p className="mt-3 text-base font-semibold text-fg">{t("comingSoon")}</p>
             <p className="mt-2 max-w-prose text-sm text-muted">
               {locale === "fr"
                 ? "Les visites s'affichent ici quand un centre est sur ce bureau."
@@ -1058,9 +1059,11 @@ export function ProviderPage() {
         )
       ) : null}
       {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen && !hostListing ? (
-        <ListingCardGrid listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
-      ) : null}
-      {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
+        <div data-ke="provider-listings-stack" className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+          <ListingCardGrid listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
+          <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
+        </div>
+      ) : listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
         <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
       ) : null}
       {listingState === "ready" && hostListing ? (

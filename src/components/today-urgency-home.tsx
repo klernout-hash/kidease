@@ -261,8 +261,11 @@ export function TodayUrgencyHome({
       {quietSetup ? (
         <details className="py-3" data-ke="finish-listing-progress">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
-            <span className="font-semibold">{locale === "fr" ? "Terminer votre fiche" : "Finish your listing"}</span>
-            <span className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">{locale === "fr" ? "Terminer" : "Finish"}</span>
+            <span className="min-w-0">
+              <span className="block font-semibold">{locale === "fr" ? "Terminer votre fiche" : "Finish your listing"}</span>
+              <span className="mt-1 inline-flex rounded-full bg-[#fff1d6] px-2 py-0.5 text-xs font-semibold text-[#9a6400]">{locale === "fr" ? "Étape" : "Action"}</span>
+            </span>
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">{locale === "fr" ? "Terminer" : "Finish"}</span>
           </summary>
           <div className="mt-3">
             <SetupProgress listings={coachListings} />

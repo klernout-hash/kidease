@@ -482,7 +482,10 @@ function CentreRow({
             }
             data-ke="host-card-no-photo"
           >
-            <span className={layout === "cards" ? "sr-only" : undefined}>{noPhoto}</span>
+            <span className="sr-only">{noPhoto}</span>
+            {layout === "cards" ? (
+              <span className="text-sm font-semibold text-[#1A3790]">{fr ? "Ajouter des photos" : "Add photos"}</span>
+            ) : null}
           </span>
         )}
         {layout === "cards" ? (
@@ -499,15 +502,17 @@ function CentreRow({
       <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-2 block"}>
         <span className="block truncate text-[16px] font-semibold leading-[22px] text-fg">{row.name}</span>
         <span className="mt-0.5 block truncate text-[14px] leading-5 text-muted">{row.city}</span>
-        {layout === "cards" && spotChips.length ? (
+        {layout === "cards" ? (
           <span className="mt-2 flex flex-wrap gap-1">
-            {spotChips.map((chip) => (
+            {spotChips.length ? spotChips.map((chip) => (
               <span key={chip} className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium">{chip}</span>
-            ))}
+            )) : (
+              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">{fr ? "Aucune place indiquée" : "No spots set"}</span>
+            )}
           </span>
         ) : null}
         {layout === "cards" ? (
-          <span className="mt-2 inline-flex min-h-11 items-center rounded-full bg-[#eef1ff] px-4 text-sm font-semibold text-[#1A3790]">
+          <span className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">
             {action}
           </span>
         ) : null}
