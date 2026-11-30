@@ -30,7 +30,7 @@ export function ExploreAgeTiles({ audience = "guest" }: { audience?: "guest" | "
   const to = localePath("/search", locale);
   const tiles = TILES.filter((tile) => audience === "parent" || !tile.parentWide);
   return (
-    <div className="mt-3 grid grid-cols-5 gap-1.5 min-[700px]:flex min-[700px]:flex-wrap" data-ke="explore-age-tiles" data-audience={audience} role="group" aria-label={t("exploreCategories")}>
+    <div className={cn("mt-3 grid grid-cols-5 gap-1.5 min-[700px]:flex", audience === "parent" ? "min-[700px]:flex-nowrap" : "min-[700px]:flex-wrap")} data-ke="explore-age-tiles" data-audience={audience} role="group" aria-label={t("exploreCategories")}>
       {tiles.map((tile) => {
         const Icon = tile.icon;
         return (
@@ -45,7 +45,9 @@ export function ExploreAgeTiles({ audience = "guest" }: { audience?: "guest" | "
             )}
           >
             <Icon className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-            <span className="max-w-full text-balance text-[10.5px] font-bold leading-tight tracking-[-0.02em]">{t(tile.labelKey)}</span>
+            <span className="max-w-full truncate text-[10.5px] font-bold leading-tight tracking-[-0.02em] min-[700px]:text-[13px]">
+              {tile.id === "french" ? (locale === "fr" ? "Français" : "French") : t(tile.labelKey)}
+            </span>
           </Link>
         );
       })}

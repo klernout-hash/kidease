@@ -56,3 +56,19 @@ test("app tab bar uses one tab set per desk, including on Menu", () => {
   assert.match(shell, /<AppTabBar \/>/);
   assert.doesNotMatch(shell, /function Tab\(/);
 });
+
+test("staff desk uses the locked bottom bar, not the old side rail", () => {
+  const bar = src("src/components/app-tab-bar.tsx");
+  const staff = bar.slice(bar.indexOf("staffDesk ? ("), bar.indexOf('kind === "parent"'));
+  assert.ok(staff.length > 80);
+  assert.match(staff, /search=\{\{ desk: "today" \}\}/);
+  assert.match(staff, /t\("todayHome"\)/);
+  assert.match(staff, /search=\{\{ desk: "care" \}\}/);
+  assert.match(staff, /t\("navMyRoom"\)/);
+  assert.match(staff, /search=\{\{ view: "centre" \}\}/);
+  assert.match(staff, /t\("messages"\)/);
+  assert.match(staff, /t\("navMe"\)/);
+  assert.doesNotMatch(staff, /menu-trigger|app-rail|hamburger/i);
+  assert.match(src("src/routes/provider.tsx"), /<DeskShell/);
+  assert.match(src("src/styles.css"), /html\[data-desk="1"\] \[data-ke="desk-layout"\] > aside/);
+});

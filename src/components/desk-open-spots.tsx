@@ -12,11 +12,14 @@ import type { DaycareCard as Card } from "@/lib/types";
 export function DeskOpenSpots({
   items,
   placeLabel,
+  heading,
 }: {
   items: Card[];
   origin?: { lat: number; lng: number };
   radiusKm?: number;
   placeLabel?: string | null;
+  /** Signed-in parent uses “Open spots near you”. Guest keeps the city. */
+  heading?: string | null;
 }) {
   const { t, locale } = useCopy();
   const rows = items.filter((item) => item.slug).slice(0, 8);
@@ -37,7 +40,7 @@ export function DeskOpenSpots({
       </div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">
-          {city ? `${t("sortOpen")} in ${city}` : t("sortOpen")}
+          {heading || (city ? `${t("sortOpen")} in ${city}` : t("sortOpen"))}
         </h2>
         <a
           href={searchHref}
@@ -57,7 +60,7 @@ export function DeskOpenSpots({
             showFees
             showDistance={false}
             priority={index === 0}
-            eager={index < 2}
+            eager={index < 4}
           />
         ))}
       </div>

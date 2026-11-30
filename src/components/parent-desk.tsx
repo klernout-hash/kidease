@@ -658,7 +658,7 @@ export function ParentDesk({
           matches={
             <section data-ke="parent-home-matches" className="min-h-56">
               {explore.length ? (
-                <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} />
+                <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} heading={locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you"} />
               ) : null}
               {!exploreReady ? <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p> : exploreError ? (
                 <div role="alert">

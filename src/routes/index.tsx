@@ -278,7 +278,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         <ResumeVisitCard quiet />
       </div>
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
-      <HeroClaimStrip />
+      {chrome.role === "parent" ? null : <HeroClaimStrip />}
 
       {featuredReady && strip.liveCount > 0 ? (
         <div className="mt-4 flex min-h-11 flex-wrap gap-2" data-ke="home-live-strip">
@@ -470,6 +470,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
             origin={originSource ? origin : boot.origin}
             radiusKm={radiusKm}
             placeLabel={(originSource ? origin : boot.origin).label}
+            heading={chrome.role === "parent" ? (locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you") : undefined}
           />
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />

@@ -2359,7 +2359,7 @@ try {
     waitUntil: "domcontentloaded",
     timeout: timeoutMs,
   });
-  await page.getByRole("heading", { level: 1, name: /Find licensed daycare near you/i }).waitFor({
+  await page.getByRole("heading", { level: 1, name: /Find licensed daycares near you/i }).waitFor({
     timeout: timeoutMs,
   });
   const home = homepageLooksLive({
