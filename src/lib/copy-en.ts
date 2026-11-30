@@ -4050,6 +4050,10 @@ export const en = {
     msv2SubsidyChip: "Subsidy accepted",
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
+    deskSpotsOpenIn: "Open spots in {city}",
+    deskSpotsLicensedIn: "Licensed daycares in {city}",
+    deskSpotsLicensed: "Licensed daycares",
+    deskSpotsLicensedNear: "Licensed daycares near you",
 } as const;
 
 export type CopyKey = keyof typeof en;

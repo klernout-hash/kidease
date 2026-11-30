@@ -64,10 +64,10 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
 }
 
 const PILL_CLASS: Record<PillKind, string> = {
-  open: "bg-white text-fg",
-  few: "bg-white text-fg",
-  wait: "bg-white text-fg",
-  name: "bg-white text-fg",
+  open: "bg-white text-[#0D1433]",
+  few: "bg-white text-[#0D1433]",
+  wait: "bg-white text-[#0D1433]",
+  name: "bg-white text-[#0D1433]",
   sel: "bg-[#1A3790] text-white",
 };
 
@@ -109,10 +109,11 @@ export function DeskSpotMap({ items }: { items: DaycareCard[] }) {
         <span
           key={pill.id}
           className={`absolute inline-flex max-w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-[0_4px_12px_rgba(13,20,51,0.18)] ${PILL_CLASS[pill.kind]}`}
-          style={{ left: `${pill.x}%`, top: `${pill.y}%` }}
+          style={{ left: `${pill.x}%`, top: `${pill.y}%`, color: pill.kind === "sel" ? "#fff" : "#0D1433" }}
+          data-ke={`desk-map-pill-${pill.kind}`}
         >
           <span className={`size-2 shrink-0 rounded-full ${DOT_CLASS[pill.kind]}`} />
-          <span className="truncate">{pill.label}</span>
+          <span className="truncate" style={{ color: "inherit" }}>{pill.label}</span>
         </span>
       ))}
     </div>

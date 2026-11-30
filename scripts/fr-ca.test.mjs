@@ -78,7 +78,7 @@ test("flag on: Quebec and New Brunswick, and the browser or device, choose Frenc
   assert.equal(frCaChoiceLocked({ cookie: "en" }), true);
 });
 
-test("flag on redirects a paired English URL to French and leaves an explicit English choice", () => {
+test("flag on never moves a fresh visitor onto French and leaves an explicit English choice", () => {
   const browser = frCaRedirectExtras(headers({ "accept-language": "fr" }), on);
   const target = localeRedirectTarget({
     method: "GET",
@@ -89,7 +89,19 @@ test("flag on redirects a paired English URL to French and leaves an explicit En
     region: "ON",
     ...browser.redirect,
   });
-  assert.equal(target, "/fr/search");
+  // Kyle, 30 Nov 2026: English is the default unless the user chose French.
+  assert.equal(target, null);
+  const chosen = localeRedirectTarget({
+    method: "GET",
+    pathname: "/search",
+    search: "",
+    accept: "text/html",
+    country: "CA",
+    region: "ON",
+    cookie: "fr",
+    ...browser.redirect,
+  });
+  assert.equal(chosen, "/fr/search");
 
   const savedEn = localeRedirectTarget({
     method: "GET",
@@ -113,7 +125,7 @@ test("flag on redirects a paired English URL to French and leaves an explicit En
     region: "NB",
     frenchRegions: FR_CA_REGIONS,
   });
-  assert.equal(nb, "/fr/help");
+  assert.equal(nb, null);
 });
 
 test("every parent, daycare, admin, government, email, and SMS string has French", () => {

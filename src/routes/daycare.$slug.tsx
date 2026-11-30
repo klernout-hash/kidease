@@ -677,7 +677,7 @@ export function Listing() {
   const primaryAction = tourReady ? onTour : onInfo;
   const nextStepLead = tourReady
     ? locale === "fr" ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
-    : locale === "fr" ? "Demandez des renseignements à cette garderie. Une réponse n’est pas garantie." : "Ask this daycare for information. A reply isn’t guaranteed.";
+    : locale === "fr" ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
 
   function openRoomPhoto(src: string) {
     const index = roomPhotoIndex(gallery, src);

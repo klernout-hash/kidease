@@ -4065,4 +4065,8 @@ export const fr = {
     msv2SubsidyChip: "Subvention acceptée",
     leadTrackerNav: "Familles",
     leadTrackerNavHint: "L’étape de chaque famille",
+    deskSpotsOpenIn: "Places ouvertes à {city}",
+    deskSpotsLicensedIn: "Garderies agréées à {city}",
+    deskSpotsLicensed: "Garderies agréées",
+    deskSpotsLicensedNear: "Garderies agréées près de vous",
 } as const satisfies Record<CopyKey, string>;

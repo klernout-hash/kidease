@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Baby, CalendarCheck, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
+import { Baby, CalendarCheck, Check, CheckCircle2, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
 import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
@@ -108,7 +108,12 @@ export function HostStyleToday({
   const allRatio = roomCards.length > 0 && roomCards.every((room) => room.inRatio);
   const ring = roster && roster.capacity > 0 ? Math.round((roster.here / roster.capacity) * 100) : 0;
   const [showDoor, setShowDoor] = useState(false);
-  const confirmed = listings.filter((listing) => listing.availabilityKnown === true);
+  // A centre counts when it confirmed availability, or saved a real open-spot number.
+  const confirmed = listings.filter(
+    (listing) =>
+      listing.availabilityKnown === true ||
+      [listing.spotsInfant, listing.spotsToddler, listing.spotsPreschool].some((value) => typeof value === "number" && value > 0),
+  );
   const openSpots = confirmed.reduce(
     (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
     0,
@@ -127,12 +132,15 @@ export function HostStyleToday({
         tone: "bg-[#EFEAFF] text-[#6E4FF0]",
         desk: "tours" as const,
         action: fr ? "Ouvrir" : "Open",
+        primary: false,
       };
     }),
     ...leads.filter((lead) => lead.message).map((lead, index) => {
       const [stamp, title] = String(lead.message).includes("|") ? String(lead.message).split("|") : ["", String(lead.message)];
       const message = String(title).toLowerCase().includes("message");
       const request = lead.kind === "waitlist";
+      // A licence or document task is an upload: the one act-now step in the list.
+      const upload = !request && !message && /licen|document|certif|permis|renouvel/i.test(String(title || ""));
       return {
         key: `${lead.message}-${index}`,
         time: stamp,
@@ -140,8 +148,15 @@ export function HostStyleToday({
         title: title || "",
         tag: request ? (fr ? "Demande" : "Request") : message ? "Message" : (fr ? "Action" : "Action"),
         tone: request ? "bg-[#FFF3D6] text-[#D98A00]" : message ? "bg-[#E1F3FC] text-[#0F86C9]" : "bg-[#FFEBE5] text-[#E5553B]",
-        desk: "requests" as const,
-        action: request ? (fr ? "Voir" : "Review") : (fr ? "Ouvrir" : "Open"),
+        desk: upload ? ("documents" as const) : ("requests" as const),
+        action: request
+          ? (fr ? "Voir" : "Review")
+          : message
+            ? (fr ? "Répondre" : "Reply")
+            : upload
+              ? (fr ? "Téléverser" : "Upload")
+              : (fr ? "Ouvrir" : "Open"),
+        primary: upload,
       };
     }),
   ].sort((a, b) => a.minutes - b.minutes).slice(0, 6);
@@ -158,6 +173,11 @@ export function HostStyleToday({
           </p>
         ) : null}
       </div>
+      {attention ? (
+        <div data-ke="today-attention" className="rounded-[18px] bg-white px-3 py-2 shadow-[var(--desk-shadow)]">
+          {attention}
+        </div>
+      ) : null}
       <div data-ke="today-grid">
         <article className="ke-today-hero text-white" data-ke="today-arrivals">
           <div className="flex items-center gap-4">
@@ -242,9 +262,13 @@ export function HostStyleToday({
           </article>
         </div>
         <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-up-next">
-          <h3 className="font-display text-base font-extrabold">{fr ? "À suivre" : "Up next"}</h3>
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <h3 className="font-display text-base font-extrabold">{fr ? "À suivre" : "Up next"}</h3>
+            <Link to="/provider" search={{ desk: "calendar" }} data-ke="today-see-day" className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-[#2B4FD8]">
+              {fr ? "Voir la journée" : "See day"}
+            </Link>
+          </div>
           <ul className="text-sm">
-            {attention ? <li className="border-t border-[#E7EBF4] py-2 first:border-t-0">{attention}</li> : null}
             {nextItems.map((item) => (
               <li key={item.key} className="flex items-center gap-3 border-t border-[#E7EBF4] py-3">
                 <span className="w-12 shrink-0 text-[13.5px] font-extrabold tabular-nums">{item.time}</span>
@@ -252,40 +276,61 @@ export function HostStyleToday({
                   <p className="truncate text-[14.5px] font-bold">{item.title}</p>
                   <span className={`mt-1 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${item.tone}`}>{item.tag}</span>
                 </div>
-                <Link to="/provider" search={{ desk: item.desk }} className="inline-flex h-9 min-h-11 shrink-0 items-center rounded-full bg-[#EBF0FF] px-3.5 text-[13.5px] font-bold text-[#2B4FD8]">
+                <Link
+                  to="/provider"
+                  search={{ desk: item.desk }}
+                  data-ke="today-next-action"
+                  className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold ${item.primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`}
+                >
                   {item.action}
                 </Link>
               </li>
             ))}
-            {nextItems.length === 0 && !attention ? (
+            {nextItems.length === 0 ? (
               <li className="py-2 text-sm text-muted">{fr ? "Aucune visite réservée aujourd'hui." : "No tours booked today."}</li>
             ) : null}
           </ul>
         </article>
-        <article className="min-w-0" data-ke="today-rooms">
-          <h3 className="mb-2.5 font-display text-base font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
-          <div className={roomCards.length > 1 ? "grid grid-cols-1 gap-3 min-[700px]:grid-cols-3" : ""}>
-            {roomCards.length ? roomCards.map((room, index) => {
-              const Icon = ROOM_ICONS[index % ROOM_ICONS.length];
-              return (
-                <div key={room.label} className="rounded-[22px] bg-white p-3.5 shadow-[var(--desk-shadow)]" data-ke="today-room-card">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`grid size-9 place-items-center rounded-xl ${ROOM_TONES[index % ROOM_TONES.length]}`} aria-hidden="true">
+        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-rooms">
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <h3 className="font-display text-base font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
+            <Link to="/provider" search={{ desk: "staff" }} data-ke="today-staff-rota" className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-[#2B4FD8]">
+              {fr ? "Horaire du personnel" : "Staff rota"}
+            </Link>
+          </div>
+          {roomCards.length ? (
+            <ul className="text-sm">
+              {roomCards.map((room, index) => {
+                const Icon = ROOM_ICONS[index % ROOM_ICONS.length];
+                const known = room.kids > 0 || room.staff > 0;
+                return (
+                  <li key={room.label} className="flex items-center gap-3 border-t border-[#E7EBF4] py-2.5 first:border-t-0" data-ke="today-room-card">
+                    <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${ROOM_TONES[index % ROOM_TONES.length]}`} aria-hidden="true">
                       <Icon className="size-[18px]" />
                     </span>
-                    {room.inRatio ? <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold text-[#0E9F6E]">{fr ? "En ratio" : "In ratio"}</span> : null}
-                  </div>
-                  <p className="mt-2.5 text-[15px] font-extrabold text-fg">{room.label}</p>
-                  {room.kids ? <p className="mt-0.5 whitespace-nowrap text-[11.5px] font-semibold text-[#4B5675]">{room.kids} {fr ? "enfants" : "kids"} · {room.staff} {fr ? "personnel" : "staff"}</p> : null}
-                </div>
-              );
-            }) : (
-              <div className="rounded-[22px] bg-white p-3.5 shadow-[var(--desk-shadow)]" data-ke="today-room-card">
-                <p className="text-[15px] font-extrabold text-fg">{fr ? "Salles" : "Rooms"}</p>
-                <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
-              </div>
-            )}
-          </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14.5px] font-bold text-[#0D1433]">{room.label}</span>
+                      {known ? (
+                        <span className="block text-[12.5px] font-semibold text-[#4B5675]">
+                          {room.kids} {fr ? "enfants" : "kids"} · {room.staff} {fr ? "personnel" : "staff"}
+                        </span>
+                      ) : null}
+                    </span>
+                    {room.inRatio ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-[#0E9F6E]" data-ke="today-room-ratio" data-status="good">
+                        <CheckCircle2 className="size-4" aria-hidden="true" />
+                        {fr ? "En ratio" : "In ratio"}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div data-ke="today-room-card">
+              <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+            </div>
+          )}
         </article>
         <article className="rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-arriving">
           <div className="mb-3 flex items-center justify-between">
@@ -300,7 +345,10 @@ export function HostStyleToday({
                   <span className="block text-sm font-bold">{child.name}</span>
                   <span className="block whitespace-nowrap text-[11.5px] font-semibold text-[#4B5675]">{[child.room, child.when].filter(Boolean).join(" · ")}</span>
                 </span>
-                <a href="#provider-check-in" className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-[#1A3790] px-3 text-[13px] font-bold text-white">{fr ? "In" : "In"}</a>
+                <a href="#provider-check-in" className="inline-flex h-[34px] min-h-11 items-center gap-1 rounded-full bg-[#1A3790] px-3 text-[13px] font-bold text-white" data-ke="today-check-in">
+                  <Check className="size-4" strokeWidth={2.6} aria-hidden="true" />
+                  {fr ? "Arrivé" : "In"}
+                </a>
               </div>
             ))}
             {roster?.arrivals.length ? null : <p className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</p>}

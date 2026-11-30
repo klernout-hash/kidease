@@ -3825,5 +3825,9 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "deskSpotsOpenIn": "الأماكن المتاحة في {city}",
+  "deskSpotsLicensedIn": "حضانات مرخصة في {city}",
+  "deskSpotsLicensed": "حضانات مرخصة",
+  "deskSpotsLicensedNear": "حضانات مرخصة بالقرب منك"
 }

@@ -3825,5 +3825,9 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "deskSpotsOpenIn": "{city} ਵਿੱਚ ਖਾਲੀ ਸੀਟਾਂ",
+  "deskSpotsLicensedIn": "{city} ਵਿੱਚ ਲਾਇਸੰਸਸ਼ੁਦਾ ਡੇਅਕੇਅਰ",
+  "deskSpotsLicensed": "ਲਾਇਸੰਸਸ਼ੁਦਾ ਡੇਅਕੇਅਰ",
+  "deskSpotsLicensedNear": "ਤੁਹਾਡੇ ਨੇੜੇ ਲਾਇਸੰਸਸ਼ੁਦਾ ਡੇਅਕੇਅਰ"
 }

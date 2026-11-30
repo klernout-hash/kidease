@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { LogIn } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { DeskMenuButton } from "@/components/desk-menu-button";
 import { HeaderAccount } from "@/components/header-account";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
 
-/** Desk header from the locked look: logo, For daycares on a wide window, Sign in. */
+/** Desk header from the locked look: logo, For daycares on a wide window, Sign in, then the top-right Menu button. */
 export function DeskHeaderChrome({
   homeTo,
   locale,
@@ -45,6 +46,7 @@ export function DeskHeaderChrome({
             {t("signIn")}
           </Link>
         )}
+        <DeskMenuButton />
       </div>
     </div>
   );

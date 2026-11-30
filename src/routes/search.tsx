@@ -2340,6 +2340,19 @@ export function SearchScreen({
           onLive={() => writeLiveClaimed(!liveOn)}
           liveSearch={{ ...exploreSearchPatch({}), live: liveSearchParam(!liveOn) }}
           ageChips={
+            <>
+            {boot.mobileSearchV2 && appChannel ? (
+              // The same two chips as the phone sheet, in this one wide row, so a filter
+              // that is on can always be seen and turned off.
+              <>
+                <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
+                  {t("msv2Licensed")}
+                </ChipButton>
+                <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
+                  {t("msv2TopRated")}
+                </ChipButton>
+              </>
+            ) : null}
             <ExploreCategoryChips
               selected={selectedAges}
               counts={exploreCatCounts}
@@ -2354,6 +2367,7 @@ export function SearchScreen({
               }
               onSelect={(cat) => writeAgeSearch(cat && isRailAge(cat) ? cat : undefined)}
             />
+            </>
           }
           nearMeOn={originSource === "gps" && anchorMode === "home"}
           onNearMe={() => {
@@ -2651,17 +2665,6 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        {boot.mobileSearchV2 && appChannel ? (
-          // The same two chips as the phone sheet, so a filter that is on can always be seen and turned off.
-          <div className="mt-2 flex flex-wrap gap-2 max-md:hidden" data-ke="msv2-wide-chips">
-            <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
-              {t("msv2Licensed")}
-            </ChipButton>
-            <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
-              {t("msv2TopRated")}
-            </ChipButton>
-          </div>
-        ) : null}
         <div
           data-ke="search-split"
           // Read by scripts/fold-resize.mjs: folding must not change the result query.

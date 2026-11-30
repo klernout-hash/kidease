@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { List, Map, Search, SlidersHorizontal, X } from "lucide-react";
+import { List, Map, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { isInCanada } from "@/lib/canada-origin";
 import { isGenericCareQuery } from "@/lib/generic-care-query";
 import { useAppStore } from "@/lib/store";
@@ -91,7 +91,7 @@ function RadiusField({ value, onChange }: { value: number; onChange: (km: number
       {t("searchRadius")}
       <select
         data-ke="msv2-radius"
-        className="min-h-11 rounded-xl bg-bg px-3 text-base ring-1 ring-border"
+        className="ke-pill-select min-h-11 w-full max-w-[12rem] appearance-none rounded-full bg-white py-0 pl-4 pr-10 text-base font-semibold text-[#0D1433] ring-1 ring-border touch-manipulation"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
@@ -238,7 +238,7 @@ export function MobileSearchHome({
               ) : (
                 <>
                   <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
-                  <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted">{t("msv2PillHint")}</span>
+                  <span data-ke="msv2-pill-hint" className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted">{t("msv2PillHint")}</span>
                 </>
               )}
             </span>
@@ -357,7 +357,9 @@ export function MobileSearchResults({
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-2" data-ke="msv2-view-controls">
+      {/* From 768px the wide filter row below owns the chips, Filters and Map, and the
+          page heading owns the count, so this row and count show only on a phone. */}
+      <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
         <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
           {chips.map((chip) => (
             <button
@@ -401,7 +403,7 @@ export function MobileSearchResults({
         ) : null}
       </div>
       {countLabel ? (
-        <p className="px-1 pt-1 text-base text-muted" data-ke="msv2-count">
+        <p className="px-1 pt-1 text-base text-muted md:hidden" data-ke="msv2-count">
           {countLabel}
         </p>
       ) : null}
@@ -794,7 +796,8 @@ function SearchSheet({
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-transparent bg-transparent px-1 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            className="min-h-12 px-2 text-base font-semibold underline"
+            data-ke="msv2-reset"
+            className="min-h-12 px-2 text-base font-semibold text-[#2B4FD8] no-underline"
             onClick={() => {
               if (last) {
                 const cleared = { ...emptyMobileSearch(), category: draft.category };
@@ -882,9 +885,14 @@ function StepCard({
 
 function ListButton({ label, hint, onClick }: { label: string; hint?: string; onClick: () => void }) {
   return (
-    <button type="button" className="flex min-h-12 w-full flex-col items-start justify-center rounded-xl px-2 text-left" onClick={onClick}>
-      <span className="text-base font-semibold text-fg">{label}</span>
-      {hint ? <span className="text-base text-muted">{hint}</span> : null}
+    <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left touch-manipulation" onClick={onClick}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433]" aria-hidden="true">
+        <MapPin className="size-5" strokeWidth={2} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-base font-semibold text-fg">{label}</span>
+        {hint ? <span className="text-sm text-muted">{hint}</span> : null}
+      </span>
     </button>
   );
 }

@@ -3825,5 +3825,9 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "deskSpotsOpenIn": "{city}的空位",
+  "deskSpotsLicensedIn": "{city}的持牌托儿中心",
+  "deskSpotsLicensed": "持牌托儿中心",
+  "deskSpotsLicensedNear": "您附近的持牌托儿中心"
 }

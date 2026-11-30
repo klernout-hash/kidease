@@ -4,6 +4,7 @@ import { DaycareCard } from "@/components/daycare-card";
 import { DeskSpotMap } from "@/components/desk-spot-map";
 import { useCopy } from "@/lib/use-copy";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
+import { honestVacancy } from "@/lib/now-loops";
 import type { DaycareCard as Card } from "@/lib/types";
 
 function hasCataloguePhoto(item: Card): boolean {
@@ -41,6 +42,15 @@ export function DeskOpenSpots({
     .sort((a, b) => Number(hasCataloguePhoto(b)) - Number(hasCataloguePhoto(a)))
     .slice(0, 8);
   const city = (placeLabel || "").split(",")[0].trim();
+  // The title must match the cards: "Open spots" only when a shown centre has a
+  // fresh, confirmed open spot. Otherwise these are licensed centres, not openings.
+  const anyOpen = rows.some((item) => {
+    const vacancy = honestVacancy(item);
+    return vacancy.kind === "open" && vacancy.spots > 0;
+  });
+  const cityHeading = city
+    ? t(anyOpen ? "deskSpotsOpenIn" : "deskSpotsLicensedIn").replace("{city}", city)
+    : t(anyOpen ? "sortOpen" : "deskSpotsLicensed");
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
     <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
@@ -59,7 +69,7 @@ export function DeskOpenSpots({
       </div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">
-          {heading || (city ? `${t("sortOpen")} in ${city}` : t("sortOpen"))}
+          {heading ? (anyOpen ? heading : t("deskSpotsLicensedNear")) : cityHeading}
         </h2>
         <a
           href={searchHref}

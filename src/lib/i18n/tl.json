@@ -3825,5 +3825,9 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "deskSpotsOpenIn": "Bakanteng slot sa {city}",
+  "deskSpotsLicensedIn": "Mga lisensyadong daycare sa {city}",
+  "deskSpotsLicensed": "Mga lisensyadong daycare",
+  "deskSpotsLicensedNear": "Mga lisensyadong daycare malapit sa iyo"
 }

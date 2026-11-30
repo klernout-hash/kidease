@@ -269,6 +269,11 @@ export function localeRedirectTarget(input: LocaleRedirectInput): string | null 
   }
   if (decision.suppressGeo) return null;
   if (decision.locale !== "en" && decision.locale !== "fr") return null;
+  // English is the default unless this visitor chose French (Kyle, 30 Nov 2026).
+  // Location and browser or device language never move a fresh visitor onto /fr.
+  // A saved cookie, a saved profile choice, or ?lang= still wins. The flag-gated
+  // Quebec auth pages (FEATURE_FR_AUTH_QC, default off) keep their own hop.
+  if (!decision.explicit && !(input.frAuthQc === true && isAuthFrPath(pathname))) return null;
 
   if (!pairedForRedirect(pathname, input.frAuthQc)) return null;
 

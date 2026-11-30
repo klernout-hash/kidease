@@ -120,6 +120,12 @@ async function computeHint(request: Request, url: URL, asDocument: boolean): Pro
     ),
     frAuthQc: frAuthQcEnabled(),
   });
+  // English is the default unless the visitor chose French: an unchosen French
+  // guess (Quebec location or browser language) must not paint French copy on an
+  // English URL. /fr URLs still render French from the path.
+  if (!decision.explicit && decision.locale === "fr") {
+    return { ...decision, locale: "en", source: "default", redirectTo };
+  }
   return { ...decision, redirectTo };
 }
 

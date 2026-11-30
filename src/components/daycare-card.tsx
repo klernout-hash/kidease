@@ -388,7 +388,8 @@ export const DaycareCard = memo(function DaycareCard({
     const areaLine = [cardArea(item), away].filter(Boolean).join(" · ");
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
-    const feeChip = !ontarioCap && priceAmount ? `${priceAmount}${priceUnit}` : "";
+    // The photo already shows the $10/day pill: do not print the same price twice.
+    const feeChip = !ontarioCap && priceAmount && !(daily && listingSubsidy(item)) ? `${priceAmount}${priceUnit}` : "";
     return (
       <article data-slug={item.slug} data-ke="visual-card" className="ke-visual-card group flex h-full w-full min-w-0 flex-col">
         <div className="relative">

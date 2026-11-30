@@ -3825,5 +3825,9 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "deskSpotsOpenIn": "Cupos en {city}",
+  "deskSpotsLicensedIn": "Guarderías con licencia en {city}",
+  "deskSpotsLicensed": "Guarderías con licencia",
+  "deskSpotsLicensedNear": "Guarderías con licencia cerca de ti"
 }
