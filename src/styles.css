@@ -3397,11 +3397,25 @@ html[data-desk="1"] [data-ke="health-second-factor"] {
   margin-bottom: 0.75rem;
   padding: 0.75rem;
 }
+html[data-desk="1"] .ke-provider-page .ke-dense {
+  width: 100%;
+  max-width: none;
+}
 html[data-desk="1"] [data-ke="host-style-today"] {
+  width: 100%;
+  min-width: 0;
   margin-bottom: 0.5rem;
+}
+html[data-desk="1"] [data-ke="today-grid"],
+html[data-desk="1"] [data-ke="admin-overview"],
+html[data-desk="1"] [data-ke="staff-today"],
+html[data-desk="1"] [data-ke="staff-today-grid"] {
+  width: 100%;
+  min-width: 0;
 }
 html[data-desk="1"] [data-ke="today-grid"] {
   display: grid;
+  align-items: stretch;
   gap: 0.75rem;
   grid-template-areas:
     "arrivals"
@@ -3424,11 +3438,45 @@ html[data-desk="1"] [data-ke="today-rooms"] { grid-area: rooms; }
 }
 @media (min-width: 1100px) {
   html[data-desk="1"] [data-ke="today-grid"] {
-    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     grid-template-areas:
       "arrivals next"
       "tiles next"
       "rooms next";
+  }
+  html[data-desk="1"] [data-ke="today-up-next"] {
+    height: 100%;
+    align-self: stretch;
+  }
+}
+html[data-desk="1"] [data-ke="admin-overview"] > section {
+  height: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+html[data-desk="1"] [data-ke="staff-today-grid"] > * {
+  height: 100%;
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="my-ece-certs"] {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="staff-cert-fields"] label {
+  min-width: 0;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+html[data-desk="1"] [data-ke="staff-cert-fields"] label > span {
+  display: block;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@container (min-width: 32rem) {
+  html[data-desk="1"] [data-ke="staff-cert-fields"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 html[data-desk="1"] [data-ke="host-style-today"] article {

@@ -37,7 +37,7 @@ export function HostStyleToday({
     0,
   );
   return (
-    <section className="space-y-3" data-ke="host-style-today">
+    <section className="w-full min-w-0 space-y-3" data-ke="host-style-today">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted">{dateLabel}</p>
@@ -91,7 +91,7 @@ export function HostStyleToday({
             </article>
           ) : null}
         </div>
-        <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-up-next">
+        <article className="h-full min-w-0 rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-up-next">
           <h3 className="font-display text-lg font-extrabold">{fr ? "À suivre" : "Up next"}</h3>
           {booked.length === 0 ? (
             <p className="mt-2 text-sm text-muted">{fr ? "Aucune visite réservée aujourd'hui." : "No tours booked today."}</p>
@@ -109,7 +109,7 @@ export function HostStyleToday({
           )}
           <div className="mt-1 divide-y divide-border" data-ke="today-timeline">{children}</div>
         </article>
-        <article className="rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-rooms">
+        <article className="h-full min-w-0 rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-rooms">
           <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
           <p className="mt-2 text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
         </article>

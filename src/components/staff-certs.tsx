@@ -174,9 +174,9 @@ function CertFields({
   copy: Copy;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 min-[700px]:grid-cols-3">
+    <div className="grid grid-cols-1 gap-2" data-ke="staff-cert-fields">
       <label className="block min-w-0 text-sm">
-        {copy.level}
+        <span>{copy.level}</span>
         <input
           className="ke-input mt-1 min-h-11 w-full"
           value={form.level}
@@ -184,7 +184,7 @@ function CertFields({
         />
       </label>
       <label className="block min-w-0 text-sm">
-        {copy.number}
+        <span>{copy.number}</span>
         <input
           className="ke-input mt-1 min-h-11 w-full"
           value={form.certificateNumber}
@@ -192,8 +192,8 @@ function CertFields({
           autoComplete="off"
         />
       </label>
-      <label className="col-span-2 block min-w-0 text-sm min-[700px]:col-span-1">
-        {copy.expires}
+      <label className="block min-w-0 text-sm">
+        <span>{copy.expires}</span>
         <input
           type="date"
           className="ke-input mt-1 min-h-11 w-full min-w-0 max-w-full"
@@ -366,7 +366,7 @@ export function MyEceCerts() {
 
   return (
     <section
-      className="rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
+      className="h-full w-full min-w-0 rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
       data-ke="my-ece-certs"
     >
       <h2 className="font-display text-xl">{copy.mineTitle}</h2>

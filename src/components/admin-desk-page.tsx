@@ -1529,7 +1529,7 @@ function AdminOverview({
   const oldestText = oldest == null ? null : waitedLabel(new Date(oldest).toISOString());
   const stat = (value: number) => (loading ? "—" : value);
   return (
-    <div data-ke="admin-overview" className="grid items-stretch gap-3 min-[700px]:grid-cols-2">
+    <div data-ke="admin-overview" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
       <div>
         <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
         <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>

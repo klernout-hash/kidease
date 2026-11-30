@@ -762,7 +762,6 @@ export function ProviderPage() {
                 onOpenDesk={(next) => setDesk(next)}
                 quietSetup={hostToday}
               />
-              <FamilyEmailPreview centreName={listings[0]?.name || ""} />
             </>
           ) : null}
         </HostStyleToday>
@@ -776,14 +775,14 @@ export function ProviderPage() {
         <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
-        <div data-ke="staff-today" className="space-y-3 pb-4">
+        <div data-ke="staff-today" className="w-full min-w-0 space-y-3 pb-4">
           <div>
             <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
             <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
           </div>
           <ChildCheckinDesk />
-          <div className="grid items-start gap-3 min-[700px]:grid-cols-2">
-          <article className="rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+          <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
+          <article className="h-full min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
             <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link
