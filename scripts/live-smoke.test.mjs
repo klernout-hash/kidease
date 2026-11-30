@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  isCloudflareChallenge,
   judgeProbe,
   previousReadyDeployment,
   rollbackRequest,
@@ -13,7 +14,14 @@ test("live smoke stays public and rolls back only when Kyle set the secrets", ()
   assert.equal(bare.base, "https://www.kidease.ca");
   assert.equal(bare.canRollback, false);
   assert.equal(bare.token, "");
-  const ready = smokeConfig({ VERCEL_TOKEN: "token", VERCEL_PROJECT_ID: "prj_123", VERCEL_ORG_ID: "team_1" });
+  const secretsOnly = smokeConfig({ VERCEL_TOKEN: "token", VERCEL_PROJECT_ID: "prj_123" });
+  assert.equal(secretsOnly.canRollback, false, "secrets alone must not enable automatic rollback");
+  const ready = smokeConfig({
+    VERCEL_TOKEN: "token",
+    VERCEL_PROJECT_ID: "prj_123",
+    VERCEL_ORG_ID: "team_1",
+    LIVE_SMOKE_AUTO_ROLLBACK: "1",
+  });
   assert.equal(ready.canRollback, true);
   const request = rollbackRequest(ready, "dpl_old");
   assert.match(request.url, /\/v1\/projects\/prj_123\/rollback\/dpl_old/);
@@ -77,4 +85,110 @@ test("static robots probe rejects a health-shaped response without running rollb
   assert.equal(verdict.rolledBack, false);
   assert.deepEqual(verdict.results.filter((row) => !row.ok).map((row) => row.name), ["robots"]);
   assert.deepEqual(paths, ["/", "/login", "/fr/login", "/robots.txt", "/sign-in", "/sign-up"]);
+});
+
+function challengeFetch(paths, challengedPaths, extra = {}) {
+  return async (url, init) => {
+    const path = new URL(url).pathname;
+    paths.push(path);
+    if (init.method && init.method !== "GET") {
+      paths.push(`VERCEL:${init.method}`);
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "", headers: { get: () => null } };
+    }
+    if (String(url).startsWith("https://api.vercel.com")) {
+      paths.push("VERCEL:list");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          deployments: [
+            { uid: "dpl_new", readyState: "READY", target: "production", created: 20 },
+            { uid: "dpl_old", readyState: "READY", target: "production", created: 10 },
+          ],
+        }),
+        headers: { get: () => null },
+      };
+    }
+    if (challengedPaths.includes(path)) {
+      return {
+        status: 403,
+        text: async () => "<html><title>Just a moment...</title><script src=\"/cdn-cgi/challenge-platform/x\"></script></html>",
+        headers: { get: (name) => ({ "cf-mitigated": "challenge", server: "cloudflare", "cf-ray": "abc-YYZ" })[name] ?? null },
+      };
+    }
+    if (extra[path]) return extra[path]();
+    const redirect = path === "/sign-in" ? "/login" : path === "/sign-up" ? "/signup" : "";
+    return {
+      status: redirect ? 302 : 200,
+      text: async () => (path === "/robots.txt" ? "User-agent: *\n" : "KidEase"),
+      headers: { get: (name) => (name === "location" ? redirect : null) },
+    };
+  };
+}
+
+const rollbackEnv = {
+  SMOKE_BASE_URL: "https://smoke.invalid",
+  VERCEL_TOKEN: "token",
+  VERCEL_PROJECT_ID: "prj_123",
+  LIVE_SMOKE_AUTO_ROLLBACK: "1",
+};
+
+test("Cloudflare challenge pages are recognised and app 403s are not", () => {
+  assert.equal(isCloudflareChallenge({ status: 403, body: "", headers: { "cf-mitigated": "challenge" } }), true);
+  assert.equal(
+    isCloudflareChallenge({ status: 403, body: "Just a moment... challenge-platform", headers: { server: "cloudflare" } }),
+    true,
+  );
+  assert.equal(isCloudflareChallenge({ status: 403, body: "Forbidden", headers: { server: "Vercel" } }), false);
+  assert.equal(isCloudflareChallenge({ status: 200, body: "Just a moment", headers: { "cf-mitigated": "challenge" } }), false);
+  assert.equal(isCloudflareChallenge({ status: 500, body: "", headers: { "cf-mitigated": "challenge" } }), false);
+});
+
+test("an all-challenge run passes with a warning and never calls Vercel, even with rollback enabled", async () => {
+  const paths = [];
+  const lines = [];
+  const verdict = await runLiveSmoke({
+    env: rollbackEnv,
+    fetchImpl: challengeFetch(paths, ["/", "/login", "/fr/login", "/sign-in", "/sign-up"]),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(verdict.ok, true);
+  assert.equal(verdict.challenged, true);
+  assert.equal(verdict.rolledBack, false);
+  assert.ok(paths.every((p) => !p.startsWith("VERCEL")), "no Vercel API call on a challenge");
+  assert.ok(lines.some((line) => line.startsWith("::warning")));
+});
+
+test("a real failure mixed with challenges fails but does not roll back", async () => {
+  const paths = [];
+  const verdict = await runLiveSmoke({
+    env: rollbackEnv,
+    fetchImpl: challengeFetch(paths, ["/", "/login"], {
+      "/robots.txt": () => ({ status: 500, text: async () => "oops", headers: { get: () => null } }),
+    }),
+    log: () => {},
+  });
+  assert.equal(verdict.ok, false);
+  assert.equal(verdict.challenged, true);
+  assert.equal(verdict.rolledBack, false);
+  assert.ok(paths.every((p) => !p.startsWith("VERCEL")));
+});
+
+test("a real failure with no challenge fails and skips rollback unless it is explicitly enabled", async () => {
+  const fail = { "/": () => ({ status: 500, text: async () => "Something went wrong", headers: { get: () => null } }) };
+  const off = [];
+  const offVerdict = await runLiveSmoke({
+    env: { ...rollbackEnv, LIVE_SMOKE_AUTO_ROLLBACK: "" },
+    fetchImpl: challengeFetch(off, [], fail),
+    log: () => {},
+  });
+  assert.equal(offVerdict.ok, false);
+  assert.equal(offVerdict.rolledBack, false);
+  assert.ok(off.every((p) => !p.startsWith("VERCEL")));
+
+  const on = [];
+  const onVerdict = await runLiveSmoke({ env: rollbackEnv, fetchImpl: challengeFetch(on, [], fail), log: () => {} });
+  assert.equal(onVerdict.ok, false);
+  assert.equal(onVerdict.rolledBack, true);
+  assert.ok(on.includes("VERCEL:POST"));
 });
