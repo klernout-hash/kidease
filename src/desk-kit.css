@@ -1,36 +1,32 @@
 /*
-  One token set for every KidEase desk.
-  Measured from the locked screens (phone art is 3x of ~402px, tablet and
-  landscape art is 2x of 744 and 1133):
-
-  Gutters: 18px at 390, 24px at 744 and 1133. Content uses the full width.
-  Cards: 24px radius, white, shadow 0 10px 30px rgb(13 20 51 / 6%). No hairline.
-  Type (Plus Jakarta Sans): heading 34 / 36 / 40px weight 800 tracking -0.03em,
-  eyebrow 13px weight 600, body 15px, caption 13px. Never 11px.
-  Chips and pills: 44px tall, full round. Primary #1A3790, accent #2B4FD8.
-  Page background #F6F8FD. Bottom bar clearance 6.5rem.
+  Locked UI kit, copied from reference/locked-ui-source locked-ui-source/kit.py.
+  Do not rescale these. The lock HTML is the source.
 */
 
 html[data-desk="1"] {
   --desk-bg: #f6f8fd;
   --desk-ink: #0d1433;
   --desk-muted: #4b5675;
+  --desk-faint: #8a93ad;
+  --desk-line: #e7ebf4;
   --desk-primary: #1a3790;
   --desk-primary-2: #2b4fd8;
-  --desk-radius: 24px;
+  --desk-tint: #ebf0ff;
+  --desk-radius: 22px;
   --desk-radius-sm: 16px;
-  --desk-shadow: 0 10px 30px rgb(13 20 51 / 0.06);
-  --desk-gutter: 18px;
-  --desk-gap: 16px;
-  --desk-heading: 34px;
-  --desk-heading-lh: 1.08;
-  --desk-card-title: 20px;
+  --desk-shadow: 0 1px 2px rgba(13, 20, 51, 0.05), 0 4px 14px rgba(13, 20, 51, 0.06);
+  --desk-shadow-2: 0 2px 6px rgba(13, 20, 51, 0.06), 0 14px 36px rgba(13, 20, 51, 0.12);
+  --desk-gutter: 20px;
+  --desk-gap: 12px;
+  --desk-heading: 30px;
+  --desk-heading-lh: 1.1;
+  --desk-card-title: 19px;
   --desk-eyebrow: 13px;
   --desk-body: 15px;
   --desk-caption: 13px;
-  --desk-stat: 32px;
-  --desk-chip: 44px;
-  --desk-pill: 44px;
+  --desk-stat: 26px;
+  --desk-chip: 30px;
+  --desk-pill: 36px;
   --desk-bottom: 6.5rem;
   --desk-max: none;
   background: var(--desk-bg);
@@ -38,16 +34,7 @@ html[data-desk="1"] {
 
 @media (min-width: 744px) {
   html[data-desk="1"] {
-    --desk-gutter: 24px;
-    --desk-heading: 36px;
-    --desk-gap: 20px;
-  }
-}
-
-@media (min-width: 1133px) {
-  html[data-desk="1"] {
-    --desk-gutter: 24px;
-    --desk-heading: 40px;
+    --desk-gutter: 22px;
   }
 }
 
@@ -137,22 +124,62 @@ html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] img {
 }
 html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] span {
   margin-top: 0 !important;
-  font-size: 1.35rem;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.4px;
   color: #1a3790;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] {
+  gap: 8px;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] img {
+  width: 28px !important;
+  height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
 }
 html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
 html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
-  font-weight: 700 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.6px;
 }
 html[data-desk="1"] [data-ke="home-live-strip"] {
   display: none !important;
 }
+html[data-desk="1"] [data-ke="app-tab-bar"] > div {
+  height: 68px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(13, 20, 51, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+html[data-desk="1"] [data-ke="app-tab"] {
+  width: 64px;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: #8a93ad;
+  white-space: nowrap;
+}
 html[data-desk="1"] [data-ke="app-tab"] > span:last-child {
   white-space: nowrap;
   font-size: 11px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.1px;
+}
+html[data-desk="1"] [data-ke="desk-work-header"] .switcher,
+html[data-desk="1"] [data-ke="desk-work-header"] .search {
+  height: 46px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--desk-shadow);
+  font-size: 14.5px;
+}
+html[data-desk="1"] [data-ke="desk-work-search"] {
+  height: 46px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 html[data-desk="1"] [data-ke="home-search-hero"] {
   border: 0;
@@ -391,14 +418,5 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
     text-overflow: clip !important;
     letter-spacing: -0.04em;
     line-height: 1.1 !important;
-  }
-}
-@media (min-width: 1100px) and (max-height: 820px) {
-  html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
-  html[data-desk="1"] [data-ke="parent-explore-hello"] h1,
-  html[data-desk="1"] [data-ke="host-style-today"] h2,
-  html[data-desk="1"] [data-ke="listings-desk-header"] h2,
-  html[data-desk="1"] [data-ke="gov-heading"] {
-    font-size: 32px !important;
   }
 }

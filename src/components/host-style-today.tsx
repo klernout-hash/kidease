@@ -135,15 +135,15 @@ export function HostStyleToday({
         </article>
         <div className="grid grid-cols-3 gap-3" data-ke="today-tiles">
           <article className="rounded-[1.4rem] bg-[#efe8ff] px-4 py-4" data-ke="today-tours">
-            <p className="font-display text-3xl font-extrabold tabular-nums text-[#5b3cc4]">{booked.length}</p>
+            <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#6E4FF0]">{booked.length}</p>
             <h3 className="mt-1 text-sm font-semibold">{fr ? "Visites aujourd'hui" : "Tours today"}</h3>
           </article>
           <article className="rounded-[1.4rem] bg-[#fff1d6] px-4 py-4" data-ke="today-requests">
-            <p className="font-display text-3xl font-extrabold tabular-nums text-[#9a6400]">{waiting}</p>
+            <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#D98A00]">{waiting}</p>
             <h3 className="mt-1 text-sm font-semibold">{fr ? "Demandes en attente" : "Requests waiting"}</h3>
           </article>
           <article className="rounded-[1.4rem] bg-[#e5f6ea] px-4 py-4" data-ke="today-spots">
-            <p className="font-display text-3xl font-extrabold tabular-nums text-[#146c36]">{confirmed.length ? openSpots : "—"}</p>
+            <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0E9F6E]">{confirmed.length ? openSpots : "—"}</p>
             <h3 className="mt-1 text-sm font-semibold">{fr ? "Places ouvertes" : "Open spots"}</h3>
           </article>
         </div>

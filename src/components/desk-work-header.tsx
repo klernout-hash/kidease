@@ -30,7 +30,7 @@ export function DeskWorkHeader() {
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
       <details className="relative shrink-0">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
+        <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433]">
           <span className="max-w-[12rem] truncate">{label}</span>
           <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
@@ -44,7 +44,7 @@ export function DeskWorkHeader() {
           </div>
         ) : null}
       </details>
-      <label className="relative min-w-0 flex-1">
+      <label className="search relative min-w-0 flex-1">
         <span className="sr-only">{placeholderFor(role, path, fr)}</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
