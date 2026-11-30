@@ -727,6 +727,7 @@ export function ProviderPage() {
           tours={tours}
           listings={deskListings}
           owner={centreOwner}
+          settled={deskSettled}
         >
           {!hostListing ? (
             <>

@@ -117,7 +117,7 @@ export function DeskShell({
               ) : null}
               {/* Desk tools live on the Menu tab. A second column is the old chrome. */}
             </aside>
-            <div className={cn("w-full min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
+            <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
           </div>
         </div>
       </Shell>

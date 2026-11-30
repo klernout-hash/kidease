@@ -3378,6 +3378,19 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
+/* Menu and sign-up keep the tab bar in the page flow. The fixed-bar padding
+   would lift that bar off the bottom and clip the page. */
+html[data-desk="1"] [data-ke="shell-frame"][data-ke-compact] {
+  height: auto;
+  max-height: none;
+  min-height: 100dvh;
+  padding-bottom: 0;
+  overflow: visible;
+}
+html[data-desk="1"] [data-ke="desk-layout"] > div {
+  width: 100%;
+  min-width: 0;
+}
 html[data-desk="1"] [data-ke="shell-content"] {
   flex: 1 1 auto;
   min-height: 0;

@@ -12,6 +12,7 @@ export function HostStyleToday({
   listings,
   owner,
   now,
+  settled = false,
   children,
 }: {
   locale: "en" | "fr";
@@ -20,6 +21,7 @@ export function HostStyleToday({
   listings: readonly Daycare[];
   owner: boolean;
   now?: Date;
+  settled?: boolean;
   children?: ReactNode;
 }) {
   const fr = locale === "fr";
@@ -107,7 +109,9 @@ export function HostStyleToday({
               ))}
             </ul>
           )}
-          <div className="mt-1 divide-y divide-border" data-ke="today-timeline">{children}</div>
+          <div className="mt-1 divide-y divide-border" data-ke="today-timeline">
+            <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>{children}</div>
+          </div>
         </article>
         <article className="h-full min-w-0 rounded-[1.6rem] bg-surface px-4 py-4 ring-1 ring-border" data-ke="today-rooms">
           <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
