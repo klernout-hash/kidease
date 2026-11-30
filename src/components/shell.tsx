@@ -138,7 +138,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (menuLite) {
     return (
-      <div className={cn(SHELL_FRAME, "min-h-dvh")} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
+      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
@@ -207,6 +207,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 aria-controls="ke-nav-drawer"
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  // Marketing pages open the drawer. A desk follows the link into /menu.
+                  if (`${deskShell}` === "desk") return;
                   e.preventDefault();
                   e.stopPropagation();
                   setOpen(true);

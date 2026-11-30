@@ -22,7 +22,7 @@ export function ShellLite({
   const chrome = useRoleChrome();
   const signedIn = Boolean(user) || (chrome.signedIn && !chrome.pending && !chrome.guestView);
   return (
-    <div data-ke="shell-frame" data-ke-shell="desk" data-ke-compact="" className="flex min-h-dvh w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg">
+    <div data-ke="shell-frame" data-ke-shell="desk" data-ke-compact="" className="flex w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg">
       <header className="ke-site-header sticky top-0 z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md">
         <DeskHeaderChrome homeTo="/" locale={locale} showForDaycares={!signedIn} signedIn={signedIn} />
       </header>

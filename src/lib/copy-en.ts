@@ -4004,6 +4004,8 @@ export const en = {
     topRatedRuleSafety: "No upheld safety report in the last 12 months",
 
     msv2FindNear: "Find child care near you",
+    msv2PillTitle: "Find licensed daycares",
+    msv2PillHint: "City or postal code · Age · Start date",
     msv2All: "All",
     msv2Centres: "Centres",
     msv2Homes: "Home daycares",

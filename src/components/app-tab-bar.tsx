@@ -22,7 +22,7 @@ import { createAppTabOwnership } from "@/lib/app-tab-ownership";
 const tabOwnership = createAppTabOwnership();
 
 /**
- * One tab set per desk, on the phone pill and the tablet rail.
+ * One tab set per desk, on the bottom bar at every width.
  * Guest: Explore, Saved, For daycares, Help, Sign in.
  * Parent: Explore, Saved, Tours, Messages, Me.
  * Daycare: Today, Calendar, Listings, Messages, Menu.
@@ -107,7 +107,7 @@ export function AppTabBar() {
       >
         <div
           className={cn(
-            "mx-auto grid max-w-lg gap-x-[8px] px-1 pt-1 md:max-w-3xl",
+            "mx-auto grid w-full max-w-none gap-x-[8px] px-1 pt-1",
             storeTabs || staffDesk
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5

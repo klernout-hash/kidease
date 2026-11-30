@@ -4019,6 +4019,8 @@ export const fr = {
     topRatedRuleSafety: "Aucun signalement de sécurité retenu sur les 12 derniers mois",
 
     msv2FindNear: "Trouvez une garderie près de chez vous",
+    msv2PillTitle: "Trouvez des garderies autorisées",
+    msv2PillHint: "Ville ou code postal · Âge · Date de début",
     msv2All: "Tout",
     msv2Centres: "Centres",
     msv2Homes: "Garderies en milieu familial",

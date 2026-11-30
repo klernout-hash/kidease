@@ -167,9 +167,11 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   // The old 1024px -> 880px step is gone: 900+ covers it.
   assert.doesNotMatch(css, /\.ke-page \{\s*max-width: 880px/);
   assert.doesNotMatch(css, /max-width: 880px/);
-  // Same tabs on a tablet in either pose: a floating side rail. Phones keep the bottom pill.
-  assert.match(css, /@media \(min-width: 700px\) and \(min-height: 600px\) \{[\s\S]*\[data-ke="app-tab-bar"\][\s\S]*flex-direction: column/);
-  assert.match(css, /\[data-ke="shell-frame"\]:has\(> \[data-ke="app-tab-bar"\]\)/);
+  // Same tabs at every width: a floating bar along the bottom. No side rail.
+  assert.match(css, /\[data-ke="app-tab-bar"\] \{\s*position: fixed;[\s\S]*?bottom: 0;/);
+  assert.doesNotMatch(css, /--ke-rail-slot/);
+  assert.doesNotMatch(css, /\[data-ke="app-tab-bar"\] > div \{[^}]*flex-direction:\s*column/);
+  assert.match(src("src/components/shell.tsx"), /ke-tab-pad/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*html\[data-channel="app"\] \[data-ke="app-tab-bar"\],/);
   assert.doesNotMatch(css, /orientation:\s*(landscape|portrait)/);
   const bar = src("src/components/app-tab-bar.tsx");

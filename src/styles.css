@@ -188,15 +188,9 @@
     display: block !important;
     pointer-events: auto !important;
   }
-  /* Same layer as the rule above, so a phone keyboard can hide the bar.
-     The side rail (700×600) stays, because it sits beside the keyboard. */
+  /* Same layer as the rule above, so the keyboard can hide the bottom bar at every width. */
   html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
     display: none !important;
-  }
-  @media (min-width: 700px) and (min-height: 600px) {
-    html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
-      display: block !important;
-    }
   }
   html[data-desk="1"] .ke-home-app.ke-app-only {
     display: block !important;
@@ -2650,8 +2644,8 @@ select.ke-lang-select.ke-header-chrome {
   font-size: 11px;
 }
 
-/* The public website keeps its own widths. The app fills the window beside the
-   side rail. Forms keep their own max-w-lg / max-w-3xl. */
+/* The public website keeps its own widths. Desk pages fill the window above the
+   bottom tab bar. Forms keep their own max-w-lg / max-w-3xl. */
 .ke-page {
   width: 100%;
 }
@@ -2672,6 +2666,12 @@ html[data-channel="app"]:not([data-channel="website"]) [data-ke="search-split"]:
 @media (min-width: 900px) {
   html[data-channel="app"] [data-ke="search-split"] {
     column-gap: 2rem;
+  }
+  /* The first column ends just before the window's middle, so a fold crease
+     stays in the gap after the side nav rail is gone. A right safe area no
+     longer shifts two equal columns off that line. */
+  html[data-channel="app"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) {
+    grid-template-columns: minmax(0, calc(50vw - 1rem)) minmax(0, 1fr);
   }
 }
 /* List plus detail from a tablet width up. The website at 1280 and wider
@@ -3150,23 +3150,14 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 #main-content:has(> [data-ke-compact]) {
   flex-grow: 0;
 }
+[data-ke="shell-frame"][data-ke-compact] {
+  min-height: 100dvh;
+}
 [data-ke-compact]:not(:has(> [data-ke="menu-content"] .ke-above-tabs)) > [data-ke="app-tab-bar"] {
   position: sticky;
+  bottom: 0;
+  margin-top: auto;
   flex-shrink: 0;
-}
-/* A short menu used to leave the sticky bar in the middle of the screen. */
-@media (max-width: 699px), (max-height: 599px) {
-  html[data-channel="app"] [data-ke="app-tab-bar"] {
-    position: fixed !important;
-    top: auto !important;
-    bottom: 0 !important;
-    left: var(--ke-safe-left, env(safe-area-inset-left, 0px));
-    right: var(--ke-safe-right, env(safe-area-inset-right, 0px));
-    width: auto;
-  }
-  html[data-channel="app"] [data-ke="menu-content"] {
-    padding-bottom: calc(6.5rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
 }
 html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .ke-help-bot {
   padding-block-end: max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
@@ -3174,98 +3165,22 @@ html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .
 html[data-channel="app"] [data-ke="menu-content"]:has(.ke-above-tabs) {
   padding-block-end: calc(4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
-@media (min-width: 700px) and (min-height: 600px) {
-  html[data-channel="app"] {
-    --ke-rail-w: 5.5rem;
-    --ke-rail-slot: calc(0.75rem + var(--ke-rail-w) + 0.75rem + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] {
-    top: 0;
-    bottom: 0;
-    right: auto;
-    left: 0;
-    width: var(--ke-rail-slot);
-    border: 0;
-    padding: calc(0.75rem + var(--ke-safe-top, env(safe-area-inset-top, 0px))) 0.75rem calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) calc(0.75rem + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-    overflow: visible;
-    background: transparent;
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] > div {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.35rem;
-    width: var(--ke-rail-w);
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    margin: 0;
-    overflow-y: auto;
-    border-radius: 1.75rem;
-    background: #fff;
-    box-shadow: var(--shadow-2);
-    grid-template-columns: none !important;
-    padding: 0.85rem 0.2rem 0.7rem;
-  }
-  /* Typing does not hide the rail: it is beside the keyboard, not under it. */
-  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
-    display: block !important;
-  }
-  /* Only frames that own a bar make room for it (/login and 2FA have none). */
-  html[data-channel="app"] [data-ke="shell-frame"]:has(> [data-ke="app-tab-bar"]) {
-    padding-left: var(--ke-rail-slot);
-  }
-  html[data-channel="app"] [data-ke="listing-sticky-bar"] {
-    position: fixed !important;
-    left: var(--ke-rail-slot);
-    right: 0;
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
-  }
-  html[data-channel="app"] :is(.ke-menu-main, .ke-listing-page, [data-ke="claim-page"], [data-ke="help-page"]) {
-    max-width: none !important;
-    width: 100%;
-  }
-  html[data-channel="app"] [data-ke="desk-layout"] {
-    flex-direction: column;
-  }
-  html[data-channel="app"] [data-ke="desk-layout"] > aside {
-    width: 100%;
-    max-width: none;
-    position: static;
-    max-height: none;
-  }
-  html[data-channel="app"] [data-ke="desk-desktop-nav"] {
-    display: none;
-  }
-  /* The rail replaces the bottom bar: no bottom clearance for it. */
-  html[data-channel="app"] .ke-tab-pad {
-    padding-bottom: 0;
-  }
-  html[data-channel="app"] [data-ke-viewport="inbox"] > [data-ke="shell-content"] {
-    padding-bottom: 0;
-  }
-  html[data-channel="app"] .ke-page::after {
-    height: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  html[data-channel="app"] .ke-page.ke-provider-page {
-    padding-block-end: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
-  html[data-channel="app"] [data-ke="cookie-consent"] {
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
-  html[data-channel="app"] .ke-above-tabs {
-    bottom: var(--ke-keyboard, 0px);
-  }
-  html[data-channel="app"] [data-ke="push-explain"] {
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
-  /* Compact screens make the bottom bar sticky; the landscape rail stays fixed at the side. */
-  html[data-channel="app"] [data-ke-compact] > [data-ke="app-tab-bar"] {
-    position: fixed !important;
-  }
+/* Desk pages fill the window. The tab bar stays the bottom pill at every width. */
+html[data-channel="app"] :is(.ke-menu-main, .ke-listing-page, [data-ke="claim-page"], [data-ke="help-page"]) {
+  max-width: none !important;
+  width: 100%;
+}
+html[data-channel="app"] [data-ke="desk-layout"] {
+  flex-direction: column;
+}
+html[data-channel="app"] [data-ke="desk-layout"] > aside {
+  width: 100%;
+  max-width: none;
+  position: static;
+  max-height: none;
+}
+html[data-channel="app"] [data-ke="desk-desktop-nav"] {
+  display: none;
 }
 html[data-channel="app"] .ke-page:not(:where([data-ke-compact] *))::after,
 html[data-runtime="native"] .ke-page:not(:where([data-ke-compact] *))::after {

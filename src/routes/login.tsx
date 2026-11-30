@@ -977,7 +977,7 @@ export function LoginScreen({
         className="mx-auto grid w-full min-w-0 max-w-5xl items-stretch overflow-x-hidden lg:grid-cols-2"
         data-ke="login-split"
       >
-        <div className="relative hidden min-h-[28rem] min-w-0 overflow-hidden lg:sticky lg:top-[4.5rem] lg:block lg:h-[calc(100dvh-8rem)]">
+        <div className="relative hidden min-w-0 overflow-hidden lg:block lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-8rem)]">
           <img
             src="/photos/welcome.jpg"
             alt=""

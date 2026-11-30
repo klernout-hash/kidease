@@ -211,21 +211,41 @@ export function MobileSearchHome({
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
-        <button
-          type="button"
-          data-ke="msv2-pill"
-          data-search-entry=""
-          data-tour="search-where"
-          className="flex min-h-14 w-full touch-manipulation items-center gap-3 rounded-full bg-bg px-4 text-left shadow-card ring-1 ring-border"
-          onClick={(event) => {
-            event.currentTarget.focus({ preventScroll: true });
-            setDraft((current) => ({ ...current, km: radiusKm }));
-            setOpen(true);
-          }}
-        >
-          <Search className="size-5 shrink-0 text-fg" strokeWidth={2.4} aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-center text-base font-semibold text-fg">{t("msv2FindNear")}</span>
-        </button>
+        <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border">
+          <button
+            type="button"
+            data-ke="msv2-pill"
+            data-search-entry=""
+            data-tour="search-where"
+            className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-left"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setDraft((current) => ({ ...current, km: radiusKm }));
+              setOpen(true);
+            }}
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1A3790] text-white" aria-hidden="true">
+              <Search className="size-5" strokeWidth={2.4} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="sr-only">{t("msv2FindNear")}</span>
+              <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
+              <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted">{t("msv2PillHint")}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            data-ke="msv2-home-filters"
+            className="grid size-11 min-h-11 min-w-11 shrink-0 touch-manipulation place-items-center rounded-full text-[#1A3790] ring-1 ring-border"
+            aria-label={t("filters")}
+            onClick={() => {
+              setDraft((current) => ({ ...current, km: radiusKm }));
+              setOpen(true);
+            }}
+          >
+            <SlidersHorizontal className="size-5" aria-hidden="true" />
+          </button>
+        </div>
         <div
           data-ke="msv2-categories"
           className="mt-2 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

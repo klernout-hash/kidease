@@ -136,7 +136,7 @@ async function compactSurfaceSpacingSmoke(browser, base) {
             let end = node.getBoundingClientRect().bottom;
             if (!wideLogin && !visible(footer)) {
               // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
-              // The landscape app rail spans the full height at the side: it is not a bottom bar.
+              // The tab bar is a short bar along the bottom at every width.
               if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5) {
                 end = tabs.getBoundingClientRect().top;
               } else if (document.scrollingElement.scrollHeight <= innerHeight) {
@@ -2128,11 +2128,11 @@ async function runSignedInSessions(page, base) {
     await gotoSettled(page, new URL("/?app=1", base).href);
     const govTabs = page.locator('[data-ke="app-tab-bar"][data-bar="government"] > div');
     await govTabs.waitFor({ state: "visible", timeout: timeoutMs });
-    for (const [pose, width, height, rail] of [
-      ["phone", 390, 844, false],
-      ["tablet-portrait", 820, 1180, true],
-      ["tablet-rail", 960, 800, true],
-      ["phone-return", 390, 844, false],
+    for (const [pose, width, height] of [
+      ["phone", 390, 844],
+      ["tablet-portrait", 820, 1180],
+      ["tablet-wide", 960, 800],
+      ["phone-return", 390, 844],
     ]) {
       await page.setViewportSize({ width, height });
       const layout = await govTabs.evaluate((bar) => {
@@ -2151,7 +2151,7 @@ async function runSignedInSessions(page, base) {
       });
       record(`gov-app-tabs-${pose}`,
         layout.ids === "overview,centres,inspections,reports,menu" && layout.touchTargets &&
-          (rail ? layout.display === "flex" && layout.stacked : layout.display === "grid" && layout.columns === 5 && layout.centered),
+          layout.display === "grid" && layout.columns === 5 && layout.centered && !layout.stacked,
         { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {

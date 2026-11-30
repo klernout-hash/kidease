@@ -274,6 +274,15 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         <ResumeVisitCard quiet />
       </div>
       <ExploreAgeTiles />
+      <div className="mx-auto mt-4 hidden w-full max-w-[960px] [[data-desk=1]_&]:block" data-ke="home-care-types">
+        <HomeCareTypeRow
+          compact
+          toSearch
+          selected={homeType}
+          onSelect={setHomeCareType}
+          city={origin.label}
+        />
+      </div>
       <HeroClaimStrip />
 
       {featuredReady && strip.liveCount > 0 ? (

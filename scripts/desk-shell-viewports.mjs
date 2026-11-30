@@ -1,15 +1,14 @@
 /**
  * Desk routes keep one shell at phone, tablet, and wide landscape sizes.
- * Old chrome (second menu, government menu bar, marketing home) must not show.
- * The shell header keeps the language switch and the Menu control.
+ * The five tabs stay a bottom bar at every width. Old header chrome must not show.
  */
 
 const VIEWPORTS = [
-  { name: "phone-390", width: 390, height: 844, rail: false },
-  { name: "phone-402", width: 402, height: 874, rail: false },
-  { name: "tablet-portrait", width: 744, height: 1133, rail: true },
-  { name: "tablet-landscape", width: 1133, height: 744, rail: true },
-  { name: "wide-landscape", width: 1920, height: 1200, rail: true },
+  { name: "phone-390", width: 390, height: 844 },
+  { name: "phone-402", width: 402, height: 874 },
+  { name: "tablet-portrait", width: 744, height: 1133 },
+  { name: "tablet-landscape", width: 1133, height: 744 },
+  { name: "wide-landscape", width: 1920, height: 1200 },
 ];
 
 const ROUTES = [
@@ -38,7 +37,7 @@ export async function runDeskShellPass(browser, base) {
           problems.push(`${label} status ${res?.status()}`);
           continue;
         }
-        const found = await page.evaluate((rail) => {
+        const found = await page.evaluate(() => {
           window.dispatchEvent(new Event("resize"));
           const root = document.documentElement;
           const notes = [];
@@ -55,12 +54,8 @@ export async function runDeskShellPass(browser, base) {
             const box = bar.getBoundingClientRect();
             const style = getComputedStyle(bar);
             if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
-            else if (rail) {
-              if (box.width > 160 || box.height < window.innerHeight * 0.7 || box.left > 24) {
-                notes.push(`not a side rail ${Math.round(box.width)}x${Math.round(box.height)} at ${Math.round(box.left)}`);
-              }
-            } else if (box.bottom < window.innerHeight - 2 || box.width < window.innerWidth * 0.8) {
-              notes.push(`not a bottom bar bottom=${Math.round(box.bottom)} width=${Math.round(box.width)}`);
+            else if (box.height > window.innerHeight * 0.5 || box.bottom < window.innerHeight - 2 || box.width < window.innerWidth * 0.8) {
+              notes.push(`not a bottom bar bottom=${Math.round(box.bottom)} width=${Math.round(box.width)} height=${Math.round(box.height)}`);
             }
           }
           const old = ["desk-desktop-nav", "gov-menu"];
@@ -82,17 +77,16 @@ export async function runDeskShellPass(browser, base) {
           if (path === "/menu" || path === "/help" || path === "/claim") {
             const main = document.querySelector("main");
             const mainBox = main ? main.getBoundingClientRect() : null;
-            const railW = rail && bar ? bar.getBoundingClientRect().width : 0;
-            if (mainBox && mainBox.width < window.innerWidth - railW - 80) notes.push(`narrow ${Math.round(mainBox.width)}`);
+            if (mainBox && mainBox.width < window.innerWidth - 80) notes.push(`narrow ${Math.round(mainBox.width)}`);
           }
           if (!login && bar) {
             const box = bar.getBoundingClientRect();
-            if (!rail && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
+            if (box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");
           return notes;
-        }, vp.rail);
+        });
         for (const note of found) problems.push(`${label} ${note}`);
       } catch (err) {
         problems.push(`${label} ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);

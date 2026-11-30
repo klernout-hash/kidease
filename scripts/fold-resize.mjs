@@ -6,7 +6,7 @@
  *
  * iPhone Duo: Apple has not published point sizes. The simulator figures that
  * third parties report (DUO_POSES in store-viewports.mjs) are added to the
- * sweep, and runDuoPass checks each pose (safe strip, rail, split map, crease)
+ * sweep, and runDuoPass checks each pose (safe strip, bottom bar, split map, crease)
  * and a fold, unfold, rotate sequence on one page load.
  */
 import { DUO_CREASE_X, DUO_POSES } from "./store-viewports.mjs";
@@ -47,7 +47,7 @@ function expectedShape(width, height) {
 }
 
 function pageCap(width) {
-  // App pages fill the window. The side rail insets tablet content in the shell.
+  // App pages fill the window above the bottom tab bar.
   return width;
 }
 
@@ -348,7 +348,7 @@ async function readSplit(page) {
 /**
  * iPhone Duo poses (T2). Each pose: no sideways scroll, no control under the
  * side strip, the right navigation, and on the inner display the full-width
- * column, the side rail and the list plus map with the crease in the gap.
+ * column, the bottom tab bar and the list plus map with the crease in the gap.
  * Then fold, unfold and rotate on one page load.
  */
 export async function runDuoPass(browser, base) {
@@ -392,12 +392,11 @@ export async function runDuoPass(browser, base) {
         for (const note of m.notes) problems.push(`${label} ${note}`);
         if (m.channel !== "app") problems.push(`${label} channel ${m.channel || "missing"}`);
         if (inner) {
-          // The rail (5.5rem) and the side strip take their share; the column fills the rest instead of stopping at 720.
-          const rail = m.bar && hasTabs ? m.bar.width : 0;
-          const room = m.W - rail - pose.safe.left - pose.safe.right;
+          // The side strip takes its share. The column fills the rest instead of stopping at 720.
+          const room = m.W - pose.safe.left - pose.safe.right;
           if (widthPage && m.pageWidth != null && m.pageWidth < Math.min(860, room - 2)) problems.push(`${label} page ${m.pageWidth}<${Math.min(860, Math.round(room - 2))}`);
-          if (hasTabs && (!m.bar || m.bar.height <= 300 || m.bar.width > 100)) {
-            problems.push(`${label} rail ${m.bar ? `${Math.round(m.bar.width)}x${Math.round(m.bar.height)}` : "hidden"}`);
+          if (hasTabs && (!m.bar || m.bar.height < 30 || m.bar.height > 200 || m.bar.bottom < m.H - pose.safe.bottom - 1)) {
+            problems.push(`${label} bottom-bar ${m.bar ? `${Math.round(m.bar.top)}-${Math.round(m.bar.bottom)} ${Math.round(m.bar.width)}x${Math.round(m.bar.height)}` : "hidden"}`);
           }
           if (bare === "/search") {
             const split = await readSplit(page);
@@ -405,7 +404,7 @@ export async function runDuoPass(browser, base) {
             else {
               const lo = DUO_CREASE_X - 20;
               const hi = DUO_CREASE_X + 20;
-              seen.push(`${pose.name}${path} gap ${Math.round(split.listRight)}-${Math.round(split.mapLeft)} page ${m.pageWidth} rail ${m.bar ? Math.round(m.bar.width) : 0}`);
+              seen.push(`${pose.name}${path} gap ${Math.round(split.listRight)}-${Math.round(split.mapLeft)} page ${m.pageWidth} bar ${m.bar ? Math.round(m.bar.height) : 0}`);
               if (split.listRight > hi || split.mapLeft < lo || split.mapLeft <= split.listRight) {
                 problems.push(`${label} crease gap ${Math.round(split.listRight)}-${Math.round(split.mapLeft)} misses ${DUO_CREASE_X}`);
               }
