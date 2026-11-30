@@ -32,7 +32,7 @@ function HelpLauncher() {
             aria-label={t("helpBot")}
             {...buttonProps}
           >
-            <CircleHelp className="size-6" aria-hidden="true" />
+            <CircleHelp width={44} className="size-6" style={{ maxWidth: 44 }} aria-hidden="true" />
             <span className="max-w-[4.75rem] max-lg:sr-only pointer-coarse:sr-only whitespace-normal text-center text-[12px] font-semibold leading-tight text-primary">
               {t("helpBot")}
             </span>

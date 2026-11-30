@@ -563,7 +563,7 @@ function SearchSheet({
       data-ke="msv2-sheet"
       data-step={draft.step}
       className={cn(
-        "msv2-dialog fixed inset-0 z-50 m-0 h-dvh w-full max-w-none rounded-none border-0 bg-transparent p-0 text-fg shadow-none",
+        "msv2-dialog ke-safe-x fixed inset-0 z-50 m-0 h-dvh w-full max-w-none rounded-none border-0 bg-transparent p-0 text-fg shadow-none",
         reduce ? "motion-reduce:transition-opacity" : "transition-transform duration-300",
       )}
       onCancel={(event) => {
