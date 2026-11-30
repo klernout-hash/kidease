@@ -162,6 +162,15 @@ html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
 html[data-desk="1"] [data-ke="home-live-strip"] {
   display: none !important;
 }
+html[data-desk="1"] [data-ke="desk-continue"] {
+  display: inline-flex !important;
+  justify-content: center;
+  width: 100%;
+  margin-top: 8px;
+  color: #2b4fd8;
+  font-size: 14px;
+  font-weight: 700;
+}
 html[data-desk="1"] [data-ke="app-tab-bar"] > div {
   height: 68px;
   border-radius: 26px;
