@@ -3131,9 +3131,31 @@ html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore
   display: none !important;
 }
 @media (min-width: 700px) {
+  /* The work header replaces the logo row. The account photo stays visible. */
   html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
-    display: none;
+    position: absolute;
+    top: 0.35rem;
+    right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+    z-index: 30;
+    width: auto;
+    height: auto;
+    padding: 0;
+    pointer-events: none;
   }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]),
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
+    display: none !important;
+  }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] {
+    pointer-events: auto;
+    display: grid;
+  }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-work-header"] {
+    padding-right: 3.75rem;
+  }
+}
+html[data-desk="1"] main:has([data-ke="parent-signup"]) > div {
+  padding-bottom: 0.5rem;
 }
 html[data-desk="1"] [data-ke="desk-layout"] > aside {
   position: absolute;
