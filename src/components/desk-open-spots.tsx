@@ -6,7 +6,14 @@ import { useCopy } from "@/lib/use-copy";
 import type { DaycareCard as Card } from "@/lib/types";
 
 function hasCataloguePhoto(item: Card): boolean {
-  return (item.photos || []).some((src) => src.includes("https://media.kidease.ca/photos/"));
+  return (item.photos || []).some((src) => {
+    try {
+      const url = new URL(src);
+      return url.protocol === "https:" && url.hostname === "media.kidease.ca" && url.pathname.startsWith("/photos/");
+    } catch {
+      return false;
+    }
+  });
 }
 
 /**
