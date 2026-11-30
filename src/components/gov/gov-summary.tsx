@@ -40,6 +40,15 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
         </ul>
       ) : <p className="text-sm text-muted" role="status">{unavailable}</p>}
 
+      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
+        <h3 className="font-display text-lg">{fr ? "Places par âge" : "Spaces by age"}</h3>
+        <p className="mt-2 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>
+      </section>
+      <section className="mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-inspections">
+        <h3 className="font-display text-lg">{fr ? "Inspections" : "Inspections"}</h3>
+        <p className="mt-2 text-sm text-muted">{fr ? "Aucune inspection à afficher." : "No inspections to show."}</p>
+      </section>
+
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-attention-queue">
           <h3 className="font-display text-lg">{fr ? "À traiter" : "Needs attention"}</h3>

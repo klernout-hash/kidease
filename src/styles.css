@@ -3277,8 +3277,8 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
-    aspect-ratio: 4 / 3 !important;
-    max-height: 188px !important;
+    aspect-ratio: 16 / 10 !important;
+    max-height: 80px !important;
     overflow: hidden;
     background: #e7eef8;
   }
@@ -3349,10 +3349,19 @@ html[data-desk="1"] [data-ke="photo-fallback"] a {
   }
   html[data-desk="1"] [data-ke="msv2-when-body"] > * {
     margin-top: 0 !important;
-    margin-bottom: 0.2rem !important;
+    margin-bottom: 0 !important;
   }
-  html[data-desk="1"] [data-ke="msv2-when-body"] {
-    padding-bottom: 3rem;
+  html[data-desk="1"] [data-ke="msv2-calendar"] .mt-2,
+  html[data-desk="1"] [data-ke="msv2-calendar"] .py-1 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-calendar"] button.size-11 {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
   }
 }
 html[data-desk="1"] [data-ke="msv2-open"] [data-ke="where-destinations"] ul {

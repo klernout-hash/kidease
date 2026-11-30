@@ -238,11 +238,14 @@ export function BuildingPhoto({
   const paint = listingImageSrcAttribute(delivered);
   if (broken || !paint) {
     return (
-      <ListingPhotoFallback
-        claim={claim}
-        className={className}
-        style={photoFrameFallbackStyle(className, width, height)}
-      />
+      <span className={cn("relative block overflow-hidden", className)}>
+        <img alt="" className="invisible absolute inset-0" />
+        <ListingPhotoFallback
+          claim={claim}
+          className="absolute inset-0 size-full"
+          style={photoFrameFallbackStyle(className, width, height)}
+        />
+      </span>
     );
   }
 
@@ -259,7 +262,7 @@ export function BuildingPhoto({
         alt={_alt}
         aria-hidden={_alt ? undefined : true}
         data-ke-photo={loaded ? "ok" : "pending"}
-        className="ke-photo relative size-full object-cover text-transparent"
+        className="ke-photo size-full bg-surface-2 object-cover text-transparent relative"
         loading={priority || eager ? "eager" : "lazy"}
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : eager ? "auto" : "low"}

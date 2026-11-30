@@ -710,7 +710,7 @@ function SearchSheet({
                 />
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-2 max-[699px]:flex-nowrap max-[699px]:overflow-x-auto" data-ke="msv2-schedule">
+            <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-schedule">
               {SCHEDULES.map((id) => (
                 <Chip
                   key={id}
@@ -872,7 +872,7 @@ function StepCard({
     );
   }
   return (
-    <section data-ke="msv2-open" className="min-h-0 w-full max-h-[calc(100%-8.5rem)] shrink overflow-y-auto rounded-[1.5rem] bg-white p-4 shadow-card" aria-labelledby={titleId}>
+    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card" aria-labelledby={titleId}>
       <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>

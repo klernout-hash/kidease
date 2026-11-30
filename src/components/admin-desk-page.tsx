@@ -411,7 +411,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     return [...listed, ...qaFixtureRows.filter((row) => !seen.has(row.daycareId))];
   }, [listed, qaFixtureRows, showQaFixtures]);
   const counts = useMemo(() => tallyAdminCentreStats(staffCentres), [staffCentres]);
-  const showQueueTools = String(stat) === "waiting";
+  const showQueueTools = search.stat === "waiting";
 
   const activityKind = parseAdminActivityKind(search.kind);
   const peopleRole = search.role === "parent" || search.role === "provider" ? search.role : "all";

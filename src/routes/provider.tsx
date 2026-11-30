@@ -848,7 +848,7 @@ export function ProviderPage() {
       ) : null}
       {/* What needs doing first, then check-in, then records and settings folded under one heading. */}
       {desk === "today" && !hostToday && !staffDesk && deskListings.length > 0 ? <ChildCheckinDesk /> : null}
-      {desk === "today" && !staffDesk && deskListings.length > 0 ? (
+      {desk === "today" && !hostToday && !staffDesk && deskListings.length > 0 ? (
         <TodayMore locale={locale === "fr" ? "fr" : "en"}>
           <AuditDeskLink locale={locale === "fr" ? "fr" : "en"} />
           <StoriesDeskLink />
