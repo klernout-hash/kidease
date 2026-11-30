@@ -46,7 +46,7 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
     if (index === 0) {
       const words = displayCentreName(item.name).split(/\s+/).filter(Boolean);
       const label = words[1] === "&" && words[2] ? words.slice(0, 3).join(" ") : words.slice(0, 2).join(" ");
-      pills.push({ id: `${id}-name`, x, y: Math.max(18, y - 8), label, kind: "sel" });
+      pills.push({ id: `${id}-name`, x, y: Math.min(40, Math.max(22, y - 8)), label, kind: "sel" });
     }
     if (vacancy.kind === "open" && vacancy.spots > 0) {
       pills.push({ id: `${id}-open`, x, y, label: `${vacancy.spots} ${openWord}`, kind: vacancy.spots > 1 ? "open" : "few" });

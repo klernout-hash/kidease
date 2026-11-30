@@ -3105,6 +3105,22 @@ html[data-desk="1"] [data-ke="home-eyebrow"] {
 html[data-desk="1"] [data-ke="home-search-hero"] > .ke-gutter {
   padding-bottom: 0.35rem;
 }
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-eyebrow"],
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-tagline"],
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore-headline"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="desk-layout"] > aside {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 html[data-desk="1"]:has([data-ke="app-tab-bar"]) .ke-help-bot {
   display: none;
 }
@@ -3173,20 +3189,24 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
     width: 100%;
     border-radius: 1rem;
   }
+  html[data-desk="1"] [data-ke="home-claim-strip"] {
+    display: none;
+  }
   html[data-desk="1"] [data-ke="desk-map"] {
-    height: 3rem;
+    height: 3.5rem !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
-    aspect-ratio: 16 / 8;
-    max-height: 6.4rem;
+    aspect-ratio: 16 / 9;
+    max-height: 8.25rem !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"] article {
     min-width: 0;
     overflow: hidden;
   }
   html[data-desk="1"] [data-ke="desk-spots"] h3 {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    padding-right: 0.35rem;
   }
 }
 html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] .ke-unclaimed-mark,

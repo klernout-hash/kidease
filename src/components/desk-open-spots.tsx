@@ -24,7 +24,7 @@ export function DeskOpenSpots({
   const searchHref = `${localePath("/search", locale)}${city ? `?q=${encodeURIComponent(city)}` : ""}`;
   return (
     <section data-ke="desk-spots" data-phone-map="0" className="pb-2">
-      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.6rem] ring-1 ring-border min-[700px]:h-[10.5rem] min-[1100px]:h-[3rem]" data-ke="desk-map">
+      <div className="relative mb-3 h-[9.5rem] overflow-hidden rounded-[1.6rem] ring-1 ring-border min-[700px]:h-[10.5rem] min-[1100px]:h-14" data-ke="desk-map">
         <DeskSpotMap items={rows} />
         <a
           href={searchHref}
