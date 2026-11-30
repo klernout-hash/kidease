@@ -9,9 +9,10 @@ import { e2eLoopbackFixtureRequest } from "@/lib/server/e2e-fixture.server";
  */
 const PASSWORD = "E2e-role-fixture-pass-1";
 
-function emailFor(role: "parent" | "provider" | "admin" | "government", paid: boolean) {
+function emailFor(role: "parent" | "provider" | "staff" | "admin" | "government", paid: boolean) {
   if (role === "admin") return "kyle@kidease.ca";
   if (role === "government") return "e2e-government@kidease.test";
+  if (role === "staff") return "e2e-staff@kidease.test";
   const side = role === "provider" ? "provider" : "parent";
   return paid ? `e2e-${side}-paid@kidease.test` : `e2e-${side}@kidease.test`;
 }
@@ -25,7 +26,15 @@ async function seed(request: Request) {
     body = {};
   }
   const role =
-    body.role === "provider" ? "provider" : body.role === "admin" ? "admin" : body.role === "government" ? "government" : "parent";
+    body.role === "provider"
+      ? "provider"
+      : body.role === "staff"
+        ? "staff"
+        : body.role === "admin"
+          ? "admin"
+          : body.role === "government"
+            ? "government"
+            : "parent";
   const paid = Boolean(body.paid);
   const paidBills = Boolean(body.paidBills);
   const activity = Boolean(body.activity);
@@ -44,7 +53,7 @@ async function seed(request: Request) {
     body: {
       email,
       password: PASSWORD,
-      name: role === "provider" ? "E2E Daycare" : role === "admin" ? "Kyle" : role === "government" ? "E2E Government" : "E2E Parent",
+      name: role === "provider" ? "E2E Daycare" : role === "staff" ? "E2E Staff" : role === "admin" ? "Kyle" : role === "government" ? "E2E Government" : "E2E Parent",
     },
     headers,
     asResponse: true,
@@ -68,8 +77,8 @@ async function seed(request: Request) {
     await sql`delete from onboarding_progress where user_id = ${userId}`.catch(() => undefined);
   }
   await sql`
-    insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role})
-    on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role}
+    insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role === "staff" ? "provider" : role})
+    on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role === "staff" ? "provider" : role}
   `;
   if (role === "government") {
     await sql`
@@ -363,7 +372,30 @@ async function seed(request: Request) {
   if (paidBills && (role === "parent" || role === "provider")) {
     await seedTaxReceiptFixtures(sql, userId, role);
   }
-  if (role !== "admin") return response;
+  if (role === "staff") {
+    const slug = "e2e-centre";
+    const daycareId = "e2e-e2e-centre".slice(0, 40);
+    await sql`
+      insert into daycares (
+        id, slug, name, city, province, postal_code, lat, lng, age_min_months, age_max_months, photos
+      ) values (
+        ${daycareId}, ${slug}, ${"E2E Centre"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+        ${49.8951}, ${-97.1384}, ${6}, ${72}, ${""}
+      )
+      on conflict (slug) do update set name = excluded.name
+    `.catch(() => undefined);
+    const rows = await sql<{ id: string }>`select id from daycares where slug = ${slug} limit 1`.catch(() => []);
+    const id = rows[0]?.id;
+    if (id) {
+      await sql`delete from provider_daycares where user_id = ${userId}`.catch(() => undefined);
+      await sql`
+        insert into centre_members (id, daycare_id, user_id, role, status)
+        values ('e2e-staff-member', ${id}, ${userId}, 'staff', 'active')
+        on conflict (id) do update set role = 'staff', status = 'active', user_id = ${userId}, daycare_id = ${id}
+      `.catch(() => undefined);
+    }
+  }
+  if (role !== "admin" && role !== "government") return response;
   const { stepUpSecret } = await import("@/lib/server/step-up-secret");
   const secret = stepUpSecret(process.env);
   if (!secret) return response;

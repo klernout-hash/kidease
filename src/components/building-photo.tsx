@@ -210,17 +210,20 @@ export function BuildingPhoto({
   useEffect(() => {
     const node = ref.current;
     if (!node || broken) return;
-    if (node.complete && node.naturalWidth > 0) {
-      setLoaded(true);
-      return;
-    }
-    // Eager heroes can 404 before hydrate; onError does not replay.
-    // Lazy cards often report complete + naturalWidth 0 before fetch starts,
-    // so they wait for onError / onLoad instead of being marked broken.
-    if ((eager || priority) && node.complete && node.naturalWidth === 0 && node.getAttribute("src")) {
-      fail();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const mark = () => {
+      if (node.naturalWidth > 0) setLoaded(true);
+    };
+    mark();
+    node.addEventListener("load", mark);
+    // A cached image can finish before React attaches onLoad. Guest Explore
+    // was leaving those JPEGs invisible. Parent, loaded second, saw the cache.
+    const timer = window.setInterval(mark, 200);
+    const stop = window.setTimeout(() => window.clearInterval(timer), 5000);
+    return () => {
+      node.removeEventListener("load", mark);
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+    };
   }, [cur, skipTransform, broken, delivered]);
 
   const paint = listingImageSrcAttribute(delivered);

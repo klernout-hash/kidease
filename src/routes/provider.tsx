@@ -650,6 +650,9 @@ export function ProviderPage() {
     >
       {/* P3-5: inline in the content column, never under the rail or system bars. */}
       <HealthSecondFactorBanner />
+      {desk === "today" && deskListings[0]?.name ? (
+        <p className="mb-1 text-base font-semibold" data-ke="centre-name">{deskListings[0].name}</p>
+      ) : null}
       <Suspense fallback={
         <div role="status" aria-live="polite" aria-label={t("loading")}>
           <DeskSkeleton />
