@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, CircleX, ChevronRight } from "lucide-react";
+import { CircleAlert, CircleCheck, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HEALTHY_PHOTO_COUNT, type HealthCheck, type HealthCheckId, type ProfileHealth } from "@/lib/profile-health";
 
@@ -48,7 +48,7 @@ export function bandLabel(health: ProfileHealth, locale: Locale): string {
   return health.band === "ready" ? c.ready : health.band === "almost" ? c.almost : c.needs;
 }
 
-const RING_COLOR = { ready: "var(--color-ok)", almost: "var(--color-warn)", needs_work: "var(--color-danger)" } as const;
+const RING_COLOR = { ready: "var(--color-ok)", almost: "var(--color-warn)", needs_work: "#2B4FD8" } as const;
 
 export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealth; locale: Locale; size?: number }) {
   const r = size / 2 - 4;
@@ -76,7 +76,7 @@ export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealt
       <span
         className={cn(
           "mt-0.5 text-xs font-medium",
-          health.band === "ready" ? "text-ok" : health.band === "almost" ? "text-warn" : "text-danger",
+          health.band === "ready" ? "text-ok" : health.band === "almost" ? "text-warn" : "text-[#1A3790]",
         )}
       >
         {bandLabel(health, locale)}
@@ -87,8 +87,7 @@ export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealt
 
 function CheckIcon({ check }: { check: HealthCheck }) {
   if (check.state === "good") return <CircleCheck className="size-4 shrink-0 text-ok" aria-hidden="true" />;
-  if (check.state === "warn") return <CircleAlert className="size-4 shrink-0 text-warn" aria-hidden="true" />;
-  return <CircleX className="size-4 shrink-0 text-danger" aria-hidden="true" />;
+  return <CircleAlert className="size-4 shrink-0 text-[#2B4FD8]" aria-hidden="true" />;
 }
 
 /** Green / amber / red checklist. Admin reads it at a glance; a daycare gets a Fix link on each red or amber row. */

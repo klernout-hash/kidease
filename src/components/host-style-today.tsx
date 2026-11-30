@@ -135,9 +135,10 @@ export function HostStyleToday({
             <h3 className="font-display text-lg font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
             <p className="text-sm font-semibold text-[#1A3790]">{fr ? "Horaire" : "Staff rota"}</p>
           </div>
-          <div className="mt-3">
-            <div className="rounded-2xl bg-[#f4f7ff] px-4 py-4" data-ke="today-room-card">
-              <p className="text-sm text-muted">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
+          <div className="mt-3 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
+            <div className="rounded-[1.25rem] bg-[#f4f7ff] p-3" data-ke="today-room-card">
+              <div className="size-9 rounded-xl bg-white" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-fg">{fr ? "Aucune salle pour ce centre." : "No rooms for this centre."}</p>
             </div>
           </div>
         </article>

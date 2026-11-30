@@ -188,6 +188,22 @@
     display: block !important;
     pointer-events: auto !important;
   }
+  /* Every width: the five tabs stay a floating bottom bar. Never a left rail. */
+  html[data-desk="1"] [data-ke="app-tab-bar"] {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    display: block !important;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"] > div {
+    display: grid !important;
+    grid-auto-flow: column !important;
+  }
+  html[data-desk="1"] [data-ke="desk-layout"] {
+    flex-direction: column !important;
+  }
   /* Same layer as the rule above, so the keyboard can hide the bottom bar at every width. */
   html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
     display: none !important;
@@ -3370,17 +3386,48 @@ html[data-desk="1"] [data-ke="listing-photo-empty"] {
 html[data-desk="1"] .ke-listing-hero,
 html[data-desk="1"] [data-ke="listing-hero"] {
   aspect-ratio: 16 / 10 !important;
-  max-height: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: min(18rem, 42dvh) !important;
   border-radius: 1.25rem !important;
   background: #e7eef8;
   overflow: hidden;
 }
+html[data-desk="1"] .ke-listing-hero img.ke-photo {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+html[data-desk="1"] .ke-listing-page {
+  display: block !important;
+  grid-template-columns: none !important;
+  padding-bottom: 7.5rem !important;
+}
+html[data-desk="1"] .ke-listing-page > .ke-listing-summary,
+html[data-desk="1"] aside.ke-listing-summary {
+  display: none !important;
+}
 html[data-desk="1"] [data-ke="listing-sticky-bar"] {
+  display: block !important;
   bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px)) !important;
   z-index: 30;
 }
-html[data-desk="1"] .ke-listing-page {
-  padding-bottom: 6.5rem !important;
+html[data-desk="1"] .ke-listing-page .lg\:hidden:has([data-ke="listing-early-actions"]) {
+  display: block !important;
+}
+html[data-desk="1"] .ke-listing-jump {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  border: 0;
+  background: transparent;
+}
+html[data-desk="1"] .ke-listing-jump a {
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
 }
 @media (min-width: 700px) and (max-width: 1099px) {
   html[data-desk="1"] [data-ke="desk-map"] {
@@ -3457,8 +3504,10 @@ html[data-desk="1"] [data-ke="parent-home"] {
   }
   html[data-desk="1"] .ke-listing-hero,
   html[data-desk="1"] [data-ke="listing-hero"] {
-    max-height: 14rem !important;
-    width: min(100%, 28rem);
+    aspect-ratio: auto !important;
+    height: 12.5rem !important;
+    max-height: 12.5rem !important;
+    width: 100% !important;
   }
 }
 html[data-desk="1"] .ke-listing-page section,
@@ -3487,6 +3536,17 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
   html[data-desk="1"] [data-ke="host-listing-card"] [data-ke="host-card-no-photo"] {
     max-height: 4.75rem !important;
   }
+  html[data-desk="1"] [data-ke="today-room-card"] {
+    padding: 0.35rem 0.55rem;
+  }
+  html[data-desk="1"] [data-ke="today-room-card"] > div {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  html[data-desk="1"] [data-ke="today-rooms"] {
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+  }
   html[data-desk="1"] [data-ke="today-arriving"] {
     margin-top: 0 !important;
     padding-top: 0.2rem !important;
@@ -3500,24 +3560,14 @@ html[data-desk="1"] [data-ke="health-checklist"] ul {
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
   }
-  html[data-desk="1"] [data-ke="locked-listing-grid"] {
-    display: contents;
-  }
-  html[data-desk="1"] [data-ke="locked-listing-grid"] > div:first-child {
-    grid-column: 1 / -1;
-  }
-  html[data-desk="1"] [data-ke="locked-listing-grid"] > ul,
+  html[data-desk="1"] [data-ke="listing-standout"],
   html[data-desk="1"] [data-ke="listing-tour-requests"] {
-    grid-column: 1;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
   }
   html[data-desk="1"] [data-ke="my-listing-health"] {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  html[data-desk="1"] [data-ke="listing-standout"] {
-    grid-column: 2;
-    grid-row: 3;
-    margin-top: 0.35rem;
+    max-height: 22rem;
+    overflow: auto;
   }
 }
 html[data-desk="1"] [data-ke="profile-health-card"] p {

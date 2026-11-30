@@ -98,8 +98,8 @@ export function DeskShell({
     <DeskMenuProvider value={{ desk, items: allItems, active, pathname, onSelect }}>
       <Shell fitViewport={fitViewport} pageClassName={pageClassName}>
         <div className={cn("ke-dense mx-auto flex min-w-0 flex-col gap-3 px-3 py-2 md:py-3", desk === "admin" && "ke-admin-wrap", wide ? "max-w-[90rem]" : "max-w-6xl", fitViewport && "min-h-0 w-full flex-1")}>
-          <div data-ke="desk-layout" className={cn("flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-start md:gap-4", fitViewport && "min-h-0 flex-1 md:items-stretch")}>
-            <aside className={cn("md:w-44 md:shrink-0 md:overflow-y-auto app-wide:w-52", fitViewport ? "shrink-0 md:min-h-0" : "ke-desk-scroll-nav md:sticky")}>
+          <div data-ke="desk-layout" className={cn("flex w-full min-w-0 flex-col gap-3", fitViewport && "min-h-0 flex-1")}>
+            <aside className={cn("app-wide:w-52", fitViewport ? "shrink-0" : "ke-desk-scroll-nav")}>
               <p className="hidden text-[11px] font-medium text-subtle md:block">{eyebrow}</p>
               <Heading className={cn("font-display text-[1.2rem] leading-tight md:mt-0.5", headingMode === "aside" && "max-md:sr-only")}>{title}</Heading>
               {desk === "admin" ? (
