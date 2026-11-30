@@ -40,6 +40,7 @@ import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { DeskHomeTitle } from "@/components/parent-explore-hello";
+import { useRoleChrome } from "@/components/role-chrome";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
@@ -149,6 +150,7 @@ function Home() {
 
 export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot; liveClaimed?: boolean }) {
   const { t, locale } = useCopy();
+  const chrome = useRoleChrome();
   const navigate = useNavigate();
   const origin = useAppStore((s) => s.origin);
   const originSource = useAppStore((s) => s.originSource);
@@ -275,7 +277,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </span>
         <ResumeVisitCard quiet />
       </div>
-      <ExploreAgeTiles />
+      <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
       <HeroClaimStrip />
 
       {featuredReady && strip.liveCount > 0 ? (
