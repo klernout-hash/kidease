@@ -710,6 +710,7 @@ export const fr = {
     guestSignInReturn: "Vous reviendrez à cette fiche après vous être connecté.",
     needSignInTour: "Connectez-vous pour réserver une visite. Vous reviendrez à cette fiche.",
     needSignInSave: "Connectez-vous ou créez un compte pour enregistrer ce centre. Vous reviendrez ici ensuite.",
+    saveRetry: "Impossible d'enregistrer ce centre. Veuillez réessayer.",
     needSignInMessage: "Connectez-vous pour écrire à ce centre. Vous reviendrez ici ensuite.",
     listingMissing: "Fiche indisponible",
     listingMissingLead: "Ce centre n’est pas sur KidEase, ou le lien n’est plus à jour.",

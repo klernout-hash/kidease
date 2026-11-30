@@ -707,6 +707,7 @@ export const en = {
     guestSignInReturn: "You'll come back to this listing after you sign in.",
     needSignInTour: "Sign in to book a tour. You'll return to this listing.",
     needSignInSave: "Sign in or create an account to save this centre. You'll return here after.",
+    saveRetry: "We couldn't save this centre. Please try again.",
     needSignInMessage: "Sign in to message this centre. You'll return here after.",
     listingMissing: "Listing not available",
     listingMissingLead: "This centre is not on KidEase, or the link is out of date.",

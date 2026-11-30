@@ -130,8 +130,8 @@ export function SaveListingButton({
     } catch {
       setSaved(!next);
       markShortlistCache(daycareId, !next, user.id);
-      if (!user) goLogin();
-      else toast.error(t("needSignInSave"));
+      // Signed in already: say the save failed, not "sign in".
+      toast.error(t("saveRetry"));
     } finally {
       setBusy(false);
     }

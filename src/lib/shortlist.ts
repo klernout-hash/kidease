@@ -8,6 +8,7 @@ import { amenityLabel } from "@/lib/amenities";
 import { LANGUAGES } from "@/lib/languages";
 import { isClaimVerified } from "@/lib/trust";
 import { standardAgeLabelsForListing } from "@/lib/standard-age-groups";
+import { createShortlistEdits } from "@/lib/shortlist-edits";
 
 export const PENDING_SAVE_KEY = "kidease-pending-save";
 export const SHORTLIST_EVENT = "kidease-shortlist";
@@ -32,6 +33,8 @@ const LANG_NAMES: Record<string, { en: string; fr: string }> = Object.fromEntrie
 let cachedIds: Set<string> | null = null;
 let cachedUserId: string | null = null;
 let loadingIds: Promise<string[]> | null = null;
+/** Taps made while a saved-list read is in flight win over that read. */
+const localEdits = createShortlistEdits();
 const SHORTLIST_STORAGE = "kidease-shortlist";
 
 export type ShortlistListing = {
@@ -120,8 +123,10 @@ export function readShortlistCache(userId?: string | null): Set<string> | null {
 /** One saved-list read for every card on the page. A stored list only paints the heart until this returns. */
 export function loadShortlistIds(userId: string, load: () => Promise<string[]>): Promise<string[]> {
   if (!loadingIds) {
+    const since = localEdits.begin();
     loadingIds = load()
-      .then((ids) => {
+      .then((rows) => {
+        const ids = localEdits.apply(rows, since);
         writeShortlistCache(ids, userId);
         return ids;
       })
@@ -155,9 +160,11 @@ export function markShortlistCache(id: string, saved: boolean, userId?: string |
   if (userId && cachedUserId && cachedUserId !== userId) {
     cachedIds = new Set();
     cachedUserId = userId;
+    localEdits.clear();
   }
   if (!cachedIds) cachedIds = new Set();
   if (userId) cachedUserId = userId;
+  localEdits.mark(id, saved);
   if (saved) cachedIds.add(id);
   else cachedIds.delete(id);
   persistShortlist(userId ?? cachedUserId);
@@ -170,6 +177,7 @@ export function clearShortlistCache() {
   const userId = cachedUserId;
   cachedIds = null;
   cachedUserId = null;
+  localEdits.clear();
   if (typeof window !== "undefined" && userId) {
     try {
       window.sessionStorage.removeItem(`${SHORTLIST_STORAGE}:${userId}`);
