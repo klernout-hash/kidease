@@ -613,6 +613,7 @@ function SearchSheet({
                 invalid={locationError}
                 origin={origin}
                 inputClassName="min-h-14 w-full rounded-2xl bg-bg px-4 text-base ring-1 ring-border"
+                alwaysSuggest
                 emptyMenu={{
                   title: t("whereSuggested"),
                   nearby: t("nearMe"),
@@ -634,6 +635,21 @@ function SearchSheet({
               </div>
             ) : null}
             {locationError ? <p id={`${whereId}-error`} role="alert" className="mt-2 text-sm text-danger">{t("searchWhereNotFound")}</p> : null}
+            {recent.length ? (
+              <div className="mt-3 space-y-1" data-ke="msv2-recents">
+                <p className="px-1 text-base font-semibold text-muted">{t("recentSearches")}</p>
+                {recent.map((item) => (
+                  <ListButton key={`${item.where}-${item.at}`} label={item.where}
+                    onClick={() => {
+                      setPlace(undefined);
+                      setLocationError(false);
+                      const { where, from, dateFlex, schedule, counts } = savedToDraft(item);
+                      onChange({ ...draft, where, from, to: "", dateFlex, schedule, counts, start: "", nearMe: false });
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <RadiusField value={draft.km} onChange={(km) => onChange({ ...draft, km })} />
               <div className="grid gap-1">
@@ -648,21 +664,6 @@ function SearchSheet({
                 />
               </div>
             </div>
-            {recent.length ? (
-              <div className="mt-3 space-y-1">
-                <p className="px-1 text-base font-semibold text-muted">{t("recentSearches")}</p>
-                {recent.map((item) => (
-                  <ListButton key={`${item.where}-${item.at}`} label={item.where}
-                    onClick={() => {
-                      setPlace(undefined);
-                      setLocationError(false);
-                      const { where, from, dateFlex, schedule, counts } = savedToDraft(item);
-                      onChange({ ...draft, where, from, to: "", dateFlex, schedule, counts, start: "", nearMe: false });
-                    }}
-                  />
-                ))}
-              </div>
-            ) : null}
           </StepCard>
 
           <StepCard
@@ -890,7 +891,10 @@ function Tab({ on, label, onClick }: { on: boolean; label: string; onClick: () =
       type="button"
       role="tab"
       aria-selected={on}
-      className={cn("h-11 flex-1 rounded-full text-base font-semibold", on ? "bg-bg shadow-card" : "text-muted")}
+      className={cn(
+        "h-11 flex-1 rounded-full text-base font-semibold",
+        on ? "bg-[#1A3790] text-white" : "bg-white text-fg ring-1 ring-border",
+      )}
       onClick={onClick}
     >
       {label}

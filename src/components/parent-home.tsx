@@ -46,6 +46,8 @@ export function ParentHome({
   onRetry,
   onDismiss,
   onOpenPayments,
+  parentFirst,
+  childFirst,
 }: {
   /** Opens the Payments tab in place (the desk's own tab switch). */
   onOpenPayments?: () => void;
@@ -67,6 +69,10 @@ export function ParentHome({
   matches?: ReactNode;
   onRetry?: () => void;
   onDismiss?: () => void;
+  /** Signed-in parent’s first name. Empty when the account has no name. */
+  parentFirst?: string;
+  /** First child on the profile. Empty when the parent has not added a child. */
+  childFirst?: string;
 }) {
   const { t, locale } = useCopy();
   const nativeShell = useInNativeShell();
@@ -343,8 +349,19 @@ export function ParentHome({
       data-settled={settled ? "1" : "0"}
     >
       <div>
-        <h1 className="font-display text-2xl">
-          {fr ? "Votre espace parent KidEase" : "Your KidEase parent home"}
+        {parentFirst ? (
+          <p className="text-sm font-semibold text-muted" data-ke="parent-hello">
+            {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
+          </p>
+        ) : null}
+        <h1 className="font-display text-2xl" data-ke="parent-explore-headline">
+          {childFirst
+            ? fr
+              ? `Trouvez une garde que ${childFirst} va aimer.`
+              : `Find care ${childFirst} will love.`
+            : fr
+              ? "Votre espace parent KidEase"
+              : "Your KidEase parent home"}
         </h1>
         <p className="mt-2 text-sm text-muted">
           {stage === "enrolled"

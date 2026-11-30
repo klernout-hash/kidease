@@ -3,6 +3,7 @@ import { Link, Navigate, useBlocker, useNavigate, useRouterState } from "@tansta
 import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import type { UpgradeSearch } from "@/components/checkout-return";
+import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { ParentShortlist } from "@/components/parent-shortlist";
@@ -626,6 +627,7 @@ export function ParentDesk({
   }
   const showParentPlus = Boolean(desksReady && desks?.subscriptionsEnabled === true && canBuyParentUpgrade(upgradeBuyer));
   const activeChild = children.find((c) => c.id === childFocus) ?? children[0] ?? null;
+  const origin = useAppStore((state) => state.origin);
 
   return (
     <DeskShell desk="parent" active={tab === "subscription" ? "upgrade" : tab} onSelect={selectTab}>
@@ -652,8 +654,13 @@ export function ParentDesk({
           onRetry={retryHome}
           care={<ParentHomeCare bookings={bookings} userId={user.id} />}
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
+          parentFirst={firstWord(user.name)}
+          childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={
             <section data-ke="parent-home-matches" className="min-h-56">
+              {explore.length ? (
+                <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} />
+              ) : null}
               {!exploreReady ? <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p> : exploreError ? (
                 <div role="alert">
                   <p className="text-sm text-muted">{locale === "fr" ? "Les garderies n’ont pas pu être chargées." : "Daycares could not load."}</p>
@@ -1159,6 +1166,12 @@ export function ParentDesk({
       ) : null}
     </DeskShell>
   );
+}
+
+function firstWord(value: string | null | undefined): string {
+  const word = (value || "").trim().split(/\s+/)[0] || "";
+  if (!word || word.includes("@")) return "";
+  return word;
 }
 
 function CurrentParentPlan() {

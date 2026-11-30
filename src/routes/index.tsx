@@ -38,6 +38,7 @@ import { publicListings } from "@/lib/listing-visibility";
 import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
+import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
@@ -320,8 +321,8 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
       <div className="ke-home w-full min-w-0" data-ke="home-discovery-surface">
       <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
-        <span className="[[data-desk=1]_&]:hidden">{t("tagline")}</span>
-        <span className="hidden [[data-desk=1]_&]:block">{t("exploreHeadline")}</span>
+        <span data-ke="home-tagline">{t("tagline")}</span>
+        <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
       </h1>
       <section data-ke="home-search-hero" className="from-soft border-b border-border bg-bg">
         <p className="ke-gutter mx-auto hidden w-full pt-2 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block">{t("exploreEyebrow")}</p>
@@ -461,11 +462,16 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       </div>
 
       <div className="ke-home-app ke-app-only hidden w-full [[data-channel=app]_&]:block">
-        <section className="ke-gutter mx-auto w-full pb-6 pt-6">
+        <section className="ke-gutter mx-auto w-full pb-4 pt-2">
           <div className="ke-clean-only pb-5">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
-          <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only">{t(strip.featuredTitleKey)}</h2>
+          <DeskOpenSpots
+            items={shown}
+            origin={originSource ? origin : boot.origin}
+            radiusKm={radiusKm}
+            placeLabel={origin.label}
+          />
           <HomeDiscovery
             ready={featuredReady}
             shown={liveClaimed ? claimedLive : shown}
@@ -479,12 +485,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
             onCareType={(type) => setHomeCareType(type)}
             city={origin.label}
           />
-          <div className="mt-6">
-            <Button size="md" variant="secondary" className="w-full rounded-[14px]" onClick={() => goSearch(origin.label)}>
-              <Search className="size-5" />
-              {t("heroCta")}
-            </Button>
-          </div>
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>

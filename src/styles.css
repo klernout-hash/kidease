@@ -3070,6 +3070,75 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 html[data-desk="1"] :where(body, button, a, input, textarea, select, label, p, span, h1, h2, h3, li) {
   word-spacing: 0.22em;
 }
+/* The singular tagline stays on the website. Desks use the locked headline. */
+[data-ke="home-explore-headline"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="home-tagline"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="home-explore-headline"] {
+  display: block !important;
+}
+html[data-desk="1"] [data-ke="home-search-hero"] > .ke-gutter {
+  padding-bottom: 0.35rem;
+}
+html[data-desk="1"] [data-ke="smart-match-card"] {
+  margin-top: 0.5rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+html[data-desk="1"] [data-ke="smart-match-card"] > div:first-child {
+  display: none;
+}
+html[data-desk="1"] [data-ke="smart-match-open"] {
+  border-radius: 999px;
+  background: #e7eeff;
+  color: #1a3790;
+  box-shadow: none;
+}
+html[data-desk="1"] [data-ke="desk-map"] {
+  height: 7.25rem;
+}
+html[data-desk="1"] [data-ke="desk-spots"] .relative.size-full {
+  min-height: 7.25rem;
+  height: 7.25rem;
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="desk-spots"] article:nth-child(n + 2) {
+    display: none;
+  }
+}
+html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+  aspect-ratio: 16 / 7;
+  max-height: 7rem;
+}
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-view-details"] p:not(:first-of-type),
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-view-details"] .min-h-12,
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-view-details"] [data-ke="vacancy-confirmed"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-view-details"] .mt-auto,
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-view-details"] .mt-auto p {
+  display: block;
+}
+@media (max-height: 820px) {
+  html[data-desk="1"] [data-ke="desk-map"],
+  html[data-desk="1"] [data-ke="desk-spots"] .relative.size-full {
+    min-height: 5.75rem;
+    height: 5.75rem;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+    max-height: 3.4rem;
+  }
+}
 .ke-listing-page,
 [data-ke="host-listings"],
 [data-ke="host-editor"],
