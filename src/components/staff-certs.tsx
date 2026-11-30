@@ -307,12 +307,12 @@ export function CentreEceCerts() {
             </label>
           </div>
           <CertFields form={form} setForm={setForm} copy={copy} />
-          <label className="block text-sm">
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg">
             {copy.file}
             <input
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="mt-1 block text-sm"
+              className="sr-only"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
@@ -391,12 +391,12 @@ export function MyEceCerts() {
             </label>
           ) : null}
           <CertFields form={form} setForm={setForm} copy={copy} />
-          <label className="block text-sm">
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg">
             {copy.file}
             <input
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="mt-1 block text-sm"
+              className="sr-only"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>

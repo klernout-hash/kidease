@@ -210,20 +210,29 @@ export function BuildingPhoto({
   useEffect(() => {
     const node = ref.current;
     if (!node || broken) return;
-    const mark = () => {
-      if (node.naturalWidth > 0) setLoaded(true);
+    let cancel = false;
+    const show = () => {
+      if (!cancel && node.naturalWidth > 0) setLoaded(true);
     };
-    mark();
-    node.addEventListener("load", mark);
-    // A cached image can finish before React attaches onLoad. Guest Explore
-    // was leaving those JPEGs invisible. Parent, loaded second, saw the cache.
-    const timer = window.setInterval(mark, 200);
-    const stop = window.setTimeout(() => window.clearInterval(timer), 5000);
+    const miss = () => {
+      // Only a finished response with no pixels is a miss. A fetch that has
+      // not started is not complete, so decode() waits for it.
+      if (cancel || !node.getAttribute("src")) return;
+      if (node.complete && node.naturalWidth === 0) fail();
+    };
+    node.addEventListener("load", show);
+    node.addEventListener("error", miss);
+    if (node.complete && node.naturalWidth > 0) show();
+    else if (node.getAttribute("src")) {
+      void node.decode().then(show).catch(miss);
+    }
     return () => {
-      node.removeEventListener("load", mark);
-      window.clearInterval(timer);
-      window.clearTimeout(stop);
+      cancel = true;
+      node.removeEventListener("load", show);
+      node.removeEventListener("error", miss);
     };
+    // fail closes over the current src. Re-run when that src changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur, skipTransform, broken, delivered]);
 
   const paint = listingImageSrcAttribute(delivered);

@@ -3194,8 +3194,18 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   }
 }
 @media (max-width: 699px) {
-  [data-ke="msv2-sheet"] [data-ke="where-destinations"] ul {
-    max-height: 9.5rem;
+  [data-ke="msv2-sheet"] [data-ke="where-destinations"] ul li:nth-child(n + 5) {
+    display: none;
+  }
+  [data-ke="msv2-sheet"][data-step="where"] [data-ke="msv2-open"],
+  [data-ke="msv2-sheet"][data-step="when"] [data-ke="msv2-open"] {
+    max-height: min(26rem, calc(100dvh - 18rem));
+    overflow-y: auto;
+  }
+}
+@media (max-height: 820px) {
+  [data-ke="msv2-sheet"][data-step="when"] [data-ke="msv2-open"] {
+    max-height: calc(100dvh - 16rem);
     overflow-y: auto;
   }
 }
@@ -3225,14 +3235,28 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   html[data-desk="1"] [data-ke="home-search-hero"] {
     padding-top: 0;
   }
+  html[data-desk="1"] [data-ke="home-eyebrow"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+    font-size: 1.25rem;
+    padding-top: 0;
+  }
+  html[data-desk="1"] [data-ke="msv2-home"] {
+    margin-top: 0;
+  }
   html[data-desk="1"] [data-ke="desk-map"] {
-    height: 4.25rem !important;
-    margin-bottom: 0.35rem !important;
+    height: 5.5rem !important;
+    margin-bottom: 0.25rem !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
     aspect-ratio: 16 / 9;
-    max-height: 9.75rem !important;
+    max-height: 10rem !important;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    margin-top: 0.25rem;
   }
   html[data-desk="1"] [data-ke="desk-spots"] article {
     min-width: 0;
@@ -3249,12 +3273,16 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] a {
   display: none;
 }
 html[data-desk="1"] [data-ke="shell-frame"] {
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
 }
 html[data-desk="1"] [data-ke="shell-content"] {
-  margin-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
 html[data-desk="1"] [data-ke="health-second-factor"] {
