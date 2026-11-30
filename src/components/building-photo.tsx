@@ -215,10 +215,10 @@ export function BuildingPhoto({
       if (!cancel && node.naturalWidth > 0) setLoaded(true);
     };
     const miss = () => {
-      // Only a finished response with no pixels is a miss. A fetch that has
-      // not started is not complete, so decode() waits for it.
-      if (cancel || !node.getAttribute("src")) return;
-      if (node.complete && node.naturalWidth === 0) fail();
+      // decode() rejects when the element is detached or the src changes.
+      // That is not a 404. A real miss comes from the image error event.
+      if (cancel) return;
+      if (node.complete && node.naturalWidth > 0) show();
     };
     node.addEventListener("load", show);
     node.addEventListener("error", miss);
@@ -259,10 +259,7 @@ export function BuildingPhoto({
         alt={_alt}
         aria-hidden={_alt ? undefined : true}
         data-ke-photo={loaded ? "ok" : "pending"}
-        className={cn(
-          "ke-photo size-full bg-surface-2 object-cover text-transparent",
-          loaded || priority ? "relative" : "invisible absolute inset-0",
-        )}
+        className="ke-photo relative size-full bg-surface-2 object-cover text-transparent"
         loading={priority || eager ? "eager" : "lazy"}
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : eager ? "auto" : "low"}

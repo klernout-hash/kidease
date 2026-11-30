@@ -42,12 +42,10 @@ export function HeaderAccount() {
             <ProfileAvatar
               userId={headerUser.id}
               fallback={headerUser.profileImageUrl}
-              name={headerUser.displayName}
+              name={headerUser.displayName || headerUser.primaryEmail}
               size="sm"
             />
-          ) : (
-            <span className="ke-avatar grid size-9 place-items-center rounded-full bg-surface text-sm font-semibold text-primary" aria-hidden />
-          )}
+          ) : null}
         </Link>
       ) : (
         <Link

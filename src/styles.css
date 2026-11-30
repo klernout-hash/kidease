@@ -3230,10 +3230,31 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
   }
   html[data-desk="1"] [data-ke="msv2-home"] .sticky {
     position: static;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-desk="1"] [data-ke="msv2-pill"] {
+    min-height: 3.25rem;
+  }
+  html[data-desk="1"] [data-ke="home-eyebrow"] {
+    padding-top: 0.1rem;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+    padding-top: 0;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] h3 {
+    min-height: 0;
+    line-height: 1.25;
   }
   html[data-desk="1"] [data-ke="desk-map"] {
-    height: 7.25rem !important;
-    margin-bottom: 0.25rem !important;
+    height: 8.4rem !important;
+    margin-bottom: 0.15rem !important;
+  }
+  html[data-desk="1"] .ke-home-app > .ke-gutter,
+  html[data-desk="1"] [data-ke="desk-spots"] {
+    padding-top: 0;
+    padding-bottom: 0;
   }
   html[data-desk="1"] [data-ke="home-hero-pills"] {
     min-height: 0;
@@ -3244,16 +3265,21 @@ html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
     margin-top: 0.2rem;
   }
   html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] a {
-    min-height: 4.25rem;
+    min-height: 3.6rem;
   }
   html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
   html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
     aspect-ratio: 16 / 10;
-    max-height: 9rem !important;
+    max-height: 10rem !important;
   }
   html[data-desk="1"] [data-ke="desk-spots"] article {
     min-width: 0;
-    overflow: hidden;
+    height: auto;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-status"],
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-open-spots"],
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
+    flex-shrink: 0;
   }
   html[data-desk="1"] [data-ke="desk-spots"] h3 {
     overflow-wrap: break-word;
@@ -3300,7 +3326,7 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   box-sizing: border-box;
   height: 100dvh;
   max-height: 100dvh;
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 html[data-desk="1"] [data-ke="shell-content"] {
