@@ -256,7 +256,7 @@ test("Parent and Daycare login never bounce through Cloudflare Access", () => {
   assert.equal(isCloudflareAccessPath("/parent"), false);
   assert.equal(isCloudflareAccessPath("/provider"), false);
   assert.equal(isCloudflareAccessPath("/login"), false);
-  assert.equal(resolvePostLoginPath({ role: "parent", sticky: "admin", next: "/admin" }), "/parent");
+  assert.equal(resolvePostLoginPath({ role: "parent", sticky: "admin", next: "/admin" }), "/");
   assert.equal(resolvePostLoginPath({ role: "provider", sticky: "admin" }), "/provider");
   assert.doesNotMatch(src("src/routes/index.tsx"), /homeLandPath/);
   assert.match(src("src/lib/auth/parent-login.ts"), /isCloudflareAccessPath\(dest\) \? "\/parent"/);

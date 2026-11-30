@@ -753,17 +753,19 @@ async function runRoleFixture(page, base) {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
-    await page.waitForURL(/\/parent/i, { timeout: timeoutMs }).catch(() => {});
-    const parentHome = /\/parent/i.test(page.url());
-    record("redirect-parent-from-daycare", parentHome, {
+    await page.waitForURL((url) => {
+      const path = new URL(url).pathname.replace(/\/$/, "") || "/";
+      return path === "/" || path === "/fr";
+    }, { timeout: timeoutMs }).catch(() => {});
+    const parentExplorePath = new URL(page.url()).pathname.replace(/\/$/, "") || "/";
+    const parentExplore = parentExplorePath === "/" || parentExplorePath === "/fr";
+    record("redirect-parent-from-daycare", parentExplore, {
       note: page.url(),
       status: parentWrong?.status() ?? 0,
     });
-    await page.locator('[data-ke="parent-home"][data-settled="1"]').waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="parent-explore-hello"], h1').first().waitFor({ timeout: timeoutMs });
     const parentCardNew = await page.locator('[data-ke="upgrade-card"]').count();
     record("parent-card-new", parentCardNew === 0, { note: `cards ${parentCardNew}` });
-    await shot(page, "parent-new", 1280, '[data-ke="parent-home"]');
-    await shot(page, "parent-390", 390, '[data-ke="parent-home"]');
     await page.setViewportSize({ width: 390, height: 844 });
     const compareResp = await page.goto(
       new URL("/compare?slugs=a-a-daycare-centre-1288", base).href,
@@ -784,6 +786,9 @@ async function runRoleFixture(page, base) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoSettled(page, new URL("/parent", base).href);
     await page.locator('[data-ke="parent-home"][data-settled="1"]').waitFor({ timeout: timeoutMs });
+    await shot(page, "parent-new", 1280, '[data-ke="parent-home"]');
+    await shot(page, "parent-390", 390, '[data-ke="parent-home"]');
+    await page.setViewportSize({ width: 1280, height: 900 });
     await shot(page, "parent-desktop", 1280, '[data-ke="parent-home"]');
     await openAppMenu(page);
     const parentMenu = await page.locator('main[data-ke="app-menu"]').innerText();
@@ -800,7 +805,7 @@ async function runRoleFixture(page, base) {
       : parentPlaces.drawer === "Upgrade";
     record(
       "menu-parent",
-      parentHome &&
+      parentExplore &&
         parentCross.length === 0 &&
         /explore/i.test(parentNav) &&
         !parentSignIn &&
@@ -1970,6 +1975,11 @@ async function runSignedInSessions(page, base) {
     const tag = `${item.role}-${item.locale}`;
     try {
       await passwordLogin(page, base, item.email, item.locale);
+      if (item.role === "parent") {
+        const landed = new URL(page.url()).pathname.replace(/\/$/, "") || "/";
+        const exploreOn = await page.locator('[data-ke="app-tab"][data-nav="explore"][aria-current="page"]').count();
+        record(`signed-in-explore-${item.locale}`, (landed === "/" || landed === "/fr") && exploreOn > 0, { note: page.url() });
+      }
       await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
       const reloaded = !/\/login\/?$/i.test(new URL(page.url()).pathname);
       record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), { note: page.url() });
