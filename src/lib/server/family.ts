@@ -18,7 +18,7 @@ import { callerMayUseAdminOnlyListing } from "@/lib/server/public-listing";
 import { fromPrice, mapDaycare, spotsTotal, type DaycareRow } from "./map-row";
 import { emptyChild, mapChild, type ChildRow } from "@/lib/child-profile";
 import { openHealth, revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
-import { hideHealthText } from "@/lib/second-factor-policy";
+import { hideChildCare, hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import { childBirthdateMessage, childBirthdateProblem } from "@/lib/child-birthdate";
 import type { AgeGroup, Booking, BookingStatus, Child, Conversation, Locale, Message, PayMethod, Schedule } from "@/lib/types";
@@ -372,7 +372,7 @@ export const getFamily = createServerFn({ method: "GET" })
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
     const parentGate = await healthAccessDecision(context.userId, "parent");
     const revealed = children.map((row) => mapChild(revealChildHealth(row)));
-    const shown = parentGate.redact ? revealed.map((child) => hideHealthText(child)) : revealed;
+    const shown = parentGate.redact ? revealed.map((child) => hideChildCare(child)) : revealed;
     const { childrenForViewer } = await import("@/lib/server/child-portfolio");
     const viewedChildren = await childrenForViewer(sql, context.userId, home, shown);
     return {
@@ -420,7 +420,7 @@ export const getFamily = createServerFn({ method: "GET" })
         startDate: b.start_date,
         schedule: b.schedule,
         days: b.days,
-        parentNote: b.parent_note,
+        parentNote: parentGate.redact ? "" : b.parent_note,
         parentName: b.parent_name,
         conversationId: b.conversation_id,
         ageGroup: b.age_group,
@@ -523,6 +523,9 @@ export const updateChild = createServerFn({ method: "POST" })
     const sql = await getSql();
     const { assertChildFileWrite } = await import("@/lib/server/child-portfolio");
     await assertChildFileWrite(sql, context.userId, home);
+    // A locked file was sent with care fields cleared; saving it would wipe the real ones.
+    const { assertSensitiveFileAccess } = await import("@/lib/server/second-factor");
+    await assertSensitiveFileAccess(context.userId, "parent");
     const previous = await sql<{ pickup_people: string | null }>`
       select pickup_people from children where id = ${data.id} and user_id = ${home.dataUserId} limit 1
     `;
@@ -1155,6 +1158,9 @@ export const getThread = createServerFn({ method: "GET" })
       `;
       if (kids[0]) child = mapChild(revealChildHealth(kids[0]));
     }
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const healthGate = await healthAccessDecision(context.userId, access.role === "parent" ? "parent" : "provider");
+    if (healthGate.redact && child) child = hideChildCare(child);
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
       sender: m.sender,
@@ -1233,7 +1239,7 @@ export const getThread = createServerFn({ method: "GET" })
             startMonth: b.start_month,
             schedule: b.schedule,
             days: b.days,
-            parentNote: b.parent_note,
+            parentNote: healthGate.redact ? "" : b.parent_note,
             parentName: b.parent_name,
             monthlyAmount: b.monthly_amount,
             paymentStatus: b.payment_status,
@@ -1684,6 +1690,31 @@ export const getProvider = createServerFn({ method: "GET" })
       order by b.created_at desc
       limit 40
     `;
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const healthGate = await healthAccessDecision(context.userId, "provider");
+    const requestRows = requests.map((b) => ({
+      id: b.id,
+      daycareId: b.daycare_id,
+      daycareName: b.daycare_name,
+      daycareSlug: b.slug,
+      childId: null,
+      childName: b.child_name,
+      startMonth: b.start_month,
+      startDate: b.start_date,
+      schedule: b.schedule,
+      days: b.days,
+      parentNote: b.parent_note,
+      parentName: b.parent_name,
+      conversationId: b.conversation_id,
+      ageGroup: b.age_group,
+      status: b.status,
+      monthlyAmount: b.monthly_amount,
+      createdAt: String(b.created_at),
+      paymentStatus: b.payment_status,
+      birthdate: b.birthdate,
+      allergies: openHealth(b.allergies ?? ""),
+      epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
+    }));
     return {
       listings,
       stats,
@@ -1709,29 +1740,7 @@ export const getProvider = createServerFn({ method: "GET" })
         )[0]?.dismissed,
       ),
       inbox,
-      requests: requests.map((b) => ({
-        id: b.id,
-        daycareId: b.daycare_id,
-        daycareName: b.daycare_name,
-        daycareSlug: b.slug,
-        childId: null,
-        childName: b.child_name,
-        startMonth: b.start_month,
-        startDate: b.start_date,
-        schedule: b.schedule,
-        days: b.days,
-        parentNote: b.parent_note,
-        parentName: b.parent_name,
-        conversationId: b.conversation_id,
-        ageGroup: b.age_group,
-        status: b.status,
-        monthlyAmount: b.monthly_amount,
-        createdAt: String(b.created_at),
-        paymentStatus: b.payment_status,
-        birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
-        epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
-      })),
+      requests: healthGate.redact ? requestRows.map((row) => hideHealthText(row)) : requestRows,
     };
   });
 

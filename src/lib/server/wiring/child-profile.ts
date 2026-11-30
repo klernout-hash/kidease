@@ -43,15 +43,17 @@ export const childProfileDesk = createServerFn({ method: "GET" })
     const people = await sql<{ kind: string; name: string; phone: string; relationship: string }>`
       select kind, name, phone, relationship from child_care_people where child_id = ${data.childId}
     `.catch(() => []);
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const locked = (await healthAccessDecision(context.userId, "parent")).redact;
     return {
       enabled: true as const,
       mode: childProfileMode(),
       children,
       profile: {
-        allergies: openHealth(health[0]?.allergies),
-        medical: openHealth(health[0]?.medical_notes),
-        pickups: people.filter((row) => row.kind === "pickup"),
-        emergency: people.filter((row) => row.kind === "emergency"),
+        allergies: locked ? "" : openHealth(health[0]?.allergies),
+        medical: locked ? "" : openHealth(health[0]?.medical_notes),
+        pickups: locked ? [] : people.filter((row) => row.kind === "pickup"),
+        emergency: locked ? [] : people.filter((row) => row.kind === "emergency"),
       },
     };
   });
@@ -72,6 +74,9 @@ export const saveChildProfile = createServerFn({ method: "POST" })
     const childId = String(data.childId || "").slice(0, 80);
     const daycareId = String(data.daycareId || "").slice(0, 80);
     if (!(await ownsChild(context.userId, childId))) return { ok: false as const, error: "child" };
+    // A locked profile was sent blank; saving it would wipe the real notes and contacts.
+    const { assertSensitiveFileAccess } = await import("@/lib/server/second-factor");
+    await assertSensitiveFileAccess(context.userId, "parent");
     const pickups = parseCarePeople(data.pickups);
     const emergency = parseCarePeople(data.emergency);
     if ("error" in pickups || "error" in emergency) return { ok: false as const, error: "people" };
@@ -157,9 +162,15 @@ export const centreChildProfiles = createServerFn({ method: "GET" })
       where s.daycare_id = ${data.daycareId} and s.shared = 1
         and b.status in (${ENROLLED[0]}, ${ENROLLED[1]})
     `.catch(() => []);
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const locked = rows.length ? (await healthAccessDecision(context.userId, "provider")).redact : false;
     const visible = [];
     for (const row of rows) {
       if (!daycareMaySeeProfile({ enrolled: true, shared: true })) continue;
+      if (locked) {
+        visible.push({ childId: row.child_id, allergies: "", medical: "", pickups: [], emergency: [] });
+        continue;
+      }
       const people = await sql<{ kind: string; name: string; phone: string; relationship: string }>`
         select kind, name, phone, relationship from child_care_people where child_id = ${row.child_id}
       `;

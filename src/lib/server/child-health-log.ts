@@ -77,6 +77,14 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
         })().catch(() => [])
       : [];
     const onFile = new Set(linked.map((row) => row.child_id));
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const { hideHealthText } = await import("@/lib/second-factor-policy");
+    const parentLocked = rows.some((row) => row.owner_id === context.userId)
+      ? (await healthAccessDecision(context.userId, "parent")).redact
+      : false;
+    const providerLocked = rows.some((row) => row.owner_id !== context.userId)
+      ? (await healthAccessDecision(context.userId, "provider")).redact
+      : false;
     return {
       rows: rows.flatMap((row) => {
         const own = row.owner_id === context.userId;
@@ -93,7 +101,8 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
           allergies: openHealth(row.allergies),
           medications: openHealth(row.medications),
         });
-        return [{ id: row.id, name: row.name, immunizationOnFile: onFile.has(row.id), ...fields }];
+        const entry = { id: row.id, name: row.name, immunizationOnFile: onFile.has(row.id), ...fields };
+        return [(own ? parentLocked : providerLocked) ? hideHealthText(entry) : entry];
       }),
     };
   });
