@@ -180,7 +180,7 @@ export function GovFrame({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm text-muted">{new Date().toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-            <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
+            <h1 className="ke-desk-title font-display" data-ke="gov-heading">{title}</h1>
           </div>
           {regions && group === "overview" ? (
             <label className="text-sm font-semibold">

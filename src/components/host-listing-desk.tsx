@@ -360,8 +360,8 @@ export function ListingDeskHeader({ listings, onAdd }: { listings: Daycare[]; on
   return (
     <div className="mb-3 flex w-full min-w-0 flex-wrap items-end justify-between gap-3 min-[900px]:flex-nowrap" data-ke="listings-desk-header">
       <div className="min-w-0">
-        <p className="text-sm text-muted">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
-        <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Fiches" : "Listings"}</h2>
+        <p className="ke-desk-eyebrow">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
+        <h2 className="ke-desk-title">{fr ? "Fiches" : "Listings"}</h2>
       </div>
       <div className="ml-auto flex flex-wrap justify-end gap-2">
         <Link to="/claim" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-border">

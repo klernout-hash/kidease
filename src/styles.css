@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./desk-kit.css";
 
 @custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *));
 
@@ -5487,4 +5488,24 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 }
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
+}
+
+/* The approved search overlay keeps its own type. Chip labels stay readable. */
+html[data-desk="1"] [data-ke="msv2-sheet"] :is(p, h1, h2, h3, span) {
+  font-size: revert-layer;
+  line-height: revert-layer;
+  color: revert-layer;
+}
+html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
+  font-size: 13px !important;
+  color: var(--desk-ink, #0d1433);
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1,
+  html[data-desk="1"] [data-ke="host-style-today"] h2,
+  html[data-desk="1"] [data-ke="listings-desk-header"] h2,
+  html[data-desk="1"] [data-ke="gov-heading"] {
+    font-size: 32px !important;
+  }
 }

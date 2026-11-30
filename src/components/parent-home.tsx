@@ -350,11 +350,11 @@ export function ParentHome({
     >
       <div>
         {parentFirst ? (
-          <p className="text-sm font-semibold text-muted" data-ke="parent-hello">
+          <p className="ke-desk-eyebrow" data-ke="parent-hello">
             {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
           </p>
         ) : null}
-        <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]" data-ke="parent-home-title">
+        <h1 className="ke-desk-title" data-ke="parent-home-title">
           {childFirst
             ? fr
               ? `Trouvez une garde que ${childFirst} va aimer.`

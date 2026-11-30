@@ -326,8 +326,8 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <DeskHomeTitle
         guest={
           <>
-            <p className="ke-gutter mx-auto hidden w-full pt-3 text-[13px] font-semibold text-muted [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
-            <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
+            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
+            <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
               <span data-ke="home-tagline">{t("tagline")}</span>
               <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
             </h1>

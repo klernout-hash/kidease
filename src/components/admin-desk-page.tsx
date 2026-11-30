@@ -1,6 +1,7 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { StatTile } from "@/components/desk-kit";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { ChildHealthLog } from "@/components/child-health-log";
@@ -1486,12 +1487,7 @@ function MoneyPanel({
 }
 
 function CashStat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border">
-      <dt className="text-[11px] uppercase tracking-[0.14em] text-subtle">{label}</dt>
-      <dd className="mt-1 font-display text-2xl tabular-nums">{money(value)}</dd>
-    </div>
-  );
+  return <StatTile label={label} value={money(value)} />;
 }
 
 function AdminCentresLoadBanner({
@@ -1566,7 +1562,7 @@ function AdminOverview({
     <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3 min-[700px]:grid-cols-2">
       <div>
         <p className="text-sm text-muted">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-        <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">Overview</h2>
+        <h2 className="ke-desk-title">Overview</h2>
         <article className="mt-3 rounded-[1.6rem] bg-[#1A3790] px-5 py-5 text-white">
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm text-white/80">Needs a person</p>

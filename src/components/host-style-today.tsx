@@ -53,8 +53,8 @@ export function HostStyleToday({
     <section className="w-full min-w-0 space-y-3" data-ke="host-style-today">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted">{dateLabel}</p>
-          <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{fr ? "Aujourd'hui" : "Today"}</h2>
+          <p className="ke-desk-eyebrow">{dateLabel}</p>
+          <h2 className="ke-desk-title">{fr ? "Aujourd'hui" : "Today"}</h2>
         </div>
         {hours ? (
           <p className="inline-flex min-h-11 items-center rounded-full bg-[#e5f6ea] px-3 text-sm font-semibold text-[#146c36]">

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { DeskPage } from "@/components/desk-kit";
 import { Shell } from "@/components/shell";
 import { DeskMenuProvider } from "@/components/desk-menu";
 import { DeskSwitcher, useSessionDesks } from "@/components/desk-switcher";
@@ -97,7 +98,7 @@ export function DeskShell({
   return (
     <DeskMenuProvider value={{ desk, items: allItems, active, pathname, onSelect }}>
       <Shell fitViewport={fitViewport} pageClassName={pageClassName}>
-        <div className={cn("ke-dense mx-auto flex min-w-0 flex-col gap-3 px-3 py-2 md:py-3", desk === "admin" && "ke-admin-wrap", wide ? "max-w-[90rem]" : "max-w-6xl", fitViewport && "min-h-0 w-full flex-1")}>
+        <DeskPage data-layout={wide ? "wide" : "desk"} className={cn("ke-dense mx-auto flex min-w-0 flex-col gap-3 py-2 md:py-3", desk === "admin" && "ke-admin-wrap", fitViewport && "min-h-0 w-full flex-1")}>
           <div data-ke="desk-layout" className={cn("flex w-full min-w-0 flex-col gap-3", fitViewport && "min-h-0 flex-1")}>
             <aside className={cn("app-wide:w-52 md:overflow-y-auto ke-desk-scroll-nav md:sticky", fitViewport && "shrink-0")}>
               <p className="hidden text-[11px] font-medium text-subtle md:block">{eyebrow}</p>
@@ -119,7 +120,7 @@ export function DeskShell({
             </aside>
             <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
           </div>
-        </div>
+        </DeskPage>
       </Shell>
     </DeskMenuProvider>
   );

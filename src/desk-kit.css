@@ -1,0 +1,292 @@
+/*
+  One token set for every KidEase desk.
+  Measured from the locked screens (phone art is 3x of ~402px, tablet and
+  landscape art is 2x of 744 and 1133):
+
+  Gutters: 18px at 390, 24px at 744 and 1133. Content uses the full width.
+  Cards: 24px radius, white, shadow 0 10px 30px rgb(13 20 51 / 6%). No hairline.
+  Type (Plus Jakarta Sans): heading 34 / 36 / 40px weight 800 tracking -0.03em,
+  eyebrow 13px weight 600, body 15px, caption 13px. Never 11px.
+  Chips and pills: 44px tall, full round. Primary #1A3790, accent #2B4FD8.
+  Page background #F6F8FD. Bottom bar clearance 6.5rem.
+*/
+
+html[data-desk="1"] {
+  --desk-bg: #f6f8fd;
+  --desk-ink: #0d1433;
+  --desk-muted: #4b5675;
+  --desk-primary: #1a3790;
+  --desk-primary-2: #2b4fd8;
+  --desk-radius: 24px;
+  --desk-radius-sm: 16px;
+  --desk-shadow: 0 10px 30px rgb(13 20 51 / 0.06);
+  --desk-gutter: 18px;
+  --desk-gap: 16px;
+  --desk-heading: 34px;
+  --desk-heading-lh: 1.08;
+  --desk-card-title: 20px;
+  --desk-eyebrow: 13px;
+  --desk-body: 15px;
+  --desk-caption: 13px;
+  --desk-stat: 32px;
+  --desk-chip: 44px;
+  --desk-pill: 44px;
+  --desk-bottom: 6.5rem;
+  --desk-max: none;
+  background: var(--desk-bg);
+}
+
+@media (min-width: 744px) {
+  html[data-desk="1"] {
+    --desk-gutter: 24px;
+    --desk-heading: 36px;
+    --desk-gap: 20px;
+  }
+}
+
+@media (min-width: 1133px) {
+  html[data-desk="1"] {
+    --desk-gutter: 24px;
+    --desk-heading: 40px;
+  }
+}
+
+html[data-desk="1"] body,
+html[data-desk="1"] [data-ke="shell-frame"] {
+  background: var(--desk-bg);
+}
+
+html[data-desk="1"] .ke-gutter {
+  padding-left: max(var(--desk-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--desk-gutter), env(safe-area-inset-right, 0px));
+}
+
+html[data-desk="1"] .ke-desk-page {
+  width: 100%;
+  max-width: var(--desk-max);
+}
+
+html[data-desk="1"] .ke-dense {
+  width: 100%;
+  max-width: var(--desk-max);
+  padding-left: var(--desk-gutter);
+  padding-right: var(--desk-gutter);
+}
+
+html[data-desk="1"] [data-ke="gov-dashboard"],
+html[data-desk="1"] [data-ke="gov-subnav"] {
+  padding-left: var(--desk-gutter);
+  padding-right: var(--desk-gutter);
+}
+
+html[data-desk="1"] header.ke-site-header {
+  background: var(--desk-bg);
+  border-bottom: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* The desk dropdown and wide search are the website bar. Desks keep the logo row. */
+html[data-desk="1"] [data-ke="desk-work-header"] {
+  display: none !important;
+}
+
+html[data-desk="1"] [data-ke="home-search-hero"] {
+  border: 0;
+  background: transparent;
+}
+
+html[data-desk="1"] .ke-desk-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--desk-gap);
+  margin-bottom: var(--desk-gap);
+}
+
+html[data-desk="1"] .ke-desk-eyebrow,
+html[data-desk="1"] [data-ke="home-eyebrow"],
+html[data-desk="1"] [data-ke="parent-hello"] {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--desk-eyebrow);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--desk-muted);
+  text-align: left;
+}
+
+html[data-desk="1"] .ke-desk-title,
+html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+html[data-desk="1"] [data-ke="parent-explore-hello"] h1,
+html[data-desk="1"] [data-ke="host-style-today"] h2,
+html[data-desk="1"] [data-ke="gov-heading"],
+html[data-desk="1"] [data-ke="parent-home-title"],
+html[data-desk="1"] [data-ke="listings-desk-header"] h1,
+html[data-desk="1"] [data-ke="listings-desk-header"] h2 {
+  font-family: var(--font-display);
+  font-size: var(--desk-heading) !important;
+  font-weight: 800;
+  line-height: var(--desk-heading-lh);
+  letter-spacing: -0.03em;
+  color: var(--desk-ink);
+  text-align: left;
+}
+
+html[data-desk="1"] .ke-desk-card,
+html[data-desk="1"] .ke-desk-stat,
+html[data-desk="1"] .ke-desk-notice,
+html[data-desk="1"] .ke-desk-row,
+html[data-desk="1"] :is(
+  [data-ke="page"],
+  [data-ke="menu-content"],
+  [data-ke="help-page"],
+  [data-ke="claim-page"],
+  [data-ke="host-calendar"],
+  [data-ke="parent-home"],
+  [data-ke="login-split"],
+  [data-ke="gov-dashboard"]
+) :is(section, article, form, li):is(.ring-1, .shadow-card, .rounded-xl, .rounded-2xl, .rounded-\[1\.4rem\], .rounded-\[1\.6rem\]):not(
+  [data-ke="today-arrivals"],
+  [data-ke="today-tours"],
+  [data-ke="today-requests"],
+  [data-ke="today-spots"]
+) {
+  border: 0 !important;
+  border-radius: var(--desk-radius) !important;
+  background: #fff;
+  box-shadow: var(--desk-shadow) !important;
+}
+
+html[data-desk="1"] .ke-desk-card,
+html[data-desk="1"] .ke-desk-notice,
+html[data-desk="1"] .ke-desk-stat {
+  padding: 16px 18px;
+}
+
+html[data-desk="1"] .ke-desk-card-title,
+html[data-desk="1"] :is([data-ke="page"], [data-ke="menu-content"], [data-ke="gov-dashboard"]) h2,
+html[data-desk="1"] :is([data-ke="page"], [data-ke="today-up-next"], [data-ke="today-rooms"]) h3 {
+  font-family: var(--font-display);
+  font-size: var(--desk-card-title);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--desk-ink);
+}
+
+html[data-desk="1"] .ke-desk-body {
+  color: var(--desk-ink);
+}
+
+html[data-desk="1"] .ke-desk-body,
+html[data-desk="1"] [data-ke="page"] p,
+html[data-desk="1"] [data-ke="menu-content"] p,
+html[data-desk="1"] [data-ke="gov-dashboard"] p {
+  font-size: var(--desk-body);
+  line-height: 1.45;
+}
+
+html[data-desk="1"] .ke-desk-caption,
+html[data-desk="1"] .text-xs,
+html[data-desk="1"] .text-\[10px\],
+html[data-desk="1"] .text-\[11px\],
+html[data-desk="1"] .text-\[12px\] {
+  font-size: var(--desk-caption) !important;
+  line-height: 1.35;
+  color: var(--desk-muted);
+}
+
+html[data-desk="1"] [data-ke="today-arrivals"] :is(p, h2, h3, .text-xs) {
+  color: #fff;
+}
+
+html[data-desk="1"] [data-ke="today-arrivals"],
+html[data-desk="1"] [data-ke="today-tours"],
+html[data-desk="1"] [data-ke="today-requests"],
+html[data-desk="1"] [data-ke="today-spots"] {
+  border-radius: var(--desk-radius) !important;
+  box-shadow: none !important;
+}
+
+html[data-desk="1"] .ke-desk-stat-value {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: var(--desk-stat);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-ink);
+}
+
+html[data-desk="1"] .ke-desk-chips,
+html[data-desk="1"] [data-ke="explore-age-tiles"] {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+html[data-desk="1"] .ke-desk-chips > *,
+html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+  min-height: var(--desk-chip);
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fff;
+  box-shadow: var(--desk-shadow);
+}
+
+html[data-desk="1"] .ke-desk-pill {
+  min-height: var(--desk-pill);
+  border-radius: 999px;
+  padding-inline: 18px;
+  font-weight: 700;
+}
+
+html[data-desk="1"] .ke-desk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+html[data-desk="1"] .ke-desk-row-title {
+  font-size: var(--desk-body);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-desk="1"] .ke-desk-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  max-width: 42rem;
+}
+
+html[data-desk="1"] [data-ke="today-arrivals"] {
+  overflow: visible;
+}
+
+html[data-desk="1"] [data-ke="today-arrivals"] a {
+  white-space: nowrap;
+}
+
+html[data-desk="1"] .ke-desk-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-desk="1"] .ke-desk-empty .ke-desk-body {
+  margin-top: 6px;
+  color: var(--desk-muted);
+}
