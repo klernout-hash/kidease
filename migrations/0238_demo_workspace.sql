@@ -8,6 +8,9 @@
 -- hubs, government counts and marketing sends must skip every row with
 -- is_demo = 1, and so must anything that belongs to a demo account.
 
+-- Fail fast instead of queueing behind a long query on busy tables (messages, attendance).
+set lock_timeout = '5s';
+
 alter table "user" add column if not exists is_demo int not null default 0;
 
 alter table children add column if not exists is_demo int not null default 0;
