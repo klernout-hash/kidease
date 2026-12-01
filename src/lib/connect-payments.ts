@@ -4,7 +4,8 @@
  * Off unless KIDEASE_CONNECT_PAYMENTS is on. This is an env gate, not a
  * PostHog flag, so a remote toggle cannot turn charges on.
  *
- * The parent pays exactly the invoice (Kyle, Nov 25 2026: free for parents).
+ * The parent pays exactly the invoice. The daycare pays the 3% KidEase
+ * platform fee, never the parent (Kyle, Nov 25 2026; confirmed Dec 1 2026).
  * The KidEase fee is charged to the daycare: application_fee_amount on the
  * destination charge, deducted from the payout. The rate is
  * KIDEASE_PLATFORM_FEE_BPS (300 = 3% when unset), the same as before.
