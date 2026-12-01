@@ -6,10 +6,10 @@ import { isAdminOnlyListing } from "@/lib/listing-visibility";
 import { nid } from "@/lib/utils";
 import { getSql } from "@/lib/db";
 import { messageBodyMatches } from "@/lib/message-crypto";
+import type { CentreMemberRole } from "@/lib/centre-roles";
 
 /** Sealed bodies start with km1:. SQL cannot read them, so they are matched after opening. */
 const SEALED_LIKE = "km1:%";
-import type { CentreMemberRole } from "@/lib/centre-roles";
 
 function environment(): "production" | "preview" | "test" {
   if (isVercelProduction()) return "production";

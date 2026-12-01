@@ -79,7 +79,7 @@ import {
   DUPLICATE_LISTING_MESSAGE,
   resolveCreateListingDuplicate,
 } from "@/lib/listing-identity";
-import { openMessageBody, sealMessageBody } from "@/lib/message-crypto";
+import { messageRowsToSeal, openMessageBody, sealMessageBody } from "@/lib/message-crypto";
 
 async function ensureProfile(sql: Awaited<ReturnType<typeof getSql>>, userId: string) {
   const inserted = await sql<{ user_id: string }>`
@@ -1146,7 +1146,6 @@ export const getThread = createServerFn({ method: "GET" })
       }
     } else if (access.role === "parent" || access.role === "centre") {
       // Lazy migration: rows written before MESSAGE_BODY_KEY was set are sealed on a participant read.
-      const { messageRowsToSeal } = await import("@/lib/message-crypto");
       for (const row of messageRowsToSeal(messages)) {
         await sql`
           update messages set body = ${row.sealed}
