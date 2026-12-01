@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assertLoopbackServerUrl, debugConfig, sourceConfigPath, targetConfigPath } from "./android-debug-server.mjs";
-import { DESKS, DEVICES, FORMS, SEED, TABS, assertLoopbackBase, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
+import { assertCertificatePem, assertLoopbackServerUrl, debugConfig, debugNetworkConfig, sourceConfigPath, targetConfigPath } from "./android-debug-server.mjs";
+import { loopbackTarget, rewriteRequestHeaders, rewriteResponseHeaders } from "./android-loopback-tls.mjs";
+import { DESKS, DEVICES, FORMS, PRODUCTION_HOST, SEED, TABS, assertLoopbackBase, inferWebViewBounds, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
 import { buildReport, keptRuns, validRun } from "./android-emulator-publish.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -14,7 +15,8 @@ const src = (p) => readFileSync(join(root, p), "utf8");
 test("debug server URL: loopback http origins only", () => {
   assert.equal(assertLoopbackServerUrl("http://127.0.0.1:8081"), "http://127.0.0.1:8081");
   assert.equal(assertLoopbackServerUrl("http://10.0.2.2:8081/"), "http://10.0.2.2:8081");
-  for (const bad of ["https://www.kidease.ca", "http://kidease.vercel.app", "https://127.0.0.1:8081", "http://127.0.0.1:8081/parent", "http://u:p@127.0.0.1:8081", "nope"]) {
+  assert.equal(assertLoopbackServerUrl("https://127.0.0.1:8443"), "https://127.0.0.1:8443");
+  for (const bad of ["https://www.kidease.ca", "http://kidease.vercel.app", "ftp://127.0.0.1:21", "http://127.0.0.1:8081/parent", "http://u:p@127.0.0.1:8081", "nope"]) {
     assert.throws(() => assertLoopbackServerUrl(bad), /android-debug-server/);
   }
 });
@@ -121,7 +123,7 @@ test("workflow: loopback preview with the fixture, debug APK, report only, scope
   assert.match(wf, /-u DATABASE_URL/);
   assert.match(wf, /assemblePlayDebug/);
   assert.doesNotMatch(wf, /assemble\w*Release|bundle\w*Release|secrets\./);
-  assert.match(wf, /android-debug-server\.mjs --url=http:\/\/127\.0\.0\.1:8081/);
+  assert.match(wf, /android-debug-server\.mjs --url=https:\/\/127\.0\.0\.1:8443/);
   assert.match(wf, /continue-on-error: true/);
   assert.match(wf, /reactivecircus\/android-emulator-runner@[0-9a-f]{40} # v2\.\d+\.\d+/);
   assert.equal((wf.match(/contents: write/g) || []).length, 1);
@@ -133,4 +135,38 @@ test("debug server CLI writes the playDebug config from a flavour or main", asyn
   writeFileSync(join(dir, "android/app/src/main/assets/capacitor.config.json"), JSON.stringify({ server: { url: "https://www.kidease.ca" } }));
   assert.equal(sourceConfigPath("play", dir), join(dir, "android/app/src/main/assets/capacitor.config.json"));
   assert.equal(targetConfigPath("play", dir), join(dir, "android/app/src/playDebug/assets/capacitor.config.json"));
+});
+
+test("loopback TLS front: loopback target only, preview sees the http origin, redirects come back as https", () => {
+  assert.throws(() => loopbackTarget("https://www.kidease.ca"), /loopback/);
+  const target = loopbackTarget("http://127.0.0.1:8081");
+  const publicOrigin = "https://127.0.0.1:8443";
+  const req = rewriteRequestHeaders({ host: "127.0.0.1:8443", origin: publicOrigin, referer: `${publicOrigin}/parent`, cookie: "a=1" }, { publicOrigin, target });
+  assert.deepEqual(req, { host: "127.0.0.1:8081", origin: "http://127.0.0.1:8081", referer: "http://127.0.0.1:8081/parent", cookie: "a=1" });
+  assert.equal(rewriteResponseHeaders({ location: "http://127.0.0.1:8081/login?next=%2F" }, { publicOrigin, target }).location, "https://127.0.0.1:8443/login?next=%2F");
+  assert.equal(rewriteResponseHeaders({ location: "/parent" }, { publicOrigin, target }).location, "/parent");
+});
+
+test("per-run certificate: PEM certificate only, trusted for loopback hosts only", () => {
+  assert.throws(() => assertCertificatePem("-----BEGIN PRIVATE KEY-----\nx\n-----END PRIVATE KEY-----\n"), /certificate only/);
+  const xml = debugNetworkConfig({ withCa: true });
+  assert.match(xml, /<base-config cleartextTrafficPermitted="false" \/>/);
+  assert.equal((xml.match(/@raw\/kidease_loopback_ca/g) || []).length, 1);
+  assert.ok(xml.indexOf("@raw/kidease_loopback_ca") > xml.indexOf("<domain-config"), "anchor scoped to the loopback domain-config");
+  assert.doesNotMatch(debugNetworkConfig({ withCa: false }), /trust-anchors/);
+  assert.match(src(".github/workflows/android-emulator.yml"), /--url=https:\/\/127\.0\.0\.1:8443 --ca=/);
+});
+
+test("WebView bounds when uiautomator cannot dump", () => {
+  const screen = { width: 1080, height: 2400 };
+  const bars = { statusBottom: 136, navTop: 2337 };
+  assert.equal(inferWebViewBounds({ screen, bars, innerWidth: 411, innerHeight: 839, dpr: 2.625 }).top, 136);
+  assert.equal(inferWebViewBounds({ screen, bars, innerWidth: 411, innerHeight: 914, dpr: 2.625 }).top, 0);
+  assert.ok(PRODUCTION_HOST.test("www.kidease.ca") && PRODUCTION_HOST.test("kidease.ca") && PRODUCTION_HOST.test("x.vercel.app"));
+  assert.equal(PRODUCTION_HOST.test("media.kidease.ca"), false, "read-only photo CDN is not the app host");
+});
+
+test("in-page code runs on Android 9's WebView 69 (no optional chaining or ??)", () => {
+  const lib = src("scripts/android-emulator-lib.mjs");
+  assert.doesNotMatch(lib.slice(lib.indexOf("export function auditInPage")), /\?\.|\?\?/);
 });

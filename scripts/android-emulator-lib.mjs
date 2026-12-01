@@ -58,14 +58,16 @@ export const SEED = {
 export const SHARED_SEED = [SEED.daycare, SEED.parent];
 
 /** Requests the WebView must never make from this run (production and hosted previews). */
-export const BLOCKED_URL_PATTERNS = ["*kidease.ca/*", "*.vercel.app/*", "*cloudflareaccess.com/*"];
+export const BLOCKED_URL_PATTERNS = ["*://www.kidease.ca/*", "*://kidease.ca/*", "*.vercel.app/*", "*cloudflareaccess.com/*"];
+/** Production app hosts (not the read-only media CDN): the WebView must never call these from this run. */
+export const PRODUCTION_HOST = /^(www\.)?kidease\.ca$|\.vercel\.app$/;
 
 export const ERROR_TEXT = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 export function assertLoopbackBase(raw) {
   const url = new URL(String(raw));
-  if (url.protocol !== "http:" || !LOOPBACK.has(url.hostname)) throw new Error(`android-emulator: loopback http base only (got ${url.origin})`);
+  if (!["http:", "https:"].includes(url.protocol) || !LOOPBACK.has(url.hostname)) throw new Error(`android-emulator: loopback base only (got ${url.origin})`);
   return url.origin;
 }
 
@@ -73,7 +75,7 @@ export function isLoopbackUrl(raw) {
   try {
     const u = new URL(raw);
     if (["data:", "blob:", "about:", "chrome-error:", "chrome:"].includes(u.protocol)) return true;
-    return LOOPBACK.has(u.hostname) || (u.protocol === "https:" && u.hostname === "localhost");
+    return LOOPBACK.has(u.hostname);
   } catch {
     return true;
   }
@@ -140,6 +142,29 @@ export function parseWebViewBounds(xml) {
   return { left, top, right, bottom };
 }
 
+/**
+ * WebView bounds when uiautomator cannot dump (API 34+ often never reaches "idle" with a live
+ * WebView). Picks the system-bar layout whose height matches the WebView's innerHeight in px.
+ */
+export function inferWebViewBounds({ screen, bars, innerWidth, innerHeight, dpr }) {
+  const h = Math.round(innerHeight * dpr);
+  const w = Math.round(innerWidth * dpr) || screen?.width || 0;
+  const H = screen?.height || h;
+  const status = bars?.statusBottom || 0;
+  const nav = bars?.navTop || H;
+  const options = [
+    { top: 0, bottom: H, layout: "edge-to-edge" },
+    { top: status, bottom: nav, layout: "between-bars" },
+    { top: status, bottom: H, layout: "below-status-bar" },
+    { top: 0, bottom: nav, layout: "above-nav-bar" },
+  ];
+  let best = options[0];
+  for (const o of options) if (Math.abs(o.bottom - o.top - h) < Math.abs(best.bottom - best.top - h)) best = o;
+  if (Math.abs(best.bottom - best.top - h) <= Math.max(4, 3 * dpr)) return { left: 0, top: best.top, right: w, bottom: best.bottom, source: `inferred-${best.layout}` };
+  const top = h <= H - status + 2 ? status : 0;
+  return { left: 0, top, right: w, bottom: top + h, source: "inferred-height" };
+}
+
 /** "Physical size: 1080x2400\nOverride size: 1200x1920" -> the override when present. */
 export function parseWmSize(text) {
   const over = String(text).match(/Override size:\s*(\d+)x(\d+)/);
@@ -182,10 +207,11 @@ export function screenIssues(screen, { desk, device }) {
   if (a.statusOverlap?.length) out.push({ kind: "status-bar-overlap", detail: a.statusOverlap.join(", ") });
   if (a.navOverlap?.length) out.push({ kind: "nav-bar-overlap", detail: a.navOverlap.join(", ") });
   if (device?.expectLang && a.lang && !String(a.lang).toLowerCase().startsWith(device.expectLang)) {
-    out.push({ kind: "locale", detail: `device locale ${device.locale}, page lang="${a.lang}"` });
+    out.push({ kind: "locale", detail: `language set to ${device.expectLang} (device ${device.locale}), page lang="${a.lang}"` });
   }
   if (device?.rtl && a.dir !== "rtl") out.push({ kind: "rtl", detail: `dir="${a.dir || ""}" on an Arabic device` });
-  if (device?.dark && !a.dark) out.push({ kind: "dark-mode", detail: `system dark on, page prefers-color-scheme dark=${a.prefersDark}, theme=${a.theme || "-"}` });
+  // The app's default theme is light by design (src/lib/theme.ts), so only flag a WebView that does not report system dark.
+  if (device?.dark && !a.prefersDark) out.push({ kind: "dark-mode", detail: `system dark on, WebView prefers-color-scheme dark=false (theme=${a.theme || "-"})` });
   if (screen.productionRequests?.length) out.push({ kind: "production-request", detail: screen.productionRequests.slice(0, 3).join(", ") });
   return out;
 }
@@ -211,7 +237,8 @@ export function deskCell(deskResult) {
 }
 
 /**
- * In-page audit. Serialised into Runtime.evaluate, so it must be self-contained.
+ * In-page audit. Serialised into Runtime.evaluate, so it must be self-contained and run on
+ * old WebViews (Android 9 ships Chrome 69): no optional chaining or `??` in here.
  * `insets` are CSS px of the WebView that sit under the status bar (top) and the nav bar (bottom).
  */
 export function auditInPage(insets) {
@@ -253,8 +280,8 @@ export function auditInPage(insets) {
   };
   const statusOverlap = [];
   const navOverlap = [];
-  const top = insets?.top || 0;
-  const bottom = insets?.bottom || 0;
+  const top = (insets && insets.top) || 0;
+  const bottom = (insets && insets.bottom) || 0;
   if (top > 0 || bottom > 0) {
     for (const el of document.querySelectorAll(interactive)) {
       const r = el.getBoundingClientRect();
@@ -269,12 +296,12 @@ export function auditInPage(insets) {
   }
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
-  document.body?.appendChild(probe);
+  if (document.body) document.body.appendChild(probe);
   const ps = getComputedStyle(probe);
   const safeTop = parseFloat(ps.paddingTop) || 0;
   const safeBottom = parseFloat(ps.paddingBottom) || 0;
   probe.remove();
-  const text = (document.body?.innerText || "").trim();
+  const text = ((document.body && document.body.innerText) || "").trim();
   const errorRe = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
   const errHit = text.match(errorRe);
   const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -304,7 +331,7 @@ export function auditInPage(insets) {
     navOverlap,
     textLength: text.length,
     errorText: errHit ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ") : "",
-    native: Boolean(window.Capacitor?.isNativePlatform?.()),
+    native: Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),
     ua: navigator.userAgent,
   };
 }

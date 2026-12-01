@@ -52,5 +52,5 @@ if [ -n "${LOCALE}" ] && [ "$(adb shell getprop persist.sys.locale | tr -d '\r')
   adb install -r -g "${APK}" && adb shell cmd locale set-app-locales ca.kidease.app --locales "${LOCALE}" || true
 fi
 
-node scripts/android-emulator-desks.mjs --device="${DEVICE_ID}" --apk="${APK}" --out="${OUT}" --budget-min="${BUDGET_MIN:-26}" || echo "desk runner exited $?"
+node scripts/android-emulator-desks.mjs --device="${DEVICE_ID}" --apk="${APK}" --out="${OUT}" --app-base="${APP_BASE:-http://127.0.0.1:8081}" --budget-min="${BUDGET_MIN:-26}" || echo "desk runner exited $?"
 exit 0

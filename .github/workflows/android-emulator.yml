@@ -6,9 +6,12 @@ name: Android emulator desks
 # tabs over the WebView's DevTools socket, screenshots each tab, and checks horizontal
 # overflow, status/nav bar overlap, the keyboard over a form field, JS console and logcat errors.
 #
-# Sign-in: the debug WebView points at http://127.0.0.1:8081 (scripts/android-debug-server.mjs,
-# debug variant only; release/store builds are untouched) and `adb reverse` carries that to a
-# `vite preview` inside the same job with E2E_ROLE_FIXTURE=1. No real accounts, no hosted host.
+# Sign-in: the debug WebView points at https://127.0.0.1:8443 (scripts/android-debug-server.mjs,
+# playDebug variant only; release/store builds are untouched). `adb reverse` carries that to a
+# per-run loopback TLS front (scripts/android-loopback-tls.mjs) over a `vite preview` in the same
+# job with E2E_ROLE_FIXTURE=1. WebView keeps the Secure session cookie only over https. The
+# self-signed 127.0.0.1 certificate is made per run and trusted by that debug APK only.
+# No real accounts, no hosted host.
 # Results: desk-screens branch, android/<run id>/summary.md, index.json and the JPEGs.
 # Report only: every capture job is continue-on-error and no branch protection check needs it.
 on:
@@ -115,8 +118,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx cap sync android
+      - name: Per-run loopback certificate (127.0.0.1 / localhost, 14 days)
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 14 -subj "/CN=127.0.0.1" \
+            -keyout artifacts/tls/loopback-key.pem -out artifacts/tls/loopback-cert.pem \
+            -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" -addext "basicConstraints=critical,CA:FALSE" \
+            -addext "keyUsage=critical,digitalSignature,keyEncipherment" -addext "extendedKeyUsage=serverAuth" 2>/dev/null
       - name: Debug-variant WebView URL (playDebug only, loopback only)
-        run: node scripts/android-debug-server.mjs --url=http://127.0.0.1:8081 --flavors=play
+        run: node scripts/android-debug-server.mjs --url=https://127.0.0.1:8443 --ca=artifacts/tls/loopback-cert.pem --flavors=play
       - name: Play debug APK
         working-directory: android
         run: chmod +x ./gradlew && ./gradlew assemblePlayDebug
@@ -124,7 +135,8 @@ jobs:
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/play/debug/app-play-debug.apk
-          unzip -p "$apk" assets/capacitor.config.json | grep -q '"url": "http://127.0.0.1:8081"'
+          unzip -p "$apk" assets/capacitor.config.json | grep -q '"url": "https://127.0.0.1:8443"'
+          unzip -l "$apk" | grep -q 'res/raw/kidease_loopback_ca.pem'
           grep -q '"url": "https://www.kidease.ca"' android/app/src/main/assets/capacitor.config.json
           git diff --exit-code -- android/app/src/main/assets/capacitor.config.json || echo "note: cap sync rewrote the main config (expected to match production)"
           test -z "$(git status --porcelain --ignored=no -- android/app/src/playDebug)"
@@ -134,6 +146,13 @@ jobs:
           path: android/app/build/outputs/apk/play/debug/app-play-debug.apk
           if-no-files-found: error
           retention-days: 3
+      # Throwaway loopback-only key for the TLS front in the emulator jobs. Not a secret.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-emu-tls
+          path: artifacts/tls/
+          if-no-files-found: error
+          retention-days: 1
 
   emulator:
     name: emulator ${{ matrix.id }}
@@ -149,6 +168,7 @@ jobs:
       DEVICE_ID: ${{ matrix.id }}
       OUT: ${{ github.workspace }}/artifacts/android
       APK: ${{ github.workspace }}/artifacts/apk/app-play-debug.apk
+      APP_BASE: https://127.0.0.1:8443
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Enable KVM
@@ -171,6 +191,11 @@ jobs:
         with:
           name: android-emu-apk
           path: artifacts/apk
+      - name: Download loopback certificate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-emu-tls
+          path: artifacts/tls
       - name: Start the loopback preview (E2E role fixture, PGLite, no provider keys)
         run: |
           set -euo pipefail
@@ -186,12 +211,17 @@ jobs:
             E2E_ROLE_FIXTURE=1 FEATURE_GOV_PORTAL=1 FEATURE_TOUR_BOOKING=1 SHOW_PAY_CTAS=1 SUBSCRIPTIONS_ENABLED=1 \
             BETTER_AUTH_SECRET=loopback-e2e-not-a-production-secret \
             nohup npm run preview > artifacts/android/preview-${DEVICE_ID}.log 2>&1 &
+          up=0
           for i in $(seq 1 120); do
             code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/ || true)"
-            if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then echo "preview up ($code)"; exit 0; fi
+            if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then echo "preview up ($code)"; up=1; break; fi
             sleep 1
           done
-          echo "preview did not start"; tail -n 40 artifacts/android/preview-${DEVICE_ID}.log; exit 1
+          if [ "$up" != 1 ]; then echo "preview did not start"; tail -n 40 artifacts/android/preview-${DEVICE_ID}.log; exit 1; fi
+          nohup node scripts/android-loopback-tls.mjs --listen=8443 --target=http://127.0.0.1:8081 \
+            --cert=artifacts/tls/loopback-cert.pem --key=artifacts/tls/loopback-key.pem > artifacts/android/tls-${DEVICE_ID}.log 2>&1 &
+          sleep 1
+          curl -s -o /dev/null -w 'tls front %{http_code}\n' --cacert artifacts/tls/loopback-cert.pem https://127.0.0.1:8443/
       - name: Emulator and desks
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         timeout-minutes: 38

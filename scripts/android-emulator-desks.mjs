@@ -20,6 +20,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import {
   BLOCKED_URL_PATTERNS,
+  PRODUCTION_HOST,
   DESKS,
   DEVICES,
   FORMS,
@@ -28,6 +29,7 @@ import {
   TABS,
   assertLoopbackBase,
   auditInPage,
+  inferWebViewBounds,
   isLoopbackUrl,
   keyboardIssues,
   parseBars,
@@ -49,7 +51,10 @@ function arg(name, fallback) {
   return hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : "1";
 }
 
+// base: the preview as the host sees it (shared seed). appBase: the WebView origin, the same
+// preview through the job's loopback TLS proxy (scripts/android-loopback-tls.mjs) so Secure cookies stick.
 const base = assertLoopbackBase(arg("base", "http://127.0.0.1:8081"));
+const appBase = assertLoopbackBase(arg("app-base", base));
 const deviceId = arg("device", "");
 const device = DEVICES.find((d) => d.id === deviceId);
 if (!device) throw new Error(`unknown --device ${deviceId}`);
@@ -106,13 +111,13 @@ function bars(screen) {
   };
 }
 
-function webViewBounds(screen) {
-  for (let i = 0; i < 2; i += 1) {
-    const xml = sh("uiautomator dump /sdcard/ke-ui.xml >/dev/null 2>&1; cat /sdcard/ke-ui.xml", { timeout: 30000 });
-    const b = parseWebViewBounds(xml);
-    if (b) return { ...b, source: "uiautomator" };
-  }
-  return { left: 0, top: 0, right: screen?.width || 0, bottom: screen?.height || 0, source: "assumed-fullscreen" };
+async function webViewBounds(screen, sysBars) {
+  sh("rm -f /sdcard/ke-ui.xml");
+  const xml = sh("uiautomator dump /sdcard/ke-ui.xml >/dev/null 2>&1; cat /sdcard/ke-ui.xml", { timeout: 25000 });
+  const b = parseWebViewBounds(xml);
+  if (b) return { ...b, source: "uiautomator" };
+  const vp = await evaluate(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, dpr: window.devicePixelRatio }));
+  return inferWebViewBounds({ screen, bars: sysBars, ...vp });
 }
 
 function appPid() {
@@ -121,7 +126,10 @@ function appPid() {
 
 async function launchApp() {
   sh(`am force-stop ${PKG}`);
-  adb(["reverse", `tcp:${new URL(base).port || 80}`, `tcp:${new URL(base).port || 80}`]);
+  for (const origin of new Set([base, appBase])) {
+    const port = new URL(origin).port || (origin.startsWith("https") ? "443" : "80");
+    adb(["reverse", `tcp:${port}`, `tcp:${port}`]);
+  }
   sh(`am start -W -n ${ACTIVITY}`, { timeout: 90000 });
   for (let i = 0; i < 60; i += 1) {
     const pid = appPid();
@@ -226,7 +234,7 @@ async function connect() {
       try {
         const host = new URL(url).hostname;
         live.external.add(host);
-        if (/(^|\.)kidease\.ca$|\.vercel\.app$/.test(host)) live.production.add(url.slice(0, 120));
+        if (PRODUCTION_HOST.test(host)) live.production.add(url.slice(0, 120));
       } catch {
         /* ignore */
       }
@@ -283,13 +291,16 @@ async function settle() {
 async function navigate(path) {
   live.loaded = false;
   live.inflight.clear();
-  const res = await cdp.send("Page.navigate", { url: `${base}${path}` });
+  const res = await cdp.send("Page.navigate", { url: `${appBase}${path}` });
   if (res?.errorText) throw new Error(`navigate ${path}: ${res.errorText}`);
   await settle();
 }
 
 async function screenshot(file) {
-  const png = execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 128 * 1024 * 1024, timeout: 30000 });
+  const raw = execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 128 * 1024 * 1024, timeout: 30000 });
+  // Foldables print "[Warning] Multiple displays were found..." ahead of the PNG.
+  const at = raw.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  const png = at > 0 ? raw.subarray(at) : raw;
   await sharp(png).resize({ width: 1080, withoutEnlargement: true }).jpeg({ quality: 68, mozjpeg: true }).toFile(file);
 }
 
@@ -311,7 +322,7 @@ async function sessionEmail() {
     try {
       const r = await fetch("/api/auth/get-session", { credentials: "include" });
       const j = await r.json();
-      return j?.user?.email || "";
+      return (j && j.user && j.user.email) || "";
     } catch (e) {
       return `error: ${e}`;
     }
@@ -320,7 +331,24 @@ async function sessionEmail() {
 
 async function resetWebState() {
   await cdp.send("Network.clearBrowserCookies");
-  await cdp.send("Storage.clearDataForOrigin", { origin: base, storageTypes: "local_storage,session_storage,indexeddb,cache_storage,service_workers" }).catch(() => undefined);
+  await cdp.send("Storage.clearDataForOrigin", { origin: appBase, storageTypes: "cookies,local_storage,session_storage,indexeddb,cache_storage,service_workers" }).catch(() => undefined);
+}
+
+/**
+ * French / Arabic devices: KidEase picks its language from geo (Quebec, New Brunswick) or a saved
+ * choice, not from the device locale, so set the saved choice the way the language menu does.
+ */
+async function chooseLanguage() {
+  if (!device.expectLang) return;
+  await cdp.send("Network.setCookie", { name: "kidease-locale", value: device.expectLang, url: appBase, path: "/", sameSite: "Lax" }).catch(() => undefined);
+  await evaluate((lang) => {
+    try {
+      localStorage.setItem("kidease-locale", lang);
+    } catch {
+      /* blocked */
+    }
+    return true;
+  }, device.expectLang);
 }
 
 async function answerConsent() {
@@ -359,9 +387,8 @@ function logcatFor(desk, pid) {
   return lines.filter((l) => / E /.test(l) || /FATAL/.test(l)).length;
 }
 
-async function keyboardCheck(desk, view, dpr) {
-  await navigate(FORMS[desk]);
-  const target = await evaluate(() => {
+async function findField() {
+  return evaluate(() => {
     const sel = 'input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=number],input[type=password],input[type=url],textarea';
     const fields = Array.from(document.querySelectorAll(sel)).filter((el) => {
       const r = el.getBoundingClientRect();
@@ -377,18 +404,32 @@ async function keyboardCheck(desk, view, dpr) {
     let cx = r.left + Math.min(r.width / 2, 40);
     let cy = r.top + r.height / 2;
     let hit = document.elementFromPoint(cx, cy);
-    if (!(hit === el || el.contains(hit) || hit?.control === el)) {
+    if (!(hit === el || el.contains(hit) || (hit && hit.control === el))) {
       el.scrollIntoView({ block: "center" });
       r = el.getBoundingClientRect();
       cx = r.left + Math.min(r.width / 2, 40);
       cy = r.top + r.height / 2;
       hit = document.elementFromPoint(cx, cy);
-      if (!(hit === el || el.contains(hit) || hit?.control === el)) return { blocked: true, name: el.name || el.id || el.type };
+      if (!(hit === el || el.contains(hit) || (hit && hit.control === el))) return { blocked: true, name: el.name || el.id || el.type };
     }
     window.__keField = el;
     return { cx, cy, name: el.getAttribute("aria-label") || el.name || el.id || el.placeholder || el.type, vh: window.innerHeight };
   });
-  if (!target) return { skipped: true, detail: `no text field on ${FORMS[desk]}` };
+}
+
+async function keyboardCheck(desk, view, dpr) {
+  // The desk's form first, then its tabs, until one has a text field.
+  const tried = [];
+  let target = null;
+  let formPath = FORMS[desk];
+  for (const path of [FORMS[desk], ...TABS[desk].filter((p) => p !== FORMS[desk])].slice(0, 4)) {
+    await navigate(path);
+    tried.push(path);
+    target = await findField();
+    formPath = path;
+    if (target && !target.blocked) break;
+  }
+  if (!target) return { skipped: true, detail: `no text field on ${tried.join(", ")}` };
   if (target.blocked) return { skipped: true, detail: `field ${target.name} covered by another element before the tap` };
   await sleep(400);
   const x = Math.round(view.left + target.cx * dpr);
@@ -420,10 +461,13 @@ async function keyboardCheck(desk, view, dpr) {
     }
   }
   // Hide the keyboard without leaving the page: blur first, Back only while the keyboard is up.
-  await evaluate(() => (document.activeElement?.blur?.(), true)).catch(() => undefined);
+  await evaluate(() => {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    return true;
+  }).catch(() => undefined);
   await sleep(500);
   if (/mInputShown=true|isInputViewShown=true/.test(sh("dumpsys input_method"))) sh("input keyevent 4");
-  return { path: FORMS[desk], field: target.name, tapped: true, imeShown, focused: after?.focused ?? false, imeTop: sys.imeTop, covered, detail, screenshot: `${desk}/keyboard.jpg` };
+  return { path: formPath, field: target.name, tapped: true, imeShown, focused: after?.focused ?? false, imeTop: sys.imeTop, covered, detail, screenshot: `${desk}/keyboard.jpg` };
 }
 
 async function runDesk(desk, ctx) {
@@ -441,6 +485,7 @@ async function runDesk(desk, ctx) {
     ctx.firstLaunchShot = false;
   }
   await answerConsent();
+  await chooseLanguage();
   if (SEED[desk]) {
     const seeded = await seedInPage(SEED[desk]);
     if (seeded.status !== 200) result.issues.push({ kind: "seed", detail: `seed ${SEED[desk].role} HTTP ${seeded.status} ${seeded.text}` });
@@ -499,7 +544,7 @@ async function seedShared() {
 }
 
 async function main() {
-  const out = { device: null, startedAt: new Date().toISOString(), base, desks: {}, notes: [] };
+  const out = { device: null, startedAt: new Date().toISOString(), base, appBase, desks: {}, notes: [] };
   const save = () => writeFileSync(join(outRoot, "result.json"), `${JSON.stringify(out, null, 2)}\n`);
   try {
     const home = await fetch(base, { redirect: "manual" });
@@ -522,7 +567,7 @@ async function main() {
     await settle();
     ctx.dpr = (await evaluate(() => window.devicePixelRatio)) || (out.device.density || 420) / 160;
     ctx.bars = bars(out.device.size);
-    ctx.view = webViewBounds(out.device.size);
+    ctx.view = await webViewBounds(out.device.size, ctx.bars);
     out.device.bars = ctx.bars;
     out.device.webViewBounds = ctx.view;
     out.device.dpr = ctx.dpr;
