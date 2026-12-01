@@ -974,10 +974,10 @@ export function LoginScreen({
   return (
     <Shell>
       <main
-        className="mx-auto grid w-full min-w-0 max-w-5xl overflow-x-hidden lg:grid-cols-2"
+        className="mx-auto grid w-full min-w-0 max-w-5xl items-stretch overflow-x-hidden lg:grid-cols-2"
         data-ke="login-split"
       >
-        <div className="relative hidden min-w-0 overflow-hidden lg:block">
+        <div className="relative hidden min-w-0 overflow-hidden lg:block lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-8rem)]">
           <img
             src="/photos/welcome.jpg"
             alt=""
@@ -987,7 +987,7 @@ export function LoginScreen({
             decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-fg/70 to-fg/10" />
-          <p className="absolute bottom-10 left-10 right-10 font-display text-3xl text-primary-fg">{t("tagline")}</p>
+          <p className="absolute bottom-6 left-8 right-8 font-display text-3xl text-primary-fg">{t("tagline")}</p>
         </div>
         <div className="grid min-w-0 place-items-center px-[clamp(0.75rem,3vw,2rem)] pt-8 lg:items-center lg:py-6">
           <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:px-8 sm:pt-8">

@@ -24,7 +24,7 @@ export function PageNotFound({
   }, [heading]);
   return (
     <Shell>
-      <main className="ke-gutter mx-auto max-w-lg py-16" data-ke="page-not-found">
+      <main className="ke-gutter mx-auto w-full max-w-none py-16" data-ke="page-not-found">
         <EmptyState
           titleAs="h1"
           title={heading}

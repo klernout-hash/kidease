@@ -72,7 +72,7 @@ test("the new shell does not call Google or change payment flags", () => {
   const ui = src("src/lib/airbnb-ui.ts") + src("src/components/airbnb-screens.tsx");
   assert.doesNotMatch(ui, /maps\.googleapis|places\.google|FEATURE_TAP_TO_PAY|FEATURE_PROVIDER_SUBSCRIPTIONS/);
   assert.match(src("src/components/app-tab-bar.tsx"), /marker="bookings"/);
-  assert.match(src("src/components/app-tab-bar.tsx"), /!airbnb/);
+  assert.doesNotMatch(src("src/components/app-tab-bar.tsx"), /useAirbnbUi|!airbnb/);
 });
 
 test("phone home shows every childcare category as an icon row", () => {

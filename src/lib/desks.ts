@@ -410,7 +410,7 @@ export function resolvePostLoginPath(input: {
   const familyDesk = familyLoginDesk(input);
   const next = sanitizePostLoginNext(input.next);
   if (next) {
-    if (familyDesk && isCloudflareAccessPath(next)) return DESK_PATH[familyDesk];
+    if (familyDesk && isCloudflareAccessPath(next)) return familyDesk === "parent" ? "/" : DESK_PATH[familyDesk];
     return next;
   }
   const fromRole: DeskKey | null =
@@ -419,8 +419,10 @@ export function resolvePostLoginPath(input: {
   if (familyDesk && (preferred === "admin" || preferred === "support")) {
     preferred = familyDesk;
   }
-  if (input.desks?.length) return DESK_PATH[pickLandingDesk(input.desks, preferred)];
-  if (preferred) return DESK_PATH[preferred];
+  const desk = input.desks?.length ? pickLandingDesk(input.desks, preferred) : preferred;
+  // A parent with no explicit desk or deep link opens Explore. desk=parent and next=/parent still open the family desk.
+  if (desk === "parent" && input.desk !== "parent") return "/";
+  if (desk) return DESK_PATH[desk];
   return DESK_PATH.parent;
 }
 
@@ -621,8 +623,10 @@ export function primaryDesk(desks: DeskKey[]): DeskKey {
   return "parent";
 }
 
-export function landingPath(desks: DeskKey[]): "/admin" | "/support" | "/provider" | "/parent" {
-  return DESK_PATH[primaryDesk(desks)];
+export function landingPath(desks: DeskKey[]): "/admin" | "/support" | "/provider" | "/parent" | "/" {
+  const desk = primaryDesk(desks);
+  if (desk === "parent") return "/";
+  return DESK_PATH[desk];
 }
 
 /**
@@ -758,7 +762,7 @@ export type SessionDesks = {
   desks: DeskKey[];
   /** Session mailbox — required to show Admin chrome (kyle@kidease.ca only). */
   email?: string | null;
-  home: "/admin" | "/support" | "/provider" | "/parent" | "/gov";
+  home: "/admin" | "/support" | "/provider" | "/parent" | "/gov" | "/";
   unread: number;
   /** Parent / family inbox unread (conversation.user_id = session). */
   unreadFamily?: number;
