@@ -749,6 +749,10 @@ export const updateListing = createServerFn({ method: "POST" })
     const beforeWatch = await import("@/lib/server/alert-fanout")
       .then((mod) => mod.readListingWatch(sql, data.daycareId))
       .catch(() => null);
+    // Open spots before this save, so parents who follow the centre hear when spots open.
+    const spotsBefore = await sql<{ spots_infant: number | null; spots_toddler: number | null; spots_preschool: number | null }>`
+      select spots_infant, spots_toddler, spots_preschool from daycares where id = ${data.daycareId} limit 1
+    `.catch(() => [] as { spots_infant: number | null; spots_toddler: number | null; spots_preschool: number | null }[]);
     if (
       row.name !== undefined ||
       row.visibility !== undefined ||
@@ -979,6 +983,17 @@ export const updateListing = createServerFn({ method: "POST" })
       before: beforeWatch,
       after: written,
     }).catch(() => undefined);
+    const openBefore = {
+      infant: Number(spotsBefore[0]?.spots_infant) || 0,
+      toddler: Number(spotsBefore[0]?.spots_toddler) || 0,
+      preschool: Number(spotsBefore[0]?.spots_preschool) || 0,
+    };
+    const openAfter = { infant: spotsInfant, toddler: spotsToddler, preschool: spotsPreschool };
+    if (spotsBefore[0] && openAfter.infant + openAfter.toddler + openAfter.preschool > openBefore.infant + openBefore.toddler + openBefore.preschool) {
+      // Same alert the capacity editor sends: followers' bell, push when armed, prefs and quiet hours in dispatch.
+      const { notifySavedSpotOpened } = await import("@/lib/server/alert-fanout");
+      void notifySavedSpotOpened({ daycareId: data.daycareId, before: openBefore, after: openAfter }).catch(() => undefined);
+    }
     const { noteMonthlyUnchecked } = await import("@/lib/server/compliance-fees");
     const provinceRows = await sql<{
       province: string;

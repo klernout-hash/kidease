@@ -293,21 +293,29 @@ export const createTourRequest = createServerFn({ method: "POST" })
     const threadUrl = `${origin}/inbox/${cid}`;
     const centreHref = `/inbox/${cid}?view=centre&detail=1`;
     const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+    // Each centre recipient reads the mail in their own saved language, not the parent's.
+    const { emailAllowed, packLine, savedLocale } = await import("@/lib/server/recipient-mail");
     await Promise.all(
       recipients.map(async (r) => {
-        const frenchMail = r.locale === "fr" && frCaEnabled();
-        const theirSlots = formatPreferredTimes(times, r.locale);
-        const letter = frenchMail ? tourRequestMail(parentName, d.name, "fr") : null;
-        await notifyThreadParty({
-          to: r.email,
-          name: r.name,
-          subject: letter?.daycareSubject ?? `Tour request for ${d.name}`,
-          preview: letter
+        if (await emailAllowed(r.userId, "enquiry")) {
+          const readerLocale = r.userId ? await savedLocale(sql, r.userId) : r.locale;
+          const frenchMail = (readerLocale === "fr" || r.locale === "fr") && frCaEnabled();
+          const theirSlots = formatPreferredTimes(times, frenchMail ? "fr" : "en");
+          const letter = frenchMail ? tourRequestMail(parentName, d.name, "fr") : null;
+          const line = await packLine(readerLocale, "notifTourNew", { name: d.name });
+          const preview = letter
             ? `${letter.preview} ${theirSlots}`.trim()
-            : `${parentName} asked to tour ${d.name}. ${theirSlots}`,
-          threadUrl,
-          daycareName: d.name,
-        }).catch(() => undefined);
+            : `${parentName} asked to tour ${d.name}. ${theirSlots}`;
+          await notifyThreadParty({
+            to: r.email,
+            name: r.name,
+            subject: line ?? letter?.daycareSubject ?? `Tour request for ${d.name}`,
+            preview: line ? `${line}\n\n${preview}` : preview,
+            threadUrl,
+            daycareName: d.name,
+            locale: frenchMail ? "fr" : "en",
+          }).catch(() => undefined);
+        }
         if (r.userId) {
           await dispatchCustomerAlert({
             userId: r.userId,

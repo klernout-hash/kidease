@@ -29,18 +29,20 @@ import {
 } from "./thread-access";
 import type { BookingStatus, Conversation, TourStatus } from "@/lib/types";
 
+/**
+ * Message mail in the reader's saved language: English or French copy, and for the
+ * other language packs a localized subject and lead line (src/lib/server/recipient-mail.ts).
+ */
 async function savedMessageLocale(
   sql: Awaited<ReturnType<typeof getSql>>,
   userId: string,
-): Promise<"en" | "fr"> {
-  const rows = await sql<{ locale: string | null }>`
-    select locale from profiles where user_id = ${userId} limit 1
-  `.catch(() => [] as Array<{ locale: string | null }>);
-  return String(rows[0]?.locale || "")
-    .toLowerCase()
-    .startsWith("fr")
-    ? "fr"
-    : "en";
+  centreName: string,
+): Promise<{ locale: string; subject: string; preview: string }> {
+  const { mailBaseLocale, packLine, savedLocale } = await import("./recipient-mail");
+  const locale = await savedLocale(sql, userId);
+  const base = customerAlertSummary({ kind: "message", centreName, locale: mailBaseLocale(locale) });
+  const line = await packLine(locale, "notifInbox", { name: centreName });
+  return { locale, subject: line ?? base.subject, preview: line ? `${line}\n\n${base.preview}` : base.preview };
 }
 
 export const listInbox = createServerFn({ method: "GET" })
@@ -505,22 +507,23 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
       if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
         recipients.push({ email: extras, name: row.name });
       }
+      const { emailAllowed } = await import("./recipient-mail");
       for (const r of recipients) {
         if (sameMailbox(actor.email, r.email)) continue;
-        const centreLocale = r.locale ?? (r.userId ? await savedMessageLocale(sql, r.userId) : "en");
-        const centreMail = customerAlertSummary({
-          kind: "message",
-          centreName: row.name,
-          locale: centreLocale,
-        });
-        void notifyThreadParty({
-          to: r.email,
-          name: r.name,
-          subject: centreMail.subject,
-          preview: centreMail.preview,
-          threadUrl,
-          daycareName: row.name,
-        }).catch(() => undefined);
+        const centreMail = r.userId
+          ? await savedMessageLocale(sql, r.userId, row.name)
+          : { locale: r.locale ?? "en", ...customerAlertSummary({ kind: "message", centreName: row.name, locale: r.locale ?? "en" }) };
+        if (await emailAllowed(r.userId, "message")) {
+          void notifyThreadParty({
+            to: r.email,
+            name: r.name,
+            subject: centreMail.subject,
+            preview: centreMail.preview,
+            threadUrl,
+            daycareName: row.name,
+            locale: centreMail.locale,
+          }).catch(() => undefined);
+        }
         if (r.userId) {
           const alert = messageAlertFor({ senderId: context.userId, recipientId: r.userId });
           if (alert) {
@@ -561,13 +564,9 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
         });
       }
       const parent = await lookupUser(row.user_id);
-      if (!sameMailbox(actor.email, parent.email)) {
-        const parentLocale = await savedMessageLocale(sql, row.user_id);
-        const parentMail = customerAlertSummary({
-          kind: "message",
-          centreName: row.name,
-          locale: parentLocale,
-        });
+      const { emailAllowed } = await import("./recipient-mail");
+      if (!sameMailbox(actor.email, parent.email) && (await emailAllowed(row.user_id, "message"))) {
+        const parentMail = await savedMessageLocale(sql, row.user_id, row.name);
         void notifyThreadParty({
           to: parent.email,
           name: parent.name,
@@ -575,6 +574,7 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
           preview: parentMail.preview,
           threadUrl,
           daycareName: row.name,
+          locale: parentMail.locale,
         }).catch(() => undefined);
       }
       void dispatchCustomerAlert({

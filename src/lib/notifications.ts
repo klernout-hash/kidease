@@ -1,5 +1,6 @@
 import { DAYCARE_INBOX_HREF, PARENT_REQUESTS_HREF, type LeadKind } from "./lead-requests.ts";
 import type { CopyKey } from "./copy.ts";
+import { OUTBOX_BELL_CATEGORIES } from "./alert-push.ts";
 
 export const NOTIFICATION_KINDS = [
   "lead",
@@ -259,4 +260,35 @@ export function fillNotificationCopy(template: string, vars: { name?: string | n
 
 export function unreadFromRows(rows: ReadonlyArray<{ readAt?: string | null }>): number {
   return failClosedUnread(rows.filter((row) => !row.readAt).length);
+}
+
+/**
+ * Database drivers hand timestamps back as Date objects. String(Date) gives
+ * "Tue Dec 01 2026 15:20:00 GMT+0000 (Coordinated Universal Time)", which
+ * Postgres refuses as timestamptz, so the whole persist batch failed and the
+ * bell stayed empty. Always store and return ISO 8601.
+ */
+export function isoTime(value: unknown, fallback: string = new Date().toISOString()): string {
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : fallback;
+  const text = String(value ?? "").trim();
+  if (!text) return fallback;
+  const parsed = Date.parse(text);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : fallback;
+}
+
+export function isoOrNull(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  const out = isoTime(value, "");
+  return out || null;
+}
+
+/**
+ * Spot alerts from a saved centre or an open-spot post have no other bell row.
+ * Search-match spot alerts already have one (search_alert_notices), so they stay out.
+ */
+export function outboxRowInBell(row: { category: string; dedupe_key?: string | null }): boolean {
+  if ((OUTBOX_BELL_CATEGORIES as readonly string[]).includes(row.category)) return true;
+  if (row.category !== "spot_opened") return false;
+  const key = String(row.dedupe_key || "");
+  return key.startsWith("saved-spot:") || key.startsWith("open-spot:");
 }

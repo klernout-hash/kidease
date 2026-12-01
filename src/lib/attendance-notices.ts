@@ -86,3 +86,12 @@ export function refuseHeldReplay(row: { channel: string; status: string }): { ok
   if (row.channel === "demo" || row.status === "held") return { ok: false, reason: "held_not_live" };
   return { ok: true };
 }
+
+/** Bell line for the guardian, in their saved language. English and French; other languages fall back to English. */
+export function guardianCheckText(input: { locale: string | null; childName: string; centreName: string; action: "check_in" | "check_out" }): string {
+  const child = input.childName.trim() || "Your child";
+  const centre = input.centreName.trim() || "the centre";
+  const fr = String(input.locale || "").toLowerCase().startsWith("fr");
+  if (input.action === "check_out") return fr ? `Départ de ${child} de ${centre}` : `${child} was picked up from ${centre}`;
+  return fr ? `Arrivée de ${child} à ${centre}` : `${child} checked in at ${centre}`;
+}
