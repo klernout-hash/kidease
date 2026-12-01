@@ -1,5 +1,6 @@
 import { getSql } from "@/lib/db";
 import { limitAllows } from "@/lib/public-endpoint-guard";
+import { visitorAddress } from "@/lib/server/visitor-address";
 
 type Bucket = { count: number; start: number };
 const memory = new Map<string, Bucket>();
@@ -42,10 +43,5 @@ export async function takeDurableLimit(key: string, max: number, windowMs: numbe
 }
 
 export function clientAddress(headers: Headers): string {
-  const cf = headers.get("cf-connecting-ip")?.trim();
-  if (cf) return cf.slice(0, 64);
-  const real = headers.get("x-real-ip")?.trim();
-  if (real) return real.slice(0, 64);
-  const fwd = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return (fwd || "unknown").slice(0, 64);
+  return visitorAddress(headers).slice(0, 64);
 }

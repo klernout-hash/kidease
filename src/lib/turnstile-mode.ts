@@ -1,13 +1,12 @@
-export type TurnstileMode = "off" | "optional" | "enforce";
+export type TurnstileMode = "off" | "enforce";
 
-/** Production enforces when both keys are present. Preview fails open. */
-export function turnstileMode(input: {
-  siteKey?: string;
-  secretKey?: string;
-  production?: boolean;
-}): TurnstileMode {
+/**
+ * Both keys set → enforce on every host. Previews share the account database
+ * with production, so a preview must never accept a missing or rejected token.
+ */
+export function turnstileMode(input: { siteKey?: string; secretKey?: string }): TurnstileMode {
   const site = (input.siteKey || "").trim();
   const secret = (input.secretKey || "").trim();
   if (!site || !secret) return "off";
-  return input.production ? "enforce" : "optional";
+  return "enforce";
 }
