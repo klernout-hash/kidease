@@ -107,9 +107,16 @@ export async function childrenForViewer(sql: Sql, actorId: string, scope: Family
 }
 
 async function portfolioLockedFor(sql: Sql, actorId: string, scope: FamilyScope) {
+  if (actorId === scope.dataUserId) return false;
   const restricted = await sql<{ mode: string }>`
-    select mode from custody_restrictions
-    where guardian_user_id = ${actorId} and lifted_at is null and mode in ('restrict', 'block')
+    select r.mode
+    from custody_restrictions r
+    join children c on c.id = r.child_id and c.user_id = ${scope.dataUserId}
+    join bookings b on b.child_id = r.child_id and b.daycare_id = r.daycare_id and b.user_id = c.user_id
+    where r.guardian_user_id = ${actorId}
+      and r.lifted_at is null
+      and r.mode in ('restrict', 'block')
+      and b.status in ('requested', 'under_review', 'waitlist', 'accepted', 'active')
     limit 1
   `.catch(() => []);
   if (restricted[0]) return true;
