@@ -282,6 +282,8 @@ export default defineConfig(({ command, isPreview, mode }) => {
     "import.meta.env.VITE_RELEASE_SHA": JSON.stringify(
       String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "").trim(),
     ),
+    // production / preview / development, so a preview error never counts as production.
+    "import.meta.env.VITE_DEPLOY_ENV": JSON.stringify(String(process.env.VERCEL_ENV || "").trim()),
     ...(mapsBrowserKey ? { "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(mapsBrowserKey) } : {}),
   },
   build: {

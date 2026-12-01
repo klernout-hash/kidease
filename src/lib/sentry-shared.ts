@@ -42,6 +42,9 @@ export const SENTRY_IGNORE_ERRORS = [
   /MyApp_RemoveAllHighlights/i,
   /jigsaw is not defined/i,
   /ComboSearch is not defined/i,
+  // Expected "not signed in" answers (UnauthorizedError). reportError already skips
+  // them; this also drops one that escapes as an unhandled rejection (KIDEASE-7).
+  /^(?:(?:Unauthorized)?Error: )?Unauthorized$/,
 ] as const;
 
 export const SENTRY_DENY_URLS = [

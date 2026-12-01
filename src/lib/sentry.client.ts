@@ -24,6 +24,9 @@ export function clientRelease(): string | undefined {
 }
 
 function clientEnvironment() {
+  // Vercel's environment at build time (vite define): production, preview, or development.
+  const deploy = String(import.meta.env.VITE_DEPLOY_ENV ?? "").trim();
+  if (deploy) return deploy;
   const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
   if (env?.PROD) return "production";
   return env?.MODE || "development";

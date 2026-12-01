@@ -1,11 +1,10 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { createFileRoute } from "@tanstack/react-router";
 import { beforeLoadAdminDesk } from "@/lib/server/admin-route";
 import { DeskSkeleton } from "@/components/page-skeleton";
 
-const AdminContractsPage = lazy(() =>
-  import("@/components/admin-contracts-page").then((m) => ({ default: m.AdminContractsPage })),
-);
+const AdminContractsPage = lazyNamed(() => import("@/components/admin-contracts-page"), "AdminContractsPage");
 
 export const Route = createFileRoute("/admin-contracts")({
   beforeLoad: beforeLoadAdminDesk,

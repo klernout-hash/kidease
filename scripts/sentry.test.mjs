@@ -177,6 +177,8 @@ describe("Sentry wiring", () => {
     const client = read("src/lib/sentry.client.ts");
     assert.match(client, /import\.meta\.env\.VITE_RELEASE_SHA/);
     assert.match(client, /release: clientRelease\(\)/);
+    assert.match(vite, /"import\.meta\.env\.VITE_DEPLOY_ENV": JSON\.stringify\(String\(process\.env\.VERCEL_ENV/);
+    assert.match(client, /import\.meta\.env\.VITE_DEPLOY_ENV/);
     assert.match(read("src/lib/sentry.server.ts"), /release: readEnv\("VERCEL_GIT_COMMIT_SHA"\)/);
     assert.match(read("scripts/upload-sentry-sourcemaps.mjs"), /--release/);
   });

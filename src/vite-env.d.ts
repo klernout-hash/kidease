@@ -15,6 +15,8 @@ interface ImportMetaEnv {
   readonly VITE_PUBLIC_SENTRY_DSN?: string;
   /** Git sha of this build, inlined by vite.config.ts define. Public, not a secret. */
   readonly VITE_RELEASE_SHA?: string;
+  /** Vercel environment of this build (production / preview / development). Not a secret. */
+  readonly VITE_DEPLOY_ENV?: string;
   /** Public media origin for listing /photos/… paths (media.kidease.ca). Not a secret. */
   readonly VITE_R2_PUBLIC_BASE_URL?: string;
   /** Opt-in Cloudflare Image Transformations on media.kidease.ca. Default off. */

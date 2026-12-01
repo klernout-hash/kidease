@@ -2,6 +2,7 @@ import { createFileRoute, Navigate, Outlet, redirect, useNavigate, useRouterStat
 import { frParentAliasHref, parentRequestsAliasHref } from "@/lib/locale-search";
 import { ParentCentreToolsPanel } from "@/components/parent-centre-tools";
 import { useEffect, type ReactNode } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { lazy, Suspense } from "react";
@@ -30,9 +31,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
-const ParentDesk = lazy(() =>
-  import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk })),
-);
+const ParentDesk = lazyNamed(() => import("@/components/parent-desk"), "ParentDesk");
 
 function ParentMenuFrame({ active, children }: { active: string; children: ReactNode }) {
   const navigate = useNavigate();

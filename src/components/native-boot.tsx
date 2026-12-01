@@ -29,6 +29,7 @@ import { useAppStore } from "@/lib/store";
 import { readDistanceUnit } from "@/lib/units";
 import { readLocationConsent } from "@/lib/location-consent";
 import { bindAndroidBack } from "@/lib/android-back";
+import { hasNativeBridge, withNativeApp } from "@/lib/native-plugin";
 import { currentAuthPageBack, isAuthPagePath } from "@/lib/auth/auth-back";
 import { safeInternalPath } from "@/lib/safe-internal-path";
 import { usePushRegistration } from "@/lib/use-push";
@@ -162,13 +163,16 @@ export function NativeBoot() {
     if (isNative() || isStandalone() || persistentMark || pendingEnroll) {
       void import("@/lib/persistent-session-client").then((mod) => mod.bootPersistentSession());
     }
-    if (!isNative()) return;
+    // The App plugin needs the real bridge, not only the KidEase user agent (KIDEASE-6).
+    if (!isNative() || !hasNativeBridge()) return;
     let stop = () => {};
-    void import("@/lib/auth/native-oauth-client").then((mod) => {
-      void mod.bindNativeOAuthReturn().then((unbind) => {
-        stop = unbind;
-      });
-    });
+    void import("@/lib/auth/native-oauth-client")
+      .then((mod) =>
+        mod.bindNativeOAuthReturn().then((unbind) => {
+          stop = unbind;
+        }),
+      )
+      .catch(() => undefined);
     return () => stop();
   }, []);
 
@@ -195,7 +199,7 @@ export function NativeBoot() {
         window.history.back();
       },
       () => {
-        void import("@capacitor/app").then(({ App }) => App.exitApp());
+        void withNativeApp((App) => App.exitApp());
       },
     ).then((stop) => {
       if (cancelled) stop();
@@ -237,7 +241,7 @@ export function NativeBoot() {
   }, [msBadging]);
 
   useEffect(() => {
-    if (!isNative()) return;
+    if (!isNative() || !hasNativeBridge()) return;
     let remove = () => {};
     const openAppLink = (url: string | null | undefined) => {
       void import("@/lib/app-link").then(({ appLinkPath }) => {
@@ -250,7 +254,7 @@ export function NativeBoot() {
         else window.location.assign(`https://www.kidease.ca${path}`);
       });
     };
-    void import("@capacitor/app").then(({ App }) => {
+    void withNativeApp((App) => {
       // EM1: a cold start from a link lands on the home page with no
       // appUrlOpen event. Open the launch link once per app run (sessionStorage
       // lives as long as the WebView), never again on later reloads.
@@ -289,8 +293,8 @@ export function NativeBoot() {
     if (huaweiAlertPush === true) {
       void import("@/lib/huawei/platform-client").then((mod) => mod.registerHuaweiAlertPush(true));
     }
-    if (huaweiAppLinking !== true) return () => remove();
-    void import("@capacitor/app").then(({ App }) =>
+    if (huaweiAppLinking !== true || !hasNativeBridge()) return () => remove();
+    void withNativeApp((App) =>
       App.addListener("appUrlOpen", (event) => {
         void import("@/lib/huawei/platform").then(({ huaweiAppLinkPath }) => {
           const path = huaweiAppLinkPath(true, event.url);
