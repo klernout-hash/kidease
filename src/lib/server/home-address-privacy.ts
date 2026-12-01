@@ -138,15 +138,15 @@ async function unlockedDaycareIds(sql: Sql, ids: string[]): Promise<string[]> {
       and coalesce(m.kind, 'chat') = 'chat'
       and m.body like 'km1:%'
   `.catch(() => [] as { daycare_id: string; body: string }[]);
-  const ids = new Set(rows.map((row) => row.daycare_id));
+  const found = new Set(rows.map((row) => row.daycare_id));
   if (sealed.length) {
     const { openMessageBody } = await import("@/lib/message-crypto");
     for (const row of sealed) {
-      if (ids.has(row.daycare_id)) continue;
-      if (providerReplyUnlocksAddress(openMessageBody(row.body))) ids.add(row.daycare_id);
+      if (found.has(row.daycare_id)) continue;
+      if (providerReplyUnlocksAddress(openMessageBody(row.body))) found.add(row.daycare_id);
     }
   }
-  return [...ids];
+  return [...found];
 }
 
 
