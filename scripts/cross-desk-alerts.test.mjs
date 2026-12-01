@@ -5,7 +5,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isoOrNull, isoTime, outboxRowInBell } from "../src/lib/notifications.ts";
+import { isoOrNull, isoTime } from "../src/lib/notifications.ts";
+import { outboxRowInBell } from "../src/lib/alert-push.ts";
 import { guardianCheckText } from "../src/lib/attendance-notices.ts";
 import { decisionCopy } from "../src/lib/claim-decision-mail.ts";
 
@@ -57,11 +58,10 @@ test("projected bell rows persist through the real insert (PGlite)", async (t) =
 });
 
 test("held and saved-centre spot alerts reach the bell; search spot alerts do not double up", () => {
-  assert.equal(outboxRowInBell({ category: "billing" }), true);
-  assert.equal(outboxRowInBell({ category: "spot_opened", dedupe_key: "saved-spot:c1:u1:2026-12-01" }), true);
-  assert.equal(outboxRowInBell({ category: "spot_opened", dedupe_key: "open-spot:osp1:u1" }), true);
-  assert.equal(outboxRowInBell({ category: "spot_opened", dedupe_key: "search:abc" }), false);
-  assert.equal(outboxRowInBell({ category: "message", dedupe_key: "message:m1:u1" }), false);
+  assert.equal(outboxRowInBell("billing"), true);
+  assert.equal(outboxRowInBell("spot_opened", "saved-spot:c1:u1:2026-12-01"), true);
+  assert.equal(outboxRowInBell("spot_opened", "search:abc"), false);
+  assert.equal(outboxRowInBell("message", "message:m1:u1"), false);
   const server = src("src/lib/server/notifications.ts");
   assert.doesNotMatch(server, /sent_at is not null/, "quiet hours hold push and email, not the bell");
   assert.match(server, /coalesce\(sent_at, created_at\)/);

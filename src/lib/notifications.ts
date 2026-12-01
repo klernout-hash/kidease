@@ -1,6 +1,5 @@
 import { DAYCARE_INBOX_HREF, PARENT_REQUESTS_HREF, type LeadKind } from "./lead-requests.ts";
 import type { CopyKey } from "./copy.ts";
-import { OUTBOX_BELL_CATEGORIES } from "./alert-push.ts";
 
 export const NOTIFICATION_KINDS = [
   "lead",
@@ -280,15 +279,4 @@ export function isoOrNull(value: unknown): string | null {
   if (value == null || value === "") return null;
   const out = isoTime(value, "");
   return out || null;
-}
-
-/**
- * Spot alerts from a saved centre or an open-spot post have no other bell row.
- * Search-match spot alerts already have one (search_alert_notices), so they stay out.
- */
-export function outboxRowInBell(row: { category: string; dedupe_key?: string | null }): boolean {
-  if ((OUTBOX_BELL_CATEGORIES as readonly string[]).includes(row.category)) return true;
-  if (row.category !== "spot_opened") return false;
-  const key = String(row.dedupe_key || "");
-  return key.startsWith("saved-spot:") || key.startsWith("open-spot:");
 }
