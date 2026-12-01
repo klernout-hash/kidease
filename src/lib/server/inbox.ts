@@ -28,6 +28,7 @@ import {
   requireConversationWrite,
 } from "./thread-access";
 import type { BookingStatus, Conversation, TourStatus } from "@/lib/types";
+import { openMessageBody, sealMessageBody } from "@/lib/message-crypto";
 
 async function savedMessageLocale(
   sql: Awaited<ReturnType<typeof getSql>>,
@@ -276,10 +277,13 @@ export const listInbox = createServerFn({ method: "GET" })
     `;
 
     const messageCentres = await messageCentresLoad;
+    // Admin "view as" never shows message text.
+    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
+    const viewAsHidden = isViewAsReadOnly();
     const out: Conversation[] = [];
     const now = Date.now();
     for (const r of rows) {
-      const lastBody = r.last_body ?? "";
+      const lastBody = viewAsHidden ? "" : openMessageBody(r.last_body ?? "");
       const lastSender = r.last_sender ?? null;
       const isParent = r.parent_user_id === parentId;
       if (messageCentres && !isParent && !messageCentres.has(r.daycare_id)) continue;
@@ -416,7 +420,7 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     const messageId = nid("msg");
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${messageId}, ${row.id}, ${sender}, ${body}, ${"chat"})
+      values (${messageId}, ${row.id}, ${sender}, ${sealMessageBody(body)}, ${"chat"})
     `;
     await sql`update conversations set last_at = now() where id = ${row.id}`;
     await markConversationRead(sql, row.id, context.userId);

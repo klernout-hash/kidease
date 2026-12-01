@@ -30,6 +30,7 @@ import {
 } from "@/lib/payment-state";
 import { formatPlanCad } from "@/lib/upgrade-plans";
 import { normalizeCheckoutLocale } from "@/lib/stripe-wallets";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type Sql = Awaited<ReturnType<typeof getSql>>;
 
@@ -174,7 +175,7 @@ async function postBillMessage(
       : `Bill paid: ${formatPlanCad(dollars, "en")} for ${bill.period} at ${bill.daycareName}.`;
   await sql`
     insert into messages (id, conversation_id, sender, body, kind)
-    values (${nid("msg")}, ${cid}, ${"system"}, ${body}, ${"notify"})
+    values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(body)}, ${"notify"})
   `.catch(() => undefined);
   await sql`update conversations set last_at = now() where id = ${cid}`.catch(() => undefined);
 }

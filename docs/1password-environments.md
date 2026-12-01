@@ -57,6 +57,13 @@ See `docs/catalog-source.md`.
 | `GOOGLE_SIGNIN_ENABLED` | no | both | `0` hides Continue with Google. `1` shows it again. Leave the client id and secret in place. |
 | `FACEBOOK_CLIENT_SECRET` | yes | both | Pair with public `FACEBOOK_CLIENT_ID`. |
 
+### Data encryption keys
+
+| Name | Conceal | Vercel | Notes |
+| --- | --- | --- | --- |
+| `CHILD_HEALTH_KEY` | yes | Production | AES-256-GCM key for child health notes. Already set. Do not rotate without a re-encrypt step. |
+| `MESSAGE_BODY_KEY` | yes | Production | AES-256-GCM key for parent ↔ daycare message bodies. `openssl rand -hex 32`. Separate from `CHILD_HEALTH_KEY`. Unset = plaintext as before. Once set, keep it: sealed rows read blank without it. |
+
 ### Stripe
 
 | Name | Conceal | Vercel | Notes |

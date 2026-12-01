@@ -38,6 +38,7 @@ import { linkedParentName } from "@/lib/parent-display-name";
 import { declineReasonValid, effectiveTourStatus } from "@/lib/tour-hold";
 import { nextTourStatus } from "@/lib/threads";
 import { nid } from "@/lib/utils";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type LeadRow = {
   id: string;
@@ -119,7 +120,7 @@ async function ensureInfoThread(
   const body = (message || "").trim() || "I would like more information about your centre.";
   await sql`
     insert into messages (id, conversation_id, sender, body, kind)
-    values (${nid("msg")}, ${cid}, ${"parent"}, ${body}, ${"chat"})
+    values (${nid("msg")}, ${cid}, ${"parent"}, ${sealMessageBody(body)}, ${"chat"})
   `.catch(() => undefined);
   await sql`update conversations set last_at = now() where id = ${cid}`.catch(() => undefined);
   return cid;

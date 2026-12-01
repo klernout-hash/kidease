@@ -33,6 +33,7 @@ import {
   type PublicTourSlot,
   type TourWindowDraft,
 } from "@/lib/tour-calendar";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type WindowRow = {
   id: string;
@@ -525,7 +526,7 @@ export const bookTourSlot = createServerFn({ method: "POST" })
     });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${systemBody}, ${"system"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(systemBody)}, ${"system"})
     `;
     await sql`update conversations set last_at = now() where id = ${cid}`;
 

@@ -4050,6 +4050,7 @@ export const en = {
     msv2SubsidyChip: "Subsidy accepted",
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
+    adminOpenReportedThread: "Open reported thread (logged)",
 } as const;
 
 export type CopyKey = keyof typeof en;

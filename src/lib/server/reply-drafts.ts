@@ -40,7 +40,8 @@ export const draftInboxReply = createServerFn({ method: "POST" })
       order by created_at desc
       limit 1
     `.catch(() => [] as Array<{ body: string }>);
-    const parentMessage = scrubText(messages[0]?.body || "").replace(/\s+/g, " ").trim().slice(0, 600);
+    const { openMessageBody } = await import("@/lib/message-crypto");
+    const parentMessage = scrubText(openMessageBody(messages[0]?.body || "")).replace(/\s+/g, " ").trim().slice(0, 600);
     if (!parentMessage) return { ok: false as const, error: "empty" as const };
     const rows = await sql<{
       name: string;

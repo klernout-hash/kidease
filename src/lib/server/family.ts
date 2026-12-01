@@ -79,6 +79,7 @@ import {
   DUPLICATE_LISTING_MESSAGE,
   resolveCreateListingDuplicate,
 } from "@/lib/listing-identity";
+import { openMessageBody, sealMessageBody } from "@/lib/message-crypto";
 
 async function ensureProfile(sql: Awaited<ReturnType<typeof getSql>>, userId: string) {
   const inserted = await sql<{ user_id: string }>`
@@ -781,7 +782,7 @@ export const createBooking = createServerFn({ method: "POST" })
           : `We've added you to the waitlist for ${data.startMonth}. We'll message you when a spot opens.`;
     await sql`
       insert into messages (id, conversation_id, sender, body)
-      values (${nid("msg")}, ${cid}, 'provider', ${body})
+      values (${nid("msg")}, ${cid}, 'provider', ${sealMessageBody(body)})
     `;
     const { rememberCentreLead } = await import("@/lib/server/lead-intake-write");
     await rememberCentreLead(sql, {
@@ -972,15 +973,15 @@ export const createSpotRequest = createServerFn({ method: "POST" })
     const emailBody = `${emailSubjectNewRequest(copy, locale)}\n\n${emailBodyNewRequest(copy, locale)}`;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${systemBody}, ${"system"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(systemBody)}, ${"system"})
     `;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${`${notify.title}\n${notify.body}`}, ${"notify"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(`${notify.title}\n${notify.body}`)}, ${"notify"})
     `;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"provider"}, ${centreAckMessage(copy, locale)}, ${"chat"})
+      values (${nid("msg")}, ${cid}, ${"provider"}, ${sealMessageBody(centreAckMessage(copy, locale))}, ${"chat"})
     `;
     await sql`update conversations set last_at = now() where id = ${cid}`;
 
@@ -1061,6 +1062,8 @@ export const listInbox = createServerFn({ method: "GET" })
       where c.user_id = ${home.dataUserId}
       order by c.last_at desc
     `;
+    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
+    const viewAsHidden = isViewAsReadOnly();
     const out: Conversation[] = [];
     for (const r of rows) {
       const last = await sql<{ body: string }>`
@@ -1073,7 +1076,7 @@ export const listInbox = createServerFn({ method: "GET" })
         daycareSlug: r.slug,
         photo: splitPhotoList(r.photos)[0] ?? "/photos/cottage.jpg",
         lastAt: String(r.last_at),
-        lastBody: last[0]?.body ?? "",
+        lastBody: viewAsHidden ? "" : openMessageBody(last[0]?.body ?? ""),
         status: r.status,
         phone: r.phone,
       });
@@ -1118,6 +1121,35 @@ export const getThread = createServerFn({ method: "GET" })
       select id, sender, body, created_at, kind from messages
       where conversation_id = ${conversationId} order by created_at
     `;
+    // Admin "view as" is read-only and never shows message text. Admin reads a thread only
+    // through the reported-thread path below, which is audit-logged.
+    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
+    const viewAsHidden = isViewAsReadOnly();
+    if (viewAsHidden) {
+      /* No lazy seal and no bodies while viewing as someone. */
+    } else if (access.role === "admin") {
+      // Reported-thread path only (thread-access). Every opening leaves an audit row.
+      const { recordAdminThreadOpen } = await import("@/lib/server/admin-thread-audit");
+      try {
+        await recordAdminThreadOpen(sql, {
+          adminUserId: context.userId,
+          conversationId,
+          reportId: access.reportId ?? null,
+          messageCount: messages.length,
+        });
+      } catch {
+        return null;
+      }
+    } else if (access.role === "parent" || access.role === "centre") {
+      // Lazy migration: rows written before MESSAGE_BODY_KEY was set are sealed on a participant read.
+      const { messageRowsToSeal } = await import("@/lib/message-crypto");
+      for (const row of messageRowsToSeal(messages)) {
+        await sql`
+          update messages set body = ${row.sealed}
+          where id = ${row.id} and conversation_id = ${conversationId} and body = ${row.plain}
+        `.catch(() => undefined);
+      }
+    }
     const booking = await sql<{
       id: string;
       status: BookingStatus;
@@ -1145,7 +1177,8 @@ export const getThread = createServerFn({ method: "GET" })
     `;
     const b = booking[0];
     let child: Child | null = null;
-    if (b?.child_id) {
+    // Admin moderation of a reported thread never loads the child file.
+    if (b?.child_id && access.role !== "admin") {
       const kids = await sql<ChildRow>`
         select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
@@ -1158,7 +1191,7 @@ export const getThread = createServerFn({ method: "GET" })
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
       sender: m.sender,
-      body: m.body,
+      body: viewAsHidden ? "" : openMessageBody(m.body),
       createdAt: String(m.created_at),
       kind: m.kind ?? "chat",
     }));
@@ -1393,7 +1426,7 @@ export const updateRequestStatus = createServerFn({ method: "POST" })
       );
       await sql`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${cid}, ${"system"}, ${body}, ${"status"})
+        values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
       `;
       await sql`update conversations set last_at = now() where id = ${cid}`;
     }

@@ -487,22 +487,37 @@ export function parseRfc822(raw: string): { headers: Record<string, string>; bod
 
 /** Returns display text for escaped React text nodes and plain-text mail. */
 export function htmlToText(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
+  // Plain text out, never HTML. Tags are dropped until none are left, so a
+  // nested or split `<scr<script>ipt>` cannot survive, and entities are decoded
+  // once at the end in a single pass (no double unescaping).
+  let text = String(html ?? "")
+    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, "")
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#38;/g, "&")
-    .replace(/&#60;/g, "<")
-    .replace(/&#62;/g, ">")
+    .replace(/<\/p\s*>/gi, "\n\n");
+  for (let i = 0; i < 5; i += 1) {
+    const next = text.replace(/<[^>]*>/g, "");
+    if (next === text) break;
+    text = next;
+  }
+  return decodeMailEntities(text)
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+const MAIL_ENTITIES: Record<string, string> = {
+  "&nbsp;": " ",
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&#38;": "&",
+  "&#60;": "<",
+  "&#62;": ">",
+};
+
+function decodeMailEntities(text: string): string {
+  return text.replace(/&(?:nbsp|amp|lt|gt|#38|#60|#62);/gi, (entity) => MAIL_ENTITIES[entity.toLowerCase()] ?? entity);
 }
 
 function headerBoundary(contentType: string): string {

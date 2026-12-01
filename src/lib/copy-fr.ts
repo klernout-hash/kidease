@@ -4065,4 +4065,5 @@ export const fr = {
     msv2SubsidyChip: "Subvention acceptée",
     leadTrackerNav: "Familles",
     leadTrackerNavHint: "L’étape de chaque famille",
+    adminOpenReportedThread: "Ouvrir la conversation signalée (consigné)",
 } as const satisfies Record<CopyKey, string>;

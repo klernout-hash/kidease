@@ -569,6 +569,13 @@ export const GROUPS = [
         notes: "App Store Connect numeric id 6827660912 for ca.kidease.app. Public. See docs/store-readiness.md.",
       },
       {
+        name: "MESSAGE_BODY_KEY",
+        concealed: true,
+        vercel: "production",
+        required: false,
+        notes: "AES-256-GCM key for parent and daycare message bodies at rest (src/lib/message-crypto.ts). openssl rand -hex 32. Separate from CHILD_HEALTH_KEY. Unset = plaintext as before. Once set, keep it.",
+      },
+      {
         name: "CRON_SECRET",
         concealed: true,
         vercel: "both",
