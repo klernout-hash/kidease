@@ -3,6 +3,7 @@ import { secondFactorMiddleware, sessionBearerMiddleware } from "@/lib/auth/midd
 import { getSql } from "@/lib/db";
 import { nid } from "@/lib/utils";
 import { ADMIN_EMAIL, lookupUser } from "@/lib/server/notify";
+import { requireStepUpSecret } from "@/lib/server/step-up-secret";
 import {
   TWO_FACTOR_MAX_ATTEMPTS,
   decideTwoFactorStart,
@@ -19,13 +20,9 @@ import { OTP_SUBJECT_EN, OTP_SUBJECT_FR, explicitAuthUiLocale } from "@/lib/fr-a
 const TTL_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = TWO_FACTOR_MAX_ATTEMPTS;
 
-function secret() {
-  return (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
-}
-
 async function hashCode(code: string) {
   const { createHash } = await import("node:crypto");
-  return createHash("sha256").update(`${secret()}:${code}`).digest("hex");
+  return createHash("sha256").update(`${requireStepUpSecret(process.env)}:${code}`).digest("hex");
 }
 
 async function ensureTable() {
@@ -130,6 +127,7 @@ export const startTwoFactor = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { blockViewAsSideEffect } = await import("@/lib/view-as-public");
     blockViewAsSideEffect("two_factor");
+    requireStepUpSecret(process.env);
     const actor = await lookupUser(context.userId);
     const email = (actor.email || "").trim().toLowerCase();
     const emailed = email.replace(/(^.).*(@.*$)/, "$1•••$2");

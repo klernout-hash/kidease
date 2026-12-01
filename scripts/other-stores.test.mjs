@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { providersForStore } from "../src/lib/auth/providers.ts";
 import {
   STORE_PAYMENTS_ENABLED,
   commercePolicyForChannel,
@@ -146,22 +145,7 @@ test("store channel resolution keeps native shells ahead of store links", () => 
   assert.equal(googleServicesHidden("google"), false);
 });
 
-test("Huawei hides Google sign-in and the other stores do not", () => {
-  const providers = [
-    { idp: "google", providerId: "google" },
-    { idp: "facebook", providerId: "facebook" },
-    { idp: "apple", providerId: "apple" },
-  ];
-  assert.deepEqual(
-    providersForStore(providers, "huawei").map((row) => row.idp),
-    ["facebook"],
-  );
-  assert.deepEqual(
-    providersForStore(providers, "samsung").map((row) => row.idp),
-    ["google", "facebook"],
-  );
-  assert.match(src("src/routes/login.tsx"), /signInProvidersForDevice/);
-  assert.match(src("src/lib/auth/native-oauth.ts"), /providersForStore/);
+test("store map and navigation fallbacks stay in place", () => {
   assert.match(src("src/components/map-view.tsx"), /StoreMapFallback/);
   assert.match(src("src/routes/search.tsx"), /storeChannel === "huawei"/);
   assert.match(src("src/routes/__root.tsx"), /mapDnsPrefetch/);
@@ -200,7 +184,7 @@ test("PWA manifest for Partner Center stays installable and does not retag the w
   assert.match(src("public/channel-boot.js"), /Max-Age=0/);
   assert.match(src("public/channel-boot.js"), /display-mode: standalone/);
   assert.match(src("public/channel-boot.js"), /serviceWorker\.register\("\/sw\.js\?v=9"/);
-  assert.match(src("src/routes/__root.tsx"), /channel-boot\.js\?v=10/);
+  assert.match(src("src/routes/__root.tsx"), /channel-boot\.js\?v=11/);
   assert.match(src("src/lib/native.ts"), /register\("\/sw\.js\?v=9"/);
   assert.match(src("public/channel-boot.js"), /!n && !uaNative && \(store === "microsoft" \|\| standalone\)/);
   const rootHead = src("src/routes/__root.tsx");

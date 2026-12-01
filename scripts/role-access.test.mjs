@@ -13,6 +13,7 @@ import {
   bottomBarKind,
   roleFlipAllowed,
   roleNavItems,
+  chromeRole,
   upgradeNavLabel,
 } from "../src/lib/role-access.ts";
 
@@ -39,11 +40,20 @@ test("public browse stays open and private URLs follow the role", () => {
   assert.equal(guardPrivatePath({ pathname: "/admin", signedIn: true, role: "admin" }).kind, "allow");
   assert.deepEqual(guardPrivatePath({ pathname: "/provider", signedIn: true, role: "parent" }), {
     kind: "home",
-    to: "/parent",
+    to: "/",
   });
-  assert.deepEqual(guardPrivatePath({ pathname: "/parent", signedIn: true, role: "provider" }), {
-    kind: "allow",
-  });
+  for (const prefix of ["", "/fr"]) {
+    assert.deepEqual(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "provider" }), {
+      kind: "home",
+      to: prefix + "/provider",
+    });
+    assert.deepEqual(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "parent" }), {
+      kind: "home",
+      to: prefix === "/fr" ? "/fr" : "/",
+    });
+    assert.equal(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "admin" }).kind, "allow");
+    assert.equal(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "admin" }).kind, "allow");
+  }
   assert.equal(guardPrivatePath({ pathname: "/inbox", signedIn: true, role: "parent" }).kind, "allow");
   assert.equal(guardPrivatePath({ pathname: "/account", signedIn: true, role: "provider" }).kind, "allow");
   assert.deepEqual(guardPrivatePath({ pathname: "/parent?tab=payments", signedIn: false }), {
@@ -61,11 +71,11 @@ test("public browse stays open and private URLs follow the role", () => {
 });
 
 test("sign-in lands on the stored role home unless the next path is allowed", () => {
-  assert.equal(destinationAfterSignIn({ role: "parent" }), "/parent");
+  assert.equal(destinationAfterSignIn({ role: "parent" }), "/");
   assert.equal(destinationAfterSignIn({ role: "provider" }), "/provider");
   assert.equal(destinationAfterSignIn({ role: "admin" }), "/admin");
   assert.equal(destinationAfterSignIn({ role: "parent", next: "/search" }), "/search");
-  assert.equal(destinationAfterSignIn({ role: "parent", next: "/provider" }), "/parent");
+  assert.equal(destinationAfterSignIn({ role: "parent", next: "/provider" }), "/");
   assert.equal(destinationAfterSignIn({ role: "provider", next: "/parent?tab=saved" }), "/provider");
   assert.equal(destinationAfterSignIn({ role: "provider", next: "/search" }), "/search");
   assert.equal(destinationAfterSignIn({ role: "parent", ownsCentre: true }), "/provider");
@@ -125,15 +135,14 @@ test("menus stay on one role and the plan label switches when paid", () => {
   assert.equal(roleNavItems({ role: "admin" }).some((item) => item.label === "Admin"), false);
 });
 
-test("family desk keeps parent tabs for a daycare account", () => {
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/account", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/menu", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/inbox", pending: false, highlightedDesk: "parent" }), "parent");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/provider", pending: false, highlightedDesk: "parent" }), "daycare");
-  assert.equal(bottomBarKind({ role: "provider", pathname: "/search", pending: false, highlightedDesk: "provider" }), "daycare");
-  assert.equal(bottomBarKind({ role: "parent", pathname: "/account", pending: false, highlightedDesk: null }), "parent");
-  assert.equal(bottomBarKind({ role: "guest", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
+test("only an admin can change tabs with a desk hint", () => {
+  for (const pathname of ["/account", "/menu", "/search", "/inbox", "/fr/parent"]) {
+    assert.equal(bottomBarKind({ role: "provider", pathname, pending: false, highlightedDesk: "parent" }), "daycare");
+  }
+  assert.equal(bottomBarKind({ role: "parent", pathname: "/fr/provider", pending: false, highlightedDesk: "provider" }), "parent");
+  assert.equal(bottomBarKind({ role: "guest", pathname: "/search", pending: false, highlightedDesk: "parent" }), "guest");
+  assert.equal(bottomBarKind({ role: "admin", pathname: "/search", pending: false, highlightedDesk: "parent" }), "parent");
+  assert.equal(bottomBarKind({ role: "admin", pathname: "/search", pending: false, highlightedDesk: "provider" }), "daycare");
 });
 
 test("listing actions follow the viewer, and a role sticks after sign-up", () => {
@@ -161,4 +170,12 @@ test("a server guest stays signed out while the browser session is still startin
   assert.equal(serverSaysGuest({ signedIn: true, role: null, degraded: false }, false), false);
   assert.equal(serverSaysGuest({ signedIn: false, role: "parent", degraded: false }, false), false);
   assert.equal(serverSaysGuest(null, false), false);
+});
+
+
+test("the shared navigation shows the Support desk only to Support roles", () => {
+  for (const role of ["guest", "parent", "provider", "admin", "government", "support", "support_lead"]) {
+    const nav = roleNavItems({ role: chromeRole(role) });
+    assert.equal(nav.some((item) => item.to === "/support"), role === "support" || role === "support_lead", role);
+  }
 });

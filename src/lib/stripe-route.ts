@@ -96,6 +96,23 @@ export function stripeCredentialsForMode(mode: PaymentStripeMode, env: StripeRou
   return { ok: true, mode, secret: liveSecret, publishable: livePublishable };
 }
 
+/**
+ * The mode of STRIPE_SECRET_KEY: Parent Plus, daycare plans, add-ons and
+ * fee-tax invoices are charged on it, never on per-payer test routing.
+ */
+export function platformStripeMode(env: StripeRouteEnv = process.env): PaymentStripeMode {
+  const key = clean(env.STRIPE_SECRET_KEY);
+  return key.startsWith("sk_test_") || key.startsWith("rk_test_") ? "test" : "live";
+}
+
+/**
+ * A Stripe event may change a KidEase row only when it was signed in the
+ * Stripe mode that row is charged in. An unknown livemode never matches.
+ */
+export function stripeEventMatchesMode(livemode: boolean | null | undefined, mode: PaymentStripeMode): boolean {
+  return typeof livemode === "boolean" && livemode === (mode === "live");
+}
+
 /** A QA account or is_test centre must never be handed a live secret. */
 export function qaLiveChargeBlocked(secret: string, qa: boolean): boolean {
   return qa && secret.trim().startsWith("sk_live_");

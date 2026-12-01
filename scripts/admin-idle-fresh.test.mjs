@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { isAdminIdleWindowFresh, isWithinAdminIdleTtl } from "../src/lib/admin-idle.ts";
 import { isSessionCookieSignature, unsignedSessionToken } from "../src/lib/auth/cookies.ts";
-import { ADMIN_IDLE_TTL_MS } from "../src/lib/reauth.ts";
+import { ADMIN_IDLE_TTL_MS, adminIdleProofAllows, signAdminIdleProof } from "../src/lib/reauth.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -49,10 +49,10 @@ describe("admin idle freshness window", () => {
   const nowMs = Date.parse("2026-09-17T04:24:00.000Z");
   const ttlMs = ADMIN_IDLE_TTL_MS;
 
-  it("treats a present idle cookie as fresh and slides last-seen / createdAt", () => {
+  it("treats a verified idle proof as fresh and slides last-seen / createdAt", () => {
     assert.equal(
       isAdminIdleWindowFresh({
-        idleCookiePresent: true,
+        idleProofValid: true,
         sessionCreatedAtMs: nowMs - 2 * ttlMs,
         lastSeenAtMs: nowMs - 2 * ttlMs,
         nowMs,
@@ -65,7 +65,7 @@ describe("admin idle freshness window", () => {
   it("keeps a session fresh from last-seen after createdAt is older than TTL", () => {
     assert.equal(
       isAdminIdleWindowFresh({
-        idleCookiePresent: false,
+        idleProofValid: false,
         sessionCreatedAtMs: nowMs - 45 * 60 * 1000,
         lastSeenAtMs: nowMs - 5 * 60 * 1000,
         nowMs,
@@ -78,7 +78,7 @@ describe("admin idle freshness window", () => {
   it("bootstraps a brand-new session when the idle cookie is missing", () => {
     assert.equal(
       isAdminIdleWindowFresh({
-        idleCookiePresent: false,
+        idleProofValid: false,
         sessionCreatedAtMs: nowMs - 2 * 60 * 1000,
         lastSeenAtMs: null,
         nowMs,
@@ -92,7 +92,7 @@ describe("admin idle freshness window", () => {
   it("is stale when cookie, last-seen, and createdAt are all outside the window", () => {
     assert.equal(
       isAdminIdleWindowFresh({
-        idleCookiePresent: false,
+        idleProofValid: false,
         sessionCreatedAtMs: nowMs - 45 * 60 * 1000,
         lastSeenAtMs: nowMs - 31 * 60 * 1000,
         nowMs,
@@ -102,7 +102,7 @@ describe("admin idle freshness window", () => {
     );
     assert.equal(
       isAdminIdleWindowFresh({
-        idleCookiePresent: false,
+        idleProofValid: false,
         sessionCreatedAtMs: null,
         lastSeenAtMs: null,
         nowMs,
@@ -110,6 +110,31 @@ describe("admin idle freshness window", () => {
       }),
       false,
     );
+  });
+});
+
+describe("admin idle proof", () => {
+  it("signs a proof bound to this user and session, and only with that key", () => {
+    const now = Date.parse("2026-09-17T04:24:00.000Z");
+    const secret = "better-auth-secret";
+    const proof = signAdminIdleProof("user-1", "sess-1", now + ADMIN_IDLE_TTL_MS, secret);
+    assert.equal(adminIdleProofAllows(proof, "user-1", "sess-1", secret, now), true);
+    assert.equal(adminIdleProofAllows(proof, "user-2", "sess-1", secret, now), false);
+    assert.equal(adminIdleProofAllows(proof, "user-1", "sess-2", secret, now), false);
+    assert.equal(adminIdleProofAllows(proof, "user-1", "sess-1", "other-secret", now), false);
+    assert.equal(adminIdleProofAllows(proof, "user-1", "sess-1", "", now), false);
+  });
+
+  it("issues and checks the idle cookie with BETTER_AUTH_SECRET only", () => {
+    const reauth = src("src/lib/server/reauth.server.ts");
+    assert.match(reauth, /signAdminIdleProof\(userId, sessionToken, exp, key\)/);
+    assert.match(
+      reauth,
+      /anyAdminIdleProofAllows\(adminIdleCookieValues\(\), userId, verifiedSessionToken, key, nowMs\)/,
+    );
+    assert.match(reauth, /const key = stepUpSecret\(process\.env\)/);
+    assert.doesNotMatch(reauth, /kidease-preview/);
+    assert.doesNotMatch(reauth, /\bsecret\(\)/);
   });
 });
 

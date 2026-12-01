@@ -5,7 +5,12 @@ export const TWO_FACTOR_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** Trusted-device cookie when "Remember this device for 30 days" is checked. */
 export const TWO_FACTOR_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
+function assertSigningSecret(secret: string) {
+  if (!secret) throw new Error("Two-factor cookies need a signing secret");
+}
+
 export function signTwoFactorCookie(userId: string, exp: number, secret: string): string {
+  assertSigningSecret(secret);
   const body = `${userId}.${exp}`;
   const sig = createHmac("sha256", secret).update(body).digest("hex");
   return `${body}.${sig}`;
@@ -18,6 +23,7 @@ export function signTwoFactorDeviceCookie(
   exp: number,
   secret: string,
 ): string {
+  assertSigningSecret(secret);
   const id = deviceId.trim();
   if (!id || id.includes(".")) throw new Error("Invalid trusted device id");
   const body = `${userId}.${id}.${exp}`;

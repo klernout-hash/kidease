@@ -1,5 +1,5 @@
 import { createFileRoute, Navigate, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
-import { frParentAliasHref } from "@/lib/locale-search";
+import { frParentAliasHref, parentRequestsAliasHref } from "@/lib/locale-search";
 import { ParentCentreToolsPanel } from "@/components/parent-centre-tools";
 import { useEffect, type ReactNode } from "react";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
@@ -22,7 +22,8 @@ import { canBuyDaycareUpgrade, canBuyParentUpgrade } from "@/lib/upgrade-role";
 import { parseShareToken } from "@/lib/parent-tracker";
 import { parentUrlTab } from "@/lib/parent-tab";
 import { canUseOperatorTools } from "@/lib/operator-tools";
-import { parentDeskPath, parentNavSearch } from "@/lib/desk-nav";
+import { parentDeskPath, parentNavSearch, providerDeskPath } from "@/lib/desk-nav";
+import { canVisitDesk } from "@/lib/desks";
 import { stripLocalePrefix } from "@/lib/locale-path";
 import { getFamily } from "@/lib/server/family";
 import { useCopy } from "@/lib/use-copy";
@@ -63,6 +64,8 @@ export function parentBeforeLoad({
   location: { pathname: string; href?: string; searchStr?: string };
 }) {
   if (isParentSignupPath(location.pathname)) return;
+  const requestsAlias = parentRequestsAliasHref(location.pathname);
+  if (requestsAlias) throw redirect({ href: requestsAlias, replace: true });
   const frAlias = frParentAliasHref(location.pathname, location.searchStr);
   if (frAlias) throw redirect({ href: frAlias, replace: true });
   return beforeLoadPrivate(privateReturnPath(location), context.roleChrome);
@@ -203,6 +206,11 @@ export function ParentDeskPage({ search, loaded }: { search: ParentSearch; loade
     );
   }
   if (!user) return <RedirectToSignIn />;
+  // One account per role: a daycare account has no Parent desk. Send it to
+  // its own desk instead of offering a switch.
+  if (ready && session && session.home === "/provider" && !canVisitDesk(session.desks, "parent", session.role, session.email)) {
+    return <Navigate to={providerDeskPath(pathname)} search={{ desk: "today" }} replace />;
+  }
   if (search.tab === "tours" || search.tab === "centre" || search.tab === "documents" || search.tab === "stories" || search.tab === "learning") {
     const active = search.tab === "tours" ? "tour-calendar" : search.tab === "centre" ? "centre-tools" : search.tab === "learning" ? "learning" : search.tab;
     return (

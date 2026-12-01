@@ -14,6 +14,7 @@ import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-ch
 import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channel-request";
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
 import { LocaleChoiceSync } from "@/components/language-select";
+import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { useCopy } from "@/lib/use-copy";
 import { AuthProvider } from "@/lib/auth/provider";
 import { ViewAsProvider } from "@/components/view-as-banner";
@@ -36,6 +37,7 @@ import { RoleBoot } from "@/components/role-boot";
 const KidEaseToaster = lazy(() =>
   import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
 );
+const TimeZoneBoot = lazy(() => import("@/components/time-zone-boot").then((m) => ({ default: m.TimeZoneBoot })));
 const IncomingCallListener = lazy(() =>
   import("@/components/incoming-call-listener").then((m) => ({ default: m.IncomingCallListener })),
 );
@@ -58,6 +60,7 @@ import { ensureFrenchCopy } from "@/lib/copy-runtime";
 import { SUPPORT_INBOX_EMAIL } from "@/lib/support";
 import {
   isAccessProtectedPath,
+  nativeAccessPathOutcome,
   nativeAdminNotePathFor,
   nativeShellHidesAdminNow,
 } from "@/lib/native-admin";
@@ -150,7 +153,8 @@ export const Route = createRootRoute({
     const storeChannel = storeRead.channel;
     const nativeShell = shellBlocksCommerce(storeChannel);
     const hideAdmin = storeRead.hideAdmin;
-    if (hideAdmin && isAccessProtectedPath(location.pathname)) {
+    // N-27: everyone but the admin account falls through to the route's plain 404.
+    if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
       throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
     }
     return {
@@ -197,7 +201,6 @@ export const Route = createRootRoute({
         {...props}
         links={
           <>
-            {path.startsWith("/admin") && !nativeShellHidesAdminNow() ? <a href="/admin">{copy.admin}</a> : null}
             <a href="/search">{copy.explore}</a>
             <a href="/">{copy.home}</a>
             <a href={`mailto:${SUPPORT_INBOX_EMAIL}`}>{copy.support}</a>
@@ -331,18 +334,20 @@ function RootDocument() {
   const airbnbUi = Route.useRouteContext({ select: (s) => s.airbnbUi === true });
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
   const { locale } = useCopy();
+  const deskShell = isDeskShellPath(pathname);
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
   return (
     <html
       lang={lang}
       className="antialiased"
-      data-channel="website"
+      data-channel={deskShell ? "app" : "website"}
+      data-desk={deskShell ? "1" : "0"}
       data-native={hideAdmin ? "1" : undefined}
       data-runtime={nativeShell ? "native" : "web"}
       data-store={storeChannel}
-      data-theme="dark"
-      data-resolved-theme="dark"
+      data-theme="light"
+      data-resolved-theme="light"
       data-ui={airbnbUi ? "airbnb-v1" : undefined}
       data-huawei-review={huaweiReview ? "1" : undefined}
       suppressHydrationWarning
@@ -357,7 +362,7 @@ function RootDocument() {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "html,body{margin:0;background:#f7f7f8;color:#141210}" +
+              "html,body{margin:0;background:#f6f8fd;color:#0d1433}" +
               "html[data-ke-launch-hold] [data-ke=home-discovery-surface]{display:none!important}" +
               "[data-ke=launch-shell]{display:none}" +
               "html[data-ke-launch-hold] [data-ke=launch-shell]{display:flex!important;min-height:70dvh;align-items:center;justify-content:center;padding:24px}" +
@@ -379,8 +384,9 @@ function RootDocument() {
         {/* Before route modules, so a missing chunk can reload once. */}
         <script src="/asset-recover.js?v=2" />
         <HeadContent />
-        <script src="/channel-boot.js?v=10" />
-        <script src="/theme-boot.js" />
+        <script src="/channel-boot.js?v=11" />
+        {/* Bump v when theme-boot.js changes (edge keeps boot scripts a long time). */}
+        <script src="/theme-boot.js?v=2" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=1" />
       </head>
@@ -409,6 +415,7 @@ function RootDocument() {
           </div>
           <LiveChatSlot />
           <AfterFirstPaint>
+            <TimeZoneBoot />
             <IncomingCallListener />
             <IncomingVideoAlert />
           </AfterFirstPaint>

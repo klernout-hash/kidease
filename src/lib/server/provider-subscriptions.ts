@@ -7,6 +7,7 @@ import { assertPayCheckoutAllowed, providerSubscriptionsEnabled, subscriptionsEn
 import { applyFoundingPeriodEntitlements } from "@/lib/provider-entitlements";
 import { resolveProviderEntitlements, type ProviderEntitlements } from "@/lib/provider-entitlements";
 import { stripeChargesLive } from "@/lib/stripe-live";
+import { platformStripeMode } from "@/lib/stripe-route";
 import { e2eCheckoutMock, E2E_CHECKOUT_URL } from "@/lib/server/e2e-fixture.server";
 import {
   isProviderInterval,
@@ -309,6 +310,9 @@ export const startProviderCheckout = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ context, data }) => {
+    // N-43: no upgrade for a staff-only login on a centre account.
+    const { assertStaffAccountAction } = await import("@/lib/server/staff-account-guard");
+    await assertStaffAccountAction(context.userId, "subscription");
     const desks = await requireSubscriptionAccess(context.userId);
     assertPayCheckoutAllowed(desks.role);
     if (e2eCheckoutMock()) return { url: E2E_CHECKOUT_URL };
@@ -570,6 +574,7 @@ export const setProviderSubscriptionCancel = createServerFn({ method: "POST" })
         await applyStripeSubscriptionEvent({
           type: "customer.subscription.updated",
           object: updated as StripeLifecycleObject,
+          livemode: platformStripeMode() === "live",
         });
         const next = await readSelection(context.userId);
         const periodEnd = data.lane === "featured_city" ? next.featuredCityPeriodEnd : next.periodEnd;

@@ -63,16 +63,3 @@ export function menuHighlight(input: {
   if (input.currentDesk === "parent") return "find";
   return "create";
 }
-
-/**
- * The other parent/daycare desk for the floating pill.
- * Needs both desks. Admin and a blank menu switch toward Parent.
- */
-export function roleSwitchTarget(
-  current: DeskKey | null,
-  desks: readonly DeskKey[],
-): "parent" | "provider" | null {
-  if (!desks.includes("parent") || !desks.includes("provider")) return null;
-  if (current === "parent") return "provider";
-  return "parent";
-}

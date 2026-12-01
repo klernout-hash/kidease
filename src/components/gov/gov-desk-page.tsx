@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { StatTile } from "@/components/desk-kit";
 import { GovFrame } from "@/components/gov/gov-frame";
 import { Button } from "@/components/ui/button";
 import { formatGovAsOf } from "@/lib/gov/as-of";
@@ -56,10 +57,7 @@ function download(filename: string, text: string) {
 function Stat({ label, value, text, tone, locale }: { label: string; value: number | null; text?: string; tone?: string; locale: L }) {
   const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA"));
   return (
-    <div className={`rounded-xl bg-surface p-4 ${TONE[tone ?? "ok"] ?? TONE.ok}`} data-ke="gov-desk-stat">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 font-display text-2xl whitespace-nowrap hyphens-none tabular-nums">{shown}</dd>
-    </div>
+    <StatTile className={TONE[tone ?? "ok"] ?? TONE.ok} label={label} value={shown} marker="gov-desk-stat" />
   );
 }
 

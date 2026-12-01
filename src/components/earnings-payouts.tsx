@@ -29,7 +29,7 @@ export function EarningsPayoutsScreen({
           : t("earningsPayoutsLater")
       : null;
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-10 pt-4" data-ke="earnings-payouts">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-payouts">
       <EarningsHeader title={t("earningsPayoutSettings")} back={{ screen: "earnings" }} />
       <ConnectPayouts connect={connect ?? null} centres={centres} />
       {desk && !desk.ok ? (

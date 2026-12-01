@@ -85,7 +85,7 @@ test("post-login next never leaves the site, and FR back-navigation survives", (
     assert.equal(pathnameOfDest(value), "", JSON.stringify(value));
     const dest = resolvePostLoginPath({ next: value, role: "parent" });
     assert.equal(new URL(dest, ORIGIN).origin, ORIGIN, JSON.stringify(value));
-    assert.equal(dest, "/parent");
+    assert.equal(dest, "/");
     for (const role of ["parent", "provider", "admin", "government", null]) {
       const out = destinationAfterSignIn({
         role,

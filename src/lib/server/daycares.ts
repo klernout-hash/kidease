@@ -221,6 +221,7 @@ function toDaycare(d: CatalogDaycare): Daycare {
     preschoolMonthly: d.preschoolMonthly,
     partTimeMonthly: d.partTimeMonthly,
     factSource: d.factSource || null,
+    feeConfidence: d.feeConfidence ?? null,
     spotsInfant: d.spotsInfant,
     spotsToddler: d.spotsToddler,
     spotsPreschool: d.spotsPreschool,
@@ -1203,6 +1204,7 @@ export const getListingSeo = createServerFn({ method: "GET" })
     const sealed = await sealPublicHomes(toDaycare(found));
     return {
       noindex: isExactSlugDemoListing(found),
+      id: sealed.id,
       slug: sealed.slug,
       name: sealed.name,
       nameFr: sealed.nameFr,
