@@ -542,7 +542,7 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
             category: "message",
             tier: 2,
             actorUserId: context.userId,
-            locale: centreLocale === "fr" ? "fr" : "en",
+            locale: centreMail.locale === "fr" ? "fr" : "en",
             vars: { name: row.name },
             href: `/inbox/${row.id}?view=centre&detail=1`,
             dedupeKey: `message:${messageId}:${r.userId}`,
