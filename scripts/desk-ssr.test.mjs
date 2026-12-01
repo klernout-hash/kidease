@@ -40,10 +40,14 @@ test("desk loaders read only through auth-checked server functions and are used 
   assert.match(parent, /return beforeLoadPrivate\(privateReturnPath\(location\), context\.roleChrome\);/);
   assert.match(parent, /initialFamily=\{loaded\.viewerId === user\.id \? loaded\.family : null\}/);
   assert.match(parent, /initialExtras=\{loaded\.viewerId === user\.id \? loaded\.extras : null\}/);
+  const firstPaint = read("src/lib/server/parent-first-paint.ts");
+  assert.match(firstPaint, /\.middleware\(\[authMiddleware\]\)/);
+  assert.match(firstPaint, /viewerId: context\.userId/);
+  assert.match(parent, /row && row\.viewerId === family\.viewerId/);
   const desk = read("src/components/parent-desk.tsx");
   assert.match(desk, /const seed = initialFamily && user\?\.id && initialFamily\.viewerId === user\.id \? initialFamily : null;/);
   const provider = read("src/routes/provider.tsx");
-  assert.match(provider, /beforeLoad: providerBeforeLoad,\n  loader: providerLoader,/);
+  assert.match(provider, /beforeLoad: providerBeforeLoad,\n {2}loader: providerLoader,/);
   assert.match(provider, /if \(typeof window !== "undefined"\) return \{ viewerId: null, desk: null \};/);
   assert.match(provider, /const ssrDesk = ssr\?\.desk && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.desk : null;/);
   const family = read("src/lib/server/family.ts");

@@ -85,27 +85,14 @@ type ParentFamily = Awaited<ReturnType<typeof getFamily>>;
 
 /**
  * Bills, tours and requests for the first server render only, so the home
- * paints complete instead of growing as each list arrives (CLS). Each read
- * is the same auth-checked server function the desk calls; any failure just
- * leaves the desk to load it in the browser as before.
+ * paints complete instead of growing as each list arrives (CLS). One
+ * auth-checked server function; any failure leaves the desk to load them in
+ * the browser as before. Browser navigations skip it (the desk loads them).
  */
 async function parentExtrasForFirstPaint() {
   if (typeof window !== "undefined") return null;
-  const [{ listParentBills }, { listTourRequests }, { listLeadRequests }] = await Promise.all([
-    import("@/lib/server/billing"),
-    import("@/lib/server/tours"),
-    import("@/lib/server/lead-requests"),
-  ]);
-  const [bills, tours, leads] = await Promise.all([
-    withTimeout(listParentBills(), LOADER_SETTLE_MS, "parent-ssr-bills"),
-    withTimeout(listTourRequests({ data: { desk: "parent" } }), LOADER_SETTLE_MS, "parent-ssr-tours"),
-    withTimeout(listLeadRequests({ data: { desk: "parent" } }), LOADER_SETTLE_MS, "parent-ssr-leads"),
-  ]);
-  return {
-    bills: Array.isArray(bills?.bills) ? bills.bills : [],
-    tours: Array.isArray(tours) ? tours : [],
-    leads: Array.isArray(leads) ? leads : [],
-  };
+  const { getParentFirstPaint } = await import("@/lib/server/parent-first-paint");
+  return withTimeout(getParentFirstPaint(), LOADER_SETTLE_MS, "parent-ssr-extras");
 }
 
 /**
@@ -123,7 +110,7 @@ export async function parentLoader() {
       saved: Array.isArray(family?.saved) ? family.saved : [],
       shortlistShared: Boolean(family?.shortlistShared),
       family: family as ParentFamily | null,
-      extras: family.viewerId ? await extras : null,
+      extras: await extras.then((row) => (row && row.viewerId === family.viewerId ? { bills: row.bills, tours: row.tours, leads: row.leads } : null)),
     };
   } catch {
     return { viewerId: null, saved: [], shortlistShared: false, family: null as ParentFamily | null, extras: null };
