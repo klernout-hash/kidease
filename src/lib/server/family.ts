@@ -70,6 +70,7 @@ import {
   ensureOwnerMembership,
   listAccessibleDaycareIds,
   loadCentreRole,
+  providerHealthDaycareIds,
 } from "@/lib/server/centre-access";
 import { centreCanMutateVacancies } from "@/lib/centre-roles";
 import { assertListingOperator } from "@/lib/server/listing-owner-access";
@@ -1168,6 +1169,7 @@ export const getThread = createServerFn({ method: "GET" })
     `;
     const booking = await sql<{
       id: string;
+      daycare_id: string;
       status: BookingStatus;
       child_id: string | null;
       child_name: string | null;
@@ -1181,7 +1183,7 @@ export const getThread = createServerFn({ method: "GET" })
       monthly_amount: number;
       payment_status: string | null;
     }>`
-      select b.id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
+      select b.id, b.daycare_id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
              b.schedule, b.days, b.parent_note, b.parent_name, b.monthly_amount,
              (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
       from bookings b
@@ -1202,6 +1204,10 @@ export const getThread = createServerFn({ method: "GET" })
         from children where id = ${b.child_id} limit 1
       `;
       if (kids[0]) child = mapChild(revealChildHealth(kids[0]));
+      if (child && access.role === "centre") {
+        const healthCentres = await providerHealthDaycareIds(sql, context.userId);
+        if (!healthCentres.includes(b.daycare_id)) child = hideHealthText(child);
+      }
     }
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
@@ -1732,6 +1738,7 @@ export const getProvider = createServerFn({ method: "GET" })
       order by b.created_at desc
       limit 40
     `;
+    const healthCentres = new Set(requests.length ? await providerHealthDaycareIds(sql, context.userId) : []);
     return {
       listings,
       stats,
@@ -1777,7 +1784,7 @@ export const getProvider = createServerFn({ method: "GET" })
         createdAt: String(b.created_at),
         paymentStatus: b.payment_status,
         birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
+        allergies: healthCentres.has(b.daycare_id) ? openHealth(b.allergies ?? "") : "",
         epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
       })),
     };
