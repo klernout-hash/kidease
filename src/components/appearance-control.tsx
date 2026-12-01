@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useAppStore } from "@/lib/store";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
-import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
+import { DARK_MODE_READY, THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
 import { TEXT_SCALES, type TextScale } from "@/lib/text-scale";
 import type { CopyKey } from "@/lib/copy";
 
@@ -41,6 +41,8 @@ export function AppearanceControl({
   }, [theme]);
 
   if (variant === "select") {
+    // Light only until dark mode is finished: no Dark / System choice to offer.
+    if (!DARK_MODE_READY) return null;
     return (
       <label
         className={cn(
@@ -73,6 +75,8 @@ export function AppearanceControl({
 
   return (
     <fieldset className={cn("min-w-0", className)}>
+      {DARK_MODE_READY ? (
+      <>
       <legend className="text-sm font-medium text-fg">{t("appearance")}</legend>
       <p className="mt-1 text-[13px] text-muted">{t("appearanceHint")}</p>
       <div
@@ -116,7 +120,9 @@ export function AppearanceControl({
           );
         })}
       </div>
-      <p className="mt-4 text-sm font-medium text-fg" id="text-size-label">
+      </>
+      ) : null}
+      <p className={cn("text-sm font-medium text-fg", DARK_MODE_READY && "mt-4")} id="text-size-label">
         {t("textSize")}
       </p>
       <p className="mt-1 text-[13px] text-muted">{t("textSizeHint")}</p>
