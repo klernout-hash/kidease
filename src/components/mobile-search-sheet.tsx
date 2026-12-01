@@ -222,7 +222,7 @@ export function MobileSearchHome({
             data-ke="msv2-pill"
             data-search-entry=""
             data-tour="search-where"
-            className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-left"
+            className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-start"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
               openSheet();
@@ -347,7 +347,7 @@ export function MobileSearchResults({
           data-ke="msv2-summary"
           data-search-entry=""
           data-tour="search-where"
-          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-left ring-1 ring-border"
+          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border"
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             setOpen(true);
@@ -865,7 +865,7 @@ function StepCard({
       <button
         type="button"
         data-ke="msv2-closed"
-        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-left shadow-card dark:bg-[#1c2538]"
+        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-start shadow-card dark:bg-[#1c2538]"
         onClick={onOpen}
       >
         <span className="text-base font-semibold text-fg">{title}</span>
@@ -885,7 +885,7 @@ function StepCard({
 
 function ListButton({ label, hint, onClick }: { label: string; hint?: string; onClick: () => void }) {
   return (
-    <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left touch-manipulation" onClick={onClick}>
+    <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start touch-manipulation" onClick={onClick}>
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433] dark:text-[#E6EBF5]" aria-hidden="true">
         <MapPin className="size-5" strokeWidth={2} />
       </span>
@@ -937,7 +937,7 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
       type="button"
       role="switch"
       aria-checked={on}
-      className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="flex min-h-12 w-full items-center justify-between gap-3 text-start text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       onClick={onClick}
     >
       <span>{label}</span>

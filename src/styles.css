@@ -5245,6 +5245,13 @@ html[data-desk="1"] [data-ke="inbox-row"] p {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+/* Right-to-left (Arabic): text starts on the right and directional chevrons flip. */
+html[dir="rtl"][data-desk="1"] :is([data-ke="home-eyebrow"], [data-ke="home-discovery-surface"] > h1, [data-ke="msv2-pill"], [data-ke="msv2-summary"]) {
+  text-align: start;
+}
+html[dir="rtl"][data-desk="1"] :is([data-ke="home-claim-link"], [data-ke="listing-standout-row"], [data-ke="desk-continue"]) svg:last-child {
+  transform: scaleX(-1);
+}
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;

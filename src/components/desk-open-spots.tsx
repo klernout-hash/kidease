@@ -74,7 +74,7 @@ export function DeskOpenSpots({
         <a
           href={searchHref}
           data-ke="desk-map-link"
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#1A3790]"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-sm font-semibold text-[#1A3790]"
         >
           <Map className="size-4" aria-hidden="true" />
           {t("map")}
