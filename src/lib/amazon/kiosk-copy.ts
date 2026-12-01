@@ -1,4 +1,4 @@
-/** Fire kiosk strings, all 10 shipped locales. Plain object so node tests can import it. */
+/** Fire kiosk strings, every shipped locale. Plain object so node tests can import it. */
 export type KioskCopy = {
   title: string;
   lead: string;
@@ -28,6 +28,7 @@ export const KIOSK_COPY: Record<string, KioskCopy> = {
   it: { title: "Accoglienza", lead: "Tocca un bambino per registrare entrata o uscita.", checkIn: "Entrata", checkOut: "Uscita", pickup: "Ritirato da", exit: "Esci dal chiosco", pin: "PIN del personale", setPin: "Imposta un PIN di 4–8 cifre per bloccare il tablet", wrongPin: "PIN errato.", help: "Aiuto", helpBody: "Chiedi al personale all’ingresso.", empty: "Nessun bambino prenotato oggi.", done: "Salvato", preview: "Anteprima con dati di esempio" },
   de: { title: "Anmeldung", lead: "Tippe auf ein Kind zum An- oder Abmelden.", checkIn: "Anmelden", checkOut: "Abmelden", pickup: "Abgeholt von", exit: "Kiosk beenden", pin: "Personal-PIN", setPin: "Lege eine 4–8-stellige PIN fest, um das Tablet zu sperren", wrongPin: "Falsche PIN.", help: "Hilfe", helpBody: "Frag das Personal am Empfang.", empty: "Heute keine Kinder gebucht.", done: "Gespeichert", preview: "Vorschau mit Beispieldaten" },
   hi: { title: "चेक-इन डेस्क", lead: "किसी बच्चे को चेक इन या चेक आउट करने के लिए उसे छुएँ।", checkIn: "चेक इन", checkOut: "चेक आउट", pickup: "ले जाने वाला", exit: "कियोस्क से बाहर निकलें", pin: "स्टाफ़ PIN", setPin: "इस टैबलेट को लॉक करने के लिए 4–8 अंकों का स्टाफ़ PIN सेट करें", wrongPin: "वह PIN सही नहीं है।", help: "मदद", helpBody: "फ़्रंट डेस्क पर स्टाफ़ से पूछें। स्टाफ़ PIN से कियोस्क मोड से बाहर निकल सकता है।", empty: "आज कोई बच्चा बुक नहीं है।", done: "सहेजा गया", preview: "नमूना बच्चों के साथ पूर्वावलोकन" },
+  brx: { title: "चेक-इन डेस्क", lead: "चेक इन एबा चेक आउट खालामनो मोनसे गथ'खौ हम।", checkIn: "चेक इन", checkOut: "चेक आउट", pickup: "लांनाय सुबुं", exit: "किअस्कनिफ्राय ओंखार", pin: "स्टाफ PIN", setPin: "बे टेबलेटखौ लक खालामनो 4–8 अनजिमानि स्टाफ PIN थि खालाम", wrongPin: "बै PIN-आ थार नङा।", help: "मदद", helpBody: "सिगांनि डेस्कआव स्टाफखौ सों। स्टाफ PIN-जों किअस्क म'ड-निफ्राय ओंखारनो हायो।", empty: "दिनै जेबो गथ' बुक जायाखै।", done: "थिना दोनबाय", preview: "नमुना गथ'फोरजों सिगांनि नायनाय" },
 };
 
 export function kioskCopy(locale: string): KioskCopy {

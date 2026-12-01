@@ -18,6 +18,7 @@ const SKIP: Record<string, string> = {
   it: "Vai al contenuto principale",
   de: "Zum Hauptinhalt springen",
   hi: "मुख्य सामग्री पर जाएँ",
+  brx: "गाहाय बिजाबआव थां",
 };
 
 function flagOn(raw: string | undefined): boolean {

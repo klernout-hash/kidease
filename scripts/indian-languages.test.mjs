@@ -142,6 +142,16 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Bodo ships: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("brx"), true);
+  assert.equal(isExtraLocale("brx"), true);
+  assert.equal(PENDING_LOCALES.includes("brx"), false);
+  assert.equal(localeFromPreference("brx"), "brx");
+  assert.equal(localeTag("brx"), "brx-CA");
+  assert.equal(languageMeta("brx").native, "बर’");
+  assert.equal(localeFromPreference(null), "en");
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");

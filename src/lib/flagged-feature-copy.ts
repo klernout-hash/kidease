@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const brx: FeatureCopy = {
+  spotsTitle: "खालि जायगाफोर",
+  spotsLead: "मोनसे बैसोनि दलनि थाखाय बेसेबां जायगा खालि दङ फोसाव। बे सेन्टारखौ थिना दोननाय एबा वेटलिस्टआव जथाय जानाय सोंसारफोरा सिगाङावनो खेवनाय सांग्रांथिफोरजों बेखौ मिथिनो हायो।",
+  spotsAge: "बैसोनि दल",
+  spotsCount: "खालि जायगा",
+  spotsPost: "खालि जायगा फोसाव",
+  spotsPosted: "खालि जायगा थिना दोनबाय।",
+  spotsOffer: "उननि सोंसारनो हो",
+  spotsOff: "बैसो बादि खालि जायगा बन्द दङ।",
+  infant: "फिसा गथ'",
+  toddler: "दैसा गथ'",
+  preschool: "प्रिस्कुल",
+  centre: "सेन्टार",
+  help: "मदद",
+  checkTitle: "चेक इन आरो चेक आउट",
+  checkLead: "फैनाय एबा लांनायनि समाय थिना दोन। बिमा-बिफाआ सिगाङावनो लांनाय सुबुंनि मुं होब्ला, दुवाराव थानाय सुबुंआ बै लिस्टआव थानो नांगौ।",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "लांनाय सुबुं",
+  checkSaved: "थिना दोनबाय।",
+  checkEmpty: "बे एकाउन्टआव दासिम जेबो भर्ति जानाय गथ' गैया।",
+  checkHistory: "चेक-इननि जारिमिन",
+  checkHistoryLead: "नोंथाङनि गथ'नि थाखाय बे सेन्टारआ थिना दोननाय समायफोर।",
+  checkNone: "दासिम जेबो चेक-इन गैया।",
+  arrived: "फैबाय",
+  left: "लांबाय",
+  inboxNoThread: "बे आबेदननि दासिम जेबो थ्रेड गैया। आबेदनफोर खेव।",
+  inboxSeeRequests: "आबेदनफोर नाय",
+  taxTitle: "टेक्सनि रसिदफोर",
+  taxLead: "KidEase-आ मोनसे बोसोरनि रां होबाय होन्नानै मार्क खालामनाय बिलफोरखौ दाजाबो। बेयो जेबो फि बानाया।",
+  taxYear: "बोसोर",
+  taxEmpty: "बे बोसोरनि जेबो रां होनाय बिल गैया।",
+  taxUnavailable: "जोंया रां होनाय बिलफोर फरायनो हायाखै। फिन नाजा।",
+  taxTooMany: "बेयाव दाजाबनो रां होनाय बिलफोरा जोबोद गोबां।",
+  taxAmount: "KidEase-आव रां होनाय",
+  taxPeriod: "समाय",
+  taxBills: "रां होनाय बिलफोर",
+  taxChild: "गथ'",
+  taxChildMissing: "बे बिलफोराव गथ'नि मुं गैया।",
+  taxCentre: "सेन्टार",
+  taxDownloadOntario: "Ontario-नि रसिद डाउनल'ड खालाम",
+  taxDownloadFederal: "फेडारेल रसिद डाउनल'ड खालाम",
+  taxDownloadRl24: "Quebec RL-24 डाउनल'ड खालाम",
+  taxSaved: "रसिद डाउनल'ड जाबाय।",
+  taxNone: "बै रसिदआ थियारि नङा। रां होनाय गासै बिबां गैया।",
+  taxNote: "खालि सारिफोरा जोंनि गैया खौरांफोर। KidEase-आ टेक्स क्रेडिट थि खालामा।",
+  taxReceiptFor: "बे गथ'नि रसिद:",
+  taxDays: "फाइलआव जोगोनायनि सानफोर",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, brx };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
