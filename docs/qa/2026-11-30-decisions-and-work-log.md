@@ -1,0 +1,58 @@
+# KidEase decisions and work log — from 30 Nov 2026
+
+Running log so we can come back to it. Newest entries at the bottom of each section. Findings themselves live in `2026-11-30-desk-scan.md`.
+
+## Kyle's decisions (30 Nov 2026)
+
+| # | Decision | Where it's recorded |
+|---|---|---|
+| 1 | Approved UI reference screenshots are the standard for all 6 desks and pages; same UI, colour-coded, across web, tablet and phone | UI PR brief |
+| 2 | Colour code: orange act now · amber due soon/waiting · green good/open/paid · blue info/action · grey closed; always word + icon | Desk scan ledger |
+| 3 | Dark mode: proper dark theme with the mild blue-to-dark fade we used to have (373104cb recipe), not forced light | UI PR |
+| 4 | Staff accounts show "Welcome, {first name}" and a "Staff · {centre}" badge; staff badge in the header | UI PR |
+| 5 | Personal, warm app: first-name greetings, child-centred copy, friendly empty states, small celebration moments (no modal) | UI PR |
+| 6 | Cursor agent is out of usage; Claude owns item 1 (header Menu button + polish) | — |
+| 7 | Next client demo: Monday 7 Dec 2026. Demo path first | — |
+| 8 | Demo accounts: new, cleanly named, realistic data (Maple Grove Early Learning Centre; Sarah Thompson owner; Jordan Lee staff; Maya Chen parent of Leo). Kyle signs them up; Claude never handles passwords | Demo workspace PR |
+| 9 | Every desk gets demo examples for every feature; failing features get queued fixes | — |
+| 10 | Testing: every device for all 6 app stores × all 6 desks × every screen × light/dark × 10 languages, automated in CI with built-in test logins; real devices for a final check | Desk-screens PR |
+| 11 | Notification blueprint approved: 4 tiers, safety alerts can't be turned off, quiet hours 9 PM–7 AM for tiers 3–4 | Blueprint doc |
+| 12 | Tour requests go to owner AND named staff who manage tours | Blueprint doc |
+| 13 | Parents get a check-in push every day | Blueprint doc |
+| 14 | Reply SLA: nudge owner at 24 h, flag admin at 48 h | Blueprint doc |
+| 15 | Parent↔daycare messaging in the app; GHL is the company CRM only (onboarding, lead data); no SMS bridge for now | Blueprint doc |
+| 16 | Messages encrypted in transit and at rest; admin opens a thread only when reported, every open audit-logged; not end-to-end | Blueprint doc, security PR |
+| 17 | Government: weekly aggregate digest only until a provincial agreement exists | Blueprint doc |
+| 18 | Analytics: PostHog inside the app (fix zero events) + GA4 on public pages only; LOW priority (no advertising yet) | Queued |
+| 19 | Security is the top priority after the demo path: sensitive family and child data must be protected | Security PR |
+| 20 | Admin password reset by Kyle (old one was exposed in a screenshot) | Done |
+| 21 | No credentials in chat, spreadsheets or Drive; Claude never types passwords or codes | Standing rule |
+
+## Work in flight
+
+| Item | Branch / PR | Status |
+|---|---|---|
+| Live smoke: Cloudflare challenge = warning, never rollback | #1213 | Merged 30 Nov |
+| Public Save / Winnipeg search / French persistence | #1216 | CI green, waiting for Kyle's look |
+| Findings ledger + this log | #1217 | Open (docs only) |
+| UI: Menu button, all desk fixes, dark mode, phone fixes, shared kit, personalisation | claude/ui-menu-polish | Building |
+| CI desk screens: every store device × 6 desks × screens × themes × 10 languages + cross-desk + alerts | claude/desk-screens | Building |
+| Notifications routed to the approved blueprint | claude/notification-routing | Building |
+| Admin demo workspace (load/reset demo data on flagged demo accounts) | claude/demo-workspace | Building |
+| Security hardening: XSS, RLS role prep, message encryption at rest, role isolation tests, MFA flag, PII scrubbing, rate limits | claude/security-hardening | Building |
+
+## Waiting on Kyle
+
+- Sign up 3 demo accounts (demo-daycare@, demo-staff@, demo-parent@kidease.ca) and send the emails only.
+- OK on before/after screenshots before the UI PR ships.
+- The 3% fee: if code takes it from daycares instead of adding it for parents, decide.
+- Security settings (with the security PR): enforce_admins on main, delete 37 preview env vars, firewall log→block, repo private (cost), data residency + Law 25 assessment, DMARC ~Dec 4, HSTS preload, switch app to least-privilege DB role, turn on MFA for all desks, 2FA on every provider account, pen test before provincial roll-outs.
+- Real-device checks: push, Google/Apple sign-in, store builds; Android via Android Studio or Grok bot.
+- Later: GA4 property → measurement ID.
+
+## Reference docs (30 Nov)
+
+- Notification blueprint (approved) — Claude Docs "KidEase notification blueprint"
+- Golden-standard playbook and 52-item gap list — Claude Docs "KidEase golden-standard playbook and gap list"
+- UI upgrade drafts — design canvas "KidEase UI upgrade drafts"
+- Notification map + 223-feature test chart (code reading) — notification-map.csv, feature-test-chart.csv, summary.md
