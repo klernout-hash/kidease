@@ -25,7 +25,8 @@ import { JoinWaitlist } from "@/components/join-waitlist";
 import { getListingPipelineState } from "@/lib/server/spot-offers";
 import { GoogleRating } from "@/components/google-rating";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
-import { LISTING_PLACEHOLDER, classifyListingPhotos, isOfficialBuildingPhoto, primaryListingPhoto } from "@/lib/listing-photo";
+import { LISTING_PLACEHOLDER, classifyListingPhotos, isOfficialBuildingPhoto, isStockListingPhoto, primaryListingPhoto } from "@/lib/listing-photo";
+import { explorePhotoSlides } from "@/components/photo-carousel";
 import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { DETAIL_SIZES, LISTING_LCP_WIDTHS, photoSrcSet, photoUrl } from "@/lib/photo";
@@ -419,8 +420,8 @@ export function Listing() {
 
   if (!data) {
     const earlyPhoto = primaryListingPhoto(seo?.photos);
-    const earlyReal =
-      earlyPhoto && isRealListingPhoto(earlyPhoto) && !isMissingCatalogueBuilding(earlyPhoto) ? earlyPhoto : "";
+    const earlySlides = explorePhotoSlides(seo?.id, Array.isArray(seo?.photos) ? seo.photos : earlyPhoto ? [earlyPhoto] : []);
+    const earlyReal = earlySlides[0] || (earlyPhoto && isRealListingPhoto(earlyPhoto) && !isMissingCatalogueBuilding(earlyPhoto) ? earlyPhoto : "");
     const earlyName = seo ? displayCentreName(locale === "fr" ? seo.nameFr : seo.name) : "";
     const earlyDesc = displayListingText(locale === "fr" ? seo?.descriptionFr : seo?.description);
     const earlyHours = displayListingText(locale === "fr" ? seo?.hoursFr : seo?.hours);
@@ -436,7 +437,7 @@ export function Listing() {
       <Shell>
         {/* min-h keeps the footer below the fold until the full listing paints;
             on tall tablets the footer flashed in and jumped away (CLS ~0.24). */}
-        <main className="ke-listing-page mx-auto min-h-[100dvh] max-w-5xl overflow-x-hidden">
+        <main className="ke-listing-page mx-auto min-h-[100dvh] w-full max-w-none overflow-x-hidden">
           <div className="lg:ke-gutter lg:pt-4">
             <div className="ke-listing-hero relative overflow-hidden lg:rounded-[14px]" data-empty={earlyReal ? undefined : "true"}>
               {earlyReal ? (
@@ -456,28 +457,11 @@ export function Listing() {
             </div>
           </div>
           <div className="ke-gutter">
-            {earlyName ? <h1 className="mt-3 font-display text-[1.75rem] leading-tight md:text-[2rem]">{earlyName}</h1> : null}
+            {earlyName ? <h1 className="mt-3 font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.03em] md:text-[2rem]">{earlyName}</h1> : null}
             <p className="mt-1 text-sm text-muted">{[seo?.city, seo?.province].filter(Boolean).join(", ")}</p>
-            <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 border-y border-border py-5 sm:grid-cols-2" data-ke="listing-first-paint-facts">
-              {earlyHours ? (
-                <div>
-                  <dt className="text-sm text-muted">{t("hours")}</dt>
-                  <dd className="mt-1 text-base font-medium">{earlyHours}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-sm text-muted">{t("availability")}</dt>
-                <dd className="mt-1 text-base font-medium">{locale === "fr" ? "Non confirmée" : "Not confirmed"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</dt>
-                <dd className="mt-1 text-sm text-muted">
-                  {locale === "fr"
-                    ? "Frais non confirmés. Un plafond quotidien n’est pas une facture mensuelle."
-                    : "Fees not confirmed. A daily cap is not a monthly bill."}
-                </dd>
-              </div>
-            </dl>
+            {earlyHours ? (
+              <p className="mt-2 text-sm text-muted">{t("hours")} · {earlyHours}</p>
+            ) : null}
             <div className="mt-4 lg:hidden">
               <EarlyListingActions locale={locale} />
             </div>
@@ -533,14 +517,6 @@ export function Listing() {
             </div>
           </div>
           <aside className="ke-listing-summary ke-panel mx-4 mb-6 hidden h-fit px-4 py-4 shadow-card lg:mx-0 lg:block" data-ke="listing-action-summary">
-            <p className="text-sm font-semibold">{locale === "fr" ? "Disponibilité" : "Availability"}</p>
-            <p className="text-sm text-muted">{locale === "fr" ? "Non confirmée" : "Not confirmed"}</p>
-            <p className="mt-3 text-sm font-semibold">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</p>
-            <p className="text-sm text-muted">
-              {locale === "fr"
-                ? "Frais non confirmés. Un plafond quotidien n’est pas une facture mensuelle."
-                : "Fees not confirmed. A daily cap is not a monthly bill."}
-            </p>
             <EarlyListingActions locale={locale} />
           </aside>
         </main>
@@ -579,8 +555,12 @@ export function Listing() {
     list.sort((a, b) => Number(isOfficialBuildingPhoto(b)) - Number(isOfficialBuildingPhoto(a)));
     return list.length ? list : [LISTING_PLACEHOLDER];
   })();
-  const gallery = [...new Set([...photos, ...(data.spaces?.spaces ?? []).flatMap((space) => space.photos)])]
-    .filter((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
+  const cardSlides = explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER));
+  const gallery = [...new Set([
+    ...cardSlides,
+    ...photos,
+    ...(data.spaces?.spaces ?? []).flatMap((space) => space.photos),
+  ])].filter((src) => src && src !== LISTING_PLACEHOLDER && isRealListingPhoto(src) && !isStockListingPhoto(src) && !src.includes("/photos/wpg/") && (cardSlides.includes(src) || !isMissingCatalogueBuilding(src)));
   const roomPhotos = interiors.filter((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
   const prices = [d.infantMonthly, d.toddlerMonthly, d.preschoolMonthly]
     .map((amount) => publicMonthlyFee(amount, d))
@@ -592,7 +572,11 @@ export function Listing() {
   const approved = publicApprovalEligible(d);
   const verifiedCheck = showVerifiedCheck(d);
   const facilityLabel = t(facilityTypeLabelKey(classifyFacilityType(d).type));
-  const publicPlace = d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
+  const neighbourhood = (d.addressPlace || "")
+    .split(/[·,]/)
+    .map((part) => part.trim())
+    .find((part) => part && part.toLowerCase() !== d.city.toLowerCase() && !/\d/.test(part));
+  const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
   const updatedAt = d.lastVacancyUpdatedAt || d.lastPhotoUpdatedAt;
   const updatedLabel = updatedAt
     ? new Date(updatedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
@@ -839,7 +823,7 @@ export function Listing() {
 
   return (
     <Shell>
-      <article className={`ke-listing-page ke-listing-read mx-auto min-w-0 max-w-6xl pb-[calc(12rem+env(safe-area-inset-bottom))] lg:pb-10`}>
+      <article data-ke="listing-desk" className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]">
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
@@ -858,7 +842,7 @@ export function Listing() {
           />
         </div>
         <div className="ke-gutter">
-        <nav className="relative z-10 mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-0 bg-bg text-muted md:flex">
+        <nav className="ke-listing-crumb relative z-10 mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-0 bg-bg text-muted md:flex">
           <Link to={localePath("/", locale)} className="ke-crumb hover:text-fg hover:underline">
             KidEase
           </Link>
@@ -887,7 +871,7 @@ export function Listing() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1" data-ke="listing-name">
               <div className="flex flex-wrap items-start gap-x-1">
-                <h1 className="min-w-0 font-display text-[24px] font-semibold leading-[30px] md:text-[30px] md:leading-9">{name}</h1>
+                <h1 className="min-w-0 font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] md:text-[2rem]">{name}</h1>
                 {verifiedCheck ? <VerifiedCheck className="mt-1 shrink-0" /> : null}
                 {data.documentsVerified ? (
                   <p className="mt-2 inline-flex min-h-11 items-center rounded-full bg-ok/10 px-3 text-sm font-medium text-ok" data-ke="documents-verified">
@@ -908,6 +892,11 @@ export function Listing() {
               data-ke="hidden-from-public"
             >
               {t("hiddenFromPublic")}
+            </p>
+          ) : null}
+          {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
+            <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
+              {locale === "fr" ? "Permis" : "Licensed"} · {d.province}
             </p>
           ) : null}
           <p className="mt-2 text-base text-muted" data-ke="listing-place-type">{facilityLabel} · {publicPlace}</p>
@@ -982,12 +971,15 @@ export function Listing() {
                 ) : (
                   <p className="mt-2 max-w-prose text-base leading-7 text-fg">{desc}</p>
                 )}
+                {!hasPublicFees ? (
+                  <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
+                ) : null}
               </section>
             ) : null}
 
             <ListingProgramsTable item={d} />
 
-            <section id="listing-fees" className="scroll-mt-24" data-ke="fees-and-support">
+            <section id="listing-fees" className={hasPublicFees ? "scroll-mt-24" : "sr-only"} data-ke="fees-and-support">
               <h2 className="font-display text-2xl">{locale === "fr" ? "Frais et soutien" : "Fees and support"}</h2>
               {hasPublicFees ? (
                 <ul className="mt-3 divide-y divide-border">
@@ -1022,11 +1014,12 @@ export function Listing() {
                 </p>
               ) : null}
               {!hasPublicFees ? (
-                <p className="mt-2 max-w-prose text-sm text-muted" data-ke="fee-ask-centre">
+                <p className="sr-only" data-ke="fee-ask-centre">
                   <span className="font-medium text-fg">{t("feeAskCentre")}</span>
                 </p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
+              {hasPublicFees ? (
               <div className="mt-4">
                 <NetCostCalculator
                   province={d.province}
@@ -1034,14 +1027,15 @@ export function Listing() {
                   participating={listingSubsidy(d) != null}
                 />
               </div>
+              ) : null}
             </section>
 
-            <section id="listing-location" className="scroll-mt-24">
+            <section id="listing-location" className="scroll-mt-24" data-ke="listing-location">
               <div className="flex items-end justify-between gap-3">
-                <h2 className="font-display text-2xl">{t("onMap")}</h2>
+                <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{t("onMap")}</h2>
                 <DirectionsButton className="shrink-0" />
               </div>
-              <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-border">
+              <div className="mt-3 overflow-hidden rounded-[1.25rem] ring-1 ring-border" data-ke="listing-map-frame">
                 <ListingMap
                   lat={d.lat}
                   lng={d.lng}
@@ -1053,7 +1047,7 @@ export function Listing() {
               <p className="mt-3 text-sm text-muted" data-ke="listing-address">
                 {d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${address}, ${d.city}, ${d.province} ${d.postalCode}`}
               </p>
-              <p className="mt-2">
+              <p className="mt-2" data-ke="listing-open-maps">
                 <OpenInMapsLink
                   address={d.addressProtected ? d.addressPlace || d.city : `${address}, ${d.city}, ${d.province} ${d.postalCode}`}
                   lat={d.lat}
@@ -1526,7 +1520,7 @@ function EarlyListingActions({ locale }: { locale: string }) {
   const fr = locale === "fr";
   return (
     <div className="mt-3 space-y-2" data-ke="listing-early-actions">
-      <p className="text-sm text-muted">
+      <p className="sr-only">
         {fr ? "La fiche se charge. Vous pouvez déjà faire une demande." : "This listing is loading. You can already send a request."}
       </p>
       <div className="flex flex-wrap gap-2">
