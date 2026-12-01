@@ -429,6 +429,10 @@ export const bookTourSlot = createServerFn({ method: "POST" })
       parentName = `${contact.firstName} ${contact.lastName}`.trim();
     }
 
+    {
+      const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+      await assertActionAllowed(signedIn ? "tour_request" : "guest_contact", { userId: signedIn, email: signedIn ? null : email });
+    }
     let childId = (data.childId || "").trim();
     let childName = (data.childName || "").trim();
     if (childId && !userId.startsWith("guest:")) {
