@@ -5240,16 +5240,8 @@ html[data-desk="1"] [data-ke="today-attention"] [data-ke="health-second-factor"]
 html[data-desk="1"] [data-ke-viewport="inbox"]:has([data-ke="app-tab-bar"]) [data-ke="thread-composer"] {
   padding-bottom: 0.5rem;
 }
-@media (max-width: 699px) {
-  /* A crowded thread header wraps its actions under the name instead of cutting it. */
-  html[data-desk="1"] [data-ke="thread-header"] {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-  html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
-    flex: 1 1 calc(100% - 3rem);
-  }
-}
+/* The thread header stays on one row on a phone: back, face, name, then the
+   actions. The name wraps to two lines before anything is pushed off the row. */
 
 /* Listing: the request bar keeps a clear gap above the tab bar, and the map card
    and address never run past the right edge. */
@@ -5526,9 +5518,12 @@ html[data-desk="1"] [data-ke="shell-frame"] {
     display: block !important;
   }
 }
-/* Messages: the name gets the room; the call and report actions stay compact. */
-html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
-  min-width: 8rem;
+/* Messages: the name gets the room; the call and report actions stay compact.
+   Not on a phone, where the row has to fit back, name, report, block and Details. */
+@media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
+    min-width: 8rem;
+  }
 }
 html[data-desk="1"] [data-ke="today-header-actions"] [data-ke="centre-minisite"] {
   margin: 0;
