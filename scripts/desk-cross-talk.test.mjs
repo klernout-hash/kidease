@@ -9,6 +9,7 @@ import * as calendar from "../src/lib/tour-calendar.ts";
 import * as leads from "../src/lib/lead-requests.ts";
 import * as parentNames from "../src/lib/parent-display-name.ts";
 import * as runtimeSwitches from "../src/lib/runtime-switches.ts";
+import * as messageCrypto from "../src/lib/message-crypto.ts";
 
 const source = (path) =>
   readFileSync(new URL(`../src/lib/server/${path}.ts`, import.meta.url), "utf8");
@@ -49,6 +50,7 @@ function handlers(sql) {
       notifyThreadParty: async () => {},
     },
     "@/lib/utils": { nid: () => "msg-cross" },
+    "@/lib/message-crypto": messageCrypto,
   };
   const exports = {};
   const output = ts.transpileModule(source("tours"), {
