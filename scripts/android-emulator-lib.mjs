@@ -5,10 +5,25 @@
  */
 
 /**
- * Emulator profiles. `profile` is an avdmanager device id (no spaces). `wm` overrides the
- * display after boot for sizes that have no stock profile id. One CI job per profile.
+ * Store flavours (android/app/build.gradle productFlavors). Microsoft ships the website as a
+ * PWA (public/manifest.microsoft.webmanifest), not an Android flavour, so it is not here.
+ * `ua`: tokens the shell must add; `foreign`: store names/links that must not show in that build.
  */
-export const DEVICES = [
+export const STORES = {
+  play: { label: "Google Play", ua: ["KidEaseNative"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseStoreAmazon"], foreign: ["appgallery", "amazon", "galaxy", "apple"] },
+  samsung: { label: "Samsung Galaxy Store", ua: ["KidEaseNative", "KidEaseStoreSamsung"], forbidUa: ["KidEaseStoreHuawei", "KidEaseStoreAmazon"], foreign: ["appgallery", "amazon", "apple"] },
+  huawei: { label: "Huawei AppGallery", ua: ["KidEaseNative", "KidEaseStoreHuawei", "KidEaseNoGms"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreAmazon"], foreign: ["play", "amazon", "galaxy", "apple"] },
+  amazon: { label: "Amazon Appstore", ua: ["KidEaseNative", "KidEaseStoreAmazon"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseAmazonDevice"], foreign: ["play", "appgallery", "galaxy", "apple"] },
+};
+export const FLAVORS = Object.keys(STORES);
+
+/**
+ * Emulator profiles. `profile` is an avdmanager device id (no spaces). `wm` overrides the
+ * display after boot for sizes that have no stock profile id. `target` "default" is the AOSP
+ * image with no Google Play services (Fire OS and HarmonyOS/EMUI phones have none).
+ * One CI job per profile.
+ */
+const PLAY = [
   { id: "small-phone-api34", label: "Small phone 360x640dp", api: 34, profile: "small_phone" },
   { id: "pixel-4a-api31", label: "Pixel 4a", api: 31, profile: "pixel_4a" },
   { id: "pixel-7-api34", label: "Pixel 7", api: 34, profile: "pixel_7" },
@@ -21,7 +36,23 @@ export const DEVICES = [
   { id: "pixel-7-dark-api35", label: "Pixel 7, system dark mode", api: 35, profile: "pixel_7", dark: true },
   { id: "pixel-7-font130-api34", label: "Pixel 7, font scale 1.3", api: 34, profile: "pixel_7", fontScale: 1.3 },
   { id: "pixel-7-ar-api34", label: "Pixel 7, Arabic (RTL)", api: 34, profile: "pixel_7", locale: "ar", expectLang: "ar", rtl: true },
-];
+].map((d) => ({ flavor: "play", target: "google_apis", gms: true, ...d }));
+
+const OTHER_STORES = [
+  // Amazon: Fire OS 8 is Android 11 (API 30) with no Google services.
+  { flavor: "amazon", id: "amazon-fire-hd8-api30", label: "Fire HD 8 size 800x1280 @189dpi, no GMS", api: 30, profile: "medium_tablet", target: "default", wm: { size: "800x1280", density: 189 } },
+  { flavor: "amazon", id: "amazon-fire-hd10-api30", label: "Fire HD 10 size 1200x1920 @224dpi, no GMS", api: 30, profile: "medium_tablet", target: "default", wm: { size: "1200x1920", density: 224 } },
+  { flavor: "amazon", id: "amazon-fire-phone-api30", label: "Fire-like phone 1080x1920 @420dpi, no GMS", api: 30, profile: "pixel_4a", target: "default", wm: { size: "1080x1920", density: 420 } },
+  // Huawei: AppGallery phones and MatePads ship without Google services.
+  { flavor: "huawei", id: "huawei-phone-api31", label: "Huawei-size phone 1080x2340 @480dpi, no GMS", api: 31, profile: "pixel_4a", target: "default", wm: { size: "1080x2340", density: 480 } },
+  { flavor: "huawei", id: "huawei-matepad-api31", label: "MatePad-size tablet 1600x2560 @320dpi, no GMS", api: 31, profile: "medium_tablet", target: "default", wm: { size: "1600x2560", density: 320 } },
+  // Samsung: Galaxy devices have Google services.
+  { flavor: "samsung", id: "samsung-galaxy-s-api34", label: "Galaxy S size 1080x2340 @420dpi", api: 34, profile: "pixel_7", target: "google_apis", wm: { size: "1080x2340", density: 420 } },
+  { flavor: "samsung", id: "samsung-z-fold-api34", label: "Galaxy Z Fold unfolded 1812x2176 @420dpi", api: 34, profile: "pixel_fold", target: "google_apis", wm: { size: "1812x2176", density: 420 } },
+  { flavor: "samsung", id: "samsung-galaxy-tab-api34", label: "Galaxy Tab size 1600x2560 @320dpi", api: 34, profile: "medium_tablet", target: "google_apis", wm: { size: "1600x2560", density: 320 } },
+].map((d) => ({ gms: d.target !== "default", ...d }));
+
+export const DEVICES = [...PLAY, ...OTHER_STORES];
 
 export const DESKS = ["guest", "parent", "daycare", "staff", "admin", "government"];
 
@@ -99,8 +130,8 @@ export function matrix(ids = "") {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const list = want.length ? DEVICES.filter((d) => want.includes(d.id)) : DEVICES;
-  return { include: list.map((d) => ({ id: d.id, api: d.api, profile: d.profile })) };
+  const list = want.length ? DEVICES.filter((d) => want.includes(d.id) || want.includes(d.flavor)) : DEVICES;
+  return { include: list.map((d) => ({ id: d.id, api: d.api, profile: d.profile, target: d.target, flavor: d.flavor })) };
 }
 
 const FRAME = /(?:m?Frame|frame)=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/;
@@ -259,6 +290,22 @@ export function screenIssues(screen, { desk, device }) {
   if (device?.rtl && a.dir !== "rtl") out.push({ kind: "rtl", detail: `dir="${a.dir || ""}" on an Arabic device` });
   // The app's default theme is light by design (src/lib/theme.ts), so only flag a WebView that does not report system dark.
   if (device?.dark && !a.prefersDark) out.push({ kind: "dark-mode", detail: `system dark on, WebView prefers-color-scheme dark=false (theme=${a.theme || "-"})` });
+  const store = STORES[device?.flavor];
+  if (store) {
+    const foreign = (a.storeHits || []).filter((h) => store.foreign.includes(h.split(":")[0]));
+    if (foreign.length) out.push({ kind: "foreign-store", detail: `${store.label} build shows ${foreign.join(", ")}` });
+    if (a.googleSignIn && (!device.gms || device.flavor === "huawei")) out.push({ kind: "google-sign-in-no-gms", detail: "Continue with Google shown on a device or build without Google Play services" });
+    if (screen.path === "/" && desk === "guest") {
+      const ua = String(a.ua || "");
+      const missing = store.ua.filter((t) => !ua.includes(t));
+      const extra = store.forbidUa.filter((t) => ua.includes(t));
+      const noGms = ua.includes("KidEaseNoGms");
+      const wantNoGms = !device.gms || device.flavor === "huawei";
+      if (missing.length || extra.length || noGms !== wantNoGms) {
+        out.push({ kind: "store-ua", detail: `User-Agent tokens: missing [${missing.join(" ")}], unexpected [${extra.join(" ")}], KidEaseNoGms=${noGms} (expected ${wantNoGms})` });
+      }
+    }
+  }
   if (screen.productionRequests?.length) out.push({ kind: "production-request", detail: screen.productionRequests.slice(0, 3).join(", ") });
   return out;
 }
@@ -383,6 +430,32 @@ export function auditInPage(insets) {
       }
     }
   }
+  // Store isolation as the user sees it: store names and links on screen, Google sign-in.
+  const storeOf = (str) => {
+    const v = String(str || "").toLowerCase();
+    if (/play\.google\.com|market:\/\/|google play/.test(v)) return "play";
+    if (/appgallery|huawei\.com\/app/.test(v)) return "appgallery";
+    if (/amazon\.com\/(gp\/mas|dp)|amzn\.|amazon appstore/.test(v)) return "amazon";
+    if (/galaxystore|galaxy store|samsung\.com\/apps/.test(v)) return "galaxy";
+    if (/apps\.apple\.com|itunes\.apple\.com|\bapp store\b/.test(v)) return "apple";
+    return "";
+  };
+  const storeHits = [];
+  for (const el of document.querySelectorAll("a[href],img[alt],button")) {
+    const r = el.getBoundingClientRect();
+    if (!visible(el, r)) continue;
+    const hit = storeOf(el.getAttribute("href")) || storeOf(el.getAttribute("alt")) || storeOf(el.textContent);
+    if (hit && storeHits.length < 6) storeHits.push(`${hit}: ${describe(el).slice(0, 60)}`);
+  }
+  const textStores = ["Google Play", "AppGallery", "Amazon Appstore", "Galaxy Store", "App Store"].filter((n) => new RegExp(`\\b${n}\\b`).test((document.body && document.body.innerText) || ""));
+  for (const n of textStores) {
+    const hit = storeOf(n);
+    if (hit && !storeHits.some((h) => h.indexOf(`${hit}:`) === 0)) storeHits.push(`${hit}: text "${n}"`);
+  }
+  const googleSignIn = Array.from(document.querySelectorAll("button,a,[role=button]")).some((el) => {
+    const r = el.getBoundingClientRect();
+    return visible(el, r) && /(continue|sign in|log in|connect) with google|avec google/i.test(el.textContent || el.getAttribute("aria-label") || "");
+  });
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
   if (document.body) document.body.appendChild(probe);
@@ -420,6 +493,8 @@ export function auditInPage(insets) {
     navOverlap,
     clippedText,
     truncatedText,
+    storeHits,
+    googleSignIn,
     textLength: text.length,
     errorText: errHit ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ") : "",
     native: Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),

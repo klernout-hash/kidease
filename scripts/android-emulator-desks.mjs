@@ -61,7 +61,7 @@ const deviceId = arg("device", "");
 const device = DEVICES.find((d) => d.id === deviceId);
 if (!device) throw new Error(`unknown --device ${deviceId}`);
 const apk = arg("apk", "");
-const outRoot = join(arg("out", "artifacts/android"), device.id);
+const outRoot = join(arg("out", "artifacts/android"), device.flavor, device.id);
 const desks = arg("desks", "all") === "all" ? DESKS : arg("desks", "").split(",");
 const deadline = Date.now() + Number(arg("budget-min", 28)) * 60000;
 mkdirSync(outRoot, { recursive: true });
@@ -422,7 +422,13 @@ function logcatFor(desk, pid) {
   } catch {
     /* ignore */
   }
-  return lines.filter((l) => / E /.test(l) || /FATAL/.test(l)).length;
+  const mine = lines.filter((l) => pid && l.includes(` ${pid} `));
+  return {
+    errors: lines.filter((l) => / E /.test(l) || /FATAL/.test(l)).length,
+    fatal: text.split("\n").filter((l) => /FATAL EXCEPTION|Process: ca\.kidease\.app/.test(l)).slice(0, 3),
+    // Store SDK noise from this app: Google services on a no-GMS device, HMS on a GMS one.
+    storeSdk: mine.filter((l) => /GooglePlayServices|GoogleApiManager|FirebaseApp|FirebaseMessaging|GmsClient|HmsPush|com\.huawei|AmazonAdm|com\.amazon\.device/.test(l)).slice(0, 5),
+  };
 }
 
 async function findField() {
@@ -574,7 +580,11 @@ async function runDesk(desk, ctx) {
     }
     log(`${desk} keyboard: ${keyboardIssues(result.keyboard).map((i) => i.kind).join(",") || (result.keyboard?.skipped ? `skipped (${result.keyboard.detail})` : "ok")}`);
   }
-  result.logcatErrors = logcatFor(desk, ctx.pid);
+  const lc = logcatFor(desk, ctx.pid);
+  result.logcatErrors = lc.errors;
+  result.storeSdkLog = lc.storeSdk;
+  if (lc.fatal.length) result.issues.push({ kind: "native-crash", detail: lc.fatal.join(" | ").slice(0, 300) });
+  if (lc.storeSdk.length && !device.gms) result.issues.push({ kind: "gms-on-no-gms", detail: lc.storeSdk[0].slice(0, 240) });
   return result;
 }
 
@@ -586,7 +596,7 @@ async function seedShared() {
 }
 
 async function main() {
-  const out = { device: null, startedAt: new Date().toISOString(), base, appBase, desks: {}, notes: [] };
+  const out = { device: null, flavor: device.flavor, gms: device.gms, startedAt: new Date().toISOString(), base, appBase, desks: {}, notes: [] };
   const save = () => writeFileSync(join(outRoot, "result.json"), `${JSON.stringify(out, null, 2)}\n`);
   try {
     const home = await fetch(base, { redirect: "manual" });

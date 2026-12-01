@@ -1,8 +1,10 @@
 name: Android emulator desks
 
-# The real KidEase Android app (play debug APK) on 12 emulator profiles: small, medium and
-# large phones, a foldable, 7" and 10" tablets, Android 9 / 12 / 14 / 15, one dark-mode,
-# one 1.3x font, one French and one Arabic (RTL) device. Each job drives the six desks' main
+# The real KidEase Android app, every store flavour (play, samsung, huawei, amazon), on 20
+# emulator profiles. Play: small, medium and large phones, a foldable, 7" and 10" tablets,
+# Android 9 / 12 / 14 / 15, dark mode, 1.3x font, French and Arabic (RTL). Samsung: Galaxy S,
+# Z Fold, Galaxy Tab sizes. Amazon: Fire HD 8 / HD 10 / Fire-like phone and Huawei: phone and
+# MatePad sizes, both on AOSP images with no Google Play services. Each job drives the six desks' main
 # tabs over the WebView's DevTools socket, screenshots each tab, and checks horizontal
 # overflow, status/nav bar overlap, the keyboard over a form field, JS console and logcat errors.
 #
@@ -29,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       devices:
-        description: Device ids (comma list, see scripts/android-emulator-lib.mjs) or empty for all 12
+        description: Device ids or flavours (comma list, see scripts/android-emulator-lib.mjs) or empty for all
         required: false
         default: ""
         type: string
@@ -127,23 +129,29 @@ jobs:
             -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" -addext "basicConstraints=critical,CA:FALSE" \
             -addext "keyUsage=critical,digitalSignature,keyEncipherment" -addext "extendedKeyUsage=serverAuth" 2>/dev/null
       - name: Debug-variant WebView URL (playDebug only, loopback only)
-        run: node scripts/android-debug-server.mjs --url=https://127.0.0.1:8443 --ca=artifacts/tls/loopback-cert.pem --flavors=play
-      - name: Play debug APK
+        run: node scripts/android-debug-server.mjs --url=https://127.0.0.1:8443 --ca=artifacts/tls/loopback-cert.pem --flavors=play,samsung,huawei,amazon
+      - name: Debug APKs for every store
         working-directory: android
-        run: chmod +x ./gradlew && ./gradlew assemblePlayDebug
+        run: chmod +x ./gradlew && ./gradlew assemblePlayDebug assembleSamsungDebug assembleHuaweiDebug assembleAmazonDebug
+      - name: Store isolation scan of the four debug APKs
+        continue-on-error: true
+        run: node scripts/check-store-isolation.mjs android/app/build/outputs/apk
       - name: Check the override stayed in the debug APK only
         run: |
           set -euo pipefail
-          apk=android/app/build/outputs/apk/play/debug/app-play-debug.apk
-          unzip -p "$apk" assets/capacitor.config.json | grep -q '"url": "https://127.0.0.1:8443"'
-          unzip -l "$apk" | grep -q 'res/raw/kidease_loopback_ca.pem'
+          for f in play samsung huawei amazon; do
+            apk="android/app/build/outputs/apk/$f/debug/app-$f-debug.apk"
+            unzip -p "$apk" assets/capacitor.config.json | grep -q '"url": "https://127.0.0.1:8443"'
+            unzip -l "$apk" | grep -q 'res/raw/kidease_loopback_ca.pem'
+            echo "$f: $(unzip -p "$apk" assets/capacitor.config.json | grep -o '"appendUserAgent": "[^"]*"')"
+          done
           grep -q '"url": "https://www.kidease.ca"' android/app/src/main/assets/capacitor.config.json
           git diff --exit-code -- android/app/src/main/assets/capacitor.config.json || echo "note: cap sync rewrote the main config (expected to match production)"
-          test -z "$(git status --porcelain --ignored=no -- android/app/src/playDebug)"
+          test -z "$(git status --porcelain --ignored=no -- android/app/src/playDebug android/app/src/samsungDebug android/app/src/huaweiDebug android/app/src/amazonDebug)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-emu-apk
-          path: android/app/build/outputs/apk/play/debug/app-play-debug.apk
+          path: android/app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
           retention-days: 3
       # Throwaway loopback-only key for the TLS front in the emulator jobs. Not a secret.
@@ -155,19 +163,19 @@ jobs:
           retention-days: 1
 
   emulator:
-    name: emulator ${{ matrix.id }}
+    name: ${{ matrix.flavor }} ${{ matrix.id }}
     needs: [plan, web, apk]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     continue-on-error: true
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       DEVICE_ID: ${{ matrix.id }}
       OUT: ${{ github.workspace }}/artifacts/android
-      APK: ${{ github.workspace }}/artifacts/apk/app-play-debug.apk
+      APK: ${{ github.workspace }}/artifacts/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-debug.apk
       APP_BASE: https://127.0.0.1:8443
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,7 +235,7 @@ jobs:
         timeout-minutes: 38
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: ${{ matrix.profile }}
           cores: 4
@@ -242,7 +250,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-desks-${{ matrix.id }}
+          name: android-desks-${{ matrix.flavor }}-${{ matrix.id }}
           path: artifacts/android/
           if-no-files-found: ignore
           retention-days: 7

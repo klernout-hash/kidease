@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { assertCertificatePem, assertLoopbackServerUrl, debugConfig, debugNetworkConfig, sourceConfigPath, targetConfigPath } from "./android-debug-server.mjs";
 import { loopbackTarget, rewriteRequestHeaders, rewriteResponseHeaders } from "./android-loopback-tls.mjs";
-import { DESKS, DEVICES, FORMS, PRODUCTION_HOST, SEED, TABS, statusBarContrast, systemDialogIn, assertLoopbackBase, inferWebViewBounds, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
+import { DESKS, DEVICES, FORMS, FLAVORS, PRODUCTION_HOST, SEED, TABS, statusBarContrast, systemDialogIn, assertLoopbackBase, inferWebViewBounds, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
 import { buildReport, keptRuns, validRun } from "./android-emulator-publish.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,7 +47,11 @@ test("cleartext is debug-only and loopback-only; main manifest stays https", () 
 });
 
 test("emulator matrix covers sizes, API levels, dark, font, French and RTL", () => {
-  assert.ok(DEVICES.length >= 10 && DEVICES.length <= 13);
+  assert.ok(DEVICES.length >= 18 && DEVICES.length <= 24);
+  for (const f of FLAVORS) assert.ok(DEVICES.some((d) => d.flavor === f), `flavour ${f}`);
+  for (const d of DEVICES) assert.ok(FLAVORS.includes(d.flavor) && ["google_apis", "default"].includes(d.target), d.id);
+  assert.ok(DEVICES.filter((d) => d.flavor === "amazon" || d.flavor === "huawei").every((d) => d.target === "default" && d.gms === false), "Fire and Huawei profiles run without Google services");
+  assert.ok(DEVICES.filter((d) => d.flavor === "amazon").some((d) => d.wm?.density === 189), "Fire HD 8 density");
   assert.equal(new Set(DEVICES.map((d) => d.id)).size, DEVICES.length);
   for (const api of [28, 31, 34, 35]) assert.ok(DEVICES.some((d) => d.api === api), `api ${api}`);
   assert.ok(DEVICES.some((d) => d.dark));
@@ -58,7 +62,8 @@ test("emulator matrix covers sizes, API levels, dark, font, French and RTL", () 
   assert.ok(DEVICES.some((d) => d.profile === "pixel_tablet"));
   for (const d of DEVICES) assert.doesNotMatch(d.profile, /\s/);
   assert.equal(matrix().include.length, DEVICES.length);
-  assert.deepEqual(matrix("pixel-7-api34").include, [{ id: "pixel-7-api34", api: 34, profile: "pixel_7" }]);
+  assert.deepEqual(matrix("pixel-7-api34").include, [{ id: "pixel-7-api34", api: 34, profile: "pixel_7", target: "google_apis", flavor: "play" }]);
+  assert.equal(matrix("samsung").include.length, 3);
 });
 
 test("every desk has tabs, a form and a fixture role (guest signs in as nobody)", () => {
@@ -111,11 +116,12 @@ test("publish: run ids, retention, summary table", () => {
   assert.equal(validRun("123456-1"), "123456-1");
   assert.throws(() => validRun("../x"));
   assert.deepEqual(keptRuns({ current: "30-1", existing: ["10-1", "20-1", "README.md", "runs.txt", "5-2"], keep: 3 }), ["30-1", "20-1", "10-1"]);
-  const results = DEVICES.map((d, i) => (i === 0 ? { id: d.id, device: { release: "14", api: 34, webview: { version: "113" } }, desks: { guest: { screens: [{ path: "/", screenshot: "guest/home.jpg", issues: [{ kind: "h-overflow", detail: "wide" }] }] } } } : { id: d.id, missing: true, desks: {} }));
+  const results = DEVICES.map((d, i) => ({ flavor: d.flavor, dir: `${d.flavor}/${d.id}`, ...(i === 0 ? { id: d.id, device: { release: "14", api: 34, webview: { version: "113" } }, desks: { guest: { screens: [{ path: "/", screenshot: "guest/home.jpg", issues: [{ kind: "h-overflow", detail: "wide" }] }] } } } : { id: d.id, missing: true, desks: {} }) }));
   const { markdown, index } = buildReport(results, { run: "1-1", sha: "abc1234", repo: "o/r" });
   assert.match(markdown, /\| Device \| Android \/ WebView \| guest \| parent \| daycare \| staff \| admin \| government \|/);
   assert.match(markdown, /1 issue \(h-overflow\)/);
-  assert.match(markdown, /blob\/desk-screens\/android\/1-1\/small-phone-api34\/guest\/home\.jpg/);
+  assert.match(markdown, /blob\/desk-screens\/android\/1-1\/play\/small-phone-api34\/guest\/home\.jpg/);
+  assert.match(markdown, /### Amazon Appstore \(`amazon` flavour\)/);
   assert.equal(index.devices.length, DEVICES.length);
 });
 
@@ -191,4 +197,15 @@ test("status bar contrast, ANR dialogs, clipped and truncated text", () => {
   const kinds = screenIssues({ audit, statusBar: { fg: "#ffffff", bg: "#f6f3ee", ratio: 1.1 }, systemDialog: "ANR" }, { desk: "daycare", device: DEVICES[0] }).map((i) => i.kind);
   assert.deepEqual(kinds, ["clipped-text", "truncated-label", "status-bar-contrast"], "a dismissed emulator dialog is a note, not an app issue");
   assert.match(src("scripts/android-emulator-run.sh"), /hide_error_dialogs 1/);
+});
+
+test("store isolation as the user sees it", () => {
+  const base = { url: "https://127.0.0.1:8443/", lang: "en", dir: "ltr", textLength: 500, overflowPx: 0, overflowers: [], statusOverlap: [], navOverlap: [] };
+  const fire = DEVICES.find((d) => d.flavor === "amazon");
+  const ua = "Mozilla/5.0 (Linux; Android 11) KidEaseNative KidEaseStoreAmazon KidEaseNoGms";
+  assert.deepEqual(screenIssues({ path: "/", audit: { ...base, ua, storeHits: ["amazon: a"], googleSignIn: false } }, { desk: "guest", device: fire }), []);
+  const kinds = screenIssues({ path: "/", audit: { ...base, ua: "KidEaseNative", storeHits: ["play: a \"Get it on Google Play\""], googleSignIn: true } }, { desk: "guest", device: fire }).map((i) => i.kind);
+  assert.deepEqual(kinds, ["foreign-store", "google-sign-in-no-gms", "store-ua"]);
+  const play = DEVICES.find((d) => d.flavor === "play");
+  assert.deepEqual(screenIssues({ path: "/", audit: { ...base, ua: "x KidEaseNative", storeHits: ["play: a"], googleSignIn: true } }, { desk: "guest", device: play }), []);
 });

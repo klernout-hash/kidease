@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DESKS, DEVICES, deskCell, keyboardIssues } from "./android-emulator-lib.mjs";
+import { DESKS, DEVICES, FLAVORS, STORES, deskCell, keyboardIssues } from "./android-emulator-lib.mjs";
 
 export const BRANCH = "desk-screens";
 export const PREFIX = "android";
@@ -39,9 +39,10 @@ export function keptRuns({ current, existing, keep }) {
 export function loadResults(dir) {
   const out = [];
   for (const d of DEVICES) {
-    const file = join(dir, d.id, "result.json");
-    if (existsSync(file)) out.push({ id: d.id, ...JSON.parse(readFileSync(file, "utf8")) });
-    else out.push({ id: d.id, missing: true, desks: {} });
+    const rel = `${d.flavor}/${d.id}`;
+    const file = join(dir, rel, "result.json");
+    if (existsSync(file)) out.push({ ...JSON.parse(readFileSync(file, "utf8")), id: d.id, flavor: d.flavor, dir: rel });
+    else out.push({ id: d.id, flavor: d.flavor, dir: rel, missing: true, desks: {} });
   }
   return out;
 }
@@ -51,12 +52,18 @@ export function buildReport(results, { run, sha, repo, prefix = `${PREFIX}/${run
   const linkBase = repo ? `https://github.com/${repo}/blob/${BRANCH}/${prefix}` : ".";
   lines.push(`# Android emulator desks: run ${run}${sha ? ` (${sha})` : ""}`);
   lines.push("");
-  lines.push("Real KidEase Android app (play debug APK) on emulators. WebView on the CI job's loopback preview with the E2E role fixture; no real accounts. Report only.");
+  lines.push("Real KidEase Android app (each store's debug APK) on emulators. WebView on the CI job's loopback preview with the E2E role fixture; no real accounts. Report only. No-GMS rows run an AOSP image without Google Play services.");
   lines.push("");
-  lines.push(`| Device | Android / WebView | ${DESKS.join(" | ")} |`);
-  lines.push(`|---|---|${DESKS.map(() => "---").join("|")}|`);
   const byDesk = Object.fromEntries(DESKS.map((d) => [d, []]));
-  for (const r of results) {
+  const ordered = FLAVORS.flatMap((f) => results.filter((r) => (r.flavor || "play") === f));
+  let current = "";
+  for (const r of ordered) {
+    if (r.flavor !== current) {
+      current = r.flavor;
+      lines.push("", `### ${STORES[current]?.label || current} (\`${current}\` flavour)`, "");
+      lines.push(`| Device | Android / WebView | ${DESKS.join(" | ")} |`);
+      lines.push(`|---|---|${DESKS.map(() => "---").join("|")}|`);
+    }
     const meta = DEVICES.find((d) => d.id === r.id);
     const dev = r.device;
     const sys = dev ? `${dev.release} (API ${dev.api}) / ${dev.webview?.version || "?"}${dev.dpWidth ? ` / ${dev.dpWidth}x${dev.dpHeight}dp` : ""}` : r.missing ? "no result" : (r.notes || []).join("; ").slice(0, 80);
@@ -69,26 +76,27 @@ export function buildReport(results, { run, sha, repo, prefix = `${PREFIX}/${run
     for (const desk of DESKS) {
       const dr = r.desks?.[desk];
       if (!dr) continue;
-      for (const i of dr.issues || []) byDesk[desk].push({ device: r.id, path: "(desk)", ...i });
+      for (const i of dr.issues || []) byDesk[desk].push({ device: r.dir, path: "(desk)", ...i });
       for (const s of dr.screens || []) {
-        for (const i of s.issues || []) byDesk[desk].push({ device: r.id, path: s.path, shot: s.screenshot, ...i });
-        for (const e of s.consoleErrors || []) byDesk[desk].push({ device: r.id, path: s.path, shot: s.screenshot, kind: "js-error", detail: e });
+        for (const i of s.issues || []) byDesk[desk].push({ device: r.dir, path: s.path, shot: s.screenshot, ...i });
+        for (const e of s.consoleErrors || []) byDesk[desk].push({ device: r.dir, path: s.path, shot: s.screenshot, kind: "js-error", detail: e });
       }
-      for (const i of keyboardIssues(dr.keyboard)) byDesk[desk].push({ device: r.id, path: dr.keyboard.path, shot: dr.keyboard.screenshot, ...i });
+      for (const i of keyboardIssues(dr.keyboard)) byDesk[desk].push({ device: r.dir, path: dr.keyboard.path, shot: dr.keyboard.screenshot, ...i });
     }
   }
   lines.push("");
-  const notes = results.flatMap((r) => (r.notes || []).map((n) => `- ${r.id}: ${n}`));
+  const notes = results.flatMap((r) => (r.notes || []).map((n) => `- ${r.dir}: ${n}`));
   if (notes.length) lines.push("## Run notes", "", ...notes, "");
   lines.push("## Device facts", "");
-  lines.push("| Device | Screen | dpr | status bar / nav bar (px) | WebView bounds | root font px | dark | lang |");
-  lines.push("|---|---|---|---|---|---|---|---|");
-  for (const r of results) {
+  lines.push("| Device | Screen | dpr | status bar / nav bar (px) | WebView bounds | root font px | dark | lang | status icons | store UA tokens |");
+  lines.push("|---|---|---|---|---|---|---|---|---|---|");
+  for (const r of ordered) {
     const dev = r.device;
     if (!dev) continue;
-    const first = Object.values(r.desks || {}).flatMap((d) => d.screens || []).find((s) => s.audit)?.audit;
+    const firstShot = Object.values(r.desks || {}).flatMap((d) => d.screens || []).find((s) => s.audit);
+    const first = firstShot?.audit;
     lines.push(
-      `| ${r.id} | ${dev.size ? `${dev.size.width}x${dev.size.height}@${dev.density}` : "?"} | ${dev.dpr ?? "?"} | ${dev.bars?.statusBottom ?? "?"} / ${dev.bars?.navTop ?? "-"} (${dev.bars?.source || "?"}) | ${dev.webViewBounds ? `${dev.webViewBounds.top}..${dev.webViewBounds.bottom} (${dev.webViewBounds.source})` : "?"} | ${first?.rootFontPx ?? "?"} | ${first ? `${first.prefersDark}/${first.theme || "-"}` : "?"} | ${first?.lang || "?"} ${first?.dir || ""} |`,
+      `| ${r.dir} | ${dev.size ? `${dev.size.width}x${dev.size.height}@${dev.density}` : "?"} | ${dev.dpr ?? "?"} | ${dev.bars?.statusBottom ?? "?"} / ${dev.bars?.navTop ?? "-"} (${dev.bars?.source || "?"}) | ${dev.webViewBounds ? `${dev.webViewBounds.top}..${dev.webViewBounds.bottom} (${dev.webViewBounds.source})` : "?"} | ${first?.rootFontPx ?? "?"} | ${first ? `${first.prefersDark}/${first.theme || "-"}` : "?"} | ${first?.lang || "?"} ${first?.dir || ""} | ${firstShot?.statusBar ? `${firstShot.statusBar.fg} on ${firstShot.statusBar.bg} ${firstShot.statusBar.ratio}:1` : "?"} | ${first ? (String(first.ua).match(/KidEase\w+/g) || []).join(" ") : "?"} |`,
     );
   }
   lines.push("");
@@ -119,6 +127,8 @@ export function buildReport(results, { run, sha, repo, prefix = `${PREFIX}/${run
     generatedAt: new Date().toISOString(),
     devices: results.map((r) => ({
       id: r.id,
+      flavor: r.flavor,
+      dir: r.dir,
       label: DEVICES.find((d) => d.id === r.id)?.label,
       missing: Boolean(r.missing),
       device: r.device || null,
@@ -136,8 +146,9 @@ export function buildReport(results, { run, sha, repo, prefix = `${PREFIX}/${run
                   issues: dr.issues || [],
                   keyboard: dr.keyboard || null,
                   logcatErrors: dr.logcatErrors || 0,
-                  logcat: `${r.id}/logcat-${desk}.txt`,
-                  screens: (dr.screens || []).map((s) => ({ path: s.path, screenshot: `${r.id}/${s.screenshot}`, url: s.audit?.url, lang: s.audit?.lang, issues: s.issues, consoleErrors: s.consoleErrors, error: s.error, statusBar: s.statusBar || null, systemDialog: s.systemDialog || null })),
+                  logcat: `${r.dir}/logcat-${desk}.txt`,
+                  storeSdkLog: dr.storeSdkLog || [],
+                  screens: (dr.screens || []).map((s) => ({ path: s.path, screenshot: `${r.dir}/${s.screenshot}`, url: s.audit?.url, lang: s.audit?.lang, issues: s.issues, consoleErrors: s.consoleErrors, error: s.error, statusBar: s.statusBar || null, systemDialog: s.systemDialog || null })),
                 }
               : null,
           ];
