@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Plus, Video } from "lucide-react";
+import { ArrowUp, Plus, Video, X } from "lucide-react";
 import { HistoryBack } from "@/components/history-back";
 import { historyHref } from "@/lib/screen-history";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
@@ -12,6 +12,19 @@ import {
   readByNames,
   type InboxRead,
 } from "@/lib/inbox-thread-ui";
+import {
+  deliveryState,
+  groupMessages,
+  inlinePhotoUrls,
+  lastMineIndex,
+  quoteForReply,
+  splitReplyQuote,
+  type DeliveryState,
+  type PendingMessage,
+} from "@/lib/message-groups";
+import { fill, nativeFeelCopy } from "@/lib/native-feel-copy";
+import { documentUiPlatform, platformConventions, type UiPlatform } from "@/lib/ui-platform";
+import { SwipeReply } from "@/components/swipe-reply";
 import type { Message } from "@/lib/types";
 import { visibleThreadMessages } from "@/lib/thread-history";
 import { useCopy } from "@/lib/use-copy";
@@ -39,25 +52,77 @@ function PersonFace({ name, image, large = false }: { name: string; image?: stri
   );
 }
 
-function ReceiptLine({ createdAt, reads, viewerId }: {
-  createdAt: string;
-  reads: InboxRead[];
-  viewerId: string;
+function DeliveryLine({
+  state,
+  readers,
+  readAt,
+  platform,
+  timeZone,
+  onRetry,
+}: {
+  state: DeliveryState;
+  readers: string[];
+  readAt: string;
+  platform: UiPlatform;
+  timeZone?: string;
+  onRetry?: () => void;
 }) {
-  const { t } = useCopy();
-  const readers = readByNames(reads, createdAt, viewerId);
-  if (!readers.length) return null;
+  const { t, locale } = useCopy();
+  const copy = nativeFeelCopy(locale);
+  const ways = platformConventions(platform);
+  if (state === "failed") {
+    return (
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-1 min-h-11 px-1 text-start text-xs font-medium text-danger touch-manipulation"
+        data-ke="message-status"
+        data-state="failed"
+      >
+        {copy.msgFailed}
+      </button>
+    );
+  }
+  let text: string;
+  if (state === "sending") text = copy.msgSending;
+  else if (state === "sent") text = ways.sentWord === "delivered" ? copy.msgDelivered : copy.msgSent;
+  else if (readers.length > 1) text = fill(copy.msgReadBy, { names: joinNames(readers, t("inboxAnd")) });
+  else if (ways.readShowsTime && messageClock(readAt, locale, timeZone)) text = fill(copy.msgReadAt, { time: messageClock(readAt, locale, timeZone) });
+  else text = copy.msgRead;
   return (
-    <p className="mt-1 px-1 text-xs text-subtle" data-ke="inbox-receipt">
-      {t("inboxSeenHere")} · {t("inboxReadBy").replace("{names}", joinNames(readers, t("inboxAnd")))}
+    <p className="mt-1 px-1 text-xs text-subtle" data-ke="message-status" data-state={state} role={state === "sending" ? "status" : undefined}>
+      {text}
     </p>
   );
+}
+
+/**
+ * Like Messages: when the keyboard comes up, the newest bubble stays just
+ * above the reply box instead of the page jumping to centre the field.
+ * Waits for the keyboard animation (about 250 ms on iOS and Android).
+ */
+function keepLatestInView() {
+  window.setTimeout(() => {
+    const last = document.querySelector('[data-ke="thread-transcript"] > li:last-child');
+    last?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, 260);
 }
 
 function mineOf(viewerRole: string, sender: Message["sender"]) {
   if (viewerRole === "parent") return sender === "parent";
   if (viewerRole === "centre") return sender === "provider";
   return false;
+}
+
+export type { PendingMessage } from "@/lib/message-groups";
+
+function latestReadAt(reads: InboxRead[], viewerId: string): string {
+  let best = "";
+  for (const read of reads) {
+    if (!read.userId || read.userId === viewerId) continue;
+    if (!best || new Date(read.lastReadAt).getTime() > new Date(best).getTime()) best = read.lastReadAt;
+  }
+  return best;
 }
 
 export function ThreadTranscript({
@@ -72,6 +137,9 @@ export function ThreadTranscript({
   timeZone,
   conversationId,
   videoJoinable = false,
+  pending = [],
+  onRetry,
+  onReply,
 }: {
   messages: Message[];
   viewerRole: string;
@@ -86,29 +154,76 @@ export function ThreadTranscript({
   conversationId?: string;
   /** Matched pair, video live, and not a held Android store app. */
   videoJoinable?: boolean;
+  /** Bubbles you sent that are still on the way, or failed. */
+  pending?: PendingMessage[];
+  onRetry?: (id: string) => void;
+  /** Swipe a bubble to reply. Leave out where the thread is read-only. */
+  onReply?: (quote: { name: string; text: string }) => void;
 }) {
   const { t, locale } = useCopy();
+  const copy = nativeFeelCopy(locale);
+  const [platform] = useState<UiPlatform>(() => documentUiPlatform());
+  const swipe = platformConventions(platform).swipeToReply && Boolean(onReply);
+  const mineSender: Message["sender"] = viewerRole === "centre" ? "provider" : "parent";
   const visible = messages
     .filter(showChatBubble)
     .map((m) => ({ ...m, body: chatBodyWithoutSmsFooter(m.body) }))
     .filter((m) => m.body);
+  const dayOf = (iso: string) => {
+    const day = messageDayLabel(iso, now, locale, timeZone);
+    return `${day.today}-${day.yesterday}-${day.text}`;
+  };
+  const rows = groupMessages(
+    [
+      ...visible.map((m) => ({
+        ...m,
+        // Status notes and call notes break a run of bubbles.
+        sender: m.kind === "chat" || m.kind === "notify" || m.kind === "system" ? m.sender : `note-${m.id}`,
+        realSender: m.sender,
+        mine: m.kind !== "status" && m.kind !== "video_call" && mineOf(viewerRole, m.sender),
+        pendingState: null as PendingMessage["state"] | null,
+      })),
+      ...pending.map((p) => ({
+        id: p.id,
+        sender: mineSender,
+        realSender: mineSender,
+        body: p.body,
+        createdAt: p.createdAt,
+        kind: "chat" as const,
+        mine: true,
+        pendingState: p.state,
+      })),
+    ],
+    { dayKey: dayOf },
+  );
+  const lastMine = lastMineIndex(rows);
   let lastDay = "";
 
   return (
-    <ul className="ph-no-capture flex flex-col gap-3" aria-live="polite">
-      {visible.map((m) => {
+    <ul className="ph-no-capture flex flex-col" aria-live="polite" data-ke="thread-transcript">
+      {rows.map((m, index) => {
         const day = messageDayLabel(m.createdAt, now, locale, timeZone);
-        const dayKey = `${day.today}-${day.yesterday}-${day.text}`;
+        const dayKey = dayOf(m.createdAt);
         const showDay = dayKey !== lastDay;
         lastDay = dayKey;
-        const mine = mineOf(viewerRole, m.sender);
-        const senderName = m.sender === "parent" ? parentName : centreName;
-        const peer = peerFor(m.sender, peers);
+        const clock = messageClock(m.createdAt, locale, timeZone);
+        const mine = m.mine;
+        const senderName = m.realSender === "parent" ? parentName : centreName;
+        const peer = peerFor(m.realSender, peers);
+        const name = peer?.name || senderName;
+        const { quote, rest } = splitReplyQuote(m.body);
+        const photos = inlinePhotoUrls(rest);
+        const readers = index === lastMine && !m.pendingState ? readByNames(reads, m.createdAt, viewerId) : [];
         return (
-          <li key={m.id} className="contents">
+          <li key={m.id} className={cn("flex flex-col", m.groupStart ? "mt-3 first:mt-0" : "mt-0.5")}>
             {showDay && (day.today || day.yesterday || day.text) ? (
               <p className="py-2 text-center text-xs font-medium text-subtle">
                 {day.today ? t("inboxDayToday") : day.yesterday ? t("inboxDayYesterday") : day.text}
+                {clock ? ` · ${clock}` : ""}
+              </p>
+            ) : m.stamp && clock ? (
+              <p className="py-2 text-center text-xs font-medium text-subtle" data-ke="thread-stamp">
+                {clock}
               </p>
             ) : null}
             {m.kind === "video_call" ? (
@@ -128,30 +243,60 @@ export function ThreadTranscript({
               <p className="mx-auto max-w-md rounded-full bg-surface-2 px-3 py-1 text-center text-xs text-muted">{m.body}</p>
             ) : (
               <div className={cn("flex max-w-[85%] items-end gap-2", mine ? "self-end flex-row-reverse" : "self-start")}>
-                {mine ? null : <PersonFace name={peer?.name || senderName} image={peer?.image} />}
+                {mine ? null : m.groupEnd ? (
+                  <PersonFace name={name} image={peer?.image} />
+                ) : (
+                  <span className="w-8 shrink-0" aria-hidden />
+                )}
                 <div className={cn("flex min-w-0 flex-col", mine ? "items-end" : "items-start")}>
-                {messageClock(m.createdAt, locale, timeZone) ? (
-                  <p className={cn("mb-1 px-1 text-xs text-muted", mine && "text-right")}>
-                    {!mine ? <span className="font-medium text-fg">{senderName}</span> : null}
-                    {!mine ? ` · ${messageClock(m.createdAt, locale, timeZone)}` : messageClock(m.createdAt, locale, timeZone)}
-                  </p>
-                ) : null}
-                <p
-                  className={cn(
-                    "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
-                    mine ? "rounded-br-md bg-[#1E40AF] text-white" : "rounded-bl-md bg-[#EEF1F7] text-[#0D1433]",
-                  )}
-                  data-ke={mine ? "bubble-mine" : "bubble-theirs"}
-                >
-                  {m.body}
-                </p>
-                {mine ? (
-                  <ReceiptLine
-                    createdAt={m.createdAt}
-                    reads={reads}
-                    viewerId={viewerId}
-                  />
-                ) : null}
+                  {!mine && m.groupStart ? (
+                    <p className="mb-1 px-1 text-xs font-medium text-muted">{senderName}</p>
+                  ) : null}
+                  <SwipeReply
+                    enabled={swipe && !m.pendingState}
+                    onReply={() => onReply?.({ name: mine ? t("inboxRoleYou") : name, text: quoteForReply(rest) })}
+                  >
+                    <div data-group-start={m.groupStart ? "true" : "false"} data-group-end={m.groupEnd ? "true" : "false"}>
+                      <p
+                        className={cn(
+                          "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
+                          mine ? "rounded-ee-md bg-[#1E40AF] text-white" : "rounded-es-md bg-[#EEF1F7] text-[#0D1433]",
+                          m.pendingState === "sending" && "opacity-70",
+                        )}
+                        data-ke={mine ? "bubble-mine" : "bubble-theirs"}
+                      >
+                        {quote ? (
+                          <span className="mb-1.5 block border-s-2 border-current/40 ps-2 text-xs opacity-80" data-ke="bubble-quote">
+                            {quote}
+                          </span>
+                        ) : null}
+                        {rest}
+                        {clock ? <span className="sr-only"> · {clock}</span> : null}
+                      </p>
+                    </div>
+                  </SwipeReply>
+                  {photos.map((url) => (
+                    <a key={url} href={url} target="_blank" rel="noreferrer" className="mt-1 block" data-ke="bubble-photo">
+                      <img
+                        src={url}
+                        alt={fill(copy.msgPhotoFrom, { name: mine ? t("inboxRoleYou") : name })}
+                        loading="lazy"
+                        width={240}
+                        height={180}
+                        className="h-auto max-h-60 w-60 max-w-full rounded-2xl object-cover ring-1 ring-border"
+                      />
+                    </a>
+                  ))}
+                  {index === lastMine ? (
+                    <DeliveryLine
+                      state={deliveryState({ pending: m.pendingState, readers })}
+                      readers={readers}
+                      readAt={latestReadAt(reads, viewerId)}
+                      platform={platform}
+                      timeZone={timeZone}
+                      onRetry={() => onRetry?.(m.id)}
+                    />
+                  ) : null}
                 </div>
               </div>
             )}
@@ -238,6 +383,9 @@ export function ThreadComposer({
   onPlus,
   menu,
   lockedNote,
+  inputRef,
+  replyTo,
+  onCancelReply,
 }: {
   inputId: string;
   value: string;
@@ -252,8 +400,15 @@ export function ThreadComposer({
   menu?: ReactNode;
   /** Set while the viewer blocked this thread: the note shows and nothing can be sent. */
   lockedNote?: string;
+  /** Focus from outside (a notification's Reply button, swipe to reply). */
+  inputRef?: RefObject<HTMLInputElement | null>;
+  /** The bubble being replied to, shown above the box. */
+  replyTo?: { name: string; text: string } | null;
+  onCancelReply?: () => void;
 }) {
   const locked = Boolean(lockedNote);
+  const { locale } = useCopy();
+  const copy = nativeFeelCopy(locale);
   return (
     <form onSubmit={(event) => { if (locked) { event.preventDefault(); return; } onSubmit(event); }} data-ke="thread-composer" data-locked={locked ? "true" : undefined} className="sticky bottom-0 z-20 border-t border-border/60 bg-bg/95 backdrop-blur px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       {error ? (
@@ -267,6 +422,22 @@ export function ThreadComposer({
         </p>
       ) : null}
       {plusOpen && !locked ? menu : null}
+      {replyTo && !locked ? (
+        <div className="mb-2 flex items-center gap-2 rounded-xl bg-surface px-3 py-1.5 ring-1 ring-border" data-ke="composer-reply-to">
+          <div className="min-w-0 flex-1 border-s-2 border-primary ps-2">
+            <p className="text-xs font-semibold text-primary">{fill(copy.msgReplyingTo, { name: replyTo.name })}</p>
+            <p className="truncate text-xs text-muted">{replyTo.text}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onCancelReply}
+            aria-label={copy.msgCancelReply}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+      ) : null}
       <div className="flex items-center gap-1 rounded-full bg-surface px-1.5 py-1 ring-1 ring-border">
         <button
           type="button"
@@ -283,11 +454,17 @@ export function ThreadComposer({
         </label>
         <input
           id={inputId}
+          ref={inputRef}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onFocus={(event) => event.currentTarget.scrollIntoView({ block: "center" })}
+          onFocus={() => keepLatestInView()}
           placeholder={placeholder}
           autoComplete="off"
+          autoCapitalize="sentences"
+          autoCorrect="on"
+          spellCheck
+          inputMode="text"
+          enterKeyHint="send"
           disabled={locked}
           className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none disabled:cursor-not-allowed"
         />

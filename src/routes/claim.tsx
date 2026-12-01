@@ -628,7 +628,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
           </label>
           <label className="block text-sm font-medium">
             {t("enrollPhone")}
-            <input className="ke-input mt-1" value={enroll.phone} onChange={(e) => setEnroll((s) => ({ ...s, phone: e.target.value }))} autoComplete="tel" />
+            <input className="ke-input mt-1" value={enroll.phone} onChange={(e) => setEnroll((s) => ({ ...s, phone: e.target.value }))} type="tel" inputMode="tel" autoComplete="tel" />
           </label>
           <label className="block text-sm font-medium">
             {t("licensePhoto")}

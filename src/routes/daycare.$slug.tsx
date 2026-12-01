@@ -106,6 +106,9 @@ import { useCopy, intlLocale } from "@/lib/use-copy";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
 import { captureRankingEvent, publicTelHref, publicWebsiteHref } from "@/lib/ranking/events";
+import { canText, smsHref } from "@/lib/contact-links";
+import { daycareTextBody, nativeFeelCopy } from "@/lib/native-feel-copy";
+import { documentUiPlatform } from "@/lib/ui-platform";
 import { rankingContextFor } from "@/lib/ranking/context";
 import { isTransientListingError, rethrowRouterControl } from "@/lib/listing-loader-errors";
 import { decideListingLoader, listingNotFoundHead, shouldNotFoundListing } from "@/lib/listing-not-found";
@@ -754,6 +757,21 @@ export function Listing() {
             }}
           >
             {t("call")}
+          </a>
+        ) : null}
+        {canText(d.phone) ? (
+          <a
+            href={smsHref(d.phone, daycareTextBody(locale, name)) || undefined}
+            className="flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:bg-surface-2"
+            data-ke="listing-text"
+            onClick={(event) => {
+              // Messages on iOS reads "&body=", Android "?body=".
+              const href = smsHref(d.phone, daycareTextBody(locale, name), documentUiPlatform());
+              if (href) event.currentTarget.href = href;
+              captureMarketplaceFunnel({ step: "contact", source: "listing", dest_path: "/daycare", contact: "phone" });
+            }}
+          >
+            {nativeFeelCopy(locale).contactText}
           </a>
         ) : null}
         {publicWebsiteHref(d.website) ? (

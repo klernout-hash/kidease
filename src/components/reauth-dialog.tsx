@@ -146,7 +146,7 @@ export function ReauthDialog({
   // Portal to <body> so the dialog's own <form> is never nested in the page form.
   // Nested, a password submit fell through to a native POST /login (?error=script) and lost the edit.
   const body = (
-    <div className="ke-safe-x fixed inset-0 z-50 grid place-items-center bg-fg/40 py-4 [--ke-pad-x:1rem]" role="dialog" aria-modal="true" data-ke="reauth-dialog">
+    <div className="ke-safe-x fixed inset-0 z-50 grid items-end justify-items-center bg-fg/40 py-4 sm:items-center [--ke-pad-x:1rem]" role="dialog" aria-modal="true" data-ke="reauth-dialog">
       <div className="w-full max-w-md rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
         <h2 className="font-display text-xl tracking-[-0.02em]">{t("reauthTitle")}</h2>
         <p className="mt-2 text-sm text-muted">

@@ -66,6 +66,7 @@ export function DeskWorkHeader() {
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
           type="search"
+          enterKeyHint="search"
           data-ke="desk-work-search"
           placeholder={placeholderFor(role, path, fr)}
           className="h-11 w-full rounded-full bg-white pl-9 pr-3 text-sm ring-1 ring-border dark:bg-[#1c2538]"

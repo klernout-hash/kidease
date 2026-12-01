@@ -264,7 +264,7 @@ export function AdminMailPanel() {
         </p>
         <label className="block text-sm">
           To
-          <input className="ke-input mt-1" type="email" required value={to} onChange={(e) => setTo(e.target.value)} placeholder="parent@email.com" />
+          <input className="ke-input mt-1" type="email" inputMode="email" autoComplete="off" autoCapitalize="off" spellCheck={false} required value={to} onChange={(e) => setTo(e.target.value)} placeholder="parent@email.com" />
         </label>
         <label className="block text-sm">
           Subject

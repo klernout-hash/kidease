@@ -95,7 +95,7 @@ export function ListingReport({ daycareId, centreName }: { daycareId: string; ce
         </label>
         <label className="block">
           {t("email")}
-          <input type="email" className="ke-input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} className="ke-input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
       </div>
       <TurnstileField onToken={onToken} />

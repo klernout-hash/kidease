@@ -1,4 +1,5 @@
 import type { CopyKey } from "./copy.ts";
+import { hapticLight } from "./native.ts";
 
 /** Compact toast lifetime. Milestone dialogs stay until the person picks a next step. */
 export const SUCCESS_TOAST_MS = 1500;
@@ -172,6 +173,8 @@ export function confirmSuccess(request: SuccessRequest) {
   // A bare Good Job right after a catalog toast or dialog would stack. Keep the first.
   if (bareToast && now - lastShownAt < TOAST_DEDUPE_MS) return;
   lastShownAt = now;
+  // A light tap with every saved / sent / checked-in confirmation (native app, Haptics on).
+  void hapticLight().catch(() => undefined);
   if (deliver) deliver(request);
   else if (typeof window !== "undefined") pending.set(request.variant, { request, at: now });
 }

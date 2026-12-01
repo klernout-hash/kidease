@@ -236,6 +236,8 @@ export function ChildProfileForm({
           <Field label={t("doctorPhone")}>
             <input
               type="tel"
+              inputMode="tel"
+              autoComplete="off"
               value={draft.doctorPhone}
               onChange={(e) => set("doctorPhone", e.target.value)}
               className="h-11 w-full rounded-md border border-border bg-bg px-3"
@@ -343,6 +345,8 @@ export function ChildProfileForm({
           <Field label={t("emergencyPhone")}>
             <input
               type="tel"
+              inputMode="tel"
+              autoComplete="off"
               value={draft.emergencyPhone}
               onChange={(e) => set("emergencyPhone", e.target.value)}
               className="h-11 w-full rounded-md border border-border bg-bg px-3"

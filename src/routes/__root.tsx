@@ -24,6 +24,7 @@ import { SsrSessionUserProvider, usesSsrSessionUser } from "@/lib/auth/use-curre
 import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
+import { NativeFeelBoot } from "@/components/native-feel-boot";
 const NativeCommerceStrip = lazy(() =>
   import("@/components/native-commerce-strip").then((m) => ({ default: m.NativeCommerceStrip })),
 );
@@ -453,6 +454,8 @@ function RootDocument() {
         <script src="/theme-boot.js?v=3" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=1" />
+        {/* iOS / Android / web conventions (fonts, bubbles). Bump v when ui-platform-boot.js changes. */}
+        <script src="/ui-platform-boot.js?v=1" />
       </head>
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
@@ -465,6 +468,7 @@ function RootDocument() {
           <LocaleChoiceSync />
           <FrCaDeviceBoot />
           <NativeBoot />
+          <NativeFeelBoot />
           <Suspense fallback={null}>
             <NativeCommerceStrip />
             <PushRegistrationBoot />

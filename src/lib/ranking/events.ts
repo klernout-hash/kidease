@@ -6,6 +6,7 @@
 
 import { capturePostHogEvent } from "@/lib/posthog";
 import type { RankingVariant } from "./variant.ts";
+import { telHref } from "../contact-links.ts";
 
 export const RANKING_EVENTS = [
   "search_performed",
@@ -83,6 +84,9 @@ export function publicWebsiteHref(raw?: string | null): string | null {
 
 /** Digits only, for a tel: link. The number is never sent to analytics. */
 export function publicTelHref(raw?: string | null): string | null {
+  // Canadian numbers (with "ext." / "poste") go through contact-links; anything else keeps the old digits rule.
+  const canadian = telHref(raw);
+  if (canadian) return canadian;
   const digits = String(raw ?? "").replace(/[^\d+]/g, "");
   const count = digits.replace(/\D/g, "").length;
   if (count < 7 || count > 15) return null;
