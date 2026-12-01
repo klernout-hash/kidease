@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const doi: FeatureCopy = {
+  spotsTitle: "खाल्ली सीटां",
+  spotsLead: "कुसै इक उमर समूह आस्तै कितनियां सीटां खाल्ली न, पोस्ट करो। जिनें परिवारें एह् केंद्र सेव कीता ऐ जां वेटलिस्ट च शामल होए न, ओह् पैह्‌लें थमां चालू अलर्टें राहें इसदे बारै जानी सकदे न।",
+  spotsAge: "उमर समूह",
+  spotsCount: "खाल्ली सीटां",
+  spotsPost: "खाल्ली सीटां पोस्ट करो",
+  spotsPosted: "खाल्ली सीटां सेव होई गेइयां।",
+  spotsOffer: "अगले परिवार गी पेश करो",
+  spotsOff: "उमर मताबक खाल्ली सीटां बंद न।",
+  infant: "नमां जम्मेआ बच्चा",
+  toddler: "निक्का बच्चा",
+  preschool: "प्रीस्कूल",
+  centre: "केंद्र",
+  help: "मदद",
+  checkTitle: "चेक इन ते चेक आउट",
+  checkLead: "औने जां लेई जाने दा समां सेव करो। जेकर माता-पिता ने पैह्‌लें गै लेई जाने आह्‌ले लोकें दे नां दित्ते न, तां दरोआज़े उप्पर आया माह्‌नू उस सूची च होना चाही दा।",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "लेई जाने आह्‌ला माह्‌नू",
+  checkSaved: "सेव होई गेआ।",
+  checkEmpty: "इस खाते उप्पर अजें कोई दाखल बच्चा नेईं।",
+  checkHistory: "चेक-इन इतिहास",
+  checkHistoryLead: "इस केंद्र आसेआ तुंदे बच्चे आस्तै सेव कीते दे समां।",
+  checkNone: "अजें कोई चेक-इन नेईं।",
+  arrived: "आई गेआ",
+  left: "लेई गे",
+  inboxNoThread: "इस अर्जी दी अजें कोई गल्लबात नेईं। अर्जियां खोह्‌लो।",
+  inboxSeeRequests: "अर्जियां दिक्खो",
+  taxTitle: "टैक्स रसीदां",
+  taxLead: "KidEase इक ब’रे दे अदा होए दे बिल जोड़दा ऐ। एह् कोई फीस अपने आप नेईं घड़दा।",
+  taxYear: "ब’रा",
+  taxEmpty: "इस ब’रे कोई अदा होआ बिल नेईं।",
+  taxUnavailable: "अस अदा होए दे बिल पढ़ी नेईं सके। फ्ही कोशश करो।",
+  taxTooMany: "इत्थें जोड़ने आस्तै अदा होए दे बिल बड़े मते न।",
+  taxAmount: "KidEase च अदा कीता",
+  taxPeriod: "अवधि",
+  taxBills: "अदा होए दे बिल",
+  taxChild: "बच्चा",
+  taxChildMissing: "इनें बिलें उप्पर बच्चे दा नां नेईं।",
+  taxCentre: "केंद्र",
+  taxDownloadOntario: "ओंटारियो रसीद डाउनलोड करो",
+  taxDownloadFederal: "संघी रसीद डाउनलोड करो",
+  taxDownloadRl24: "क्यूबेक RL-24 डाउनलोड करो",
+  taxSaved: "रसीद डाउनलोड होई गेई।",
+  taxNone: "ओह् रसीद त्यार नेईं। अदायगी दा कोई कुल नेईं।",
+  taxNote: "खाल्ली कतारां ओह् तत्थ न जेह्‌ड़े साढ़े कोल नेईं न। KidEase टैक्स क्रेडिट तय नेईं करदा।",
+  taxReceiptFor: "इंदे आस्तै रसीद",
+  taxDays: "रिकार्ड च देखभाल दे दिन",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, doi };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

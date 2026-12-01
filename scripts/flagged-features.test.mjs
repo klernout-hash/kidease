@@ -189,7 +189,7 @@ test("tax receipts sum paid invoices only and build both PDFs", () => {
 });
 
 test("the four features have copy in every offered language", () => {
-  assert.equal(SHIPPED_LOCALES.length, 11);
+  assert.equal(SHIPPED_LOCALES.length, 12);
   const english = featureCopy("en");
   for (const code of SHIPPED_LOCALES) {
     const pack = featureCopy(code);

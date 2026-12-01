@@ -20,6 +20,7 @@ export const EXTRA_LOCALE_MARKERS = Object.freeze({
   it: "Ha dimenticato la password?",
   de: "Passwort vergessen?",
   hi: "पासवर्ड भूल गए?",
+  doi: "पासवर्ड भुल्ली गे?",
 });
 
 const clientRoots = [join(root, ".output", "public"), join(root, ".vercel", "output", "static")];
