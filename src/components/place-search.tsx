@@ -187,6 +187,8 @@ export function PlaceSearch({
   const [destOpen, setDestOpen] = useState(false);
   const focusedValue = useRef(value);
   const holdDest = useRef(false);
+  /** True only after arrow keys moved through the suggested list. Enter alone never picks "Near me". */
+  const destNavigated = useRef(false);
   const onCentreRef = useRef(onCentre);
   onCentreRef.current = onCentre;
   const showDestinations = Boolean(emptyMenu) && (destOpen || alwaysSuggest) && !open && (value.trim().length < 2 || value === focusedValue.current);
@@ -315,7 +317,8 @@ export function PlaceSearch({
           focusedValue.current = value;
           if (emptyMenu) {
             holdDest.current = true;
-            setActive(0);
+            destNavigated.current = false;
+            setActive(-1);
             setDestOpen(true);
           }
         }}
@@ -323,6 +326,8 @@ export function PlaceSearch({
           if (!emptyMenu) return;
           focusedValue.current = value;
           holdDest.current = true;
+          destNavigated.current = false;
+          setActive(-1);
           setHits([]);
           setOpen(false);
           setDestOpen(true);
@@ -331,6 +336,7 @@ export function PlaceSearch({
           const next = e.target.value;
           onChange(next);
           setOpen(false);
+          destNavigated.current = false;
           if (next.trim() === focusedValue.current.trim()) {
             holdDest.current = true;
             setDestOpen(Boolean(emptyMenu));
@@ -373,17 +379,26 @@ export function PlaceSearch({
             const count = 1 + emptyMenu.cities.length;
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActive((i) => (i + 1) % count);
+              destNavigated.current = true;
+              setActive((i) => (i < 0 ? 0 : (i + 1) % count));
               return;
             }
             if (e.key === "ArrowUp") {
               e.preventDefault();
-              setActive((i) => (i - 1 + count) % count);
+              destNavigated.current = true;
+              setActive((i) => (i <= 0 ? count - 1 : i - 1));
+              return;
+            }
+            // Enter with nothing highlighted searches what is typed (Winnipeg stays Winnipeg).
+            // "Near me" runs only when the parent moved to it or tapped it.
+            if (e.key === "Enter" && (!destNavigated.current || active < 0)) {
+              e.preventDefault();
+              onEnter?.();
               return;
             }
             if (e.key === "Enter") {
               e.preventDefault();
-              if (active <= 0) {
+              if (active === 0) {
                 setDestOpen(false);
                 emptyMenu.onNearby?.();
                 return;

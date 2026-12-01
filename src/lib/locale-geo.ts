@@ -342,3 +342,16 @@ export function writeLocaleChoiceCookie(locale: string) {
   const secure = window.location.protocol === "https:";
   document.cookie = localeChoiceSetCookie(locale, secure);
 }
+
+/**
+ * Ask LocaleChoiceSync to save the cookie choice to the profile after the next
+ * page load. Used when a language pick reloads the page before the save can finish.
+ */
+export function queueLocaleSync() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(LOCALE_SYNC_KEY, "1");
+  } catch {
+    /* private mode */
+  }
+}

@@ -365,6 +365,31 @@ export const verifyCoparent = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+type CustodyTarget = {
+  booking_id: string;
+  daycare_id: string;
+  child_id: string;
+  guardian_user_id: string;
+};
+
+async function custodyTarget(sql: Sql, input: { daycareId: string; childId: string; guardianUserId: string }) {
+  const rows = await sql<CustodyTarget>`
+    select b.id as booking_id, b.daycare_id, b.child_id,
+           case when b.user_id = ${input.guardianUserId} then b.user_id else l.member_user_id end as guardian_user_id
+    from bookings b
+    join children c on c.id = b.child_id and c.user_id = b.user_id
+    left join coparent_links l
+      on l.owner_user_id = b.user_id and l.member_user_id = ${input.guardianUserId} and l.status = 'active'
+    where b.daycare_id = ${input.daycareId}
+      and b.child_id = ${input.childId}
+      and b.status in ('requested', 'under_review', 'waitlist', 'accepted', 'active')
+      and (b.user_id = ${input.guardianUserId} or l.id is not null)
+    order by b.created_at desc
+    limit 1
+  `;
+  return rows[0] ?? null;
+}
+
 export const saveCustodyRestriction = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(
@@ -393,6 +418,8 @@ export const saveCustodyRestriction = createServerFn({ method: "POST" })
     const admin = await assertCentreStaff(sql, context.userId, data.daycareId);
     const { assertCentreAction } = await import("@/lib/server/centre-access");
     if (!admin) await assertCentreAction(sql, context.userId, data.daycareId, "write");
+    const target = await custodyTarget(sql, data);
+    if (!target) fail("denied");
     let documentRef: string | null = null;
     let documentName: string | null = null;
     let documentMime: string | null = null;
@@ -402,7 +429,7 @@ export const saveCustodyRestriction = createServerFn({ method: "POST" })
       if (!parsed.ok) throw new Error(parsed.error);
       const stored = await persistPrivateDoc({
         prefix: R2_FAMILY_PREFIX,
-        keyTail: `custody/${data.daycareId}/${nid("ord")}`,
+        keyTail: `custody/${target.daycare_id}/${nid("ord")}`,
         body: parsed.body,
         mime: parsed.mime,
       });
@@ -411,19 +438,35 @@ export const saveCustodyRestriction = createServerFn({ method: "POST" })
       documentMime = stored.mime;
     }
     const id = nid("cus");
-    await sql`
+    // The booking or co-parent link can change while the order uploads; insert only if the bound
+    // booking still ties this child and guardian to the centre.
+    const inserted = await sql<{ id: string }>`
       insert into custody_restrictions (
         id, daycare_id, child_id, guardian_user_id, mode, note, document_ref, document_name, document_mime, created_by
-      ) values (
-        ${id}, ${data.daycareId}, ${data.childId}, ${data.guardianUserId}, ${data.mode}, ${data.note},
-        ${documentRef}, ${documentName}, ${documentMime}, ${context.userId}
       )
+      select ${id}, b.daycare_id, b.child_id, ${target.guardian_user_id}, ${data.mode}, ${data.note},
+             ${documentRef}, ${documentName}, ${documentMime}, ${context.userId}
+      from bookings b
+      join children c on c.id = b.child_id and c.user_id = b.user_id
+      where b.id = ${target.booking_id}
+        and b.daycare_id = ${target.daycare_id}
+        and b.child_id = ${target.child_id}
+        and b.status in ('requested', 'under_review', 'waitlist', 'accepted', 'active')
+        and (
+          b.user_id = ${target.guardian_user_id}
+          or exists (
+            select 1 from coparent_links l
+            where l.owner_user_id = b.user_id and l.member_user_id = ${target.guardian_user_id} and l.status = 'active'
+          )
+        )
+      returning id
     `;
+    if (!inserted[0]) fail("denied");
     await writeCoparentAudit(sql, {
       actorId: context.userId,
       action: "restriction",
-      daycareId: data.daycareId,
-      childId: data.childId,
+      daycareId: target.daycare_id,
+      childId: target.child_id,
       detail: `${data.mode}${documentRef ? " doc=1" : ""}`,
     });
     return { ok: true as const, id };

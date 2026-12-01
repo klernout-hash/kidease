@@ -420,6 +420,70 @@
   }
 }
 
+/*
+ * Indian scripts. Plus Jakarta Sans only covers Latin (see its unicode-range),
+ * so Indic and Urdu letters fall through to the next family. Name the system
+ * fonts that ship with Android (Noto), iOS/macOS and Windows so no script
+ * draws as empty boxes; no font files are downloaded. Tight negative tracking
+ * breaks conjuncts and Nastaliq joins, so it goes back to normal. Long words
+ * (Malayalam, Tamil, Telugu, Kannada compounds) wrap inside narrow phone
+ * controls instead of overflowing; nothing is truncated.
+ */
+@layer base {
+  html:lang(hi),
+  html:lang(mr) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(bn) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(te) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Telugu", "Kohinoor Telugu", "Telugu Sangam MN", "Nirmala UI", "Gautami", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(ta) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", "Tamil Sangam MN", "Nirmala UI", "Latha", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(gu) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Gujarati", "Kohinoor Gujarati", "Gujarati Sangam MN", "Nirmala UI", "Shruti", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(kn) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Kannada", "Kannada Sangam MN", "Nirmala UI", "Tunga", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(ml) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Malayalam", "Malayalam Sangam MN", "Nirmala UI", "Kartika", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(or) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Oriya", "Oriya Sangam MN", "Nirmala UI", "Kalinga", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  html:lang(ur) {
+    --font-sans: "Plus Jakarta Sans", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or), html:lang(ur)) :is(body, h1, h2, h3, h4) {
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Vowel signs sit above and below the line; 1.2 clips them in headings. */
+  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or)) :is(h1, h2, h3, h4) {
+    line-height: 1.4;
+  }
+  /* Nastaliq is tall and slanted; it needs the most room of any script here. */
+  html:lang(ur) body {
+    line-height: 1.9;
+  }
+  html:lang(ur) :is(h1, h2, h3, h4) {
+    line-height: 1.7;
+  }
+}
+
 /* Keep the shared Button's touch floor when a caller supplies a smaller rem
    minimum. This unlayered component rule wins over layered size utilities;
    explicit larger heights and the existing size variants still grow. */

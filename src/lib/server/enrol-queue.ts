@@ -2,11 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { mapChild, type ChildRow } from "@/lib/child-profile";
-import { openHealth, revealChildHealth } from "@/lib/child-health-crypto";
+import { revealChildHealth } from "@/lib/child-health-crypto";
 import { hideHealthText } from "@/lib/second-factor-policy";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import type { AgeGroup, BookingStatus, Child, Schedule, SpotRequest } from "@/lib/types";
 import { createSpotRequest, updateRequestStatus } from "@/lib/server/family";
+import { childPortfolioGateEnabled } from "@/lib/features";
+import {
+  REQUEST_HEALTH_STATUSES,
+  childHealthCentreIds,
+  requestHealthSql,
+  sqlFlag,
+  withoutRequestHealth,
+} from "@/lib/server/request-health";
 
 const OPEN: BookingStatus[] = ["requested", "under_review", "waitlist"];
 
@@ -30,10 +38,9 @@ type IncomingRow = {
   monthly_amount: number;
   created_at: string;
   payment_status: string | null;
-  allergies: string | null;
-  epi_pen: boolean | number | string | null;
   user_id: string | null;
   province: string | null;
+  health_ok: boolean | number | string | null;
 };
 
 function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
@@ -59,12 +66,16 @@ function mapRequest(b: IncomingRow, child: Child | null): SpotRequest {
     birthdate: b.birthdate,
     parentUserId: b.user_id,
     province: b.province,
-    allergies: child?.allergies || openHealth(b.allergies) || "",
-    epiPen: Boolean(
-      b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true" || child?.epiPen,
-    ),
+    // #1208: allergies and EpiPen come only from a child file this login may open.
+    allergies: child?.allergies || "",
+    epiPen: child?.epiPen === true,
     child,
   };
+}
+
+/** #1209: a centre where this login lacks the children grant gets no child file and no portfolio gaps. */
+function withoutChildFile(row: SpotRequest): SpotRequest {
+  return { ...row, child: null, allergies: "", epiPen: false, portfolioComplete: undefined, portfolioGaps: undefined };
 }
 
 export const listDaycareIncoming = createServerFn({ method: "GET" })
@@ -80,44 +91,65 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
     );
     if (!owned.length) return [] as SpotRequest[];
 
-    const rows = await sql<IncomingRow>`
-      select b.id, b.user_id, b.daycare_id, d.name as daycare_name, d.slug, d.province, b.child_id,
-             ch.name as child_name, ch.birthdate, ch.allergies, ch.epi_pen,
+    const healthCentres = await childHealthCentreIds(sql, context.userId);
+    const rows = await sql.query<IncomingRow>(
+      `select b.id, b.user_id, b.daycare_id, d.name as daycare_name, d.slug, d.province, b.child_id,
+             ch.name as child_name, ch.birthdate,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$2", "$3")} as health_ok
       from bookings b
       join daycares d on d.id = b.daycare_id
       left join children ch on ch.id = b.child_id
       where exists (
           select 1 from provider_daycares pd
-          where pd.daycare_id = b.daycare_id and pd.user_id = ${context.userId}
+          where pd.daycare_id = b.daycare_id and pd.user_id = $1
         )
          or exists (
           select 1 from centre_members m
-          where m.daycare_id = b.daycare_id and m.user_id = ${context.userId} and m.status = 'active'
+          where m.daycare_id = b.daycare_id and m.user_id = $1 and m.status = 'active'
         )
       order by
         case when b.status in ('requested','under_review') then 0 else 1 end,
         b.created_at desc
-      limit 80
-    `;
-
-    const childIds = [...new Set(rows.map((r) => r.child_id).filter(Boolean))] as string[];
-    const kids = childIds.length
+      limit 80`,
+      [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
+    // #1207: health only on a shared, enrolled booking at a centre with the children grant.
+    const healthRows = new Set(rows.filter((r) => sqlFlag(r.health_ok)).map((r) => r.id));
+    // #1208: the file itself also needs the child to belong to the booking's parent; past the
+    // email-code grace it carries name and birthday only (#1210).
+    const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+    const files = await loadCentreChildFiles(
+      sql,
+      context.userId,
+      rows
+        .filter((r) => healthRows.has(r.id))
+        .map((r) => ({ childId: r.child_id, daycareId: r.daycare_id, parentUserId: r.user_id, status: r.status })),
+    );
+    const fileFor = (r: IncomingRow) =>
+      r.child_id && healthRows.has(r.id) ? files.get(centreChildFileKey(r.child_id, r.daycare_id)) ?? null : null;
+    const fileRows = new Set(rows.filter((r) => fileFor(r)).map((r) => r.id));
+    for (const child of new Set([...files.values()].map((file) => file.id))) {
+      void logChildProfileAccess(sql, { childId: child, actorId: context.userId, action: "read" });
+    }
+    // #1207: the portfolio gate reads each child file only to list missing fields; the health
+    // itself is removed below for every row that may not open it.
+    const gapIds = childPortfolioGateEnabled()
+      ? ([...new Set(rows.filter((r) => !fileFor(r)).map((r) => r.child_id).filter(Boolean))] as string[])
+      : [];
+    const gapKids = gapIds.length
       ? await sql.query<ChildRow>(
           `select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                   doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
                   toilet, home_language, soothes, fears, emergency_name, emergency_phone, pickup_people,
                   photo_ok, sunscreen_ok, notes, immunization_status, immunization_note, home_address
            from children where id = any($1::text[])`,
-          [childIds],
+          [gapIds],
         )
       : [];
-    const byId = new Map(kids.map((k) => [k.id, mapChild(revealChildHealth(k))]));
-    for (const id of childIds) {
-      void logChildProfileAccess(sql, { childId: id, actorId: context.userId, action: "read" });
-    }
+    const gapById = new Map(gapKids.map((k) => [k.id, mapChild(revealChildHealth(k))]));
     const { omitHiddenParents } = await import("@/lib/server/safety");
     const visible = await omitHiddenParents(
       sql,
@@ -126,12 +158,22 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
     const visibleIds = new Set(visible.map((row) => row.id));
     const mapped = rows
       .filter((row) => visibleIds.has(row.id))
-      .map((r) => mapRequest(r, r.child_id ? byId.get(r.child_id) ?? null : null));
+      .map((r) => mapRequest(r, fileFor(r) ?? (r.child_id ? gapById.get(r.child_id) ?? null : null)));
     const { decorateCentreRequests } = await import("@/lib/server/child-portfolio");
-    const decorated = await decorateCentreRequests(sql, mapped);
-    const { providerHealthDaycareIds } = await import("@/lib/server/centre-access");
-    const healthCentres = new Set(decorated.length ? await providerHealthDaycareIds(sql, context.userId) : []);
-    return decorated.map((row) => (healthCentres.has(row.daycareId) ? row : hideHealthText(row)));
+    const { childFileDaycareIds, providerHealthDaycareIds } = await import("@/lib/server/centre-access");
+    const fileCentres = new Set(await childFileDaycareIds(sql, context.userId));
+    const decorated = (await decorateCentreRequests(sql, mapped)).map((row) => {
+      if (!fileCentres.has(row.daycareId)) return withoutChildFile(withoutRequestHealth(row));
+      return fileRows.has(row.id) ? row : withoutRequestHealth(row);
+    });
+    // #1209/#1210: one email-code decision that follows the files actually returned.
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const gate = await healthAccessDecision(context.userId, "provider", { seesHealth: files.size > 0 });
+    // #1206: only owners, managers and staff with the children grant (and the second factor) read health.
+    const providerCentres = new Set(decorated.length ? await providerHealthDaycareIds(sql, context.userId) : []);
+    return decorated.map((row) =>
+      gate.redact || !providerCentres.has(row.daycareId) ? hideHealthText(row) : row,
+    );
   });
 
 export const decideParentRequest = createServerFn({ method: "POST" })
@@ -174,13 +216,10 @@ export const shareChildWithCentres = createServerFn({ method: "POST" })
     const parent = await sql<{ name: string | null }>`select name from "user" where id = ${context.userId} limit 1`;
     const start =
       data.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? data.startDate : defaultStart();
-    const noteBits = [
-      data.message?.trim(),
-      child.allergies ? `Allergies: ${child.allergies}` : "",
-      child.epiPen ? "Carries an EpiPen" : "",
-      child.medicalNotes ? `Medical: ${child.medicalNotes}` : "",
-      child.emergencyName ? `Emergency: ${child.emergencyName} ${child.emergencyPhone}` : "",
-    ].filter(Boolean);
+    // #1209: health and emergency details travel with the linked child file, which only
+    // members with the children grant can open. The request note reaches every member
+    // who sees requests or messages, so it must not copy them.
+    const note = data.message?.trim() || undefined;
     const sent: Array<{ daycareId: string; bookingId: string; conversationId: string; reused: boolean }> = [];
 
     for (const daycareId of [...new Set(data.daycareIds.map((id) => id.trim()).filter(Boolean))]) {
@@ -208,7 +247,7 @@ export const shareChildWithCentres = createServerFn({ method: "POST" })
           startDate: start,
           schedule: "full",
           days: [],
-          message: noteBits.join(" · ") || undefined,
+          message: note,
           parentName: parent[0]?.name ?? undefined,
           intakeEntry: "assisted_enrol",
         },

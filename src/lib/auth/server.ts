@@ -78,6 +78,7 @@ import { pgliteDialect } from "./pglite-dialect";
 import { brokerOAuthCallbackPath, PREVIEW_ALLOWED_HOSTS } from "./preview";
 import {
   aliasInboundAuthCookies,
+  e2eSessionCookieHost,
   withE2eSessionCookie,
   isKideasePublicHost,
   readSessionTokenFromHeader,
@@ -570,7 +571,7 @@ export function readSessionToken(): string | null {
   const header = request?.headers.get("cookie");
   const host = request?.headers.get("x-forwarded-host") || request?.headers.get("host");
   const aliased = isKideasePublicHost(host) ? aliasInboundAuthCookies(header) : header;
-  const raw = withE2eSessionCookie(aliased, host);
+  const raw = withE2eSessionCookie(aliased, request ? e2eSessionCookieHost(request.headers) : "");
   return unsignedSessionToken(readSessionTokenFromHeader(raw));
 }
 

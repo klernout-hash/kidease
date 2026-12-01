@@ -1220,7 +1220,7 @@ export function ProviderPage() {
                 <CompletenessChecklist item={d} />
                 {declined ? (
                   <p className="mt-4 rounded-lg bg-danger/10 p-3 text-sm text-danger">
-                    KidEase declined this listing. Parent requests and Promote stay off. Add another centre below, or wait for a re-review after Kyle asks for more.
+                    {t("listingDeclinedNote")}
                   </p>
                 ) : null}
                 <CapacityForm daycare={d} onSaved={() => load()} mode="listing" />

@@ -22,6 +22,7 @@ import { dailyLogsEnabled, privateMediaEnabled, privatePhotoFeedEnabled } from "
 import { classroomPhotoAllowed } from "@/lib/private-photo-feed";
 import { carePhotosForViewer, clampPrivateTtl, isPrivateMediaKey, privatePhotoAccepted } from "@/lib/private-media";
 import { nid } from "@/lib/utils";
+import { journalIdForKey, validDedupeKey } from "@/lib/offline-queue";
 import { lookupUser, notifyThreadParty } from "./notify";
 import { markConversationRead } from "./thread-access";
 
@@ -159,6 +160,28 @@ export async function insertCareStatusMessage(input: {
   return postCareThreadNotice({ sql, ...input, email: false });
 }
 
+
+/**
+ * FEATURE_OFFLINE_QUEUE: a queued note carries a dedupe key. The row id is
+ * fixed by that key, so a retry after a lost reply finds the same row and
+ * never saves the note twice. Another author's row with that id is refused.
+ */
+async function queuedJournalId(
+  sql: Awaited<ReturnType<typeof getSql>>,
+  clientKey: unknown,
+  authorUserId: string,
+): Promise<{ id: string; duplicate: boolean }> {
+  const key = validDedupeKey(clientKey);
+  if (!key) return { id: nid("dj"), duplicate: false };
+  const id = journalIdForKey(key);
+  const rows = await sql<{ author_user_id: string }>`
+    select author_user_id from daily_journals where id = ${id} limit 1
+  `.catch(() => [] as { author_user_id: string }[]);
+  if (!rows[0]) return { id, duplicate: false };
+  if (rows[0].author_user_id !== authorUserId) throw new Error("That note could not be saved. Try again.");
+  return { id, duplicate: true };
+}
+
 export const listDailyJournals = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator((input?: { daycareId?: string; day?: string; bookingId?: string }) => ({
@@ -257,6 +280,8 @@ export const postDailyJournal = createServerFn({ method: "POST" })
       day?: string;
       body: string;
       photos?: JournalPhoto[];
+      /** Offline queue dedupe key. */
+      clientKey?: string;
     }) => input,
   )
   .handler(async ({ context, data }) => {
@@ -298,7 +323,9 @@ export const postDailyJournal = createServerFn({ method: "POST" })
     } else if (!journalPostReady({ body, photos })) throw new Error("Add a note or a photo");
 
     const day = data.day && /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : todayYmd();
-    const id = nid("dj");
+    const queued = await queuedJournalId(sql, data.clientKey, context.userId);
+    if (queued.duplicate) return { ok: true as const, id: queued.id, duplicate: true };
+    const id = queued.id;
 
     await sql`
       insert into daily_journals (
@@ -325,7 +352,7 @@ export const postDailyJournal = createServerFn({ method: "POST" })
       email: false,
     });
 
-    return { ok: true as const, id };
+    return { ok: true as const, id, duplicate: false };
   });
 
 export const logDailyCare = createServerFn({ method: "POST" })
@@ -344,6 +371,8 @@ export const logDailyCare = createServerFn({ method: "POST" })
       state?: string;
       minutes?: number;
       locale?: string;
+      /** Offline queue dedupe key. */
+      clientKey?: string;
     }) => input,
   )
   .handler(async ({ context, data }) => {
@@ -370,7 +399,9 @@ export const logDailyCare = createServerFn({ method: "POST" })
       body = mealLogLine({ slot, note, locale });
     }
     const day = data.day && /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : todayYmd();
-    const id = nid("dj");
+    const queued = await queuedJournalId(sql, data.clientKey, context.userId);
+    if (queued.duplicate) return { ok: true as const, id: queued.id, duplicate: true };
+    const id = queued.id;
     await sql`
       insert into daily_journals (
         id, daycare_id, booking_id, conversation_id, child_id, child_name,
@@ -393,7 +424,7 @@ export const logDailyCare = createServerFn({ method: "POST" })
       actorUserId: context.userId,
       email: false,
     });
-    return { ok: true as const, id };
+    return { ok: true as const, id, duplicate: false };
   });
 
 export const photoFeedGate = createServerFn({ method: "GET" })
