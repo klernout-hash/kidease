@@ -108,7 +108,9 @@ export async function pushLeadToGhl(input: LeadPushInput, options?: { force?: bo
   if (!ghlLeadPushEnabled(process.env)) return { tookOver: false as const, reason: "flag-off" as const };
   try {
     const sql = await getSql();
-    return await runLeadPush(input, {
+    const { isDemoUserId } = await import("@/lib/server/demo-recipients");
+    const isDemo = input.isDemo === true || (await isDemoUserId(input.userId).catch(() => false));
+    return await runLeadPush({ ...input, isDemo }, {
       env: process.env,
       now: new Date().toISOString(),
       force: options?.force !== false,

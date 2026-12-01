@@ -89,6 +89,7 @@ export function AdminRoute() {
   if (
     pathname === "/admin/features" ||
     pathname === "/admin/outbound" ||
+    pathname === "/admin/demo" ||
     pathname === "/admin/government"
   )
     return <Outlet />;

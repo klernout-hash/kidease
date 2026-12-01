@@ -279,8 +279,8 @@ test("bill alerts: Paid, failed and confirm-payment reach the bell", async () =>
   assert.match(server, /if \(state === "requires_action" && !parent\) continue;/);
   // One row per bill and state when the billing alert path already sent it.
   assert.match(server, /String\(hit\.dedupe_key\)\.startsWith\(`bill:\$\{row\.id\}:\$\{state\}`\)/);
-  // The bell stores ISO times, so a driver Date can never fail the whole insert.
-  assert.match(server, /created_at: iso\(row\.createdAt\) \?\? new Date\(\)\.toISOString\(\),/);
+  // Bill rows use the same ISO time helper as every other bell row (#1251).
+  assert.match(server, /createdAt: isoTime\(\(state === "paid"/);
 });
 
 test("CSP lets Stripe Connect embedded payouts load (connect.js and its frames)", async () => {

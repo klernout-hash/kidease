@@ -178,6 +178,8 @@ function serverGateFixture() {
     "@/lib/admin-email": { KIDEASE_OPERATOR_EMAIL: "operator@example.ca" },
     "@/lib/flags": { registerFlagKillLoader: quiet },
     "@/lib/observe": { reportError: (err) => state.errors.push(err) },
+    // Admin > Demo workspace recipients. None in these fixtures.
+    "@/lib/server/demo-recipients": { isDemoRecipient: async () => false },
     "@/lib/outbound-controls": controls,
     "@/lib/outbound-gate-core": {
       ...core,
