@@ -18,7 +18,8 @@ import {
 } from "@/lib/server/spot-offers";
 import { pipelineCopy } from "@/lib/pipeline-copy";
 import { countdownLabel, offerCountdown } from "@/lib/pipeline-features";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import { useRoleChrome } from "@/components/role-chrome";

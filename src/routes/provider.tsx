@@ -59,7 +59,8 @@ const CentrePipeline = lazy(() =>
 );
 import type { PipelineCard } from "@/lib/crm-pipeline";
 import { TourCard } from "@/components/tour-card";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { englishFallbackProps } from "@/lib/fallback-lang";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import type { CopyKey } from "@/lib/copy";

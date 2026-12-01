@@ -41,7 +41,8 @@ import {
   type ScheduleChoice,
 } from "@/lib/mobile-search-v2";
 import { localIsoDate as isoDay } from "@/lib/explore-search";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 

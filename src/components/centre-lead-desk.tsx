@@ -23,7 +23,8 @@ import {
   saveCentreWebhook,
   setCentreLeadStage,
 } from "@/lib/server/centre-leads";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 type Centre = { id: string; name: string };
 type Lead = {

@@ -10,7 +10,8 @@ import { BlockFamilyButton } from "@/components/block-user";
 import { updateLeadRequest } from "@/lib/server/lead-requests";
 import type { LeadAction, LeadRequest } from "@/lib/lead-requests";
 import { isOpenLeadStatus, nextLeadStatus } from "@/lib/lead-requests";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export function DaycareLeadInbox({
   items,

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useSessionDesks } from "@/components/session-desks";
 import type { ChromeRole } from "@/lib/role-access";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { useInNativeShell } from "@/lib/use-native-shell";
 
 /** Dedicated plan card. Free KidEase stays usable; this is the obvious way to the plans. */

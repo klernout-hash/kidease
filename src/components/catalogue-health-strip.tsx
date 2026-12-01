@@ -1,5 +1,6 @@
 import { HEALTH_PROVINCES, summarizeCatalogueHealth, type HealthRow } from "@/lib/catalogue-health";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export function CatalogueHealthStrip({
   rows,

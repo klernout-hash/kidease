@@ -12,7 +12,8 @@ import {
   type ProviderInsightsModel,
 } from "@/lib/provider-insights";
 import { loadProviderInsights, type ProviderInsightsResult } from "@/lib/server/provider-insights";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 const RANGE_LABEL: Record<InsightRange, keyof InsightsCopy> = {
   "7d": "range7",

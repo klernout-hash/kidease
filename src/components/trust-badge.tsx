@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 import { licenceVerifiedExtra } from "@/lib/license-status";
 import {

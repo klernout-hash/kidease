@@ -27,7 +27,8 @@ import {
 } from "@/lib/server/host-calendar";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { useCentreWrite } from "@/lib/use-centre-write";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 import type { Daycare } from "@/lib/types";
 

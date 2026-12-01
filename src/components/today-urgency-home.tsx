@@ -25,7 +25,8 @@ import { publicApprovalEligible } from "@/lib/approve-live";
 import { ProviderAttention } from "@/components/attention-list";
 import { certExpiryDue } from "@/lib/cert-expiry";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { CopyKey } from "@/lib/copy";
 import type { Conversation, Daycare, TourRequest } from "@/lib/types";
 

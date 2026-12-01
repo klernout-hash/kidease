@@ -12,7 +12,8 @@ import {
 } from "@/lib/blog-posts";
 import { pageCanonicalUrl } from "@/lib/page-seo";
 import { localePath } from "@/lib/locale-path";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 function blogLocale(locale: string): "en" | "fr" {
   return locale === "fr" ? "fr" : "en";

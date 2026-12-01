@@ -6,7 +6,8 @@ import { DeskHeader, StatusChip } from "@/components/desk-kit";
 import { confirmedOpenSpots, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export type TodayRoom = { name: string; amenities?: string; accessibility?: string };
 

@@ -10,7 +10,8 @@ import { claimVerificationState, formatAttestedOn, isHonestLicenseMatch } from "
 import { licenseRecordUrl, officialLicenceNumber } from "@/lib/licensing";
 import { adminLicenceFact, approvalScreeningFact, publicApprovalEligible } from "@/lib/approve-live";
 import { KidEaseApprovalStrip } from "@/components/kidease-approval";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { Daycare } from "@/lib/types";
 import type { CopyKey } from "@/lib/copy";
 

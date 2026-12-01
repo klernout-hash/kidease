@@ -8,7 +8,8 @@ import { dedupeConfirmListings } from "@/lib/confirm-listings";
 import { refreshVacancy } from "@/lib/server/claims";
 import { WaitlistPulseButton } from "@/components/waitlist-pulse-button";
 import { useCentreWrite } from "@/lib/use-centre-write";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { Daycare } from "@/lib/types";
 
 function formatStamp(iso: string, locale: string) {

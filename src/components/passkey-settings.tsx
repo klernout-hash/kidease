@@ -14,7 +14,8 @@ import {
   type SavedPasskey,
   PasskeyRequestError,
 } from "@/lib/passkey-client";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { usePasskeyText } from "@/lib/use-passkey-text";
 
 function whenLabel(locale: string, iso: string): string {

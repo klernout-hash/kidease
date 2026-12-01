@@ -102,7 +102,8 @@ import { listingActionMode, showsOwnListingEdit, showsParentListingActions } fro
 import { isPublicListing } from "@/lib/listing-visibility";
 import { suppressionReasonLabel } from "@/lib/listing-suppression";
 import { ListingCategoryChips } from "@/components/parent-category-filters";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
 import { captureRankingEvent, publicTelHref, publicWebsiteHref } from "@/lib/ranking/events";

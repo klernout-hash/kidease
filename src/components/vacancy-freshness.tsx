@@ -5,7 +5,8 @@ import {
   vacancyPublicWindow,
   vacancyTimestamp,
 } from "@/lib/listing-readiness";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { Daycare } from "@/lib/types";
 
 function formatAgo(locale: string, age: { unit: "now" | "minute" | "hour" | "day" | "month"; count: number }) {
