@@ -1,5 +1,6 @@
 import { createFileRoute, useLoaderData, useRouterState, useSearch } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { EmptyState } from "@/components/empty-state";
 import { ShellLite } from "@/components/shell-lite";
 import { AppMenuScreen } from "@/components/app-menu-screen";
@@ -22,12 +23,10 @@ import { loadHostEarnings, loadHostInsights } from "@/lib/server/host-desk";
 import { connectPaymentsPublic, listCentreIdsForPayouts } from "@/lib/server/connect-payments";
 import type { ConnectPublicState } from "@/lib/connect-payments";
 
-const MenuDeskTools = lazy(() =>
-  import("@/components/menu-desk-tools").then((m) => ({ default: m.MenuDeskTools })),
-);
-const AirbnbAccount = lazy(() => import("@/components/airbnb-screens").then((m) => ({ default: m.AirbnbAccount })));
-const AirbnbLanguage = lazy(() => import("@/components/airbnb-screens").then((m) => ({ default: m.AirbnbLanguage })));
-const AirbnbAlerts = lazy(() => import("@/components/airbnb-screens").then((m) => ({ default: m.AirbnbAlerts })));
+const MenuDeskTools = lazyNamed(() => import("@/components/menu-desk-tools"), "MenuDeskTools");
+const AirbnbAccount = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbAccount");
+const AirbnbLanguage = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbLanguage");
+const AirbnbAlerts = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbAlerts");
 
 const SECTIONS = ["resources", "guides", "help", "legal"] as const;
 

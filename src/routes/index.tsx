@@ -2,12 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { BadgeCheck, Camera, Lock, MapPin, MessageCircle, Search, ListChecks } from "lucide-react";
 import { HeroClaimStrip } from "@/components/hero-claim-strip";
-const HomeHowVideo = lazy(() =>
-  import("@/components/home-how-video").then((m) => ({ default: m.HomeHowVideo })),
-);
+const HomeHowVideo = lazyNamed(() => import("@/components/home-how-video"), "HomeHowVideo");
 import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
@@ -55,15 +54,9 @@ import { featuredHomeAgreement, homeLiveStrip } from "@/lib/home-live-strip";
 import type { DaycareCard as Card } from "@/lib/types";
 import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
 
-const RoleEnrollChooser = lazy(() =>
-  import("@/components/role-enroll").then((m) => ({ default: m.RoleEnrollChooser })),
-);
-const RoleEnrollDialog = lazy(() =>
-  import("@/components/role-enroll").then((m) => ({ default: m.RoleEnrollDialog })),
-);
-const AirbnbCareCategories = lazy(() =>
-  import("@/components/airbnb-screens").then((m) => ({ default: m.AirbnbCareCategories })),
-);
+const RoleEnrollChooser = lazyNamed(() => import("@/components/role-enroll"), "RoleEnrollChooser");
+const RoleEnrollDialog = lazyNamed(() => import("@/components/role-enroll"), "RoleEnrollDialog");
+const AirbnbCareCategories = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbCareCategories");
 
 export function homeValidateSearch(s: Record<string, unknown>) {
   const change = s.change === "1" || s.change === true;

@@ -38,7 +38,7 @@ export function visitorAutoReplyCopy(locale: string | null | undefined) {
       there: "",
       thanks: "Merci",
       signoff: "À bientôt,",
-      team: "L’aide KidEase",
+      team: "L’équipe KidEase",
       lang: "fr",
     };
   }
@@ -49,7 +49,7 @@ export function visitorAutoReplyCopy(locale: string | null | undefined) {
     there: "there",
     thanks: "Thank you",
     signoff: "Talk soon,",
-    team: "KidEase Support",
+    team: "The KidEase team",
     lang: "en",
   };
 }

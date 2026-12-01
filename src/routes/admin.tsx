@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { Link, Outlet, createFileRoute, useLoaderData, useRouterState } from "@tanstack/react-router";
 import { beforeLoadAdminDesk, loadAdminQueueForRoute } from "@/lib/server/admin-route";
 import { DeskSkeleton } from "@/components/page-skeleton";
@@ -13,9 +14,7 @@ import {
 } from "@/lib/account-notify";
 import { parseAdminStatFilter, type AdminStatFilter } from "@/lib/admin-stat-filter";
 
-const AdminPage = lazy(() =>
-  import("@/components/admin-desk-page").then((m) => ({ default: m.AdminPage })),
-);
+const AdminPage = lazyNamed(() => import("@/components/admin-desk-page"), "AdminPage");
 
 export function adminValidateSearch(s: Record<string, unknown>) {
     const rawTab = typeof s.tab === "string" ? s.tab : null;

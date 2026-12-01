@@ -75,6 +75,7 @@ export const PRIVACY_EN: LegalDoc = {
             "Claim and enrol (directors): centre identity, licence photo, verification code, and the enrol form (name, email, centre, city, phone, message).",
             "Payments: amount, method, status, and a KidEase reference: only if a deposit is recorded in-app. We do not store full card numbers.",
             "Technical: session cookies, device/browser needed to run the site, and first-party search telemetry (a coarse geohash, not a street address).",
+            "Phone alerts, only when they are on and you allow them on your phone: a device push token, so an alert reaches that phone. Phone alerts are off today. Turning off notifications in the phone’s settings stops them, and Delete account removes the token.",
           ],
         },
       ],
@@ -155,6 +156,13 @@ export const PRIVACY_EN: LegalDoc = {
               hrefLabel: "Titan Privacy Policy",
             },
             {
+              name: "HighLevel (GoHighLevel), our own contact list, when it is connected",
+              purpose:
+                "When you create an account, claim a listing, or send a contact, help, tour, or similar form, we copy your name, email, phone if you gave one, organization name, and a tag for that form into KidEase’s own contact list so our team can follow up. It does not get the message you wrote, child profiles, or health fields. KidEase does not send marketing from it, and a daycare never sees these contacts. Store review and test accounts are left out.",
+              href: "https://www.gohighlevel.com/privacy-policy",
+              hrefLabel: "HighLevel Privacy Policy",
+            },
+            {
               name: "Vercel",
               purpose: "Hosts the KidEase website and server functions (project kidease-git).",
               href: "https://vercel.com/legal/privacy-policy",
@@ -176,7 +184,7 @@ export const PRIVACY_EN: LegalDoc = {
             {
               name: "Stripe",
               purpose:
-                "Card, Apple Pay, and Google Pay for a first-month deposit after a centre offers a spot, and for KidEase plan charges. We send amount, currency (CAD), and a booking or plan reference: not full card numbers. Stripe processes the card. KidEase does not store the full card number.",
+                "Card, Apple Pay, and Google Pay for bills a daycare sends you through KidEase (Stripe Connect pays the daycare), for a first-month deposit after a centre offers a spot, and for KidEase plan charges when plans are on. We send amount, currency (CAD), the parent’s email for the Stripe invoice or receipt, and a bill, booking, or plan reference: not full card numbers. Stripe processes the card. KidEase does not store the full card number.",
               href: "https://stripe.com/en-ca/privacy",
               hrefLabel: "Stripe Privacy Policy",
             },
@@ -197,7 +205,7 @@ export const PRIVACY_EN: LegalDoc = {
             {
               name: "Sentry, when error monitoring is on",
               purpose:
-                "Crash and performance reports so we can fix production bugs. We send stack traces and a route tag: not cookies, Authorization headers, emails, tokens, or child names. Sentry is not an advertising pixel. In the iPhone and Android app it starts only after you tap Allow analytics.",
+                "Crash and performance reports so we can fix production bugs. We send stack traces, a route tag, and the app version: not cookies, Authorization headers, emails, phone numbers, tokens, or child names. Sentry is not an advertising pixel. On the website and in the iPhone and Android app, crash reports from your device start only after you tap Allow analytics. Errors on KidEase’s own servers are reported without that choice, with the same details removed.",
               href: "https://sentry.io/privacy/",
               hrefLabel: "Sentry Privacy Policy",
             },
@@ -251,7 +259,7 @@ export const PRIVACY_EN: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "We use cookies and similar storage to keep you signed in and remember search settings. We do not use advertising pixels or ad-tech trackers. On the website and in the iPhone and Android app, a banner asks you to choose Essential (required cookies only) or Allow analytics before we load PostHog. In the app, crash reports also wait for that Allow tap.",
+          text: "We use cookies and similar storage to keep you signed in and remember search settings. We do not use advertising pixels or ad-tech trackers. On the website and in the iPhone and Android app, a banner asks you to choose Essential (required cookies only) or Allow analytics before we load PostHog. Crash reports from your browser or the app also wait for that Allow tap.",
         },
         { type: "link", to: "/cookies", label: "Read the Cookie Policy" },
       ],
@@ -358,7 +366,7 @@ export const PRIVACY_EN: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "KidEase is a Canadian company. Hosting and processors above may store or see data in the United States (Google, Vercel, Resend, Neon, Stripe, DocuSign when centre paperwork is sent, Cloudflare when proxied, PostHog when analytics is on, Sentry when error monitoring is on, Twilio when a voice or video call is open). We use them only to run this service and rely on their contracts and safeguards. We do not sell the data because it sits on a US server.",
+          text: "KidEase is a Canadian company. Hosting and processors above may store or see data in the United States (Google, Vercel, Resend, Neon, Stripe, HighLevel when connected, DocuSign when centre paperwork is sent, Cloudflare when proxied, PostHog when analytics is on, Sentry when error monitoring is on, Twilio when a voice or video call is open). Today our main database (Neon) is in the AWS us-east-1 region (Virginia), the website and server functions run in Vercel’s Washington, D.C. region (iad1), and PostHog analytics uses PostHog’s US cloud, so account and child-profile records are stored in the United States. We use them only to run this service and rely on their contracts and safeguards. We do not sell the data because it sits on a US server.",
         },
       ],
     },
@@ -411,7 +419,7 @@ export const PRIVACY_EN: LegalDoc = {
             `Access: a signed-in person downloads their own file from Account > Export. It is JSON, with CSV for children, enrolments, messages you sent, invoices, and consents. It does not include other people's messages or card numbers. Correction: edit your profile in Account, or email ${PRIVACY_CONTACT_EMAIL}. Deletion: Delete account schedules closure. It signs you out, removes child profiles we hold, and revokes Sign in with Apple when that sign-in was used. It does not erase a centre's copy or records the law says we keep. When the privacy-request tool is on, Account > Export and the Security page also file that request for ${PRIVACY_CONTACT_EMAIL}. That form does not send an email and does not delete data by itself. If the tool is off, email ${PRIVACY_CONTACT_EMAIL}.`,
             "Consent: an account needs an email. A child profile is optional and parent-controlled. Health details are shared only with a centre you enrol with or explicitly share with. We ask before using precise location. Marketing email and text stay off unless you check the box. Analytics loads only after you choose Allow analytics.",
             "Retention: we keep account, request, message, and payment records while the account is open. Delete account waits 30 days, then removes children, messages, bookings, saved centres, director links, the profile, and sign-in rows. We keep billing records because tax law requires them. We keep fraud and security logs. A centre that already received a message keeps its own copy.",
-            "Where data is stored: accounts, listings, messages, child profiles, and payment records are in Neon Postgres. The website and server functions run on Vercel. When Cloudflare R2 is configured, listing photos, licence uploads, screening files, and signed contracts are stored in the kidease-media bucket. Our setup notes place that bucket in Western North America. Email we send goes through Resend. Card payments are processed by Stripe. KidEase does not store the full card number. Search maps load Google Maps in the browser, with OpenStreetMap tiles as the backup. Address lookup uses OpenStreetMap data. PostHog analytics and Sentry error reports run only when those tools are on. Analytics waits for Allow analytics. Centre paperwork can use DocuSign when that service is connected. Support mail is hosted in Titan Email at support@kidease.ca.",
+            "Where data is stored: accounts, listings, messages, child profiles, and payment records are in Neon Postgres, in the AWS us-east-1 region (United States). The website and server functions run on Vercel in the iad1 region (United States). When Cloudflare R2 is configured, listing photos, licence uploads, screening files, and signed contracts are stored in the kidease-media bucket. Our setup notes place that bucket in Western North America. Email we send goes through Resend. Card payments are processed by Stripe. KidEase does not store the full card number. Search maps load Google Maps in the browser, with OpenStreetMap tiles as the backup. Address lookup uses OpenStreetMap data. PostHog analytics (US cloud) and Sentry error reports run only when those tools are on. Analytics and device crash reports wait for Allow analytics. Centre paperwork can use DocuSign when that service is connected. Support mail is hosted in Titan Email at support@kidease.ca.",
             "Confidentiality incidents: if an incident creates a risk of serious injury, we will tell the people affected. We will tell the Commission d'accès à l'information du Québec when Quebec law requires it, and the Office of the Privacy Commissioner of Canada when PIPEDA requires it.",
             `Transfers outside Quebec: Quebec law requires a privacy impact assessment before personal information is communicated outside Quebec. Some processors named on this page may store or see information outside Quebec, including in the United States. We send only what that job needs and rely on their contracts. We do not publish a separate assessment file for each processor on this site. Questions about a transfer go to ${PRIVACY_CONTACT_EMAIL}.`,
           ],
@@ -515,6 +523,7 @@ export const PRIVACY_FR: LegalDoc = {
             "Revendication et inscription (directions) : identité du centre, photo du permis, code de vérification, et le formulaire (nom, courriel, centre, ville, téléphone, message).",
             "Paiements : montant, mode, statut et une référence KidEase: seulement si un dépôt est inscrit. Nous ne conservons pas les numéros de carte complets.",
             "Technique : témoins de session, données du navigateur nécessaires au site, et télémétrie de recherche (géohachage grossier, pas une adresse municipale).",
+            "Alertes sur le téléphone, seulement quand elles sont actives et que vous les autorisez sur votre téléphone : un jeton de notification de l’appareil, pour que l’alerte arrive sur ce téléphone. Les alertes sur le téléphone sont éteintes aujourd’hui. Les désactiver dans les réglages du téléphone les arrête, et Supprimer le compte efface le jeton.",
           ],
         },
       ],
@@ -596,6 +605,13 @@ export const PRIVACY_FR: LegalDoc = {
               hrefLabel: "Politique de confidentialité Titan",
             },
             {
+              name: "HighLevel (GoHighLevel), notre propre liste de contacts, lorsqu’elle est branchée",
+              purpose:
+                "Quand vous créez un compte, prenez en charge une fiche ou envoyez un formulaire de contact, d’aide, de visite ou semblable, nous copions votre nom, votre courriel, votre téléphone si vous l’avez donné, le nom de l’organisme et une étiquette pour ce formulaire dans la liste de contacts de KidEase, pour que notre équipe puisse faire le suivi. Elle ne reçoit pas le message que vous avez écrit, les profils d’enfants ni les champs de santé. KidEase n’envoie pas de marketing à partir de cette liste, et une garderie ne voit jamais ces contacts. Les comptes d’examen des magasins et de test sont exclus.",
+              href: "https://www.gohighlevel.com/privacy-policy",
+              hrefLabel: "Politique de confidentialité HighLevel",
+            },
+            {
               name: "Vercel",
               purpose: "Héberge le site et les fonctions serveur (projet kidease-git).",
               href: "https://vercel.com/legal/privacy-policy",
@@ -616,7 +632,7 @@ export const PRIVACY_FR: LegalDoc = {
             {
               name: "Stripe",
               purpose:
-                "Carte, Apple Pay et Google Pay pour un dépôt du premier mois et pour les forfaits KidEase. Nous envoyons le montant, le CAD et une référence: pas le numéro de carte complet. Stripe traite la carte. KidEase ne conserve pas le numéro complet.",
+                "Carte, Apple Pay et Google Pay pour les factures qu’une garderie vous envoie par KidEase (Stripe Connect paie la garderie), pour un dépôt du premier mois et pour les forfaits KidEase lorsqu’ils sont offerts. Nous envoyons le montant, le CAD, le courriel du parent pour la facture ou le reçu Stripe, et une référence de facture, de réservation ou de forfait : pas le numéro de carte complet. Stripe traite la carte. KidEase ne conserve pas le numéro complet.",
               href: "https://stripe.com/en-ca/privacy",
               hrefLabel: "Politique de confidentialité Stripe",
             },
@@ -637,7 +653,7 @@ export const PRIVACY_FR: LegalDoc = {
             {
               name: "Sentry, lorsque le suivi des erreurs est actif",
               purpose:
-                "Rapports de plantage et de performance pour corriger la production. Nous envoyons des traces et une route: pas les témoins, les en-têtes Authorization, les courriels, les jetons ni les noms d’enfants. Sentry n’est pas un pixel publicitaire. Dans l’appli iPhone et Android, il démarre seulement après Autoriser l’analytique.",
+                "Rapports de plantage et de performance pour corriger la production. Nous envoyons des traces, une route et la version de l’appli : pas les témoins, les en-têtes Authorization, les courriels, les numéros de téléphone, les jetons ni les noms d’enfants. Sentry n’est pas un pixel publicitaire. Sur le site web et dans l’appli iPhone et Android, les rapports de plantage de votre appareil démarrent seulement après Autoriser l’analytique. Les erreurs des serveurs de KidEase sont signalées sans ce choix, avec les mêmes détails retirés.",
               href: "https://sentry.io/privacy/",
               hrefLabel: "Politique de confidentialité Sentry",
             },
@@ -691,7 +707,7 @@ export const PRIVACY_FR: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "Nous utilisons des témoins et un stockage similaire pour vous garder connecté et mémoriser la recherche. Pas de pixels publicitaires. Sur le site web et dans l’appli iPhone et Android, une bannière vous demande de choisir Essentiel (témoins nécessaires seulement) ou Autoriser l’analytique avant de charger PostHog. Dans l’appli, les rapports de plantage attendent aussi ce choix.",
+          text: "Nous utilisons des témoins et un stockage similaire pour vous garder connecté et mémoriser la recherche. Pas de pixels publicitaires. Sur le site web et dans l’appli iPhone et Android, une bannière vous demande de choisir Essentiel (témoins nécessaires seulement) ou Autoriser l’analytique avant de charger PostHog. Les rapports de plantage du navigateur ou de l’appli attendent aussi ce choix.",
         },
         { type: "link", to: "/cookies", label: "Lire la politique sur les témoins" },
       ],
@@ -800,7 +816,7 @@ export const PRIVACY_FR: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "KidEase est une entreprise canadienne. Les sous-traitants ci-dessus peuvent traiter des données aux États-Unis (Google, Vercel, Resend, Neon, Stripe, DocuSign si les documents du centre sont envoyés, Cloudflare si proxifié, PostHog si l’analytique est active, Sentry si le suivi des erreurs est actif, Twilio lorsqu’un appel vocal ou vidéo est ouvert). Nous les utilisons seulement pour le service. Nous ne vendons pas les données parce qu’elles passent par un serveur américain.",
+          text: "KidEase est une entreprise canadienne. Les sous-traitants ci-dessus peuvent traiter des données aux États-Unis (Google, Vercel, Resend, Neon, Stripe, HighLevel lorsqu’il est branché, DocuSign si les documents du centre sont envoyés, Cloudflare si proxifié, PostHog si l’analytique est active, Sentry si le suivi des erreurs est actif, Twilio lorsqu’un appel vocal ou vidéo est ouvert). Aujourd’hui, notre base de données principale (Neon) est dans la région AWS us-east-1 (Virginie), le site et les fonctions serveur tournent dans la région de Vercel à Washington (iad1), et l’analytique PostHog utilise le nuage américain de PostHog : les comptes et les profils d’enfants sont donc stockés aux États-Unis. Nous les utilisons seulement pour le service. Nous ne vendons pas les données parce qu’elles passent par un serveur américain.",
         },
       ],
     },
@@ -853,7 +869,7 @@ export const PRIVACY_FR: LegalDoc = {
             `Accès : une personne connectée télécharge son fichier dans Compte > Exporter. Il est en JSON, avec un CSV pour les enfants, les inscriptions, les messages envoyés, les factures et les consentements. Il ne contient pas les messages des autres ni les numéros de carte. Correction : modifiez votre profil dans Compte, ou écrivez à ${PRIVACY_CONTACT_EMAIL}. Suppression : Supprimer le compte planifie la fermeture. Cela vous déconnecte, retire les profils d’enfant que nous gardons et révoque Connexion avec Apple lorsque cette connexion a été utilisée. Cela n’efface pas la copie d’un centre ni les dossiers que la loi exige. Quand l’outil de demande est activé, Compte > Exporter et la page Sécurité déposent aussi cette demande pour ${PRIVACY_CONTACT_EMAIL}. Ce formulaire n’envoie pas de courriel et ne supprime rien. S’il est désactivé, écrivez à ${PRIVACY_CONTACT_EMAIL}.`,
             "Consentement : un compte exige un courriel. Un profil d’enfant est facultatif et contrôlé par le parent. Les détails de santé sont partagés seulement avec un centre où vous inscrivez ou que vous partagez explicitement. Nous demandons avant d’utiliser la position précise. Les courriels et textos marketing restent désactivés tant que vous ne cochez pas la case. L’analytique se charge seulement après Autoriser l’analytique.",
             "Conservation : nous gardons le compte, les demandes, les messages et les paiements tant que le compte est ouvert. Supprimer le compte attend 30 jours, puis retire les enfants, les messages, les demandes, les centres enregistrés, les liens de direction, le profil et les sessions. Nous gardons les dossiers de facturation exigés par la loi fiscale. Nous gardons les journaux de fraude et de sécurité. Un centre qui a déjà reçu un message garde sa propre copie.",
-            "Lieu de stockage : les comptes, les fiches, les messages, les profils d’enfants et les dossiers de paiement sont dans Neon Postgres. Le site et les fonctions serveur tournent sur Vercel. Quand Cloudflare R2 est configuré, les photos de fiche, les permis téléversés, les dossiers de filtrage et les contrats signés sont dans le seau kidease-media. Nos notes de configuration placent ce seau dans l’ouest de l’Amérique du Nord. Les courriels que nous envoyons passent par Resend. Les paiements par carte sont traités par Stripe. KidEase ne conserve pas le numéro complet de la carte. Les cartes de recherche chargent Google Maps dans le navigateur. Les tuiles OpenStreetMap servent de relève. La recherche d’adresse utilise les données OpenStreetMap. L’analytique PostHog et les rapports d’erreur Sentry fonctionnent seulement quand ces outils sont activés. L’analytique attend Autoriser l’analytique. Les documents du centre peuvent utiliser DocuSign quand ce service est branché. Le courrier de soutien est hébergé dans Titan Email à support@kidease.ca.",
+            "Lieu de stockage : les comptes, les fiches, les messages, les profils d’enfants et les dossiers de paiement sont dans Neon Postgres, dans la région AWS us-east-1 (États-Unis). Le site et les fonctions serveur tournent sur Vercel dans la région iad1 (États-Unis). Quand Cloudflare R2 est configuré, les photos de fiche, les permis téléversés, les dossiers de filtrage et les contrats signés sont dans le seau kidease-media. Nos notes de configuration placent ce seau dans l’ouest de l’Amérique du Nord. Les courriels que nous envoyons passent par Resend. Les paiements par carte sont traités par Stripe. KidEase ne conserve pas le numéro complet de la carte. Les cartes de recherche chargent Google Maps dans le navigateur. Les tuiles OpenStreetMap servent de relève. La recherche d’adresse utilise les données OpenStreetMap. L’analytique PostHog (nuage américain) et les rapports d’erreur Sentry fonctionnent seulement quand ces outils sont activés. L’analytique et les rapports de plantage de l’appareil attendent Autoriser l’analytique. Les documents du centre peuvent utiliser DocuSign quand ce service est branché. Le courrier de soutien est hébergé dans Titan Email à support@kidease.ca.",
             "Incidents de confidentialité : si un incident crée un risque de préjudice sérieux, nous aviserons les personnes concernées. Nous aviserons la Commission d’accès à l’information du Québec quand la loi québécoise l’exige, et le Commissariat à la protection de la vie privée du Canada quand la LPRPDE l’exige.",
             `Communications hors du Québec : la loi québécoise exige une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels hors du Québec. Certains sous-traitants nommés sur cette page peuvent stocker ou voir des renseignements hors du Québec, y compris aux États-Unis. Nous n’envoyons que ce que la tâche exige et nous nous fions à leurs contrats. Nous ne publions pas un dossier d’évaluation distinct pour chaque sous-traitant sur ce site. Les questions sur un transfert vont à ${PRIVACY_CONTACT_EMAIL}.`,
           ],
@@ -938,7 +954,7 @@ export const COOKIES_EN: LegalDoc = {
   updated: UPDATED_EN,
   intro: [
     "This page lists the cookies and similar storage KidEase uses. It is part of our Privacy notice.",
-    "We do not use advertising cookies, ad pixels, or third-party marketing trackers. On the website and in the iPhone and Android app, optional product analytics (PostHog) loads only after you tap Allow analytics. Essential cookies still work if you choose Essential. We remember your choice on this device. In the app, crash reports wait for the same Allow tap. Cookies do not store a child’s name, birthdate, or health details.",
+    "We do not use advertising cookies, ad pixels, or third-party marketing trackers. On the website and in the iPhone and Android app, optional product analytics (PostHog) loads only after you tap Allow analytics. Essential cookies still work if you choose Essential. We remember your choice on this device. Crash reports (Sentry) from the website and the app wait for the same Allow tap. Cookies do not store a child’s name, birthdate, or health details.",
   ],
   sections: [
     {
@@ -972,7 +988,7 @@ export const COOKIES_EN: LegalDoc = {
             "Recent centres you opened, and a short-lived search cache.",
             "A random session id for first-party search telemetry (coarse geohash only).",
             "A sign-in token in session storage on some preview hosts: not used for ads.",
-            "Your analytics choice (Essential or Allow) so we do not ask every visit.",
+            "Your analytics choice (Essential or Allow), saved as kidease-analytics-consent, so we do not ask every visit. In the app a copy is kept in the app’s own settings.",
             "If you allowed analytics, PostHog may keep a first-party visitor id so page views and masked session replay stay on one browser.",
           ],
         },
@@ -1035,7 +1051,7 @@ export const COOKIES_FR: LegalDoc = {
   updated: UPDATED_FR,
   intro: [
     "Cette page dresse la liste des témoins et du stockage similaire. Elle complète l’avis de confidentialité.",
-    "Nous n’utilisons pas de témoins publicitaires, de pixels ni de traceurs marketing. Sur le site web et dans l’appli iPhone et Android, l’analytique facultative (PostHog) se charge seulement après Autoriser l’analytique. Les témoins essentiels fonctionnent si vous choisissez Essentiel. Nous gardons votre choix sur cet appareil. Dans l’appli, les rapports de plantage attendent le même choix. Les témoins ne gardent pas le nom, la date de naissance ni la santé d’un enfant.",
+    "Nous n’utilisons pas de témoins publicitaires, de pixels ni de traceurs marketing. Sur le site web et dans l’appli iPhone et Android, l’analytique facultative (PostHog) se charge seulement après Autoriser l’analytique. Les témoins essentiels fonctionnent si vous choisissez Essentiel. Nous gardons votre choix sur cet appareil. Les rapports de plantage (Sentry) du site web et de l’appli attendent le même choix. Les témoins ne gardent pas le nom, la date de naissance ni la santé d’un enfant.",
   ],
   sections: [
     {
@@ -1069,7 +1085,7 @@ export const COOKIES_FR: LegalDoc = {
             "Centres récemment ouverts et cache de recherche temporaire.",
             "Un identifiant de session pour la télémétrie de recherche (géohachage grossier seulement).",
             "Un jeton de connexion en stockage de session sur certains hôtes d’aperçu.",
-            "Votre choix d’analytique (Essentiel ou Autoriser) pour ne pas redemander à chaque visite.",
+            "Votre choix d’analytique (Essentiel ou Autoriser), enregistré sous kidease-analytics-consent, pour ne pas redemander à chaque visite. Dans l’appli, une copie est gardée dans les réglages de l’appli.",
             "Si vous avez autorisé l’analytique, PostHog peut garder un identifiant de visiteur pour relier les pages vues et le replay masqué.",
           ],
         },

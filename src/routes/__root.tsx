@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { keepLangParam, type LangSearch } from "@/lib/locale-search";
 import {
   createRootRoute,
@@ -25,13 +26,9 @@ import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
 import { NativeFeelBoot } from "@/components/native-feel-boot";
-const NativeCommerceStrip = lazy(() =>
-  import("@/components/native-commerce-strip").then((m) => ({ default: m.NativeCommerceStrip })),
-);
-const PushRegistrationBoot = lazy(() => import("@/components/push-explain").then((m) => ({ default: m.PushRegistrationBoot })));
-const GetAlertsPrompt = lazy(() =>
-  import("@/components/get-alerts-prompt").then((m) => ({ default: m.GetAlertsPrompt })),
-);
+const NativeCommerceStrip = lazyNamed(() => import("@/components/native-commerce-strip"), "NativeCommerceStrip");
+const PushRegistrationBoot = lazyNamed(() => import("@/components/push-explain"), "PushRegistrationBoot");
+const GetAlertsPrompt = lazyNamed(() => import("@/components/get-alerts-prompt"), "GetAlertsPrompt");
 import { ThemeBoot } from "@/components/theme-boot";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { ScreenHistoryRecorder } from "@/components/history-back";
@@ -39,21 +36,13 @@ import { RouteProgress } from "@/components/route-progress";
 import { PostHogBoot } from "@/components/posthog-boot";
 import { AdultConfirmBoot } from "@/components/adult-confirm-boot";
 import { RoleBoot } from "@/components/role-boot";
-const KidEaseToaster = lazy(() =>
-  import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
-);
-const TabRoutePrefetch = lazy(() => import("@/components/tab-route-prefetch").then((m) => ({ default: m.TabRoutePrefetch })));
-const OfflineBoot = lazy(() => import("@/components/offline-banner").then((m) => ({ default: m.OfflineBoot })));
-const TimeZoneBoot = lazy(() => import("@/components/time-zone-boot").then((m) => ({ default: m.TimeZoneBoot })));
-const IncomingCallListener = lazy(() =>
-  import("@/components/incoming-call-listener").then((m) => ({ default: m.IncomingCallListener })),
-);
-const IncomingVideoAlert = lazy(() =>
-  import("@/components/incoming-video-alert").then((m) => ({ default: m.IncomingVideoAlert })),
-);
-const SuccessConfirmHost = lazy(() =>
-  import("@/components/success-confirm").then((m) => ({ default: m.SuccessConfirmHost })),
-);
+const KidEaseToaster = lazyNamed(() => import("@/components/kidease-toaster"), "KidEaseToaster");
+const TabRoutePrefetch = lazyNamed(() => import("@/components/tab-route-prefetch"), "TabRoutePrefetch");
+const OfflineBoot = lazyNamed(() => import("@/components/offline-banner"), "OfflineBoot");
+const TimeZoneBoot = lazyNamed(() => import("@/components/time-zone-boot"), "TimeZoneBoot");
+const IncomingCallListener = lazyNamed(() => import("@/components/incoming-call-listener"), "IncomingCallListener");
+const IncomingVideoAlert = lazyNamed(() => import("@/components/incoming-video-alert"), "IncomingVideoAlert");
+const SuccessConfirmHost = lazyNamed(() => import("@/components/success-confirm"), "SuccessConfirmHost");
 import { SafeRouteError } from "@/components/safe-error-boundary";
 import { installStaleChunkReload, safeErrorCopy } from "@/lib/safe-error";
 import { getRoleChrome } from "@/lib/server/role-route";

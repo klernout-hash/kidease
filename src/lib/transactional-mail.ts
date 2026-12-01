@@ -124,6 +124,17 @@ export const ESSENTIAL_MAIL_PURPOSES: ReadonlySet<TransactionalMailPurpose> = ne
   "verify_email",
 ]);
 
+/**
+ * Mail a person opted in to (alerts, weekly check-ins). CASL: every one carries
+ * an unsubscribe link. A sender that forgets one gets the public Unsubscribe page.
+ */
+export const CONSENT_MAIL_PURPOSES: ReadonlySet<TransactionalMailPurpose> = new Set([
+  "area_waitlist",
+  "open_spots_checkin",
+]);
+
+export const DEFAULT_UNSUBSCRIBE_URL = "https://www.kidease.ca/unsubscribe";
+
 type OutboundEmailGateFn = (input: {
   to: string;
   subject: string;
@@ -183,6 +194,9 @@ export async function prepareMailBody(
 ): Promise<{ text: string; html: string; headers: Record<string, string> }> {
   const headers: Record<string, string> = {};
   let { text, html } = input;
+  if (CONSENT_MAIL_PURPOSES.has(input.purpose) && !input.unsubscribeUrl && !input.branded?.unsubscribeUrl) {
+    input = { ...input, unsubscribeUrl: DEFAULT_UNSUBSCRIBE_URL };
+  }
   if (brandedEmailsEnabled(env)) {
     // Sign-in codes, resets and verify-email are transactional: no List-Unsubscribe.
     const essential = ESSENTIAL_MAIL_PURPOSES.has(input.purpose);

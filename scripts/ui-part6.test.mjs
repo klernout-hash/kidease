@@ -23,10 +23,13 @@ test("1: 44px tap targets survive the 14px root, and native boxes are 24px with 
   assert.ok(clean < 0 || css.indexOf(".min-h-11 {") < clean);
 });
 
-test("2: the header photo has one accessible name, not a second visible-to-AT copy", () => {
+test("2: the header photo has one accessible name, not two", () => {
   const header = read("src/components/header-account.tsx");
-  assert.match(header, /aria-label=\{t\("menuAccountSettings"\)\}/);
-  assert.doesNotMatch(header, /<span className="sr-only">\{t\("menuAccountSettings"\)\}<\/span>/);
+  // One name source only. #1222 keeps the hidden text (WCAG 2.5.3), so the aria-label goes.
+  const names = (header.match(/t\("menuAccountSettings"\)/g) || []).length;
+  assert.equal(names, 1);
+  assert.match(header, /<span className="sr-only">\{t\("menuAccountSettings"\)\}<\/span>/);
+  assert.doesNotMatch(header, /aria-label=\{t\("menuAccountSettings"\)\}/);
 });
 
 test("3: named English leftovers come from the copy system, and no desk file gains new hard-coded EN/FR", () => {

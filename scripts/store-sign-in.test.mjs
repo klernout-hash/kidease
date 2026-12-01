@@ -108,7 +108,9 @@ test("social profiles do not carry a role", () => {
   assert.match(src("src/lib/copy-en.ts"), /continueAmazon: "Continue with Amazon"/);
   assert.match(src("src/lib/copy-fr.ts"), /continueHuawei: "Continuer avec Huawei"/);
   assert.match(src("src/lib/copy-fr.ts"), /continueAmazon: "Continuer avec Amazon"/);
-  assert.match(src("src/lib/server/roles.ts"), /roleFlipAllowed/);
+  // The role-flip rule now lives in the race-safe writer that roles.ts calls.
+  assert.match(src("src/lib/server/roles.ts"), /applyProfileRole\(/);
+  assert.match(src("src/lib/profile-role-write.ts"), /roleFlipAllowed\(prev, requested, ageMs\)/);
 });
 
 test("a verified email can link, and an unverified Huawei email cannot", () => {

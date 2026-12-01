@@ -45,7 +45,9 @@ test("1: awaiting the raw plugin proxy throws, the wrapper does not, and the cho
   assert.equal(web.getItem(ANALYTICS_CONSENT_KEY), "granted");
   const banner = read("src/components/cookie-consent-banner.tsx");
   assert.doesNotMatch(banner, /return Preferences;/);
-  assert.match(banner, /return consentStore\(Preferences\);/);
+  // The banner now takes #1222's shared plain store (get / set / remove), never the proxy.
+  assert.match(banner, /return nativePreferencesStore\(\);/);
+  assert.doesNotMatch(read("src/lib/native-plugin.ts"), /return Preferences;/);
 });
 
 test("2: the screen-reader-only fee line has no styled child to spill past its box", () => {

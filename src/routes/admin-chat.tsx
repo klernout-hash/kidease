@@ -1,11 +1,10 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { beforeLoadAdminDesk } from "@/lib/server/admin-route";
 import { DeskSkeleton } from "@/components/page-skeleton";
 
-const AdminChatPage = lazy(() =>
-  import("@/components/admin-chat-page").then((m) => ({ default: m.AdminChatPage })),
-);
+const AdminChatPage = lazyNamed(() => import("@/components/admin-chat-page"), "AdminChatPage");
 
 export const Route = createFileRoute("/admin-chat")({
   // Admin guard first. In production the chat lab is off, so admins see where support chat moved

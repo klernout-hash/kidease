@@ -41,7 +41,7 @@ import { originFromDeviceFix, productHomeOrigin, readClientTimeZone, searchOrigi
 import { BootPending } from "@/components/boot-pending";
 import { CARD_SIZES, CARD_WIDTHS, photoSrcSet, photoUrl } from "@/lib/photo";
 import { ORIGIN_BUDGET_MS, PAINT_BUDGET_MS, SQL_SETTLE_MS, withPaintBudget, withTimeoutFallback } from "@/lib/timeout";
-import { captureLoaderFailure, LOADER_WATCHDOG_MS } from "@/lib/loader-settle";
+import { retryOnce, captureLoaderFailure, LOADER_WATCHDOG_MS } from "@/lib/loader-settle";
 import { bootSearchOrigin } from "@/lib/search-origin";
 import { isGenericCareQuery, nearYouHeadline, searchPlaceFromQuery } from "@/lib/generic-care-query";
 import {
@@ -975,7 +975,11 @@ export function SearchScreen({
       if (!current()) return;
       // Search reads use server memoization. Direct calls keep a fresh Retry out
       // of the generic client dedup cache, including its older pending reads.
-      void searchDaycarePage({ data: { ...data, refresh: fresh }, signal: controller.signal })
+      // One quiet retry before "Try again" (KIDEASE-8). The watchdog still caps the wait.
+      void retryOnce(
+        () => searchDaycarePage({ data: { ...data, refresh: fresh }, signal: controller.signal }),
+        () => current() && !controller.signal.aborted,
+      )
         .then((result) => {
           if (!current()) return;
           const response = { ...result, evidence: readSearchEvidence(result.evidence) };

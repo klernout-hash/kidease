@@ -1,7 +1,13 @@
 import { KIDEASE_OPERATOR_EMAIL } from "@/lib/admin-email";
 import { sendTransactionalMail } from "@/lib/transactional-mail";
-import { brandedNotice } from "@/lib/email-layout";
-import { VERIFY_EMAIL_SUBJECT, VERIFY_EMAIL_SUBJECT_FR, verifyEmailHtml, verifyEmailText } from "@/lib/signup-user-mail";
+import { verifyEmailMail } from "@/lib/account-mail-templates";
+import {
+  VERIFY_EMAIL_SUBJECT,
+  VERIFY_EMAIL_SUBJECT_FR,
+  verifyEmailHtml,
+  verifyEmailIncludesNotLiveLine,
+  verifyEmailText,
+} from "@/lib/signup-user-mail";
 
 async function lookupVerifyAudience(email: string): Promise<"parent" | "provider" | undefined> {
   try {
@@ -56,6 +62,12 @@ export async function sendVerifyEmail(input: {
   }
   const subject = french ? VERIFY_EMAIL_SUBJECT_FR : VERIFY_EMAIL_SUBJECT;
   const text = verifyEmailText(input.url, input.name, audience, french);
+  const mail = verifyEmailMail({
+    locale: french ? "fr" : "en",
+    url: input.url,
+    name: input.name,
+    notLiveLine: verifyEmailIncludesNotLiveLine(audience),
+  });
   const result = await sendTransactionalMail({
     purpose: "verify_email",
     to,
@@ -63,17 +75,7 @@ export async function sendVerifyEmail(input: {
     text,
     html: verifyEmailHtml(input.url, input.name, audience, french),
     replyTo: KIDEASE_OPERATOR_EMAIL,
-    branded: brandedNotice({
-      heading: french ? "Confirmer le courriel" : subject,
-      text,
-      cta: /^https:\/\//i.test(input.url)
-        ? { label: french ? "Confirmer le courriel" : "Verify email", href: input.url }
-        : undefined,
-      reason: french
-        ? "Vous recevez ce message parce qu’un compte KidEase a été créé avec ce courriel."
-        : "You get this because a KidEase account was created with this email.",
-      locale: french ? "fr" : "en",
-    }),
+    branded: mail.branded,
   });
   return result.status;
 }

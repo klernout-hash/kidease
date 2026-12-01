@@ -1398,7 +1398,7 @@
   "terms": "Términos",
   "cookies": "Cookies",
   "cookieConsentTitle": "Cookies y analítica",
-  "cookieConsentBody": "Las cookies esenciales mantienen su sesión iniciada y recuerdan su búsqueda. Son obligatorias. La analítica opcional (PostHog) registra las visitas a las páginas y una reproducción de sesión con privacidad enmascarada para que podamos mejorar KidEase: no son anuncios y no son necesarias para usar el sitio.",
+  "cookieConsentBody": "Las cookies esenciales mantienen su sesión iniciada y recuerdan su búsqueda. Son obligatorias. La analítica opcional (PostHog) registra las visitas a las páginas y una reproducción de sesión con privacidad enmascarada para que podamos mejorar KidEase: no son anuncios y no son necesarias para usar el sitio. Permitir también activa los informes de errores (Sentry) de este dispositivo.",
   "cookieConsentBannerLead": "La analítica permanece desactivada hasta Permitir.",
   "cookieConsentEssential": "Esencial",
   "cookieConsentAllow": "Permitir analítica para mejorar KidEase",

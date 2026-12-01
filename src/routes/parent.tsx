@@ -1,10 +1,10 @@
 import { createFileRoute, Navigate, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { frParentAliasHref, parentRequestsAliasHref } from "@/lib/locale-search";
 import { ParentCentreToolsPanel } from "@/components/parent-centre-tools";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
-import { lazy, Suspense } from "react";
 import { Shell } from "@/components/shell";
 import { DeskShell } from "@/components/desk-shell";
 import { FamilyVaultPanel } from "@/components/family-vault";
@@ -30,9 +30,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
-const ParentDesk = lazy(() =>
-  import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk })),
-);
+const ParentDesk = lazyNamed(() => import("@/components/parent-desk"), "ParentDesk");
 /** Same module as the lazy desk above; Vite fetches it once. */
 const loadParentDesk = () => import("@/components/parent-desk");
 

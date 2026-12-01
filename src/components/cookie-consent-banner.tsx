@@ -4,13 +4,12 @@ import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ANALYTICS_CONSENT_KEY,
-  consentStore,
   restoreNativeAnalyticsConsent,
   scheduleAnalyticsConsentBannerReveal,
   shouldShowAnalyticsConsentBanner,
   writeAnalyticsConsent,
-  type ConsentPreferences,
 } from "@/lib/analytics-consent";
+import { nativePreferencesStore } from "@/lib/native-plugin";
 import { applyPostHogRecordingGate, startPostHog } from "@/lib/posthog";
 import { localePath } from "@/lib/locale-path";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/prompt-manager";
@@ -145,16 +144,12 @@ export function CookieConsentBanner() {
 
 
 /**
- * Capacitor plugins are Proxy objects that answer every property, including
- * `then`. Returning one from an async function makes `await` call
- * `Preferences.then()`, which throws "not implemented on android". Return a
- * plain object with the two calls the banner needs instead.
+ * Never return the Preferences plugin itself from an async function: its proxy
+ * answers `.then` and the bridge rejects it (KIDEASE-9). nativePreferencesStore
+ * returns a plain object with get / set / remove.
  */
-async function nativePreferences(): Promise<ConsentPreferences | null> {
-  const { Capacitor } = await import("@capacitor/core");
-  if (!Capacitor.isNativePlatform()) return null;
-  const { Preferences } = await import("@capacitor/preferences");
-  return consentStore(Preferences);
+function nativePreferences() {
+  return nativePreferencesStore();
 }
 
 

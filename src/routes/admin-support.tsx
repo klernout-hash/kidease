@@ -1,13 +1,12 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { adminGateFailureKind } from "@/lib/admin-desk-gate";
 import { assertSupportDesk } from "@/lib/server/roles";
 import { SQL_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
-const AdminSupportInbox = lazy(() =>
-  import("@/components/admin-support-inbox").then((m) => ({ default: m.AdminSupportInbox })),
-);
+const AdminSupportInbox = lazyNamed(() => import("@/components/admin-support-inbox"), "AdminSupportInbox");
 
 export const Route = createFileRoute("/admin-support")({
   beforeLoad: async () => {

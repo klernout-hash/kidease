@@ -1787,7 +1787,7 @@ export const en = {
     cookies: "Cookies",
     cookieConsentTitle: "Cookies and analytics",
     cookieConsentBody:
-      "Essential cookies keep you signed in and remember your search. They are required. Optional analytics (PostHog) records page views and a privacy-masked session replay so we can improve KidEase: not ads, and not required to use the site.",
+      "Essential cookies keep you signed in and remember your search. They are required. Optional analytics (PostHog) records page views and a privacy-masked session replay so we can improve KidEase: not ads, and not required to use the site. Allow also turns on crash reports (Sentry) from this device.",
     cookieConsentBannerLead: "Analytics stay off until Allow.",
     cookieConsentEssential: "Essential only",
     cookieConsentAllowShort: "Allow",

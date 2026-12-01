@@ -1664,10 +1664,10 @@ function AdminOverview({
   const inQueue = fixture ? tagged.length : waiting;
   const tiles = [
     // One vocabulary (see PR): "Catalogue listings" is the public catalogue, never "live".
-    { label: "Catalogue listings", value: catalogueCount, tone: "#E2F7EE", ink: "#0E9F6E" },
-    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0F86C9" },
-    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
-    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
+    { label: "Catalogue listings", value: catalogueCount, tone: "#E2F7EE", ink: "#047857" },
+    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0A6A9F" },
+    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#945A00" },
+    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6141E8" },
   ];
   return (
     <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3.5">
