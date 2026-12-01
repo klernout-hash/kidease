@@ -302,4 +302,5 @@ test("compare spec for PR #1215 lists every requested screen and width", async (
   assert.throws(() => validPrefix("compare/../main"));
   assert.throws(() => validPrefix("latest"));
   assert.ok(KEEP_ALWAYS.includes("compare"));
+  assert.ok(KEEP_ALWAYS.includes("android"), "Android emulator results (#1227) survive the final squash");
 });

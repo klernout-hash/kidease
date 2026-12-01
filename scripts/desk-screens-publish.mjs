@@ -39,7 +39,7 @@ export function keptFolders({ current, runs, folders, keep, startedAt = {}, now 
 }
 
 /** Top folders that are not runs and survive every final squash. */
-export const KEEP_ALWAYS = ["compare"];
+export const KEEP_ALWAYS = ["compare", "android"];
 
 export function validPrefix(prefix) {
   if (!/^compare(\/[A-Za-z0-9._-]+)+$/.test(String(prefix)) || String(prefix).includes("..")) throw new Error(`desk-screens-publish: bad prefix ${prefix}`);

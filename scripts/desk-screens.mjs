@@ -259,6 +259,10 @@ async function settle(page, url) {
   }
   // Desks keep a poll or socket open, so full network idle may never come. Give it a short window.
   await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
+  // Wait (up to 6 s) for loading skeletons to give way to content, so a slow desk is not captured mid-load.
+  await page
+    .waitForFunction(() => ![...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].some((el) => el.getBoundingClientRect().height > 0), null, { timeout: 6000 })
+    .catch(() => undefined);
   await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true)).catch(() => undefined);
   await page.waitForTimeout(300);
   return res;

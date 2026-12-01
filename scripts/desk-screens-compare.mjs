@@ -30,7 +30,7 @@ export function pairRecords(before, after) {
 function label(text, width, height, fill) {
   const safe = String(text).replace(/[<>&"]/g, "");
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${fill}"/><text x="12" y="${Math.round(height * 0.68)}" font-family="sans-serif" font-size="${Math.round(height * 0.5)}" font-weight="bold" fill="#fff">${safe}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${fill}"/><text x="12" y="${Math.round(height * 0.68)}" font-family="sans-serif" font-size="${Math.min(Math.round(height * 0.42), Math.max(10, Math.floor((width - 24) / (safe.length * 0.62))))}" font-weight="bold" fill="#fff">${safe}</text></svg>`,
   );
 }
 
