@@ -102,7 +102,7 @@ import { listingActionMode, showsOwnListingEdit, showsParentListingActions } fro
 import { isPublicListing } from "@/lib/listing-visibility";
 import { suppressionReasonLabel } from "@/lib/listing-suppression";
 import { ListingCategoryChips } from "@/components/parent-category-filters";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
 import { captureRankingEvent, publicTelHref, publicWebsiteHref } from "@/lib/ranking/events";
@@ -115,7 +115,6 @@ import { classifyFacilityType, type FacilityType } from "@/lib/facility-type";
 import { publicAgeSourceUrl, standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import type { ListingSeoSource } from "@/lib/listing-seo";
 import { formatMonth, displayCentreName, displayListingText } from "@/lib/utils";
-
 import { openDirections } from "@/lib/maps";
 import { ListingMap } from "@/components/listing-map";
 import { OpenInMapsLink } from "@/components/map-unavailable";
@@ -581,7 +580,7 @@ export function Listing() {
   const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
   const updatedAt = d.lastVacancyUpdatedAt || d.lastPhotoUpdatedAt;
   const updatedLabel = updatedAt
-    ? new Date(updatedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+    ? new Date(updatedAt).toLocaleDateString(intlLocale(locale), {
         month: "short",
         day: "numeric",
       })
@@ -679,7 +678,7 @@ export function Listing() {
   const primaryAction = tourReady ? onTour : onInfo;
   const nextStepLead = tourReady
     ? locale === "fr" ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
-    : locale === "fr" ? "Demandez des renseignements à cette garderie. Une réponse n’est pas garantie." : "Ask this daycare for information. A reply isn’t guaranteed.";
+    : locale === "fr" ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
 
   function openRoomPhoto(src: string) {
     const index = roomPhotoIndex(gallery, src);
@@ -898,7 +897,7 @@ export function Listing() {
                 <span className="mt-1 block font-normal" data-ke="suppression-reason">
                   {suppressionReasonLabel(d.suppressionReason, locale === "fr" ? "fr" : "en")} ·{" "}
                   <Link to="/admin-listing-suppressions" className="text-primary underline underline-offset-4">
-                    {locale === "fr" ? "Gérer" : "Manage"}
+                    {t("suppressionManage")}
                   </Link>
                 </span>
               ) : null}
@@ -953,7 +952,6 @@ export function Listing() {
           <HiringEceBadge show={Boolean(data.jobs?.length)} />
           {parentActions ? <p className="mt-4 text-sm text-muted lg:hidden" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
 
-
         </header>
         <ListingJumpNav />
         <div className="mt-6">
@@ -962,7 +960,6 @@ export function Listing() {
               <ListingStatusBadge claimStatus={d.claimStatus} live={live} />
             ) : null}
             {ownEdit ? <CompletenessBanner item={d} /> : null}
-
 
 
             {(desc || tagline || "").trim() ? (
@@ -1025,9 +1022,7 @@ export function Listing() {
                 </p>
               ) : null}
               {!hasPublicFees ? (
-                <p className="sr-only" data-ke="fee-ask-centre">
-                  <span className="font-medium text-fg">{t("feeAskCentre")}</span>
-                </p>
+                <p className="sr-only" data-ke="fee-ask-centre">{t("feeAskCentre")}</p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
               {hasPublicFees ? (
@@ -1127,7 +1122,7 @@ export function Listing() {
                             type="button"
                             data-ke="listing-room-card"
                             onClick={() => openRoomPhoto(src)}
-                            className="w-[min(78%,16rem)] shrink-0 text-left touch-manipulation"
+                            className="w-[min(78%,16rem)] shrink-0 text-start touch-manipulation"
                             aria-label={`${space.name} ${index + 1}`}
                           >
                             <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" width={480} height={360} />

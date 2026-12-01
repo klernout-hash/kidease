@@ -16,7 +16,7 @@ function firstWord(value: string | null | undefined): string {
  * existing parent-home fallback. No name omits the greeting.
  */
 export function DeskHomeTitle({ guest }: { guest?: ReactNode }) {
-  const { t, locale } = useCopy();
+  const { t } = useCopy();
   const chrome = useRoleChrome();
   const { user } = useCurrentUserState();
   const parent = chrome.role === "parent" && !chrome.guestView;
@@ -55,23 +55,29 @@ export function DeskHomeTitle({ guest }: { guest?: ReactNode }) {
   }
 
   const parentFirst = firstWord(user?.displayName);
-  const fr = locale === "fr";
   return (
     <div data-ke="parent-explore-hello">
       {parentFirst ? (
         <p className="ke-desk-eyebrow ke-gutter mx-auto w-full pt-3" data-ke="parent-hello">
-          {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
+          {withName(t("parentHelloName"), parentFirst)}
         </p>
       ) : null}
       <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-1 text-[clamp(1.6rem,4.2vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.02em]" data-ke="parent-explore-headline">
-        {childFirst
-          ? fr
-            ? `Trouvez une garde que ${childFirst} va aimer.`
-            : `Find care ${childFirst} will love.`
-          : fr
-            ? "Votre espace parent KidEase"
-            : "Your KidEase parent home"}
+        {childFirst ? withName(t("parentFindCareFor"), childFirst) : t("parentHomeDefaultTitle")}
       </h1>
     </div>
+  );
+}
+
+/** Fills {name} with the child's or parent's first name, isolated so RTL punctuation stays put. */
+function withName(template: string, name: string): ReactNode {
+  const at = template.indexOf("{name}");
+  if (at < 0) return template;
+  return (
+    <>
+      {template.slice(0, at)}
+      <bdi>{name}</bdi>
+      {template.slice(at + "{name}".length)}
+    </>
   );
 }

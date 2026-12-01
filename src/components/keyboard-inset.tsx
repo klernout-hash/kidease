@@ -11,6 +11,23 @@ export function KeyboardInset() {
     const root = document.documentElement;
     const native = isNative();
     let nativeKeyboardHeight = 0;
+    let nativeOpen = false;
+    // Tallest viewport seen at this width: on Android the WebView itself shrinks
+    // for the keyboard, so the visual-viewport gap stays 0 and needs this baseline.
+    let baseline = { width: window.innerWidth, height: Math.max(window.innerHeight, window.visualViewport?.height ?? 0) };
+
+    function typing(): boolean {
+      const el = document.activeElement;
+      if (!(el instanceof HTMLElement)) return false;
+      if (el.isContentEditable) return true;
+      if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+      return el instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "submit", "reset", "file", "color"].includes(el.type);
+    }
+
+    function markKeyboard(open: boolean) {
+      if (open) root.dataset.keyboard = "open";
+      else if (!nativeOpen) delete root.dataset.keyboard;
+    }
 
     function pad(px: number) {
       root.style.setProperty("--ke-keyboard", `${Math.max(0, Math.round(px))}px`);
@@ -33,12 +50,14 @@ export function KeyboardInset() {
       const bodyHeight = native && bodyStyle.endsWith("px") ? Number.parseFloat(bodyStyle) : Infinity;
       const height = Math.min(window.innerHeight, vv?.height ?? Infinity, bodyHeight > 0 ? bodyHeight : Infinity);
       root.style.setProperty("--ke-viewport-height", `${Math.max(0, Math.round(height))}px`);
-      pad(
-        Math.max(
-          nativeKeyboardHeight,
-          window.innerHeight - (vv?.height ?? window.innerHeight) - (vv?.offsetTop ?? 0),
-        ),
-      );
+      const gap = window.innerHeight - (vv?.height ?? window.innerHeight) - (vv?.offsetTop ?? 0);
+      pad(Math.max(nativeKeyboardHeight, gap));
+      // Keyboard up (web and Android resize): the tab bar hides so it does not ride
+      // on top of the keyboard and cover the form.
+      const now = Math.min(window.innerHeight, vv?.height ?? window.innerHeight);
+      if (Math.abs(window.innerWidth - baseline.width) >= 40) baseline = { width: window.innerWidth, height: now };
+      else if (now > baseline.height) baseline = { ...baseline, height: now };
+      markKeyboard(nativeOpen || (typing() && (gap > 120 || baseline.height - now > 150)));
     }
 
     // A fold or unfold with the keyboard up leaves the px height that
@@ -57,9 +76,14 @@ export function KeyboardInset() {
 
     function onFocus(event: FocusEvent) {
       reveal(event.target);
+      window.setTimeout(onViewport, 350);
+    }
+    function onBlur() {
+      window.setTimeout(onViewport, 120);
     }
 
     document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", onBlur);
     onViewport();
     window.addEventListener("resize", onWindowResize);
     window.visualViewport?.addEventListener("resize", onViewport);
@@ -73,11 +97,13 @@ export function KeyboardInset() {
         .then(({ Keyboard }) => {
           const shown = Keyboard.addListener("keyboardWillShow", (info) => {
             nativeKeyboardHeight = info.keyboardHeight || 0;
+            nativeOpen = true;
             onViewport();
             root.dataset.keyboard = "open";
           });
           const hidden = Keyboard.addListener("keyboardWillHide", () => {
             nativeKeyboardHeight = 0;
+            nativeOpen = false;
             onViewport();
             delete root.dataset.keyboard;
           });
@@ -95,6 +121,8 @@ export function KeyboardInset() {
 
     return () => {
       document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", onBlur);
+      delete root.dataset.keyboard;
       window.removeEventListener("resize", onWindowResize);
       window.visualViewport?.removeEventListener("resize", onViewport);
       window.visualViewport?.removeEventListener("scroll", onViewport);

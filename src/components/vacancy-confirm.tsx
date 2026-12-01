@@ -8,13 +8,13 @@ import { dedupeConfirmListings } from "@/lib/confirm-listings";
 import { refreshVacancy } from "@/lib/server/claims";
 import { WaitlistPulseButton } from "@/components/waitlist-pulse-button";
 import { useCentreWrite } from "@/lib/use-centre-write";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";
 
 function formatStamp(iso: string, locale: string) {
   const ts = Date.parse(iso);
   if (!Number.isFinite(ts)) return null;
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(ts);

@@ -4,6 +4,15 @@ import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import type { UpgradeSearch } from "@/components/checkout-return";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
+import { ExploreAgeTiles } from "@/components/explore-age-tiles";
+import { compactSearchRadius } from "@/lib/search-radius";
+
+// The search pill pulls in the place data; load it after the desk paints so the
+// desk chunk stays as light as before.
+const MobileSearchHome = lazy(() =>
+  import("@/components/mobile-search-sheet").then((m) => ({ default: m.MobileSearchHome })),
+);
+const SmartMatchEntry = lazy(() => import("@/components/smart-match").then((m) => ({ default: m.SmartMatchEntry })));
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { ParentShortlist } from "@/components/parent-shortlist";
@@ -681,6 +690,21 @@ export function ParentDesk({
           onRetry={retryHome}
           care={<ParentHomeCare bookings={bookings} userId={user.id} />}
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
+          explore={
+            <div data-ke="parent-home-explore" className="mt-3">
+              <Suspense fallback={<div className="h-16 rounded-full bg-surface ring-1 ring-border" aria-hidden="true" />}>
+              <MobileSearchHome
+                origin={origin}
+                radiusKm={radiusKm}
+                onCommit={({ km, ...params }) => {
+                  void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
+                }}
+              />
+              <SmartMatchEntry card />
+              </Suspense>
+              <ExploreAgeTiles audience="parent" />
+            </div>
+          }
           parentFirst={firstWord(user.displayName)}
           childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={
@@ -1027,7 +1051,7 @@ export function ParentDesk({
                     <button
                       type="button"
                       aria-pressed={activeChild?.id === c.id}
-                      className="flex min-h-11 w-full items-center px-4 text-left font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="flex min-h-11 w-full items-center px-4 text-start font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                       onClick={() => {
                         if (!discardChildEdits()) return;
                         setChildFocus(c.id);

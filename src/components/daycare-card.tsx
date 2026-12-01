@@ -7,7 +7,7 @@ import { explorePhotoSlides, PhotoCarousel } from "@/components/photo-carousel";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { SaveListingButton } from "@/components/save-listing-button";
 import { localePath } from "@/lib/locale-path";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { useRoleChrome } from "@/components/role-chrome";
 import { showsParentBrowseActions } from "@/lib/role-access";
 import { cn, displayCentreName, displayListingText, money } from "@/lib/utils";
@@ -159,7 +159,7 @@ function CardPhotoBadges({
       className={cn(
         "pointer-events-none absolute z-[2] flex flex-col items-start",
         "max-w-[calc(100%-4.25rem)]",
-        compact ? "left-2 top-2 gap-1" : "left-3 top-3 gap-1.5",
+        compact ? "start-2 top-2 gap-1" : "start-3 top-3 gap-1.5",
       )}
     >
       <SponsoredMark show={item.featuredCity} />
@@ -235,7 +235,7 @@ function ProvincialOpeningLine({ item }: { item: Card }) {
   const date = new Date(row.asOf);
   const label = Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+    : date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
   const ages = row.ageLabel === "All ages" ? t("provincialOpeningsAllAges") : "";
   return (
     <p className="mt-0.5 text-[13px] leading-5 text-muted" data-ke="provincial-openings">
@@ -389,7 +389,8 @@ export const DaycareCard = memo(function DaycareCard({
     const areaLine = [cardArea(item), away].filter(Boolean).join(" · ");
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
-    const feeChip = !ontarioCap && priceAmount ? `${priceAmount}${priceUnit}` : "";
+    // The photo already shows the $10/day pill: do not print the same price twice.
+    const feeChip = !ontarioCap && priceAmount && !(daily && listingSubsidy(item)) ? `${priceAmount}${priceUnit}` : "";
     return (
       <article data-slug={item.slug} data-ke="visual-card" className="ke-visual-card group flex h-full w-full min-w-0 flex-col">
         <div className="relative">
@@ -412,7 +413,7 @@ export const DaycareCard = memo(function DaycareCard({
             spotLabel={spotLabel}
           />
           {licensedHere && !hollowPhoto ? (
-            <span data-ke="card-licensed" className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
+            <span data-ke="card-licensed" className="pointer-events-none absolute bottom-3 start-3 z-[2] inline-flex min-h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-[12px] font-bold text-[#1A3790] shadow-card">
               <Check className="size-3.5" aria-hidden="true" />
               {locale === "fr" ? "Permis" : "Licensed"} · {provinceCode}
             </span>

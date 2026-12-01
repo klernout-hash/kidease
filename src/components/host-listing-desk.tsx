@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import { Building2, Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { BuildingPhoto } from "@/components/building-photo";
 import { CapacityForm } from "@/components/provider-listing-forms";
@@ -25,6 +25,7 @@ import type { TourRequest } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
+import { openSpotsConfirmed } from "@/lib/host-style-today";
 import type { Daycare } from "@/lib/types";
 
 const VIEW_KEY = "ke-host-listing-view";
@@ -340,7 +341,7 @@ export function HostListingsDesk({
               </Link>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-xl px-3 text-left text-base font-semibold text-fg touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center rounded-xl px-3 text-start text-base font-semibold text-fg touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-ke="host-add-create"
                 onClick={startCreate}
               >
@@ -468,23 +469,32 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
     {
       on: Boolean(row.name && (row.address || "").trim() && row.city && complete.hasLicense),
       label: fr ? "Nom, adresse et permis" : "Name, address and licence",
+      section: "name" as const,
     },
-    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos" },
-    { on: row.availabilityKnown === true, label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
+    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos", section: "photos" as const },
+    { on: openSpotsConfirmed(row), label: fr ? "Places ouvertes par âge" : "Set open spots by age", section: "ages" as const },
   ];
   return (
     <section className="rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-standout">
       <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
       <ul className="mt-3 grid gap-2.5">
         {items.map((item) => (
-          <li key={item.label} className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
-            {item.on ? (
-              <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
-            ) : (
-              <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
-            )}
-            <span>{item.label}</span>
-            <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
+          <li key={item.label}>
+            <Link
+              to="/provider"
+              search={{ desk: "listings", centre: row.id, section: item.section }}
+              data-ke="listing-standout-row"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl text-sm font-semibold no-underline touch-manipulation hover:bg-surface-2"
+            >
+              {item.on ? (
+                <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
+              ) : (
+                <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
+              )}
+              <span className="min-w-0 flex-1">{item.label}</span>
+              <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ul>
@@ -533,8 +543,8 @@ function CentreRow({
       data-layout={layout}
       className={
         layout === "rows"
-          ? "flex min-h-11 w-full items-center gap-3 py-3 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-left shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          ? "flex min-h-11 w-full items-center gap-3 py-3 text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-start shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       }
       onClick={onOpen}
     >
@@ -551,9 +561,13 @@ function CentreRow({
             data-ke="host-card-no-photo"
           >
             <span className="sr-only">{noPhoto}</span>
-            {layout === "cards" ? (
-              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#636C86]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
-            ) : null}
+            {/* Branded placeholder: the building mark and one plain next step, never a blank box. */}
+            <span className="flex flex-col items-center gap-1.5" aria-hidden={layout === "cards" ? undefined : true}>
+              <Building2 className={layout === "rows" ? "size-6 text-[#1A3790]/60" : "size-9 text-[#1A3790]/55"} strokeWidth={1.6} aria-hidden="true" />
+              {layout === "cards" ? (
+                <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#636C86]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
+              ) : null}
+            </span>
           </span>
         )}
         {layout === "cards" ? (
@@ -782,7 +796,7 @@ function HostEditor({
         type="button"
         data-ke="host-cover"
         data-section="photos"
-        className="mt-4 w-full rounded-[16px] bg-surface p-4 text-left ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-4 w-full rounded-[16px] bg-surface p-4 text-start ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => setSection("photos")}
       >
         <span className="block text-[16px] font-semibold leading-[22px]">{locale === "fr" ? "Visite photo" : "Photo tour"}</span>
@@ -852,7 +866,7 @@ function HostEditor({
                     type="button"
                     data-ke="host-section-card"
                     data-section={id}
-                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-4 text-left shadow-card ring-1 ring-border/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-4 text-start shadow-card ring-1 ring-border/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => setSection(id)}
                   >
                     <span className="min-w-0 flex-1">

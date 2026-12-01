@@ -5,12 +5,12 @@ import {
   vacancyPublicWindow,
   vacancyTimestamp,
 } from "@/lib/listing-readiness";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";
 
 function formatAgo(locale: string, age: { unit: "now" | "minute" | "hour" | "day" | "month"; count: number }) {
   if (age.unit === "now") return "";
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   return new Intl.RelativeTimeFormat(tag, { numeric: "auto" }).format(-age.count, age.unit);
 }
 
@@ -44,7 +44,7 @@ export function vacancyLine(
     const when =
       days == null
         ? ""
-        : new Intl.RelativeTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { numeric: "auto" }).format(-days, "day");
+        : new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: "auto" }).format(-days, "day");
     return {
       kind: "stale" as const,
       text: when ? `${t("vacancyUpdated")} ${when}` : confirmed,

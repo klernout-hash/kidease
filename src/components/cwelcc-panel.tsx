@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  CWELCC_DISCLAIMER,
   CWELCC_PROVINCES,
   applySubsidies,
   attendanceSignOffReady,
@@ -22,7 +21,7 @@ function dollarsToCents(value: string): number {
 }
 
 export function CwelccPanel() {
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const fr = locale === "fr";
   const [province, setProvince] = useState<CwelccProvince>("ON");
   const [participating, setParticipating] = useState(false);
@@ -77,9 +76,7 @@ export function CwelccPanel() {
     <section className="rounded-xl bg-surface px-5 py-6 ring-1 ring-border" data-ke="cwelcc-panel">
       <h2 className="font-display text-xl">{fr ? "Réduction de frais" : "Fee reduction"}</h2>
       <p className="mt-2 text-sm">
-        {fr
-          ? "KidEase n'est pas affilié à un gouvernement. Confirmez ces chiffres avec votre gestionnaire de services. KidEase ne transmet pas ceci au gouvernement."
-          : CWELCC_DISCLAIMER}
+        {t("cwelccDisclaimer")}
       </p>
       <p className="mt-2 text-sm text-muted">
         {fr

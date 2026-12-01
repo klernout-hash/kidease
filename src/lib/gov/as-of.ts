@@ -1,3 +1,4 @@
+import { intlLocale } from "../languages.ts";
 /**
  * "Counts as of …" on the government desk, in local Canada time with a zone
  * label, never raw UTC (#1014 item 6).
@@ -58,7 +59,7 @@ export function formatGovAsOf(
   if (Number.isNaN(date.getTime())) return "";
   const timeZone = govAsOfZone(province, browserZone);
   // dateStyle/timeStyle cannot be combined with timeZoneName, so spell the parts out.
-  const parts = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  const parts = new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "short",
     day: "numeric",

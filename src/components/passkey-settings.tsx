@@ -14,12 +14,13 @@ import {
   type SavedPasskey,
   PasskeyRequestError,
 } from "@/lib/passkey-client";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
+import { usePasskeyText } from "@/lib/use-passkey-text";
 
 function whenLabel(locale: string, iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+  return date.toLocaleDateString(intlLocale(locale), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -28,6 +29,7 @@ function whenLabel(locale: string, iso: string): string {
 
 export function PasskeySettings() {
   const { t, locale } = useCopy();
+  const pk = usePasskeyText();
   const [rows, setRows] = useState<SavedPasskey[] | null>(null);
   const [busy, setBusy] = useState<"add" | "remove" | null>(null);
   const [pending, setPending] = useState<string | null>(null);
@@ -53,8 +55,8 @@ export function PasskeySettings() {
     if (err instanceof PasskeyRequestError && (err.code === "PASSKEY_RATE_LIMIT" || err.status === 429)) {
       return t("passkeyRateLimited");
     }
-    if (err instanceof PasskeyRequestError && err.code === "PASSKEY_UNSUPPORTED") return t("passkeyUnsupported");
-    return t("passkeyFailed");
+    if (err instanceof PasskeyRequestError && err.code === "PASSKEY_UNSUPPORTED") return pk("passkeyUnsupported");
+    return pk("passkeyFailed");
   }
 
   async function onAdd() {
@@ -68,7 +70,7 @@ export function PasskeySettings() {
       }
       await registerPasskey();
       setRows(await listSavedPasskeys());
-      toast.success(t("passkeyAdded"));
+      toast.success(pk("passkeyAdded"));
     } catch (err) {
       prefetchPasskeyRegistration();
       setError(passkeyRegistrationError(err) || messageFor(err));
@@ -96,9 +98,9 @@ export function PasskeySettings() {
 
   return (
     <section className="mt-8 space-y-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="passkey-settings">
-      <h2 className="font-display text-lg tracking-[-0.02em]">{t("passkeySettingsTitle")}</h2>
+      <h2 className="font-display text-lg tracking-[-0.02em]">{pk("passkeySettingsTitle")}</h2>
       <p className="text-[13px] text-muted">{t("passkeySettingsLead")}</p>
-      {rows && rows.length === 0 ? <p className="text-sm text-muted">{t("passkeyNone")}</p> : null}
+      {rows && rows.length === 0 ? <p className="text-sm text-muted">{pk("passkeyNone")}</p> : null}
       <ul className="space-y-2">
         {(rows || []).map((row) => (
           <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2">

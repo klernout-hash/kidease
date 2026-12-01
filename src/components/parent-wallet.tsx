@@ -4,7 +4,7 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ConnectPublicState, WalletMethodView } from "@/lib/connect-payments";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { loadStripeClient, paymentElementOptions, type SetupIntentResult } from "@/lib/stripe-browser";
 import {
   createWalletSetup,
@@ -80,7 +80,7 @@ function MandateDetails({ method }: { method: WalletMethodView }) {
         : t("walletMandatePending")
     : null;
   const accepted = mandate?.acceptedAt
-    ? new Date(mandate.acceptedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" })
+    ? new Date(mandate.acceptedAt).toLocaleDateString(intlLocale(locale), { dateStyle: "medium" })
     : null;
   return (
     <div className="mt-6 rounded-[1.25rem] bg-surface p-4 ring-1 ring-border" data-ke="wallet-mandate">
@@ -228,7 +228,7 @@ export function ParentWallet({ state, fixBillId = null }: { state: ConnectPublic
             <li key={method.id}>
               <button
                 type="button"
-                className="flex min-h-16 w-full items-center gap-3 px-3 py-3 text-left touch-manipulation"
+                className="flex min-h-16 w-full items-center gap-3 px-3 py-3 text-start touch-manipulation"
                 data-ke="wallet-row"
                 onClick={() => openDetail(method)}
               >

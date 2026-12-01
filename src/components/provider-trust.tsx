@@ -10,7 +10,7 @@ import { claimVerificationState, formatAttestedOn, isHonestLicenseMatch } from "
 import { licenseRecordUrl, officialLicenceNumber } from "@/lib/licensing";
 import { adminLicenceFact, approvalScreeningFact, publicApprovalEligible } from "@/lib/approve-live";
 import { KidEaseApprovalStrip } from "@/components/kidease-approval";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";
 import type { CopyKey } from "@/lib/copy";
 
@@ -160,7 +160,7 @@ export function ProviderTrustChecklist({ daycare, onSaved }: { daycare: Daycare;
             <p className="mt-3 rounded-md bg-surface px-3 py-2 text-sm">
               {t("trustAttestDone")}
               {daycare.staffScreeningAttestedAt
-                ? ` · ${t("trustAttestDate")} ${formatAttestedOn(daycare.staffScreeningAttestedAt, locale === "fr" ? "fr-CA" : "en-CA")}`
+                ? ` · ${t("trustAttestDate")} ${formatAttestedOn(daycare.staffScreeningAttestedAt, intlLocale(locale))}`
                 : ""}
             </p>
           ) : (

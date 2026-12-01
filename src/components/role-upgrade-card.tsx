@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSessionDesks } from "@/components/session-desks";
 import type { ChromeRole } from "@/lib/role-access";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { useInNativeShell } from "@/lib/use-native-shell";
 
 /** Dedicated plan card. Free KidEase stays usable; this is the obvious way to the plans. */
@@ -28,7 +28,7 @@ export function RoleUpgradeCard({
   const to = parent ? "/parent" : "/provider/subscription";
   const search = parent ? ({ tab: "subscription" } as const) : undefined;
   const renewal = renewsOn
-    ? new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+    ? new Intl.DateTimeFormat(intlLocale(locale), {
         dateStyle: "long",
         timeZone: "America/Toronto",
       }).format(new Date(renewsOn))

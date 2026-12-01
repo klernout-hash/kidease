@@ -491,6 +491,8 @@ export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
 
 export function AirbnbLanguage() {
   const { locale, copy } = useFr();
+  const { t } = useCopy();
+  const beta = ` (${t("languageBeta")})`;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const setLocale = useAppStore((s) => s.setLocale);
   const { user } = useCurrentUserState();
@@ -534,7 +536,7 @@ export function AirbnbLanguage() {
       <h1>{copy.language}</h1>
       <article className="ke-airbnb-lang-card">
         <p>{copy.appLanguage}</p>
-        <strong>{current.native}</strong>
+        <strong>{current.native}{current.code === "ar" ? beta : ""}</strong>
         <p className="ke-airbnb-help">{copy.editLanguage}</p>
         <div className="ke-airbnb-lang-list" role="radiogroup" aria-label={copy.appLanguage}>
           {shippedLanguages().map((lang) => (
@@ -547,7 +549,7 @@ export function AirbnbLanguage() {
               className={cn("ke-airbnb-lang", lang.code === locale && "is-on")}
               onClick={() => choose(lang.code)}
             >
-              <span>{lang.native}</span>
+              <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>
               {lang.code === locale ? <span aria-hidden="true">✓</span> : null}
             </button>
           ))}
@@ -590,7 +592,7 @@ export function AirbnbLanguage() {
                     )
                   }
                 >
-                  <span>{lang.native}</span>
+                  <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>
                   <span aria-hidden="true">{on ? "✓" : ""}</span>
                 </button>
               );

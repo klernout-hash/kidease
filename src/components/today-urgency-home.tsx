@@ -25,7 +25,7 @@ import { publicApprovalEligible } from "@/lib/approve-live";
 import { ProviderAttention } from "@/components/attention-list";
 import { certExpiryDue } from "@/lib/cert-expiry";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import type { Conversation, Daycare, TourRequest } from "@/lib/types";
 
@@ -85,7 +85,7 @@ function emptyUntilLabel(iso: string | null, locale: string, t: (key: CopyKey) =
   if (!iso) return t("todayAllSetSoon");
   const ts = Date.parse(iso);
   if (!Number.isFinite(ts)) return t("todayAllSetSoon");
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -101,6 +101,7 @@ export function TodayUrgencyHome({
   onChanged,
   onOpenDesk,
   quietSetup = false,
+  owner = false,
 }: {
   listings: Daycare[];
   tours: TourRequest[];
@@ -108,6 +109,8 @@ export function TodayUrgencyHome({
   onChanged: () => void;
   onOpenDesk: (desk: "listings" | "tours" | "licence" | "screening" | "requests") => void;
   quietSetup?: boolean;
+  /** Screening records are owner-only on the server. Only a confirmed owner asks for them. */
+  owner?: boolean;
 }) {
   const { t, locale } = useCopy();
   const { user } = useCurrentUserState();
@@ -126,6 +129,12 @@ export function TodayUrgencyHome({
     void listInbox({ data: { view: "centre" } })
       .then(setThreads)
       .catch(() => setThreads([]));
+    // Staff (and an account whose role is not known yet) never call the owner-only
+    // screening read: it answered 403 on the staff desk while the session loaded.
+    if (!owner) {
+      setScreening([]);
+      return;
+    }
     void listProviderScreening()
       .then((payload) =>
         setScreening(
@@ -141,7 +150,7 @@ export function TodayUrgencyHome({
         ),
       )
       .catch(() => setScreening([]));
-  }, [listings.length, tours.length]);
+  }, [listings.length, tours.length, owner]);
 
   const coachListings = useMemo(
     () =>

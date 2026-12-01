@@ -6,7 +6,7 @@ import {
   pendingOfflineWrites,
   subscribeOfflineQueue,
 } from "@/lib/offline-client";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 function subscribeOnline(fn: () => void) {
   window.addEventListener("online", fn);
@@ -85,7 +85,7 @@ export function OfflineBoot() {
 export function OfflineCopyNote({ savedAt }: { savedAt: string | null }) {
   const { t, locale } = useCopy();
   if (!savedAt) return null;
-  const time = new Date(savedAt).toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" });
+  const time = new Date(savedAt).toLocaleString(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   return (
     <p className="text-sm text-muted" role="status" data-ke="offline-copy">
       {t("offlineShowingSaved").replace("{time}", time)}

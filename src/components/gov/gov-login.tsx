@@ -46,6 +46,7 @@ export function GovNativeNote({ locale }: { locale: GovLocale }) {
 
 function GovAppNote({ locale }: { locale: GovLocale }) {
   const copy = govCopy(locale);
+  const { t } = useCopy();
   const links = govNativeNoteLinks(locale);
   const { user, isPending } = useCurrentUserState();
   return (
@@ -55,9 +56,9 @@ function GovAppNote({ locale }: { locale: GovLocale }) {
     >
       <p className="text-sm font-semibold text-primary">KidEase</p>
       <h1 className="mt-2 font-display text-[clamp(1.75rem,6vw,2.25rem)] leading-tight">
-        {copy.nativeTitle}
+        {t("govNativeTitle")}
       </h1>
-      <p className="mt-3 text-base">{copy.nativeBody}</p>
+      <p className="mt-3 text-base">{t("govNativeBody")}</p>
       <Button
         type="button"
         size="lg"
@@ -65,7 +66,7 @@ function GovAppNote({ locale }: { locale: GovLocale }) {
         data-ke="gov-native-open-website"
         onClick={() => void openGovWebsite(links.websiteUrl)}
       >
-        {copy.nativeOpenWebsite}
+        {t("govNativeOpenWebsite")}
       </Button>
       {user ? (
         <Button
@@ -80,7 +81,7 @@ function GovAppNote({ locale }: { locale: GovLocale }) {
         </Button>
       ) : isPending ? null : (
         <p className="mt-6 text-sm text-muted" data-ke="gov-native-signed-out">
-          {copy.nativeSignedOut}{" "}
+          {t("govNativeSignedOut")}{" "}
           <Link
             to={locale === "fr" ? "/fr" : "/"}
             className="inline-flex min-h-11 items-center font-medium text-primary"

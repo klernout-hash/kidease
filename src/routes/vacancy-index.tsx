@@ -8,7 +8,7 @@ import { jurisdiction } from "@/lib/province-registry";
 import { loadVacancyIndex, type VacancyIndexPage as VacancyIndexData } from "@/lib/server/vacancy-index";
 import type { PublicAgeBand } from "@/lib/public-programs";
 import type { CopyKey } from "@/lib/copy";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { formatCount } from "@/lib/utils";
 import { vacancyIndexSearch, type FreshnessCounts } from "@/lib/vacancy-history";
 import { vacancyProvinceCopy } from "@/lib/vacancy-province-copy";
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/vacancy-index")({
 function formatCounted(iso: string, locale: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   if (!year || !month || !day) return iso;
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
     day: "numeric",

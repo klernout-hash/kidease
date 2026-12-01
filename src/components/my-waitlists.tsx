@@ -16,7 +16,7 @@ import {
   type MyWaitlistsResult,
   type WaitlistRow,
 } from "@/lib/server/waitlist-tracker";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { canWithdrawWaitlist, centreOfferStillOpen, waitlistEventProps, type ParentWaitlistStatus } from "@/lib/waitlist-tracker";
 
@@ -33,7 +33,7 @@ const STATUS_KEY: Record<ParentWaitlistStatus, CopyKey> = {
 function when(iso: string, locale: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 function canLeaveCentre(status: string) {

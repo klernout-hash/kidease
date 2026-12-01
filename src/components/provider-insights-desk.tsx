@@ -12,7 +12,7 @@ import {
   type ProviderInsightsModel,
 } from "@/lib/provider-insights";
 import { loadProviderInsights, type ProviderInsightsResult } from "@/lib/server/provider-insights";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 const RANGE_LABEL: Record<InsightRange, keyof InsightsCopy> = {
   "7d": "range7",
@@ -37,7 +37,7 @@ function replyText(hours: number, copy: InsightsCopy): string {
 }
 
 function pointLabel(key: string, locale: string): string {
-  const loc = locale === "fr" ? "fr-CA" : "en-CA";
+  const loc = intlLocale(locale);
   const iso = key.length === 7 ? `${key}-01` : key.slice(0, 10);
   const date = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return key;
@@ -160,7 +160,7 @@ function InsightsBody({
   locale: string;
 }) {
   const labels = (points: InsightPoint[]) => points.map((point) => pointLabel(point.key, locale));
-  const loc = locale === "fr" ? "fr-CA" : "en-CA";
+  const loc = intlLocale(locale);
   return (
     <div className="space-y-4">
       <Section title={copy.listingTitle} body={copy.listingBody}>

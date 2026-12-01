@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Staff hours for a daycare desk. Clock in, clock out, edit with a note,
  * weekly totals, and a CSV file. The week starts Monday in Toronto.
@@ -155,7 +156,7 @@ export function formatWeekSpan(label: string, locale: "en" | "fr"): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
     if (!match) return ymd.trim();
     const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-    return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+    return new Intl.DateTimeFormat(intlLocale(locale), {
       day: "numeric",
       month: "short",
       year: "numeric",

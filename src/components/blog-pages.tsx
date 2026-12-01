@@ -12,7 +12,7 @@ import {
 } from "@/lib/blog-posts";
 import { pageCanonicalUrl } from "@/lib/page-seo";
 import { localePath } from "@/lib/locale-path";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 function blogLocale(locale: string): "en" | "fr" {
   return locale === "fr" ? "fr" : "en";
@@ -25,7 +25,7 @@ function articleJson(post: BlogPost, locale: "en" | "fr"): string {
     headline: post.title[locale],
     description: post.description[locale],
     datePublished: post.published,
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    inLanguage: intlLocale(locale),
     author: { "@type": "Organization", name: "KidEase" },
     publisher: { "@type": "Organization", name: "KidEase" },
     mainEntityOfPage: pageCanonicalUrl(blogPostPath(post.slug, locale)),

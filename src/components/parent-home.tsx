@@ -6,6 +6,7 @@ import { AreaWaitlistForm } from "@/components/area-waitlist-form";
 import { useRoleChrome } from "@/components/role-chrome";
 import { RoleUpgradeCard } from "@/components/role-upgrade-card";
 import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/desk-kit";
 import { parentHomeCardEligible, showHomeUpgradeCard } from "@/lib/upgrade-prompt";
 import { showsParentBrowseActions } from "@/lib/role-access";
 import type { LeadRequest } from "@/lib/lead-requests";
@@ -43,6 +44,7 @@ export function ParentHome({
   care,
   attention,
   matches,
+  explore,
   onRetry,
   onDismiss,
   onOpenPayments,
@@ -67,6 +69,8 @@ export function ParentHome({
   care?: ReactNode;
   attention?: ReactNode;
   matches?: ReactNode;
+  /** Approved parent top: search pill, Find my match, age chips. Replaces the intro button. */
+  explore?: ReactNode;
   onRetry?: () => void;
   onDismiss?: () => void;
   /** Signed-in parent’s first name. Empty when the account has no name. */
@@ -351,18 +355,13 @@ export function ParentHome({
       <div>
         {parentFirst ? (
           <p className="ke-desk-eyebrow" data-ke="parent-hello">
-            {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
+            {withName(t("parentHelloName"), parentFirst)}
           </p>
         ) : null}
         <h1 className="ke-desk-title" data-ke="parent-home-title">
-          {childFirst
-            ? fr
-              ? `Trouvez une garde que ${childFirst} va aimer.`
-              : `Find care ${childFirst} will love.`
-            : fr
-              ? "Votre espace parent KidEase"
-              : "Your KidEase parent home"}
+          {childFirst ? withName(t("parentFindCareFor"), childFirst) : t("parentHomeDefaultTitle")}
         </h1>
+        {explore ? null : (
         <p className="mt-2 text-sm text-muted">
           {stage === "enrolled"
             ? fr
@@ -372,7 +371,26 @@ export function ParentHome({
               ? "Trouvez une garderie permise et suivez vos demandes. Cherchez une garde près de chez vous."
               : "Find licensed care and follow your requests. Search for care nearby."}
         </p>
-        {stage !== "pending" && !loadError ? (
+        )}
+        {explore}
+        {explore && nextTour && extrasState === "ready" ? (
+          <Link
+            to={parentPath}
+            search={{ tab: "tours" }}
+            data-ke="parent-next-tour-card"
+            data-status={nextTourConfirmed ? "good" : "wait"}
+            className="mt-3 flex min-h-11 items-center gap-3 rounded-[22px] bg-[#F1EEFF] px-4 py-3 no-underline touch-manipulation"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold text-[#0D1433]">{t("parentNextTour")}</span>
+              <span className="block truncate text-sm text-[#4B5675]">{nextTour.daycareName}</span>
+            </span>
+            <StatusChip tone={nextTourConfirmed ? "good" : "wait"}>
+              {nextTourConfirmed ? t("parentTourConfirmed") : t("parentTourWaiting")}
+            </StatusChip>
+          </Link>
+        ) : null}
+        {stage !== "pending" && !loadError && !explore ? (
           <Button asChild className="mt-3">
             {stage === "enrolled" ? (
               <Link to={parentPath} search={{ tab: "care" }}>
@@ -413,5 +431,18 @@ export function ParentHome({
         ))
       )}
     </div>
+  );
+}
+
+/** Fills {name} with the child's or parent's first name, isolated so RTL punctuation stays put. */
+function withName(template: string, name: string): ReactNode {
+  const at = template.indexOf("{name}");
+  if (at < 0) return template;
+  return (
+    <>
+      {template.slice(0, at)}
+      <bdi>{name}</bdi>
+      {template.slice(at + "{name}".length)}
+    </>
   );
 }
