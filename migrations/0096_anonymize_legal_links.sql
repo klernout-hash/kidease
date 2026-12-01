@@ -19,6 +19,7 @@ begin
       or new.ip is distinct from old.ip
       or new.user_agent is distinct from old.user_agent
       or new.meta is distinct from old.meta
+      or new.detail is distinct from old.detail
     then
       raise exception 'security_events is insert-only';
     end if;

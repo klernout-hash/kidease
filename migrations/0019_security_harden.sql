@@ -58,7 +58,8 @@ create table if not exists security_events (
   daycare_id text,
   ip text,
   user_agent text,
-  meta jsonb not null default '{}'::jsonb
+  meta jsonb not null default '{}'::jsonb,
+  detail text
 );
 
 create index if not exists security_events_at_idx on security_events (at desc);
@@ -79,6 +80,66 @@ create trigger security_events_no_update
   before update or delete on security_events
   for each row
   execute procedure security_events_immutable();
+
+-- Decides one staff-invite resend: 'ok', 'wait', 'limited', or 'gone'.
+-- Call it in the same statement that inserts the 'resent <invite id>' row.
+-- The locks last until that row commits, so the next caller counts it.
+-- VOLATILE: each query below takes a fresh snapshot after the locks.
+create or replace function centre_invite_resend_slot(
+  p_actor text,
+  p_daycare text,
+  p_invite text,
+  p_hourly_max integer,
+  p_daily_max integer,
+  p_gap_ms integer
+)
+returns text
+language plpgsql
+volatile
+as $$
+declare
+  invite_created timestamptz;
+  last_resent timestamptz;
+  hourly integer;
+  daily integer;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('centre_invite_resend:daycare:' || p_daycare, 0));
+  perform pg_advisory_xact_lock(hashtextextended('centre_invite_resend:actor:' || p_actor, 0));
+
+  select created_at into invite_created
+  from centre_invites
+  where id = p_invite and daycare_id = p_daycare and status = 'pending' and expires_at > now();
+  if not found then
+    return 'gone';
+  end if;
+
+  select max(at) into last_resent
+  from security_events
+  where kind = 'employee_invite' and detail = 'resent ' || p_invite;
+  if greatest(invite_created, last_resent) > now() - p_gap_ms * interval '1 millisecond' then
+    return 'wait';
+  end if;
+
+  select
+    (select count(*) from centre_invites
+     where daycare_id = p_daycare and created_at > now() - interval '1 hour')
+    + (select count(*) from security_events
+       where kind = 'employee_invite' and daycare_id = p_daycare
+         and detail like 'resent %' and at > now() - interval '1 hour')
+  into hourly;
+  select
+    (select count(*) from centre_invites
+     where invited_by = p_actor and created_at > now() - interval '24 hours')
+    + (select count(*) from security_events
+       where kind = 'employee_invite' and actor_user_id = p_actor
+         and detail like 'resent %' and at > now() - interval '24 hours')
+  into daily;
+  if hourly >= p_hourly_max or daily >= p_daily_max then
+    return 'limited';
+  end if;
+  return 'ok';
+end;
+$$;
 
 -- Better Auth rate-limit storage (serverless-safe).
 create table if not exists "rateLimit" (
