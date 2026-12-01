@@ -1,0 +1,310 @@
+/**
+ * Shared tables and pure helpers for the Android emulator desk run
+ * (.github/workflows/android-emulator.yml, scripts/android-emulator-desks.mjs).
+ * No I/O here so scripts/android-emulator.test.mjs can cover it.
+ */
+
+/**
+ * Emulator profiles. `profile` is an avdmanager device id (no spaces). `wm` overrides the
+ * display after boot for sizes that have no stock profile id. One CI job per profile.
+ */
+export const DEVICES = [
+  { id: "small-phone-api34", label: "Small phone 360x640dp", api: 34, profile: "small_phone" },
+  { id: "pixel-4a-api31", label: "Pixel 4a", api: 31, profile: "pixel_4a" },
+  { id: "pixel-7-api34", label: "Pixel 7", api: 34, profile: "pixel_7" },
+  { id: "pixel-9-pro-xl-api35", label: "Pixel 9 Pro XL", api: 35, profile: "pixel_9_pro_xl" },
+  { id: "galaxy-412-fr-api34", label: "Galaxy-size 412x915dp, French (fr-CA)", api: 34, profile: "pixel_6", wm: { size: "1080x2400", density: 420 }, locale: "fr-CA", expectLang: "fr" },
+  { id: "pixel-fold-api34", label: "Pixel Fold (unfolded)", api: 34, profile: "pixel_fold" },
+  { id: "tablet-7in-api31", label: '7" tablet 600x960dp (Nexus 7 size)', api: 31, profile: "medium_tablet", wm: { size: "1200x1920", density: 320 } },
+  { id: "pixel-tablet-api35", label: 'Pixel Tablet 10"', api: 35, profile: "pixel_tablet" },
+  { id: "pixel-3a-api28", label: "Pixel 3a, Android 9 (stock old WebView)", api: 28, profile: "pixel_3a" },
+  { id: "pixel-7-dark-api35", label: "Pixel 7, system dark mode", api: 35, profile: "pixel_7", dark: true },
+  { id: "pixel-7-font130-api34", label: "Pixel 7, font scale 1.3", api: 34, profile: "pixel_7", fontScale: 1.3 },
+  { id: "pixel-7-ar-api34", label: "Pixel 7, Arabic (RTL)", api: 34, profile: "pixel_7", locale: "ar", expectLang: "ar", rtl: true },
+];
+
+export const DESKS = ["guest", "parent", "daycare", "staff", "admin", "government"];
+
+/** Main tabs per desk. URL navigation only: nothing here is tapped or submitted. */
+export const TABS = {
+  guest: ["/", "/search?q=Winnipeg", "/daycare/e2e-qa-centre", "/login", "/help", "/menu"],
+  parent: ["/parent?tab=explore", "/parent?tab=saved", "/parent?tab=care", "/parent?tab=children", "/inbox?view=family", "/menu"],
+  daycare: ["/provider?desk=today", "/inbox?view=centre", "/provider?desk=listings", "/provider?desk=calendar", "/provider?desk=care", "/menu"],
+  staff: ["/provider?desk=today", "/provider?desk=care", "/inbox?view=centre", "/provider?desk=shift", "/menu"],
+  admin: ["/admin?tab=queue", "/admin?tab=daycares", "/admin?tab=people", "/support", "/menu"],
+  government: ["/gov", "/gov/centres", "/gov/incidents", "/gov/reports", "/gov/settings", "/menu"],
+};
+
+/** One form per desk for the keyboard check: focus a text field with a real tap, never type or submit. */
+export const FORMS = {
+  guest: "/login",
+  parent: "/menu?screen=account",
+  daycare: "/provider?desk=listings",
+  staff: "/menu?screen=account",
+  admin: "/admin?tab=people",
+  government: "/gov/centres",
+};
+
+/** Fixture role each desk signs in as through /api/e2e-seed (loopback + E2E_ROLE_FIXTURE=1 only). */
+export const SEED = {
+  guest: null,
+  parent: { role: "parent", showcase: true, unlockHome: true, activity: true },
+  daycare: { role: "provider", showcase: true, activity: true, unlockHome: true },
+  staff: { role: "staff", showcase: true },
+  admin: { role: "admin", showcase: true },
+  government: { role: "government", showcase: true },
+};
+/** Shared data seeded once from the host before any desk (same order as desk-screens). */
+export const SHARED_SEED = [SEED.daycare, SEED.parent];
+
+/** Requests the WebView must never make from this run (production and hosted previews). */
+export const BLOCKED_URL_PATTERNS = ["*kidease.ca/*", "*.vercel.app/*", "*cloudflareaccess.com/*"];
+
+export const ERROR_TEXT = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
+
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+export function assertLoopbackBase(raw) {
+  const url = new URL(String(raw));
+  if (url.protocol !== "http:" || !LOOPBACK.has(url.hostname)) throw new Error(`android-emulator: loopback http base only (got ${url.origin})`);
+  return url.origin;
+}
+
+export function isLoopbackUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (["data:", "blob:", "about:", "chrome-error:", "chrome:"].includes(u.protocol)) return true;
+    return LOOPBACK.has(u.hostname) || (u.protocol === "https:" && u.hostname === "localhost");
+  } catch {
+    return true;
+  }
+}
+
+/** "/provider?desk=today" -> "provider-desk-today" */
+export function slugOf(path) {
+  const out = String(path)
+    .replace(/^\/+/, "")
+    .replace(/[?&=/]+/g, "-")
+    .replace(/[^a-zA-Z0-9-]+/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+  return out || "home";
+}
+
+/** GitHub matrix for the plan job. */
+export function matrix(ids = "") {
+  const want = String(ids || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const list = want.length ? DEVICES.filter((d) => want.includes(d.id)) : DEVICES;
+  return { include: list.map((d) => ({ id: d.id, api: d.api, profile: d.profile })) };
+}
+
+const FRAME = /(?:m?Frame|frame)=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/;
+const VISIBLE = /(?:mVisible|visible)=(true|false)/;
+
+/** Parse `dumpsys window` for system bar rectangles (device px). API 30+ InsetsSource lines, API 28 mStable fallback. */
+export function parseBars(text, screen) {
+  const lines = String(text || "").split("\n");
+  let statusBottom = null;
+  let navTop = null;
+  let imeTop = null;
+  for (const line of lines) {
+    if (!/InsetsSource/.test(line) && !/type=/.test(line)) continue;
+    const f = line.match(FRAME);
+    if (!f) continue;
+    const [x1, y1, x2, y2] = f.slice(1).map(Number);
+    const vis = line.match(VISIBLE);
+    const visible = vis ? vis[1] === "true" : true;
+    if (!visible || x2 <= x1 || y2 <= y1) continue;
+    if (/statusBars|ITYPE_STATUS_BAR/.test(line) && y1 === 0) statusBottom = Math.max(statusBottom ?? 0, y2);
+    else if (/navigationBars|ITYPE_NAVIGATION_BAR/.test(line) && y1 > 0) navTop = Math.min(navTop ?? Infinity, y1);
+    else if (/\bime\b|ITYPE_IME/.test(line) && y1 > 0) imeTop = Math.min(imeTop ?? Infinity, y1);
+  }
+  if (statusBottom == null || navTop == null) {
+    const stable = String(text || "").match(/mStable=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
+    if (stable) {
+      if (statusBottom == null) statusBottom = Number(stable[2]);
+      if (navTop == null && screen?.height && Number(stable[4]) < screen.height) navTop = Number(stable[4]);
+    }
+  }
+  return { statusBottom, navTop: navTop === Infinity ? null : navTop, imeTop: imeTop === Infinity ? null : imeTop };
+}
+
+/** Bounds of the first android.webkit.WebView in a `uiautomator dump` (device px). */
+export function parseWebViewBounds(xml) {
+  const m = String(xml || "").match(/class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!m) return null;
+  const [left, top, right, bottom] = m.slice(1).map(Number);
+  return { left, top, right, bottom };
+}
+
+/** "Physical size: 1080x2400\nOverride size: 1200x1920" -> the override when present. */
+export function parseWmSize(text) {
+  const over = String(text).match(/Override size:\s*(\d+)x(\d+)/);
+  const phys = String(text).match(/Physical size:\s*(\d+)x(\d+)/);
+  const m = over || phys;
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : null;
+}
+
+export function parseWmDensity(text) {
+  const over = String(text).match(/Override density:\s*(\d+)/);
+  const phys = String(text).match(/Physical density:\s*(\d+)/);
+  const m = over || phys;
+  return m ? Number(m[1]) : null;
+}
+
+/** "(com.google.android.webview, 113.0.5672.136)" from `dumpsys webviewupdate`. */
+export function parseWebViewVersion(text) {
+  const m = String(text).match(/Current WebView package \(name, version\):\s*\(([^,]+),\s*([^)]+)\)/);
+  return m ? { pkg: m[1].trim(), version: m[2].trim() } : null;
+}
+
+/** Issues for one screen result (from the in-page audit plus host checks). */
+export function screenIssues(screen, { desk, device }) {
+  const out = [];
+  const a = screen.audit;
+  if (screen.error) out.push({ kind: "load", detail: screen.error });
+  if (!a) return out;
+  const path = (() => {
+    try {
+      return new URL(a.url).pathname;
+    } catch {
+      return "";
+    }
+  })();
+  if (/ke-offline-page/.test(a.url || "")) out.push({ kind: "offline-page", detail: "bundled offline page shown instead of the site" });
+  if (desk !== "guest" && /^\/(fr\/)?(login|sign-in)/.test(path)) out.push({ kind: "signed-out", detail: `redirected to ${path}` });
+  if (a.errorText) out.push({ kind: "error-text", detail: a.errorText });
+  if (a.textLength < 30) out.push({ kind: "blank", detail: `only ${a.textLength} characters of text` });
+  if (a.overflowPx > 1) out.push({ kind: "h-overflow", detail: `page is ${a.overflowPx}px wider than the screen: ${a.overflowers.join(", ")}` });
+  if (a.statusOverlap?.length) out.push({ kind: "status-bar-overlap", detail: a.statusOverlap.join(", ") });
+  if (a.navOverlap?.length) out.push({ kind: "nav-bar-overlap", detail: a.navOverlap.join(", ") });
+  if (device?.expectLang && a.lang && !String(a.lang).toLowerCase().startsWith(device.expectLang)) {
+    out.push({ kind: "locale", detail: `device locale ${device.locale}, page lang="${a.lang}"` });
+  }
+  if (device?.rtl && a.dir !== "rtl") out.push({ kind: "rtl", detail: `dir="${a.dir || ""}" on an Arabic device` });
+  if (device?.dark && !a.dark) out.push({ kind: "dark-mode", detail: `system dark on, page prefers-color-scheme dark=${a.prefersDark}, theme=${a.theme || "-"}` });
+  if (screen.productionRequests?.length) out.push({ kind: "production-request", detail: screen.productionRequests.slice(0, 3).join(", ") });
+  return out;
+}
+
+export function keyboardIssues(kb) {
+  if (!kb || kb.skipped) return [];
+  if (kb.covered) return [{ kind: "keyboard-covers-input", detail: kb.detail || "focused field is under the keyboard" }];
+  if (kb.tapped && !kb.imeShown) return [{ kind: "keyboard-not-shown", detail: "tap on the field did not raise the keyboard" }];
+  return [];
+}
+
+/** Device x desk cell: "pass", or "N issues" with the kinds; JS/logcat errors are counted alongside. */
+export function deskCell(deskResult) {
+  if (!deskResult) return { text: "not run", issues: 0 };
+  const issues = [...(deskResult.issues || [])];
+  for (const s of deskResult.screens || []) issues.push(...(s.issues || []));
+  issues.push(...keyboardIssues(deskResult.keyboard));
+  const js = (deskResult.screens || []).reduce((n, s) => n + (s.consoleErrors?.length || 0), 0);
+  const kinds = [...new Set(issues.map((i) => i.kind))];
+  const base = issues.length ? `${issues.length} issue${issues.length === 1 ? "" : "s"} (${kinds.join(", ")})` : "pass";
+  const extra = [js ? `js ${js}` : "", deskResult.logcatErrors ? `logcat ${deskResult.logcatErrors}` : ""].filter(Boolean).join(", ");
+  return { text: extra ? `${base}; ${extra}` : base, issues: issues.length, kinds, js };
+}
+
+/**
+ * In-page audit. Serialised into Runtime.evaluate, so it must be self-contained.
+ * `insets` are CSS px of the WebView that sit under the status bar (top) and the nav bar (bottom).
+ */
+export function auditInPage(insets) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const doc = document.documentElement;
+  const describe = (el) => {
+    const id = el.id ? `#${el.id}` : "";
+    const cls = typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/).slice(0, 2).join(".")}` : "";
+    const label = (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    return `${el.tagName.toLowerCase()}${id}${cls}${label ? ` "${label}"` : ""}`;
+  };
+  const clipsX = (el) => {
+    for (let p = el.parentElement; p && p !== doc; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowX;
+      if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return true;
+    }
+    return false;
+  };
+  const visible = (el, r) => {
+    if (r.width < 2 || r.height < 2) return false;
+    const s = getComputedStyle(el);
+    return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05;
+  };
+  const all = Array.from(document.body ? document.body.querySelectorAll("*") : []);
+  const overflowers = [];
+  for (const el of all) {
+    if (overflowers.length >= 4) break;
+    const r = el.getBoundingClientRect();
+    if (r.right > vw + 1 && r.left < vw && visible(el, r) && !clipsX(el)) overflowers.push(`${describe(el)} right=${Math.round(r.right)}`);
+  }
+  const interactive = "a[href],button,input,select,textarea,[role=button],[role=tab],[role=link],h1,h2,h3";
+  const fixedAncestor = (el) => {
+    for (let p = el; p && p !== doc; p = p.parentElement) {
+      const pos = getComputedStyle(p).position;
+      if (pos === "fixed" || pos === "sticky") return true;
+    }
+    return false;
+  };
+  const statusOverlap = [];
+  const navOverlap = [];
+  const top = insets?.top || 0;
+  const bottom = insets?.bottom || 0;
+  if (top > 0 || bottom > 0) {
+    for (const el of document.querySelectorAll(interactive)) {
+      const r = el.getBoundingClientRect();
+      if (!visible(el, r)) continue;
+      if (top > 0 && r.top < top - 1 && r.bottom > 1 && (window.scrollY < 2 || fixedAncestor(el)) && statusOverlap.length < 4) {
+        statusOverlap.push(`${describe(el)} top=${Math.round(r.top)} under ${Math.round(top)}px status bar`);
+      }
+      if (bottom > 0 && r.bottom > vh - bottom + 1 && r.top < vh && fixedAncestor(el) && navOverlap.length < 4) {
+        navOverlap.push(`${describe(el)} bottom=${Math.round(r.bottom)} under ${Math.round(bottom)}px nav bar (viewport ${vh})`);
+      }
+    }
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+  document.body?.appendChild(probe);
+  const ps = getComputedStyle(probe);
+  const safeTop = parseFloat(ps.paddingTop) || 0;
+  const safeBottom = parseFloat(ps.paddingBottom) || 0;
+  probe.remove();
+  const text = (document.body?.innerText || "").trim();
+  const errorRe = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
+  const errHit = text.match(errorRe);
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const theme = doc.getAttribute("data-theme") || (doc.classList.contains("dark") ? "dark" : doc.classList.contains("light") ? "light" : "");
+  const bg = getComputedStyle(document.body || doc).backgroundColor;
+  const rgb = (bg.match(/\d+(\.\d+)?/g) || []).map(Number);
+  const darkBg = rgb.length >= 3 && (rgb[3] === undefined || rgb[3] > 0.5) && 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 90;
+  return {
+    url: location.href,
+    title: document.title,
+    lang: doc.getAttribute("lang") || "",
+    dir: doc.getAttribute("dir") || getComputedStyle(doc).direction,
+    navigatorLanguage: navigator.language,
+    prefersDark,
+    theme,
+    dark: theme === "dark" || darkBg,
+    vw,
+    vh,
+    dpr: window.devicePixelRatio,
+    rootFontPx: parseFloat(getComputedStyle(doc).fontSize),
+    bodyFontPx: parseFloat(getComputedStyle(document.body || doc).fontSize),
+    overflowPx: Math.max(0, doc.scrollWidth - vw),
+    overflowers,
+    safeTop,
+    safeBottom,
+    statusOverlap,
+    navOverlap,
+    textLength: text.length,
+    errorText: errHit ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ") : "",
+    native: Boolean(window.Capacitor?.isNativePlatform?.()),
+    ua: navigator.userAgent,
+  };
+}
