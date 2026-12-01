@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
-import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { explainCentreMoneySetting, listAccessibleDaycareIds } from "@/lib/server/centre-access";
 import { parentChargeQuote } from "@/lib/connect-payments";
 import { currentPeriod } from "@/lib/stripe-methods";
 import { storedFeeCents } from "@/lib/wiring/common";
@@ -234,14 +234,18 @@ export const saveNoticePeriod = createServerFn({ method: "POST" })
     if (!Number.isInteger(data.noticeDays) || data.noticeDays < 1 || data.noticeDays > 90) {
       return { ok: false as const, error: "notice" };
     }
+    const daycareId = data.daycareId;
+    if (!daycareId) return { ok: false as const, error: "centre" };
     const sql = await getSql();
-    const ids = await listAccessibleDaycareIds(sql, context.userId);
-    if (!ids.includes(data.daycareId)) return { ok: false as const, error: "centre" };
-    await sql`
+    const access = await explainCentreMoneySetting(sql, context.userId, daycareId);
+    if (!access.ok) return { ok: false as const, error: "centre" };
+    const saved = await sql<{ daycare_id: string }>`
       insert into daycare_notice_terms (daycare_id, notice_days)
-      values (${data.daycareId}, ${data.noticeDays})
+      select id, ${data.noticeDays} from daycares where id = ${daycareId}
       on conflict (daycare_id) do update set notice_days = excluded.notice_days, updated_at = now()
+      returning daycare_id
     `;
+    if (!saved[0]) return { ok: false as const, error: "centre" };
     return { ok: true as const };
   });
 

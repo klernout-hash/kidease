@@ -15,6 +15,7 @@ import {
   STAFF_AREA_DENIED,
   areaForWriteAction,
   decideBillsList,
+  decideCentreMoneySetting,
   decideStaffArea,
   type AreaDenial,
   type MemberAccess,
@@ -219,6 +220,12 @@ export async function explainStaffArea(
 ) {
   const actor = await centreActor(sql, userId, daycareId);
   return decideStaffArea({ ...actor, area, need });
+}
+
+/** Owner, or a manager with bills edit, at this centre. */
+export async function explainCentreMoneySetting(sql: Sql, userId: string, daycareId: string) {
+  const actor = await centreActor(sql, userId, daycareId);
+  return decideCentreMoneySetting(actor);
 }
 
 export async function assertStaffArea(
