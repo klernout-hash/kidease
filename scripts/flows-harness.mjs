@@ -123,6 +123,23 @@ export async function seed(context, base, body) {
   throw new Error(`seed ${JSON.stringify(body)} failed: ${last}`);
 }
 
+/** A visitor who already answered the cookie question (essential only), so the bar never covers a button. */
+export async function quietConsent(context) {
+  await context.addInitScript(() => {
+    try {
+      window.localStorage.setItem("kidease-analytics-consent", "denied");
+    } catch {
+      /* blocked */
+    }
+  });
+}
+
+export async function shot(page, name) {
+  const dir = join(root, "artifacts/flows");
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: join(dir, `${name}.png`), fullPage: false }).catch(() => undefined);
+}
+
 export async function dismissCookies(page) {
   const banner = page.locator("[data-ke=cookie-consent]");
   if (await banner.count().catch(() => 0)) {

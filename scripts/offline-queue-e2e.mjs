@@ -13,7 +13,7 @@
  *   node scripts/offline-queue-e2e.mjs
  */
 import playwright from "playwright";
-import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, quietConsent, reporter, shot, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const r = reporter("offline-queue-e2e");
@@ -51,6 +51,8 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 try {
   const providerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-CA" });
   const parentCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-CA" });
+  await quietConsent(providerCtx);
+  await quietConsent(parentCtx);
   await providerCtx.addInitScript(FAKE_OFFLINE);
   await parentCtx.addInitScript(FAKE_OFFLINE);
   await seed(parentCtx, base, { role: "parent" });
@@ -134,7 +136,25 @@ try {
   await spa("/inbox");
   const copy = await parent.locator("[data-ke=offline-copy]").first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   const copyText = copy ? await parent.locator("[data-ke=offline-copy]").first().innerText() : "";
-  r.check("messages: offline shows the last saved list with its time", copy && /last saved|enregistr/i.test(copyText), copyText || `${parent.url()} ${(await parent.locator("body").innerText().catch(() => "")).slice(0, 200)}`);
+  let keys = "";
+  if (!copy) {
+    await shot(parent, "offline-messages");
+    keys = await parent
+      .evaluate(
+        () =>
+          new Promise((res) => {
+            const open = indexedDB.open("kidease-offline", 1);
+            open.onsuccess = () => {
+              const req = open.result.transaction("kv").objectStore("kv").getAllKeys();
+              req.onsuccess = () => res(JSON.stringify(req.result));
+              req.onerror = () => res("keys-error");
+            };
+            open.onerror = () => res("open-error");
+          }),
+      )
+      .catch((err) => String(err));
+  }
+  r.check("messages: offline shows the last saved list with its time", copy && /last saved|enregistr/i.test(copyText), copyText || `idb=${keys} ${parent.url()} ${(await parent.locator("body").innerText().catch(() => "")).slice(0, 200)}`);
   const parentBanner = await parent.locator("[data-ke=offline-banner]").count();
   r.check("banner: parent sees the offline banner too", parentBanner > 0);
   await goOnline(parentCtx, parent);

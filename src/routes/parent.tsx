@@ -30,8 +30,11 @@ import { useCopy } from "@/lib/use-copy";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
-const loadParentDesk = () => import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk }));
-const ParentDesk = lazy(loadParentDesk);
+const ParentDesk = lazy(() =>
+  import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk })),
+);
+/** Same module as the lazy desk above; Vite fetches it once. */
+const loadParentDesk = () => import("@/components/parent-desk");
 
 /**
  * Perf (mobile LCP): while the session check runs, fetch the desk chunk too,

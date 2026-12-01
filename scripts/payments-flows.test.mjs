@@ -278,3 +278,13 @@ test("bill alerts: Paid, failed and confirm-payment reach the bell", async () =>
   assert.match(server, /projectFromBills\(sql, userId\)/);
   assert.match(server, /if \(state === "requires_action" && !parent\) continue;/);
 });
+
+test("CSP lets Stripe Connect embedded payouts load (connect.js and its frames)", async () => {
+  const { buildContentSecurityPolicy } = await import("./csp.mjs");
+  const policy = buildContentSecurityPolicy("dGVzdG5vbmNl");
+  const directive = (name) => policy.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name} `)) || "";
+  assert.match(directive("script-src-elem"), /https:\/\/connect-js\.stripe\.com/);
+  assert.match(directive("script-src"), /https:\/\/connect-js\.stripe\.com/);
+  assert.match(directive("frame-src"), /https:\/\/connect-js\.stripe\.com/);
+  assert.match(directive("frame-src"), /https:\/\/js\.stripe\.com/);
+});

@@ -17,7 +17,7 @@
  */
 import playwright from "playwright";
 import { createStripeDouble, signStripeEvent, stripeEvent } from "./stripe-double.mjs";
-import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, stubStripeInBrowser, waitForText, waitHydrated } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, quietConsent, reporter, shot, seed, startLoopbackPreview, stubStripeInBrowser, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const WEBHOOK_SECRET = "whsec_e2e_loopback_double_only";
@@ -88,6 +88,8 @@ const findings = {};
 try {
   const providerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-CA" });
   const parentCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-CA" });
+  await quietConsent(providerCtx);
+  await quietConsent(parentCtx);
   const blockedProvider = await stubStripeInBrowser(providerCtx);
   const blockedParent = await stubStripeInBrowser(parentCtx);
   await seed(parentCtx, base, { role: "parent", payments: true });
@@ -111,6 +113,7 @@ try {
     .then(() => true)
     .catch(() => false);
   const alertText = await provider.locator("[data-ke=connect-payouts] [role=alert]").innerText().catch(() => "");
+  if (!embedded || alertText) await shot(provider, "payouts");
   r.check("payouts: embedded onboarding loads with no error", embedded && !alertText, alertText);
   const [account] = [...double.state.accounts.values()];
   r.check("payouts: one connected account created", Boolean(account), `${double.state.accounts.size} accounts`);
@@ -223,9 +226,12 @@ try {
   r.check("wallet: card form mounts from a SetupIntent", mounted && double.state.calls.some((c) => c.path === "/setup_intents" && c.method === "POST"));
   const customer = [...double.state.customers.keys()].pop();
   if (customer) double.saveCard(customer, "4242");
-  await parent.locator("[data-ke=wallet-add-form] button[type=submit]").click().catch(() => undefined);
+  const saveCard = parent.locator("[data-ke=wallet-add-form] button[type=submit]");
+  await waitHydrated(saveCard);
+  await saveCard.click().catch(() => undefined);
   const row = await waitForText(parent, /visa ···· 4242/i, 20000);
-  r.check("wallet: saved card shows in the wallet", row.ok, row.text.slice(0, 200));
+  if (!row.ok) await shot(parent, "wallet");
+  r.check("wallet: saved card shows in the wallet", row.ok, `${customer || "no customer"} ${row.text.slice(0, 300)}`);
 
   await parent.goto(`${base}/pay/bill/${BILLS.wallet.id}`, { waitUntil: "domcontentloaded" });
   const payButton = parent.getByRole("button", { name: /^(Pay now|Payer maintenant|Payer)\s*·/ });

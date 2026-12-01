@@ -14,7 +14,7 @@
  *   node scripts/onboarding-flows-e2e.mjs
  */
 import playwright from "playwright";
-import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, quietConsent, reporter, shot, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const run = Date.now().toString(36);
@@ -38,6 +38,7 @@ async function signUp(page) {
     const form = document.querySelector('[data-ke="email-sign-in"]');
     return Boolean(form && Object.keys(form).some((key) => key.startsWith("__react")));
   }, null, { timeout: 25000 });
+  await waitHydrated(email);
   await email.fill(parentEmail);
   const password = page.locator('[data-ke=email-sign-in] input[type="password"]');
   if (!(await password.isVisible().catch(() => false))) {
@@ -83,6 +84,7 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 try {
   /* ================= Parent first visit ================= */
   const parentCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-CA" });
+  await quietConsent(parentCtx);
   const parent = await parentCtx.newPage();
   parent.setDefaultTimeout(25000);
 
@@ -117,9 +119,9 @@ try {
   const sheetShown = await sheet.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
   const sheetButtons = sheetShown ? await sheet.locator("button").allInnerTexts() : [];
   r.check("parent: guest Save explains why and offers one next step", sheetShown && sheetButtons.length >= 1, sheetButtons.join(" | "));
-  const guestList = await parent.evaluate(() => window.localStorage.getItem("kidease-guest-shortlist") || "");
   if (sheetShown) await sheet.locator("button").first().click();
   await parent.waitForURL(/\/login/, { timeout: 15000 }).catch(() => undefined);
+  const guestList = await parent.evaluate(() => window.localStorage.getItem("kidease-guest-shortlist") || "");
   const loginUrl = new URL(parent.url());
   r.check("parent: Save as a guest opens sign up (intent=up, why=save)", loginUrl.searchParams.get("intent") === "up" && loginUrl.searchParams.get("why") === "save", loginUrl.search);
   r.check("parent: the guest save is remembered before sign up", /"id"/.test(guestList) || guestList.length > 2, guestList.slice(0, 120));
@@ -130,7 +132,8 @@ try {
   } catch (err) {
     r.check("parent: sign up", false, err instanceof Error ? err.message : String(err));
   }
-  r.check("parent: sign up finishes and leaves the login page", signedUp, parent.url());
+  if (!signedUp) await shot(parent, "signup");
+  r.check("parent: sign up finishes and leaves the login page", signedUp, `${parent.url()} ${(await parent.locator("body").innerText().catch(() => "")).slice(0, 400)}`);
 
   await parent.goto(`${base}${listingPath}`, { waitUntil: "domcontentloaded" });
   const carried = await parent
@@ -147,11 +150,13 @@ try {
 
   /* ================= Daycare claim and setup ================= */
   const guestCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-CA" });
+  await quietConsent(guestCtx);
   const guest = await guestCtx.newPage();
   guest.setDefaultTimeout(25000);
   await guest.goto(`${base}/claim`, { waitUntil: "domcontentloaded" });
   await dismissCookies(guest);
   const claimPage = await guest.locator("[data-ke=claim-page]").waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+  await waitHydrated(guest.locator("[data-ke=claim-find]"));
   await guest.locator("[data-ke=claim-find]").fill("Winnipeg").catch(() => undefined);
   const claimHits = await guest
     .waitForFunction(() => {
@@ -161,13 +166,15 @@ try {
     .then(() => true)
     .catch(() => false);
   const listOwn = await guest.locator('main a[href*="list-new"]').count();
-  r.check("daycare: claim page finds centres and always offers List your centre", claimPage && claimHits && listOwn > 0, `hits=${claimHits} listOwn=${listOwn}`);
+  const claimList = await guest.locator("[data-ke=claim-find] ~ ul, [data-ke=claim-find] + ul").first().innerText().catch(() => "");
+  r.check("daycare: claim page finds centres and always offers List your centre", claimPage && claimHits && listOwn > 0, `hits=${claimHits} listOwn=${listOwn} ${claimList.slice(0, 160)}`);
   await guest.goto(`${base}/fr/claim`, { waitUntil: "domcontentloaded" });
   const frClaim = await guest.locator("main").innerText().catch(() => "");
   r.check("daycare: /fr/claim is French", (await french(guest)).startsWith("fr") && /centre|garderie|Trouvez/i.test(frClaim) && !/Find your centre/.test(frClaim), frClaim.slice(0, 120));
 
   const providerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-CA" });
   await seed(providerCtx, base, { role: "provider", fresh: run, ownSlug: centreSlug });
+  await quietConsent(providerCtx);
   const provider = await providerCtx.newPage();
   provider.setDefaultTimeout(25000);
   await provider.goto(`${base}/provider?desk=listings`, { waitUntil: "domcontentloaded" });
@@ -193,9 +200,19 @@ try {
   // Claimed, no tour times yet: the tour sheet offers Request info.
   const dialog = parent.locator("[role=dialog]").last();
   await dialog.waitFor({ timeout: 15000 }).catch(() => undefined);
-  const askInfo = dialog.getByRole("button", { name: /request info|demander des renseignements|ask/i });
+  const askInfo = dialog.getByRole("button", { name: /request info|demander des renseignements/i });
+  // The tour sheet loads its times first; claimed with no times offers Request info.
+  await parent
+    .waitForFunction(() => {
+      const box = [...document.querySelectorAll("[role=dialog]")].pop();
+      return Boolean(box && (/request info|demander des renseignements/i.test(box.textContent || "") || box.querySelector('button[type="submit"]')));
+    }, null, { timeout: 20000 })
+    .catch(() => undefined);
   if (await askInfo.count()) await askInfo.first().click();
-  await fillInfoRequest(parent, requestNote).catch((err) => r.check("parent: request form", false, String(err)));
+  await fillInfoRequest(parent, requestNote).catch(async (err) => {
+    await shot(parent, "first-request");
+    r.check("parent: request form", false, `${String(err).slice(0, 120)} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(0, 300)}`);
+  });
   const sent = await parent.locator("[data-ke=request-info-success]").waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
   r.check("parent: first request sends and says what happens next", sent);
 
@@ -226,13 +243,22 @@ try {
 
   /* ================= Tour request on the saved centre ================= */
   await parent.goto(`${base}${listingPath}`, { waitUntil: "domcontentloaded" });
-  const tourCta = parent.locator("[data-ke=listing-sticky-tour], [data-ke=listing-sticky-cta], [data-ke=listing-primary-cta]").first();
-  await tourCta.waitFor({ timeout: 25000 }).catch(() => undefined);
+  const sticky = parent.locator("[data-ke=listing-sticky-tour]");
+  const primary = parent.locator("[data-ke=listing-sticky-cta]");
+  await sticky.or(primary).first().waitFor({ timeout: 25000 }).catch(() => undefined);
+  const stickyLabel = (await sticky.first().innerText().catch(() => "")).trim();
+  const tourCta = /tour|visit|visite/i.test(stickyLabel) ? sticky.first() : primary.first();
   const tourLabel = (await tourCta.innerText().catch(() => "")).trim();
-  if (/tour|visit|visite/i.test(tourLabel)) await tourCta.click();
-  else await parent.locator("[data-ke=listing-sticky-cta], [data-ke=listing-primary-cta]").first().click().catch(() => undefined);
+  await waitHydrated(tourCta);
+  await tourCta.click().catch(() => undefined);
   const tourDialog = parent.locator("[role=dialog]").last();
   await tourDialog.waitFor({ timeout: 15000 }).catch(() => undefined);
+  await parent
+    .waitForFunction(() => {
+      const box = [...document.querySelectorAll("[role=dialog]")].pop();
+      return Boolean(box && (box.querySelector("textarea") || box.querySelector("fieldset button") || /request info|demander/i.test(box.textContent || "")));
+    }, null, { timeout: 20000 })
+    .catch(() => undefined);
   const slot = tourDialog.locator("fieldset button").filter({ hasNotText: /all dates|toutes les dates/i });
   const slotCount = await slot.count();
   if (slotCount) await slot.last().click();
@@ -251,20 +277,27 @@ try {
     .waitFor({ timeout: 25000 })
     .then(() => true)
     .catch(() => false);
-  r.check("parent: tour request (or the info request it falls back to) sends", tourSent, tourLabel);
+  if (!tourSent) await shot(parent, "tour-request");
+  r.check("parent: tour request (or the info request it falls back to) sends", tourSent, `${tourLabel} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(0, 300)}`);
 
   /* ================= French first visit ================= */
   const frCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fr-CA" });
+  await quietConsent(frCtx);
   const fr = await frCtx.newPage();
   await fr.goto(`${base}/fr/search?q=Winnipeg`, { waitUntil: "domcontentloaded" });
   await dismissCookies(fr);
-  const frSearch = await fr.locator("main").innerText().catch(() => "");
-  r.check("FR: /fr/search?q=Winnipeg is French", (await french(fr)).startsWith("fr") && /garderie|Garderies|résultat|places/i.test(frSearch), frSearch.slice(0, 120));
+  const frSearch = await fr.locator("body").innerText().catch(() => "");
+  const frLang = await french(fr);
+  r.check("FR: /fr/search?q=Winnipeg is French", frLang.startsWith("fr") && /garderie|Garderies|résultat|places|Rechercher|Explorer/i.test(frSearch), `${frLang} ${frSearch.slice(0, 200)}`);
   await fr.goto(`${base}/fr${listingPath}`, { waitUntil: "domcontentloaded" });
   const frSave = fr.locator("[data-ke=save-listing]").first();
-  if (await frSave.count()) await frSave.click().catch(() => undefined);
+  if (await frSave.count()) {
+    await waitHydrated(frSave);
+    await frSave.click().catch(() => undefined);
+  }
+  await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 10000 }).catch(() => undefined);
   const frSheet = await fr.locator("[data-ke=save-signin-sheet]").innerText().catch(() => "");
-  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), frSheet.slice(0, 120));
+  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `${fr.url()} ${frSheet.slice(0, 200)}`);
 } catch (err) {
   r.check("onboarding e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {

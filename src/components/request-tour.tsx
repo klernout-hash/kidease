@@ -204,6 +204,7 @@ export function RequestTourSheet({ daycare, open, unclaimed = false, onClose, on
     return (
       <RequestSentDialog
         kind="tour"
+        data-ke="request-tour-success"
         listingName={name}
         city={daycare.city}
         photo={requestSentThumb(daycare.photos)}
