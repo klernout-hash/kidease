@@ -1,3 +1,4 @@
+import { isDemoWorkspaceEmail } from "@/lib/demo-account";
 import { useEffect } from "react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { isInternalQaTraffic } from "@/lib/internal-qa";
@@ -63,7 +64,8 @@ export function PostHogBoot({ captureExceptions = false }: { captureExceptions?:
 
   useEffect(() => {
     if (isPending) return;
-    if (user && isStoreReviewerEmail(user.primaryEmail)) {
+    // Store-review and Admin > Demo workspace accounts stay out of product analytics.
+    if (user && (isStoreReviewerEmail(user.primaryEmail) || isDemoWorkspaceEmail(user.primaryEmail))) {
       quietPostHogForStoreReviewer();
       return;
     }

@@ -54,6 +54,11 @@ export async function sendWebPushToUser(
   }
   const userId = String(input.userId || "").trim();
   if (!userId) return { sent: 0, failed: 0, removed: 0, skipped: true, reason: "no_user" };
+  // Admin > Demo workspace accounts never get a real push. The bell still shows.
+  const { isDemoUserId } = await import("./demo-recipients");
+  if (await isDemoUserId(userId).catch(() => false)) {
+    return { sent: 0, failed: 0, removed: 0, skipped: true, reason: "demo" };
+  }
   const sql = await getSql();
   const rows = await sql<SubRow>`
     select id, endpoint, p256dh, auth_key

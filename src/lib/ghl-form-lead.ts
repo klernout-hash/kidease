@@ -18,6 +18,7 @@ import {
   resolveGhlApiTarget,
   type FetchImpl,
 } from "./ghl-api.ts";
+import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { GHL_QA_TEST_TAG, ghlIntakeEnabled } from "./ghl-intake.ts";
 import { ghlLeadPushEnabled, isQaGhlLead } from "./ghl-lead-push.ts";
 import { runtimeProcessEnv, type EnvMap } from "./runtime-env.ts";
@@ -41,7 +42,7 @@ export type GhlFormKey = (typeof GHL_FORM_KEYS)[number];
 /** Forms that also open a KidEase Site → Support card. */
 export const GHL_SUPPORT_FORMS: readonly GhlFormKey[] = ["contact", "help", "report"];
 
-export type GhlFormSkipReason = "flag-off" | "intake-off" | "no-api-token" | "no-email";
+export type GhlFormSkipReason = "flag-off" | "intake-off" | "no-api-token" | "no-email" | "demo-account";
 export type GhlSupportOpportunity = "created" | "exists" | "skipped-no-pipeline" | "failed" | "none";
 
 export type GhlFormLeadResult =
@@ -109,6 +110,8 @@ export async function postGhlFormLead(input: {
   /** Short card title for a support opportunity. Never the message body. */
   subject?: string | null;
   isTest?: boolean;
+  /** Admin > Demo workspace account. Never sent to the CRM. */
+  isDemo?: boolean;
   env?: EnvMap;
   fetchImpl?: FetchImpl;
   onSkip?: (reason: string) => void;
@@ -133,6 +136,10 @@ export async function postGhlFormLead(input: {
     if (!email) {
       input.onSkip?.("no-email");
       return { ok: true, skipped: true, reason: "no-email" };
+    }
+    if (input.isDemo === true || isDemoWorkspaceEmail(email)) {
+      input.onSkip?.("demo-account");
+      return { ok: true, skipped: true, reason: "demo-account" };
     }
     const fetchImpl = input.fetchImpl ?? fetch;
     const locationId = resolveGhlApiTarget("parent", env).locationId;

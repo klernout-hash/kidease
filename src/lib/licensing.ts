@@ -98,10 +98,9 @@ export function pinFeeLabel(
   locale: Locale,
   moneyFn: (n: number, locale: Locale) => string,
 ) {
+  // A province-wide program rate is not this centre's fee. Pills come from listingSubsidy.
+  void province;
   if (live && fromPrice > 0) return moneyFn(fromPrice, locale);
-  if (cwelccKind(province) === "qc") return "$9.65";
-  if (cwelccKind(province) === "ab") return "$15";
-  if (cwelccKind(province) === "typical") return "$10";
   return "—";
 }
 
