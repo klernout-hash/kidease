@@ -17,6 +17,7 @@ const SKIP: Record<string, string> = {
   tl: "Lumaktaw sa pangunahing nilalaman",
   it: "Vai al contenuto principale",
   de: "Zum Hauptinhalt springen",
+  hi: "मुख्य सामग्री पर जाएँ",
 };
 
 function flagOn(raw: string | undefined): boolean {

@@ -129,7 +129,7 @@ test("Alexa spots and messages", async () => {
   assert.match(parentMsgs.response.outputSpeech.text, /daycare staff/);
 });
 
-test("Kiosk copy covers all 10 locales and PIN rules", () => {
+test("Kiosk copy covers every offered locale and PIN rules", () => {
   for (const l of SHIPPED_LOCALES) assert.ok(KIOSK_COPY[l], l);
   assert.ok(validPin("1234"));
   assert.equal(validPin("12"), false);

@@ -178,9 +178,9 @@ test("a child photo needs consent and a signed private link", () => {
   assert.match(src("src/lib/server/learning-stories.ts"), /do not take photos/);
 });
 
-test("every curriculum string exists in all 10 menu languages", () => {
+test("every curriculum string exists in every menu language", () => {
   const locales = curriculumLocaleList();
-  assert.deepEqual([...locales], ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de"]);
+  assert.deepEqual([...locales], ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi"]);
   const english = flattenCurriculumLocale("en");
   const keys = Object.keys(english);
   assert.ok(keys.length > 200);

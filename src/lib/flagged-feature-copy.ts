@@ -558,7 +558,57 @@ const de: FeatureCopy = {
   taxDays: "Betreuungstage in der Akte",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de };
+const hi: FeatureCopy = {
+  spotsTitle: "खाली जगहें",
+  spotsLead: "किसी एक आयु समूह के लिए कितनी जगहें खाली हैं, पोस्ट करें। जिन परिवारों ने यह केंद्र सहेजा है या प्रतीक्षा सूची में शामिल हुए हैं, वे पहले से चालू अलर्ट के ज़रिए इसके बारे में जान सकते हैं।",
+  spotsAge: "आयु समूह",
+  spotsCount: "खाली जगहें",
+  spotsPost: "खाली जगहें पोस्ट करें",
+  spotsPosted: "खाली जगहें सहेजी गईं।",
+  spotsOffer: "अगले परिवार को पेशकश करें",
+  spotsOff: "उम्र के अनुसार खाली जगहें बंद हैं।",
+  infant: "शिशु",
+  toddler: "छोटा बच्चा",
+  preschool: "प्रीस्कूल",
+  centre: "केंद्र",
+  help: "मदद",
+  checkTitle: "चेक इन और चेक आउट",
+  checkLead: "आने या ले जाने का समय सहेजें। अगर माता-पिता ने पहले से ले जाने वाले लोगों के नाम दिए हैं, तो दरवाज़े पर आया व्यक्ति उस सूची में होना चाहिए।",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "ले जाने वाला व्यक्ति",
+  checkSaved: "सहेजा गया।",
+  checkEmpty: "इस खाते पर अभी कोई नामांकित बच्चा नहीं।",
+  checkHistory: "चेक-इन इतिहास",
+  checkHistoryLead: "इस केंद्र द्वारा आपके बच्चे के लिए सहेजे गए समय।",
+  checkNone: "अभी कोई चेक-इन नहीं।",
+  arrived: "आ गया",
+  left: "ले जाया गया",
+  inboxNoThread: "इस अनुरोध की अभी कोई बातचीत नहीं है। अनुरोध खोलें।",
+  inboxSeeRequests: "अनुरोध देखें",
+  taxTitle: "टैक्स रसीदें",
+  taxLead: "KidEase एक साल के भुगतान हुए बिलों को जोड़ता है। यह कोई फीस नहीं गढ़ता।",
+  taxYear: "साल",
+  taxEmpty: "इस साल कोई भुगतान हुआ बिल नहीं।",
+  taxUnavailable: "हम भुगतान हुए बिल पढ़ नहीं सके। फिर से कोशिश करें।",
+  taxTooMany: "यहाँ जोड़ने के लिए भुगतान हुए बिल बहुत ज़्यादा हैं।",
+  taxAmount: "KidEase में भुगतान",
+  taxPeriod: "अवधि",
+  taxBills: "भुगतान हुए बिल",
+  taxChild: "बच्चा",
+  taxChildMissing: "इन बिलों पर बच्चे का नाम नहीं है।",
+  taxCentre: "केंद्र",
+  taxDownloadOntario: "ओंटारियो रसीद डाउनलोड करें",
+  taxDownloadFederal: "संघीय रसीद डाउनलोड करें",
+  taxDownloadRl24: "क्यूबेक RL-24 डाउनलोड करें",
+  taxSaved: "रसीद डाउनलोड हुई।",
+  taxNone: "वह रसीद तैयार नहीं है। भुगतान की कोई कुल राशि नहीं है।",
+  taxNote: "खाली पंक्तियाँ वे तथ्य हैं जो हमारे पास नहीं हैं। KidEase टैक्स क्रेडिट तय नहीं करता।",
+  taxReceiptFor: "रसीद इनके लिए",
+  taxDays: "दर्ज देखभाल के दिन",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

@@ -188,8 +188,8 @@ test("tax receipts sum paid invoices only and build both PDFs", () => {
   assert.doesNotMatch(server, /daycare_fee_invoices|sendTransactionalMail|notifyConsentedUserSms|infant_monthly/);
 });
 
-test("the four features have copy in all 10 languages", () => {
-  assert.equal(SHIPPED_LOCALES.length, 10);
+test("the four features have copy in every offered language", () => {
+  assert.equal(SHIPPED_LOCALES.length, 11);
   const english = featureCopy("en");
   for (const code of SHIPPED_LOCALES) {
     const pack = featureCopy(code);

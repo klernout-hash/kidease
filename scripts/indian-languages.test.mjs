@@ -40,7 +40,10 @@ function fakeDocument() {
 }
 
 test("all ten Indian languages are registered with a native-script label and a Canadian tag", () => {
-  assert.deepEqual([...PENDING_LOCALES].sort(), Object.keys(INDIAN).sort());
+  // Each Indian language is either still pending or shipped with a full pack, never both.
+  const shippedIndian = SHIPPED_LOCALES.filter((code) => code in INDIAN);
+  assert.deepEqual([...PENDING_LOCALES, ...shippedIndian].sort(), Object.keys(INDIAN).sort());
+  for (const code of PENDING_LOCALES) assert.equal(isShippedLocale(code), false, `${code} is pending and shipped`);
   for (const [code, { script }] of Object.entries(INDIAN)) {
     const meta = LANGUAGES.find((lang) => lang.code === code);
     assert.ok(meta, code);
@@ -81,6 +84,15 @@ test("English stays the default; a pending language reads English until its pack
     assert.equal(isExtraLocale(code), false, code);
     assert.equal(languageMeta(code).code, code);
   }
+});
+
+test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("hi"), true);
+  assert.equal(isExtraLocale("hi"), true);
+  assert.equal(PENDING_LOCALES.includes("hi"), false);
+  assert.equal(localeFromPreference("hi"), "hi");
+  assert.equal(localeTag("hi"), "hi-CA");
+  assert.equal(localeFromPreference(null), "en");
 });
 
 test("a language is offered only with a complete pack and a chunk marker", () => {
