@@ -20,6 +20,8 @@ import {
   inboxNotificationHref,
   isAllowedNotificationHref,
   isNotificationKind,
+  isoOrNull,
+  isoTime,
   isNotificationTitleKey,
   leadNotificationHref,
   leadTitleKey,
@@ -106,7 +108,7 @@ async function projectFromLeads(sql: Sql, userId: string): Promise<ProjectedNoti
       }),
       href: leadNotificationHref({ audience, conversationId: row.conversation_id }),
       sourceKey: notificationSourceKey(kind, row.id, `${audience}:${row.status}`),
-      createdAt: String(row.updated_at || row.created_at),
+      createdAt: isoTime(row.updated_at || row.created_at),
       daycareName: row.daycare_name,
       status: row.status,
     }];
@@ -144,7 +146,7 @@ async function projectFromTours(sql: Sql, userId: string): Promise<ProjectedNoti
     titleKey: "notifTourUpdated" as const,
     href: leadNotificationHref({ audience: "parent", conversationId: row.conversation_id }),
     sourceKey: notificationSourceKey("tour", row.id, `parent:${row.status}:${tourSlotKey(row.preferred_times)}`),
-    createdAt: String(row.responded_at || row.created_at),
+    createdAt: isoTime(row.responded_at || row.created_at),
     daycareName: row.daycare_name,
     status: row.status === "accepted" ? "confirmed" : row.status === "pending" ? "rescheduled" : row.status,
   }));
@@ -179,7 +181,7 @@ async function projectFromClaims(
     titleKey: claimTitleKey(row.status, "provider"),
     href: claimNotificationHref("provider"),
     sourceKey: notificationSourceKey("claim", row.id, row.status),
-    createdAt: String(row.reviewed_at || row.created_at),
+    createdAt: isoTime(row.reviewed_at || row.created_at),
     daycareName: row.daycare_name,
     status: row.status,
   }));
@@ -206,7 +208,7 @@ async function projectFromClaims(
       titleKey: "notifAdminClaim",
       href: claimNotificationHref("admin"),
       sourceKey: notificationSourceKey("admin_queue", row.id, row.status),
-      createdAt: String(row.created_at),
+      createdAt: isoTime(row.created_at),
       daycareName: row.daycare_name,
       status: row.status,
     });
@@ -264,8 +266,8 @@ async function projectFromInbox(sql: Sql, userId: string): Promise<ProjectedNoti
     titleKey: "notifInbox",
     href: inboxNotificationHref(row.conversation_id, row.parent_user_id === userId ? "family" : "centre"),
     sourceKey: notificationSourceKey("inbox", "message", row.id),
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.name,
     status: null,
   }));
@@ -305,8 +307,8 @@ async function projectFromSearchAlerts(sql: Sql, userId: string): Promise<Projec
     titleKey: "notifSearchAlert",
     href: searchAlertHref(row.link_path),
     sourceKey: notificationSourceKey("search_alert", row.id),
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.title,
     status: row.read_at ? "read" : "unread",
   }));
@@ -350,7 +352,7 @@ async function projectFromReplySla(sql: Sql, isAdmin: boolean): Promise<Projecte
     titleKey: "notifReplyOverdue" as const,
     href: "/admin",
     sourceKey: notificationSourceKey("admin_queue", row.id, "reply_sla"),
-    createdAt: String(row.created_at),
+    createdAt: isoTime(row.created_at),
     daycareName: row.daycare_name,
     status: "reply_sla",
   }));
@@ -374,7 +376,7 @@ async function projectFromAlertOutbox(sql: Sql, userId: string): Promise<Project
     dedupe_key: string | null;
     title: string;
     href: string;
-    sent_at: string;
+    sent_at: string | Date;
   }>`
     select id, category, dedupe_key, title, href, coalesce(sent_at, created_at) as sent_at
     from notification_outbox
@@ -393,7 +395,7 @@ async function projectFromAlertOutbox(sql: Sql, userId: string): Promise<Project
         titleKey: "notifCustomerAlert" as const,
         href,
         sourceKey: notificationSourceKey("customer_alert", row.id, row.category),
-        createdAt: String(row.sent_at),
+        createdAt: isoTime(row.sent_at),
         daycareName: row.title,
         status: row.category,
       },
@@ -428,8 +430,8 @@ async function projectFromRoleInbox(sql: Sql, userId: string): Promise<Projected
         titleKey: "notifCustomerAlert" as const,
         href,
         sourceKey: notificationSourceKey("customer_alert", row.id, "role_inbox"),
-        createdAt: String(row.created_at),
-        readAt: row.read_at ? String(row.read_at) : null,
+        createdAt: isoTime(row.created_at),
+        readAt: isoOrNull(row.read_at),
         daycareName: row.title,
         status: "notice",
       },
@@ -467,8 +469,8 @@ async function persistProjected(sql: Sql, userId: string, rows: ProjectedNotific
     source_key: row.sourceKey,
     daycare_name: row.daycareName ?? null,
     status: row.status ?? null,
-    created_at: row.createdAt,
-    read_at: row.readAt ?? null,
+    created_at: isoTime(row.createdAt),
+    read_at: isoOrNull(row.readAt),
   }));
   await sql`
     insert into user_notifications (
@@ -507,8 +509,8 @@ function mapRow(row: {
     titleKey: row.title_key,
     href: row.href,
     sourceKey: row.source_key,
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.daycare_name,
     status: row.status,
   };

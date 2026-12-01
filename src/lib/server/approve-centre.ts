@@ -365,7 +365,9 @@ export async function runApproval(
           vars: { name: row.name, status: "approved" },
           href: "/provider",
           dedupeKey: `claim-approved:${row.id}:${owner.userId}`,
-          emailFallback: true,
+          // decideCentre already mails the claimant the approval in their language.
+          // A fallback here sent a second, English-only copy.
+          emailFallback: false,
         });
       }),
     );
