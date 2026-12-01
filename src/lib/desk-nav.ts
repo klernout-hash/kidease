@@ -65,6 +65,7 @@ export const DESK_NAV: Record<DeskId, DeskItem[]> = {
     { id: "ai", label: "AI usage", hint: "Calls, cost, failures", labelKey: "adminNavAi", hintKey: "adminNavAiHint", href: "/admin-ai" },
     { id: "features", label: "Features", hint: "On, off, or a split", labelKey: "adminNavFeatures", hintKey: "adminNavFeaturesHint", href: "/admin/features" },
     { id: "outbound", label: "Outbound safety", hint: "Switches, daily limits, test mode", labelKey: "adminNavOutbound", hintKey: "adminNavOutboundHint", href: "/admin/outbound" },
+    { id: "demo", label: "Demo workspace", hint: "Load or reset client demo data", labelKey: "adminNavDemo", hintKey: "adminNavDemoHint", href: "/admin/demo" },
     // Admin desk test #35: these three already live on the Daycares tab. Kyle only (admin desk guard).
     { id: "site-tools", label: "Site tools", hint: "QA listings toggle, site health, location checker", href: "/admin", search: { tab: "daycares", stat: "all" } },
     { id: "email-health", label: "Email health", hint: "Bounces and suppressed addresses", labelKey: "adminNavEmailHealth", href: "/admin-email-health" },
@@ -516,7 +517,7 @@ export const DESK_GROUPS: Record<DeskId, DeskGroup[]> = {
     { id: "listings-data", label: "Listings data", labelKey: "navListingsData", itemIds: ["daycares", "incomplete", "winnipeg", "vacancies", "ranking", "qc-home"] },
     { id: "support", label: "Support", labelKey: "support", itemIds: ["support", "support-inbox", "triage"] },
     { id: "people", label: "People and money", labelKey: "navPeopleMoney", itemIds: ["money", "quickbooks", "payroll", "subsidy-tool", "contracts", "government"] },
-    { id: "system", label: "System", labelKey: "navSystem", itemIds: ["site-tools", "activity", "ai", "features", "outbound", "email-health", "chat"] },
+    { id: "system", label: "System", labelKey: "navSystem", itemIds: ["site-tools", "activity", "ai", "features", "outbound", "demo", "email-health", "chat"] },
     { id: "account", label: "Account", labelKey: "account", itemIds: ["profile", "appearance", "delete"] },
     { id: "settings", label: "Settings", labelKey: "settings", itemIds: ["notify-prefs", "security", "email-sms"] },
   ],

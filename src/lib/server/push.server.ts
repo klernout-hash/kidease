@@ -36,6 +36,11 @@ export async function sendPushNotification(input: {
   if (!pushEnabled()) {
     return { ok: false, skipped: true, error: PUSH_SCAFFOLD_MESSAGE };
   }
+  // Admin > Demo workspace accounts never get a real push. The bell still shows.
+  const { isDemoUserId } = await import("./demo-recipients");
+  if (await isDemoUserId(input.userId).catch(() => false)) {
+    return { ok: false, skipped: true, error: "Demo account: push is off." };
+  }
   try {
     const { getSql } = await import("@/lib/db");
     const { listPushDeviceTokens, dryRunPushNotification } = await import("./push-tokens");

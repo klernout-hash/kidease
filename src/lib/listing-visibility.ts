@@ -302,6 +302,8 @@ export function providerDeskListingVisible(
   if (!d) return false;
   if (!isAdminOnlyListing(d)) return true;
   if (isDeskGhostFixture(d)) return false;
+  // Admin > Demo workspace centre: its own demo owner and staff work it like a live desk.
+  if (demoFlagOn(d.isDemo) && viewer?.ownedByViewer) return true;
   const status = (d.claimStatus || "").trim().toLowerCase();
   if (isDocuSignSmokeCentre(d.name) && !isKidEaseOperatorEmail(viewer?.viewerEmail)) return false;
   if (looksLikeTestFixture(d)) {

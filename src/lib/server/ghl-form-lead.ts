@@ -13,6 +13,11 @@ function logFormLead(form: GhlFormKey, event: string, reason: string) {
   console.info(JSON.stringify({ event, form, reason }));
 }
 
+async function isDemoAccount(userId: string): Promise<boolean> {
+  const { isDemoUserId } = await import("@/lib/server/demo-recipients");
+  return isDemoUserId(userId).catch(() => false);
+}
+
 async function lookupContact(userId: string) {
   const { lookupLeadContact } = await import("@/lib/server/ghl-lead-push");
   return lookupLeadContact(userId).catch(() => null);
@@ -48,6 +53,7 @@ export async function captureFormLead(input: {
       phone,
       company: input.company,
       subject: input.subject,
+      isDemo: userId ? await isDemoAccount(userId) : false,
       onSkip: (reason) => logFormLead(input.form, "ghl_form_lead_skipped", reason),
       onError: (message) => logFormLead(input.form, "ghl_form_lead_error", message.slice(0, 120)),
     });
