@@ -101,7 +101,7 @@ export function indexMarkdown({ title, beforeLabel, afterLabel, pairs }) {
     const r = p.after ?? p.before;
     return `${r.role} \`${r.path}\`${r.id && r.id !== r.path ? ` (${r.id})` : ""} ${r.width} ${r.theme}`;
   };
-  lines.push("## Time to content", "", "Time from navigation to the last loading skeleton (.ke-skel, pulse, aria-busy) clearing, capped at 12 s on /provider and /parent and 6 s elsewhere. Median per desk. BEFORE and AFTER run on separate CI runners, three pages at a time, so treat differences under about 1 s as noise.", "");
+  lines.push("## Time to content", "", "Time from navigation to the last loading skeleton (.ke-skel, pulse, aria-busy) clearing, capped at 12 s on /provider and /parent and 6 s elsewhere. Median per desk. BEFORE and AFTER are captured on the same CI runner, BEFORE first and AFTER second, three pages at a time, so treat differences under about 1 s as noise.", "");
   lines.push("| Desk | Screens | BEFORE | AFTER |", "| --- | --- | --- | --- |");
   lines.push(`| all | ${pairs.length} | ${ms(sum.overall.before)} | ${ms(sum.overall.after)} |`);
   for (const r of sum.perRole) lines.push(`| ${r.role} | ${r.n} | ${ms(r.before)} | ${ms(r.after)} |`);

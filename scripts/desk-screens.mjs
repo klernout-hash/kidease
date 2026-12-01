@@ -353,7 +353,30 @@ async function capture(page, device, audit, file) {
   // Prefer the inner scroller when it hides more than the page itself does (desk shells at desktop widths).
   if (audit.docHeight > vh + 4 && innerExtra <= audit.docHeight - vh) {
     const height = Math.min(audit.docHeight, args.maxHeight);
+    // A full-page shot draws a fixed bar where the first viewport ends (mid-page).
+    // Move the fixed tab bar to the end of the captured page for this one frame.
+    const moved = await page
+      .evaluate((shift) => {
+        let el = document.querySelector("[data-ke='app-tab-bar']");
+        while (el && el !== document.body && getComputedStyle(el).position !== "fixed") el = el.parentElement;
+        if (!el || el === document.body || shift <= 0) return false;
+        el.setAttribute("data-ke-capture-shift", el.style.transform || "none");
+        el.style.transform = `translateY(${shift}px)`;
+        return true;
+      }, height - vh)
+      .catch(() => false);
     await page.screenshot({ ...opts, fullPage: true, clip: { x: 0, y: 0, width: device.width, height } });
+    if (moved) {
+      await page
+        .evaluate(() => {
+          const el = document.querySelector("[data-ke-capture-shift]");
+          if (!el) return;
+          const was = el.getAttribute("data-ke-capture-shift");
+          el.style.transform = was && was !== "none" ? was : "";
+          el.removeAttribute("data-ke-capture-shift");
+        })
+        .catch(() => undefined);
+    }
     return { mode: "full-page", height, capped: audit.docHeight > args.maxHeight };
   }
   if (audit.innerScroll) {
@@ -598,6 +621,24 @@ async function runCompare(browser, specFile) {
   for (const screen of spec.screens) {
     for (const width of screen.widths) for (const theme of themes) tasks.push({ screen, width, theme });
   }
+  // Prep: short visits through the real screens before any capture, one at a time,
+  // so both builds hold the same data (a two-way message thread, for example).
+  const prepErrors = [];
+  for (const [index, visit] of (spec.prep || []).entries()) {
+    if (!states[visit.role]) states[visit.role] = await signedInState(browser, visit.role);
+    const { ctx } = await newDeskContext(browser, { device: compareDevice(visit.width || 390), theme: "light", lang: "en", state: states[visit.role] });
+    try {
+      const page = await ctx.newPage();
+      await settle(page, base + visit.path);
+      const errors = await runCompareSteps(page, visit.steps);
+      await page.waitForTimeout(500);
+      if (errors.length) prepErrors.push({ prep: index, role: visit.role, errors });
+    } catch (err) {
+      prepErrors.push({ prep: index, role: visit.role, errors: [String(err?.message || err).split("\n")[0].slice(0, 200)] });
+    }
+    await ctx.close();
+    console.log(`[desk-screens] compare prep ${index + 1}/${spec.prep.length} ${visit.role} ${visit.path}`);
+  }
   const records = [];
   const queue = [...tasks];
   const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
@@ -667,7 +708,7 @@ async function runCompare(browser, specFile) {
     }
   });
   await Promise.all(workers);
-  writeFileSync(join(args.out, "compare.json"), JSON.stringify({ name: spec.name, finishedAt: new Date().toISOString(), records }, null, 2));
+  writeFileSync(join(args.out, "compare.json"), JSON.stringify({ name: spec.name, finishedAt: new Date().toISOString(), prepErrors, records }, null, 2));
 }
 
 async function main() {

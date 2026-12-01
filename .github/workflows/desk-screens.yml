@@ -277,22 +277,21 @@ jobs:
           KEEP: ${{ github.event.inputs.keep || '2' }}
         run: node scripts/desk-screens-publish.mjs final --dir=artifacts/desk-screens --sha="${SHA}" --keep="${KEEP}"
 
-  # BEFORE/AFTER mode: build each ref, capture the spec's screens with this branch's harness.
+  # BEFORE/AFTER mode: build both refs, then capture the spec's screens with this
+  # branch's harness, BEFORE first and AFTER second, on ONE runner. Two runners gave
+  # load times that differed by a factor of two for the same build, so "time to
+  # content" was mostly the runner. One runner makes the two columns comparable.
   compare-capture:
-    name: compare ${{ matrix.side }}
+    name: compare capture (before, then after, one runner)
     if: github.event.inputs.compare_spec != '' && github.event.inputs.compare_spec != null
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-jammy
       options: --user root
-    strategy:
-      fail-fast: false
-      matrix:
-        side: [before, after]
     env:
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
@@ -301,41 +300,58 @@ jobs:
           path: harness
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: app
-          ref: ${{ matrix.side == 'before' && github.event.inputs.before_ref || github.event.inputs.after_ref }}
+          path: app-before
+          ref: ${{ github.event.inputs.before_ref }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app-after
+          ref: ${{ github.event.inputs.after_ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: app/package-lock.json
-      - name: Install and build the ref
-        working-directory: app
+          cache-dependency-path: |
+            app-before/package-lock.json
+            app-after/package-lock.json
+      - name: Install and build both refs
         run: |
           set -euo pipefail
-          npm ci
-          npm run build
-      - name: Capture with this branch's harness
-        timeout-minutes: 30
+          for side in before after; do
+            (cd "app-$side" && npm ci && npm run build)
+          done
+      - name: Capture both with this branch's harness
+        timeout-minutes: 45
         env:
           SPEC: ${{ github.event.inputs.compare_spec }}
-          SIDE: ${{ matrix.side }}
           # Fewer pages at once so time to content is not mostly runner contention.
           DESK_SCREENS_CONCURRENCY: "3"
         run: |
           set -euo pipefail
           case "$SPEC" in *[!A-Za-z0-9._-]*) echo "bad spec name"; exit 1;; esac
-          cp harness/scripts/desk-screens*.mjs harness/scripts/desk-flows.mjs harness/scripts/desk-flows.json app/scripts/
-          mkdir -p app/scripts/desk-screens-compare && cp harness/scripts/desk-screens-compare/*.json app/scripts/desk-screens-compare/
-          out="$GITHUB_WORKSPACE/artifacts/compare-$SIDE"
-          mkdir -p "$out"
-          git -C app rev-parse --short=7 HEAD > "$out/sha.txt"
-          node --experimental-strip-types --no-warnings app/scripts/desk-screens.mjs --start-preview \
-            --compare="app/scripts/desk-screens-compare/$SPEC.json" --out="$out"
+          for side in before after; do
+            app="app-$side"
+            cp harness/scripts/desk-screens*.mjs harness/scripts/desk-flows.mjs harness/scripts/desk-flows.json "$app/scripts/"
+            mkdir -p "$app/scripts/desk-screens-compare" && cp harness/scripts/desk-screens-compare/*.json "$app/scripts/desk-screens-compare/"
+            out="$GITHUB_WORKSPACE/artifacts/compare-$side"
+            mkdir -p "$out"
+            git -C "$app" rev-parse --short=7 HEAD > "$out/sha.txt"
+            node --experimental-strip-types --no-warnings "$app/scripts/desk-screens.mjs" --start-preview \
+              --compare="$app/scripts/desk-screens-compare/$SPEC.json" --out="$out"
+            # The preview of this side is stopped; let its port free before the next one starts.
+            sleep 5
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: compare-${{ matrix.side }}
-          path: artifacts/compare-${{ matrix.side }}/
+          name: compare-before
+          path: artifacts/compare-before/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: compare-after
+          path: artifacts/compare-after/
           if-no-files-found: ignore
           retention-days: 14
 
