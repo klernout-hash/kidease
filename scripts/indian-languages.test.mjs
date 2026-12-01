@@ -142,6 +142,23 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Nepali ships: offered, loaded lazily, no longer pending, and keeps Latin digits", () => {
+  assert.equal(isShippedLocale("ne"), true);
+  assert.equal(isExtraLocale("ne"), true);
+  assert.equal(PENDING_LOCALES.includes("ne"), false);
+  assert.equal(localeFromPreference("ne"), "ne");
+  assert.equal(localeTag("ne"), "ne-CA");
+  assert.equal(isRtl("ne"), false);
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/ne.json"), "utf8"));
+  assert.equal(pack.app, "KidEase");
+  assert.equal(pack.forgotPassword, "पासवर्ड बिर्सनुभयो?");
+  assert.match(pack.deleteAccountType, /\bDELETE\b/);
+  for (const [key, value] of Object.entries(pack)) {
+    assert.doesNotMatch(value, /[०-९]/, `ne.${key} uses Latin digits`);
+  }
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");

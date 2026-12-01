@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const ne: FeatureCopy = {
+  spotsTitle: "खाली ठाउँहरू",
+  spotsLead: "एउटा उमेर समूहका लागि कतिवटा ठाउँ खाली छन् पोस्ट गर्नुहोस्। यो केन्द्र सुरक्षित गरेका वा प्रतीक्षा सूचीमा सामेल भएका परिवारहरूले पहिले नै खुला अलर्टहरूमार्फत यसबारे थाहा पाउन सक्छन्।",
+  spotsAge: "उमेर समूह",
+  spotsCount: "खाली ठाउँहरू",
+  spotsPost: "खाली ठाउँहरू पोस्ट गर्नुहोस्",
+  spotsPosted: "खाली ठाउँहरू सुरक्षित गरिए।",
+  spotsOffer: "अर्को परिवारलाई प्रस्ताव गर्नुहोस्",
+  spotsOff: "उमेरअनुसार खाली ठाउँहरू बन्द छन्।",
+  infant: "शिशु",
+  toddler: "साना बालबालिका",
+  preschool: "प्रि-स्कुल",
+  centre: "केन्द्र",
+  help: "सहायता",
+  checkTitle: "चेक इन र चेक आउट",
+  checkLead: "आगमन वा लैजाने समय सुरक्षित गर्नुहोस्। अभिभावकले पहिले नै लैजाने व्यक्तिहरूको नाम दिनुभएको छ भने, ढोकामा आउने व्यक्ति त्यो सूचीमा हुनुपर्छ।",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "लैजाने व्यक्ति",
+  checkSaved: "सुरक्षित गरियो।",
+  checkEmpty: "यो खातामा अहिलेसम्म कुनै भर्ना भएको बच्चा छैन।",
+  checkHistory: "चेक-इन इतिहास",
+  checkHistoryLead: "यो केन्द्रले तपाईंको बच्चाका लागि सुरक्षित गरेका समयहरू।",
+  checkNone: "अहिलेसम्म कुनै चेक-इन छैन।",
+  arrived: "आइपुग्यो",
+  left: "लगियो",
+  inboxNoThread: "यो अनुरोधको अहिलेसम्म कुराकानी छैन। अनुरोधहरू खोल्नुहोस्।",
+  inboxSeeRequests: "अनुरोधहरू हेर्नुहोस्",
+  taxTitle: "कर रसिदहरू",
+  taxLead: "KidEase ले एक वर्षका तिरिएको चिनो लगाइएका बिलहरू जोड्छ। यसले कुनै शुल्क आफैं बनाउँदैन।",
+  taxYear: "वर्ष",
+  taxEmpty: "यो वर्षका लागि कुनै तिरिएको बिल छैन।",
+  taxUnavailable: "हामीले तिरिएका बिलहरू पढ्न सकेनौं। फेरि प्रयास गर्नुहोस्।",
+  taxTooMany: "यहाँ जोड्न तिरिएका बिलहरू धेरै छन्।",
+  taxAmount: "KidEase मा तिरिएको",
+  taxPeriod: "अवधि",
+  taxBills: "तिरिएका बिलहरू",
+  taxChild: "बच्चा",
+  taxChildMissing: "यी बिलहरूमा बच्चाको नाम छैन।",
+  taxCentre: "केन्द्र",
+  taxDownloadOntario: "ओन्टारियो रसिद डाउनलोड गर्नुहोस्",
+  taxDownloadFederal: "संघीय रसिद डाउनलोड गर्नुहोस्",
+  taxDownloadRl24: "क्युबेक RL-24 डाउनलोड गर्नुहोस्",
+  taxSaved: "रसिद डाउनलोड भयो।",
+  taxNone: "त्यो रसिद तयार छैन। तिरिएको कुल रकम छैन।",
+  taxNote: "खाली पङ्क्तिहरू हामीसँग नभएका तथ्यहरू हुन्। KidEase ले कर क्रेडिट तय गर्दैन।",
+  taxReceiptFor: "रसिद यसका लागि",
+  taxDays: "रेकर्डमा भएका हेरचाहका दिनहरू",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, ne };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
