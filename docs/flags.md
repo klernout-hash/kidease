@@ -221,7 +221,7 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_LIVE_SUPPORT_CHAT` | Live support chat in Messages. One thread per person, bubble timeline, and an admin inbox at `/admin-support`. Default off. The old support card stays. |
 | `FEATURE_SUPPORT_SMS_ALERT` | Text `SUPPORT_ALERT_PHONE` when a live support message arrives. Default off. Also needs `FEATURE_LIVE_SUPPORT_CHAT`. The text has a name, a role, and a link. No message body. |
 | `FEATURE_TOP_RATED_BADGE` | KidEase Top Rated on listing cards and the daycare status page. Default off. Not a government rating. |
-| `FEATURE_MOBILE_SEARCH_V2` | Mobile Home search with Where, When, and Who. Default off. Desktop and the current search stay as they are. No paid place lookup. |
+| `FEATURE_MOBILE_SEARCH_V2` | Alternate mobile search results layout and app-only licensed and top-rated filters. Default off. The search pill and panel are always available. |
 | `FEATURE_UI_AIRBNB_V1` | Phone shell: search pill, one-card home, account hub, language list. Default off. Desktop, admin, and gov stay as they are. No paid placement. |
 | `FEATURE_FIRST_RUN_ONBOARDING` | First visit walkthrough, provider and parent checklists, screen tips, and the help guide. Default off. Seen state is saved per account. Nothing is emailed, texted, or pushed. |
 | `FEATURE_AI_TOUR_FOLLOWUP` | Draft a thank-you after a recorded visit. Default off. Nothing is sent. |

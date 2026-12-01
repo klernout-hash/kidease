@@ -453,33 +453,36 @@ describe("native auth handoff login csrf", () => {
     });
   });
 
-  test("native-start keeps the verifier hash on every OAuth callback", async () => {
-    const state = await createState();
-    const verifier = randomBytes(24).toString("base64url");
-    const hv = sha256Hex(verifier);
-    const previous = process.env.GOOGLE_SIGNIN_ENABLED;
-    process.env.GOOGLE_SIGNIN_ENABLED = "1";
-    try {
-      await store.run(state, async () => {
-        const url = new URL("https://www.kidease.ca/auth/native-start");
-        url.searchParams.set("provider", "google");
-        url.searchParams.set("next", "/parent");
-        url.searchParams.set("errorNext", "/login");
-        url.searchParams.set("newUser", "/parent/welcome");
-        url.searchParams.set("hv", hv);
-        const response = await handleNativeAuthStart(new Request(url));
-        assert.equal(response.status, 302);
-        assert.equal(state.social.length, 1);
-        const body = state.social[0].body;
-        for (const callback of [body.callbackURL, body.errorCallbackURL, body.newUserCallbackURL]) {
-          assert.equal(callbackCarriesHash(callback, hv, verifier), true);
-        }
-      });
-    } finally {
-      if (previous == null) delete process.env.GOOGLE_SIGNIN_ENABLED;
-      else process.env.GOOGLE_SIGNIN_ENABLED = previous;
-    }
-  });
+  for (const provider of ["google", "grok-google"]) {
+    test(`native-start keeps the verifier hash on every ${provider} callback`, async () => {
+      const state = await createState();
+      const verifier = randomBytes(24).toString("base64url");
+      const hv = sha256Hex(verifier);
+      const previous = process.env.GOOGLE_SIGNIN_ENABLED;
+      process.env.GOOGLE_SIGNIN_ENABLED = "1";
+      try {
+        await store.run(state, async () => {
+          const url = new URL("https://www.kidease.ca/auth/native-start");
+          url.searchParams.set("provider", provider);
+          url.searchParams.set("next", "/parent");
+          url.searchParams.set("errorNext", "/login");
+          url.searchParams.set("newUser", "/parent/welcome");
+          url.searchParams.set("hv", hv);
+          const response = await handleNativeAuthStart(new Request(url));
+          assert.equal(response.status, 302);
+          assert.equal(state.social.length, 1);
+          const body = state.social[0].body;
+          assert.equal(body.provider, provider);
+          for (const callback of [body.callbackURL, body.errorCallbackURL, body.newUserCallbackURL]) {
+            assert.equal(callbackCarriesHash(callback, hv, verifier), true);
+          }
+        });
+      } finally {
+        if (previous == null) delete process.env.GOOGLE_SIGNIN_ENABLED;
+        else process.env.GOOGLE_SIGNIN_ENABLED = previous;
+      }
+    });
+  }
 
   test("a browser that only presents the finish code does not receive the session", async () => {
     const state = await createState();

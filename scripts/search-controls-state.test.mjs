@@ -1,7 +1,9 @@
+import { register } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { mergeMobileSearchParams } from "../src/lib/mobile-search-v2.ts";
+register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
+const { mergeMobileSearchParams } = await import("../src/lib/mobile-search-v2.ts");
 
 test("editing mobile search retains advanced filters and restarts pagination", () => {
   const before = {

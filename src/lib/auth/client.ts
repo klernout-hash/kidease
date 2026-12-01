@@ -138,8 +138,9 @@ export async function signIn(
   clearAccountScopedStorage();
   resetAccountSearchLocation();
 
-  if (isNativeSocialProvider(providerId)) {
+  if (isNativeSocialProvider(providerId) || providerId === "grok-google") {
     if (providerId === "apple" && !inLivePreview()) {
+      const { Capacitor } = await import("@capacitor/core");
       const { isNative, nativePlatform } = await import("@/lib/native");
       const { appleNoncePair, appleSignInRoute } = await import("./apple-native");
       const route = appleSignInRoute({
@@ -147,7 +148,7 @@ export async function signIn(
         native: isNative(),
         platform: nativePlatform(),
       });
-      if (route === "native") {
+      if (route === "native" && Capacitor.isPluginAvailable("AppleSignIn")) {
         const { authorizeNativeApple } = await import("./apple-native-client");
         const nonce = await appleNoncePair();
         const credential = await authorizeNativeApple(nonce.hashed);
@@ -193,24 +194,14 @@ export async function signIn(
       }
       return;
     }
-    const { isNative } = await import("@/lib/native");
-    // iOS Apple already returned through the system sheet. Android Apple,
-    // Google, and Facebook open inside the system auth sheet. The OAuth state
-    // cookie has to be set in that sheet, not in this WebView.
-    const shell =
-      isNative() &&
-      (providerId === "google" ||
-        providerId === "facebook" ||
-        providerId === "apple" ||
-        providerId === "huawei" ||
-        providerId === "amazon");
-    if (shell) {
-      const provider = providerId as "apple" | "google" | "facebook" | "huawei" | "amazon";
+    const { Capacitor } = await import("@capacitor/core");
+    // Keep OAuth state in the system browser until the native handoff.
+    if (Capacitor.isNativePlatform()) {
       const { nativeOAuthStartPath } = await import("./native-oauth");
       const { openNativeOAuthSheet, prepareNativeHandoff } = await import("./native-oauth-client");
       const hv = await prepareNativeHandoff();
       const startPath = nativeOAuthStartPath({
-        provider,
+        provider: providerId,
         next: callbackURL,
         errorNext: errorCallbackURL,
         newUserNext: newUserCallbackURL,
@@ -221,7 +212,7 @@ export async function signIn(
       return;
     }
     const { data, error } = await authClient.signIn.social({
-      provider: providerId as "apple" | "google" | "facebook" | "huawei" | "amazon",
+      provider: providerId,
       callbackURL,
       errorCallbackURL,
       ...(newUserCallbackURL ? { newUserCallbackURL } : {}),

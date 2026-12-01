@@ -1,3 +1,4 @@
+import { SHARE_IMMUNIZATION_SQL } from "@/lib/immunization-share";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getSql, type Sql } from "@/lib/db";
 import {
@@ -36,6 +37,7 @@ export type CentreSharedDoc = {
   daycareId: string;
   daycareName: string;
   parentName: string;
+  childName?: string;
 };
 
 function iso(value: string | Date | null | undefined): string | null {
@@ -59,9 +61,19 @@ async function chosenCentreIds(sql: Sql, userId: string): Promise<string[]> {
   return [...new Set(rows.map((row) => row.daycare_id).filter(Boolean))];
 }
 
-export async function listParentVault(userId: string): Promise<{ documents: VaultDocument[]; centres: VaultCentre[] }> {
+export async function listParentVault(userId: string): Promise<{
+  documents: VaultDocument[];
+  centres: VaultCentre[];
+  children: Array<{ id: string; name: string }>;
+}> {
   const sql = await getSql();
-  const centreIds = await chosenCentreIds(sql, userId);
+  const [centreIds, children] = await Promise.all([
+    chosenCentreIds(sql, userId),
+    sql<{
+      id: string;
+      name: string;
+    }>`select id, name from children where user_id = ${userId} order by name, id`.catch(() => []),
+  ]);
   const centres = centreIds.length
     ? await sql
         .query<{ id: string; name: string }>(
@@ -101,6 +113,7 @@ export async function listParentVault(userId: string): Promise<{ documents: Vaul
         .catch(() => [])
     : [];
   return {
+    children,
     centres: centres.map((centre) => ({ id: centre.id, name: centre.name })),
     documents: docs.flatMap((doc) => {
       if (!isFamilyDocKind(doc.kind)) return [];
@@ -142,7 +155,11 @@ export async function saveFamilyDocument(input: {
   const id = nid("fd");
   const { parsePrivateUpload, persistPrivateDoc } = await import("@/lib/server/private-docs");
   const { safeDocKeyPart } = await import("@/lib/private-docs");
-  const parsed = parsePrivateUpload({ body: input.body, mime: input.mime, filename: input.filename });
+  const parsed = parsePrivateUpload({
+    body: input.body,
+    mime: input.mime,
+    filename: input.filename,
+  });
   if (!parsed.ok) throw Object.assign(new Error("bad_file"), { status: 400 });
   const stored = await persistPrivateDoc({
     prefix: R2_FAMILY_PREFIX,
@@ -150,7 +167,10 @@ export async function saveFamilyDocument(input: {
     body: parsed.body,
     mime: parsed.mime,
   });
-  if (!stored.storageRef.startsWith("data:") && !stored.storageRef.startsWith(`${R2_FAMILY_PREFIX}/`)) {
+  if (
+    !stored.storageRef.startsWith("data:") &&
+    !stored.storageRef.startsWith(`${R2_FAMILY_PREFIX}/`)
+  ) {
     throw Object.assign(new Error("bad_key"), { status: 400 });
   }
   await sql`
@@ -172,6 +192,7 @@ export async function shareFamilyDocument(input: {
   userId: string;
   documentId: string;
   daycareId: string;
+  childId?: string;
 }): Promise<{ shareId: string }> {
   const sql = await getSql();
   const docs = await sql<{ id: string }>`
@@ -181,6 +202,17 @@ export async function shareFamilyDocument(input: {
   const chosen = await chosenCentreIds(sql, input.userId);
   if (!canShareWithCentre(input.daycareId, chosen)) {
     throw Object.assign(new Error("centre_not_chosen"), { status: 400 });
+  }
+  if (input.childId) {
+    const rows = await sql.query<{ id: string }>(SHARE_IMMUNIZATION_SQL, [
+      input.documentId,
+      input.daycareId,
+      input.userId,
+      input.childId,
+      nid("fs"),
+    ]);
+    if (!rows[0]) throw Object.assign(new Error("child_not_linked"), { status: 400 });
+    return { shareId: rows[0].id };
   }
   const open = await sql<{ id: string }>`
     select id from family_document_shares
@@ -211,7 +243,10 @@ export async function revokeFamilyShare(input: { userId: string; shareId: string
   if (!rows[0]) throw Object.assign(new Error("not_found"), { status: 404 });
 }
 
-export async function deleteFamilyDocument(input: { userId: string; documentId: string }): Promise<void> {
+export async function deleteFamilyDocument(input: {
+  userId: string;
+  documentId: string;
+}): Promise<void> {
   const sql = await getSql();
   const rows = await sql<{ storage_ref: string }>`
     select storage_ref from family_documents
@@ -224,11 +259,17 @@ export async function deleteFamilyDocument(input: { userId: string; documentId: 
   await sql`delete from family_documents where id = ${input.documentId} and user_id = ${input.userId}`;
 }
 
+/**
+ * Only shares at centres where this person may open the file, behind the same
+ * provider second factor as the download.
+ */
 export async function listCentreFamilyDocs(userId: string): Promise<CentreSharedDoc[]> {
   const sql = await getSql();
-  const { listAccessibleDaycareIds } = await import("@/lib/server/centre-access");
-  const centreIds = await listAccessibleDaycareIds(sql, userId);
+  const { listFamilyFileDaycareIds } = await import("@/lib/server/centre-access");
+  const centreIds = await listFamilyFileDaycareIds(sql, userId);
   if (!centreIds.length) return [];
+  const { assertSensitiveFileAccess } = await import("@/lib/server/second-factor");
+  await assertSensitiveFileAccess(userId, "provider");
   const rows = await sql
     .query<{
       share_id: string;
@@ -239,21 +280,26 @@ export async function listCentreFamilyDocs(userId: string): Promise<CentreShared
       daycare_id: string;
       daycare_name: string;
       parent_name: string | null;
+      child_name: string | null;
     }>(
       `select s.id as share_id, d.id as document_id, d.kind, d.file_name, d.created_at,
-              s.daycare_id, c.name as daycare_name, u.name as parent_name
+              s.daycare_id, c.name as daycare_name, u.name as parent_name, child.name as child_name
        from family_document_shares s
        join family_documents d on d.id = s.document_id
        join daycares c on c.id = s.daycare_id
        left join "user" u on u.id = d.user_id
+       left join immunization_files file on file.id = s.id and file.daycare_id = s.daycare_id
+         and file.owner_user_id = d.user_id and file.kind = 'record' and d.kind = 'immunization'
+       left join children child on child.id = file.child_id and child.user_id = d.user_id
        where s.revoked_at is null and s.daycare_id = any($1::text[])
        order by s.shared_at desc
        limit 40`,
       [centreIds],
     )
     .catch(() => []);
+  const allowed = new Set(centreIds);
   return rows.flatMap((row) => {
-    if (!isFamilyDocKind(row.kind)) return [];
+    if (!isFamilyDocKind(row.kind) || !allowed.has(row.daycare_id)) return [];
     return [
       {
         shareId: row.share_id,
@@ -264,6 +310,7 @@ export async function listCentreFamilyDocs(userId: string): Promise<CentreShared
         daycareId: row.daycare_id,
         daycareName: row.daycare_name,
         parentName: (row.parent_name || "").trim() || "Parent",
+        childName: row.child_name ?? undefined,
       },
     ];
   });
@@ -292,9 +339,20 @@ export async function loadFamilyDocumentFor(input: {
     limit 1
   `;
   if (owned[0]) {
-    return { access: "owner", storageRef: owned[0].storage_ref, mime: owned[0].mime, fileName: owned[0].file_name };
+    return {
+      access: "owner",
+      storageRef: owned[0].storage_ref,
+      mime: owned[0].mime,
+      fileName: owned[0].file_name,
+    };
   }
-  const shared = await sql<{ storage_ref: string; mime: string; file_name: string; daycare_id: string; revoked_at: string | Date | null }>`
+  const shared = await sql<{
+    storage_ref: string;
+    mime: string;
+    file_name: string;
+    daycare_id: string;
+    revoked_at: string | Date | null;
+  }>`
     select d.storage_ref, d.mime, d.file_name, s.daycare_id, s.revoked_at
     from family_documents d
     join family_document_shares s on s.document_id = d.id
@@ -308,12 +366,19 @@ export async function loadFamilyDocumentFor(input: {
     if (!shareIsOpen(iso(row.revoked_at))) continue;
     const decision = await familyFileAccess(sql, input.userId, row.daycare_id);
     if (decision === "allowed") {
-      return { access: "share", storageRef: row.storage_ref, mime: row.mime, fileName: row.file_name };
+      return {
+        access: "share",
+        storageRef: row.storage_ref,
+        mime: row.mime,
+        fileName: row.file_name,
+      };
     }
     if (decision === "denied") refused = true;
   }
   if (refused) {
-    const denied = new Error("You can look at this centre. You cannot open family files.") as Error & { status: number };
+    const denied = new Error(
+      "You can look at this centre. You cannot open family files.",
+    ) as Error & { status: number };
     denied.status = 403;
     throw denied;
   }

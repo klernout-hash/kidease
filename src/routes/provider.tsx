@@ -24,6 +24,7 @@ import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
+import { setDeskWork } from "@/lib/desk-work";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import {
   DUPLICATE_LISTING_MESSAGE,
@@ -135,12 +136,12 @@ import { providerListingsEntry } from "@/lib/provider-listings-entry";
 import { useRoleChrome } from "@/components/role-chrome";
 import { DaycareDeskHome } from "@/components/daycare-desk-home";
 import { HostTodayHome } from "@/components/host-today-home";
-import { HostStyleToday } from "@/components/host-style-today";
+import { HostStyleTodayRooms } from "@/components/host-style-today";
 import { hostTodayFlag } from "@/lib/server/host-today";
 import { hostSectionFromFocus } from "@/lib/host-action";
 import { isHostSection } from "@/lib/host-listing";
 import { syncHostActionNotices } from "@/lib/server/host-action";
-import { HostListingsDesk } from "@/components/host-listing-desk";
+import { HostListingsDesk, ListingCardGrid, ListingDeskHeader } from "@/components/host-listing-desk";
 const AgeOpenSpotsDesk = lazy(() =>
   import("@/components/age-open-spots-desk").then((m) => ({ default: m.AgeOpenSpotsDesk })),
 );
@@ -536,6 +537,20 @@ export function ProviderPage() {
     return () => window.clearTimeout(timer);
   }, [desk, listings.length]);
 
+  useEffect(() => {
+    const name = listings[0]?.name || "";
+    const fr = locale === "fr";
+    setDeskWork({
+      label: name || (staffDesk ? (fr ? "Aujourd’hui" : "Today") : fr ? "Bureau du centre" : "Daycare desk"),
+      options: listings.slice(0, 8).map((row) => ({
+        id: row.id,
+        label: row.name,
+        href: `/provider?desk=${desk}&centre=${encodeURIComponent(row.id)}`,
+      })),
+    });
+    return () => setDeskWork({ label: "", options: [] });
+  }, [listings, locale, staffDesk, desk]);
+
   if (childRoute) return <Outlet />;
 
   if (locallyOut) {
@@ -649,7 +664,6 @@ export function ProviderPage() {
       }}
     >
       {/* P3-5: inline in the content column, never under the rail or system bars. */}
-      <HealthSecondFactorBanner />
       <Suspense fallback={
         <div role="status" aria-live="polite" aria-label={t("loading")}>
           <DeskSkeleton />
@@ -718,34 +732,89 @@ export function ProviderPage() {
         </p>
       ) : null}
       {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
-        <HostStyleToday
+        <HostStyleTodayRooms
           locale={locale === "fr" ? "fr" : "en"}
           leads={leads}
           tours={tours}
           listings={deskListings}
+          daycareId={deskListings[0]?.id}
           owner={centreOwner}
-        />
+          settled={deskSettled}
+          attention={<HealthSecondFactorBanner />}
+        >
+          {!hostListing ? (
+            <>
+              <DaycareDeskHome
+                listings={deskListings}
+                leads={leads}
+                tours={tours}
+                planName={
+                  subscription?.paid
+                    ? subscription.selectedPlan === "network"
+                      ? "Network"
+                      : "Pro"
+                    : FOUNDING_PAGE[foundingLocale(locale)].daycarePill
+                }
+                paid={Boolean(subscription?.paid)}
+                renewsOn={chrome.renewsOn}
+                inquiryUsed={subscription?.inquiryUsed ?? 0}
+                inquiryCap={subscription?.inquiryCap ?? null}
+                dismissed={upgradeDismissed}
+                settled={deskSettled}
+                onDismiss={() => {
+                  void dismissUpgradeCard()
+                    .then(() => setUpgradeDismissed(true))
+                    .catch(() => setUpgradeDismissed(false));
+                }}
+                hideListingGaps={hostToday}
+              />
+              <TodayUrgencyHome
+                listings={listings}
+                tours={tours}
+                leads={leads}
+                onChanged={() => void load()}
+                onOpenDesk={(next) => setDesk(next)}
+                quietSetup={hostToday}
+              />
+            </>
+          ) : null}
+        </HostStyleTodayRooms>
       ) : null}
-      {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? <ChildCheckinDesk /> : null}
+      {desk === "today" && hostToday && deskListings.length > 0 && !staffDesk ? (
+        <div id="provider-check-in">
+          <ChildCheckinDesk />
+        </div>
+      ) : null}
       {desk === "today" && deskListings.length > 0 && !staffDesk ? (
-        <div data-ke="provider-setup-reserve" className="mb-4 min-h-[28rem]" />
+        <div data-ke="provider-setup-reserve" className="mb-3" />
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
-        <div data-ke="staff-today">
+        <div data-ke="staff-today" className="w-full min-w-0 space-y-3 pb-4">
+          <div>
+            <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
+            {deskListings[0]?.name ? <p className="mt-1 text-sm font-semibold" data-ke="staff-centre">{deskListings[0].name}</p> : null}
+          </div>
           <ChildCheckinDesk />
-          <p className="mt-4">
+          <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
+          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link
               to="/provider"
               search={{ desk: "hours" }}
               data-ke="staff-hours-link"
-              className="inline-flex min-h-11 items-center font-medium text-primary"
+              className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation"
             >
               {locale === "fr" ? "Vos heures" : "Your hours"}
             </Link>
-          </p>
-          <Suspense fallback={null}>
-            <MyEceCerts />
-          </Suspense>
+            </div>
+            <p className="mt-1 text-sm text-muted">{locale === "fr" ? "Aucune heure enregistrée pour cette semaine." : "No hours saved for this week."}</p>
+          </article>
+            <Suspense fallback={null}>
+              <MyEceCerts />
+            </Suspense>
+          </div>
         </div>
       ) : null}
       {desk === "today" && hostListing && deskListings.length > 0 && !staffDesk ? (
@@ -761,7 +830,7 @@ export function ProviderPage() {
           }}
         />
       ) : null}
-      {desk === "today" && !hostListing && deskListings.length > 0 && !staffDesk ? (
+      {desk === "today" && !hostToday && !hostListing && deskListings.length > 0 && !staffDesk ? (
         <>
         <DaycareDeskHome
           listings={deskListings}
@@ -800,7 +869,7 @@ export function ProviderPage() {
       ) : null}
       {/* What needs doing first, then check-in, then records and settings folded under one heading. */}
       {desk === "today" && !hostToday && !staffDesk && deskListings.length > 0 ? <ChildCheckinDesk /> : null}
-      {desk === "today" && !staffDesk && deskListings.length > 0 ? (
+      {desk === "today" && !hostToday && !staffDesk && deskListings.length > 0 ? (
         <TodayMore locale={locale === "fr" ? "fr" : "en"}>
           <AuditDeskLink locale={locale === "fr" ? "fr" : "en"} />
           <StoriesDeskLink />
@@ -820,11 +889,11 @@ export function ProviderPage() {
         <div className="min-w-0 max-w-full space-y-6" data-tour="provider-requests">
         <h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>
         {canWrite ? <FormSharePreview /> : null}
-        {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 ? (
+        {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
           <EmptyState title={t("enquiriesEmptyTitle")} body={t("enquiriesEmptyLead")} extra={<FirstRunExample id="provider-requests" />} />
         ) : (
         <section className="space-y-8">
-          <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} />
+          {leads.length ? <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} /> : null}
           {pipeline.length ? <CentrePipeline cards={pipeline} /> : null}
           {tours.length ? (
           <div>
@@ -934,9 +1003,14 @@ export function ProviderPage() {
         </section>
       ) : null}
       {desk === "calendar" && hostListingKnown && !hostListing ? (
-        <section className="mx-auto max-w-2xl px-4 py-6" data-ke="host-calendar">
-          <h1 className="font-display text-2xl">{t("navCalendar")}</h1>
-          <p className="mt-2 text-sm text-muted">{t("comingSoon")}</p>
+        <section className="w-full" data-ke="host-calendar">
+          <h1 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{t("navCalendar")}</h1>
+          <div className="mt-3 w-full rounded-[1.5rem] bg-surface p-4 ring-1 ring-border min-[1100px]:p-6">
+            <MonthFrame locale={locale} />
+            <p className="mt-3 text-sm text-muted">
+              {locale === "fr" ? "Aucune visite sur ce calendrier." : "No tours on this calendar."}
+            </p>
+          </div>
         </section>
       ) : null}
       {listingState === "pending" ? (
@@ -980,7 +1054,15 @@ export function ProviderPage() {
           />
         )
       ) : null}
-      {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
+      {listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen && !hostListing ? (
+        <div data-ke="provider-listings-stack" className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1.2fr)_minmax(18rem,24rem)]">
+          <div className="min-[1100px]:col-span-2">
+            <ListingDeskHeader listings={listingRows} onAdd={() => setCreateListingOpen(true)} />
+          </div>
+          <ListingCardGrid listings={listingRows} />
+          <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
+        </div>
+      ) : listingState === "ready" && !staffDesk && listingRows.length && !listingEditorOpen ? (
         <MyListingHealth listings={listingRows.map((row) => ({ id: row.id, name: row.name }))} locale={locale === "fr" ? "fr" : "en"} />
       ) : null}
       {listingState === "ready" && hostListing ? (
@@ -1688,5 +1770,38 @@ function ChildPacket({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The real month, with no bookings drawn in. Tours stay the line under the grid. */
+function MonthFrame({ locale }: { locale: string }) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const first = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const label = now.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", year: "numeric" });
+  const days = locale === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
+  const cells: Array<number | null> = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
+  return (
+    <div data-ke="month-frame">
+      <p className="text-sm font-semibold text-fg">{label}</p>
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted" aria-hidden="true">
+        {days.map((day, index) => (
+          <span key={`${day}-${index}`}>{day}</span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-sm">
+        {cells.map((day, index) => (
+          <span
+            key={index}
+            className={day === today ? "grid min-h-11 place-items-center rounded-full bg-[#1A3790] font-semibold text-white" : "grid min-h-11 place-items-center text-fg"}
+          >
+            {day ?? ""}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

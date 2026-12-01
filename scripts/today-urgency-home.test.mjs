@@ -190,7 +190,7 @@ test("provider default desk is Today and clutter stays off that path", () => {
   assert.doesNotMatch(home, /Promote|Subscription|Claim a centre|FreePageExplainer|DirectorNudge|VacancyConfirm|ProviderPlanBanner|first-run|modal|QualityIssuesPanel|Superhost/);
   assert.match(shell, /DeskMenuProvider/);
   assert.match(src("src/lib/desk-nav.ts"), /visiblePrimaryDeskNav/);
-  assert.match(shell, /bg-primary text-primary-fg/);
+  assert.match(src("src/components/app-tab-bar.tsx"), /active \? "text-primary" : "text-muted"/);
   // Active desk nav is a filled pill, not an underline. `no-underline` is required
   // so Messages deep-links (`<a>`) do not render as text links.
   assert.doesNotMatch(shell, /(?<!no-)underline/);

@@ -43,7 +43,7 @@ export function LogoutScreen({ locale }: { locale: "en" | "fr" }) {
   }, [login]);
   return (
     <ShellLite>
-      <main className="ke-auth-viewport mx-auto grid place-items-center px-4 py-10" data-ke="logout">
+      <main className="mx-auto grid place-items-center px-4 pb-5 pt-10" data-ke="logout">
         <div className="w-full max-w-md rounded-xl bg-surface p-5 text-center shadow-card ring-1 ring-border sm:p-8" aria-busy="true">
           <div className="flex justify-center">
             <BrandMark size="md" />

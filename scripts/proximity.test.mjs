@@ -92,9 +92,9 @@ describe("Places autocomplete stays on the server key", () => {
   });
 
   it("search and home use PlaceSearch", () => {
-    assert.match(read("src/routes/search.tsx"), /ExploreSearchBar/);
-    assert.match(read("src/routes/index.tsx"), /ExploreSearchBar/);
-    assert.match(read("src/components/explore-search-bar.tsx"), /PlaceSearch/);
+    assert.match(read("src/routes/search.tsx"), /MobileSearchResults/);
+    assert.match(read("src/routes/index.tsx"), /MobileSearchHome/);
+    assert.match(read("src/components/mobile-search-sheet.tsx"), /PlaceSearch/);
   });
 });
 

@@ -16,7 +16,8 @@ test("the government desk keeps the three ledgers and the source list apart from
   const fr = govCopy("fr");
   assert.match(dash, /data-ke="gov-ledgers"/);
   assert.match(dash, /data-ke="gov-sources"/);
-  assert.match(frame, /data-ke="gov-menu"/);
+  assert.doesNotMatch(frame, /data-ke="gov-menu"/);
+  assert.match(frame, /<Shell>/);
   assert.match(dash, /data-ke="gov-trend-bars"/);
   assert.match(en.sourcesNote, /not a live feed/);
   assert.doesNotMatch(dash, /Territories", "71", "46", "0"/);

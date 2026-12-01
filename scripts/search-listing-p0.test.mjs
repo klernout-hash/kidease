@@ -41,7 +41,7 @@ test("search count stays on a loading state instead of flashing 0 centres", () =
 test("search reserves rail space so Priority listings and the form do not shift", () => {
   const search = src("src/routes/search.tsx");
   const place = src("src/components/place-search.tsx");
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const rails = src("src/components/explore-rails.tsx");
   const hint = src("src/components/explore-hint.tsx");
   assert.match(search, /ke-search-results/);
@@ -51,10 +51,8 @@ test("search reserves rail space so Priority listings and the form do not shift"
   assert.match(src("src/styles.css"), /\.ke-card-photo \{[^}]*aspect-ratio: var\(--ke-card-photo-ratio\);/);
   assert.doesNotMatch(search, /grid grid-cols-2 gap-x-3 gap-y-4/);
   assert.match(search, /min-h-5/);
+  assert.match(bar, /min-h-14/);
   assert.match(place, /relative z-30 min-w-0 flex-1 overflow-visible/);
-  assert.match(bar, /min-h-\[8\.4rem\]/);
-  assert.match(bar, /min-h-\[2\.75rem\]/);
-  assert.match(bar, /prominent \? "h-4 min-h-0" : "min-h-6"/);
   assert.match(rails, /min-h-\[10rem\]/);
   assert.doesNotMatch(rails, /FacilityTypeRails/);
   assert.doesNotMatch(rails, /Popular daycares/);
