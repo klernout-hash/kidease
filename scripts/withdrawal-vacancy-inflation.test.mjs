@@ -343,7 +343,7 @@ globalThis.fetch = async (input, init) => {
   const body = init?.body == null ? "" : String(init.body);
   if (url.startsWith("https://api.resend.com/") || url.startsWith("https://api.twilio.com/")) {
     outbound.push({ url, body });
-    if (url.includes("twilio.com")) {
+    if (new URL(url).hostname === "api.twilio.com") {
       return new Response(JSON.stringify({ sid: "SMplaceholder", status: "queued" }), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -459,10 +459,10 @@ function mailsTo(address) {
 }
 
 function textsTo(phone) {
-  const encoded = phone.replace("+", "%2B");
+  const encoded = phone.replaceAll("+", "%2B");
   return outbound.filter(
     (row) =>
-      row.url.includes("api.twilio.com") &&
+      new URL(row.url).hostname === "api.twilio.com" &&
       (row.body.includes(phone) || row.body.includes(encoded)),
   );
 }
