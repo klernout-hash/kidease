@@ -150,6 +150,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_INCLUSIVE_FILTERS` | no | Default **off**. Set `1` to let a centre publish diet and extra-support details. |
 | `FEATURE_ECE_JOBS` | no | Default **off**. Set `1` to let a centre post a role and read applicants. No charge. |
 | `FEATURE_STAFF_JOB_BOARD` | no | Default **off**. Set `1` for the staff job board on `/jobs` and `/jobs/post`. Sends no email or text. |
+| `FEATURE_OFFLINE_QUEUE` | no | Default **off**. Set `1` for the offline queue (see [Offline queue](#offline-queue-feature_offline_queue)). Sends nothing new. |
 | `FEATURE_DIGITAL_ATTENDANCE` | no | Default **off**. Set `1` to replace the check-in camera with arrival and pickup. No photo of a child. |
 | `FEATURE_STAFF_SCHEDULING` | no | Default **off**. Set `1` to open staff shifts. Does not turn on subscriptions or SMS. |
 | `FEATURE_LEARNING_PORTFOLIOS` | no | Default **off**. Set `1` to open private learning stories. No photos. |
@@ -342,3 +343,16 @@ Stored in the database (migration `0210_outbound_controls.sql`), not in Vercel. 
 - **Test mode** (off by default): every outgoing email and text goes to the test address instead, with the real recipient at the start of the subject or text. Addresses come from the admin page, else `OUTBOUND_TEST_EMAIL` and `OUTBOUND_TEST_PHONE` in Vercel, else Kyle's operator contacts `ADMIN_EMAIL` and `ADMIN_SMS`. Nothing is hardcoded. If test mode is on and no address is set, nothing is sent. Essential messages (sign-in codes, password resets, email verification, emergency notices) are never rerouted, so real people can still sign in.
 - Kyle's own hand-typed replies from Admin mail are not gated or rerouted.
 - If the database can't be read, the last known settings are used; a broken counter never stops mail.
+
+## Offline queue (`FEATURE_OFFLINE_QUEUE`)
+
+`FEATURE_OFFLINE_QUEUE` is off. It is not turned on in any environment. When on, on the web and in the native shell:
+
+- **Check-in / check-out** taps on the daycare desk and **daily notes** (journal, meal, nap) are saved to a queue on the device when the network is down: IndexedDB on the web, Capacitor Preferences in the native shell. The tap time is kept.
+- The queue syncs on reconnect (`online` event, app resume, and a retry with backoff). Each queued write carries a dedupe key, so a retry never makes a second row: check-in/out already dedupes per booking, day and action; daily notes use the key to make a fixed row id (`dj_q…`), so the same note sent twice is saved once.
+- A plain **offline banner** shows how many changes are waiting, in English and French.
+- The parent's **child's day** and **Messages** keep the last copy they loaded and show it, marked as last saved, while offline.
+- Off: no queue, no banner, no cached copy. Taps behave as before. The older `FEATURE_OFFLINE_CHECKIN` tool on the Tools desk is unchanged.
+
+Nothing is sent to anyone because of this flag. No migration.
+

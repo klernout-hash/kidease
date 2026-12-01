@@ -10,17 +10,29 @@ import { e2eLoopbackFixtureRequest } from "@/lib/server/e2e-fixture.server";
  */
 const PASSWORD = "E2e-role-fixture-pass-1";
 
-function emailFor(role: "parent" | "provider" | "staff" | "admin" | "government", paid: boolean) {
+function emailFor(role: "parent" | "provider" | "staff" | "admin" | "government", paid: boolean, payments = false, fresh = "") {
   if (role === "admin") return "kyle@kidease.ca";
   if (role === "government") return "e2e-government@kidease.test";
   if (role === "staff") return "e2e-staff@kidease.test";
   const side = role === "provider" ? "provider" : "parent";
+  // Payments e2e: its own QA (test-key) accounts, so is_test never leaks into other smoke runs.
+  if (payments) return `e2e-${side}-pay@kidease.test`;
+  // First-run e2e: a brand-new account per run.
+  if (fresh) return `e2e-${side}-new-${fresh}@kidease.test`;
   return paid ? `e2e-${side}-paid@kidease.test` : `e2e-${side}@kidease.test`;
 }
 
+/** Payments e2e bills. Draft until the daycare taps Send. Amounts in cents. */
+const PAY_BILLS = [
+  { id: "e2e-bill-pad-ok", number: "KE-E2E-PAD-OK", cents: 120000, memo: "PAD success" },
+  { id: "e2e-bill-pad-fail", number: "KE-E2E-PAD-FAIL", cents: 95000, memo: "PAD failure" },
+  { id: "e2e-bill-card-3ds", number: "KE-E2E-CARD-3DS", cents: 87500, memo: "Card with 3D Secure" },
+  { id: "e2e-bill-wallet", number: "KE-E2E-WALLET", cents: 64000, memo: "Wallet card" },
+] as const;
+
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; locale?: string } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; locale?: string; payments?: boolean; fresh?: string; enrolled?: boolean } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -48,7 +60,9 @@ async function seed(request: Request) {
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "")
     .slice(0, 80);
-  const email = emailFor(role, paid);
+  const payments = Boolean(body.payments) && (role === "parent" || role === "provider");
+  const fresh = String(body.fresh || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
+  const email = emailFor(role, paid, payments, fresh);
   const { auth } = await import("@/lib/auth/server");
   const headers = request.headers;
   let response = await auth.api.signUpEmail({
@@ -484,6 +498,102 @@ async function seed(request: Request) {
           insert into saved_daycares (user_id, daycare_id) values (${userId}, ${followed})
           on conflict do nothing
         `.catch(() => undefined);
+      }
+    }
+  }
+  if (payments) {
+    // Test-key routing: a QA payer and a QA centre. Never a live charge.
+    await sql`update profiles set is_test = 1 where user_id = ${userId}`.catch(() => undefined);
+  }
+  if (body.enrolled && role === "provider") {
+    // Offline e2e: one enrolled child of e2e-parent at this provider's centre, for the door roster.
+    const centreRows = await sql<{ id: string }>`
+      select daycare_id as id from provider_daycares where user_id = ${userId} order by daycare_id limit 1
+    `.catch(() => [] as { id: string }[]);
+    const parents = await sql<{ id: string }>`
+      select id from "user" where lower(email) = 'e2e-parent@kidease.test' limit 1
+    `.catch(() => [] as { id: string }[]);
+    const centreId = centreRows[0]?.id;
+    const parentId = parents[0]?.id;
+    if (centreId && parentId) {
+      await sql`
+        insert into children (id, user_id, name, birthdate)
+        values (${"e2e-day-child"}, ${parentId}, ${"Noor Day"}, ${"2023-03-01"})
+        on conflict (id) do update set user_id = excluded.user_id, name = excluded.name
+      `.catch(() => undefined);
+      await sql`delete from child_check_events where booking_id = ${"e2e-day-booking"}`.catch(() => undefined);
+      await sql`
+        insert into bookings (id, user_id, daycare_id, child_id, start_month, schedule, age_group, status, monthly_amount)
+        values (${"e2e-day-booking"}, ${parentId}, ${centreId}, ${"e2e-day-child"}, ${"2026-09"}, ${"full"}, ${"toddler"}, ${"active"}, ${1100})
+        on conflict (id) do update set user_id = excluded.user_id, daycare_id = excluded.daycare_id, child_id = excluded.child_id, status = 'active'
+      `.catch(() => undefined);
+      await sql`
+        insert into conversations (id, user_id, daycare_id, last_at)
+        values (${"e2e-day-convo"}, ${parentId}, ${centreId}, now())
+        on conflict (user_id, daycare_id) do nothing
+      `.catch(() => undefined);
+      await sql`
+        insert into messages (id, conversation_id, sender, body, kind)
+        select ${"e2e-day-msg"}, c.id, ${"provider"}, ${"Noor had a great morning."}, ${"chat"}
+        from conversations c where c.user_id = ${parentId} and c.daycare_id = ${centreId}
+        on conflict (id) do nothing
+      `.catch(() => undefined);
+    }
+  }
+  if (payments && role === "provider") {
+    const centreRows = await sql<{ id: string }>`
+      select d.id from provider_daycares p join daycares d on d.id = p.daycare_id
+      where p.user_id = ${userId} order by d.id limit 1
+    `.catch(() => [] as { id: string }[]);
+    const centreId = centreRows[0]?.id;
+    const parents = await sql<{ id: string }>`
+      select id from "user" where lower(email) = 'e2e-parent-pay@kidease.test' limit 1
+    `.catch(() => [] as { id: string }[]);
+    const parentId = parents[0]?.id;
+    if (centreId && parentId) {
+      await sql`
+        update daycares set is_test = 1, listing_active = 1, claim_status = 'approved', claimed_at = coalesce(claimed_at, now())
+        where id = ${centreId}
+      `.catch(() => undefined);
+      // Payouts setup starts from scratch every run.
+      await sql`delete from stripe_accounts where daycare_id = ${centreId}`.catch(() => undefined);
+      await sql`delete from parent_pay_prefs where daycare_id = ${centreId}`.catch(() => undefined);
+      await sql`update profiles set stripe_customer_id = null where user_id = ${parentId}`.catch(() => undefined);
+      await sql`
+        insert into children (id, user_id, name, birthdate)
+        values (${"e2e-pay-child"}, ${parentId}, ${"Mia Pay"}, ${"2023-02-01"})
+        on conflict (id) do update set user_id = excluded.user_id, name = excluded.name
+      `.catch(() => undefined);
+      await sql`
+        insert into bookings (id, user_id, daycare_id, child_id, start_month, schedule, age_group, status, monthly_amount)
+        values (${"e2e-pay-booking"}, ${parentId}, ${centreId}, ${"e2e-pay-child"}, ${"2026-09"}, ${"full"}, ${"toddler"}, ${"active"}, ${1200})
+        on conflict (id) do update set user_id = excluded.user_id, daycare_id = excluded.daycare_id, status = 'active'
+      `.catch(async () => {
+        await sql`
+          insert into bookings (id, user_id, daycare_id, start_month, schedule, age_group, status, monthly_amount)
+          values (${"e2e-pay-booking"}, ${parentId}, ${centreId}, ${"2026-09"}, ${"full"}, ${"toddler"}, ${"active"}, ${1200})
+          on conflict (id) do update set user_id = excluded.user_id, daycare_id = excluded.daycare_id, status = 'active'
+        `.catch(() => undefined);
+      });
+      await sql`
+        insert into conversations (id, user_id, daycare_id, last_at)
+        values (${"e2e-pay-convo"}, ${parentId}, ${centreId}, now())
+        on conflict (user_id, daycare_id) do nothing
+      `.catch(() => undefined);
+      for (const bill of PAY_BILLS) {
+        await sql`delete from payments where invoice_id = ${bill.id}`.catch(() => undefined);
+        await sql`delete from invoices where id = ${bill.id}`.catch(() => undefined);
+        await sql`
+          insert into invoices (
+            id, number, booking_id, parent_user_id, daycare_id, child_id, period, status, currency,
+            subtotal, platform_fee, total, amount_cents, platform_fee_cents, net_cents,
+            due_at, issued_by, memo, created_by
+          ) values (
+            ${bill.id}, ${bill.number}, ${null}, ${parentId}, ${centreId}, ${"e2e-pay-child"},
+            ${"2026-11"}, ${"draft"}, ${"cad"}, ${bill.cents / 100}, ${0}, ${bill.cents / 100},
+            ${bill.cents}, ${0}, ${bill.cents}, ${null}, ${"provider"}, ${bill.memo}, ${userId}
+          )
+        `;
       }
     }
   }
