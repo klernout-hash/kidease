@@ -155,25 +155,18 @@ export async function readSupportChat(sessionToken: string): Promise<SupportChat
   }
 }
 
+/** An agent text reaches only the open thread its ticket code names. No code, or an unknown or closed code, writes nothing. */
 export async function routeAgentSms(input: { code: string | null; body: string }): Promise<boolean> {
+  const code = String(input.code || "").trim();
   const text = agentReplyText(input.body);
-  if (!text) return false;
+  if (!code || !text) return false;
   try {
     const sql = await sqlClient();
-    let threadId = "";
-    if (input.code) {
-      const rows = await sql.query(
-        `select id from support_chat_threads where code = $1 and status = 'open' limit 1`,
-        [input.code],
-      );
-      threadId = rowString(rows[0] || {}, "id");
-    }
-    if (!threadId) {
-      const rows = await sql.query(
-        `select id from support_chat_threads where status = 'open' order by updated_at desc limit 1`,
-      );
-      threadId = rowString(rows[0] || {}, "id");
-    }
+    const rows = await sql.query(
+      `select id from support_chat_threads where code = $1 and status = 'open' limit 1`,
+      [code],
+    );
+    const threadId = rowString(rows[0] || {}, "id");
     if (!threadId) return false;
     await insertMessage(sql, threadId, "agent", text);
     return true;
