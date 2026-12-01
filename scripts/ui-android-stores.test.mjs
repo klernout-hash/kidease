@@ -146,3 +146,24 @@ test("9: WebView 91 layer-free CSS adds no node for React to trip over", () => {
   assert.ok(boot.indexOf("adoptedStyleSheets") < boot.indexOf('document.createElement("style")'));
   assert.match(read("src/routes/__root.tsx"), /legacy-boot\.js\?v=3/);
 });
+
+test("rerun fixes: status bar icons, old-engine gate stops React and lifts the splash, safe root reuse", () => {
+  // Capacitor's Style.Light = dark icons for a light page. The app is light.
+  assert.match(read("src/lib/native.ts"), /style: dark \? Style\.Dark : Style\.Light/);
+  for (const file of ["ios/App/App/capacitor.config.json", "android/app/src/main/assets/capacitor.config.json"]) {
+    assert.match(read(file), /"StatusBar": \{\s*"style": "LIGHT"/, file);
+  }
+  const script = oldWebViewGuardScript(copy);
+  assert.match(script, /window\.__keOldEngine=true;/);
+  assert.match(script, /pluginId:'SplashScreen',methodName:'hide'/);
+  assert.ok(script.indexOf("__keOldEngine") > script.indexOf(">=91)return;"), "only engines below the minimum are flagged");
+  assert.match(read("src/client.tsx"), /if \(\(window as Window & \{ __keOldEngine\?: boolean \}\)\.__keOldEngine\) return;/);
+  const document = fakeDocument();
+  const posted = [];
+  const window = { navigator: {}, androidBridge: { postMessage: (m) => posted.push(JSON.parse(m)) } };
+  runInNewContext(script, { document, window, navigator: { userAgent: "Mozilla/5.0 (Linux; Android 11; wv) Chrome/83.0.4103.120 Mobile Safari/537.36" } });
+  assert.equal(window.__keOldEngine, true);
+  assert.deepEqual(posted[0], { type: "message", callbackId: "ke-old-engine", pluginId: "SplashScreen", methodName: "hide", options: {} });
+  assert.match(read("src/routes/__root.tsx"), /rootReuse\?\.value\.roleChrome\.signedIn === true && canReuseRootContext/);
+  assert.match(read("src/client.tsx"), /onRecoverableError\(error, info\)/);
+});

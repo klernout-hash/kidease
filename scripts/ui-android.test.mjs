@@ -89,7 +89,10 @@ test("Android fixes stay wired", () => {
   const boot = read("src/components/theme-boot.tsx");
   assert.match(boot, /\[400, 1500\]\.map/);
   assert.match(boot, /visibilitychange/);
-  assert.match(read("src/lib/native.ts"), /style: dark \? Style\.Light : Style\.Dark/);
+  // Capacitor's Style.Light is dark icons (for a light page). Light app = Style.Light.
+  assert.match(read("src/lib/native.ts"), /style: dark \? Style\.Dark : Style\.Light/);
+  assert.match(read("capacitor.config.ts"), /StatusBar: \{[\s\S]*?style: "LIGHT"/);
+  assert.match(read("android/app/src/main/res/values/styles.xml"), /<item name="android:windowLightStatusBar">true<\/item>/);
   // 2. The tab bar hides while typing with the keyboard up (Android resize too).
   const keyboard = read("src/components/keyboard-inset.tsx");
   assert.match(keyboard, /markKeyboard\(nativeOpen \|\| \(typing\(\) && \(gap > 120 \|\| baseline\.height - now > 150\)\)\)/);

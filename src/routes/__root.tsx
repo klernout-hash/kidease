@@ -217,7 +217,9 @@ export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     if (typeof window === "undefined") return loadRootContext(location);
     const search = `${location.searchStr || ""}${location.hash || ""}`;
-    if (canReuseRootContext(rootReuse, location.pathname, search, Date.now())) {
+    // Only a signed-in desk context is reused: a sign-in that only changes the
+    // search (login steps) must never keep the signed-out chrome.
+    if (rootReuse?.value.roleChrome.signedIn === true && canReuseRootContext(rootReuse, location.pathname, search, Date.now())) {
       rootReuse = { ...rootReuse, search };
       return rootReuse.value;
     }
