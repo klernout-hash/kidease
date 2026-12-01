@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const kok: FeatureCopy = {
+  spotsTitle: "उक्ते जागे",
+  spotsLead: "एका पिरायेच्या गटा खातीर कितले जागे उक्ते आसात तें पोस्ट करात. हें केंद्र सांबाळिल्लीं वा वाट पळोवपाच्या वळेरींत जोडिल्लीं कुटुंबां आदींच चालू आशिल्ल्या सुचोवण्यां वरवीं हाचे विशीं आयकूंक शकतात.",
+  spotsAge: "पिरायेचो गट",
+  spotsCount: "उक्ते जागे",
+  spotsPost: "उक्ते जागे पोस्ट करात",
+  spotsPosted: "उक्ते जागे सांबाळ्ळे.",
+  spotsOffer: "फुडल्या कुटुंबाक दियात",
+  spotsOff: "पिराय प्रमाण उक्ते जागे बंद आसात.",
+  infant: "बाळ",
+  toddler: "ल्हान भुरगें",
+  preschool: "पूर्वप्राथमिक",
+  centre: "केंद्र",
+  help: "आदार",
+  checkTitle: "चेक इन आनी आउट",
+  checkLead: "येवपाचो वा व्हरपाचो वेळ सांबाळात. पालकान आदींच व्हरपी लोकांचीं नांवां दिल्यांत जाल्यार, दाराचेर आयिल्लो मनीस त्या वळेरींत आसूंक जाय.",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "व्हरपी मनीस",
+  checkSaved: "सांबाळ्ळें.",
+  checkEmpty: "ह्या खात्याचेर अजून नोंद जाल्लें भुरगें ना.",
+  checkHistory: "चेक-इन इतिहास",
+  checkHistoryLead: "ह्या केंद्रान तुमच्या भुरग्या खातीर सांबाळिल्ले वेळ.",
+  checkNone: "अजून चेक-इन ना.",
+  arrived: "पावलें",
+  left: "व्हेलें",
+  inboxNoThread: "ह्या विनंतीक अजून थ्रेड ना. विनंत्यो उगडात.",
+  inboxSeeRequests: "विनंत्यो पळयात",
+  taxTitle: "कराच्यो पावत्यो",
+  taxLead: "KidEase एका वर्साचीं भरलीं म्हूण चिन्न केल्लीं बिलां एकठांय करता. तें फी तयार करिना.",
+  taxYear: "वर्स",
+  taxEmpty: "ह्या वर्सा खातीर भरिल्लीं बिलां नात.",
+  taxUnavailable: "आमी भरिल्लीं बिलां वाचूंक शकले नात. परत यत्न करात.",
+  taxTooMany: "हांगा बेरीज करपाक खूब भरिल्लीं बिलां आसात.",
+  taxAmount: "KidEase त भरिल्लें",
+  taxPeriod: "काळ",
+  taxBills: "भरिल्लीं बिलां",
+  taxChild: "भुरगें",
+  taxChildMissing: "ह्या बिलांचेर भुरग्याचें नांव ना.",
+  taxCentre: "केंद्र",
+  taxDownloadOntario: "ऑन्टारियो पावती डाउनलोड करात",
+  taxDownloadFederal: "संघीय पावती डाउनलोड करात",
+  taxDownloadRl24: "क्वेबेक RL-24 डाउनलोड करात",
+  taxSaved: "पावती डाउनलोड जाली.",
+  taxNone: "ती पावती तयार ना. भरिल्ली बेरीज ना.",
+  taxNote: "रिकाम्यो ओळी म्हळ्यार आमचे कडेन नाशिल्लीं तथ्यां. KidEase कर सवलत थारायना.",
+  taxReceiptFor: "हांचे खातीर पावती",
+  taxDays: "नोंद आशिल्ले जतनायेचे दीस",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, kok };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

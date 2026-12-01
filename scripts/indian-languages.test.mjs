@@ -142,6 +142,21 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Konkani ships: offered, loaded lazily, Devanagari, and no longer pending", () => {
+  assert.equal(isShippedLocale("kok"), true);
+  assert.equal(isExtraLocale("kok"), true);
+  assert.equal(PENDING_LOCALES.includes("kok"), false);
+  assert.equal(localeFromPreference("kok"), "kok");
+  assert.equal(localeTag("kok"), "kok-CA");
+  assert.equal(isRtl("kok"), false);
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/kok.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  assert.match(pack.forgotPassword, /[ऀ-ॿ]/);
+  assert.match(pack.deleteAccountType, /DELETE/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
