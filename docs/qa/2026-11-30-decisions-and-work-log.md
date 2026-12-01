@@ -32,6 +32,8 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 | 25 | Languages: perfect the current 10 first; after launch add Hindi, Urdu (RTL) and Korean, then Persian; professional + native-speaker review; long-term goal: every language | Queued |
 | 26 | Before adding or cutting any feature/flow, Claude sends Kyle a recommendation first; bug fixes proceed | Standing rule |
 | 27 | Babysitters: not licensed in Canada — not added for now (keeps "licensed only" promise); any future unlicensed section needs Kyle + legal review | — |
+| 28 | Catalogue Master v2 (registry-led rebuild with provenance) goes LAST, only if usage remains; app quality first. Paused; branch claude/catalogue-master-v2 may hold partial work | Queued last |
+| 29 | Source plan for v2: registries lead; centre websites for enrichment; Google Places only after pricing + Kyle OK; never add rows from Kijiji/directories/social media | Proposed |
 | 24 | Nothing left out of this build: existing security PRs, KID-32 queue, payments E2E, onboarding, performance, screen readers, offline, email branding, error alerting, legal/consent all included | — |
 
 ## Work in flight
