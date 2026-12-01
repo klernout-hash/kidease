@@ -1,3 +1,4 @@
+import { telHref } from "@/lib/contact-links";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -73,7 +74,7 @@ export function MultiApplyPanel({ centres, returnTo = "/compare" }: { centres: C
                   <p className="mt-1 text-sm text-muted">{t("multiApplyNotAccepting")}</p>
                   <p className="mt-2 flex flex-wrap gap-3 text-sm">
                     {centre.phone ? (
-                      <a className="inline-flex min-h-11 items-center font-medium text-primary" href={`tel:${centre.phone}`}>
+                      <a className="inline-flex min-h-11 items-center font-medium text-primary" href={telHref(centre.phone) || `tel:${centre.phone}`}>
                         {t("multiApplyCall")}
                       </a>
                     ) : null}

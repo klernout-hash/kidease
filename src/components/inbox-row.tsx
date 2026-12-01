@@ -1,4 +1,12 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Archive, Inbox, Mail, MessageSquare, Star } from "lucide-react";
+import { toast } from "sonner";
+import { ActionSheet, type SheetAction } from "@/components/action-sheet";
+import { nativeFeelCopy } from "@/lib/native-feel-copy";
+import { setConversationUserState } from "@/lib/server/conversation-state";
+import { useLongPress } from "@/lib/use-long-press";
+import { isOrphanInboxId } from "@/lib/desk-features";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
 import { maskInboxPreview } from "@/lib/inbox-secrets";
 import { nextInboxAction } from "@/lib/engagement";
@@ -23,14 +31,23 @@ export function InboxMessageRow({
   view,
   selected = false,
   now = new Date(),
+  onChanged,
 }: {
   row: CentreInboxThread | InboxListRow;
   view: InboxView;
   selected?: boolean;
   now?: Date;
+  /** Called after a long-press action (unread, star, archive) so the list can reload. */
+  onChanged?: () => void;
 }) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const feel = nativeFeelCopy(locale);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const press = useLongPress(openMenu, !isOrphanInboxId(row.id));
   const viewerIsParent = view !== "centre";
   const viewerZone = useViewerTimeZone();
   const centre = ("centreName" in row && row.centreName) || (viewerIsParent ? row.daycareName : "");
@@ -69,13 +86,50 @@ export function InboxMessageRow({
   // Parents see their own clock; the daycare side keeps the centre's zone.
   const when = inboxTimeLabel("lastAt" in row ? row.lastAt : "", now, locale, (viewerIsParent && viewerZone) || undefined);
   const avatarName = viewerIsParent ? title : "parentName" in row ? row.parentName : title;
+  const starred = "starred" in row && Boolean(row.starred);
+  const archived = Boolean(row.archived);
+
+  async function act(action: "unread" | "star" | "archive") {
+    try {
+      const res = await setConversationUserState({ data: { conversationId: row.id, action } });
+      if (!res.ok) {
+        toast.error(t("threadLoadFailed"));
+        return;
+      }
+      if (action === "unread") toast.success(t("inboxMarkedUnread"));
+      if (action === "star") toast.success(res.starred ? t("inboxStarred") : t("inboxUnstarred"));
+      if (action === "archive") toast.success(res.archived ? t("inboxArchived") : t("inboxUnarchived"));
+      onChanged?.();
+    } catch {
+      toast.error(t("threadLoadFailed"));
+    }
+  }
+
+  const actions: SheetAction[] = [
+    {
+      id: "open",
+      label: feel.rowOpen,
+      icon: <MessageSquare className="size-5" />,
+      onSelect: () => void navigate({ to: inboxThreadTo(pathname), params: { id: row.id }, search: inboxSearch(view) }),
+    },
+    ...(row.unread ? [] : [{ id: "unread", label: feel.rowMarkUnread, icon: <Mail className="size-5" />, onSelect: () => void act("unread") }]),
+    { id: "star", label: starred ? feel.rowUnstar : feel.rowStar, icon: <Star className="size-5" />, onSelect: () => void act("star") },
+    {
+      id: "archive",
+      label: archived ? feel.rowUnarchive : feel.rowArchive,
+      icon: archived ? <Inbox className="size-5" /> : <Archive className="size-5" />,
+      onSelect: () => void act("archive"),
+    },
+  ];
 
   return (
+    <>
     <Link
       to={inboxThreadTo(pathname)}
       params={{ id: row.id }}
       search={inboxSearch(view)}
       data-ke="inbox-row"
+      {...press}
       className={cn(
         "flex min-h-11 items-start gap-3 px-3 py-3 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         selected && "bg-bg",
@@ -89,7 +143,7 @@ export function InboxMessageRow({
           <span className={cn("truncate text-[15px]", row.unread ? "font-semibold text-fg" : "font-medium text-fg")}>{title}</span>
           {row.unread ? <span className="size-2 shrink-0 rounded-full bg-primary" aria-label={t("inboxFilterUnread")} /> : null}
           {"starred" in row && row.starred ? <span className="text-xs text-primary" aria-label={t("inboxStar")}>★</span> : null}
-          <span className="ml-auto shrink-0 text-xs text-subtle">{when}</span>
+          <span className="ms-auto shrink-0 text-xs text-subtle">{when}</span>
         </span>
         <span className={cn("mt-0.5 block truncate text-sm", row.unread ? "text-fg" : "text-muted")}>
           {preview || t("inboxNoMessagesYet")}
@@ -108,5 +162,7 @@ export function InboxMessageRow({
         ) : null}
       </span>
     </Link>
+    <ActionSheet open={menuOpen} title={title} actions={actions} cancelLabel={t("cancel")} onClose={closeMenu} />
+    </>
   );
 }

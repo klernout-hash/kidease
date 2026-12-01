@@ -32,6 +32,9 @@ export async function sendPushNotification(input: {
   title: string;
   body: string;
   url?: string;
+  /** Notification buttons (Reply, Approve tour). See lib/notification-actions.ts. */
+  actionCategory?: "message" | "tour_request" | null;
+  locale?: string;
 }): Promise<PushSendResult> {
   if (!pushEnabled()) {
     return { ok: false, skipped: true, error: PUSH_SCAFFOLD_MESSAGE };
@@ -53,7 +56,14 @@ export async function sendPushNotification(input: {
     const { sendPushToDevices } = await import("./push-send");
     const tokens = await listPushDeviceTokens(sql, input.userId);
     const result = await sendPushToDevices(
-      { title: input.title, body: input.body, url: input.url, tokens },
+      {
+        title: input.title,
+        body: input.body,
+        url: input.url,
+        tokens,
+        actionCategory: input.actionCategory,
+        locale: input.locale,
+      },
       { sql },
     );
     if (!result.ok) {

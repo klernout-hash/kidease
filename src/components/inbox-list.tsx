@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FirstRunExample } from "@/components/first-run";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { InboxMessageRow } from "@/components/inbox-row";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -131,6 +132,13 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
       </div>
       {supportOpen ? <div className="mt-3"><SupportDeskChat /></div> : (
       <>
+      <PullToRefresh
+        onRefresh={() =>
+          listInbox({ data: { view } })
+            .then((rows) => setItems(rows as CentreInboxThread[]))
+            .catch(() => undefined)
+        }
+      >
       <ul className="mt-2">
         {loadFailed ? (
           <li className="p-4" role="alert">
@@ -171,12 +179,13 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
         ) : (
           visible.map((row) => (
             <li key={row.id}>
-              <InboxMessageRow row={row} view={view} />
+              <InboxMessageRow row={row} view={view} onChanged={() => void listInbox({ data: { view } }).then((rows) => setItems(rows as CentreInboxThread[])).catch(() => undefined)} />
               <PipelineBadge className="sr-only" tourStatus={row.tourStatus} bookingStatus={row.status} />
             </li>
           ))
         )}
       </ul>
+      </PullToRefresh>
       </>
       )}
     </div>

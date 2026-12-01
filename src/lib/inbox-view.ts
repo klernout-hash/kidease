@@ -13,6 +13,8 @@ export type InboxSearch = {
   tour?: string;
   /** `?lang=fr` on an unprefixed inbox URL. Kept on every inbox and thread link. */
   lang?: "fr" | "en";
+  /** `?compose=1` from a notification's Reply action: focus the reply box. */
+  compose?: true;
 };
 
 export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
@@ -20,11 +22,13 @@ export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
   const detail = s.detail === true || s.detail === "1" || s.detail === 1;
   const tour = typeof s.tour === "string" && s.tour.trim() ? s.tour.trim() : undefined;
   const lang = s.lang === "fr" || s.lang === "en" ? s.lang : undefined;
+  const compose = s.compose === true || s.compose === "1" || s.compose === 1;
   return {
     ...(view ? { view } : {}),
     ...(detail ? { detail: true as const } : {}),
     ...(tour ? { tour } : {}),
     ...(lang ? { lang } : {}),
+    ...(compose ? { compose: true as const } : {}),
   };
 }
 

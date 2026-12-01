@@ -1,0 +1,94 @@
+/* Phone-native look per platform. html[data-ui-platform] comes from
+   public/ui-platform-boot.js (see src/lib/ui-platform.ts, docs/native-feel.md).
+   Logical properties only (start / end), so Arabic mirrors correctly. */
+
+/* System text font per platform. Headings keep the KidEase display face. */
+html[data-ui-platform="ios"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+}
+html[data-ui-platform="android"] {
+  --font-sans: Roboto, "Google Sans Text", "Noto Sans", system-ui, sans-serif;
+}
+
+/* iOS Dynamic Type (components/native-feel-boot.tsx). Unset at the default size. */
+html[data-type-scale] {
+  font-size: calc(100% * var(--ke-type-scale, 1));
+}
+html[data-type-scale] body {
+  font-size: calc(14px * var(--ke-type-scale, 1));
+}
+
+/* Message bubbles. Runs from one sender sit close; only the last one has the tail corner. */
+[data-ke="thread-transcript"] [data-ke="bubble-mine"],
+[data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
+  border-radius: 1.125rem;
+  overflow-wrap: anywhere;
+}
+/* iMessage: one small corner at the bottom of the last bubble, on the sender's side. */
+html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-mine"],
+html[data-ui-platform="web"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-mine"] {
+  border-end-end-radius: 0.375rem;
+}
+html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-theirs"],
+html[data-ui-platform="web"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-theirs"] {
+  border-end-start-radius: 0.375rem;
+}
+html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-ke="bubble-mine"] {
+  background: #0a62d6;
+}
+/* Material 3 / Google Messages: the sender's side squares off where bubbles join. */
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-mine"],
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
+  border-radius: 1.25rem;
+}
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-start="false"] > [data-ke="bubble-mine"] {
+  border-start-end-radius: 0.25rem;
+}
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-end="false"] > [data-ke="bubble-mine"] {
+  border-end-end-radius: 0.25rem;
+}
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-start="false"] > [data-ke="bubble-theirs"] {
+  border-start-start-radius: 0.25rem;
+}
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-end="false"] > [data-ke="bubble-theirs"] {
+  border-end-start-radius: 0.25rem;
+}
+html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
+  background: #e7ebf3;
+}
+html[data-resolved-theme="dark"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
+  background: #262a35;
+  color: #eef0f6;
+}
+html[data-resolved-theme="dark"] [data-ke="thread-transcript"] [data-ke="bubble-quote"] {
+  color: inherit;
+}
+
+/* Swipe to reply: the bubble follows the finger, then springs back. */
+[data-ke="swipe-reply"] {
+  touch-action: pan-y;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-ke="swipe-reply"][data-dragging="true"] {
+  transition: none;
+}
+
+/* Pull to refresh: the list follows the finger while pulling. */
+[data-ke="pull-refresh"] > [data-ke="pull-refresh-body"] {
+  transition: transform 200ms ease-out;
+}
+[data-ke="pull-refresh"][data-pulling="true"] > [data-ke="pull-refresh-body"] {
+  transition: none;
+}
+
+/* Long press: no iOS text-selection callout on a row that opens a menu. */
+[data-ke-long-press="true"] {
+  -webkit-touch-callout: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ke="swipe-reply"],
+  [data-ke="pull-refresh"] > [data-ke="pull-refresh-body"] {
+    transition: none;
+  }
+}

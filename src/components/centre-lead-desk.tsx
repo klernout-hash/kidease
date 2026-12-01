@@ -1,4 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { fieldHints, type FieldKind } from "@/lib/field-hints";
 import { useEffect, useMemo, useState } from "react";
 import { DeskShell } from "@/components/desk-shell";
 import { Button } from "@/components/ui/button";
@@ -456,8 +457,8 @@ function AddForm({
       }}
     >
       <Field label={copy.name} value={fields.contactName} onChange={(contactName) => setFields({ ...fields, contactName })} />
-      <Field label={copy.email} value={fields.contactEmail} onChange={(contactEmail) => setFields({ ...fields, contactEmail })} type="email" />
-      <Field label={copy.phone} value={fields.contactPhone} onChange={(contactPhone) => setFields({ ...fields, contactPhone })} />
+      <Field label={copy.email} value={fields.contactEmail} onChange={(contactEmail) => setFields({ ...fields, contactEmail })} type="email" kind="email" />
+      <Field label={copy.phone} kind="tel" value={fields.contactPhone} onChange={(contactPhone) => setFields({ ...fields, contactPhone })} />
       <Field label={copy.child} value={fields.childLabel} onChange={(childLabel) => setFields({ ...fields, childLabel })} />
       <Field label={copy.start} value={fields.desiredStart} onChange={(desiredStart) => setFields({ ...fields, desiredStart })} placeholder="2026-09" />
       <div className="flex items-end gap-2 sm:col-span-2">
@@ -478,17 +479,21 @@ function Field({
   onChange,
   type = "text",
   placeholder,
+  kind,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
   placeholder?: string;
+  /** Phone keyboard and autofill (lib/field-hints). */
+  kind?: FieldKind;
 }) {
+  const hints = kind ? fieldHints(kind) : null;
   return (
     <label className="text-sm font-medium">
       {label}
-      <input className={inputClass} type={type} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
+      <input className={inputClass} type={type} {...(hints ?? {})} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

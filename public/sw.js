@@ -130,19 +130,42 @@ self.addEventListener("push", (event) => {
     );
     return;
   }
+  // Reply / Approve tour buttons (lib/notification-actions.ts). Each opens a
+  // KidEase screen; nothing is sent or approved from the notification itself.
+  const actions = Array.isArray(payload.actions)
+    ? payload.actions
+        .filter((a) => a && (a.action === "reply" || a.action === "approve_tour") && typeof a.title === "string")
+        .slice(0, 2)
+        .map((a) => ({ action: a.action, title: a.title.slice(0, 40) }))
+    : [];
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: "/icon-512.png",
+      ...(actions.length ? { actions } : {}),
       data: { url },
     }),
   );
 });
 
+/** Keep in step with notificationActionUrl() in src/lib/notification-actions.ts. */
+function actionPath(path, action) {
+  if (action !== "reply" && action !== "approve_tour") return path;
+  try {
+    const url = new URL(path, self.location.origin);
+    const thread = /^(?:\/fr)?\/inbox\/[^/?#]+/.test(url.pathname);
+    if (action === "reply" && thread) url.searchParams.set("compose", "1");
+    if (action === "approve_tour") url.searchParams.delete("compose");
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return path;
+  }
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const raw = event.notification.data && event.notification.data.url;
-  const url = notificationPath(raw);
+  const url = actionPath(notificationPath(raw), event.action);
   event.waitUntil(self.clients.openWindow(url));
 });
 

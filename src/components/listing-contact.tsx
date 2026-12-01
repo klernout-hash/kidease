@@ -86,7 +86,7 @@ export function ListingContact({
             </label>
             <label className="block text-sm font-medium">
               {t("email")}
-              <input required type="email" className="ke-input mt-1" value={form.email} onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))} />
+              <input required type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} className="ke-input mt-1" value={form.email} onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))} />
             </label>
             <label className="block text-sm font-medium">
               {t("messageLabel")}

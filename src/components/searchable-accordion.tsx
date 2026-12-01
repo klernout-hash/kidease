@@ -44,6 +44,7 @@ export function SearchableAccordion({
         <input
           className="ke-input mt-1 min-h-11 w-full"
           type="search"
+          enterKeyHint="search"
           value={query}
           placeholder={placeholder}
           onChange={(event) => setQuery(event.target.value)}

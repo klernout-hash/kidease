@@ -242,6 +242,7 @@ export function HostListingsDesk({
             ref={searchRef}
             id="host-centre-search"
             type="search"
+            enterKeyHint="search"
             value={query}
             placeholder={copy.searchPlaceholder}
             data-ke="host-listings-search"

@@ -1323,6 +1323,7 @@ export function ProviderPage() {
               <Field name="city" required french={locale === "fr"} invalid={missingFields.includes("city")} label={t("cityLabel")} value={form.city} onChange={(v) => setForm({ ...form, city: v })} />
               <Field
                 name="postalCode"
+                kind="postal"
                 required
                 french={locale === "fr"}
                 invalid={missingFields.includes("postalCode")}
