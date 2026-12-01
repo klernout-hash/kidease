@@ -48,7 +48,8 @@ export function DeskWorkHeader() {
     <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
       <details className="relative shrink-0">
         <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]">
-          <span className="max-w-[12rem] truncate min-[900px]:max-w-[18rem]">{label}</span>
+          {/* dir="auto": a Latin centre name in Arabic is cut at its end, not its start. */}
+          <span dir="auto" className="max-w-[12rem] truncate min-[900px]:max-w-[18rem]">{label}</span>
           <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
         {work.options.length ? (
