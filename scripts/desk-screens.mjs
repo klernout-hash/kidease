@@ -114,6 +114,10 @@ function startPreview() {
   env.SHOW_PAY_CTAS = "1";
   env.SUBSCRIPTIONS_ENABLED = "1";
   env.BETTER_AUTH_SECRET = "loopback-e2e-not-a-production-secret";
+  // Fixture accounts may receive notice mail about test listings (logged only: no provider keys).
+  env.QA_SEND_ALLOWLIST = "e2e-parent@kidease.test,e2e-provider@kidease.test,e2e-staff@kidease.test";
+  // Door check-in is behind a flag; the staff check-in flow needs it.
+  env.FEATURE_CHILD_CHECKIN = "1";
   // Never send for real. No provider keys reach the preview; SMS and push flags stay off.
   for (const key of ["RESEND_API_KEY", "SENDGRID_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "FEATURE_SMS", "FEATURE_PUSH", "VAPID_PRIVATE_KEY", "FCM_SERVER_KEY"]) delete env[key];
   previewChild = spawn("npm", ["run", "preview"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], env, detached: true });

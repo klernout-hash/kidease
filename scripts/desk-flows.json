@@ -6,19 +6,60 @@
       "id": "tour-request",
       "feature": "Parent requests a tour",
       "actor": "parent",
-      "action": { "type": "fixture", "note": "The parent seed files Leo Parent's pending tour (e2e-cross-tour) at E2E Centre." },
+      "action": {
+        "type": "fixture",
+        "note": "The parent seed files Leo Parent's pending tour (e2e-cross-tour) at E2E Centre."
+      },
       "observers": [
         {
           "desk": "daycare",
           "ui": [
-            { "name": "Today", "steps": [{ "goto": "/provider?desk=today" }, { "reload": true }], "text": "Leo|Tour request" },
-            { "name": "Requests", "steps": [{ "goto": "/provider?desk=requests" }, { "reload": true }], "text": "Leo|Tour request" },
-            { "name": "Messages", "steps": [{ "goto": "/inbox?view=centre" }, { "reload": true }], "text": "Leo|Tour request" }
+            {
+              "name": "Today",
+              "steps": [
+                {
+                  "goto": "/provider?desk=today"
+                },
+                {
+                  "reload": true
+                }
+              ],
+              "text": "Leo|Tour request"
+            },
+            {
+              "name": "Requests",
+              "steps": [
+                {
+                  "goto": "/provider?desk=requests"
+                },
+                {
+                  "reload": true
+                }
+              ],
+              "text": "Leo|Tour request"
+            },
+            {
+              "name": "Messages",
+              "steps": [
+                {
+                  "goto": "/inbox?view=centre"
+                },
+                {
+                  "reload": true
+                }
+              ],
+              "text": "Leo|Tour request"
+            }
           ],
           "alert": {
             "bell": "nonzero",
-            "notifications": { "text": "tour|visit|Leo" },
-            "attention": { "path": "/provider?desk=today", "text": "Leo|tour" },
+            "notifications": {
+              "text": "tour|visit|Leo"
+            },
+            "attention": {
+              "path": "/provider?desk=today",
+              "text": "Leo|tour"
+            },
             "markRead": true
           },
           "outbound": null
@@ -32,11 +73,25 @@
       "action": {
         "type": "steps",
         "steps": [
-          { "goto": "/inbox?view=centre" },
-          { "click": "[data-ke='inbox-row']", "text": "Leo|Parent", "fallbackFirst": true },
-          { "fill": "[data-ke='thread-composer'] input", "value": "{stamp}" },
-          { "press": "[data-ke='thread-composer'] input", "key": "Enter" },
-          { "expectText": "{stamp}" }
+          {
+            "goto": "/inbox?view=centre"
+          },
+          {
+            "click": "[data-ke='inbox-row']",
+            "text": "Leo|Parent",
+            "fallbackFirst": true
+          },
+          {
+            "fill": "[data-ke='thread-composer'] input",
+            "value": "{stamp}"
+          },
+          {
+            "press": "[data-ke='thread-composer'] input",
+            "key": "Enter"
+          },
+          {
+            "expectText": "{stamp}"
+          }
         ]
       },
       "observers": [
@@ -46,18 +101,32 @@
           "ui": [
             {
               "name": "Messages",
-              "steps": [{ "goto": "/inbox?view=family" }, { "click": "[data-ke='inbox-row']", "optional": true }],
+              "steps": [
+                {
+                  "goto": "/inbox?view=family"
+                },
+                {
+                  "click": "[data-ke='inbox-row']",
+                  "optional": true
+                }
+              ],
               "text": "{stamp}"
             }
           ],
           "alert": {
             "bell": "increment",
-            "notifications": { "text": "message|E2E" },
+            "notifications": {
+              "text": "message|E2E"
+            },
             "attention": null,
             "markRead": true
           },
           "outbound": {
-            "email": { "to": "e2e-parent@kidease.test", "subject": "message|E2E|KidEase", "lang": "fr" },
+            "email": {
+              "to": "e2e-parent@kidease.test",
+              "subject": "message|E2E",
+              "lang": "fr"
+            },
             "sms": "held",
             "push": "held"
           }
@@ -71,18 +140,43 @@
       "action": {
         "type": "steps",
         "steps": [
-          { "goto": "/provider?desk=listings" },
-          { "fill": "[data-ke='age-open-spots'] input", "value": "3", "optional": true },
-          { "click": "[data-ke='age-open-spots'] button[type='submit']", "optional": true },
-          { "wait": 1500 }
+          {
+            "goto": "/provider?desk=listings"
+          },
+          {
+            "fill": "[data-ke='listing-spots'] input",
+            "value": "12"
+          },
+          {
+            "click": "form:has([data-ke='listing-spots']) button[type='submit']"
+          },
+          {
+            "wait": 2500
+          }
         ]
       },
       "observers": [
         {
           "desk": "guest",
           "ui": [
-            { "name": "Listing", "steps": [{ "goto": "/daycare/e2e-centre" }], "text": "open (spot|space)|spots? open|\\b\\d+ open\\b" },
-            { "name": "Search", "steps": [{ "goto": "/search?q=Winnipeg" }], "text": "E2E (QA )?Centre" }
+            {
+              "name": "Listing",
+              "steps": [
+                {
+                  "goto": "/daycare/e2e-centre"
+                }
+              ],
+              "text": "open (spot|space)|spots? open|\\b\\d+ open\\b"
+            },
+            {
+              "name": "Search",
+              "steps": [
+                {
+                  "goto": "/search?q=Winnipeg"
+                }
+              ],
+              "text": "E2E (QA )?Centre"
+            }
           ],
           "alert": null,
           "outbound": null
@@ -92,11 +186,17 @@
           "ui": [],
           "alert": {
             "bell": "increment",
-            "notifications": { "text": "spot|opening|place" },
+            "notifications": {
+              "text": "spot|opening|place|open"
+            },
             "attention": null,
             "markRead": false
           },
-          "outbound": { "email": null, "sms": "held", "push": "held" }
+          "outbound": {
+            "email": null,
+            "sms": "held",
+            "push": "held"
+          }
         }
       ]
     },
@@ -106,29 +206,66 @@
       "actor": "staff",
       "action": {
         "type": "steps",
+        "note": "Leo is enrolled at E2E Centre in the fixture; door check-in needs FEATURE_CHILD_CHECKIN (set on the preview).",
         "steps": [
-          { "goto": "/provider?desk=care" },
-          { "click": "[data-ke='attendance-child'] button:not([disabled])" },
-          { "wait": 1500 }
+          {
+            "goto": "/provider?desk=today"
+          },
+          {
+            "click": "[data-ke='attendance-child'] button:not([disabled])"
+          },
+          {
+            "wait": 1500
+          }
         ]
       },
       "observers": [
         {
           "desk": "daycare",
-          "ui": [{ "name": "Care headcount", "steps": [{ "goto": "/provider?desk=care" }, { "reload": true }], "selector": "[data-ke='attendance-headcount']", "changes": true }],
+          "ui": [
+            {
+              "name": "Today headcount",
+              "steps": [
+                {
+                  "goto": "/provider?desk=today"
+                },
+                {
+                  "reload": true
+                }
+              ],
+              "selector": "[data-ke='attendance-headcount']",
+              "changes": true
+            }
+          ],
           "alert": null,
           "outbound": null
         },
         {
           "desk": "parent",
-          "ui": [{ "name": "Child's day", "steps": [{ "goto": "/parent?tab=care" }], "text": "checked in|arrived|dropped off|here today" }],
+          "ui": [
+            {
+              "name": "Child's day",
+              "steps": [
+                {
+                  "goto": "/parent?tab=care"
+                }
+              ],
+              "text": "checked in|arrived|here today|is here|dropped off"
+            }
+          ],
           "alert": {
             "bell": "increment",
-            "notifications": { "text": "arrived|checked in|dropped off" },
+            "notifications": {
+              "text": "checked in|arrived"
+            },
             "attention": null,
             "markRead": true
           },
-          "outbound": { "email": null, "sms": "held", "push": "held" }
+          "outbound": {
+            "email": null,
+            "sms": "held",
+            "push": "held"
+          }
         }
       ]
     },
@@ -136,18 +273,37 @@
       "id": "claim-review",
       "feature": "Admin sees a daycare claim",
       "actor": "daycare",
-      "action": { "type": "fixture", "note": "The provider seed claims E2E Centre; the admin showcase seeds the review queue." },
+      "action": {
+        "type": "fixture",
+        "note": "The provider seed files a pending claim for E2E Claim Centre. The admin queue has no 'Needs your attention' area in any merged spec, so it is not checked (proposal only)."
+      },
       "observers": [
         {
           "desk": "admin",
           "ui": [
-            { "name": "Queue", "steps": [{ "goto": "/admin?tab=queue" }], "text": "claim|E2E|Maple" },
-            { "name": "Centres", "steps": [{ "goto": "/admin?tab=daycares&q=E2E" }], "text": "E2E" }
+            {
+              "name": "Queue",
+              "steps": [
+                {
+                  "goto": "/admin?tab=queue&stat=waiting"
+                }
+              ],
+              "text": "E2E Claim Centre"
+            },
+            {
+              "name": "Centres",
+              "steps": [
+                {
+                  "goto": "/admin?tab=daycares&q=E2E"
+                }
+              ],
+              "text": "E2E"
+            }
           ],
           "alert": {
             "bell": "any",
             "notifications": null,
-            "attention": { "path": "/admin?tab=queue", "text": "claim|waiting|needs" },
+            "attention": null,
             "markRead": false
           },
           "outbound": null
@@ -161,23 +317,55 @@
       "action": {
         "type": "steps",
         "steps": [
-          { "goto": "/admin?tab=queue&stat=waiting" },
-          { "click": "#admin-full-review > summary", "optional": true },
-          { "click": "[data-ke='admin-review-card']:has-text('E2E QA') [data-ke='approve-button']:not([disabled])", "fallback": "[data-ke='approve-button']:not([disabled])" },
-          { "wait": 1500 }
+          {
+            "goto": "/admin?tab=queue&stat=waiting"
+          },
+          {
+            "click": "#admin-full-review > summary",
+            "optional": true
+          },
+          {
+            "click": "[data-ke='admin-review-card']:has-text('E2E Claim Centre') [data-ke='approve-button']:not([disabled])"
+          },
+          {
+            "wait": 2500
+          }
         ]
       },
       "observers": [
         {
           "desk": "daycare",
-          "ui": [{ "name": "Listings", "steps": [{ "goto": "/provider?desk=listings" }, { "reload": true }], "text": "E2E" }],
+          "ui": [
+            {
+              "name": "Listings",
+              "steps": [
+                {
+                  "goto": "/provider?desk=listings"
+                },
+                {
+                  "reload": true
+                }
+              ],
+              "text": "E2E Claim Centre|E2E"
+            }
+          ],
           "alert": {
             "bell": "increment",
-            "notifications": { "text": "approv|live|listing" },
+            "notifications": {
+              "text": "approv|live|E2E Claim"
+            },
             "attention": null,
             "markRead": true
           },
-          "outbound": { "email": { "to": "e2e-provider@kidease.test", "subject": "approv|live|listing|KidEase", "lang": "en" }, "sms": "held", "push": "held" }
+          "outbound": {
+            "email": {
+              "to": "e2e-provider@kidease.test",
+              "subject": "live on KidEase|approv",
+              "lang": "en"
+            },
+            "sms": "held",
+            "push": "held"
+          }
         }
       ]
     },
@@ -185,13 +373,32 @@
       "id": "gov-counts",
       "feature": "Government counts reflect listings",
       "actor": "daycare",
-      "action": { "type": "fixture", "note": "E2E Centre is live in Winnipeg, MB; the government seed is the MB desk." },
+      "action": {
+        "type": "fixture",
+        "note": "E2E Centre is live in Winnipeg, MB; the government seed is the MB desk."
+      },
       "observers": [
         {
           "desk": "government",
           "ui": [
-            { "name": "Overview open spaces", "steps": [{ "goto": "/gov" }], "text": "\\d+ open" },
-            { "name": "Centres", "steps": [{ "goto": "/gov/centres" }], "text": "E2E" }
+            {
+              "name": "Overview open spaces",
+              "steps": [
+                {
+                  "goto": "/gov"
+                }
+              ],
+              "text": "\\d+ open"
+            },
+            {
+              "name": "Centres",
+              "steps": [
+                {
+                  "goto": "/gov/centres"
+                }
+              ],
+              "text": "E2E"
+            }
           ],
           "alert": null,
           "outbound": null

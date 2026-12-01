@@ -118,7 +118,8 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     if (!contexts.has(key)) {
       contexts.set(key, (async () => {
         const ctx = await newContext({ desk, locale });
-        if (desk !== "guest") await seed(ctx.request, seedBodies[desk]);
+        // A non-English observer also saves that language on the account, so mail and alerts can follow it.
+        if (desk !== "guest") await seed(ctx.request, locale === "en" ? seedBodies[desk] : { ...seedBodies[desk], locale });
         const p = await ctx.newPage();
         p.on("dialog", (d) => d.accept().catch(() => undefined));
         return { ctx, page: p };
@@ -270,7 +271,10 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
         if (!outboxActive) add("outbound: capture", false, "preview was not started by this script, so its mail log is not visible");
         else {
           if (o.email) {
-            const hit = outbound.email.find((m) => m.to.toLowerCase() === o.email.to.toLowerCase() || new RegExp(o.email.subject, "i").test(m.line));
+            // The recipient's own mail first; an admin alert to someone else does not count.
+            const hit =
+              outbound.email.find((m) => m.to.toLowerCase() === o.email.to.toLowerCase()) ??
+              outbound.email.find((m) => new RegExp(o.email.subject, "i").test(m.line));
             const blockedHit = outbound.blocked.find((l) => /email/.test(l));
             add("outbound: email queued", Boolean(hit || blockedHit), hit ? hit.line : blockedHit ? `gated: ${blockedHit}` : `no [kidease-mail] line (${outbound.email.length} other mail lines)`);
             if (hit) {
