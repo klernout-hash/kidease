@@ -108,7 +108,7 @@ const TEMPLATES = {
 
 /** ICU versions differ in which space they put before "p.m." and "$". Compare words, not space kinds. */
 function normalize(value) {
-  return value.replace(/[   ]/g, " ").replace(/\r\n/g, "\n");
+  return value.replace(/[\u00a0\u202f\u2009]/g, " ").replace(/\r\n/g, "\n");
 }
 
 /** Time-zone names come from the machine's tz database, so the deadline is checked on its own below. */
