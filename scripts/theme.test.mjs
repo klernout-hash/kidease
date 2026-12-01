@@ -189,16 +189,22 @@ describe("appearance is wired across public + desks chrome", () => {
   it("website chrome stays compact at every width — no xl wide nav or sign-in row", () => {
     const shell = src("src/components/shell.tsx");
     const header = src("src/components/header-social.tsx");
+    const css = src("src/styles.css");
     assert.doesNotMatch(shell, /desktopNav/);
     assert.doesNotMatch(shell, /\[\[data-channel=website\]_&\]:xl:flex/);
     assert.doesNotMatch(shell, /\[\[data-channel=website\]_&\]:xl:hidden/);
+    assert.doesNotMatch(shell, /xl:flex/);
+    assert.doesNotMatch(shell, /xl:grid/);
+    assert.doesNotMatch(shell, /data-ke="desk-desktop-nav"/);
     assert.match(src("src/components/site-footer.tsx"), /HeaderSocial/);
     assert.doesNotMatch(shell, /HeaderSocial/);
-    assert.match(shell, /\[\[data-channel=website\]_&\]:flex/);
-    assert.match(shell, /\[\[data-channel=website\]_&\]:grid/);
+    // The compact Menu button is in the shell on marketing pages and on desks.
+    // It is not a website-only row, and the old wide desk column cannot render.
     assert.match(shell, /aria-label=\{t\("menu"\)\}/);
     assert.match(shell, /aria-controls="ke-nav-drawer"/);
     assert.match(shell, /size-12 min-h-\[44px\] min-w-\[44px\] shrink-0 place-items-center/);
+    assert.doesNotMatch(shell, /data-ke="menu-trigger"[\s\S]{0,240}ke-web-only/);
+    assert.match(css, /html\[data-desk="1"\] \[data-ke="desk-desktop-nav"\]/);
     assert.match(header, /\[\[data-channel=website\]_&\]:flex/);
     assert.doesNotMatch(header, /xl:hidden/);
     assert.doesNotMatch(header, /xl:flex/);

@@ -57,20 +57,13 @@ test("Parent primaries include Search and Messages; Daycare Messages stays a des
   assert.equal(DESK_NAV.daycare.find((i) => i.id === "messages")?.href, "/inbox");
 });
 
-test("phone primary pills share the same chrome for buttons and Messages links", () => {
+test("the shared tab bar is the desk chrome; the old sidebar pills are gone", () => {
   const shell = src("src/components/desk-shell.tsx");
-  assert.match(shell, /function navClass/);
-  // Phone keeps h-11; desktop items grow with two-line French hints (B03a).
-  assert.match(shell, /inline-flex box-border max-md:h-11 min-h-\[44px\] min-w-\[44px\]/);
-  assert.match(shell, /no-underline/);
-  const link = shell.slice(shell.indexOf("function DeskNavLink"), shell.indexOf("function itemIsOn"));
-  const button = shell.slice(shell.indexOf("function DeskNavButton"), shell.indexOf("function DeskNavLink"));
-  assert.match(link, /data-ke="desk-primary-pill"/);
-  assert.match(button, /data-ke="desk-primary-pill"/);
-  assert.match(link, /navClass\(on\)/);
-  assert.match(button, /navClass\(on\)/);
-  assert.match(link, /<Link/);
-  assert.match(button, /<button/);
+  const bar = src("src/components/app-tab-bar.tsx");
+  assert.doesNotMatch(shell, /function navClass/);
+  assert.doesNotMatch(shell, /data-ke="desk-primary-pill"/);
+  assert.match(bar, /data-ke="app-tab"/);
+  assert.match(bar, /min-h-\[44px\] min-w-\[44px\]/);
 });
 
 test("phone desk destinations live in one hamburger, and the desktop sidebar stays", () => {
@@ -82,9 +75,9 @@ test("phone desk destinations live in one hamburger, and the desktop sidebar sta
   assert.match(shell, /DeskMenuProvider/);
   assert.match(drawer, /useDeskMenu/);
   assert.doesNotMatch(drawer, /plan && "max-md:hidden"/);
-  assert.match(shell, /hidden text-\[11px\] font-medium uppercase[\s\S]*md:block/);
-  assert.match(shell, /data-ke="desk-desktop-nav"/);
-  assert.match(shell, /hidden flex-col gap-\[8px\] md:flex/);
+  assert.match(shell, /hidden text-\[11px\] font-medium text-subtle md:block/);
+  assert.doesNotMatch(shell, /data-ke="desk-desktop-nav"/);
+  assert.doesNotMatch(shell, /hidden flex-col gap-\[8px\] md:flex/);
   assert.equal(DESK_NAV.parent.find((item) => item.id === "explore")?.href, "/parent");
 });
 

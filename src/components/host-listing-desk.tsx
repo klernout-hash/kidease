@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { BuildingPhoto } from "@/components/building-photo";
 import { CapacityForm } from "@/components/provider-listing-forms";
@@ -9,6 +9,7 @@ import { ProviderTrustChecklist } from "@/components/provider-trust";
 import { publicApprovalEligible } from "@/lib/approve-live";
 import { managedListingPhotos, realManagedListingPhotos } from "@/lib/listing-photo";
 import { centrePublication, filterOwnedCentres } from "@/lib/host-listings-overview";
+import { listingCompleteness } from "@/lib/listing-readiness";
 import {
   CENTRE_SECTIONS,
   GUIDE_SECTIONS,
@@ -19,6 +20,8 @@ import {
 } from "@/lib/host-listing";
 import { hostCopy } from "@/lib/host-listing-copy";
 import { loadFamilyGuide, saveFamilyGuide } from "@/lib/server/host-calendar";
+import { listTourRequests, respondTourRequest } from "@/lib/server/tours";
+import type { TourRequest } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
@@ -65,6 +68,22 @@ export function HostListingsDesk({
     } catch {
       /* private mode */
     }
+    try {
+      const queued = sessionStorage.getItem("ke-desk-search");
+      if (queued) {
+        setQuery(queued);
+        setSearchOpen(true);
+      }
+    } catch {
+      /* private mode */
+    }
+    function onDeskSearch(event: Event) {
+      const value = String((event as CustomEvent<string>).detail || "");
+      setQuery(value);
+      setSearchOpen(value.length > 0);
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => window.removeEventListener("kidease-desk-search", onDeskSearch);
   }, []);
 
   useEffect(() => {
@@ -261,6 +280,7 @@ export function HostListingsDesk({
           </button>
         </section>
       ) : null}
+      {matches[0] ? <ListingStandout row={matches[0]} fr={locale === "fr"} /> : null}
       <div className="mt-4 space-y-6">
         {groups.map((group) => (
           <section key={group.id} aria-label={group.label}>
@@ -334,6 +354,144 @@ export function HostListingsDesk({
   );
 }
 
+export function ListingDeskHeader({ listings, onAdd }: { listings: Daycare[]; onAdd?: () => void }) {
+  const { locale } = useCopy();
+  const fr = locale === "fr";
+  const live = listings.filter((row) => row.live).length;
+  if (!listings.length) return null;
+  return (
+    <div className="mb-3 flex w-full min-w-0 flex-wrap items-end justify-between gap-3 min-[900px]:flex-nowrap" data-ke="listings-desk-header">
+      <div className="min-w-0">
+        <p className="ke-desk-eyebrow">{listings.length} {fr ? (listings.length === 1 ? "centre" : "centres") : (listings.length === 1 ? "centre" : "centres")} · {live} {fr ? "en ligne" : "live"}</p>
+        <h2 className="ke-desk-title">{fr ? "Fiches" : "Listings"}</h2>
+      </div>
+      <div className="ml-auto flex flex-wrap justify-end gap-2">
+        <Link to="/claim" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-border">
+          {fr ? "Trouver mon centre" : "Find my centre to claim"}
+        </Link>
+        {onAdd ? (
+          <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white" onClick={onAdd}>
+            {fr ? "Ajouter un centre" : "Add a centre"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function tourInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "•";
+}
+
+export function ListingCardGrid({ listings }: { listings: Daycare[] }) {
+  const { locale } = useCopy();
+  const copy = hostCopy(locale);
+  const fr = locale === "fr";
+  const noPhoto = fr ? "Photo non disponible" : "Photo not available";
+  const [tours, setTours] = useState<TourRequest[]>([]);
+  useEffect(() => {
+    let live = true;
+    void listTourRequests({ data: { desk: "centre" } })
+      .then((rows) => {
+        if (live) setTours(rows.filter((row) => row.status === "pending"));
+      })
+      .catch(() => {
+        if (live) setTours([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [listings.length]);
+  if (!listings.length) return null;
+  const standout = [...listings].sort((a, b) => listingCompleteness(a).score - listingCompleteness(b).score)[0];
+  return (
+    <div className="mb-4" data-ke="locked-listing-grid">
+      <ul className="grid justify-start gap-4 min-[1100px]:grid-cols-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 1fr))" }}>
+        {listings.map((row) => (
+          <li key={row.id}>
+            <CentreRow
+              row={row}
+              copy={copy}
+              noPhoto={noPhoto}
+              layout="cards"
+              onOpen={() => document.querySelector('[data-ke="age-open-spots"], [data-ke="my-listing-health"]')?.scrollIntoView({ block: "start" })}
+            />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 grid gap-4 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <section className="rounded-[22px] bg-white px-[18px] py-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-tour-requests">
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <h2 className="font-display text-base font-extrabold">{fr ? "Demandes de visite" : "Tour requests from your listings"}</h2>
+            <Link to="/provider" search={{ desk: "tours" }} className="text-sm font-bold text-[#2B4FD8]">{fr ? "Toutes" : "All requests"}</Link>
+          </div>
+          {tours.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">{fr ? "Aucune demande de visite." : "No tour requests yet."}</p>
+          ) : (
+            <ul>
+              {tours.slice(0, 6).map((tour) => {
+                const slot = tour.preferredTimes[0];
+                const detail = [tour.parentNote, slot?.time, tour.daycareName].filter(Boolean).join(" · ");
+                return (
+                  <li key={tour.id} className="flex items-center gap-3 border-t border-[#E7EBF4] py-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFB454] to-[#F07A3B] text-[13px] font-extrabold text-white" aria-hidden="true">{tourInitials(tour.childName || tour.parentName || "Tour")}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold">{tour.childName || tour.parentName || (fr ? "Visite" : "Tour")}</span>
+                      <span className="block truncate text-[11.5px] font-semibold text-[#4B5675]">{detail}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-[#EBF0FF] px-3 text-[13px] font-bold text-[#2B4FD8] touch-manipulation"
+                      onClick={() => { void respondTourRequest({ data: { tourId: tour.id, status: "accepted" } }).then(() => setTours((prev) => prev.filter((item) => item.id !== tour.id))); }}
+                    >
+                      {fr ? "Accepter" : "Accept"}
+                    </button>
+                    <Link to="/provider" search={{ desk: "tours" }} className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-white px-3 text-[13px] font-bold text-[#0D1433] shadow-[inset_0_0_0_1.5px_#E7EBF4]">
+                      {fr ? "Autre heure" : "New time"}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <ListingStandout row={standout} fr={fr} />
+      </div>
+    </div>
+  );
+}
+
+function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
+  const complete = listingCompleteness(row);
+  const items = [
+    {
+      on: Boolean(row.name && (row.address || "").trim() && row.city && complete.hasLicense),
+      label: fr ? "Nom, adresse et permis" : "Name, address and licence",
+    },
+    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos" },
+    { on: row.availabilityKnown === true, label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
+  ];
+  return (
+    <section className="rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-standout">
+      <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
+      <ul className="mt-3 grid gap-2.5">
+        {items.map((item) => (
+          <li key={item.label} className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
+            {item.on ? (
+              <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
+            ) : (
+              <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
+            )}
+            <span>{item.label}</span>
+            <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function CentreRow({
   row,
   copy,
@@ -348,12 +506,26 @@ function CentreRow({
   onOpen: () => void;
 }) {
   const photo = managedListingPhotos(row.photos)[0] ?? "";
-  const status = centrePublication(row.live) === "listed" ? copy.listed : copy.notPublished;
+  const published = centrePublication(row.live) === "listed";
+  const fr = copy.listed === "Publiée";
+  const status = published ? (fr ? "En ligne" : "Live") : fr ? "Brouillon" : "Draft";
+  const complete = listingCompleteness(row);
+  const pct = Math.round((complete.score / 5) * 100);
+  const spotChips = row.availabilityKnown
+    ? [
+        row.spotsToddler > 0 ? `${fr ? "Tout-petit" : "Toddler"} ${row.spotsToddler} ${fr ? "ouverte" : "open"}` : (fr ? "Tout-petit complet" : "Toddler full"),
+        row.spotsPreschool > 0 ? `${fr ? "Préscolaire" : "Preschool"} ${row.spotsPreschool}` : (fr ? "Préscolaire complet" : "Preschool full"),
+        row.spotsInfant > 0 ? `${fr ? "Nourrisson" : "Infant"} ${row.spotsInfant} ${fr ? "ouverte" : "open"}` : (fr ? "Nourrisson complet" : "Infant full"),
+      ]
+    : [];
+  const action = complete.ready
+    ? fr ? "Modifier les places et les heures" : "Edit spots and hours"
+    : fr ? "Continuer la fiche" : "Continue setup";
   const alt = photo ? row.name : "";
   const coverClass =
     layout === "rows"
       ? "size-16 shrink-0 rounded-xl object-cover"
-      : "aspect-[16/10] max-h-44 w-full rounded-2xl object-cover";
+      : "h-[150px] w-full rounded-[18px] object-cover";
   return (
     <button
       type="button"
@@ -362,34 +534,67 @@ function CentreRow({
       className={
         layout === "rows"
           ? "flex min-h-11 w-full items-center gap-3 py-3 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          : "w-full text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-left shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       }
       onClick={onOpen}
     >
       <span className={layout === "rows" ? "relative shrink-0" : "relative block"}>
         {photo ? (
-          <BuildingPhoto src={photo} alt={alt} className={coverClass} width={layout === "rows" ? 128 : 640} height={layout === "rows" ? 128 : 400} />
+          <BuildingPhoto src={photo} alt={alt} className={coverClass} width={layout === "rows" ? 128 : 640} height={layout === "rows" ? 128 : 300} />
         ) : (
           <span
             className={
               layout === "rows"
-                ? "grid size-16 place-items-center rounded-xl bg-surface-2 px-1 text-center text-[11px] leading-tight text-muted"
-                : "grid aspect-[16/10] max-h-44 w-full place-items-center rounded-2xl bg-surface-2 px-4 text-center text-sm text-muted"
+                ? "grid size-16 place-items-center rounded-xl bg-[#e7eef8] px-1 text-center text-[11px] leading-tight text-muted"
+                : "ke-draft-photo grid h-[150px] w-full place-items-center rounded-[18px]"
             }
             data-ke="host-card-no-photo"
           >
-            {noPhoto}
+            <span className="sr-only">{noPhoto}</span>
+            {layout === "cards" ? (
+              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#8A93AD]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
+            ) : null}
           </span>
         )}
         {layout === "cards" ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-semibold leading-4 text-[#11151C] shadow-sm">
+          <span className={`absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${published ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#D98A00]"}`}>
             {status}
           </span>
         ) : null}
       </span>
-      <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-2 block"}>
-        <span className="block truncate text-[16px] font-semibold leading-[22px] text-fg">{row.name}</span>
-        <span className="mt-0.5 block truncate text-[14px] leading-5 text-muted">{row.city}</span>
+      <span className={layout === "rows" ? "min-w-0 flex-1" : "mt-3 flex items-start gap-2.5"}>
+        <span className="min-w-0 flex-1">
+        <span className="block truncate text-base font-extrabold leading-tight text-fg">{row.name}</span>
+        <span className="mt-0.5 block truncate text-[11.5px] font-semibold leading-5 text-[#4B5675]">{row.city}</span>
+        </span>
+        {layout === "cards" ? (
+          <span
+            className="ke-lock-ring shrink-0"
+            style={{ background: `conic-gradient(#2B4FD8 0 ${pct}%, #E7EBF4 ${pct}% 100%)` }}
+            aria-label={`${pct}%`}
+          >
+            <span>{pct}%</span>
+          </span>
+        ) : null}
+      </span>
+      <span className={layout === "rows" ? "hidden" : "block"}>
+        {layout === "cards" ? (
+          <span className="mt-2 flex flex-wrap gap-1">
+            {spotChips.length ? spotChips.map((chip) => {
+              const full = /full|complet/i.test(chip);
+              const sun = /preschool|préscolaire/i.test(chip) && !full;
+              const tone = full ? "bg-[#EEF1F7] text-[#4B5675]" : sun ? "bg-[#FFF3D6] text-[#D98A00]" : "bg-[#E2F7EE] text-[#0E9F6E]";
+              return <span key={chip} className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tone}`}>{chip}</span>;
+            }) : (
+              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">{fr ? "Aucune place indiquée" : "No spots set"}</span>
+            )}
+          </span>
+        ) : null}
+        {layout === "cards" ? (
+          <span className={`mt-3 flex h-10 min-h-11 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-bold ${complete.ready ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#1A3790] text-white"}`}>
+            {action}
+          </span>
+        ) : null}
       </span>
       {layout === "rows" ? (
         <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12px] font-semibold leading-4 text-fg ring-1 ring-border">

@@ -656,14 +656,16 @@ export function GovDashboardView({
         else go({ region: next.region ?? "ALL", city: next.city ?? "ALL" });
       }}
     >
-      {section === "overview" ? (
-        <details className="mt-6" data-ke="gov-overview-detail">
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:underline">
-            {data.locale === "fr" ? "Détails du répertoire et rapports" : "Directory details and reports"}
-          </summary>
+      {section === "reports" ? (
+        <>
           {content}
-        </details>
-      ) : content}
+          <details className="mt-6" data-ke="gov-overview-detail">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:underline">
+              {data.locale === "fr" ? "Détails du répertoire et rapports" : "Directory details and reports"}
+            </summary>
+          </details>
+        </>
+      ) : section === "overview" ? null : content}
     </GovFrame>
   );
 }

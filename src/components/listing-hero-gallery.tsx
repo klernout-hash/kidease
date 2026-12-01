@@ -99,7 +99,7 @@ export function ListingHeroGallery({
       data-empty={count ? undefined : "true"}
       data-claim={claim ? "offer" : undefined}
       data-ke="listing-hero"
-      style={count ? { aspectRatio: "4 / 3", maxHeight: "min(28rem, 58dvh)" } : undefined}
+      style={count ? { aspectRatio: "16 / 10" } : undefined}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
