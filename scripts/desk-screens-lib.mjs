@@ -156,7 +156,11 @@ export function runsForLang(lang, devices = DEVICES) {
  * CI shards: one per desk × store family for English + French, and one per
  * desk × extra language. Cross-desk checks are their own shard.
  */
+/** Signed-in desks first, guest last, so the slowest-to-reach shards are the ones that matter most. */
+export const PLAN_ORDER = ["parent", "daycare", "staff", "admin", "government", "guest"];
+
 export function buildPlan({ roles = ROLES, langs = ALL_LANGS, devices = DEVICES } = {}) {
+  roles = [...roles].sort((a, b) => PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b));
   const shards = [];
   const full = langs.filter((l) => FULL_LANGS.includes(l));
   const intl = langs.filter((l) => INTL_LANGS.includes(l));
