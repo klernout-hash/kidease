@@ -31,11 +31,11 @@ export function dayKeyInTimeZone(now: Date, timeZone: string): string {
   }).format(now);
 }
 
-/** 21:00–08:00 in the zone the family actually lives in. Unknown zone is not quiet. */
+/** 21:00–07:00 in the zone the family actually lives in (approved blueprint). Unknown zone is not quiet. */
 export function quietHourInZone(now: Date, timeZone: string | null | undefined): boolean {
   if (!isValidTimeZone(timeZone)) return false;
   const hour = hourInTimeZone(now, timeZone);
-  return hour >= 21 || hour < 8;
+  return hour >= 21 || hour < 7;
 }
 
 function shortZoneName(now: Date, zone: string, locale: string): string {

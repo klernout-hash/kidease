@@ -41,7 +41,7 @@ The login widget is the **managed / checkbox** challenge (`appearance: "always"`
 
 The host div must **not** use class `cf-turnstile`. An implicit `api.js` (no `render=explicit`) auto-renders that class **without** the React callback. The checkbox can show Success while Sign in stays disabled because React never received the token. The widget also mirrors the hidden `cf-turnstile-response` input, and the auth POST sends the token as `x-turnstile-token`, `x-captcha-response`, `cf-turnstile-response`, and JSON `turnstileToken` so a proxy that strips one header still siteverifies.
 
-Preview without keys stays `off` (widget hidden, server skips). Preview with keys is `optional` (widget shows; missing token is allowed). Production with both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` **enforces** siteverify. Capacitor uses the same www keys (`https://www.kidease.ca`); do not invent a native site key.
+Without keys the mode is `off` (widget hidden, server skips). With both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` set, every host — Production and Preview — **enforces** siteverify. Previews share the account database, so there is no "optional" mode: a missing or rejected token is refused. A Preview that has the keys needs its host on the widget's hostname list, or sign-in there fails the check. Capacitor uses the same www keys (`https://www.kidease.ca`); do not invent a native site key.
 
 ## Stuck on “Opening your desk…” after Turnstile Success
 
@@ -71,7 +71,7 @@ Zone **kidease.ca** (covers `www`). Do **not** put the whole site under Access, 
 
    Action: **Skip**. Check **Super Bot Fight Mode**, **Browser Integrity Check**, **Security Level**, and **User Agent Blocking**. Do **not** choose **Block** or **Managed Challenge** for these paths. Managed Challenge on a `fetch()` to `/api/auth/*` or `/_serverFn/*` never shows a checkbox — the browser hangs on “Opening your desk…”.
 2. **Security → Bots.** If **Bot Fight Mode** is on for the zone, turn it off (it challenges API POSTs and cannot skip by path). Use Super Bot Fight only with the skip rule above. Security Level stays **Medium**, not “I'm Under Attack”.
-3. **Turnstile → the KidEase widget.** Mode **Managed** (checkbox), not Invisible. Hostnames: `kidease.ca` and `www.kidease.ca`. Leave **Pre-clearance off** so the widget does not also mint a `cf_clearance` that Bot Fight then demands on the auth POST. Env (Vercel Production, server only, no `VITE_` prefix): `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Both set → production **enforces** siteverify. Unset either → widget off. No second native site key.
+3. **Turnstile → the KidEase widget.** Mode **Managed** (checkbox), not Invisible. Hostnames: `kidease.ca` and `www.kidease.ca`. Leave **Pre-clearance off** so the widget does not also mint a `cf_clearance` that Bot Fight then demands on the auth POST. Env (Vercel Production, server only, no `VITE_` prefix): `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Both set → **enforces** siteverify on every host. Unset either → widget off. No second native site key.
 4. **Zero Trust → Access → Applications.** Keep the staff app on `www.kidease.ca` only, path include list **only**:
 
    | Path | Why |

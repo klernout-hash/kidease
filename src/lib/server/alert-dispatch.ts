@@ -35,6 +35,16 @@ import {
   verifyAlertUnsubToken,
 } from "@/lib/alert-push-token";
 import { sendPushNotification } from "@/lib/server/push.server";
+import { tierForCategory, type Tier } from "@/lib/notification-routing";
+
+/** Family bills (a centre billing a parent) use this dedupe prefix; they are not the KidEase subscription. */
+export const FAMILY_BILL_DEDUPE_PREFIX = "bill:";
+
+function billScopeFor(category: string, dedupeKey: string | null | undefined, explicit?: "subscription" | "family_bill") {
+  if (explicit) return explicit;
+  if (category === "billing" && String(dedupeKey || "").startsWith(FAMILY_BILL_DEDUPE_PREFIX)) return "family_bill" as const;
+  return "subscription" as const;
+}
 
 type Sql = Awaited<ReturnType<typeof getSql>>;
 
@@ -112,6 +122,7 @@ type OutboxRow = {
   id: string;
   user_id: string;
   category: string;
+  dedupe_key?: string | null;
   locale: string;
   title: string;
   body: string;
@@ -326,6 +337,8 @@ async function deliverStored(
     prefEnabled: prefEnabled(stored),
     subscriptionsOn: subscriptionsEnabled(),
     quiet: alertQuietNow(now, zone),
+    tier: tierForCategory(row.category),
+    billScope: billScopeFor(row.category, row.dedupe_key),
   });
   if (decision.action !== "send") {
     if (decision.action === "skip") await markSent(sql, row.id);
@@ -342,7 +355,7 @@ export async function drainAlertOutbox(opts?: { now?: Date }): Promise<{ drained
   await ensure(sql);
   const cutoff = new Date(customerAlertCutoffMs()).toISOString();
   const rows = await sql<OutboxRow>`
-    select id, user_id, category, locale, title, body, href, critical, email_fallback
+    select id, user_id, category, dedupe_key, locale, title, body, href, critical, email_fallback
     from notification_outbox
     where sent_at is null
       and send_after <= ${now}
@@ -367,6 +380,12 @@ type CustomerAlertInput = {
   emailFallback?: boolean;
   locale?: AlertLocale;
   now?: Date;
+  /** Blueprint tier. Defaults to the category's tier (notification-routing CATEGORY_TIER). */
+  tier?: Tier;
+  /** A centre's bill to a family is never gated on SUBSCRIPTIONS_ENABLED. */
+  billScope?: "subscription" | "family_bill";
+  /** The person who acted. They are never alerted about their own action. */
+  actorUserId?: string | null;
 };
 
 export async function dispatchCustomerAlert(
@@ -395,6 +414,10 @@ async function dispatchAlert(
   if (!userId || userId.startsWith("guest:")) {
     return { status: "skipped", reason: "no_user", pushed: false, emailed: false };
   }
+  if (input.actorUserId && String(input.actorUserId).trim() === userId) {
+    return { status: "skipped", reason: "self", pushed: false, emailed: false };
+  }
+  const tier = tierForCategory(input.category, input.tier);
   const errors: string[] = [];
   let phase = "alert_dispatch_failed";
   try {
@@ -412,8 +435,12 @@ async function dispatchAlert(
       prefEnabled: prefEnabled(prefs[input.category]),
       subscriptionsOn: subscriptionsEnabled(),
       quiet: alertQuietNow(now, zone),
+      tier,
+      billScope: billScopeFor(input.category, input.dedupeKey, input.billScope),
     });
-    if (decision.action === "skip") {
+    // Tier 2 muted: push/email stay off, but the in-app row is still written (blueprint: in-app always).
+    const inAppOnly = decision.action === "skip" && decision.reason === "opt_out" && tier <= 2;
+    if (decision.action === "skip" && !inAppOnly) {
       return { status: "skipped", reason: decision.reason, pushed: false, emailed: false };
     }
     phase = "alert_locale_failed";
@@ -443,6 +470,10 @@ async function dispatchAlert(
     });
     if (!inserted[0])
       return { status: "skipped", reason: "duplicate", pushed: false, emailed: false };
+    if (inAppOnly) {
+      await markSent(sql, id, isolated);
+      return { status: "skipped", reason: "opt_out", pushed: false, emailed: false };
+    }
     if (decision.action === "hold") return { status: "held", pushed: false, emailed: false };
     phase = "alert_channels_failed";
     const sent = await deliverChannels(
