@@ -15,8 +15,9 @@ import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channe
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
 import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
-import { useCopy } from "@/lib/use-copy";
+import { CopyProvider, useCopy } from "@/lib/use-copy";
 import { AuthProvider } from "@/lib/auth/provider";
+import { SsrSessionUserProvider, usesSsrSessionUser } from "@/lib/auth/use-current-user";
 import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
@@ -140,6 +141,7 @@ export const Route = createRootRoute({
         subscriptionsEnabled: false,
         govPortalLink: false,
         bgCheckGuide: false,
+        sessionUser: null,
       })),
       getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
       readFrCaEnabled().catch(() => false),
@@ -335,7 +337,10 @@ function RootDocument() {
   const posthogErrors = Route.useRouteContext({ select: (s) => Boolean(s.posthogErrors) });
   const airbnbUi = Route.useRouteContext({ select: (s) => s.airbnbUi === true });
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
-  const { locale } = useCopy();
+  // The signed-in account the server saw for this request: desks paint on the first render.
+  const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
+  const copy = useCopy();
+  const { locale } = copy;
   const deskShell = isDeskShellPath(pathname);
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
@@ -395,6 +400,8 @@ function RootDocument() {
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
+        <CopyProvider value={copy}>
+        <SsrSessionUserProvider user={usesSsrSessionUser(pathname) ? sessionUser : null}>
         <AuthProvider>
           <ViewAsProvider>
           <ThemeBoot />
@@ -429,6 +436,8 @@ function RootDocument() {
             <SuccessConfirmHost />
           </Suspense>
         </AuthProvider>
+        </SsrSessionUserProvider>
+        </CopyProvider>
         <Scripts />
       </body>
     </html>

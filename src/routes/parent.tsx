@@ -95,16 +95,39 @@ export function parentHead({ matches }: { matches: Array<{ pathname: string }> }
   };
 }
 
+type ParentFamily = Awaited<ReturnType<typeof getFamily>>;
+
+/**
+ * Bills, tours and requests for the first server render only, so the home
+ * paints complete instead of growing as each list arrives (CLS). One
+ * auth-checked server function; any failure leaves the desk to load them in
+ * the browser as before. Browser navigations skip it (the desk loads them).
+ */
+async function parentExtrasForFirstPaint() {
+  if (typeof window !== "undefined") return null;
+  const { getParentFirstPaint } = await import("@/lib/server/parent-first-paint");
+  return withTimeout(getParentFirstPaint(), LOADER_SETTLE_MS, "parent-ssr-extras");
+}
+
+/**
+ * Runs in the server render for the signed-in visitor only (beforeLoad has
+ * already sent guests to sign-in and other desks home). Every read is the
+ * visitor's own, through the same auth-checked server functions; the desk
+ * uses the data only when its viewer id matches the signed-in account.
+ */
 export async function parentLoader() {
+  const extras = parentExtrasForFirstPaint().catch(() => null);
   try {
     const family = await withTimeout(getFamily(), LOADER_SETTLE_MS, "parent-loader-timeout");
     return {
       viewerId: family.viewerId,
       saved: Array.isArray(family?.saved) ? family.saved : [],
       shortlistShared: Boolean(family?.shortlistShared),
+      family: family as ParentFamily | null,
+      extras: await extras.then((row) => (row && row.viewerId === family.viewerId ? { bills: row.bills, tours: row.tours, leads: row.leads } : null)),
     };
   } catch {
-    return { viewerId: null, saved: [], shortlistShared: false };
+    return { viewerId: null, saved: [], shortlistShared: false, family: null as ParentFamily | null, extras: null };
   }
 }
 
@@ -315,6 +338,8 @@ export function ParentDeskPage({ search, loaded }: { search: ParentSearch; loade
           shareToken={search.share ?? null}
           initialSaved={loaded.viewerId === user.id ? loaded.saved : []}
           initialShared={loaded.viewerId === user.id && loaded.shortlistShared}
+          initialFamily={loaded.viewerId === user.id ? loaded.family : null}
+          initialExtras={loaded.viewerId === user.id ? loaded.extras : null}
           initialChild={search.child ?? null}
           initialFocus={search.focus ?? null}
           familyInvite={search.invite ?? null}
