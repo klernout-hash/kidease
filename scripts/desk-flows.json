@@ -141,11 +141,10 @@
         "type": "steps",
         "steps": [
           {
-            "goto": "/provider?desk=listings&section=ages&centre=e2e-e2e-centre"
+            "goto": "/provider?desk=calendar"
           },
           {
-            "click": "[data-ke='host-section-card'][data-section='ages']",
-            "optional": true
+            "click": "button[aria-expanded]:has(svg.lucide-settings)"
           },
           {
             "fill": "[data-ke='listing-spots'] input",
@@ -157,7 +156,8 @@
           {
             "wait": 3000
           }
-        ]
+        ],
+        "note": "Calendar desk → settings → Spots: the listing form's open-spots fields (the live save path)."
       },
       "observers": [
         {
