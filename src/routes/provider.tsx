@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLoaderData, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -19,10 +19,12 @@ import { BlockFamilyButton } from "@/components/block-user";
 import { StatusBadge } from "@/components/status-badge";
 import { PriorityPill } from "@/components/priority-pill";
 import { TwoFactorGate } from "@/lib/auth/gates";
-import { HealthSecondFactorBanner } from "@/components/email-code-setting";
+import { HealthBannerSeedProvider, HealthSecondFactorBanner } from "@/components/email-code-setting";
 import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
+import { getProviderFirstPaint } from "@/lib/server/provider-first-paint";
+import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
 import { DeskHeader } from "@/components/desk-kit";
@@ -300,8 +302,36 @@ export function providerValidateSearch(s: Record<string, unknown>) {
   return out;
 }
 
+type ProviderFirstPaint = Awaited<ReturnType<typeof getProviderFirstPaint>>;
+type ProviderLoaded = { viewerId: string | null; first: ProviderFirstPaint | null };
+
+/**
+ * Server render only: the signed-in visitor's own first screen (desk read,
+ * Today's feeds, health banner) through auth-checked server functions, so
+ * Today paints with the centre instead of a skeleton. beforeLoad has already
+ * sent guests to sign-in. The desk uses it only when viewerId is the
+ * signed-in account. In the browser the desk loads as before (no extra trip).
+ */
+export async function providerLoader({
+  location,
+}: { location?: { pathname?: string } } = {}): Promise<ProviderLoaded> {
+  if (typeof window !== "undefined") return { viewerId: null, first: null };
+  // Nested pages (subscription, leads, families) render their own screens.
+  if (/\/provider\/(subscription|leads|families)(\/|$)/.test(location?.pathname || "")) return { viewerId: null, first: null };
+  try {
+    const first = await withTimeout(getProviderFirstPaint(), LOADER_SETTLE_MS, "provider-ssr-first-paint");
+    if (!first?.viewerId || !first.desk || !Array.isArray(first.desk.listings) || first.desk.viewerId !== first.viewerId) {
+      return { viewerId: null, first: null };
+    }
+    return { viewerId: first.viewerId, first };
+  } catch {
+    return { viewerId: null, first: null };
+  }
+}
+
 export const Route = createFileRoute("/provider")({
   beforeLoad: providerBeforeLoad,
+  loader: providerLoader,
   head: providerHead,
   pendingComponent: ProviderPending,
   validateSearch: providerValidateSearch,
@@ -382,7 +412,18 @@ export function ProviderPage() {
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
   const [desk, setDesk] = useState<DaycareDesk>(urlDesk);
-  const [listings, setListings] = useState<Daycare[]>([]);
+  // Server render: this viewer's own desk read, so Today paints with the centre.
+  // Not Route.useLoaderData(): /fr/provider renders this same page from its own route.
+  const ssr = useLoaderData({ strict: false }) as ProviderLoaded | undefined;
+  // Seed only a complete first screen. A feed that failed or timed out on the
+  // server is null: then the browser loads the desk as before, instead of
+  // painting an empty list that fills in later.
+  const ssrComplete = Boolean(
+    ssr?.first?.desk && ssr.first.requests && ssr.first.tours && ssr.first.pipeline && ssr.first.leads,
+  );
+  const ssrFirst = ssr?.first && ssrComplete && ssr.viewerId && ssr.viewerId === user?.id && !childRoute ? ssr.first : null;
+  const ssrDesk = ssrFirst?.desk ?? null;
+  const [listings, setListings] = useState<Daycare[]>(() => (ssrDesk ? ssrDesk.listings : []));
   const [showTestListings, setShowTestListings] = useState(false);
   const [stats, setStats] = useState<
     Array<{
@@ -394,13 +435,13 @@ export function ProviderPage() {
       weekRequests?: number;
       demand?: DemandSnapshot;
     }>
-  >([]);
-  const [requests, setRequests] = useState<SpotRequest[]>([]);
-  const [tours, setTours] = useState<TourRequest[]>([]);
-  const [leads, setLeads] = useState<LeadRequest[]>([]);
-  const [pipeline, setPipeline] = useState<PipelineCard[]>([]);
-  const [upgradeDismissed, setUpgradeDismissed] = useState(false);
-  const [deskSettled, setDeskSettled] = useState(false);
+  >(() => (ssrDesk && Array.isArray(ssrDesk.stats) ? ssrDesk.stats : []));
+  const [requests, setRequests] = useState<SpotRequest[]>(() => ssrFirst?.requests ?? []);
+  const [tours, setTours] = useState<TourRequest[]>(() => ssrFirst?.tours ?? []);
+  const [leads, setLeads] = useState<LeadRequest[]>(() => ssrFirst?.leads ?? []);
+  const [pipeline, setPipeline] = useState<PipelineCard[]>(() => ssrFirst?.pipeline ?? []);
+  const [upgradeDismissed, setUpgradeDismissed] = useState(() => Boolean(ssrDesk?.upgradeCardDismissed));
+  const [deskSettled, setDeskSettled] = useState(() => Boolean(ssrDesk));
   const [deskLoadFailed, setDeskLoadFailed] = useState(false);
   const [orgOn, setOrgOn] = useState(false);
   const [subscription, setSubscription] = useState<{
@@ -415,7 +456,7 @@ export function ProviderPage() {
     inquiryCap: number | null;
     inquiryUsed: number;
     siteCount: number;
-  } | null>(null);
+  } | null>(() => ssrDesk?.subscription ?? null);
   const [form, setForm] = useState({
     name: "",
     address: "",
@@ -642,6 +683,7 @@ export function ProviderPage() {
 
 
   return (
+    <HealthBannerSeedProvider seed={ssrFirst?.healthBanner ?? null}>
     <TwoFactorGate next={search.desk ? `/provider?desk=${search.desk}` : "/provider"}>
     <LoginFunnelDeskLand desk="provider" />
     {search.preview === "support" && operatorTools ? <SupportPreviewBanner /> : null}
@@ -1580,6 +1622,7 @@ export function ProviderPage() {
       </Suspense>
     </DeskShell>
     </TwoFactorGate>
+    </HealthBannerSeedProvider>
   );
 }
 

@@ -287,12 +287,13 @@ export const DaycareCard = memo(function DaycareCard({
     claimStatus: item.claimStatus,
     claimedAt: item.claimedAt,
   });
-  const storedOrigin = useAppStore((s) => s.origin);
-  const storedOriginSource = useAppStore((s) => s.originSource);
   const searchCardOrigin = useSearchCardOrigin();
-  const origin = searchCardOrigin?.origin ?? storedOrigin;
-  const originSource = searchCardOrigin ? searchCardOrigin.source : storedOriginSource;
-  const sort = useAppStore((s) => s.sort);
+  // Perf (search TBT): on search the page passes the origin down, so the card
+  // does not watch the store there (a store change re-rendered every card).
+  const storedOrigin = useAppStore((s) => (searchCardOrigin ? null : s.origin));
+  const storedOriginSource = useAppStore((s) => (searchCardOrigin ? null : s.originSource));
+  const origin = searchCardOrigin ? searchCardOrigin.origin : (storedOrigin as NonNullable<typeof storedOrigin>);
+  const originSource = searchCardOrigin ? searchCardOrigin.source : (storedOriginSource as NonNullable<typeof storedOriginSource>);
   const rawKm = kmBetween(origin, { lat: item.lat, lng: item.lng });
   const distanceKm = isDoorPin(item.lat, item.lng) ? rawKm : null;
   const subsidy = listingSubsidy(item);
