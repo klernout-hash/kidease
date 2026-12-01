@@ -41,6 +41,8 @@ export const CSP_SCRIPT_HOSTS = [
   "https://maps.googleapis.com",
   "https://maps.gstatic.com",
   "https://js.stripe.com",
+  // Stripe Connect embedded components (daycare payouts setup) load connect.js here.
+  "https://connect-js.stripe.com",
   "https://challenges.cloudflare.com",
   "https://*.challenges.cloudflare.com",
   "https://us.i.posthog.com",
@@ -54,6 +56,7 @@ export const CSP_CONNECT_HOSTS = [
   "https://tiles.openfreemap.org",
   "https://tiles.maps.eox.at",
   "https://api.stripe.com",
+  "https://connect-js.stripe.com",
   "https://*.kidease.ca",
   "https://kidease.ca",
   "https://challenges.cloudflare.com",
@@ -69,6 +72,8 @@ export const CSP_CONNECT_HOSTS = [
 
 export const CSP_FRAME_HOSTS = [
   "https://js.stripe.com",
+  // Connect embedded components render in frames from this host.
+  "https://connect-js.stripe.com",
   "https://hooks.stripe.com",
   "https://challenges.cloudflare.com",
   "https://*.challenges.cloudflare.com",

@@ -439,6 +439,65 @@ async function projectFromRoleInbox(sql: Sql, userId: string): Promise<Projected
   });
 }
 
+/**
+ * Centre bills: Paid for the parent and the centre; a failed payment for both;
+ * "confirm your payment" (3D Secure) for the parent. One alert per bill per state.
+ */
+async function projectFromBills(sql: Sql, userId: string): Promise<ProjectedNotification[]> {
+  const rows = await sql<{
+    id: string;
+    status: string;
+    payment_state: string | null;
+    parent_user_id: string;
+    name: string;
+    paid_at: string | null;
+    failed_at: string | null;
+    updated_at: string;
+  }>`
+    select i.id, i.status, i.payment_state, i.parent_user_id, d.name,
+           i.paid_at::text as paid_at, i.failed_at::text as failed_at, i.updated_at::text as updated_at
+    from invoices i
+    join daycares d on d.id = i.daycare_id
+    where (
+        i.parent_user_id = ${userId}
+        or exists (
+          select 1 from provider_daycares p
+          where p.user_id = ${userId} and p.daycare_id = i.daycare_id
+        )
+      )
+      and (i.status = 'paid' or (i.status = 'sent' and i.payment_state in ('failed', 'requires_action')))
+      and i.updated_at > now() - interval '60 days'
+    order by i.updated_at desc
+    limit 40
+  `.catch(() => []);
+  // The billing alert path (#1220) already puts some of these in the bell
+  // (dedupe key bill:<id>:<state>...). Keep one row per bill and state.
+  const sent = rows.length
+    ? await sql<{ dedupe_key: string }>`
+        select dedupe_key from notification_outbox
+        where user_id = ${userId} and category = 'billing' and dedupe_key like 'bill:%'
+      `.catch(() => [] as { dedupe_key: string }[])
+    : [];
+  const out: ProjectedNotification[] = [];
+  for (const row of rows) {
+    const parent = row.parent_user_id === userId;
+    const state = row.status === "paid" ? "paid" : row.payment_state === "failed" ? "failed" : "requires_action";
+    if (state === "requires_action" && !parent) continue;
+    if (sent.some((hit) => String(hit.dedupe_key).startsWith(`bill:${row.id}:${state}`))) continue;
+    out.push({
+      kind: "bill",
+      titleKey: state === "paid" ? "notifBillPaid" : state === "failed" ? "notifBillFailed" : "notifBillAction",
+      href: parent ? "/parent?tab=payments" : "/provider?desk=money",
+      sourceKey: notificationSourceKey("bill", row.id, state),
+      createdAt: isoTime((state === "paid" ? row.paid_at : state === "failed" ? row.failed_at : null) || row.updated_at),
+      readAt: null,
+      daycareName: row.name,
+      status: state,
+    });
+  }
+  return out;
+}
+
 export async function projectUserNotifications(sql: Sql, userId: string): Promise<ProjectedNotification[]> {
   const actor = await lookupUser(userId).catch(() => ({ email: null }));
   const isAdmin = isKidEaseOperatorEmail(actor.email);
@@ -453,6 +512,7 @@ export async function projectUserNotifications(sql: Sql, userId: string): Promis
     projectFromReplySla(sql, isAdmin),
     projectFromAlertOutbox(sql, userId),
     projectFromRoleInbox(sql, userId),
+    projectFromBills(sql, userId),
     import("./pipeline-notifications").then((m) => m.projectFromPipeline(sql, userId)).catch(() => []),
   ]);
   return batches.flat().filter((row) => isAllowedNotificationHref(row.href));
