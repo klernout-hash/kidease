@@ -166,7 +166,7 @@ export function SaveListingButton({
       {sheet && typeof document !== "undefined"
         ? createPortal(
             <div
-              className="fixed inset-0 z-[80] grid items-end justify-items-center bg-[rgba(13,20,51,0.42)] pt-4 backdrop-blur-[2px] min-[700px]:items-center min-[700px]:p-4"
+              className="ke-safe-x fixed inset-0 z-[80] grid items-end justify-items-center bg-[rgba(13,20,51,0.42)] pt-4 [--ke-pad-x:0px] backdrop-blur-[2px] min-[700px]:items-center min-[700px]:p-4"
               role="presentation"
               data-ke="save-signin-sheet"
               onClick={(event) => {

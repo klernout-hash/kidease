@@ -157,8 +157,7 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
   return (
     <section data-ke="tour-calendar" data-tour="provider-tours" className="space-y-4">
       <div>
-        <p className="text-sm font-semibold text-primary">KidEase</p>
-        <h1 className="mt-2 font-display text-3xl" data-tour="provider-tours-title">{title}</h1>
+        <h1 className="font-display text-3xl" data-tour="provider-tours-title">{title}</h1>
         <p className="mt-2 text-base text-muted">
           {fr
             ? "Vos visites à venir. Les rappels restent dans vos avis."
@@ -177,7 +176,7 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
           </div>
         ) : null}
       </div>
-      {audience === "parent" && toursReady ? (
+      {toursReady ? (
         upcoming.length ? (
           <section data-ke="tour-upcoming" aria-labelledby="tour-upcoming-title" className="rounded-[22px] bg-white px-4 py-3 shadow-[var(--desk-shadow)]">
             <h2 id="tour-upcoming-title" className="font-display text-lg font-extrabold">{fr ? "Visites à venir" : "Upcoming tours"}</h2>
@@ -197,12 +196,22 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
                       <span aria-hidden="true">{confirmed ? "✓" : "•"}</span>
                       {confirmed ? (fr ? "Confirmée" : "Confirmed") : fr ? "En attente de réponse" : "Waiting for reply"}
                     </span>
+                    {audience === "provider" ? (
+                      <Link
+                        to="/provider"
+                        search={{ desk: "requests" }}
+                        data-ke="tour-upcoming-open"
+                        className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold ${confirmed ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#1A3790] text-white"}`}
+                      >
+                        {confirmed ? (fr ? "Ouvrir" : "Open") : fr ? "Répondre" : "Reply"}
+                      </Link>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
           </section>
-        ) : (
+        ) : audience === "provider" ? null : (
           <EmptyState
             title={fr ? "Aucune visite prévue" : "No tours booked yet"}
             body={fr ? "Choisissez une garderie et demandez une visite. Elle apparaîtra ici." : "Pick a daycare and ask for a visit. It shows up here."}

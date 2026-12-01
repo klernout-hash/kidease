@@ -1352,13 +1352,13 @@ export const en = {
     parentPlusCurrent: "Plus is on",
     parentPlusManage: "Manage billing",
     parentPlusRehearsal: "KidEase subscriptions are unavailable. Search, messages, and centre bill payments remain available.",
-    ledgerLiveMoney: "Stripe Checkout is live for centre bills. Parents pay exactly the bill. The KidEase fee comes out of your payout.",
+    ledgerLiveMoney: "Parents can pay your bills online. Parents pay exactly the bill. The KidEase fee comes out of your payout.",
     ledgerOffMoney: "Online payment is unavailable right now. Your bills are saved, and nothing was charged.",
     moneyModeLoading: "Checking payment details…",
     newBillNeedFamily: "New bill stays off until a family requests a spot at this centre.",
     newBillNeedAmount: "Enter an amount in CAD to create a bill.",
     newBillLiveHint:
-      "Stripe Checkout is live for sent bills. Parents pay exactly the bill. The KidEase fee comes out of your payout. New bill only drafts an invoice: parents pay after you Send.",
+      "Parents pay exactly the bill. The KidEase fee comes out of your payout. New bill saves a draft: parents can pay after you Send.",
     ledgerLiveParent: "Pay centre bills with Stripe Checkout. You pay exactly the centre bill, with no KidEase fee. This booking page does not charge a deposit.",
     ledgerLiveParentBills:
       "Centre-bill Checkout is live. You pay exactly the centre bill, with no KidEase fee. Booking card deposits are not charged on the deposit page.",
@@ -4055,6 +4055,7 @@ export const en = {
     deskSpotsLicensed: "Licensed daycares",
     deskSpotsLicensedNear: "Licensed daycares near you",
     attentionAllCaughtUp: "All caught up",
+    menuEarningsNoneThisMonth: "No paid bills this month yet",
 } as const;
 
 export type CopyKey = keyof typeof en;

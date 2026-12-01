@@ -538,7 +538,9 @@ export function ProviderPage() {
   }, [desk, listings.length]);
 
   useEffect(() => {
-    const name = listings[0]?.name || "";
+    // The switcher names the centre on screen (?centre= picks it), not always the first one.
+    const focused = search.centre ? listings.find((row) => row.id === search.centre) : undefined;
+    const name = (focused || listings[0])?.name || "";
     const fr = locale === "fr";
     setDeskWork({
       label: name || (staffDesk ? (fr ? "Aujourd’hui" : "Today") : fr ? "Bureau du centre" : "Daycare desk"),
@@ -549,7 +551,7 @@ export function ProviderPage() {
       })),
     });
     return () => setDeskWork({ label: "", options: [] });
-  }, [listings, locale, staffDesk, desk]);
+  }, [listings, locale, staffDesk, desk, search.centre]);
 
   if (childRoute) return <Outlet />;
 
@@ -889,7 +891,6 @@ export function ProviderPage() {
       {desk === "requests" ? (
         <div className="min-w-0 max-w-full space-y-6" data-tour="provider-requests">
         <h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>
-        {canWrite ? <FormSharePreview /> : null}
         {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
           <EmptyState title={t("enquiriesEmptyTitle")} body={t("enquiriesEmptyLead")} extra={<FirstRunExample id="provider-requests" />} />
         ) : (
@@ -958,6 +959,8 @@ export function ProviderPage() {
         </section>
         )}
         {/* Family documents come after the enquiries. The block hides itself when there are none. */}
+        {/* The lead inbox is the work, so it comes first. Sharing a form sits below it. */}
+        {canWrite ? <FormSharePreview /> : null}
         {canWrite ? <CentreFamilyDocs hideWhenEmpty /> : null}
         {canWrite ? <CentreWithdrawalNotices hideWhenEmpty /> : null}
         </div>
@@ -1428,7 +1431,7 @@ export function ProviderPage() {
           </details>
       ) : null}
 
-      {desk === "employees" && centreOwner ? <BackgroundCheckDesk /> : null}
+      {/* Employees is the staff list and invites. Background check records live on desk=screening. */}
       {desk === "employees" && !staffDesk ? (
         <CentreEmployeesPanel canInvite={canInviteStaff} canEditPermissions={centreOwner} />
       ) : null}

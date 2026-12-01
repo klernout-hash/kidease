@@ -328,7 +328,6 @@ export function CentreInboxDesk({
       <div className="shrink-0 space-y-3 p-3">
         <h2 className="font-display text-[clamp(1.6rem,4vw,2rem)]" data-tour="inbox-heading">{t("messages")}</h2>
         <p className="text-sm text-muted">{t("inboxCentreTitle")}</p>
-        <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} inlineChat={false} />
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
           <input
@@ -344,21 +343,26 @@ export function CentreInboxDesk({
             {t("inboxOlderSearch").replace("{count}", String(olderHits))}
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-1.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
+        {/* One chip row: the message filters, then Support. No "Daycares" chip on a centre. */}
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto py-0.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
           {MESSAGE_FILTERS.map((id) => (
             <button
               key={id}
               type="button"
-              aria-pressed={filter === id}
-              onClick={() => setFilter(parseMessageFilter(id))}
+              aria-pressed={!supportOpen && filter === id}
+              onClick={() => {
+                setSupportOpen(false);
+                setFilter(parseMessageFilter(id));
+              }}
               className={cn(
-                "min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
+                "min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                !supportOpen && filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
               )}
             >
               {t(messageFilterCopyKey(id, "centre"))}
             </button>
           ))}
+          <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} supportChipOnly />
         </div>
       </div>
       <ul className="shrink-0">

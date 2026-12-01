@@ -3830,5 +3830,6 @@
   "deskSpotsLicensedIn": "Lizenzierte Kitas in {city}",
   "deskSpotsLicensed": "Lizenzierte Kitas",
   "deskSpotsLicensedNear": "Lizenzierte Kitas in Ihrer Nähe",
-  "attentionAllCaughtUp": "Alles erledigt"
+  "attentionAllCaughtUp": "Alles erledigt",
+  "menuEarningsNoneThisMonth": "Diesen Monat noch keine bezahlten Rechnungen"
 }

@@ -128,7 +128,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
+          <DeskWorkHeader />
+          <div data-ke="desk-guest-header">
+            <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
+          </div>
         </header>
         <div className={cn("ke-page ke-desk-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
           {children}
@@ -142,7 +145,11 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
+          {/* Same top row as every other desk page: switcher, search and bell on work desks. */}
+          <DeskWorkHeader />
+          <div data-ke="desk-guest-header">
+            <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
+          </div>
         </header>
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("ke-desk-page min-w-0", pageClassName)} data-ke="page">

@@ -3830,5 +3830,6 @@
   "deskSpotsLicensedIn": "حضانات مرخصة في {city}",
   "deskSpotsLicensed": "حضانات مرخصة",
   "deskSpotsLicensedNear": "حضانات مرخصة بالقرب منك",
-  "attentionAllCaughtUp": "كل شيء محدّث"
+  "attentionAllCaughtUp": "كل شيء محدّث",
+  "menuEarningsNoneThisMonth": "لا توجد فواتير مدفوعة هذا الشهر بعد"
 }

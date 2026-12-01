@@ -3830,5 +3830,6 @@
   "deskSpotsLicensedIn": "Guarderías con licencia en {city}",
   "deskSpotsLicensed": "Guarderías con licencia",
   "deskSpotsLicensedNear": "Guarderías con licencia cerca de ti",
-  "attentionAllCaughtUp": "Todo al día"
+  "attentionAllCaughtUp": "Todo al día",
+  "menuEarningsNoneThisMonth": "Aún no hay facturas pagadas este mes"
 }

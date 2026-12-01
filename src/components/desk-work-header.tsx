@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { NotificationBell } from "@/components/notification-bell";
 import { deskWorkSnapshot, publishDeskSearch, subscribeDeskWork } from "@/lib/desk-work";
@@ -23,15 +23,27 @@ export function DeskWorkHeader() {
   const search = useRouterState({ select: (s) => s.location.searchStr });
   const work = useSyncExternalStore(subscribeDeskWork, deskWorkSnapshot, deskWorkSnapshot);
   const role = chrome.role || "";
+  // Pages outside the desk route (inbox, inspection sync, subsidy) keep the centre
+  // name the desk last showed, instead of falling back to "Daycare desk".
+  const [lastLabel, setLastLabel] = useState("");
+  useEffect(() => {
+    const key = `ke-desk-work-label-${role}`;
+    try {
+      if (work.label) sessionStorage.setItem(key, work.label);
+      else setLastLabel(sessionStorage.getItem(key) || "");
+    } catch {
+      /* private mode */
+    }
+  }, [work.label, role]);
   if (role !== "provider" && role !== "admin" && role !== "government" && role !== "support") return null;
   const path = `${stripLocalePrefix(pathname)}${search || ""}`;
   const fallback = role === "government" ? "Government desk" : role === "admin" || role === "support" ? "Admin desk" : "Daycare desk";
-  const label = work.label || fallback;
+  const label = work.label || lastLabel || fallback;
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
       <details className="relative shrink-0">
         <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]">
-          <span className="max-w-[12rem] truncate">{label}</span>
+          <span className="max-w-[12rem] truncate min-[900px]:max-w-[18rem]">{label}</span>
           <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
         {work.options.length ? (

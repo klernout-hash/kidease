@@ -469,23 +469,32 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
     {
       on: Boolean(row.name && (row.address || "").trim() && row.city && complete.hasLicense),
       label: fr ? "Nom, adresse et permis" : "Name, address and licence",
+      section: "name" as const,
     },
-    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos" },
-    { on: openSpotsConfirmed(row), label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
+    { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos", section: "photos" as const },
+    { on: openSpotsConfirmed(row), label: fr ? "Places ouvertes par âge" : "Set open spots by age", section: "ages" as const },
   ];
   return (
     <section className="rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-standout">
       <h2 className="font-display text-lg font-extrabold">{fr ? `Faire ressortir ${row.name}` : `Make ${row.name} stand out`}</h2>
       <ul className="mt-3 grid gap-2.5">
         {items.map((item) => (
-          <li key={item.label} className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
-            {item.on ? (
-              <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
-            ) : (
-              <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
-            )}
-            <span>{item.label}</span>
-            <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
+          <li key={item.label}>
+            <Link
+              to="/provider"
+              search={{ desk: "listings", centre: row.id, section: item.section }}
+              data-ke="listing-standout-row"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl text-sm font-semibold no-underline touch-manipulation hover:bg-surface-2"
+            >
+              {item.on ? (
+                <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#0E9F6E] text-white" aria-hidden="true"><Check className="size-3.5" strokeWidth={3} /></span>
+              ) : (
+                <span className="grid size-[22px] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_2px_#E7EBF4]" aria-hidden="true"><Circle className="size-3 text-transparent" /></span>
+              )}
+              <span className="min-w-0 flex-1">{item.label}</span>
+              <span className="sr-only">{item.on ? (fr ? "Fait" : "Done") : (fr ? "Encore ouvert" : "Still open")}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ul>

@@ -191,3 +191,26 @@ test("parent desk: approved top, plain day label, calm attention, one message ro
   assert.match(tours, /Find a centre to tour/);
   assert.doesNotMatch(tours, /does not email, text, or call|n’envoie pas de courriel, de texto/);
 });
+
+test("daycare desk: one open-spots source, overdue rows, employees vs screening", async () => {
+  const lib = await import("../src/lib/host-style-today.ts");
+  const today = "2026-11-30";
+  assert.equal(lib.upNextLeadState({ message: "QA TEST - Monday Nov 9 at 10am", createdAt: "2026-11-08T15:00:00Z" }, today), "overdue");
+  assert.equal(lib.upNextLeadState({ message: "Hello", createdAt: "2026-11-30T15:00:00Z" }, today), "next");
+  assert.equal(lib.upNextLeadState({ message: "10:00|Tour · Patel family", createdAt: "2026-11-01T15:00:00Z" }, today), "next");
+  assert.equal(lib.confirmedOpenSpots({ availabilityKnown: true, spotsInfant: 1, spotsToddler: 2, spotsPreschool: 1 }), 4);
+  assert.equal(lib.confirmedOpenSpots({ availabilityKnown: false, spotsInfant: 12 }), null);
+  assert.equal(lib.openSpotsConfirmed({ availabilityKnown: false, spotsToddler: 12 }), false);
+  const today_ = read("src/components/host-style-today.tsx");
+  assert.match(today_, /confirmedOpenSpots\(focusListing\)/);
+  assert.match(today_, /upNextLeadState\(lead, day\) === "overdue"/);
+  assert.match(read("src/components/host-listing-desk.tsx"), /on: openSpotsConfirmed\(row\)/);
+  const provider = read("src/routes/provider.tsx");
+  const employees = provider.slice(provider.indexOf('{desk === "employees" && !staffDesk ? ('), provider.indexOf('{desk === "staff" ? <StaffSchedulingDesk'));
+  assert.doesNotMatch(employees, /BackgroundCheckDesk/);
+  assert.match(employees, /CentreEmployeesPanel/);
+  const screening = provider.slice(provider.indexOf('{desk === "screening" ? ('));
+  assert.match(screening.slice(0, 300), /<BackgroundCheckDesk \/>/);
+  // The header names the centre on screen.
+  assert.match(provider, /const focused = search\.centre \? listings\.find\(\(row\) => row\.id === search\.centre\) : undefined;/);
+});

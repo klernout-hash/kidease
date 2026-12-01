@@ -166,7 +166,7 @@ export function ParentHomeCareContent({
               ) : attendance ? (
                 <>
                   <p className="text-xs text-muted">
-                    <time dateTime={attendance.localDay} data-ke="parent-home-care-day">{careDayLabel(attendance.localDay, attendance.timeZone, fr)}</time>
+                    <time dateTime={attendance.localDay}>{careDayLabel(attendance.localDay, attendance.timeZone, fr)}</time>
                   </p>
                   <p className="text-sm" data-ke="parent-home-care-status">
                     {!state.snapshot.attendanceEnabled

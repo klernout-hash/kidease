@@ -322,7 +322,8 @@ function HostCards({
           <CountUp value={earnings.thisMonthCents} format={cad} className="font-display text-2xl tabular-nums" />
         ) : earnings?.ok ? (
           <span className="flex items-end justify-between gap-2">
-            <span className="min-w-0 text-sm font-medium leading-snug">{t("menuEarningsEmpty")}</span>
+            {/* Earlier months can have paid bills: then this month is simply empty so far. */}
+            <span className="min-w-0 text-sm font-medium leading-snug">{t(showChart ? "menuEarningsNoneThisMonth" : "menuEarningsEmpty")}</span>
             <KidBlocks className="h-10 w-14 shrink-0 text-primary" />
           </span>
         ) : waiting ? (

@@ -1358,13 +1358,13 @@ export const fr = {
     parentPlusCurrent: "Plus est actif",
     parentPlusManage: "Gérer la facturation",
     parentPlusRehearsal: "Les abonnements KidEase sont indisponibles. La recherche, les messages et le paiement des factures de centre restent accessibles.",
-    ledgerLiveMoney: "Stripe Checkout est en direct pour les factures des centres. Les parents paient la facture exacte. Les frais KidEase sont retenus sur votre versement.",
+    ledgerLiveMoney: "Les parents peuvent payer vos factures en ligne. Les parents paient la facture exacte. Les frais KidEase sont retenus sur votre versement.",
     ledgerOffMoney: "Le paiement en ligne est indisponible pour le moment. Vos factures sont enregistrées. Rien n’a été débité.",
     moneyModeLoading: "Vérification des détails du paiement…",
     newBillNeedFamily: "Nouvelle facture reste fermée jusqu’à ce qu’une famille demande une place à ce centre.",
     newBillNeedAmount: "Entrez un montant en CAD pour créer une facture.",
     newBillLiveHint:
-      "Stripe Checkout est en direct pour les factures envoyées. Les parents paient la facture exacte. Les frais KidEase sont retenus sur votre versement. Nouvelle facture ne fait que brouillonner : les parents paient après Envoyer.",
+      "Les parents paient la facture exacte. Les frais KidEase sont retenus sur votre versement. Nouvelle facture enregistre un brouillon : les parents peuvent payer après Envoyer.",
     ledgerLiveParent: "Payez les factures de centre avec Stripe Checkout. Vous payez exactement la facture du centre, sans frais KidEase. Cette page de réservation ne prélève aucun dépôt.",
     ledgerLiveParentBills:
       "Le checkout des factures de centre est en direct. Vous payez exactement la facture du centre, sans frais KidEase. Les dépôts par carte de réservation ne sont pas débités sur la page de dépôt.",
@@ -4070,4 +4070,5 @@ export const fr = {
     deskSpotsLicensed: "Garderies agréées",
     deskSpotsLicensedNear: "Garderies agréées près de vous",
     attentionAllCaughtUp: "Tout est à jour",
+    menuEarningsNoneThisMonth: "Aucune facture payée ce mois-ci pour l’instant",
 } as const satisfies Record<CopyKey, string>;
