@@ -3825,5 +3825,17 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "billNotAvailable": "ਇਹ ਬਿੱਲ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਡਰਾਫਟ ਬਿੱਲ ਸੈਂਟਰ ਵੱਲੋਂ ਭੇਜਣ ਤੱਕ ਨਿੱਜੀ ਰਹਿੰਦੇ ਹਨ।",
+  "billWasVoided": "ਇਹ ਬਿੱਲ ਰੱਦ ਕੀਤਾ ਗਿਆ।",
+  "billWasRefunded": "ਇਸ ਬਿੱਲ ਦੀ ਰਕਮ ਵਾਪਸ ਕੀਤੀ ਗਈ।",
+  "billConfirmingPayment": "ਅਸੀਂ ਤੁਹਾਡੇ ਭੁਗਤਾਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰ ਰਹੇ ਹਾਂ। ਬਿੱਲ ਭਰਨ 'ਤੇ ਇਹ ਪੰਨਾ ਅੱਪਡੇਟ ਹੋਵੇਗਾ।",
+  "claimProgressNext": "ਅਗਲਾ: {step}",
+  "claimProgressDone": "ਚਾਰੇ ਪੂਰੇ ਹੋ ਗਏ। ਮਾਪੇ ਪੂਰੀ ਲਿਸਟਿੰਗ ਦੇਖਦੇ ਹਨ।",
+  "listingDeclinedNote": "KidEase ਨੇ ਇਹ ਲਿਸਟਿੰਗ ਨਾਮਨਜ਼ੂਰ ਕੀਤੀ। ਮਾਪਿਆਂ ਦੀਆਂ ਬੇਨਤੀਆਂ ਅਤੇ ਪ੍ਰਚਾਰ ਬੰਦ ਰਹਿਣਗੇ। ਹੇਠਾਂ ਹੋਰ ਸੈਂਟਰ ਜੋੜੋ ਜਾਂ ਨਵੀਂ ਸਮੀਖਿਆ ਲਈ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+  "offlineBanner": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
+  "offlineBannerWaiting": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ {count} ਤਬਦੀਲੀਆਂ ਸਿੰਕ ਹੋਣਗੀਆਂ।",
+  "offlineBannerSyncing": "ਵਾਪਸ ਔਨਲਾਈਨ। {count} ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ ਭੇਜ ਰਹੇ ਹਾਂ…",
+  "offlineQueued": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੰਭਾਲਿਆ। ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੋਵੇਗਾ।",
+  "offlineShowingSaved": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। {time} ਨੂੰ ਆਖਰੀ ਵਾਰ ਸੰਭਾਲਿਆ ਦਿਖਾ ਰਹੇ ਹਾਂ।"
 }

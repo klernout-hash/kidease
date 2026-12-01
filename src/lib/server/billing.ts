@@ -79,6 +79,20 @@ function parentBillCardLive(): boolean {
   return stripeChargesLive() && connectLiveEnabled();
 }
 
+/**
+ * Whether this bill's Pay button can open Checkout. A QA bill (test-mode
+ * payer or centre) pays on the test keys, the same rule createBillCheckout
+ * uses, so the Pay button shows on a preview with test keys. A real bill
+ * still needs live charges and KIDEASE_CONNECT_LIVE=1.
+ */
+function billPayOpen(mode: PaymentStripeMode): boolean {
+  if (mode === "test") {
+    const creds = stripeCredentialsForMode("test", process.env);
+    return creds.ok && !creds.secret.startsWith("sk_live_");
+  }
+  return parentBillCardLive();
+}
+
 function appOrigin() {
   return (process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca").replace(/\/$/, "");
 }
@@ -901,9 +915,8 @@ export const getBill = createServerFn({ method: "GET" })
     });
     if (!access.ok) throw new Error("Bill not found");
     const centre = (await centrePromise)[0] ?? null;
-    const settled = await reconcilePaidCheckout(sql, bill, {
-      mode: await billStripeMode(sql, bill, centre),
-    });
+    const billMode = await billStripeMode(sql, bill, centre);
+    const settled = await reconcilePaidCheckout(sql, bill, { mode: billMode });
     const current = (await withPaymentState(sql, [settled ?? bill]))[0]!;
     const connect = await connectPromise;
     const destination = resolveConnectDestination({
@@ -919,7 +932,7 @@ export const getBill = createServerFn({ method: "GET" })
       }),
       Boolean(destination),
     );
-    return { bill: current, stripeLive: parentBillCardLive(), role: access.role, platformFeeBps: platformFeeBps(), serviceFee };
+    return { bill: current, stripeLive: billPayOpen(billMode), role: access.role, platformFeeBps: platformFeeBps(), serviceFee };
   });
 
 async function reconcilePaidCheckout(

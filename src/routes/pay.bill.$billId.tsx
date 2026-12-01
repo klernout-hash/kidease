@@ -212,12 +212,12 @@ function PayBillPage() {
 
         {missing ? (
           <p className="mt-6 rounded-xl bg-surface p-4 text-sm text-muted ring-1 ring-border">
-            This bill is not available. Drafts stay with the centre until they Send.
+            {t("billNotAvailable")}
           </p>
         ) : null}
 
         {bill ? (
-          <div className="mt-6 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
+          <div className="mt-6 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="pay-bill" data-status={bill.status}>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs font-medium uppercase tracking-wide text-subtle">{t("bill")}</p>
               <BillStatusBadge status={bill.status} />
@@ -282,9 +282,9 @@ function PayBillPage() {
           <div className="mt-6 space-y-3 rounded-xl bg-surface-2 p-4">
             <p className="text-sm text-muted">
               {bill.status === "void"
-                ? "This bill was voided."
+                ? t("billWasVoided")
                 : bill.status === "refunded"
-                  ? "This bill was refunded."
+                  ? t("billWasRefunded")
                   : t("billInternalPay")}
             </p>
             {!stripeLive ? <WalletMethodHints stripeLive={false} /> : null}
@@ -292,7 +292,7 @@ function PayBillPage() {
         ) : null}
 
         {search.paid && bill?.status === "sent" ? (
-          <p className="mt-4 text-sm text-muted">We’re confirming your payment. This page updates when the bill is Paid.</p>
+          <p className="mt-4 text-sm text-muted" role="status">{t("billConfirmingPayment")}</p>
         ) : null}
 
         {canPay ? (

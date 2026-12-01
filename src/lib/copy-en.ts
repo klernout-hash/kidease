@@ -4050,6 +4050,18 @@ export const en = {
     msv2SubsidyChip: "Subsidy accepted",
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
+    billNotAvailable: "This bill isn’t available. A centre’s draft bills stay private until the centre sends them.",
+    billWasVoided: "This bill was voided.",
+    billWasRefunded: "This bill was refunded.",
+    billConfirmingPayment: "We’re confirming your payment. This page updates when the bill is Paid.",
+    claimProgressNext: "Next: {step}",
+    claimProgressDone: "All four are done. Parents see a complete listing.",
+    listingDeclinedNote: "KidEase declined this listing. Parent requests and Promote stay off. Add another centre below, or contact support to ask for a new review.",
+    offlineBanner: "You’re offline. Changes you make are saved on this device.",
+    offlineBannerWaiting: "You’re offline. {count} changes will sync when you’re back online.",
+    offlineBannerSyncing: "Back online. Sending {count} saved changes…",
+    offlineQueued: "Saved on this device. It will sync when you’re back online.",
+    offlineShowingSaved: "You’re offline. Showing what was last saved on {time}.",
 } as const;
 
 export type CopyKey = keyof typeof en;

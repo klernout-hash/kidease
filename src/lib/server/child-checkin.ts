@@ -8,7 +8,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { canWrite, maxCentreRole } from "@/lib/centre-roles";
 import { getSql } from "@/lib/db";
 import { clampTapTime } from "@/lib/centre-tools";
-import { childCheckinEnabled, centreToolIds } from "@/lib/features";
+import { childCheckinEnabled, centreToolIds, offlineQueueEnabled } from "@/lib/features";
 import { attendancePreviewEnabled, centreLocalDay } from "@/lib/attendance-handoff";
 import { parentAbsenceBody } from "@/lib/daily-care";
 import { listAccessibleDaycareIds, listOwnerOrManagerDaycareIds, loadCentreRole } from "./centre-access";
@@ -125,7 +125,7 @@ export const recordChildCheck = createServerFn({ method: "POST" })
       throw centreActionDenied("write");
     }
     const offlineAt =
-      data.at && (centreToolIds() as string[]).includes("offline") ? clampTapTime(data.at, Date.now()) : null;
+      data.at && ((centreToolIds() as string[]).includes("offline") || offlineQueueEnabled()) ? clampTapTime(data.at, Date.now()) : null;
     return commitHandoff(sql, {
       actorId: context.userId,
       role,
