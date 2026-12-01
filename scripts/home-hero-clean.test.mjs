@@ -90,10 +90,10 @@ test("home search bar is a slim pill with a claim strip and a daycare header pil
   assert.doesNotMatch(strip, /size="sm"/);
   assert.doesNotMatch(strip, /heroTrustLicensed|heroTrustCount|heroTrustFounding/);
   assert.doesNotMatch(strip, /lucide-react/);
-  assert.match(copy, /heroDaycareLead: "Run a daycare\? Claim your free listing in 2 minutes"/);
-  assert.match(copy, /heroDaycareLead: "Vous gérez une garderie\? Revendiquez votre fiche gratuite en 2 minutes"/);
-  assert.match(copy, /heroClaimListing: "Claim listing"/);
-  assert.match(copy, /heroClaimListing: "Revendiquer la fiche"/);
+  assert.match(copy, /heroDaycareLead: "Run a daycare\? Claim it free"/);
+  assert.match(copy, /heroDaycareLead: "Vous gérez une garderie\? Revendiquez-la gratuitement"/);
+  assert.match(copy, /heroClaimListing: "Claim"/);
+  assert.match(copy, /heroClaimListing: "Revendiquer"/);
   assert.match(copy, /heroTrustLicensed: "Licensed centres only"/);
   assert.match(copy, /heroTrustLicensed: "Centres permis seulement"/);
   assert.match(copy, /heroTrustCount: "Listed from public registries"/);
@@ -103,13 +103,15 @@ test("home search bar is a slim pill with a claim strip and a daycare header pil
   assert.match(copy, /heroTrustFounding: "Outils de fiche gratuits"/);
   assert.doesNotMatch(strip, /free forever/i);
   assert.doesNotMatch(strip, /—/);
-  const marker = shell.indexOf('data-ke="list-your-daycare"');
-  const link = shell.slice(shell.lastIndexOf("<Link", marker), shell.indexOf("</Link>", marker) + 7);
+  const shellHeader = src("src/components/desk-header.tsx");
+  const marker = shellHeader.indexOf('data-ke="list-your-daycare"');
+  const link = shellHeader.slice(shellHeader.lastIndexOf("<Link", marker), shellHeader.indexOf("</Link>", marker) + 7);
   assert.match(link, /localePath\("\/claim", locale\)/);
   assert.match(link, /navForDaycares/);
-  assert.match(link, /hidden min-h-\[44px\] min-w-\[44px\]/);
-  assert.match(link, /md:inline-flex/);
-  assert.doesNotMatch(link, /border-primary|rounded-full|Building2/);
+  assert.match(link, /hidden min-h-11 min-w-11/);
+  assert.match(link, /min-\[700px\]:inline-flex/);
+  assert.match(link, /rounded-full/);
+  assert.doesNotMatch(link, /Building2/);
   assert.doesNotMatch(link, /listYourDaycare/);
 });
 

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouterState } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { CircleHelp, X } from "lucide-react";
 import { helpLauncherVisible } from "@/lib/help-launcher";
 import { useHelpBubblePosition } from "@/components/use-help-bubble-position";
 import { useCopy } from "@/lib/use-copy";
@@ -28,19 +28,11 @@ function HelpLauncher() {
         <Dialog.Trigger asChild>
           <button
             type="button"
-            className="flex min-h-11 min-w-11 touch-none select-none flex-col items-center gap-1 rounded-2xl bg-surface px-2.5 py-2 shadow-lift ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="grid size-11 min-h-11 min-w-11 touch-none select-none place-items-center rounded-full bg-surface shadow-lift ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label={t("helpBot")}
             {...buttonProps}
           >
-            <img
-              src="/logo-transparent.svg?v=17"
-              alt=""
-              draggable={false}
-              width={44}
-              height={44}
-              className="size-11 object-contain"
-              style={{ width: 44, height: 44, maxWidth: 44, maxHeight: 44, objectFit: "contain" }}
-            />
+            <CircleHelp className="size-6" aria-hidden="true" />
             <span className="max-w-[4.75rem] max-lg:sr-only pointer-coarse:sr-only whitespace-normal text-center text-[12px] font-semibold leading-tight text-primary">
               {t("helpBot")}
             </span>
