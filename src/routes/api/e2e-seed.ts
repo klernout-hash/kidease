@@ -365,14 +365,15 @@ async function seed(request: Request) {
         ${"5 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
         ${49.896}, ${-97.139},
         ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
-        ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, ${0},
+        ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, ${1},
         ${"MB-CLAIM-1"}, ${"matched"}, ${"2028-12-31"}, ${"admin"},
         ${900}, ${850}, ${800}, ${1}
       )
       on conflict (id) do update set
         claim_status = 'waiting',
         claimed_at = null,
-        listing_active = 0,
+        -- Active but waiting: not live until approved (a waiting claim is never platform-live).
+        listing_active = 1,
         is_test = 0,
         photos = excluded.photos,
         license_number = excluded.license_number,
