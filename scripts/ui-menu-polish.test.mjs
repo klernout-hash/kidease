@@ -238,3 +238,20 @@ test("staff Today welcomes by first name with a Staff badge; the owner Today doe
   assert.doesNotMatch(admin, /index === 0 && filter === "all" \? "Approve"/);
   assert.match(admin, /data-ke="admin-queue-age"/);
 });
+
+test("every role gets its own Menu: government, admin and staff never see parent rows", () => {
+  const menu = read("src/components/app-menu-screen.tsx");
+  assert.match(menu, /const govMenu = chrome\.role === "government";/);
+  assert.match(menu, /const parentMenu = highlight === "find" && !govMenu && !adminMenu && !staffMenu;/);
+  // Parent rows and the Find daycare banner are gated on the parent menu only.
+  assert.match(menu, /\) : !parentMenu \? null : \(\s*<Link\s*to=\{localePath\("\/search", locale\)\}\s*data-ke="menu-highlight"/);
+  for (const marker of ["children", "documents", "tour-calendar", "family", "centre-tools", "alerts"]) {
+    const at = menu.indexOf(`marker="${marker}"`);
+    assert.ok(at > 0, marker);
+    const before = menu.slice(Math.max(0, at - 1600), at);
+    assert.match(before, /parentMenu \? \(/, marker);
+  }
+  assert.match(menu, /data-ke="menu-gov-rows"[\s\S]*?\/gov\/centres[\s\S]*?\/gov\/inspection-sync[\s\S]*?\/gov\/reports/);
+  assert.match(menu, /data-ke="menu-admin-rows"/);
+  assert.match(menu, /data-ke="menu-staff-rows"/);
+});

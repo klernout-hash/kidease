@@ -5207,6 +5207,41 @@ html[data-desk="1"] [data-status="good"] { color: #0e9f6e; }
 html[data-desk="1"] [data-status="info"] { color: #0f86c9; }
 html[data-desk="1"] [data-status="closed"] { color: #6b7591; }
 
+/* Today tile labels never hyphenate mid-word; they wrap at word boundaries. */
+html[data-desk="1"] [data-ke="today-tiles"] h3 {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+/* Phone work header: the search is an icon-sized field that opens wide on focus,
+   so the switcher, bell, avatar and Menu never squeeze it to "Se…". */
+@media (max-width: 519px) {
+  html[data-desk="1"] [data-ke="desk-work-header"] .search {
+    flex: 0 0 46px;
+    transition: flex-basis 160ms ease;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search:focus-within {
+    flex: 1 1 auto;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search input:not(:focus)::placeholder {
+    color: transparent;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .switcher {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+/* Messages rows and search never run past the right edge on a phone. */
+html[data-desk="1"] [data-ke="inbox-row"],
+html[data-desk="1"] [data-ke="inbox-row"] * ,
+html[data-desk="1"] [data-tour="inbox-search"] {
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="inbox-row"] p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;
