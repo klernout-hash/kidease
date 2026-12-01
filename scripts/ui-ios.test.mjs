@@ -12,7 +12,10 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 /** Runs the bundled offline page script with a fake DOM, fetch and clock. */
 function offlinePage({ fetchOk, leftAt = 0 }) {
   const html = read("native-www/index.html");
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  // Our own bundled page has exactly one inline script; slice it out by position.
+  const open = "<" + "script>";
+  const start = html.indexOf(open) + open.length;
+  const script = html.slice(start, html.lastIndexOf("</" + "script>"));
   const els = {};
   const el = (id) =>
     (els[id] ||= {
