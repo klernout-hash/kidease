@@ -149,7 +149,15 @@ class KidEaseBridgeViewController: CAPBridgeViewController {
         guard let url = webView?.url, let host = url.host?.lowercased() else { return false }
         let scheme = url.scheme?.lowercased() ?? ""
         if scheme == "capacitor" || scheme == "kidease" || scheme == "file" { return false }
-        return host == "www.kidease.ca" || host == "kidease.ca"
+        if host == "www.kidease.ca" || host == "kidease.ca" { return true }
+        return Self.isConfiguredServer(url, bridge?.config.serverURL)
+    }
+
+    /// The configured server URL's origin counts as the live site too (a debug build pointed at
+    /// a loopback server, e.g. the CI simulator run). Production is unchanged: that is www.kidease.ca.
+    static func isConfiguredServer(_ url: URL, _ server: URL?) -> Bool {
+        guard let server, let serverHost = server.host?.lowercased(), let host = url.host?.lowercased() else { return false }
+        return host == serverHost && url.port == server.port && url.scheme?.lowercased() == server.scheme?.lowercased()
     }
 
     private var remotePageReady: Bool {

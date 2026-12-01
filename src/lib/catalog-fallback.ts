@@ -7,6 +7,24 @@
 
 import { followMergedListing, type MergedHop } from "./listing-merge.ts";
 import { normalizeListingSlug } from "./listing-slug.ts";
+import suppressionSeed from "./data/listing-suppression-seed.json" with { type: "json" };
+
+/**
+ * Bundled rows that migration 0239 hides (closed, duplicate, non-registry, not child
+ * care). Used only when the database did not answer, so the old copy in the build
+ * cannot bring them back. When the database answers, listing_suppression decides,
+ * including an admin un-hide.
+ */
+const SEED_IDS: ReadonlySet<string> = new Set(suppressionSeed.ids);
+const SEED_SLUGS: ReadonlySet<string> = new Set(suppressionSeed.slugs.map((slug) => slug.toLowerCase()));
+
+export function isSeedSuppressedCatalogRow(row: { id?: string | null; slug?: string | null } | null | undefined): boolean {
+  if (!row) return false;
+  const id = String(row.id || "").trim();
+  if (id && SEED_IDS.has(id)) return true;
+  const slug = suppressedCatalogKey(row.slug);
+  return Boolean(slug && SEED_SLUGS.has(slug));
+}
 
 export type CatalogDbState = "found" | "missing" | "unreachable";
 
@@ -36,6 +54,7 @@ export function chooseCatalogListing<T>(input: {
   bundle: T | null | undefined;
 }): T | null | undefined {
   if (input.dbState === "found") return input.db ?? null;
+  if (input.dbState === "unreachable" && isSeedSuppressedCatalogRow(input.bundle as unknown as { id?: string; slug?: string } | null)) return null;
   return input.bundle;
 }
 
@@ -43,12 +62,15 @@ export function suppressedCatalogKey(value: string | null | undefined): string {
   return normalizeListingSlug(value).toLowerCase();
 }
 
-/** `keys === null` means the database did not answer — keep every bundled row. */
+/**
+ * `keys === null` means the database did not answer — keep every bundled row
+ * except the high-confidence suppression seed.
+ */
 export function filterSuppressedCatalogRows<T extends { id?: string | null; slug?: string | null }>(
   rows: readonly T[],
   keys: SuppressedCatalogKeys | null,
 ): T[] {
-  if (!keys) return [...rows];
+  if (!keys) return rows.filter((row) => !isSeedSuppressedCatalogRow(row));
   return rows.filter((row) => {
     const id = String(row.id || "").trim();
     if (id && keys.ids.has(id)) return false;

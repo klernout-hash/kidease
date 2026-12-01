@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASELINE = join(root, "scripts/hardcoded-copy-baseline.json");
-const PATTERN = /(?:\bfr|\bfrench|\bisFr|locale === "fr")\s*\?\s*["'`]/g;
+// A locale argument (`? "fr" : "en"`) is not user-visible copy.
+const PATTERN = /(?:\bfr|\bfrench|\bisFr|locale === "fr")\s*\?\s*["'`](?!fr["'`]\s*:\s*["'`]en["'`])/g;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

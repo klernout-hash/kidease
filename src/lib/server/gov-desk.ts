@@ -105,8 +105,9 @@ function stamp(value: unknown): string {
 }
 
 /** Real centres only. Test and demo listings never count on the desk. */
-function realCentre(row: { name: string; slug: string | null; visibility: string | null; is_test: number | null }) {
-  return !isAdminOnlyListing({ name: row.name, slug: row.slug, visibility: row.visibility, isTest: row.is_test });
+/** Government counts skip QA rows and Admin > Demo workspace centres (is_demo). */
+function realCentre(row: { name: string; slug: string | null; visibility: string | null; is_test: number | null; is_demo?: number | null }) {
+  return !isAdminOnlyListing({ name: row.name, slug: row.slug, visibility: row.visibility, isTest: row.is_test, isDemo: row.is_demo });
 }
 
 /** Audit one desk event. Page opens are kept once per 15 minutes per page. */
@@ -166,14 +167,14 @@ async function changeRequestsPage(sql: Sql, page: GovDeskPageData) {
   const rows: Row[] = await sql<Row>`
     select r.id, r.daycare_id, d.name, d.city, r.field, r.proposed_value, r.status, r.created_at, r.reviewed_at, r.returned_at, r.review_note
     from listing_change_requests r join daycares d on d.id = r.daycare_id
-    where upper(r.province) = ${page.province}
+    where upper(r.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
     order by r.created_at desc limit 100
   `.catch(async () =>
     // Before migration 0234 is applied: no return columns yet.
     (await sql<Omit<Row, "returned_at" | "review_note">>`
       select r.id, r.daycare_id, d.name, d.city, r.field, r.proposed_value, r.status, r.created_at, r.reviewed_at
       from listing_change_requests r join daycares d on d.id = r.daycare_id
-      where upper(r.province) = ${page.province}
+      where upper(r.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
       order by r.created_at desc limit 100
     `.catch(() => [])).map((row) => ({ ...row, returned_at: null, review_note: null })),
   );
@@ -239,13 +240,13 @@ async function incidentsPage(sql: Sql, page: GovDeskPageData) {
   const rows: Row[] = await sql<Row>`
     select i.id, d.name, d.city, i.kind, i.aware_at, i.filed_at, i.gov_reviewed_at
     from serious_incidents i join daycares d on d.id = i.daycare_id
-    where upper(i.province) = ${page.province}
+    where upper(i.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
     order by i.aware_at desc limit 100
   `.catch(async () =>
     (await sql<Omit<Row, "gov_reviewed_at">>`
       select i.id, d.name, d.city, i.kind, i.aware_at, i.filed_at
       from serious_incidents i join daycares d on d.id = i.daycare_id
-      where upper(i.province) = ${page.province}
+      where upper(i.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
       order by i.aware_at desc limit 100
     `.catch(() => [])).map((row) => ({ ...row, gov_reviewed_at: null })),
   );
@@ -282,7 +283,7 @@ async function complaintsPage(sql: Sql, page: GovDeskPageData) {
   const rows = await sql<{ id: string; tracking_code: string; kind: string; status: string; created_at: string; detail: string; name: string | null; city: string | null }>`
     select c.id, c.tracking_code, c.kind, c.status, c.created_at, c.detail, d.name, d.city
     from licensing_complaints c left join daycares d on d.id = c.daycare_id
-    where upper(c.province) = ${page.province}
+    where upper(c.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
     order by c.created_at desc limit 100
   `.catch(() => []);
   const ids = rows.map((row) => row.id);
@@ -358,8 +359,8 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
   const L = page.locale;
   if (ratioMode(process.env) === "off") return offPage(page, "FEATURE_RATIO_MONITOR");
   page.source = t(L, "Children checked in today (attendance) and staff on shift right now (staff schedule), per centre and age group. Rooms are grouped by age group because shifts are scheduled by age group.", "Enfants arrivés aujourd’hui (présences) et personnel en quart maintenant (horaire), par centre et groupe d’âge. Les salles sont regroupées par groupe d’âge, car les quarts sont planifiés ainsi.");
-  const centres = await sql<{ id: string; name: string; city: string; slug: string | null; visibility: string | null; is_test: number | null }>`
-    select id, name, city, slug, visibility, is_test from daycares where upper(province) = ${page.province}
+  const centres = await sql<{ id: string; name: string; city: string; slug: string | null; visibility: string | null; is_test: number | null; is_demo: number | null }>`
+    select id, name, city, slug, visibility, is_test, is_demo from daycares where upper(province) = ${page.province}
       and id in (select daycare_id from staff_shifts union select daycare_id from attendance where day >= current_date - 1)
     limit 300
   `.catch(() => []);
@@ -453,7 +454,7 @@ async function screeningPage(sql: Sql, page: GovDeskPageData) {
   const rows = await sql<{ daycare_id: string; name: string; city: string; expires_on: string | null }>`
     select c.daycare_id, d.name, d.city, c.expires_on::text as expires_on
     from staff_credentials c join daycares d on d.id = c.daycare_id
-    where upper(c.province) = ${page.province} limit 5000
+    where upper(c.province) = ${page.province} and coalesce(d.is_demo, 0) = 0 limit 5000
   `.catch(() => []);
   const today = new Date().toISOString().slice(0, 10);
   const statusOf = (value: string | null) => credentialStatus(value ? String(value).slice(0, 10) : null, today);
@@ -488,8 +489,8 @@ async function calendarPage(sql: Sql, page: GovDeskPageData) {
   const L = page.locale;
   if (calendarMode(process.env) === "off") return offPage(page, "FEATURE_COMPLIANCE_CALENDAR");
   page.source = t(L, "Licence expiry dates matched from the provincial licence registry, dates centres saved on KidEase, and public inspection records.", "Dates d’expiration de permis du registre provincial, dates enregistrées par les centres sur KidEase et inspections publiques.");
-  const licences = await sql<{ id: string; name: string; city: string; license_expiry: string; slug: string | null; visibility: string | null; is_test: number | null }>`
-    select id, name, city, license_expiry::text as license_expiry, slug, visibility, is_test from daycares
+  const licences = await sql<{ id: string; name: string; city: string; license_expiry: string; slug: string | null; visibility: string | null; is_test: number | null; is_demo: number | null }>`
+    select id, name, city, license_expiry::text as license_expiry, slug, visibility, is_test, is_demo from daycares
     where upper(province) = ${page.province} and license_expiry is not null
       and license_expiry < current_date + interval '180 days'
     order by license_expiry asc limit 200
@@ -497,7 +498,7 @@ async function calendarPage(sql: Sql, page: GovDeskPageData) {
   const dates = await sql<{ id: string; name: string; city: string; kind: string; due_on: string }>`
     select c.id, d.name, d.city, c.kind, c.due_on::text as due_on
     from compliance_dates c join daycares d on d.id = c.daycare_id
-    where upper(c.province) = ${page.province} and c.completed_at is null
+    where upper(c.province) = ${page.province} and c.completed_at is null and coalesce(d.is_demo, 0) = 0
     order by c.due_on asc limit 200
   `.catch(() => []);
   const inspections = await sql<{ n: number }>`
@@ -549,7 +550,7 @@ async function feeCapsPage(sql: Sql, page: GovDeskPageData) {
   const rows = await sql<{ id: string; name: string; city: string; age_key: string; daily_cents: number; cap_cents: number; created_at: string }>`
     select f.id, d.name, d.city, f.age_key, f.daily_cents, f.cap_cents, f.created_at
     from fee_cap_flags f join daycares d on d.id = f.daycare_id
-    where upper(f.province) = ${page.province}
+    where upper(f.province) = ${page.province} and coalesce(d.is_demo, 0) = 0
     order by f.created_at desc limit 200
   `.catch(() => []);
   const flagged = rows.filter((row) => feeOverCap({ dailyCents: Number(row.daily_cents), capCents: Number(row.cap_cents), verified: true }));
@@ -737,8 +738,8 @@ async function subsidyPage(sql: Sql, page: GovDeskPageData) {
 async function centresPage(sql: Sql, page: GovDeskPageData) {
   const L = page.locale;
   page.source = t(L, "KidEase directory listings in your province, with licence details matched from the provincial registry.", "Fiches du répertoire KidEase dans votre province, avec les détails de permis du registre provincial.");
-  const rows = await sql<{ id: string; name: string; city: string; license_number: string | null; license_status: string | null; licensed_capacity: number | null; claim_status: string | null; slug: string | null; visibility: string | null; is_test: number | null }>`
-    select id, name, city, license_number, license_status, licensed_capacity, claim_status, slug, visibility, is_test
+  const rows = await sql<{ id: string; name: string; city: string; license_number: string | null; license_status: string | null; licensed_capacity: number | null; claim_status: string | null; slug: string | null; visibility: string | null; is_test: number | null; is_demo: number | null }>`
+    select id, name, city, license_number, license_status, licensed_capacity, claim_status, slug, visibility, is_test, is_demo
     from daycares where upper(province) = ${page.province} and merged_into is null
     order by city, name limit 1000
   `.catch(() => []);
@@ -783,8 +784,8 @@ async function broadcastsPage(sql: Sql, page: GovDeskPageData) {
       order by b.created_at desc limit 50
     `.catch(() => [])).map((row) => ({ ...row, title: null, status: "sent", sent_at: row.created_at, target_centre_ids: null })),
   );
-  const centres = await sql<{ id: string; name: string; city: string; contact_email: string | null; slug: string | null; visibility: string | null; is_test: number | null }>`
-    select id, name, city, contact_email, slug, visibility, is_test from daycares
+  const centres = await sql<{ id: string; name: string; city: string; contact_email: string | null; slug: string | null; visibility: string | null; is_test: number | null; is_demo: number | null }>`
+    select id, name, city, contact_email, slug, visibility, is_test, is_demo from daycares
     where upper(province) = ${page.province} and merged_into is null
     order by name limit 1000
   `.catch(() => []);
@@ -1314,8 +1315,8 @@ export const govSendBroadcast = createServerFn({ method: "POST" })
     if (!draft || draft.status !== "draft") return { ok: false as const, error: "missing" };
     const picked = Array.isArray(draft.target_centre_ids) ? (draft.target_centre_ids as string[]) : [];
     if (!picked.length) return { ok: false as const, error: "centres" };
-    const centres = await sql<{ id: string; name: string; province: string; contact_email: string | null; slug: string | null; visibility: string | null; is_test: number | null }>`
-      select id, name, province, contact_email, slug, visibility, is_test from daycares where id = any(${picked}::text[])
+    const centres = await sql<{ id: string; name: string; province: string; contact_email: string | null; slug: string | null; visibility: string | null; is_test: number | null; is_demo: number | null }>`
+      select id, name, province, contact_email, slug, visibility, is_test, is_demo from daycares where id = any(${picked}::text[])
     `.catch(() => []);
     const production = (process.env.VERCEL_ENV || "").trim() === "production";
     const { allowed, blocked } = broadcastTargets({
