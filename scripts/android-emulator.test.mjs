@@ -98,6 +98,7 @@ test("dumpsys parsing: API 34 InsetsSource and API 28 mStable", () => {
   ].join("\n");
   assert.deepEqual(parseBars(api34), { statusBottom: 136, navTop: 2337, imeTop: null });
   assert.deepEqual(parseBars("    mStable=[0,63][1080,2094]", { width: 1080, height: 2220 }), { statusBottom: 63, navTop: 2094, imeTop: null });
+  assert.equal(parseBars("  InsetsSource id=2 type=navigationBars frame=[0,1480][1600,1600] visible=true", { width: 1600, height: 2560 }).navTop, null, "stale bars after wm size");
   assert.deepEqual(parseWebViewBounds('<node class="android.webkit.WebView" package="ca.kidease.app" bounds="[0,136][1080,2337]" />'), { left: 0, top: 136, right: 1080, bottom: 2337 });
   assert.deepEqual(parseWmSize("Physical size: 1080x2400\nOverride size: 1200x1920"), { width: 1200, height: 1920 });
   assert.deepEqual(parseWebViewVersion("Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)"), { pkg: "com.google.android.webview", version: "113.0.5672.136" });

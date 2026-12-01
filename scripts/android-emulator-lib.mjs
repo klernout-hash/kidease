@@ -162,7 +162,14 @@ export function parseBars(text, screen) {
       if (navTop == null && screen?.height && Number(stable[4]) < screen.height) navTop = Number(stable[4]);
     }
   }
-  return { statusBottom, navTop: navTop === Infinity ? null : navTop, imeTop: imeTop === Infinity ? null : imeTop };
+  if (navTop === Infinity) navTop = null;
+  // After `wm size` rotates or resizes the display, dumpsys can still report the old bars.
+  // A status bar sits in the top tenth and a nav bar in the bottom tenth; drop anything else.
+  if (screen?.height) {
+    if (statusBottom != null && statusBottom > screen.height * 0.1) statusBottom = null;
+    if (navTop != null && navTop < screen.height * 0.85) navTop = null;
+  }
+  return { statusBottom, navTop, imeTop: imeTop === Infinity ? null : imeTop };
 }
 
 const lum = (r, g, b) => {
