@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { NoticeCard, PillButton } from "@/components/desk-kit";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { getEmailCodePreference, setParentEmailCode } from "@/lib/server/second-
 import { useCopy } from "@/lib/use-copy";
 import {
   formatDeadlineDay,
+  HEALTH_BANNER_HIDDEN_COOKIE,
   HEALTH_BANNER_HIDDEN_KEY,
   healthBannerCanHide,
   healthBannerMode,
@@ -19,7 +20,18 @@ function readBannerHidden(): string | null {
   }
 }
 
+function writeBannerCookie(day: string | null): void {
+  try {
+    document.cookie = day
+      ? `${HEALTH_BANNER_HIDDEN_COOKIE}=${encodeURIComponent(day)}; Path=/; Max-Age=31536000; SameSite=Lax`
+      : `${HEALTH_BANNER_HIDDEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  } catch {
+    /* cookies off: the server paints the full banner, the browser folds it */
+  }
+}
+
 function writeBannerHidden(day: string | null): void {
+  writeBannerCookie(day);
   try {
     if (day) window.localStorage.setItem(HEALTH_BANNER_HIDDEN_KEY, day);
     else window.localStorage.removeItem(HEALTH_BANNER_HIDDEN_KEY);
@@ -86,25 +98,47 @@ export function EmailCodeSetting() {
   );
 }
 
-export function HealthSecondFactorBanner() {
+export type HealthBannerSeed = { providerPrompt: boolean; providerLocked: boolean; graceEndsDay: string | null; hiddenFor?: string | null };
+
+const HealthBannerSeedContext = createContext<HealthBannerSeed | null>(null);
+
+/** Server render: this account's banner state, so the banner is in the first paint (no late shift). */
+export function HealthBannerSeedProvider({ seed, children }: { seed: HealthBannerSeed | null; children?: ReactNode }) {
+  return <HealthBannerSeedContext.Provider value={seed}>{children}</HealthBannerSeedContext.Provider>;
+}
+
+export function HealthSecondFactorBanner({
+  initial: given,
+}: {
+  initial?: HealthBannerSeed | null;
+} = {}) {
+  const seeded = useContext(HealthBannerSeedContext);
+  const initial = given ?? seeded;
   const { t, locale } = useCopy();
   const [state, setState] = useState<{
     prompt: boolean;
     locked: boolean;
     deadlineDay: string | null;
     hiddenFor: string | null;
-  } | null>(null);
+  } | null>(() =>
+    initial
+      ? { prompt: initial.providerPrompt, locked: initial.providerLocked, deadlineDay: initial.graceEndsDay, hiddenFor: initial.hiddenFor ?? null }
+      : null,
+  );
 
   useEffect(() => {
     let cancelled = false;
     void getEmailCodePreference()
       .then((row) => {
         if (!cancelled) {
+          const hiddenFor = readBannerHidden();
+          // A choice made before the cookie existed: copy it so the next server render folds too.
+          if (hiddenFor) writeBannerCookie(hiddenFor);
           setState({
             prompt: row.providerPrompt,
             locked: row.providerLocked,
             deadlineDay: row.graceEndsDay ?? null,
-            hiddenFor: readBannerHidden(),
+            hiddenFor,
           });
         }
       })

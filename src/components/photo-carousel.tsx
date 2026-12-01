@@ -1,10 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
 import { catalogueBuildingOnDisk, isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { healMediaUrl, isFailedPhotoUrl, isStockListingPhoto, liveBuildingPhoto } from "@/lib/listing-photo";
 import { R2_PUBLIC_MEDIA_ORIGIN } from "@/lib/photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { cn } from "@/lib/utils";
+
+type Watch = (visible: boolean) => void;
+let sharedObserver: IntersectionObserver | null = null;
+const watchers = new Map<Element, Watch>();
+
+/** One observer for every card photo on the page. */
+function observe(node: Element, onChange: Watch): () => void {
+  if (typeof IntersectionObserver === "undefined") {
+    onChange(true);
+    return () => undefined;
+  }
+  sharedObserver ??= new IntersectionObserver((entries) => {
+    for (const entry of entries) watchers.get(entry.target)?.(entry.isIntersecting);
+  });
+  watchers.set(node, onChange);
+  sharedObserver.observe(node);
+  return () => {
+    watchers.delete(node);
+    sharedObserver?.unobserve(node);
+  };
+}
+
+function useOnScreen(ref: RefObject<HTMLElement | null>, enabled: boolean): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!enabled || !node) return;
+    return observe(node, setVisible);
+  }, [ref, enabled]);
+  return visible;
+}
 
 /** Local JPEG when this checkout has the file. Otherwise the public media host, same object live cards use. */
 export function cardPhotoSrc(src: string): string {
@@ -72,18 +103,23 @@ export function PhotoCarousel({
     setI(0);
   }, [list[0]]);
 
+  // Perf: a search page holds up to 96 cards. Only a carousel on screen turns
+  // its photos; off-screen ones used to re-render and load photos every 4.2 s.
+  const frame = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(frame, list.length > 1);
+
   useEffect(() => {
-    if (list.length < 2) return;
+    if (list.length < 2 || !onScreen) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % list.length), 4200);
     return () => window.clearInterval(t);
-  }, [list.length]);
+  }, [list.length, onScreen]);
 
   if (!list.length) {
     return <ListingPhotoFallback claim={claim} className={cn("relative overflow-hidden", rounded, className)} />;
   }
 
   return (
-    <div className={cn("ke-photo-frame relative overflow-hidden bg-surface-2", rounded, className)}>
+    <div ref={frame} className={cn("ke-photo-frame relative overflow-hidden bg-surface-2", rounded, className)}>
       <BuildingPhoto
         src={list[i]}
         eager={eager || priority}
