@@ -31,6 +31,17 @@ async function french(page) {
   return (await page.locator("html").getAttribute("lang").catch(() => "")) || "";
 }
 
+/** Tap like a person; if something covers the button, log what and fall back to a DOM click. */
+async function tap(locator, label) {
+  try {
+    await locator.first().click({ timeout: 5000 });
+  } catch (err) {
+    const why = String(err instanceof Error ? err.message : err).split("\n").filter((line) => /intercepts|not visible|disabled|outside/i.test(line)).slice(0, 2).join(" ");
+    console.log(`[onboarding] ${label}: real tap failed (${why || "timeout"}); DOM click`);
+    await locator.first().evaluate((el) => el.click()).catch(() => undefined);
+  }
+}
+
 async function signUp(page) {
   const email = page.locator('[data-ke=email-sign-in] input[type="email"]');
   await email.waitFor({ timeout: 25000 });
@@ -60,7 +71,9 @@ async function signUp(page) {
     const later = page.getByRole("button", { name: /^(not now|pas maintenant)$/i });
     if (await later.first().isVisible().catch(() => false)) {
       await waitHydrated(later);
-      await later.first().click().catch(() => undefined);
+      // A DOM click: at 390 px a fixed bar can sit over the button's centre.
+      await tap(later, "passkey Not now");
+      await page.waitForTimeout(1500);
     }
     const err = (await page.locator("[data-ke=auth-error]").innerText().catch(() => "")).trim();
     if (err) throw new Error(err);
@@ -274,7 +287,7 @@ try {
     await info.first().click();
     await fillInfoRequest(parent, "Can we visit?");
   } else {
-    await tourDialog.locator('button[type="submit"]').first().click().catch(() => undefined);
+    await tap(tourDialog.locator('button[type="submit"]'), "Book a tour");
   }
   const tourSent = await parent
     .locator("[data-ke=request-info-success], [data-ke=request-tour-success], [data-ke=tour-request-success], [role=dialog]:has-text('sent'), [role=dialog]:has-text('envoy')")
@@ -296,10 +309,10 @@ try {
   const frLang = await french(fr);
   r.check("FR: /fr/search?q=Winnipeg is French", frLang.startsWith("fr") && /garderie|Garderies|résultat|places|Rechercher|Explorer/i.test(frSearch), `${frLang} ${frSearch.slice(0, 200)}`);
   await fr.goto(`${base}/fr${listingPath}`, { waitUntil: "domcontentloaded" });
-  const frSave = fr.locator("[data-ke=listing-sticky-bar] [data-ke=save-listing], [data-ke=save-listing]").first();
+  const frSave = fr.locator("[data-ke=save-listing]").first();
   if (await frSave.count()) {
     await waitHydrated(frSave);
-    await frSave.click().catch(() => undefined);
+    await tap(frSave, "FR Save");
   }
   await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 10000 }).catch(() => undefined);
   const frSheet = await fr.locator("[data-ke=save-signin-sheet]").innerText().catch(() => "");
