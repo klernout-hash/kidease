@@ -30,7 +30,6 @@ import {
 import {
   canReadNotice,
   eligibilityFor,
-  guardianCheckText,
   isDemoAttendance,
   noticeRecipients,
   refuseHeldReplay,
@@ -354,43 +353,7 @@ export async function commitHandoff(
   } catch {
     notice = "none";
   }
-  if (notice !== "held") {
-    await bellGuardian(sql, {
-      eventId,
-      daycareId: booking.daycare_id,
-      guardianUserId: booking.user_id,
-      actorId: input.actorId,
-      childName: booking.child_name,
-      action: input.action,
-    }).catch(() => undefined);
-  }
   return { ok: true, eventId, duplicate: false, notice };
-}
-
-/**
- * The attendance outbox keeps email and push held until that transport is live.
- * The bell is in-app, so the guardian sees the check-in or pickup there now.
- * Demo centres never notify (their notices are held above).
- */
-async function bellGuardian(
-  sql: Sql,
-  input: { eventId: string; daycareId: string; guardianUserId: string; actorId: string; childName: string; action: DoorAction },
-) {
-  if (!input.guardianUserId || input.guardianUserId === input.actorId) return;
-  const centre = await daycareFacts(sql, input.daycareId);
-  const prefs = await sql<{ locale: string | null }>`
-    select locale from profiles where user_id = ${input.guardianUserId} limit 1
-  `.catch(() => [] as { locale: string | null }[]);
-  const { saveParentInAppNotice } = await import("./parent-notice");
-  await saveParentInAppNotice(sql, {
-    userId: input.guardianUserId,
-    kind: "inbox",
-    titleKey: "notifCare",
-    href: "/parent?tab=care",
-    sourceKey: `care:${input.eventId}`,
-    daycareName: guardianCheckText({ locale: prefs[0]?.locale ?? null, childName: input.childName, centreName: centre.name, action: input.action }),
-    status: input.action,
-  });
 }
 
 export async function commitCorrection(

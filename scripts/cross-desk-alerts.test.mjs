@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { isoOrNull, isoTime } from "../src/lib/notifications.ts";
 import { outboxRowInBell } from "../src/lib/alert-push.ts";
-import { guardianCheckText } from "../src/lib/attendance-notices.ts";
 import { decisionCopy } from "../src/lib/claim-decision-mail.ts";
 
 const src = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
@@ -73,17 +72,11 @@ test("saving more open spots on the listing tells the parents who follow the cen
   assert.match(claims, /select spots_infant, spots_toddler, spots_preschool from daycares/);
 });
 
-test("a check-in or pickup reaches the guardian's bell in their language", () => {
-  assert.equal(guardianCheckText({ locale: "en", childName: "Leo", centreName: "Oaks", action: "check_in" }), "Leo checked in at Oaks");
-  assert.equal(guardianCheckText({ locale: "fr", childName: "Leo", centreName: "Oaks", action: "check_in" }), "Arrivée de Leo à Oaks");
-  assert.equal(guardianCheckText({ locale: "fr-CA", childName: "Leo", centreName: "Oaks", action: "check_out" }), "Départ de Leo de Oaks");
-  assert.equal(guardianCheckText({ locale: "de", childName: "Leo", centreName: "Oaks", action: "check_out" }), "Leo was picked up from Oaks");
-  const server = src("src/lib/server/attendance-handoff.ts");
-  assert.match(server, /bellGuardian\(sql/);
-  assert.match(server, /input\.guardianUserId === input\.actorId/, "no bell for the person who tapped");
-  assert.match(server, /if \(notice !== "held"\)/, "demo centres stay quiet");
-  // Email and push for attendance stay held as before.
-  assert.doesNotMatch(server, /sendTransactionalMail|sendSms|sendEmail|web-push/i);
+test("a check-in or pickup reaches the guardian through the alert path (no second bell row)", () => {
+  const checkin = src("src/lib/server/child-checkin.ts");
+  assert.match(checkin, /notifyParentOfHandoff/);
+  const handoff = src("src/lib/server/attendance-handoff.ts");
+  assert.doesNotMatch(handoff, /bellGuardian/);
 });
 
 test("notice mail goes to the recipient in the recipient's language and respects their alert settings", () => {
