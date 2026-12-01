@@ -298,7 +298,7 @@ export async function paintStatusBar(resolved?: "light" | "dark"): Promise<void>
     const dark =
       resolved === "dark" ||
       (resolved !== "light" && document.documentElement.dataset.resolvedTheme === "dark");
-    // Separate call: Android 15 edge-to-edge rejects a background colour, and that
+    // Separate call: Android 15 edge-to-edge rejects a bar colour, and that
     // must not undo the icon style above.
     await StatusBar.setBackgroundColor({ color: dark ? "#161b26" : "#f6f8fd" });
   } catch {
