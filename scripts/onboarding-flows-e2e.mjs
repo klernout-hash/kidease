@@ -68,10 +68,16 @@ async function signUp(page) {
   while (Date.now() < deadline) {
     if (!/\/login\/?$/.test(new URL(page.url()).pathname)) return true;
     // Optional Face ID / fingerprint offer after sign up: "Not now" continues.
-    const later = page.getByRole("button", { name: /^(not now|pas maintenant)$/i });
+    // The "account created" confirmation can sit on top of it; close that first.
+    const later = page.locator("[data-ke=passkey-offer] button", { hasText: /^(not now|pas maintenant)$/i });
     if (await later.first().isVisible().catch(() => false)) {
-      await waitHydrated(later);
-      // A DOM click: at 390 px a fixed bar can sit over the button's centre.
+      const overlay = page.locator("[data-success-tab-clear]");
+      if (await overlay.count()) {
+        console.log("[onboarding] sign-up confirmation covers the passkey offer; closing it first");
+        await page.keyboard.press("Escape").catch(() => undefined);
+        await page.waitForTimeout(500);
+        if (await overlay.count()) await overlay.locator("button[aria-label]").first().evaluate((el) => el.click()).catch(() => undefined);
+      }
       await tap(later, "passkey Not now");
       await page.waitForTimeout(1500);
     }
@@ -319,7 +325,12 @@ try {
     await waitHydrated(frSave);
     await tap(frSave, "FR Save");
   }
-  await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 10000 }).catch(() => undefined);
+  let frSheetShown = await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+  if (!frSheetShown && (await frSave.count())) {
+    console.log("[onboarding] FR Save: no sheet after the first tap; tapping again");
+    await tap(frSave, "FR Save (again)");
+    frSheetShown = await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+  }
   const frSheet = await fr.locator("[data-ke=save-signin-sheet]").innerText().catch(() => "");
   const frSaves = await fr.locator("[data-ke=save-listing]").count();
   r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `saves=${frSaves} hydrated=${await frSave.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__react"))).catch(() => "?")} errors=${frErrors.slice(0, 4).join(" | ")} ${fr.url()} ${frSheet.slice(0, 200)}`);
