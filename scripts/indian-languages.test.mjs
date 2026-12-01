@@ -142,6 +142,15 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Maithili ships: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("mai"), true);
+  assert.equal(isExtraLocale("mai"), true);
+  assert.equal(PENDING_LOCALES.includes("mai"), false);
+  assert.equal(localeFromPreference("mai"), "mai");
+  assert.equal(localeTag("mai"), "mai-CA");
+  assert.equal(localeFromPreference(null), "en");
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");

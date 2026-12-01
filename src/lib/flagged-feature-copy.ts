@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const mai: FeatureCopy = {
+  spotsTitle: "खाली स्थान",
+  spotsLead: "कोनो एक उम्र समूह लेल कतेक स्थान खाली अछि से पोस्ट करू। जे परिवार ई केंद्र सहेजने छथि वा प्रतीक्षा सूची मे जुड़ल छथि, ओ पहिने सँ चालू अलर्टक माध्यम सँ एकर बारे मे जानि सकैत छथि।",
+  spotsAge: "उम्र समूह",
+  spotsCount: "खाली स्थान",
+  spotsPost: "खाली स्थान पोस्ट करू",
+  spotsPosted: "खाली स्थान सहेजल गेल।",
+  spotsOffer: "अगिला परिवार केँ प्रस्ताव दिअ",
+  spotsOff: "उम्र अनुसार खाली स्थान बंद अछि।",
+  infant: "शिशु",
+  toddler: "छोट बच्चा",
+  preschool: "प्रीस्कूल",
+  centre: "केंद्र",
+  help: "सहायता",
+  checkTitle: "चेक इन आ चेक आउट",
+  checkLead: "आगमन वा लऽ जेबाक समय सहेजू। जँ माता-पिता पहिने सँ लऽ जेनिहार लोकक नाम देने छथि, तँ दरबज्जा पर आएल व्यक्ति ओहि सूची मे हेबाक चाही।",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "लऽ जेनिहार व्यक्ति",
+  checkSaved: "सहेजल गेल।",
+  checkEmpty: "एहि खाता पर एखन धरि कोनो नामांकित बच्चा नहि।",
+  checkHistory: "चेक-इनक इतिहास",
+  checkHistoryLead: "एहि केंद्र द्वारा अहाँक बच्चा लेल सहेजल समय।",
+  checkNone: "एखन धरि कोनो चेक-इन नहि।",
+  arrived: "आबि गेल",
+  left: "लऽ जाएल गेल",
+  inboxNoThread: "एहि अनुरोधक एखन धरि कोनो बातचीत नहि अछि। अनुरोध खोलू।",
+  inboxSeeRequests: "अनुरोध देखू",
+  taxTitle: "कर रसीद",
+  taxLead: "KidEase एक वर्षक भुगतान भेल चिह्नित बिल सभ जोड़ैत अछि। ई कोनो शुल्क नहि गढ़ैत अछि।",
+  taxYear: "वर्ष",
+  taxEmpty: "एहि वर्षक कोनो भुगतान कएल बिल नहि।",
+  taxUnavailable: "हम सभ भुगतान कएल बिल नहि पढ़ि सकलहुँ। फेर प्रयास करू।",
+  taxTooMany: "एतय जोड़बा लेल भुगतान कएल बिल बहुत बेसी अछि।",
+  taxAmount: "KidEase मे भुगतान",
+  taxPeriod: "अवधि",
+  taxBills: "भुगतान कएल बिल",
+  taxChild: "बच्चा",
+  taxChildMissing: "एहि बिल सभ पर बच्चाक नाम नहि अछि।",
+  taxCentre: "केंद्र",
+  taxDownloadOntario: "ओन्टारियो रसीद डाउनलोड करू",
+  taxDownloadFederal: "संघीय रसीद डाउनलोड करू",
+  taxDownloadRl24: "क्यूबेक RL-24 डाउनलोड करू",
+  taxSaved: "रसीद डाउनलोड भेल।",
+  taxNone: "ओ रसीद तैयार नहि अछि। भुगतानक कोनो कुल राशि नहि अछि।",
+  taxNote: "खाली पंक्ति ओ तथ्य अछि जे हमरा लग नहि अछि। KidEase कर क्रेडिट तय नहि करैत अछि।",
+  taxReceiptFor: "एकरा लेल रसीद",
+  taxDays: "दर्ज देखभालक दिन",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, mai };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
