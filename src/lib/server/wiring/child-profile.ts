@@ -139,12 +139,13 @@ export const centreChildProfiles = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) => {
     if (!childProfileEnabled()) return { enabled: false as const, rows: [] };
     const sql = await getSql();
-    const { explainStaffArea, staffAreaError } = await import("@/lib/server/centre-access");
+    const { explainStaffArea, providerHealthDaycareIds, staffAreaError } = await import("@/lib/server/centre-access");
     const decision = await explainStaffArea(sql, context.userId, data.daycareId, "children", "view");
     if (!decision.ok) {
       if (decision.reason === "absent") return { enabled: true as const, rows: [] };
       throw staffAreaError(decision);
     }
+    const healthOpen = (await providerHealthDaycareIds(sql, context.userId)).includes(data.daycareId);
     const rows = await sql<{
       child_id: string;
       allergies: string | null;
@@ -165,8 +166,8 @@ export const centreChildProfiles = createServerFn({ method: "GET" })
       `;
       visible.push({
         childId: row.child_id,
-        allergies: openHealth(row.allergies),
-        medical: openHealth(row.medical_notes),
+        allergies: healthOpen ? openHealth(row.allergies) : "",
+        medical: healthOpen ? openHealth(row.medical_notes) : "",
         pickups: people.filter((person) => person.kind === "pickup"),
         emergency: people.filter((person) => person.kind === "emergency"),
       });

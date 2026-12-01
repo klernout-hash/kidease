@@ -9,7 +9,7 @@ import { writeLocationConsent, type LocationConsent } from "./location-consent";
 import { clampRadiusKm } from "./proximity";
 import type { CommuteMode } from "./commute-isochrone";
 import { parseAnchorMode, writeDualAnchorPrefs, type AnchorMode } from "./dual-anchor";
-import { applyTheme, persistThemePreference, writeThemePreference, type ResolvedTheme, type ThemePreference } from "./theme";
+import { applyTheme, persistThemePreference, shownThemePreference, writeThemePreference, type ResolvedTheme, type ThemePreference } from "./theme";
 import { writeTextScale, type TextScale } from "./text-scale";
 import { DEFAULT_SEARCH_SORT } from "./search-sort";
 
@@ -152,7 +152,7 @@ export const useAppStore = create<SearchState>()((set) => ({
   resolvedTheme: "light",
   setTheme: (theme) => {
     writeThemePreference(theme);
-    const resolvedTheme = applyTheme(theme);
+    const resolvedTheme = applyTheme(shownThemePreference(theme));
     set({ theme, resolvedTheme });
     persistThemePreference(theme);
   },

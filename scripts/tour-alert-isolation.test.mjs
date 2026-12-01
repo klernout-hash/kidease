@@ -341,7 +341,7 @@ test("tour alerts still wait through quiet hours and retain their dedupe identit
   );
   assert.equal(result.ok, true);
   assert.equal(result.status, "held");
-  assert.equal(state().outbox[2].send_after.toISOString(), "2026-11-14T08:00:00.000Z");
+  assert.equal(state().outbox[2].send_after.toISOString(), "2026-11-14T07:00:00.000Z");
   assert.equal(state().nativeCalls.length, 0);
   assertUnrelatedUnchanged();
 });

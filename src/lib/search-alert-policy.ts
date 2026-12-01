@@ -83,7 +83,7 @@ export function winnipegDayKey(now: Date = new Date(), timeZone = ALERT_TZ): str
   return dayKeyInTimeZone(now, isValidTimeZone(timeZone) ? timeZone : "UTC");
 }
 
-/** Quiet hours 21:00–08:00 in the family's zone. No zone means do not hold. */
+/** Quiet hours 21:00–07:00 in the family's zone. No zone means do not hold. */
 export function isAlertQuietHours(now: Date = new Date(), timeZone?: string | null): boolean {
   return quietHourInZone(now, timeZone);
 }
