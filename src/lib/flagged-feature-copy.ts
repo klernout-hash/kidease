@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const odia: FeatureCopy = {
+  spotsTitle: "ଖାଲି ସ୍ଥାନ",
+  spotsLead: "ଗୋଟିଏ ବୟସ ଗୋଷ୍ଠୀ ପାଇଁ କେତେ ସ୍ଥାନ ଖାଲି ଅଛି ପୋଷ୍ଟ କରନ୍ତୁ। ଏହି କେନ୍ଦ୍ର ସେଭ୍ କରିଥିବା ବା ଅପେକ୍ଷା ତାଲିକାରେ ଯୋଗ ଦେଇଥିବା ପରିବାରମାନେ ପୂର୍ବରୁ ଚାଲୁ ଥିବା ଆଲର୍ଟ ମାଧ୍ୟମରେ ଏହା ଜାଣିପାରିବେ।",
+  spotsAge: "ବୟସ ଗୋଷ୍ଠୀ",
+  spotsCount: "ଖାଲି ସ୍ଥାନ",
+  spotsPost: "ଖାଲି ସ୍ଥାନ ପୋଷ୍ଟ କରନ୍ତୁ",
+  spotsPosted: "ଖାଲି ସ୍ଥାନ ସେଭ୍ ହେଲା।",
+  spotsOffer: "ପରବର୍ତ୍ତୀ ପରିବାରକୁ ପ୍ରସ୍ତାବ ଦିଅନ୍ତୁ",
+  spotsOff: "ବୟସ ଅନୁସାରେ ଖାଲି ସ୍ଥାନ ବନ୍ଦ ଅଛି।",
+  infant: "ଶିଶୁ",
+  toddler: "ଛୋଟ ପିଲା",
+  preschool: "ପ୍ରିସ୍କୁଲ",
+  centre: "କେନ୍ଦ୍ର",
+  help: "ସାହାଯ୍ୟ",
+  checkTitle: "ଚେକ୍ ଇନ୍ ଏବଂ ଆଉଟ୍",
+  checkLead: "ଆଗମନ ବା ନେବା ସମୟ ସେଭ୍ କରନ୍ତୁ। ଅଭିଭାବକ ପୂର୍ବରୁ ନେବା ବ୍ୟକ୍ତିଙ୍କ ନାମ ଦେଇଥିଲେ, ଦ୍ୱାରରେ ଥିବା ବ୍ୟକ୍ତି ସେହି ତାଲିକାରେ ରହିବା ଆବଶ୍ୟକ।",
+  checkIn: "ଚେକ୍ ଇନ୍",
+  checkOut: "ଚେକ୍ ଆଉଟ୍",
+  pickup: "ନେବା ବ୍ୟକ୍ତି",
+  checkSaved: "ସେଭ୍ ହେଲା।",
+  checkEmpty: "ଏହି ଆକାଉଣ୍ଟରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ନାମଲେଖା ହୋଇଥିବା ପିଲା ନାହିଁ।",
+  checkHistory: "ଚେକ୍-ଇନ୍ ଇତିହାସ",
+  checkHistoryLead: "ଏହି କେନ୍ଦ୍ର ଆପଣଙ୍କ ପିଲା ପାଇଁ ସେଭ୍ କରିଥିବା ସମୟ।",
+  checkNone: "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଚେକ୍-ଇନ୍ ନାହିଁ।",
+  arrived: "ପହଞ୍ଚିଲା",
+  left: "ନିଆଗଲା",
+  inboxNoThread: "ଏହି ଅନୁରୋଧର ଏପର୍ଯ୍ୟନ୍ତ ଥ୍ରେଡ୍ ନାହିଁ। ଅନୁରୋଧ ଖୋଲନ୍ତୁ।",
+  inboxSeeRequests: "ଅନୁରୋଧ ଦେଖନ୍ତୁ",
+  taxTitle: "ଟିକସ ରସିଦ",
+  taxLead: "KidEase ଏକ ବର୍ଷ ପାଇଁ ଦେୟ ହୋଇଛି ଚିହ୍ନିତ ବିଲ୍ ଯୋଡ଼େ। ଏହା କୌଣସି ଶୁଳ୍କ ବନାଏ ନାହିଁ।",
+  taxYear: "ବର୍ଷ",
+  taxEmpty: "ଏହି ବର୍ଷ ପାଇଁ କୌଣସି ଦେୟ ହୋଇଥିବା ବିଲ୍ ନାହିଁ।",
+  taxUnavailable: "ଆମେ ଦେୟ ହୋଇଥିବା ବିଲ୍ ପଢ଼ିପାରିଲୁ ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  taxTooMany: "ଏଠାରେ ମୋଟ କରିବାକୁ ବହୁତ ଅଧିକ ଦେୟ ହୋଇଥିବା ବିଲ୍ ଅଛି।",
+  taxAmount: "KidEaseରେ ଦେୟ",
+  taxPeriod: "ଅବଧି",
+  taxBills: "ଦେୟ ହୋଇଥିବା ବିଲ୍",
+  taxChild: "ପିଲା",
+  taxChildMissing: "ଏହି ବିଲରେ ପିଲାର ନାମ ନାହିଁ।",
+  taxCentre: "କେନ୍ଦ୍ର",
+  taxDownloadOntario: "Ontario ରସିଦ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+  taxDownloadFederal: "ସଂଘୀୟ ରସିଦ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+  taxDownloadRl24: "Quebec RL-24 ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+  taxSaved: "ରସିଦ ଡାଉନଲୋଡ୍ ହେଲା।",
+  taxNone: "ସେହି ରସିଦ ପ୍ରସ୍ତୁତ ନୁହେଁ। କୌଣସି ଦେୟ ମୋଟ ନାହିଁ।",
+  taxNote: "ଖାଲି ଧାଡ଼ି ହେଉଛି ଆମ ପାଖରେ ନଥିବା ତଥ୍ୟ। KidEase ଟିକସ କ୍ରେଡିଟ୍ ସ୍ଥିର କରେ ନାହିଁ।",
+  taxReceiptFor: "ରସିଦ ଯାହାଙ୍କ ପାଇଁ",
+  taxDays: "ରେକର୍ଡରେ ଯତ୍ନ ଦିନ",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, "or": odia };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

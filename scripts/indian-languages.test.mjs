@@ -95,15 +95,26 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Odia ships: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("or"), true);
+  assert.equal(isExtraLocale("or"), true);
+  assert.equal(PENDING_LOCALES.includes("or"), false);
+  assert.equal(localeFromPreference("or"), "or");
+  assert.equal(localeTag("or"), "or-CA");
+  assert.equal(languageMeta("or").native, "ଓଡ଼ିଆ");
+  assert.equal(localeFromPreference(null), "en");
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
+  // A key may be quoted ("or" is a keyword in some contexts).
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
   for (const code of SHIPPED_LOCALES) {
     if (code === "en" || code === "fr") continue;
     assert.ok(EXTRA_LOCALES.includes(code), `${code} is offered, so it needs a pack loader`);
     assert.ok(existsSync(join(root, `src/lib/i18n/${code}.json`)), `${code} pack file`);
-    assert.match(extraCopy, new RegExp(`\\b${code}: \\(\\) => import\\("\\./i18n/${code}\\.json"`), `${code} loader`);
-    assert.match(markers, new RegExp(`\\b${code}: "`), `${code} chunk marker`);
+    assert.match(extraCopy, new RegExp(`(?:\\b|")${code}"?: \\(\\) => import\\("\\./i18n/${code}\\.json"`), `${code} loader`);
+    assert.match(markers, new RegExp(`(?:\\b|")${code}"?: "`), `${code} chunk marker`);
   }
   for (const code of EXTRA_LOCALES) assert.ok(isShippedLocale(code), `${code} has a pack but is not offered`);
 });
