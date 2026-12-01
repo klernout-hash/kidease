@@ -3,6 +3,7 @@ import { CARE_DETAIL_LABELS, isCareDetailKey } from "./inclusive-filters.ts";
 import { LICENCE_LABELS, type LicenceBucket } from "./phase1-search.ts";
 import { PIONEER_LANG_LABELS, type PioneerLang } from "./pioneer-filters.ts";
 import type { ActiveSearchFilter } from "./saved-search.ts";
+import { isParentCategoryKey, PARENT_CATEGORY_COPY } from "./parent-categories.ts";
 
 const FLAG_COPY: Record<Extract<ActiveSearchFilter, { kind: "flag" }>["key"], CopyKey | "infant"> = {
   ten: "filterTen",
@@ -62,6 +63,8 @@ export function activeFilterLabel(
       const label = LICENCE_LABELS[item.value as LicenceBucket];
       return label ? label[locale] : item.value;
     }
+    case "tag":
+      return isParentCategoryKey(item.value) ? t(PARENT_CATEGORY_COPY[item.value]) : item.value;
   }
 }
 

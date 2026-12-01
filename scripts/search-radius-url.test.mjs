@@ -8,7 +8,7 @@ import ts from "typescript";
 await register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
 const dependencies = Object.assign({}, ...await Promise.all([
   "explore-search", "parent-listing", "search-page", "explore-categories", "pioneer-filters",
-  "care-type", "inclusive-search", "phase1-search", "search-start", "ranking/variant",
+  "care-type", "inclusive-search", "phase1-search", "search-start", "ranking/variant", "parent-categories",
 ].map((name) => import(`../src/lib/${name}.ts`))));
 const radiusPath = new URL("../src/lib/search-radius.ts", import.meta.url);
 const radius = existsSync(radiusPath) ? await import(radiusPath.href) : {};
