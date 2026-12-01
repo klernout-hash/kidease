@@ -102,6 +102,14 @@ export function shippedLanguages() {
   return LANGUAGES.filter((lang) => isShippedLocale(lang.code));
 }
 
+/** The shipped locale whose page tag is `tag` (as written to `<html lang>`), or null. */
+export function localeFromTag(tag: string | null | undefined): ShippedLocale | null {
+  const want = String(tag || "").trim().toLowerCase();
+  if (!want) return null;
+  const hit = LANGUAGES.find((lang) => lang.bcp47.toLowerCase() === want);
+  return hit && isShippedLocale(hit.code) ? hit.code : null;
+}
+
 export function languageMeta(code: Locale) {
   return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];
 }

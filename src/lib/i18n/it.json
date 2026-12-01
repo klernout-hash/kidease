@@ -3825,5 +3825,11 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "langSheetTitle": "Scegli la tua lingua",
+  "langSheetLead": "Puoi cambiarla in seguito dal menu.",
+  "langSheetOther": "Altre lingue",
+  "langSheetContinue": "Continua",
+  "langSheetClose": "Chiudi",
+  "langSheetSuggested": "Consigliata"
 }

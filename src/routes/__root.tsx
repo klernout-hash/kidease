@@ -8,9 +8,9 @@ import {
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
-import { localeTag } from "@/lib/languages";
+import { isRtl, localeTag } from "@/lib/languages";
 import { pathLocale } from "@/lib/locale-path";
-import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-choice";
+import { getVisitorLocale, readFrAuthQc, readFrCaEnabled, type VisitorLocaleHint } from "@/lib/locale-choice";
 import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channel-request";
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
 import { LocaleChoiceSync } from "@/components/language-select";
@@ -34,6 +34,9 @@ import { RouteProgress } from "@/components/route-progress";
 import { PostHogBoot } from "@/components/posthog-boot";
 import { AdultConfirmBoot } from "@/components/adult-confirm-boot";
 import { RoleBoot } from "@/components/role-boot";
+const IndiaLanguageSheet = lazy(() =>
+  import("@/components/india-language-sheet").then((m) => ({ default: m.IndiaLanguageSheet })),
+);
 const KidEaseToaster = lazy(() =>
   import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
 );
@@ -57,6 +60,7 @@ import { airbnbUiEnabled, posthogErrorsEnabled } from "@/lib/features";
 import { readAirbnbUi } from "@/lib/airbnb-ui-flag";
 import { STYLE_NONCE_BOOT } from "@/lib/style-nonce-boot";
 import { ensureFrenchCopy } from "@/lib/copy-runtime";
+import { isExtraLocale, loadExtraCopy } from "@/lib/extra-copy";
 import { SUPPORT_INBOX_EMAIL } from "@/lib/support";
 import {
   isAccessProtectedPath,
@@ -101,12 +105,12 @@ function mapDnsPrefetch(channel: StoreChannel | undefined, pathname?: string): {
   return hosts.map((href) => ({ rel: "dns-prefetch" as const, href }));
 }
 
-const GUEST_LOCALE = {
-  locale: "en" as const,
+const GUEST_LOCALE: VisitorLocaleHint = {
+  locale: "en",
   explicit: false,
-  source: "default" as const,
+  source: "default",
   suppressGeo: false,
-  redirectTo: null as string | null,
+  redirectTo: null,
 };
 
 export const Route = createRootRoute({
@@ -147,6 +151,11 @@ export const Route = createRootRoute({
       readRuntimeSwitches().catch(() => runtimeSwitchSnapshot()),
     ]);
     if (!frenchDoc && visitorLocale.locale === "fr") await ensureFrenchCopy();
+    // A shipped extra language (saved, or the India first-visit default) renders
+    // on the server too, so the first paint is not English.
+    if (!frenchDoc && isExtraLocale(visitorLocale.locale)) {
+      await loadExtraCopy(visitorLocale.locale).catch(() => undefined);
+    }
     if (visitorLocale.redirectTo) {
       throw redirect({ href: visitorLocale.redirectTo, statusCode: 302 });
     }
@@ -333,6 +342,9 @@ function RootDocument() {
   const posthogErrors = Route.useRouteContext({ select: (s) => Boolean(s.posthogErrors) });
   const airbnbUi = Route.useRouteContext({ select: (s) => s.airbnbUi === true });
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
+  const indiaFirstVisit = Route.useRouteContext({
+    select: (s) => s.visitorLocale?.india === true && !s.visitorLocale.explicit,
+  });
   const { locale } = useCopy();
   const deskShell = isDeskShellPath(pathname);
   const lang =
@@ -340,6 +352,7 @@ function RootDocument() {
   return (
     <html
       lang={lang}
+      dir={isRtl(locale) ? "rtl" : undefined}
       className="antialiased"
       data-channel={deskShell ? "app" : "website"}
       data-desk={deskShell ? "1" : "0"}
@@ -413,6 +426,11 @@ function RootDocument() {
             <CookieConsentBanner />
             <Outlet />
           </div>
+          {indiaFirstVisit ? (
+            <Suspense fallback={null}>
+              <IndiaLanguageSheet />
+            </Suspense>
+          ) : null}
           <LiveChatSlot />
           <AfterFirstPaint>
             <TimeZoneBoot />

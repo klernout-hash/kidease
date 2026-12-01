@@ -5,6 +5,8 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { localeFromSearch, readLocaleCookie } from "../src/lib/locale-geo.ts";
 import { afterBrowserInstrumentation } from "../src/lib/sentry-browser-start.ts";
+import { isExtraLocale } from "../src/lib/extra-copy.ts";
+import { localeFromTag } from "../src/lib/languages.ts";
 
 // Execute the real client entry while controlling the French copy download.
 // No document requests, SDK initialization, or saved browser state.
@@ -42,6 +44,14 @@ function boot({
       },
     },
     "./lib/locale-geo": { localeFromSearch, readLocaleCookie },
+    "./lib/extra-copy": {
+      isExtraLocale,
+      loadExtraCopy: (code) => {
+        events.push(`load ${code}`);
+        return download;
+      },
+    },
+    "./lib/languages": { localeFromTag },
     "./lib/sentry-browser-start": { afterBrowserInstrumentation },
   };
   runInNewContext(entry, {
@@ -73,4 +83,17 @@ for (const [label, signals] of [
 
 test("English hydration does not request the French pack", () => {
   assert.deepEqual(boot({ search: "?lang=en" }).events, ["hydrate"]);
+});
+
+test("a server-rendered extra language (Hindi) loads its pack before hydration", async () => {
+  const { events, copyLoaded } = boot({ lang: "hi-CA" });
+  assert.deepEqual(events, ["load hi"]);
+  copyLoaded();
+  await new Promise(setImmediate);
+  assert.deepEqual(events, ["load hi", "hydrate"]);
+});
+
+test("a pending language tag or English never loads an extra pack", () => {
+  assert.deepEqual(boot({ lang: "ta-CA" }).events, ["hydrate"]);
+  assert.deepEqual(boot({ lang: "en-CA" }).events, ["hydrate"]);
 });

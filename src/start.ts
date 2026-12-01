@@ -165,12 +165,19 @@ function skipDocumentLocale(request: Request): boolean {
 
 const localeRequestMiddleware = createMiddleware({ type: "request" }).server(async ({ next, request }) => {
   if (skipDocumentLocale(request)) return next();
-  const { localeDocumentDecision, stampProfileLocaleCookie } = await import("@/lib/locale-choice.server");
+  const { localeDocumentDecision, stampLocaleDocumentHeaders, stampProfileLocaleCookie } = await import(
+    "@/lib/locale-choice.server"
+  );
   const decision = await localeDocumentDecision(request);
   if (decision.redirect) return decision.redirect;
   const result = await next();
   try {
     stampProfileLocaleCookie(request, result.response.headers, decision.hint);
+  } catch {
+    /* a locked response still renders */
+  }
+  try {
+    stampLocaleDocumentHeaders(request, result.response.headers, decision.hint);
   } catch {
     /* a locked response still renders */
   }

@@ -3825,5 +3825,11 @@
   "navHelp": "Help",
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
-  "exploreEyebrow": "Free for families"
+  "exploreEyebrow": "Free for families",
+  "langSheetTitle": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+  "langSheetLead": "ਤੁਸੀਂ ਇਸਨੂੰ ਬਾਅਦ ਵਿੱਚ ਮੀਨੂ ਤੋਂ ਬਦਲ ਸਕਦੇ ਹੋ।",
+  "langSheetOther": "ਹੋਰ ਭਾਸ਼ਾਵਾਂ",
+  "langSheetContinue": "ਜਾਰੀ ਰੱਖੋ",
+  "langSheetClose": "ਬੰਦ ਕਰੋ",
+  "langSheetSuggested": "ਸੁਝਾਈ ਗਈ"
 }

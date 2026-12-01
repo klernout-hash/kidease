@@ -4050,6 +4050,12 @@ export const en = {
     msv2SubsidyChip: "Subsidy accepted",
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
+    langSheetTitle: "Choose your language",
+    langSheetLead: "You can change it later in the menu.",
+    langSheetOther: "Other languages",
+    langSheetContinue: "Continue",
+    langSheetClose: "Close",
+    langSheetSuggested: "Suggested",
 } as const;
 
 export type CopyKey = keyof typeof en;

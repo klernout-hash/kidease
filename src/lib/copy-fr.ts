@@ -4065,4 +4065,10 @@ export const fr = {
     msv2SubsidyChip: "Subvention acceptée",
     leadTrackerNav: "Familles",
     leadTrackerNavHint: "L’étape de chaque famille",
+    langSheetTitle: "Choisissez votre langue",
+    langSheetLead: "Vous pourrez la changer plus tard dans le menu.",
+    langSheetOther: "Autres langues",
+    langSheetContinue: "Continuer",
+    langSheetClose: "Fermer",
+    langSheetSuggested: "Suggérée",
 } as const satisfies Record<CopyKey, string>;

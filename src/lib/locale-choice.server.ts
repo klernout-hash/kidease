@@ -4,12 +4,17 @@ import { applyFrCaDecision, frCaRedirectExtras, frCaRedirectInput } from "@/lib/
 import { frAuthQcEnabled } from "@/lib/features";
 import {
   emptyVisitorLocale,
+  INDIA_LOCALE_VARY,
   isLocaleDocumentRequest,
   localeChoiceSetCookie,
   localeFromSearch,
   localeRedirectHeaders,
   localeRedirectTarget,
+  LOCALE_VARY,
   readLocaleCookie,
+  readRegionHintCookie,
+  regionFromSearch,
+  regionHintSetCookie,
   type VisitorLocaleHint,
 } from "@/lib/locale-geo";
 
@@ -101,6 +106,8 @@ async function computeHint(request: Request, url: URL, asDocument: boolean): Pro
     profileUnreadable: profile.profileUnreadable,
     queryLocale: localeFromSearch(search),
     acceptLanguage: request.headers.get("accept-language"),
+    regionHint: regionFromSearch(search) ?? readRegionHintCookie(request.headers.get("cookie")),
+    edgeCountry: request.headers.get("cf-ipcountry"),
   };
   const extras = frCaRedirectExtras(request.headers);
   const decision = applyFrCaDecision(shared, extras);
@@ -190,6 +197,7 @@ export async function localeDocumentDecision(request: Request): Promise<LocaleDo
   }
   if (!hint.redirectTo) return { redirect: null, hint };
   const headers = new Headers(localeRedirectHeaders(hint.redirectTo));
+  if (hint.india) headers.set("Vary", INDIA_LOCALE_VARY);
   try {
     alignProfileCookie(headers, request, hint);
   } catch {
@@ -201,6 +209,45 @@ export async function localeDocumentDecision(request: Request): Promise<LocaleDo
 export function stampProfileLocaleCookie(request: Request, headers: Headers, hint: VisitorLocaleHint | null) {
   if (!hint) return;
   alignProfileCookie(headers, request, hint);
+}
+
+function mergeVary(headers: Headers, value: string) {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of `${headers.get("vary") || ""},${value}`.split(",")) {
+    const name = part.trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push(name);
+  }
+  if (out.length) headers.set("Vary", out.join(", "));
+}
+
+/**
+ * Same URL, different language by cookie, browser and place, so a document
+ * response names those signals in Vary. An India first visit is also kept out
+ * of shared caches, the same rule as the Quebec redirect (Cloudflare ignores
+ * Vary on HTML). `?region=in` from kidease.co.in is saved as a region hint
+ * cookie only; it is never a language choice.
+ */
+export function stampLocaleDocumentHeaders(request: Request, headers: Headers, hint: VisitorLocaleHint | null) {
+  if (!hint) return;
+  let url: URL | null = null;
+  try {
+    url = new URL(request.url);
+  } catch {
+    url = null;
+  }
+  const fromQuery = url ? regionFromSearch(url.search) : null;
+  const india = hint.india === true || fromQuery === "in";
+  mergeVary(headers, india ? INDIA_LOCALE_VARY : LOCALE_VARY);
+  if (india) {
+    const cache = (headers.get("cache-control") || "").toLowerCase();
+    if (!cache.includes("no-store") && !cache.includes("private")) headers.set("Cache-Control", "private, no-cache");
+  }
+  if (fromQuery && readRegionHintCookie(request.headers.get("cookie")) !== fromQuery) {
+    headers.append("Set-Cookie", regionHintSetCookie(fromQuery, requestIsSecure(request)));
+  }
 }
 
 export async function readVisitorLocale(

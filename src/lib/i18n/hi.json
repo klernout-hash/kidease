@@ -3825,5 +3825,11 @@
   "msv2Meals": "भोजन शामिल",
   "msv2SubsidyChip": "सब्सिडी स्वीकार",
   "leadTrackerNav": "परिवार",
-  "leadTrackerNavHint": "हर परिवार किस चरण पर है"
+  "leadTrackerNavHint": "हर परिवार किस चरण पर है",
+  "langSheetTitle": "अपनी भाषा चुनें",
+  "langSheetLead": "आप इसे बाद में मेनू से बदल सकते हैं।",
+  "langSheetOther": "अन्य भाषाएँ",
+  "langSheetContinue": "जारी रखें",
+  "langSheetClose": "बंद करें",
+  "langSheetSuggested": "सुझाई गई"
 }

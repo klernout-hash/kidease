@@ -35,7 +35,45 @@ const REGION_ALIASES: Record<string, string> = {
 const CRAWLER =
   /googlebot|adsbot-google|mediapartners-google|google-inspectiontool|storebot-google|googleother|bingbot|slurp|duckduckbot|baiduspider|yandexbot|sogou|exabot|facebot|facebookexternalhit|ia_archiver|applebot|semrushbot|ahrefsbot|mj12bot|dotbot|petalbot|bytespider|gptbot|chatgpt-user|claudebot|perplexitybot|amazonbot|linkedinbot|twitterbot|slackbot|whatsapp|telegrambot|discordbot|embedly|pinterestbot|redditbot/i;
 
-export type LocaleDecisionSource = "query" | "profile" | "cookie" | "geo" | "browser" | "default";
+export type LocaleDecisionSource = "query" | "profile" | "cookie" | "geo" | "browser" | "india" | "default";
+
+/**
+ * Visitors in India (Cloudflare or Vercel country `IN`, or arrival through
+ * kidease.co.in, which forwards with `?region=in`). With no saved choice their
+ * first-visit language is the first browser language that is a shipped Indian
+ * language, else English. Canada is untouched by this path.
+ */
+export const INDIA_COUNTRY = "IN";
+/** Region hint from `?region=in`. It is a place hint only and never a language choice. */
+export const REGION_HINT_COOKIE = "kidease-region";
+export const REGION_HINT_MAX_AGE = LOCALE_COOKIE_MAX_AGE;
+export type RegionHint = "in";
+
+/** The 22 scheduled languages of India. Only shipped ones can be chosen; see shippedIndianLocales. */
+export const INDIAN_LOCALES = [
+  "pa",
+  "hi",
+  "bn",
+  "te",
+  "mr",
+  "ta",
+  "ur",
+  "gu",
+  "kn",
+  "ml",
+  "or",
+  "as",
+  "brx",
+  "doi",
+  "ks",
+  "kok",
+  "mai",
+  "mni",
+  "ne",
+  "sa",
+  "sat",
+  "sd",
+] as const;
 
 export type VisitorLocaleInput = {
   country?: string | null;
@@ -53,6 +91,10 @@ export type VisitorLocaleInput = {
   frenchRegions?: readonly string[];
   /** `?lang=` on the URL. Wins over a saved cookie or profile. */
   queryLocale?: string | null;
+  /** `?region=in` or the saved region hint cookie. Marks an India visitor; never a language. */
+  regionHint?: string | null;
+  /** Cloudflare `cf-ipcountry`. Read only to recognise India, so Canadian decisions stay on the Vercel headers. */
+  edgeCountry?: string | null;
 };
 
 export type VisitorLocaleDecision = {
@@ -61,6 +103,8 @@ export type VisitorLocaleDecision = {
   source: LocaleDecisionSource;
   /** Location must not choose when a saved preference could not be loaded. */
   suppressGeo: boolean;
+  /** Set on an India first visit (no saved choice), so the page can offer the language sheet. */
+  india?: true;
 };
 
 export type VisitorLocaleHint = VisitorLocaleDecision & { redirectTo: string | null };
@@ -204,6 +248,92 @@ export function localeFromSearch(search?: string | null): ShippedLocale | null {
   }
 }
 
+export function shippedIndianLocales(): ShippedLocale[] {
+  return INDIAN_LOCALES.filter((code): code is (typeof INDIAN_LOCALES)[number] & ShippedLocale => isShippedLocale(code));
+}
+
+/** `?region=in` (any case). Other values are ignored. */
+export function regionFromSearch(search?: string | null): RegionHint | null {
+  const raw = String(search || "");
+  const q = raw.startsWith("?") ? raw.slice(1) : raw;
+  const hashAt = q.indexOf("#");
+  const query = hashAt >= 0 ? q.slice(0, hashAt) : q;
+  try {
+    const region = (new URLSearchParams(query).get("region") || "").trim().toLowerCase();
+    return region === "in" ? "in" : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readRegionHintCookie(header?: string | null): RegionHint | null {
+  const value = (cookieValue(header, REGION_HINT_COOKIE) || "").trim().toLowerCase();
+  return value === "in" ? "in" : null;
+}
+
+export function regionHintSetCookie(region: RegionHint, secure: boolean): string {
+  const secureAttr = secure ? "; Secure" : "";
+  return `${REGION_HINT_COOKIE}=${region}; Path=/; Max-Age=${REGION_HINT_MAX_AGE}; SameSite=Lax${secureAttr}`;
+}
+
+export function writeRegionHintCookie(region: RegionHint) {
+  if (typeof document === "undefined") return;
+  document.cookie = regionHintSetCookie(region, window.location.protocol === "https:");
+}
+
+/** India by location (Vercel or Cloudflare country `IN`) or by the kidease.co.in region hint. */
+export function isIndiaVisitor(input: {
+  country?: string | null;
+  edgeCountry?: string | null;
+  regionHint?: string | null;
+}): boolean {
+  if ((input.regionHint || "").trim().toLowerCase() === "in") return true;
+  const vercel = (input.country || "").trim().toUpperCase();
+  if (vercel) return vercel === INDIA_COUNTRY;
+  return (input.edgeCountry || "").trim().toUpperCase() === INDIA_COUNTRY;
+}
+
+function languageEntries(list: string | readonly string[] | null | undefined): string[] {
+  if (Array.isArray(list)) {
+    return (list as readonly string[]).map((tag) => String(tag || "").trim().toLowerCase()).filter(Boolean);
+  }
+  const raw = String(list || "").trim();
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((part, index) => {
+      const [tagRaw, ...params] = part.trim().split(";");
+      let q = 1;
+      for (const param of params) {
+        const [key, value] = param.trim().split("=");
+        if (key?.trim().toLowerCase() === "q") {
+          const parsed = Number(value);
+          if (Number.isFinite(parsed)) q = parsed;
+        }
+      }
+      return { tag: (tagRaw || "").trim().toLowerCase(), q, index };
+    })
+    .filter((entry) => entry.tag && entry.tag !== "*" && entry.q > 0)
+    .sort((a, b) => b.q - a.q || a.index - b.index)
+    .map((entry) => entry.tag);
+}
+
+/**
+ * First browser language (Accept-Language by weight, or navigator.languages in
+ * order) whose primary subtag is English or a shipped Indian language.
+ * `hi-IN` → hi, `en-IN` → en. Pending (unshipped) languages and every other
+ * language are skipped. Null when nothing matches, which means English.
+ */
+export function indianLocaleFromLanguages(list: string | readonly string[] | null | undefined): ShippedLocale | null {
+  const shipped = shippedIndianLocales() as string[];
+  for (const tag of languageEntries(list)) {
+    const primary = tag.split(/[-_]/)[0];
+    if (primary === "en") return "en";
+    if (shipped.includes(primary)) return primary as ShippedLocale;
+  }
+  return null;
+}
+
 export function decideVisitorLocale(input: VisitorLocaleInput = {}): VisitorLocaleDecision {
   const regions = input.frenchRegions ?? GEO_FRENCH_REGIONS;
   if (isShippedLocale(input.queryLocale)) {
@@ -217,6 +347,11 @@ export function decideVisitorLocale(input: VisitorLocaleInput = {}): VisitorLoca
   }
   if (input.profileUnreadable) {
     return { locale: "en", explicit: false, source: "default", suppressGeo: true };
+  }
+  if (isIndiaVisitor(input)) {
+    const picked = indianLocaleFromLanguages(input.acceptLanguage);
+    if (picked && picked !== "en") return { locale: picked, explicit: false, source: "india", suppressGeo: false, india: true };
+    return { locale: "en", explicit: false, source: "default", suppressGeo: false, india: true };
   }
   const official = officialLocaleFromPlace({
     country: input.country,
@@ -292,9 +427,14 @@ export function localeRedirectHeaders(target: string): Record<string, string> {
   return {
     Location: target,
     "Cache-Control": "private, no-store",
-    Vary: "Cookie, Accept-Language, x-vercel-ip-country, x-vercel-ip-country-region",
+    Vary: LOCALE_VARY,
   };
 }
+
+/** Request signals that can change a document's language. */
+export const LOCALE_VARY = "Cookie, Accept-Language, x-vercel-ip-country, x-vercel-ip-country-region";
+/** India also reads Cloudflare's country header. */
+export const INDIA_LOCALE_VARY = `${LOCALE_VARY}, cf-ipcountry`;
 
 function cookieValue(header: string | null | undefined, name: string): string | null {
   for (const part of String(header ?? "").split(";")) {

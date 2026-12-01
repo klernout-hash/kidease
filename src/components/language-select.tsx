@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouteContext, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Globe } from "lucide-react";
 import { useFrCaPack } from "@/components/fr-ca-boot";
@@ -50,6 +50,52 @@ export function LocaleChoiceSync() {
   return null;
 }
 
+/**
+ * Save a language the way the menu picker does: cookie, store (locked),
+ * document lang/dir, the profile when signed in, and the French or English
+ * URL on paired pages. Extra languages wait for their pack first.
+ */
+export function useChooseLocale() {
+  const setLocale = useAppStore((s) => s.setLocale);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user, isPending } = useCurrentUserState();
+
+  return useCallback(
+    (next: Locale, done?: () => void) => {
+      const apply = () => {
+        const path = typeof window !== "undefined" ? window.location.pathname : pathname;
+        const search = typeof window !== "undefined" ? window.location.search : "";
+        const dest = localeSwitchHref(path, search, next);
+        writeLocaleChoiceCookie(next);
+        if (dest) {
+          done?.();
+          window.location.assign(dest);
+          return;
+        }
+        setLocale(next, { lock: true });
+        applyDocumentLocale(next);
+        done?.();
+        if (!user) {
+          if (isPending) queueLocaleSync();
+          return;
+        }
+        void saveMyLocale({ data: { locale: next } }).catch(() => queueLocaleSync());
+      };
+      // English and French are already in memory. Extra languages wait
+      // for their pack so the page does not flash English strings.
+      if (!isExtraLocale(next)) {
+        void activateLocale(next);
+        apply();
+        return;
+      }
+      void activateLocale(next).then((ok) => {
+        if (ok) apply();
+      });
+    },
+    [isPending, pathname, setLocale, user],
+  );
+}
+
 export function LanguageSelect({
   className = "",
   compact = false,
@@ -64,9 +110,7 @@ export function LanguageSelect({
   const a11yPass = useRouteContext({ from: "__root__", select: (s) => Boolean(s.a11yPass) });
   const [announced, setAnnounced] = useState<string | null>(null);
   const frCa = useFrCaPack();
-  const setLocale = useAppStore((s) => s.setLocale);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, isPending } = useCurrentUserState();
+  const choose = useChooseLocale();
 
   return (
     <label
@@ -89,37 +133,7 @@ export function LanguageSelect({
         onChange={(e) => {
           const next = e.target.value as Locale;
           if (a11yPass) setAnnounced(languageMeta(next).native);
-          const apply = () => {
-            const path = typeof window !== "undefined" ? window.location.pathname : pathname;
-            const search = typeof window !== "undefined" ? window.location.search : "";
-            const dest = localeSwitchHref(path, search, next);
-            writeLocaleChoiceCookie(next);
-            if (dest) {
-              window.location.assign(dest);
-              return;
-            }
-            setLocale(next, { lock: true });
-            applyDocumentLocale(next);
-            const finish = () => undefined;
-            if (!user) {
-              if (isPending) queueLocaleSync();
-              finish();
-              return;
-            }
-            void saveMyLocale({ data: { locale: next } })
-              .catch(() => queueLocaleSync())
-              .finally(finish);
-          };
-          // English and French are already in memory. Extra languages wait
-          // for their pack so the page does not flash English strings.
-          if (!isExtraLocale(next)) {
-            void activateLocale(next);
-            apply();
-            return;
-          }
-          void activateLocale(next).then((ok) => {
-            if (ok) apply();
-          });
+          choose(next);
         }}
         className={cn(
           "ke-lang-select w-full cursor-pointer touch-manipulation rounded-full border-0 bg-transparent text-center font-medium text-muted hover:text-fg",
