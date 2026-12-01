@@ -5463,6 +5463,18 @@ html[data-desk="1"][data-resolved-theme="dark"] [data-ke="save-signin-sheet"] [r
   background: #1c2538;
   color: var(--desk-ink);
 }
+/* Admin overview tiles carry inline pastel fills: in dark they take the card fill,
+   so the label keeps contrast (muted #A9B4C8 on navy, not on a pastel). */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] {
+  background: var(--desk-card) !important;
+  box-shadow: var(--desk-shadow) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] p:last-child {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] p:first-child {
+  filter: brightness(1.45) saturate(0.9);
+}
 /* Toasts follow the dark tokens too. */
 html[data-resolved-theme="dark"] [data-sonner-toast] {
   background: #1c2538;

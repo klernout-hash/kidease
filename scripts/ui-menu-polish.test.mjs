@@ -256,3 +256,9 @@ test("every role gets its own Menu: government, admin and staff never see parent
   assert.match(menu, /data-ke="menu-admin-rows"/);
   assert.match(menu, /data-ke="menu-staff-rows"/);
 });
+
+test("admin overview tiles keep label contrast in dark", () => {
+  const css = read("src/styles.css");
+  assert.match(css, /\[data-resolved-theme="dark"\] \[data-ke="admin-overview-tile"\] \{\s*background: var\(--desk-card\) !important;/);
+  assert.match(css, /\[data-resolved-theme="dark"\] \[data-ke="admin-overview-tile"\] p:last-child \{\s*color: var\(--desk-muted\) !important;/);
+});

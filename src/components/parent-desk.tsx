@@ -5,9 +5,14 @@ import { confirmSuccess } from "@/lib/success-confirm";
 import type { UpgradeSearch } from "@/components/checkout-return";
 import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
-import { MobileSearchHome } from "@/components/mobile-search-sheet";
-import { SmartMatchEntry } from "@/components/smart-match";
 import { compactSearchRadius } from "@/lib/search-radius";
+
+// The search pill pulls in the place data; load it after the desk paints so the
+// desk chunk stays as light as before.
+const MobileSearchHome = lazy(() =>
+  import("@/components/mobile-search-sheet").then((m) => ({ default: m.MobileSearchHome })),
+);
+const SmartMatchEntry = lazy(() => import("@/components/smart-match").then((m) => ({ default: m.SmartMatchEntry })));
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { ParentShortlist } from "@/components/parent-shortlist";
@@ -659,6 +664,7 @@ export function ParentDesk({
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
           explore={
             <div data-ke="parent-home-explore" className="mt-3">
+              <Suspense fallback={<div className="h-16 rounded-full bg-surface ring-1 ring-border" aria-hidden="true" />}>
               <MobileSearchHome
                 origin={origin}
                 radiusKm={radiusKm}
@@ -667,6 +673,7 @@ export function ParentDesk({
                 }}
               />
               <SmartMatchEntry card />
+              </Suspense>
               <ExploreAgeTiles audience="parent" />
             </div>
           }
