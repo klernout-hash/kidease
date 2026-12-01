@@ -70,7 +70,7 @@ export function Help() {
 
   return (
     <Shell>
-      <main className="ke-gutter mx-auto max-w-lg py-12 md:py-16">
+      <main className="ke-gutter mx-auto w-full max-w-none py-12 md:py-16" data-ke="help-page">
         <p className="ke-kicker">{t("helpKicker")}</p>
         <h1 className="mt-2 text-4xl md:text-5xl">{t("helpTitle")}</h1>
         <p className="mt-6 text-muted">{t("supportLead")}</p>

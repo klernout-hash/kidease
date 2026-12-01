@@ -210,27 +210,42 @@ export function BuildingPhoto({
   useEffect(() => {
     const node = ref.current;
     if (!node || broken) return;
-    if (node.complete && node.naturalWidth > 0) {
-      setLoaded(true);
-      return;
+    let cancel = false;
+    const show = () => {
+      if (!cancel && node.naturalWidth > 0) setLoaded(true);
+    };
+    const miss = () => {
+      // decode() rejects when the element is detached or the src changes.
+      // That is not a 404. A real miss comes from the image error event.
+      if (cancel) return;
+      if (node.complete && node.naturalWidth > 0) show();
+    };
+    node.addEventListener("load", show);
+    node.addEventListener("error", miss);
+    if (node.complete && node.naturalWidth > 0) show();
+    else if (node.getAttribute("src")) {
+      void node.decode().then(show).catch(miss);
     }
-    // Eager heroes can 404 before hydrate; onError does not replay.
-    // Lazy cards often report complete + naturalWidth 0 before fetch starts,
-    // so they wait for onError / onLoad instead of being marked broken.
-    if ((eager || priority) && node.complete && node.naturalWidth === 0 && node.getAttribute("src")) {
-      fail();
-    }
+    return () => {
+      cancel = true;
+      node.removeEventListener("load", show);
+      node.removeEventListener("error", miss);
+    };
+    // fail closes over the current src. Re-run when that src changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur, skipTransform, broken, delivered]);
 
   const paint = listingImageSrcAttribute(delivered);
   if (broken || !paint) {
     return (
-      <ListingPhotoFallback
-        claim={claim}
-        className={className}
-        style={photoFrameFallbackStyle(className, width, height)}
-      />
+      <span className={cn("relative block overflow-hidden", className)}>
+        <img alt="" className="invisible absolute inset-0" />
+        <ListingPhotoFallback
+          claim={claim}
+          className="absolute inset-0 size-full"
+          style={photoFrameFallbackStyle(className, width, height)}
+        />
+      </span>
     );
   }
 
@@ -247,10 +262,7 @@ export function BuildingPhoto({
         alt={_alt}
         aria-hidden={_alt ? undefined : true}
         data-ke-photo={loaded ? "ok" : "pending"}
-        className={cn(
-          "ke-photo size-full bg-surface-2 object-cover text-transparent",
-          loaded || priority ? "relative" : "invisible absolute inset-0",
-        )}
+        className="ke-photo size-full bg-surface-2 object-cover text-transparent relative"
         loading={priority || eager ? "eager" : "lazy"}
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : eager ? "auto" : "low"}
