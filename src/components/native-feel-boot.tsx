@@ -4,7 +4,7 @@ import { dynamicTypeScale, uiPlatform, UI_PLATFORM_ATTR } from "@/lib/ui-platfor
 
 /**
  * Phone-native settings that need the live document:
- * - html[data-ui-platform]: set by public/ui-platform-boot.js before paint;
+ * - html[data-ui-platform]: set by public/ui-platform-boot.js before the app starts;
  *   filled in here if a cached page missed the boot script.
  * - iOS Dynamic Type: the iPhone app follows Settings > Display > Text Size.
  *   The default size changes nothing. Read again when the app comes back,

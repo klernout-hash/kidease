@@ -10,7 +10,7 @@ Kyle's goal: KidEase should feel like the phone people use every day, down to te
 2. The user agent: iPhone / iPad / iPod → `ios`; Android → `android`. iPadOS 13+ reports a Mac user agent, so a Mac user agent *with touch points* counts as `ios`.
 3. Anything else → `web`.
 
-`public/ui-platform-boot.js` runs the same rules before first paint and sets `html[data-ui-platform]`. `scripts/native-feel.test.mjs` runs the boot script in a sandbox and checks that it matches `detectUiPlatform()` for every case. CSS keys off the attribute (`src/native-feel.css`). Components read it with `documentUiPlatform()`.
+`public/ui-platform-boot.js` runs the same rules before the app starts (deferred, so it never blocks first paint) and sets `html[data-ui-platform]`. `scripts/native-feel.test.mjs` runs the boot script in a sandbox and checks that it matches `detectUiPlatform()` for every case. CSS keys off the attribute (`src/native-feel.css`). Components read it with `documentUiPlatform()`.
 
 ## Conventions per platform
 

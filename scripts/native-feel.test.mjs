@@ -444,7 +444,8 @@ test("field hints: tel, email, postal and code keyboards", () => {
 
 test("wiring: boot script, boot component, stylesheet, and phone sheets", () => {
   const rootRoute = src("src/routes/__root.tsx");
-  assert.match(rootRoute, /<script src="\/ui-platform-boot\.js\?v=1" \/>/);
+  // Deferred: it only drives message bubbles and status wording, so it does not block first paint.
+  assert.match(rootRoute, /<script src="\/ui-platform-boot\.js\?v=1" defer \/>/);
   assert.match(rootRoute, /<NativeFeelBoot \/>/);
   assert.match(src("src/styles.css"), /@import "\.\/native-feel\.css";/);
   const css = src("src/native-feel.css");

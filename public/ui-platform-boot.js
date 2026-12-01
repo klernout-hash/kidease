@@ -1,4 +1,4 @@
-/* Phone conventions before first paint: html[data-ui-platform="ios" | "android" | "web"].
+/* Phone conventions before the app starts: html[data-ui-platform="ios" | "android" | "web"].
    Mirrors detectUiPlatform() in src/lib/ui-platform.ts. Keep the two in step and bump
    ?v= in __root.tsx when this file changes (the edge keeps boot scripts a long time). */
 (function () {

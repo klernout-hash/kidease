@@ -2,7 +2,7 @@
  * Which phone conventions the UI follows: iOS (Apple HIG), Android
  * (Material 3), or plain web. Pure and DOM-free so scripts/native-feel.test.mjs
  * loads it in Node. public/ui-platform-boot.js mirrors detectUiPlatform()
- * before first paint; keep the two in step.
+ * before the app starts; keep the two in step.
  *
  * Order: the Capacitor bridge wins (the store apps), then the user agent
  * (Safari / Chrome on a phone, an installed web app). iPadOS 13+ reports a
