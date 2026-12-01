@@ -45,8 +45,8 @@ const publicIds = async (pg) =>
 
 test("0239 rehearsal: hides only the listed rows, skips claimed ones, is idempotent and reversible", async () => {
   const pg = await catalogue();
-  const before = await publicIds(pg);
-  assert.equal(before.length, 4);
+  // Before 0239 the table does not exist, so the public predicate cannot run yet.
+  await assert.rejects(publicIds(pg), /listing_suppression/);
   await pg.exec(UP);
   const values = (UP.match(/^\s+\('/gm) || []).length;
   const stored = (await pg.query("select count(*)::int as n from listing_suppression")).rows[0].n;
