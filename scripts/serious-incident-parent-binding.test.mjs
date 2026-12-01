@@ -415,8 +415,9 @@ before(async () => {
   originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     fetches.push({ url: String(url), body: init?.body });
-    if (String(url).includes("api.resend.com")) return new Response("{}", { status: 200 });
-    if (String(url).includes("api.twilio.com")) {
+    const host = URL.canParse(String(url)) ? new URL(String(url)).hostname : "";
+    if (host === "api.resend.com") return new Response("{}", { status: 200 });
+    if (host === "api.twilio.com") {
       return new Response(JSON.stringify({ sid: "SMplaceholder", status: "queued" }), {
         status: 200,
         headers: { "content-type": "application/json" },
