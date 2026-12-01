@@ -35,8 +35,7 @@ function fakeDocument() {
 
 test("an engine that cannot parse the bundle gets the WebView update screen", () => {
   const document = fakeDocument();
-  const OldFunction = function () { throw new SyntaxError("Unexpected token ."); };
-  runInNewContext(oldWebViewGuardScript(copy), { document, Function: OldFunction });
+  runInNewContext(oldWebViewGuardScript(copy), { document, window: { navigator: {} }, navigator: { userAgent: "Mozilla/5.0 (Linux; Android 9) Chrome/69.0.3497.100 Mobile Safari/537.36" } });
   const screen = document.nodes.find((n) => n.id === "ke-old-webview");
   assert.ok(screen, "update screen shown");
   const [h, p, a] = screen.children;
@@ -48,15 +47,31 @@ test("an engine that cannot parse the bundle gets the WebView update screen", ()
 
 test("a modern engine never sees the update screen", () => {
   const document = fakeDocument();
-  runInNewContext(oldWebViewGuardScript(copy), { document, Function });
+  runInNewContext(oldWebViewGuardScript(copy), { document, window: { navigator: {} }, navigator: { userAgent: "Chrome/124.0" } });
   assert.equal(document.nodes.length, 0);
+});
+
+test("a CSP that blocks eval on a modern engine never triggers the update screen", () => {
+  const document = fakeDocument();
+  const CspFunction = function () { const err = new Error("Refused to evaluate a string as JavaScript"); err.name = "EvalError"; throw err; };
+  runInNewContext(oldWebViewGuardScript(copy), { document, Function: CspFunction, window: { navigator: {} }, navigator: { userAgent: "Mozilla/5.0 Chrome/131.0 Safari/537.36" } });
+  assert.equal(document.nodes.length, 0);
+});
+
+test("Android 9's WebView 69 is caught from the user agent even when eval is blocked", () => {
+  const document = fakeDocument();
+  const CspFunction = function () { const err = new Error("Refused"); err.name = "EvalError"; throw err; };
+  runInNewContext(oldWebViewGuardScript(copy), { document, Function: CspFunction, window: { navigator: {} }, navigator: { userAgent: "Mozilla/5.0 (Linux; Android 9; wv) Chrome/69.0.3497.100 Mobile Safari/537.36" } });
+  assert.ok(document.nodes.find((n) => n.id === "ke-old-webview"));
 });
 
 test("the guard is ES5 and runs first in <head>, with copy in every pack", () => {
   const script = oldWebViewGuardScript(copy);
   // Only the tested string uses ?. — the script itself must parse on ES5.
-  assert.doesNotThrow(() => new Function(script.replace("a?.b??1", "1")));
-  assert.doesNotMatch(script.replace("'var a={};return a?.b??1;'", ""), /=>|`|\?\.|\blet\b|\bconst\b/);
+  assert.doesNotThrow(() => new Function(script));
+  // No eval at runtime (the CSP would refuse it and log a violation on every page).
+  assert.doesNotMatch(script, /new Function|eval\(/);
+  assert.doesNotMatch(script, /=>|`|\?\.|\blet\b|\bconst\b/);
   const rootTsx = read("src/routes/__root.tsx");
   assert.ok(rootTsx.indexOf("oldWebViewGuardScript(") < rootTsx.indexOf('src="/legacy-boot.js'));
   for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) {

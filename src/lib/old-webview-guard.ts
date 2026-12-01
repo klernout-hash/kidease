@@ -1,8 +1,8 @@
 /**
  * Android 9 ships WebView 69, which cannot parse the app bundle (optional
  * chaining and other ES2020 syntax). The bundle then dies with a SyntaxError
- * and the screen stays blank. This classic ES5 script runs first, tests the
- * syntax, and on an engine that cannot parse it shows one friendly screen with
+ * and the screen stays blank. This classic ES5 script runs first, reads the
+ * Chromium version, and on an engine that cannot parse the bundle shows one friendly screen with
  * a Play Store link to update Android System WebView. Build targets stay as
  * they are.
  */
@@ -15,8 +15,9 @@ export function oldWebViewGuardScript(copy: OldWebViewCopy): string {
   return [
     "(function(){",
     "var ok=true;",
-    // ES2020 syntax the bundle relies on. A parse failure means the bundle cannot run either.
-    "try{new Function('var a={};return a?.b??1;')}catch(e){ok=false}",
+    // Chromium below 80 cannot parse optional chaining (Android 9 ships WebView 69).
+    // No eval test: the page's CSP blocks eval, and a refusal would only log noise.
+    "var m=/Chrome\\/(\\d+)/.exec((window.navigator&&navigator.userAgent)||'');if(m&&+m[1]<80)ok=false;",
     "if(ok)return;",
     "var c=" + text + ";",
     "function show(){",
