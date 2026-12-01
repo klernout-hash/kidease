@@ -421,9 +421,17 @@ describe("unverified mailbox must not take a staff invite", { concurrency: false
       `insert into "account" (id, "accountId", "providerId", "userId", password) values ('acct-attacker', $1, 'credential', $1, $2)`,
       [attackerId, hash],
     );
-    const changed = await changeAccountEmail({
-      data: { newEmail: hireEmail, currentPassword: placeholderPassword },
-    });
+    const savedAuthSecret = process.env.BETTER_AUTH_SECRET;
+    process.env.BETTER_AUTH_SECRET = "placeholder-step-up-secret";
+    let changed;
+    try {
+      changed = await changeAccountEmail({
+        data: { newEmail: hireEmail, currentPassword: placeholderPassword },
+      });
+    } finally {
+      if (savedAuthSecret === undefined) delete process.env.BETTER_AUTH_SECRET;
+      else process.env.BETTER_AUTH_SECRET = savedAuthSecret;
+    }
     assert.equal(changed.ok, true);
     const user = await pg.query(`select email, "emailVerified" from "user" where id = $1`, [
       attackerId,

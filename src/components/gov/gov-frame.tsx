@@ -1,11 +1,13 @@
 import { govTownMatches } from "@/lib/gov/town-search";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Shell } from "@/components/shell";
 import { GovHelp } from "@/components/gov/gov-help";
 import { signOut } from "@/lib/auth/client";
 import { govCopy, govPath } from "@/lib/gov/copy";
 import { GOV_MENU, govGroupOf, govMenuHref, govMenuLabel, type GovSection } from "@/lib/gov/menu";
 import { govGroupPages, govPageHref, govPageTitle, type GovLeaf } from "@/lib/gov/desk";
 import { regionLabel } from "@/lib/gov/places";
+import { setDeskWork } from "@/lib/desk-work";
 import type { GovLocale } from "@/lib/gov/aggregate";
 
 function withSearch(path: string, province: string, region: string, city: string) {
@@ -36,6 +38,7 @@ export function GovFrame({
   onFilter: onFilterProp,
   onSearch: onSearchProp,
   search: searchProp,
+  summary,
   children,
 }: {
   locale: GovLocale;
@@ -53,6 +56,7 @@ export function GovFrame({
   search?: string;
   onSearch?: (value: string) => void;
   onFilter?: (next: { region?: string; city?: string }) => void;
+  summary?: ReactNode;
   children: ReactNode;
 }) {
   const copy = govCopy(locale);
@@ -66,21 +70,43 @@ export function GovFrame({
   const cities = citiesProp ?? [];
   const search = searchProp ?? "";
   const onSearch = onSearchProp ?? (() => undefined);
+  const onSearchRef = useRef(onSearch);
+  onSearchRef.current = onSearch;
   const onFilter = onFilterProp ?? (() => undefined);
   const otherHref = page ? govPageHref(other, page) : govMenuHref(other, section);
   useEffect(() => {
     document.title = title;
     scrollGovMain();
   }, [title, section]);
+  useEffect(() => {
+    setDeskWork({
+      label: fr ? "Bureau du gouvernement" : "Government desk",
+      options: [
+        { id: "overview", label: fr ? "Aperçu" : "Overview", href: fr ? "/fr/gov" : "/gov" },
+        { id: "centres", label: fr ? "Centres" : "Centres", href: fr ? "/fr/gov/centres" : "/gov/centres" },
+        { id: "inspections", label: fr ? "Inspections" : "Inspections", href: fr ? "/fr/gov/inspection-sync" : "/gov/inspection-sync" },
+        { id: "reports", label: fr ? "Rapports" : "Reports", href: fr ? "/fr/gov/reports" : "/gov/reports" },
+      ],
+    });
+    function onDeskSearch(event: Event) {
+      onSearchRef.current(String((event as CustomEvent<string>).detail || ""));
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => {
+      window.removeEventListener("kidease-desk-search", onDeskSearch);
+      setDeskWork({ label: "", options: [] });
+    };
+  }, [fr]);
 
   const searchNeedle = search.trim().toLowerCase();
   const townMatches = govTownMatches(cities, search);
   return (
-    <div className="w-full min-h-dvh overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+    <Shell>
+    <div className={`w-full overflow-x-hidden bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg ${page === "settings" ? "" : "min-h-dvh"}`} data-ke-shell="desk">
       <a href="#gov-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2">
         {title}
       </a>
-      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4" data-ke="gov-header">
+      <header className="mx-auto hidden w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 [[data-desk=0]_&]:flex" data-ke="gov-header">
         <p className="font-display text-lg">KidEase</p>
         <div className="flex flex-wrap items-center gap-2">
           <GovHelp locale={locale} />
@@ -106,35 +132,30 @@ export function GovFrame({
           </button>
         </div>
       </header>
-      <nav
-        className="sticky top-0 z-30 border-b border-border bg-bg"
-        data-ke="gov-menu"
-        aria-label={fr ? "Pages du bureau" : "Government desk pages"}
-      >
-        <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 py-2">
-          {GOV_MENU.map((item) => {
-            const current = item.id === group;
-            return (
-              <a
-                key={item.id}
-                href={withSearch(govMenuHref(locale, item.id), province, region, city)}
-                data-ke="gov-task"
-                data-view={item.id}
-                aria-current={current ? "page" : undefined}
-                className={
-                  current
-                    ? "inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-3 text-sm font-semibold ring-1 ring-border touch-manipulation"
-                    : "inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium text-muted touch-manipulation"
-                }
-                onClick={() => scrollGovMain()}
-              >
-                {fr ? item.fr : item.en}
-              </a>
-            );
-          })}
-        </div>
-        {groupPages.length > 1 ? (
-          <div className="mx-auto flex w-full max-w-5xl gap-1 overflow-x-auto px-4 pb-2" data-ke="gov-subnav">
+      <nav className="mx-auto hidden w-full flex-wrap gap-1 px-4 pt-2 [[data-desk=0]_&]:flex" aria-label={fr ? "Pages du bureau" : "Government desk pages"}>
+        {GOV_MENU.map((item) => {
+          const current = item.id === group;
+          return (
+            <a
+              key={item.id}
+              href={withSearch(govMenuHref(locale, item.id), province, region, city)}
+              data-ke="gov-task"
+              data-view={item.id}
+              aria-current={current ? "page" : undefined}
+              className={
+                current
+                  ? "inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-sm font-semibold ring-1 ring-border touch-manipulation"
+                  : "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted touch-manipulation"
+              }
+              onClick={() => scrollGovMain()}
+            >
+              {fr ? item.fr : item.en}
+            </a>
+          );
+        })}
+      </nav>
+      {groupPages.length > 1 ? (
+          <div className="mx-auto flex w-full flex-wrap gap-1 px-4 pb-2" data-ke="gov-subnav">
             {groupPages.map((item) => {
               const current = page ? item.leaf === page : item.leaf === section;
               return (
@@ -155,15 +176,36 @@ export function GovFrame({
             })}
           </div>
         ) : null}
-      </nav>
-      <main id="gov-main" className="mx-auto w-full max-w-5xl px-4 pb-16" data-ke="gov-dashboard">
-        <h1 className="font-display text-3xl" data-ke="gov-heading">{title}</h1>
-        <p className="mt-2 text-sm text-muted">{copy.org}: {orgName}</p>
+      <main id="gov-main" className={`mx-auto w-full px-4 ${page === "settings" ? "pb-5" : "pb-16"}`} data-ke="gov-dashboard">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm text-muted">{new Date().toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+            <h1 className="ke-desk-title font-display" data-ke="gov-heading">{title}</h1>
+          </div>
+          {regions && group === "overview" ? (
+            <label className="text-sm font-semibold">
+              <span className="sr-only">{copy.region}</span>
+              <select
+                className="h-11 min-w-40 rounded-full bg-white px-3 text-sm ring-1 ring-border"
+                value={region}
+                data-ke="gov-region"
+                onChange={(event) => onFilter({ region: event.target.value, city: "ALL" })}
+              >
+                {regions.map((item) => (
+                  <option key={item} value={item}>
+                    {item === "ALL" ? (fr ? "Toutes les régions" : "All regions") : regionLabel(item, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
         {/* Server and browser ICU can spell a.m./zone names slightly differently. */}
-        <p className="mt-1 text-base" data-ke="gov-as-of" suppressHydrationWarning>
-          {copy.asOf} {asOf}
+        <p className="mt-0.5 text-[13px] font-semibold text-[#4B5675]" data-ke="gov-as-of" suppressHydrationWarning>
+          {copy.org}: {orgName} · {copy.asOf} {asOf}
         </p>
-        {regions ? (
+        {summary}
+        {regions && group !== "overview" ? (
         <div className={`sticky ${groupPages.length > 1 ? "top-28" : "top-14"} z-20 -mx-4 mt-4 border-b border-border bg-bg px-4 py-3`} data-ke="gov-filters">
           <label className="block text-sm font-medium" htmlFor="gov-search">
             {fr ? "Chercher un centre, un permis ou une ville" : "Search a centre, licence, or town"}
@@ -215,7 +257,9 @@ export function GovFrame({
               )
             ) : null}
           </div>
-          <form className="mt-3 grid gap-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
+          <details className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{fr ? "Province, région et ville" : "Province, region, and city"}</summary>
+          <form className="mt-3 grid gap-3 pb-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
             <label className="block text-sm font-medium">
               {copy.province}
               <select className="ke-input mt-1 w-full" value={province} disabled data-ke="gov-province-lock">
@@ -247,6 +291,7 @@ export function GovFrame({
               </select>
             </label>
           </form>
+          </details>
           <div className="relative mt-3" data-ke="gov-pills">
             <div className="flex min-w-0 gap-2 overflow-x-auto pr-10">
               <a className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-primary" href={fr ? "/fr/search" : "/search"} data-ke="gov-browse-public">
@@ -270,5 +315,6 @@ export function GovFrame({
         {children}
       </main>
     </div>
+    </Shell>
   );
 }

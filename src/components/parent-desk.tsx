@@ -3,6 +3,7 @@ import { Link, Navigate, useBlocker, useNavigate, useRouterState } from "@tansta
 import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import type { UpgradeSearch } from "@/components/checkout-return";
+import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { ParentShortlist } from "@/components/parent-shortlist";
@@ -24,7 +25,7 @@ import { getFamily } from "@/lib/server/family";
 import { acceptShortlistShare } from "@/lib/server/parent-tracker";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import type { LeadRequest } from "@/lib/lead-requests";
-import { parentRequestRows, parentTourCounts, selectParentTours } from "@/lib/parent-request-rows";
+import { parentRequestRows } from "@/lib/parent-request-rows";
 import { listTourRequests } from "@/lib/server/tours";
 import { listLeadRequests } from "@/lib/server/lead-requests";
 import { listParentBills } from "@/lib/server/billing";
@@ -37,7 +38,8 @@ import { useSessionDesks } from "@/components/desk-switcher";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import type { Booking, Child, DaycareCard as Card, Payment, TourRequest } from "@/lib/types";
 import type { Bill } from "@/lib/bill";
-import { billDollars, billIsOpen } from "@/lib/bill";
+import { billIsOpen } from "@/lib/bill";
+import { formatInvoiceDisplayMoney } from "@/lib/stripe-parent-invoice";
 import { BillStatusBadge, PaymentStateBadge, PaymentStateNote, RefundNote } from "@/components/bill-status";
 import { failureReasonText } from "@/lib/payment-state";
 import { periodLabel } from "@/lib/stripe-methods";
@@ -628,9 +630,8 @@ export function ParentDesk({
 
   return (
     <DeskShell desk="parent" active={tab === "subscription" ? "upgrade" : tab} onSelect={selectTab}>
-      <p className="text-muted" data-ke="parent-identity" data-user-id={user.id}>
-        {user.displayName ?? user.primaryEmail}
-      </p>
+      {/* Hook for e2e only. No visible name or email under the title. */}
+      <span className="sr-only" data-ke="parent-identity" data-user-id={user.id} aria-hidden="true" />
 
       {contentTab === "explore" ? (
         <>
@@ -652,8 +653,13 @@ export function ParentDesk({
           onRetry={retryHome}
           care={<ParentHomeCare bookings={bookings} userId={user.id} />}
           attention={extrasState === "ready" ? <ParentAttention userId={user.id} tours={tours} bills={bills} childIds={children.map((child) => child.id)} /> : null}
+          parentFirst={firstWord(user.displayName)}
+          childFirst={firstWord(activeChild?.preferredName || activeChild?.name)}
           matches={
-            <section data-ke="parent-home-matches" className="min-h-56">
+            <section data-ke="parent-home-matches">
+              {explore.length ? (
+                <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} heading={locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you"} />
+              ) : null}
               {!exploreReady ? <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p> : exploreError ? (
                 <div role="alert">
                   <p className="text-sm text-muted">{locale === "fr" ? "Les garderies n’ont pas pu être chargées." : "Daycares could not load."}</p>
@@ -718,7 +724,7 @@ export function ParentDesk({
         </Suspense>
       ) : null}
 
-      {contentTab === "family" ? <CoparentDesk inviteToken={familyInvite} /> : null}
+      {contentTab === "family" ? <CoparentDesk inviteToken={familyInvite} shortlistShared={shortlistShared} /> : null}
 
       {contentTab === "waitlists" ? (
         <div className="mt-6">
@@ -760,7 +766,6 @@ export function ParentDesk({
                 <Suspense fallback={<div className="ke-skel h-24 rounded-xl" aria-hidden="true" />}>
                   <ParentRequestsList
                     items={parentRequestRows({ leads, tours, bookings })}
-                    tourCounts={parentTourCounts(selectParentTours(tours, new Date()))}
                   />
                 </Suspense>
               )}
@@ -857,7 +862,7 @@ export function ParentDesk({
                         />
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-display text-xl tabular-nums">{money(billDollars(b), locale)}</span>
+                        <span className="font-display text-xl tabular-nums">{formatInvoiceDisplayMoney(b.amountCents, b.currency, locale)}</span>
                         {b.paymentState === "processing" ? null : (
                           <Button size="sm" asChild>
                             <Link to="/pay/bill/$billId" params={{ billId: b.id }} search={{}} data-ke="native-checkout">
@@ -905,7 +910,7 @@ export function ParentDesk({
                           <RefundNote bill={b} className="mt-1" />
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="tabular-nums">{money(billDollars(b), locale)}</span>
+                          <span className="tabular-nums">{formatInvoiceDisplayMoney(b.amountCents, b.currency, locale)}</span>
                           {b.receiptUrl ? (
                             <Button size="sm" variant="secondary" asChild>
                               <a href={b.receiptUrl} target="_blank" rel="noreferrer">
@@ -1160,6 +1165,12 @@ export function ParentDesk({
       ) : null}
     </DeskShell>
   );
+}
+
+function firstWord(value: string | null | undefined): string {
+  const word = (value || "").trim().split(/\s+/)[0] || "";
+  if (!word || word.includes("@")) return "";
+  return word;
 }
 
 function CurrentParentPlan() {

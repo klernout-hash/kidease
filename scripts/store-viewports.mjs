@@ -87,9 +87,7 @@ export const DUO_POSES = [
 export const DUO_CREASE_X = 475;
 
 export function pageCap(width) {
-  // App look: 720 on a tablet, then the full width up to 1040 from 900 (inner foldable display, iPad landscape).
-  if (width >= 900) return Math.min(width, 1040);
-  if (width >= 768) return 720;
+  // App pages fill the window. The side rail insets tablet content in the shell.
   return width;
 }
 
@@ -100,9 +98,12 @@ export function expectedShape(width, height) {
   return "tall";
 }
 
-function expectedChannel(store, width) {
-  if (store === "microsoft") return width < 1024 ? "app" : "website";
-  return "app";
+function expectedChannel(store, width, path = "/") {
+  if (store !== "microsoft") return "app";
+  const bare = path.startsWith("/fr/") ? path.slice(3) : path === "/fr" ? "/" : path;
+  const desk = bare === "/" || ["/search", "/daycare", "/parent", "/provider", "/inbox", "/saved", "/menu", "/account", "/admin", "/gov", "/claim", "/for-daycares", "/help", "/login", "/signup", "/support", "/notifications", "/call", "/video", "/verify-2fa", "/logout"].some((prefix) => bare === prefix || bare.startsWith(`${prefix}/`) || bare.startsWith(`${prefix}-`));
+  if (desk) return "app";
+  return width < 1024 ? "app" : "website";
 }
 
 /** v1 payments are off in every store, so the boot script marks those shells native. */
@@ -193,7 +194,7 @@ async function sweepSizes(page, base, viewports, problems) {
           {
             safe: safeFor(vp),
             shape: expectedShape(vp.width, vp.height),
-            channel: expectedChannel(vp.store, vp.width),
+            channel: expectedChannel(vp.store, vp.width, path),
             runtime: expectedRuntime(),
             store: vp.store,
           },
@@ -201,13 +202,13 @@ async function sweepSizes(page, base, viewports, problems) {
         for (const note of found.notes) problems.push(`${label} ${note}`);
         if (vp.width >= 768 && CAPPED.has(path) && found.pageWidth != null) {
           const cap = pageCap(vp.width);
-          const channel = expectedChannel(vp.store, vp.width);
+          const channel = expectedChannel(vp.store, vp.width, path);
           if (channel === "app" && found.pageWidth > cap + 1) problems.push(`${label} page ${found.pageWidth}>${cap}`);
           if (channel === "website" && vp.width >= 1280 && found.pageWidth < vp.width - 80) {
             problems.push(`${label} desktop-capped ${found.pageWidth}`);
           }
         }
-        if (path === "/" && expectedChannel(vp.store, vp.width) === "website" && vp.width >= 1024 && found.desktop) {
+        if (path === "/" && expectedChannel(vp.store, vp.width, path) === "website" && vp.width >= 1024 && found.desktop) {
           // Store shells are runtime native, so the desktop explainer stays hidden at every width.
           const shown = found.desktop.video !== "none" && found.desktop.video !== "missing";
           if (shown) problems.push(`${label} desktop-video ${found.desktop.video}`);
@@ -226,6 +227,15 @@ async function armField(page, base, path, selector, value) {
     window.__keFoldMark = "stay";
     return performance.timeOrigin;
   });
+  if (selector.includes("msv2-where-input")) {
+    const entry = page.locator("[data-search-entry]");
+    await page.waitForFunction(() => {
+      const pill = document.querySelector("[data-search-entry]");
+      return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
+    });
+    await entry.click();
+    await page.locator(selector).waitFor();
+  }
   const field = page.locator(selector).locator("visible=true").first();
   if (await field.isVisible().catch(() => false)) {
     await field.fill(value);
@@ -259,7 +269,7 @@ async function readLive(page, expect) {
 
 async function liveFold(page, base, problems) {
   try {
-    const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+    const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
     if (!armed.ok) {
       problems.push(`fold-live / ${armed.reason}`);
       return;
@@ -276,7 +286,7 @@ async function liveFold(page, base, problems) {
       const found = await readLive(page, {
         channel: "app",
         shape: expectedShape(step.width, step.height),
-        field: "[data-ke='where-field'] input",
+        field: "[data-ke='msv2-where-input'] input",
         value: "Winnipeg",
         cap: step.width >= 768 ? pageCap(step.width) : 0,
       });
@@ -331,7 +341,7 @@ async function liveFold(page, base, problems) {
 
 async function liveWindow(page, base, problems) {
   try {
-    const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+    const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
     if (!armed.ok) {
       problems.push(`win-live / ${armed.reason}`);
       return;
@@ -351,7 +361,7 @@ async function liveWindow(page, base, problems) {
       const found = await readLive(page, {
         channel,
         shape: expectedShape(step.width, step.height),
-        field: "[data-ke='where-field'] input",
+        field: "[data-ke='msv2-where-input'] input",
         value: "Winnipeg",
         cap: channel === "app" && step.width >= 768 ? pageCap(step.width) : 0,
       });
@@ -380,13 +390,13 @@ async function windowsInputs(browser, base, problems) {
         const root = document.documentElement;
         const notes = [];
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) notes.push("pointer");
-        if (root.dataset.channel !== "website") notes.push(`channel ${root.dataset.channel}`);
-        const menu = document.querySelector("[aria-controls='ke-nav-drawer']");
-        if (menu && "focus" in menu) menu.focus({ focusVisible: true });
+        if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel}`);
+        const signIn = document.querySelector("[data-ke='header-login']");
+        if (signIn && "focus" in signIn) signIn.focus({ focusVisible: true });
         const active = document.activeElement;
         const shadow = active ? getComputedStyle(active).boxShadow : "";
         const outline = active ? getComputedStyle(active).outlineStyle : "";
-        if (active?.getAttribute("aria-controls") !== "ke-nav-drawer") notes.push("focus-target");
+        if (active?.getAttribute("data-ke") !== "header-login") notes.push("focus-target");
         if ((!shadow || shadow === "none") && (!outline || outline === "none")) notes.push("focus-ring");
         return notes;
       });
@@ -437,59 +447,22 @@ async function windowsInputs(browser, base, problems) {
         if (touchAction !== "manipulation") notes.push(`touch-action ${touchAction || "missing"}`);
         const box = button ? button.getBoundingClientRect() : null;
         if (box && (box.height < 38 || box.width < 38)) notes.push(`target ${Math.round(box.width)}x${Math.round(box.height)}`);
-        if (root.dataset.channel !== "website") notes.push(`channel ${root.dataset.channel}`);
+        if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel}`);
         return notes;
       });
       // These checks belong to the original home screen, even if Menu navigates.
       for (const note of found) problems.push(`win-touch ${note}`);
-      const menu = touchPage.locator("[aria-controls='ke-nav-drawer']");
-      if (await menu.isVisible().catch(() => false)) {
-        const originalUrl = new URL(touchPage.url());
-        const href = await menu.getAttribute("href");
-        const destination = href ? new URL(href, originalUrl) : null;
-        if (destination && (destination.origin !== originalUrl.origin || !/^\/(?:fr\/)?menu$/.test(destination.pathname))) {
-          throw new Error("Menu has an unexpected native destination");
-        }
-        let menuResponse = null;
-        const recordMenuResponse = (response) => {
-          if (destination && response.url() === destination.href && response.request().isNavigationRequest() && response.frame() === touchPage.mainFrame()) {
-            menuResponse = response;
-          }
-        };
-        touchPage.on("response", recordMenuResponse);
-        // Console events arrive in Node before navigation destroys the old document.
-        const pointerMarker = "__ke_store_menu_pointerup__";
-        await touchPage.evaluate((marker) => {
-          document.querySelector("[aria-controls='ke-nav-drawer']")?.addEventListener("pointerup", () => {
-            console.debug(marker);
-          }, { once: true });
-        }, pointerMarker);
-        try {
-          const outcomes = [touchPage.locator("#ke-nav-drawer").waitFor({ state: "visible", timeout: 25000 }).then(() => "drawer")];
-          if (destination) {
-            outcomes.push(touchPage.waitForURL(destination.href, { waitUntil: "domcontentloaded", timeout: 25000 }).then(() => "native-menu"));
-          }
-          const [,, outcome] = await Promise.all([
-            touchPage.waitForEvent("console", { predicate: (message) => message.text() === pointerMarker, timeout: 25000 }),
-            menu.tap(),
-            Promise.race(outcomes),
-          ]);
-          if (outcome === "native-menu") {
-            if (touchPage.url() !== destination.href || menuResponse?.status() !== 200) problems.push(`win-touch native-menu status ${menuResponse?.status() ?? "missing"}`);
-            const screen = touchPage.locator('main[data-ke="app-menu"]');
-            await screen.waitFor({ state: "visible", timeout: 25000 });
-            const links = await screen.locator("nav a[href]:visible").count();
-            if (links < 2) problems.push(`win-touch native-menu navigation-links ${links}`);
-            console.log(`[store-viewports] win-touch native-menu ${destination.pathname}; original-home geometry checked before tap`);
-          } else {
-            if (touchPage.url() !== originalUrl.href) problems.push("win-touch drawer changed-page");
-            if (await menu.getAttribute("aria-expanded") !== "true") problems.push("win-touch drawer not-expanded");
-            console.log("[store-viewports] win-touch drawer; original-home geometry checked before tap");
-          }
-        } finally {
-          touchPage.off("response", recordMenuResponse);
-        }
-      } else problems.push("win-touch missing-menu");
+      if (await touchPage.locator("[data-ke='menu-trigger']").isVisible().catch(() => false)) problems.push("win-touch old-menu");
+      const signIn = touchPage.locator("[data-ke='header-login']");
+      if (await signIn.isVisible().catch(() => false)) {
+        const box = await signIn.boundingBox();
+        if (!box || box.height < 38 || box.width < 38) problems.push(`win-touch sign-in ${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "0x0"}`);
+        await Promise.all([
+          touchPage.waitForURL(/\/login/, { timeout: 25000 }),
+          signIn.tap(),
+        ]);
+        if (!/\/login/.test(new URL(touchPage.url()).pathname)) problems.push("win-touch sign-in missed login");
+      } else problems.push("win-touch missing-sign-in");
     }
   } catch (err) {
     problems.push(`win-touch ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
@@ -520,7 +493,7 @@ export async function runStoreViewportPass(browser, base, stores = STORE_GROUP_N
     if (group.store === "samsung") await liveFold(page, base, problems);
     if (group.store === "huawei") {
       try {
-        const armed = await armField(page, base, "/", "[data-ke='where-field'] input", "Winnipeg");
+        const armed = await armField(page, base, "/", "[data-ke='msv2-where-input'] input", "Winnipeg");
         if (!armed.ok) problems.push(`matex-live / ${armed.reason}`);
         else {
           for (const step of [
@@ -533,7 +506,7 @@ export async function runStoreViewportPass(browser, base, stores = STORE_GROUP_N
             const found = await readLive(page, {
               channel: "app",
               shape: expectedShape(step.width, step.height),
-              field: "[data-ke='where-field'] input",
+              field: "[data-ke='msv2-where-input'] input",
               value: "Winnipeg",
               cap: step.width >= 768 ? pageCap(step.width) : 0,
             });

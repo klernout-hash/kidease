@@ -205,6 +205,7 @@ export function TodayUrgencyHome({
     <section className="space-y-6" data-tour="provider-attendance">
       {user?.id ? (
         <ProviderAttention
+          asRows={quietSetup}
           userId={user.id}
           requests={[
             ...leads
@@ -251,14 +252,20 @@ export function TodayUrgencyHome({
           }))}
         />
       ) : null}
+      {quietSetup ? null : (
       <div>
         <h2 className="font-display text-2xl" data-tour="provider-today">{t("todayHome")}</h2>
         <p className="mt-1 text-sm text-muted">{t("todayHomeLead")}</p>
       </div>
+      )}
       {quietSetup ? (
-        <details className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border" data-ke="finish-listing-progress">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">
-            {locale === "fr" ? "Terminer votre fiche" : "Finish your listing"}
+        <details className="py-3" data-ke="finish-listing-progress">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block font-semibold">{locale === "fr" ? "Terminer votre fiche" : "Finish your listing"}</span>
+              <span className="mt-1 inline-flex rounded-full bg-[#fff1d6] px-2 py-0.5 text-xs font-semibold text-[#9a6400]">{locale === "fr" ? "Étape" : "Action"}</span>
+            </span>
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white">{locale === "fr" ? "Terminer" : "Finish"}</span>
           </summary>
           <div className="mt-3">
             <SetupProgress listings={coachListings} />
@@ -273,7 +280,23 @@ export function TodayUrgencyHome({
           <KidEaseApprovalStrip eligible audience="daycare" />
         </div>
       ))}
-      {empty ? (
+      {quietSetup ? (
+        opsRows.length ? (
+          <ul className="divide-y divide-border">
+            {opsRows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">{row.title}</p>
+                  <p className="text-sm text-muted">{row.detail}</p>
+                </div>
+                <Button size="sm" variant="secondary" asChild>
+                  <TodayLink href={row.href}>{t("todayOpenItem")}</TodayLink>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null
+      ) : empty ? (
         <div className="rounded-xl bg-surface px-5 py-8 ring-1 ring-border">
           <p className="font-medium">
             {t("todayAllSet").replace("{when}", emptyUntilLabel(empty.untilLabel, locale, t))}
@@ -367,12 +390,14 @@ export function TodayUrgencyHome({
           ))}
         </ul>
       ) : null}
+      {quietSetup ? null : (
       <details className="rounded-xl border border-border bg-surface p-4">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium">{t("dailyCare")}</summary>
         <div className="mt-4">
           <DailyCareDesk role="provider" />
         </div>
       </details>
+      )}
     </section>
   );
 }

@@ -24,13 +24,12 @@ test("listing first paint includes overview text and one ChildCare JSON-LD", () 
   assert.match(seo, /hours: (found|sealed)\.hours/);
 });
 
-test("first paint keeps known hours and labels unconfirmed facts before hydration", () => {
+test("first paint keeps known hours and omits unconfirmed fees and spots", () => {
   const firstPaint = route.slice(route.indexOf("    const earlyPhoto"), route.indexOf("  const d = data.daycare;", route.indexOf("    const earlyPhoto")));
-  assert.match(firstPaint, /<dl[^>]+data-ke="listing-first-paint-facts"/);
   assert.match(firstPaint, /earlyHours \? \(/);
-  assert.match(firstPaint, /<dd[^>]+>\{earlyHours\}<\/dd>/);
-  assert.match(firstPaint, /Not confirmed/);
-  assert.match(firstPaint, /Fees not confirmed\. A daily cap is not a monthly bill\./);
+  assert.match(firstPaint, /\{earlyHours\}/);
+  assert.doesNotMatch(firstPaint, /Not confirmed/);
+  assert.doesNotMatch(firstPaint, /Fees not confirmed/);
   assert.match(firstPaint, /\{earlyAddress\}/);
   assert.match(firstPaint, /\{earlyDesc\}/);
   assert.doesNotMatch(firstPaint, /ListingHeaderPills/);

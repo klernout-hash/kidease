@@ -8,6 +8,8 @@ import {
   selectParentTours,
 } from "../src/lib/parent-request-rows.ts";
 
+import { summarizeTourCounts } from "../src/lib/tour-counts.ts";
+
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 // Local wall-clock time: Nov 25, 2026 at 10:00.
@@ -89,15 +91,34 @@ test("Requests rows label tours with the shared selector", () => {
   assert.equal(status.pending, "waiting");
 });
 
-test("home, Requests, Enrolled and the tour calendar read selectParentTours", () => {
+test("Requests counts the normalized, deduplicated rows it displays", () => {
+  const lead = (id, kind, status, sourceId = null) => ({
+    ...tour(id, status), kind, sourceId, sourceKind: sourceId ? "tour_request" : null,
+  });
+  const rows = parentRequestRows({
+    tours: [pastAccepted, pending],
+    leads: [
+      lead("confirmed-lead", "tour", " CONFIRMED "),
+      lead("duplicate", "tour", "confirmed", pastAccepted.id),
+      lead("spot", "spot_inquiry", "confirmed"),
+      lead("waitlist", "waitlist", "pending"),
+    ],
+    now: NOW,
+  });
+  assert.deepEqual(summarizeTourCounts({ requests: rows }), {
+    openRequests: 1, bookedSeats: 2, postedTimes: 0,
+  });
+  const desk = src("src/components/parent-desk.tsx");
+  assert.match(desk, /<ParentRequestsList\s+items=\{parentRequestRows\(\{ leads, tours, bookings \}\)\}\s*\/>/);
+  assert.match(src("src/components/parent-requests.tsx"), /summarizeTourCounts\(\{ requests: items \}\)/);
+  assert.match(desk, /extrasState !== "ready" \? \(\s*<p[^>]*data-ke="parent-requests-loading"/);
+});
+
+test("home and the tour calendar read selectParentTours", () => {
   const home = src("src/components/parent-home.tsx");
   assert.match(home, /selectParentTours\(tours, new Date\(\)\)/);
   assert.doesNotMatch(home, /String\(tour\.status\) === "confirmed"/);
   assert.match(home, /nextTourConfirmed\s*\?\s*` · \$\{t\("parentTourConfirmed"\)\}`/);
-  const desk = src("src/components/parent-desk.tsx");
-  assert.match(desk, /tourCounts=\{parentTourCounts\(selectParentTours\(tours, new Date\(\)\)\)\}/);
-  // The Requests / Enrolled tab waits for tours before it says "no requests".
-  assert.match(desk, /extrasState !== "ready" \? \(\s*<p[^>]*data-ke="parent-requests-loading"/);
   const calendar = src("src/components/tour-calendar-page.tsx");
   assert.match(calendar, /selectParentTours\(rows, new Date\(\)\)/);
   assert.match(calendar, /parentTourCounts\(selectParentTours\(tours, now\)\)/);

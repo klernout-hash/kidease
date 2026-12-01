@@ -13,6 +13,7 @@ import { profileMayReceiveUpgrade, type CatalogUpgradeLane } from "@/lib/upgrade
 import { mergePriceLane, priceLaneForId, unixToIso } from "@/lib/subscription-lifecycle";
 import { STRIPE_PRICE_ENV, envPriceId, type StripePriceKey } from "@/lib/server/stripe-catalog";
 import { normalizeCheckoutLocale } from "@/lib/stripe-wallets";
+import { stripeEventMayChangeBill, stripeEventMayChangePlatform } from "@/lib/server/stripe-event-mode";
 
 type Sql = Awaited<ReturnType<typeof getSql>>;
 
@@ -499,6 +500,8 @@ async function applyCatalogWrite(sql: Sql, write: CatalogWrite) {
 export async function applyStripeDisputeEvent(input: {
   type: string;
   object?: StripeLifecycleObject | null;
+  /** The verified webhook mode. Null changes nothing. */
+  livemode: boolean | null;
 }): Promise<{ ok: true; billId: string | null; handled: string }> {
   const obj = input.object || {};
   const chargeId = asId(obj.charge) || (obj.object === "charge" ? obj.id || null : null);
@@ -512,20 +515,32 @@ export async function applyStripeDisputeEvent(input: {
     "charge.dispute.created",
   );
   const sql = await getSql();
-  let billId = ref.billId;
-  if (!billId && chargeId) {
-    const rows = await sql<{ id: string }>`
-      select id from invoices where stripe_charge_id = ${chargeId} limit 1
+  type DisputedBill = { id: string; parent_user_id: string | null; daycare_id: string | null };
+  let bill: DisputedBill | null = null;
+  if (ref.billId) {
+    const rows = await sql<DisputedBill>`
+      select id, parent_user_id, daycare_id from invoices where id = ${ref.billId} limit 1
     `.catch(() => []);
-    billId = rows[0]?.id ?? null;
+    bill = rows[0] ?? null;
   }
-  if (!billId && ref.paymentIntentId) {
-    const rows = await sql<{ id: string }>`
-      select id from invoices where stripe_payment_intent_id = ${ref.paymentIntentId} limit 1
+  if (!bill && chargeId) {
+    const rows = await sql<DisputedBill>`
+      select id, parent_user_id, daycare_id from invoices where stripe_charge_id = ${chargeId} limit 1
     `.catch(() => []);
-    billId = rows[0]?.id ?? null;
+    bill = rows[0] ?? null;
   }
-  if (!billId) return { ok: true, billId: null, handled: input.type };
+  if (!bill && ref.paymentIntentId) {
+    const rows = await sql<DisputedBill>`
+      select id, parent_user_id, daycare_id from invoices where stripe_payment_intent_id = ${ref.paymentIntentId} limit 1
+    `.catch(() => []);
+    bill = rows[0] ?? null;
+  }
+  if (!bill) return { ok: true, billId: ref.billId, handled: input.type };
+  const billId = bill.id;
+  if (!(await stripeEventMayChangeBill(sql, { parentUserId: bill.parent_user_id, daycareId: bill.daycare_id }, input.livemode))) {
+    console.error("[kidease-bill] Stripe dispute does not match the bill mode", { billId });
+    return { ok: true, billId, handled: input.type };
+  }
   const disputeId = obj.id || null;
   await sql`
     update invoices set
@@ -542,14 +557,24 @@ export async function applyStripeDisputeEvent(input: {
 export async function applyStripeSubscriptionEvent(input: {
   type: string;
   object?: StripeLifecycleObject | null;
+  /**
+   * The verified webhook mode, or the mode of the key an object was read back
+   * with. Plans and add-ons are charged on STRIPE_SECRET_KEY, so any other
+   * mode, or null, changes nothing.
+   */
+  livemode: boolean | null;
 }): Promise<{ ok: true; userId: string | null; handled: string; lane: CatalogLane | "ignore" }> {
   const type = input.type || "";
   const obj = input.object || {};
-  const sql = await getSql();
   const metadata = collectStripeMeta(obj);
   if (metadata.kidease === "bill" || metadata.kidease === "fee_tax") {
     return { ok: true, userId: null, handled: type, lane: "ignore" };
   }
+  if (!stripeEventMayChangePlatform(input.livemode)) {
+    console.error("[kidease-sub] Stripe event mode does not match the platform key", { type });
+    return { ok: true, userId: null, handled: type, lane: "ignore" };
+  }
+  const sql = await getSql();
 
   const subscriptionId = subscriptionIdOf(obj);
   const customerId = asId(obj.customer);

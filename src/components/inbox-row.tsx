@@ -14,6 +14,7 @@ import {
 import { inboxThreadTo } from "@/lib/desk-nav";
 import { inboxSearch, type InboxView } from "@/lib/inbox-view";
 import { useCopy } from "@/lib/use-copy";
+import { useViewerTimeZone } from "@/lib/time-zone-sync";
 import { cn } from "@/lib/utils";
 import type { CentreInboxThread } from "@/lib/inbox-stages";
 
@@ -31,6 +32,7 @@ export function InboxMessageRow({
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const viewerIsParent = view !== "centre";
+  const viewerZone = useViewerTimeZone();
   const centre = ("centreName" in row && row.centreName) || (viewerIsParent ? row.daycareName : "");
   const title = rowTitle({
     viewerIsParent,
@@ -64,7 +66,8 @@ export function InboxMessageRow({
           : next === "waitlist"
             ? "inboxNextWaitlist"
             : null;
-  const when = inboxTimeLabel("lastAt" in row ? row.lastAt : "", now, locale);
+  // Parents see their own clock; the daycare side keeps the centre's zone.
+  const when = inboxTimeLabel("lastAt" in row ? row.lastAt : "", now, locale, (viewerIsParent && viewerZone) || undefined);
   const avatarName = viewerIsParent ? title : "parentName" in row ? row.parentName : title;
 
   return (

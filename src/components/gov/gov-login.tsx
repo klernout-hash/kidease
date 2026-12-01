@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { authClient, dropExistingSession, signOut, turnstileFetchOptions } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { authClientErrorMessage, friendlyAuthError } from "@/lib/auth/login-errors";
@@ -36,12 +36,21 @@ async function openGovWebsite(url: string): Promise<void> {
  * "Open kidease.ca" button, and a Sign out that works on the first tap.
  */
 export function GovNativeNote({ locale }: { locale: GovLocale }) {
+  // N-27: a signed-in parent, staff, owner or admin gets the neutral page.
+  const unavailable = useRouterState({
+    select: (s) => s.matches.some((m) => (m.context as { govUnavailable?: boolean } | undefined)?.govUnavailable === true),
+  });
+  if (unavailable) return <AccountUnavailableNote locale={locale} />;
+  return <GovAppNote locale={locale} />;
+}
+
+function GovAppNote({ locale }: { locale: GovLocale }) {
   const copy = govCopy(locale);
   const links = govNativeNoteLinks(locale);
   const { user, isPending } = useCurrentUserState();
   return (
     <main
-      className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+      className="mx-auto flex w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[calc(1.25rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
       data-ke="gov-native-note"
     >
       <p className="text-sm font-semibold text-primary">KidEase</p>
@@ -174,7 +183,7 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
   }
 
   return (
-    <div className="w-full min-h-dvh overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+    <div className="w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
       <header className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-4">
         <p className="font-display text-lg">KidEase</p>
         <div className="flex items-center gap-2">
@@ -184,7 +193,7 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg px-4 pb-16" data-ke="gov-login">
+      <main className="mx-auto w-full max-w-lg px-4 pb-5" data-ke="gov-login">
         <p className="text-sm font-medium text-muted">{copy.what}</p>
         <h1 className="mt-1 font-display text-3xl">{copy.loginTitle}</h1>
         <p className="mt-2 text-base">{copy.why}</p>
@@ -253,5 +262,34 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
         </form>
       </main>
     </div>
+  );
+}
+
+/**
+ * N-27: neutral page for signed-in accounts that are not government.
+ * Says nothing about the desk, loads no desk data, and never redirects.
+ */
+export function AccountUnavailableNote({ locale }: { locale: GovLocale }) {
+  const copy = govCopy(locale);
+  const home = locale === "fr" ? "/fr" : "/";
+  return (
+    <main
+      className="mx-auto flex w-full max-w-lg flex-col px-4 pt-[max(4rem,env(safe-area-inset-top))] pb-[calc(1.25rem+var(--ke-safe-bottom,env(safe-area-inset-bottom)))]"
+      data-ke="account-unavailable"
+    >
+      <p className="text-sm font-semibold text-primary">KidEase</p>
+      <h1 className="mt-2 font-display text-[clamp(1.75rem,6vw,2.25rem)] leading-tight">{copy.unavailableTitle}</h1>
+      <p className="mt-3 text-base">{copy.unavailableBody}</p>
+      <Button size="lg" className="mt-8 w-full touch-manipulation" asChild>
+        <a href={home} data-ke="account-unavailable-home">
+          {copy.unavailableHome}
+        </a>
+      </Button>
+      <p className="mt-6 text-sm">
+        <a href={locale === "fr" ? "/fr/contact" : "/contact"} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">
+          {copy.unavailableHelp}
+        </a>
+      </p>
+    </main>
   );
 }
