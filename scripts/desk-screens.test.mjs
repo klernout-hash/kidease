@@ -171,7 +171,8 @@ test("languages match the app: ten shipped, eight packs, Arabic right-to-left", 
   assert.deepEqual([...ALL_LANGS].sort(), [...SHIPPED_LOCALES].sort());
   const packs = readdirSync(join(root, "src/lib/i18n")).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
   assert.deepEqual([...INTL_LANGS].sort(), packs.sort());
-  for (const lang of LANGUAGES) {
+  // Registered-but-pending languages (main's Indian-language list) are not captured yet.
+  for (const lang of LANGUAGES.filter((item) => SHIPPED_LOCALES.includes(item.code))) {
     assert.equal(LANG_META[lang.code].tag, lang.bcp47, lang.code);
     assert.equal(LANG_META[lang.code].rtl, Boolean(lang.rtl), lang.code);
   }
