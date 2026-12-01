@@ -283,7 +283,8 @@ async function settle() {
 async function navigate(path) {
   live.loaded = false;
   live.inflight.clear();
-  await cdp.send("Page.navigate", { url: `${base}${path}` });
+  const res = await cdp.send("Page.navigate", { url: `${base}${path}` });
+  if (res?.errorText) throw new Error(`navigate ${path}: ${res.errorText}`);
   await settle();
 }
 
