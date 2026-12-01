@@ -80,7 +80,7 @@ test("off-screen card photos do not turn; parent home holds room for open spots"
   assert.match(carousel, /<div ref=\{frame\} className=\{cn\("ke-photo-frame/);
   const desk = read("src/components/parent-desk.tsx");
   assert.match(desk, /\{explore\.length \? null : <OpenSpotsPlaceholder \/>\}/);
-  assert.match(desk, /data-ke="parent-home-matches-placeholder" aria-hidden="true"/);
+  assert.match(desk, /className=\{explore\.length \? undefined : "min-h-\[11rem\]"\} data-ke="parent-home-matches-placeholder"/);
 });
 
 test("review fixes: complete Today seed only, folded banner in the first HTML, seed survives a repeated effect", async () => {
@@ -89,7 +89,9 @@ test("review fixes: complete Today seed only, folded banner in the first HTML, s
   assert.match(provider, /const ssrFirst = ssr\?\.first && ssrComplete && /);
   const first = read("src/lib/server/provider-first-paint.ts");
   assert.match(first, /hiddenFor: parseBannerHiddenDay\(getCookie\(HEALTH_BANNER_HIDDEN_COOKIE\)\)/);
+  assert.match(provider, /<HealthBannerSeedProvider seed=\{ssrFirst\?\.healthBanner \?\? null\}>/);
   const banner = read("src/components/email-code-setting.tsx");
+  assert.match(banner, /const initial = given \?\? seeded;/);
   assert.match(banner, /hiddenFor: initial\.hiddenFor \?\? null/);
   assert.match(banner, /function writeBannerHidden\(day: string \| null\): void \{\n {2}writeBannerCookie\(day\);/);
   const policy = await import("../src/lib/second-factor-policy.ts");

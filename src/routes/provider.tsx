@@ -19,7 +19,7 @@ import { BlockFamilyButton } from "@/components/block-user";
 import { StatusBadge } from "@/components/status-badge";
 import { PriorityPill } from "@/components/priority-pill";
 import { TwoFactorGate } from "@/lib/auth/gates";
-import { HealthSecondFactorBanner } from "@/components/email-code-setting";
+import { HealthBannerSeedProvider, HealthSecondFactorBanner } from "@/components/email-code-setting";
 import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
@@ -677,6 +677,7 @@ export function ProviderPage() {
 
 
   return (
+    <HealthBannerSeedProvider seed={ssrFirst?.healthBanner ?? null}>
     <TwoFactorGate next={search.desk ? `/provider?desk=${search.desk}` : "/provider"}>
     <LoginFunnelDeskLand desk="provider" />
     {search.preview === "support" && operatorTools ? <SupportPreviewBanner /> : null}
@@ -780,7 +781,7 @@ export function ProviderPage() {
           daycareId={deskListings[0]?.id}
           owner={centreOwner}
           settled={deskSettled}
-          attention={<HealthSecondFactorBanner initial={ssrFirst?.healthBanner ?? null} />}
+          attention={<HealthSecondFactorBanner />}
         >
           {!hostListing ? (
             <>
@@ -1596,6 +1597,7 @@ export function ProviderPage() {
       </Suspense>
     </DeskShell>
     </TwoFactorGate>
+    </HealthBannerSeedProvider>
   );
 }
 

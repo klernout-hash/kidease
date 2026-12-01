@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { NoticeCard, PillButton } from "@/components/desk-kit";
 import { Button } from "@/components/ui/button";
@@ -98,12 +98,22 @@ export function EmailCodeSetting() {
   );
 }
 
+export type HealthBannerSeed = { providerPrompt: boolean; providerLocked: boolean; graceEndsDay: string | null; hiddenFor?: string | null };
+
+const HealthBannerSeedContext = createContext<HealthBannerSeed | null>(null);
+
+/** Server render: this account's banner state, so the banner is in the first paint (no late shift). */
+export function HealthBannerSeedProvider({ seed, children }: { seed: HealthBannerSeed | null; children?: ReactNode }) {
+  return <HealthBannerSeedContext.Provider value={seed}>{children}</HealthBannerSeedContext.Provider>;
+}
+
 export function HealthSecondFactorBanner({
-  initial = null,
+  initial: given,
 }: {
-  /** Server render: this account's banner state, so the banner is in the first paint (no late shift). */
-  initial?: { providerPrompt: boolean; providerLocked: boolean; graceEndsDay: string | null; hiddenFor?: string | null } | null;
+  initial?: HealthBannerSeed | null;
 } = {}) {
+  const seeded = useContext(HealthBannerSeedContext);
+  const initial = given ?? seeded;
   const { t, locale } = useCopy();
   const [state, setState] = useState<{
     prompt: boolean;
