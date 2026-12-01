@@ -125,6 +125,17 @@ function SavedTabFallback() {
   );
 }
 
+/** Loading lines in the open-spots slot. The slot's min height matches the empty answer. */
+function OpenSpotsPlaceholder() {
+  return (
+    <div aria-hidden="true" className="space-y-3 pt-3">
+      <div className="ke-skel h-5 w-1/2" />
+      <div className="ke-skel h-4 w-4/5" />
+      <div className="ke-skel h-4 w-3/5" />
+    </div>
+  );
+}
+
 export function ParentDesk({
   initialTab,
   plusReturn = null,
@@ -136,6 +147,8 @@ export function ParentDesk({
   initialChild = null,
   initialFocus = null,
   familyInvite = null,
+  initialFamily = null,
+  initialExtras = null,
 }: {
   initialTab?: ParentTab;
   plusReturn?: "success" | "cancel" | null;
@@ -147,8 +160,16 @@ export function ParentDesk({
   initialChild?: string | null;
   initialFocus?: string | null;
   familyInvite?: string | null;
+  /** Server render: this viewer's family read, so the home paints complete. Used only when it is this viewer's. */
+  initialFamily?: Awaited<ReturnType<typeof getFamily>> | null;
+  /** Server render: this viewer's bills, tours and requests. */
+  initialExtras?: { bills: Bill[]; tours: TourRequest[]; leads: LeadRequest[] } | null;
 }) {
   const { user } = useCurrentUserState();
+  // Seed only from this viewer's own server read.
+  const seed = initialFamily && user?.id && initialFamily.viewerId === user.id ? initialFamily : null;
+  const seedExtras = seed ? initialExtras : null;
+  const seededFor = useRef<string | null | undefined>(seed ? seed.viewerId : undefined);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const locationHref = useRouterState({ select: (s) => s.location.href });
   const navigate = useNavigate();
@@ -174,17 +195,17 @@ export function ParentDesk({
   const [exploreReady, setExploreReady] = useState(false);
   const [exploreError, setExploreError] = useState(false);
   const [saved, setSaved] = useState<Card[]>(() => asList(initialSaved));
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [bills, setBills] = useState<Bill[]>([]);
-  const [children, setChildren] = useState<Child[]>([]);
-  const [tours, setTours] = useState<TourRequest[]>([]);
-  const [leads, setLeads] = useState<LeadRequest[]>([]);
-  const [centreMessages, setCentreMessages] = useState(0);
-  const [upgradeDismissed, setUpgradeDismissed] = useState(false);
-  const [homeSettled, setHomeSettled] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>(() => asList(seed?.bookings));
+  const [payments, setPayments] = useState<Payment[]>(() => asList(seed?.payments));
+  const [bills, setBills] = useState<Bill[]>(() => asList(seedExtras?.bills));
+  const [children, setChildren] = useState<Child[]>(() => asList(seed?.children));
+  const [tours, setTours] = useState<TourRequest[]>(() => asList(seedExtras?.tours));
+  const [leads, setLeads] = useState<LeadRequest[]>(() => asList(seedExtras?.leads));
+  const [centreMessages, setCentreMessages] = useState(() => seed?.centreMessages ?? 0);
+  const [upgradeDismissed, setUpgradeDismissed] = useState(() => Boolean(seed?.upgradeCardDismissed));
+  const [homeSettled, setHomeSettled] = useState(() => Boolean(seed));
   const [homeError, setHomeError] = useState(false);
-  const [extrasState, setExtrasState] = useState<"pending" | "ready" | "error">("pending");
+  const [extrasState, setExtrasState] = useState<"pending" | "ready" | "error">(() => (seedExtras ? "ready" : "pending"));
   const [editing, setEditing] = useState<Child | null | "new">(null);
   const [editorVersion, setEditorVersion] = useState(0);
   const [childHealthVersion, setChildHealthVersion] = useState(0);
@@ -211,11 +232,11 @@ export function ParentDesk({
   });
   const [childFocus, setChildFocus] = useState<string | null>(null);
   const [childOpen, setChildOpen] = useState(false);
-  const [childrenReady, setChildrenReady] = useState(false);
+  const [childrenReady, setChildrenReady] = useState(() => Boolean(seed));
   const familyInFlight = useRef(false);
   const refreshQueued = useRef(false);
   const refreshFamily = useRef<() => void>(() => undefined);
-  const [familyCanWrite, setFamilyCanWrite] = useState(true);
+  const [familyCanWrite, setFamilyCanWrite] = useState(() => seed?.familyCanWrite !== false);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [shareConsent, setShareConsent] = useState(false);
   const [picked, setPicked] = useState<Record<string, string[]>>({});
@@ -399,7 +420,8 @@ export function ParentDesk({
     const request = issueRequest("extras");
     const uid = request.viewerId;
     if (!uid || uid !== user?.id || !request.isCurrent()) return;
-    setExtrasState("pending");
+    // Already showing lists (server render or a refresh): keep them while this refreshes.
+    setExtrasState((current) => (current === "ready" ? current : "pending"));
     const [billed, tourRows, leadRows] = await Promise.allSettled([
       withTimeout(dedupedQuery(`parent-bills:${uid}`, QUERY_STALE_MS, () => listParentBills(), { fresh }), LOADER_SETTLE_MS, "parent-bills-timeout"),
       withTimeout(dedupedQuery(`parent-tours:${uid}`, QUERY_STALE_MS, () => listTourRequests({ data: { desk: "parent" } }), { fresh }), LOADER_SETTLE_MS, "parent-tours-timeout"),
@@ -447,6 +469,12 @@ export function ParentDesk({
   }
 
   useEffect(() => {
+    // Reset only when the viewer changes. The first mount with this viewer's
+    // server read keeps it (no flash, no layout shift), and a repeated run of
+    // this effect for the same viewer (StrictMode) does not wipe it either.
+    const viewer = user?.id ?? null;
+    if (seededFor.current === viewer) return;
+    seededFor.current = viewer;
     setBookings([]);
     setPayments([]);
     setBills([]);
@@ -660,7 +688,14 @@ export function ParentDesk({
               {explore.length ? (
                 <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} heading={locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you"} />
               ) : null}
-              {!exploreReady ? <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p> : exploreError ? (
+              {!exploreReady ? (
+                // CLS: hold the room of the smallest answer (the "Find care nearby" card),
+                // so the sections below never move up, and move less when spots arrive.
+                <div className={explore.length ? undefined : "min-h-[11rem]"} data-ke="parent-home-matches-placeholder">
+                  <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p>
+                  {explore.length ? null : <OpenSpotsPlaceholder />}
+                </div>
+              ) : exploreError ? (
                 <div role="alert">
                   <p className="text-sm text-muted">{locale === "fr" ? "Les garderies n’ont pas pu être chargées." : "Daycares could not load."}</p>
                   <Button variant="secondary" className="mt-3" onClick={() => { setExploreReady(false); void loadExplore(bookings, true); }}>{locale === "fr" ? "Réessayer" : "Try again"}</Button>

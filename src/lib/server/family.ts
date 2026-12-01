@@ -1786,6 +1786,8 @@ export const getProvider = createServerFn({ method: "GET" })
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
     const healthGate = await healthAccessDecision(context.userId, "provider");
     return {
+      /** The account this read is for (the desk checks it before using a server-render copy). */
+      viewerId: context.userId,
       listings,
       stats,
       subscription: {

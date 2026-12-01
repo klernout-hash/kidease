@@ -49,6 +49,21 @@ export type RoleChromePayload = {
    * The session cookie stays. Admin and support paths ignore this flag.
    */
   guestView?: boolean;
+  /**
+   * The signed-in account itself (the same fields /api/auth/get-session gives
+   * the browser), so the first server render already knows who is signed in
+   * and can paint the desk. Never a token. Null for guests, degraded and
+   * guest-view requests.
+   */
+  sessionUser?: SsrSessionUser | null;
+};
+
+export type SsrSessionUser = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  image: string | null;
+  emailVerified: boolean;
 };
 
 const EMPTY: RoleChromePayload = {
@@ -161,6 +176,23 @@ async function queryRoleRow(userId: string) {
   return rows[0] ?? null;
 }
 
+/** Public profile of the signed-in account. Only these five fields; never the token or session id. */
+export function ssrSessionUser(session: {
+  id: string;
+  email: string | null;
+  name?: string | null;
+  image?: string | null;
+  emailVerified?: boolean;
+}): SsrSessionUser {
+  return {
+    id: session.id,
+    name: session.name ?? null,
+    email: session.email ?? null,
+    image: session.image ?? null,
+    emailVerified: session.emailVerified === true,
+  };
+}
+
 async function computeRoleChrome(bearer: string | undefined, req: Request | null): Promise<RoleChromePayload> {
   const host = req?.headers.get("x-forwarded-host") || req?.headers.get("host") || "";
   const cookie = req?.headers.get("cookie") || "";
@@ -183,10 +215,25 @@ async function computeRoleChrome(bearer: string | undefined, req: Request | null
     return { ...EMPTY, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide };
   }
 
-  const { getSessionUser } = await import("@/lib/auth/verify.server");
+  const { getVerifiedAuthSession } = await import("@/lib/auth/verify.server");
   let user: { id: string; email?: string | null } | null = null;
+  let sessionUser: SsrSessionUser | null = null;
   try {
-    user = await withTimeout(getSessionUser(bearerFrom(req, bearer)), SQL_SETTLE_MS, "role-chrome-auth");
+    // Same steps as getSessionUser (session, then the view-as aware effective
+    // user for the role), plus the raw account's public profile for the
+    // first render. One session lookup.
+    const resolved = await withTimeout(
+      (async () => {
+        const session = await getVerifiedAuthSession(bearerFrom(req, bearer));
+        if (!session) return null;
+        const { effectiveSessionUser } = await import("@/lib/server/view-as");
+        return { user: await effectiveSessionUser(session), sessionUser: ssrSessionUser(session) };
+      })(),
+      SQL_SETTLE_MS,
+      "role-chrome-auth",
+    );
+    user = resolved?.user ?? null;
+    sessionUser = resolved?.sessionUser ?? null;
   } catch {
     return { ...DEGRADED, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide };
   }
@@ -249,6 +296,7 @@ async function computeRoleChrome(bearer: string | undefined, req: Request | null
       govPortalLink,
       staffJobsLink,
       bgCheckGuide,
+      sessionUser,
     };
   } catch {
     return { ...DEGRADED, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide };
