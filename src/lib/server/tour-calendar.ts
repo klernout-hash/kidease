@@ -575,7 +575,6 @@ export const bookTourSlot = createServerFn({ method: "POST" })
     }
     const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
     const threadUrl = `${origin}/inbox/${cid}`;
-    const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
     await Promise.all(
       recipients.map(async (r) => {
         const theirSlots = formatTourSlotRange(slot, r.locale);
@@ -591,6 +590,7 @@ export const bookTourSlot = createServerFn({ method: "POST" })
           daycareName: d.name,
         }).catch(() => undefined);
         if (r.userId) {
+          const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
           await dispatchCustomerAlert({
             userId: r.userId,
             category: "enquiry",

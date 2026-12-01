@@ -77,8 +77,6 @@ export const NEON_BACKUP_EVENT = "kidease/neon-backup.run";
 /** Every 5 minutes. Drop-off and pick-up reminders. No-ops while the flag is off. */
 export const CARE_REMINDERS_CRON = "TZ=America/Winnipeg */5 * * * *";
 export const CARE_REMINDERS_EVENT = "kidease/care-reminders.run";
-export const REPLY_SLA_CRON = "TZ=America/Winnipeg 40 * * * *";
-export const REPLY_SLA_EVENT = "kidease/reply-sla.run";
 
 /** Every 15 minutes. No-ops while FEATURE_UNIFIED_ALERTS is off. Preview never sends. */
 export const UNIFIED_ALERTS_CRON = "TZ=America/Winnipeg */15 * * * *";
