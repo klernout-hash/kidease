@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const mr: FeatureCopy = {
+  spotsTitle: "रिक्त जागा",
+  spotsLead: "एका वयोगटासाठी किती जागा रिक्त आहेत ते पोस्ट करा. ज्या कुटुंबांनी हे केंद्र जतन केले आहे किंवा प्रतीक्षा यादीत सामील झाली आहेत, त्यांना आधीच सुरू असलेल्या अलर्टद्वारेच कळेल.",
+  spotsAge: "वयोगट",
+  spotsCount: "रिक्त जागा",
+  spotsPost: "रिक्त जागा पोस्ट करा",
+  spotsPosted: "रिक्त जागा जतन केल्या.",
+  spotsOffer: "पुढील कुटुंबाला देऊ करा",
+  spotsOff: "वयानुसार रिक्त जागा बंद आहेत.",
+  infant: "तान्हे बाळ",
+  toddler: "टॉडलर",
+  preschool: "प्रीस्कूल",
+  centre: "केंद्र",
+  help: "मदत",
+  checkTitle: "चेक इन आणि चेक आउट",
+  checkLead: "आगमनाची किंवा घेऊन जाण्याची वेळ जतन करा. पालकांनी आधीच घेऊन जाणाऱ्या व्यक्तींची नावे दिली असल्यास, दारावरील व्यक्ती त्या यादीत असणे आवश्यक आहे.",
+  checkIn: "चेक इन",
+  checkOut: "चेक आउट",
+  pickup: "घेऊन जाणारी व्यक्ती",
+  checkSaved: "जतन केले.",
+  checkEmpty: "या खात्यावर अद्याप प्रवेश घेतलेले मूल नाही.",
+  checkHistory: "चेक-इन इतिहास",
+  checkHistoryLead: "या केंद्राने आपल्या मुलासाठी जतन केलेल्या वेळा.",
+  checkNone: "अद्याप कोणतेही चेक-इन नाही.",
+  arrived: "आले",
+  left: "घेऊन गेले",
+  inboxNoThread: "या विनंतीचे अद्याप संभाषण नाही. विनंत्या उघडा.",
+  inboxSeeRequests: "विनंत्या पहा",
+  taxTitle: "कर पावत्या",
+  taxLead: "KidEase एका वर्षातील भरलेली म्हणून चिन्हांकित बिले एकत्र करते. ते कोणतेही शुल्क स्वतःहून तयार करत नाही.",
+  taxYear: "वर्ष",
+  taxEmpty: "या वर्षासाठी कोणतीही भरलेली बिले नाहीत.",
+  taxUnavailable: "आम्ही भरलेली बिले वाचू शकलो नाही. पुन्हा प्रयत्न करा.",
+  taxTooMany: "येथे एकूण करण्यासाठी भरलेली बिले खूप जास्त आहेत.",
+  taxAmount: "KidEase मध्ये भरलेले",
+  taxPeriod: "कालावधी",
+  taxBills: "भरलेली बिले",
+  taxChild: "मूल",
+  taxChildMissing: "या बिलांवर मुलाचे नाव नाही.",
+  taxCentre: "केंद्र",
+  taxDownloadOntario: "ऑन्टारियो पावती डाउनलोड करा",
+  taxDownloadFederal: "संघीय पावती डाउनलोड करा",
+  taxDownloadRl24: "क्यूबेक RL-24 डाउनलोड करा",
+  taxSaved: "पावती डाउनलोड केली.",
+  taxNone: "ती पावती तयार नाही. भरलेली एकूण रक्कम नाही.",
+  taxNote: "रिकाम्या ओळी म्हणजे आमच्याकडे नसलेली माहिती. KidEase कर क्रेडिटचा निर्णय घेत नाही.",
+  taxReceiptFor: "यांच्यासाठी पावती",
+  taxDays: "नोंदीतील संगोपनाचे दिवस",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, mr };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

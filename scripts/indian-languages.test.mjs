@@ -135,3 +135,17 @@ test("every Indian script has a system font stack with a Noto fallback and no ti
   assert.match(css, /letter-spacing: normal;\s*overflow-wrap: anywhere;/);
   assert.doesNotMatch(css, /fonts\.googleapis\.com/);
 });
+
+test("Marathi ships with a complete Devanagari pack and stays opt-in", () => {
+  assert.equal(isShippedLocale("mr"), true);
+  assert.equal(PENDING_LOCALES.includes("mr"), false);
+  assert.equal(isExtraLocale("mr"), true);
+  assert.equal(localeFromPreference("mr"), "mr");
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/mr.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  assert.equal(pack.forgotPassword, "पासवर्ड विसरलात?");
+  // Translations write Latin digits; native-digit formatting is left to reviewers and CLDR.
+  for (const [key, value] of Object.entries(pack)) assert.doesNotMatch(value, /[०-९]/, `mr.${key}`);
+});
