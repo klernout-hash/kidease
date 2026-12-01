@@ -31,13 +31,13 @@ function route(text) {
   state.queries.push(q);
   if (q.includes("from second_factor_prefs")) return state.prefs ? [state.prefs] : [];
   if (q.includes("into second_factor_prefs")) return [];
-  if (q.includes("as owner_id")) return state.healthRows;
   // Combined with #1207/#1208: request lists select a health_ok flag instead of allergies, and the
   // centre child file is read joined to the parent's share.
   if (q.includes("from bookings") && q.includes("health_ok")) return state.incoming;
   if (q.includes("from child_profile_shares") && q.includes("join children")) {
     return state.fullChildren.map((row) => ({ ...row, owner_id: state.shareOwner, share_daycare_id: state.shareDaycare }));
   }
+  if (q.includes("as owner_id")) return state.healthRows;
   if (q.includes("from bookings") && (q.includes("allergies") || q.includes("epi_pen")))
     return state.incoming;
   if (q.includes("from children") && q.includes("id = any")) return state.fullChildren;

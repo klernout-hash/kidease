@@ -80,7 +80,15 @@ function bindSql() {
     }
     return rows;
   };
-  sql.query = (text, values) => run(text, values ?? []);
+  // Combined with #1207 the thread's booking is read through sql.query; the swap hook follows it.
+  sql.query = async (text, values) => {
+    const rows = await run(text, values ?? []);
+    const hook = globalThis.__childThreadOnBookingRead;
+    if (hook && text.includes("from bookings b") && text.includes("where b.conversation_id =")) {
+      await hook(rows);
+    }
+    return rows;
+  };
   globalThis.__childThreadSql = sql;
 }
 

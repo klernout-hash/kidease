@@ -352,6 +352,9 @@ test.before(async () => {
   };
   modules["@/lib/server/second-factor"] = load("second-factor", modules);
   modules["@/lib/server/centre-access"] = load("centre-access", modules);
+  // Combined with #1207: the health log reuses the shared-enrolment rule from request-health.
+  modules["@/lib/review-gate"] = await import("../src/lib/review-gate.ts");
+  modules["@/lib/server/request-health"] = load("request-health", modules);
   listChildHealthLog = load("child-health-log", modules).listChildHealthLog;
   healthAccessDecision = modules["@/lib/server/second-factor"].healthAccessDecision;
 });
