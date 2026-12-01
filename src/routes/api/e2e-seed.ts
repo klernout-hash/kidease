@@ -356,8 +356,8 @@ async function seed(request: Request) {
         id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
         address, city, province, postal_code, lat, lng, hours, hours_fr,
         age_min_months, age_max_months, photos, claim_status, is_test, listing_active,
-        license_number, license_status, license_expiry,
-        infant_monthly, toddler_monthly, preschool_monthly
+        license_number, license_status, license_expiry, license_verification_source,
+        infant_monthly, toddler_monthly, preschool_monthly, staff_screening_attested
       ) values (
         ${"e2e-claim-centre"}, ${"e2e-claim-centre"}, ${"E2E Claim Centre"}, ${"Centre E2E à réclamer"},
         ${"Licensed centre"}, ${"Centre permis"},
@@ -366,8 +366,8 @@ async function seed(request: Request) {
         ${49.896}, ${-97.139},
         ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
         ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, ${0},
-        ${"MB-CLAIM-1"}, ${"matched"}, ${"2028-12-31"},
-        ${900}, ${850}, ${800}
+        ${"MB-CLAIM-1"}, ${"matched"}, ${"2028-12-31"}, ${"admin"},
+        ${900}, ${850}, ${800}, ${1}
       )
       on conflict (id) do update set
         claim_status = 'waiting',
@@ -380,7 +380,9 @@ async function seed(request: Request) {
         license_expiry = excluded.license_expiry,
         infant_monthly = excluded.infant_monthly,
         toddler_monthly = excluded.toddler_monthly,
-        preschool_monthly = excluded.preschool_monthly
+        preschool_monthly = excluded.preschool_monthly,
+        license_verification_source = excluded.license_verification_source,
+        staff_screening_attested = 1
     `.catch(() => undefined);
     await sql`
       insert into listing_claims (id, daycare_id, user_id, code, status, review_note, created_at)
