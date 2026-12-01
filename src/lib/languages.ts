@@ -1,6 +1,9 @@
 import type { Locale } from "./types";
 
-/** Top 10 languages in Canada (Statistics Canada, 2021 — mother tongue). */
+/**
+ * Top 10 languages in Canada (Statistics Canada, 2021 — mother tongue), then the
+ * Indian languages. Each `native` label is written in the language's own script.
+ */
 export const LANGUAGES: readonly {
   code: Locale;
   native: string;
@@ -18,11 +21,30 @@ export const LANGUAGES: readonly {
   { code: "tl", native: "Tagalog", nameEn: "Tagalog", bcp47: "fil-CA" },
   { code: "it", native: "Italiano", nameEn: "Italian", bcp47: "it-CA" },
   { code: "de", native: "Deutsch", nameEn: "German", bcp47: "de-CA" },
+  { code: "hi", native: "हिन्दी", nameEn: "Hindi", bcp47: "hi-CA" },
+  { code: "bn", native: "বাংলা", nameEn: "Bengali", bcp47: "bn-CA" },
+  { code: "te", native: "తెలుగు", nameEn: "Telugu", bcp47: "te-CA" },
+  { code: "mr", native: "मराठी", nameEn: "Marathi", bcp47: "mr-CA" },
+  { code: "ta", native: "தமிழ்", nameEn: "Tamil", bcp47: "ta-CA" },
+  { code: "ur", native: "اردو", nameEn: "Urdu", bcp47: "ur-CA", rtl: true },
+  { code: "gu", native: "ગુજરાતી", nameEn: "Gujarati", bcp47: "gu-CA" },
+  { code: "kn", native: "ಕನ್ನಡ", nameEn: "Kannada", bcp47: "kn-CA" },
+  { code: "ml", native: "മലയാളം", nameEn: "Malayalam", bcp47: "ml-CA" },
+  { code: "or", native: "ଓଡ଼ିଆ", nameEn: "Odia", bcp47: "or-CA" },
 ];
 
 /** Official languages plus the other eight mother tongues offered in the picker. Missing strings stay English. */
 export const SHIPPED_LOCALES = ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de"] as const;
 export type ShippedLocale = (typeof SHIPPED_LOCALES)[number];
+
+/**
+ * Registered (name, script, direction, fonts) but not offered yet. A language
+ * moves to SHIPPED_LOCALES and EXTRA_LOCALES only when its pack in
+ * src/lib/i18n/<code>.json covers every English key; until then a saved or
+ * linked code stays English, the same as any unknown code.
+ */
+export const PENDING_LOCALES = ["hi", "bn", "te", "mr", "ta", "ur", "gu", "kn", "ml", "or"] as const;
+export type PendingLocale = (typeof PENDING_LOCALES)[number];
 
 export function isShippedLocale(code: string | null | undefined): code is ShippedLocale {
   return (SHIPPED_LOCALES as readonly string[]).includes(code ?? "");

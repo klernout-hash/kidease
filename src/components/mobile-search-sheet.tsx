@@ -428,6 +428,13 @@ export function MobileSearchResults({
   );
 }
 
+/** True while the current history entry is the one the open sheet pushed. */
+function ownsHistoryEntry(): boolean {
+  if (typeof window === "undefined") return false;
+  const state = window.history.state as { msv2?: unknown } | null;
+  return Boolean(state && state.msv2 === 1);
+}
+
 function SearchSheet({
   draft,
   origin,
@@ -482,11 +489,12 @@ function SearchSheet({
   }, []);
 
   function close() {
-    if (pushed.current) {
+    if (pushed.current && ownsHistoryEntry()) {
       pushed.current = false;
       history.back();
       return;
     }
+    pushed.current = false;
     onClose();
   }
 
@@ -534,7 +542,10 @@ function SearchSheet({
     setSubmitting(true);
     const query = selection.where.trim();
     const hit = selected?.label === query ? selected : query ? await resolveLocationQuery(query) : null;
-    if (!dialogRef.current?.open) return;
+    if (!dialogRef.current?.open) {
+      setSubmitting(false);
+      return;
+    }
     if (query && !hit && !isGenericCareQuery(query)) {
       setLocationError(true);
       setSubmitting(false);
@@ -550,10 +561,15 @@ function SearchSheet({
     writeMobileSearches(saved);
     void hapticLight();
     const commit = () => onCommit({ ...mobileSearchParams(next), km: next.km }, next, resolved);
-    if (pushed.current) {
+    // Only step back over the sheet's own history entry. If the router replaced it
+    // while the sheet was open, Back would leave the page and drop the search.
+    if (pushed.current && ownsHistoryEntry()) {
       pendingCommit.current = commit;
       history.back();
-    } else commit();
+      return;
+    }
+    pushed.current = false;
+    commit();
   }
 
   const last = draft.step === "who";

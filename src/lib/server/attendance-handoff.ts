@@ -419,9 +419,10 @@ export async function commitCorrection(
 
 export async function readCentreDay(
   sql: Sql,
-  input: { centreIds: string[]; role: CentreMemberRole | null; now: Date },
+  input: { centreIds: string[]; pickupCentreIds: readonly string[]; role: CentreMemberRole | null; now: Date },
 ) {
   if (!input.centreIds.length) return { children: [], headcount: 0, canCorrect: false };
+  const pickupCentres = new Set(input.pickupCentreIds);
   const kids = await sql.query<{
     booking_id: string;
     child_id: string | null;
@@ -442,7 +443,10 @@ export async function readCentreDay(
      limit 80`,
     [input.centreIds, ["accepted", "active"]],
   );
-  const childIds = kids.map((row) => row.child_id).filter((id): id is string => Boolean(id));
+  const childIds = kids
+    .filter((row) => pickupCentres.has(row.daycare_id))
+    .map((row) => row.child_id)
+    .filter((id): id is string => Boolean(id));
   const notes = childIds.length
     ? await sql
         .query<{ id: string; pickup_people: string | null }>(
@@ -473,8 +477,12 @@ export async function readCentreDay(
       daycareId: kid.daycare_id,
       daycareName: kid.daycare_name,
       childName: kid.child_name,
-      pickups: pickups.filter((person) => person.child_id === kid.child_id).map((person) => person.name),
-      pickupDetails: parsePickupContacts(kid.child_id ? noteByChild.get(kid.child_id) : ""),
+      pickups: pickupCentres.has(kid.daycare_id)
+        ? pickups.filter((person) => person.child_id === kid.child_id).map((person) => person.name)
+        : [],
+      pickupDetails: parsePickupContacts(
+        kid.child_id && pickupCentres.has(kid.daycare_id) ? noteByChild.get(kid.child_id) : "",
+      ),
       status: attendanceStatus(last),
       next: nextHandoffAction(last),
       last,

@@ -86,6 +86,9 @@ function component(locale = "en", overrides = {}) {
     "@/lib/server/daily-care": { listDailyJournals: async () => ({ items: [journal] }) },
     "@/lib/server/desk-features": { loadDeskFeatureFlags: async () => ({ dailyLogs: true }) },
     "@/lib/timeout": { LOADER_SETTLE_MS: 10, withTimeout },
+    // FEATURE_OFFLINE_QUEUE off: the read passes straight through.
+    "@/lib/offline-client": { cachedRead: async (_scope, _userId, load) => ({ data: await load(), savedAt: null }) },
+    "@/components/offline-banner": { OfflineCopyNote: () => null },
     "@/lib/use-copy": { useCopy: () => ({ locale, t: (key) => (locale === "fr" ? fr : en)[key] }) },
     "@tanstack/react-router": {
       useRouterState: ({ select }) =>

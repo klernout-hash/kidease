@@ -2,7 +2,13 @@ import { getRequest } from "@tanstack/react-start/server";
 import { DEV_FALLBACK_USER_ID, resolveRequiredUserId } from "@/lib/access-control";
 import { SQL_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { parseTimestampMs } from "@/lib/admin-idle";
-import { aliasInboundAuthCookies, isKideasePublicHost, unsignedSessionToken, withE2eSessionCookie } from "./cookies";
+import {
+  aliasInboundAuthCookies,
+  e2eSessionCookieHost,
+  isKideasePublicHost,
+  unsignedSessionToken,
+  withE2eSessionCookie,
+} from "./cookies";
 import { auth, authConfigured } from "./server";
 
 /**
@@ -95,7 +101,7 @@ export async function getVerifiedAuthSession(
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   let cookie = request.headers.get("cookie");
   if (isKideasePublicHost(host)) cookie = aliasInboundAuthCookies(cookie);
-  const preview = withE2eSessionCookie(cookie, host);
+  const preview = withE2eSessionCookie(cookie, e2eSessionCookieHost(request.headers));
   if (preview !== (cookie || "")) cookie = preview;
   if (typeof cookie === "string" && cookie !== (request.headers.get("cookie") || "")) {
     headers = new Headers(headers);

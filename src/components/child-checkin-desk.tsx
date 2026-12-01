@@ -22,6 +22,7 @@ import {
 import type { Locale } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
+import { sendOrQueue } from "@/lib/offline-client";
 
 /** Short labels for the parent absence report on both desks. */
 function absenceWords(locale: Locale) {
@@ -48,7 +49,7 @@ function statusWord(status: AttendanceStatus, copy: ReturnType<typeof attendance
 }
 
 export function ChildCheckinDesk() {
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const canCheck = useCentreWrite("check_in");
   const { celebrate } = useSuccessConfirm();
   const legacy = featureCopy(locale);
@@ -156,14 +157,18 @@ export function ChildCheckinDesk() {
                 disabled={busy === child.bookingId}
                 onClick={() => {
                   setBusy(child.bookingId);
-                  void recordChildCheck({
-                    data: {
-                      bookingId: child.bookingId,
-                      action: child.next,
-                      pickupName: pickup[child.bookingId] || "",
-                    },
-                  })
-                    .then((result) => {
+                  void sendOrQueue(
+                    "check",
+                    { bookingId: child.bookingId, action: child.next, pickupName: pickup[child.bookingId] || "" },
+                    (data) => recordChildCheck({ data: data as never }),
+                  )
+                    .then((sent) => {
+                      // FEATURE_OFFLINE_QUEUE: offline taps wait on the device and keep their time.
+                      if (sent.queued) {
+                        setMessage(t("offlineQueued"));
+                        return;
+                      }
+                      const result = sent.result;
                       if (!result.ok) {
                         setMessage("error" in result ? result.error : legacy.checkEmpty);
                         return;

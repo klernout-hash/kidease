@@ -12,10 +12,19 @@ const LABEL: Record<ClaimProgressStepId, CopyKey> = {
   spots: "claimProgressSpots",
 };
 
+/** Where each fact is filled in on the listing form (ids in provider-listing-forms.tsx). */
+const ANCHOR: Record<ClaimProgressStepId, string> = {
+  photos: "#listing-health-photo",
+  fees: "#listing-health-fees",
+  ages: "#listing-health-ages",
+  spots: "#listing-health-vacancy",
+};
+
 /** Four facts parents look for. Shown on the daycare desk after a claim. */
 export function ClaimProgressMeter({ item }: { item: ClaimProgressInput }) {
   const { t } = useCopy();
   const progress = claimProgress(item);
+  const next = progress.steps.find((step) => !step.done) ?? null;
   const seen = useRef(false);
 
   useEffect(() => {
@@ -61,6 +70,20 @@ export function ClaimProgressMeter({ item }: { item: ClaimProgressInput }) {
           </li>
         ))}
       </ul>
+      {next ? (
+        <a
+          href={ANCHOR[next.id]}
+          data-ke="claim-progress-next"
+          className="mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg bg-surface-2 px-3 text-sm font-medium text-fg no-underline touch-manipulation hover:bg-surface-2/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <span>{t("claimProgressNext").replace("{step}", t(LABEL[next.id]))}</span>
+          <span aria-hidden>→</span>
+        </a>
+      ) : (
+        <p className="mt-3 text-sm text-muted" role="status" data-ke="claim-progress-done">
+          {t("claimProgressDone")}
+        </p>
+      )}
     </section>
   );
 }

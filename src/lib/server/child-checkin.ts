@@ -8,10 +8,15 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { canWrite, maxCentreRole } from "@/lib/centre-roles";
 import { getSql } from "@/lib/db";
 import { clampTapTime } from "@/lib/centre-tools";
-import { childCheckinEnabled, centreToolIds } from "@/lib/features";
+import { childCheckinEnabled, centreToolIds, offlineQueueEnabled } from "@/lib/features";
 import { attendancePreviewEnabled, centreLocalDay } from "@/lib/attendance-handoff";
 import { parentAbsenceBody } from "@/lib/daily-care";
-import { listAccessibleDaycareIds, listOwnerOrManagerDaycareIds, loadCentreRole } from "./centre-access";
+import {
+  childFileDaycareIds,
+  listAccessibleDaycareIds,
+  listOwnerOrManagerDaycareIds,
+  loadCentreRole,
+} from "./centre-access";
 import {
   cancelParentAbsenceReport,
   commitCorrection,
@@ -94,7 +99,13 @@ export const listDoorRoster = createServerFn({ method: "GET" })
     const centres = await listAccessibleDaycareIds(sql, context.userId);
     if (!centres.length) return { enabled: true as const, children: [], events: [], headcount: 0, canCorrect: false };
     const roles = await Promise.all(centres.map((id) => loadCentreRole(sql, context.userId, id)));
-    const day = await readCentreDay(sql, { centreIds: centres, role: maxCentreRole(roles), now: new Date() });
+    const pickupCentreIds = await childFileDaycareIds(sql, context.userId);
+    const day = await readCentreDay(sql, {
+      centreIds: centres,
+      pickupCentreIds,
+      role: maxCentreRole(roles),
+      now: new Date(),
+    });
     return {
       enabled: true as const,
       headcount: day.headcount,
@@ -125,7 +136,7 @@ export const recordChildCheck = createServerFn({ method: "POST" })
       throw centreActionDenied("write");
     }
     const offlineAt =
-      data.at && (centreToolIds() as string[]).includes("offline") ? clampTapTime(data.at, Date.now()) : null;
+      data.at && ((centreToolIds() as string[]).includes("offline") || offlineQueueEnabled()) ? clampTapTime(data.at, Date.now()) : null;
     const at = offlineAt ? new Date(offlineAt) : new Date();
     const result = await commitHandoff(sql, {
       actorId: context.userId,

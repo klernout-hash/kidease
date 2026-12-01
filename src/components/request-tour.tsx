@@ -204,6 +204,7 @@ export function RequestTourSheet({ daycare, open, unclaimed = false, onClose, on
     return (
       <RequestSentDialog
         kind="tour"
+        data-ke="request-tour-success"
         listingName={name}
         city={daycare.city}
         photo={requestSentThumb(daycare.photos)}
@@ -349,7 +350,7 @@ export function RequestTourSheet({ daycare, open, unclaimed = false, onClose, on
 
   return (
     <div
-      className="ke-safe-x fixed inset-0 z-50 flex items-end justify-center md:items-center"
+      className="ke-safe-x fixed inset-0 z-[60] flex items-end justify-center md:items-center"
       role="presentation"
     >
       <button
