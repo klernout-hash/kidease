@@ -30,13 +30,14 @@ export const SEED_ROLE = {
 };
 
 /** Store families. Each one is a CI shard per desk for English and French. */
-export const FAMILIES = ["apple-phone", "apple-tablet", "google", "samsung", "amazon", "huawei", "microsoft"];
+export const FAMILIES = ["apple-phone", "apple-tablet", "google", "samsung", "amazon", "huawei", "microsoft", "microsoft-snap"];
 
 const IOS_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const IPAD_SAFARI = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const ANDROID = (model) => `Mozilla/5.0 (Linux; Android 14; ${model}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36`;
 const ANDROID_TAB = (model) => `Mozilla/5.0 (Linux; Android 14; ${model}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36`;
-const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+/** Edge on Windows. The Microsoft Store shell adds KidEaseStoreMicrosoft (STORE_TOKENS.microsoft). */
+const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
 
 /**
  * Store shell tokens. Same tokens the native wrappers add (src/lib/native-entitlements.ts,
@@ -52,8 +53,9 @@ export const STORE_TOKENS = {
 };
 
 function device(id, label, family, store, width, height, dpr, ua, extra = {}) {
-  const touch = store !== "microsoft";
-  return { id, label, family, store, width, height, dpr, mobile: touch && width < 1366, touch, ua: `${ua} ${STORE_TOKENS[store]}`, ...extra };
+  const touch = extra.touch ?? store !== "microsoft";
+  const mobile = store !== "microsoft" && touch && width < 1366;
+  return { id, label, family, store, width, height, dpr, mobile, ua: `${ua} ${STORE_TOKENS[store]}`, ...extra, touch };
 }
 
 /**
@@ -93,9 +95,13 @@ export const DEVICES = [
   device("huawei-p60", "Huawei P60 / Mate", "huawei", "huawei", 360, 780, 3, `${ANDROID("LNA-AL00")} HarmonyOS EMUI`),
   device("huawei-matepad", "Huawei MatePad", "huawei", "huawei", 1280, 800, 2, `${ANDROID_TAB("BAH4-W09")} HarmonyOS EMUI`),
   device("win-1280", "Windows app 1280×800", "microsoft", "microsoft", 1280, 800, 1, WINDOWS),
-  device("win-1366", "Windows app 1366×768", "microsoft", "microsoft", 1366, 768, 1, WINDOWS),
-  device("win-1920", "Windows app 1920×1080", "microsoft", "microsoft", 1920, 1080, 1, WINDOWS),
-  device("win-snap-500", "Windows app snapped 500×800", "microsoft", "microsoft", 500, 800, 1, WINDOWS),
+  device("win-1366", "Windows app 1366×768", "microsoft", "microsoft", 1366, 768, 1, WINDOWS, { keyboard: true }),
+  device("win-1536", "Windows app 1536×864 (1920 at 125%)", "microsoft", "microsoft", 1536, 864, 1.25, WINDOWS),
+  device("win-2560-150", "Windows app 2560×1440 at 150% (1707×960)", "microsoft", "microsoft", 1707, 960, 1.5, WINDOWS),
+  device("win-1920", "Windows app 1920×1080", "microsoft-snap", "microsoft", 1920, 1080, 1, WINDOWS),
+  device("win-snap-1024", "Windows app snapped 1024×768", "microsoft-snap", "microsoft", 1024, 768, 1, WINDOWS),
+  device("win-snap-500", "Windows app snapped 500×800", "microsoft-snap", "microsoft", 500, 800, 1, WINDOWS),
+  device("surface-1368", "Surface Pro, touch 1368×912", "microsoft-snap", "microsoft", 1368, 912, 2, WINDOWS, { touch: true }),
 ];
 
 /** Optional quick set for local runs: --devices=reduced. CI always runs every device. */
@@ -651,6 +657,47 @@ export function auditInPage(opts) {
   };
 }
 
+/**
+ * Runs inside the page after each Tab press: what has focus and whether it shows a focus ring.
+ * No closures: Playwright serialises the function body.
+ */
+export function focusInPage() {
+  const el = document.activeElement;
+  if (!el || el === document.body || el === document.documentElement) return { none: true };
+  const s = getComputedStyle(el);
+  const r = el.getBoundingClientRect();
+  const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== "none");
+  const label = ((el.dataset && el.dataset.ke) || el.getAttribute("aria-label") || (el.textContent || "").trim() || el.tagName).replace(/\s+/g, " ").slice(0, 40);
+  return {
+    id: `${el.tagName.toLowerCase()}|${label}|${Math.round(r.left)},${Math.round(r.top)}`,
+    label: `${label} <${el.tagName.toLowerCase()}>`,
+    ring: Boolean(ring),
+    visible: r.width > 0 && r.height > 0,
+    inHeader: Boolean(el.closest("header,[data-ke='desk-header'],[data-ke-shell] > header")),
+    inNav: Boolean(el.closest("nav,[data-ke='app-tab-bar'],[data-ke='app-menu']")),
+    inMain: Boolean(el.closest("main")),
+  };
+}
+
+/** Keyboard verdict from the focus sequence of one Tab walk. */
+export function keyboardVerdict(steps, focusables) {
+  const real = steps.filter((s) => !s.none);
+  const unique = new Set(real.map((s) => s.id));
+  const tail = real.slice(-10).map((s) => s.id);
+  const trap = focusables > 6 && real.length >= 12 && new Set(tail).size <= 2 && unique.size < Math.min(focusables, 8);
+  return {
+    tabs: steps.length,
+    reached: unique.size,
+    focusables,
+    noRing: [...new Map(real.filter((s) => s.visible && !s.ring).map((s) => [s.id, s.label])).values()].slice(0, 8),
+    hidden: [...new Map(real.filter((s) => !s.visible).map((s) => [s.id, s.label])).values()].slice(0, 8),
+    header: real.some((s) => s.inHeader),
+    nav: real.some((s) => s.inNav),
+    main: real.some((s) => s.inMain),
+    trap: trap ? tail.slice(0, 3) : null,
+  };
+}
+
 /** Problem names for one screen record, for the summary. */
 export function screenProblems(rec) {
   const c = rec.checks || {};
@@ -668,6 +715,13 @@ export function screenProblems(rec) {
   if (rec.consoleErrors?.length) out.push("console-errors");
   if (rec.failedRequests?.length) out.push("failed-requests");
   if (rec.themeMismatch) out.push("theme-mismatch");
+  const k = rec.keyboard;
+  if (k) {
+    if (k.noRing?.length) out.push("keyboard-no-focus-ring");
+    if (k.trap) out.push("keyboard-trap");
+    if (k.focusables > 3 && (!k.header || !k.main)) out.push("keyboard-skips-region");
+    if (k.hidden?.length) out.push("keyboard-focus-hidden");
+  }
   const l = rec.langChecks || {};
   if (l.langMismatch) out.push("lang-not-applied");
   if (l.rawKeys?.length) out.push("raw-copy-keys");
@@ -708,6 +762,10 @@ export function problemDetail(rec, problem) {
     "english-fallback": () => l.englishLeak?.[0],
     "tofu-glyphs": () => l.tofu?.slice(0, 6).join(" "),
     "locale-format": () => l.localeFormat?.[0],
+    "keyboard-no-focus-ring": () => rec.keyboard?.noRing?.slice(0, 3).join(", "),
+    "keyboard-trap": () => `stuck on ${rec.keyboard?.trap?.join(" / ")}`,
+    "keyboard-skips-region": () => `header ${rec.keyboard?.header ? "yes" : "no"}, main ${rec.keyboard?.main ? "yes" : "no"} after ${rec.keyboard?.tabs} tabs`,
+    "keyboard-focus-hidden": () => rec.keyboard?.hidden?.slice(0, 3).join(", "),
     "rtl-dir-missing": () => r.dir,
     "rtl-tab-order": () => r.tabOrder,
     "rtl-unflipped-icons": () => r.unflippedIcons?.[0],

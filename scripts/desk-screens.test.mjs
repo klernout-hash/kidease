@@ -309,3 +309,34 @@ test("compare spec for PR #1215 lists every requested screen and width", async (
   assert.ok(KEEP_ALWAYS.includes("android"), "Android emulator results (#1227) survive the final squash");
   assert.ok(KEEP_ALWAYS.includes("langs"), "Language matrix runs (langs/<sha>/) survive the final squash");
 });
+
+test("Windows pass: window sizes, 150% scale, snapped, Surface touch, Edge + Store UA, keyboard walk", async () => {
+  const win = DEVICES.filter((d) => d.store === "microsoft");
+  const size = (id) => {
+    const d = win.find((x) => x.id === id);
+    return [d.width, d.height, d.dpr, d.touch];
+  };
+  assert.deepEqual(size("win-1366"), [1366, 768, 1, false]);
+  assert.deepEqual(size("win-1536"), [1536, 864, 1.25, false]);
+  assert.deepEqual(size("win-1920"), [1920, 1080, 1, false]);
+  assert.deepEqual(size("win-2560-150"), [1707, 960, 1.5, false]);
+  assert.deepEqual(size("win-snap-1024"), [1024, 768, 1, false]);
+  assert.deepEqual(size("surface-1368"), [1368, 912, 2, true]);
+  for (const d of win) {
+    assert.match(d.ua, /Edg\/\d+/);
+    assert.match(d.ua, /KidEaseStoreMicrosoft/);
+  }
+  assert.equal(win.filter((d) => d.keyboard).length, 1);
+  const { keyboardVerdict } = await import("./desk-screens-lib.mjs");
+  const step = (id, extra = {}) => ({ id, label: id, ring: true, visible: true, inHeader: false, inNav: false, inMain: true, ...extra });
+  const ok = keyboardVerdict([step("logo", { inHeader: true }), step("a"), step("b"), step("tab", { inNav: true })], 4);
+  assert.equal(ok.trap, null);
+  assert.deepEqual(ok.noRing, []);
+  assert.ok(ok.header && ok.nav && ok.main);
+  const trapped = keyboardVerdict([step("h", { inHeader: true }), ...Array.from({ length: 14 }, (_, i) => step(i % 2 ? "x" : "y"))], 20);
+  assert.ok(trapped.trap);
+  const noRing = keyboardVerdict([step("h", { inHeader: true, ring: false })], 3);
+  assert.deepEqual(noRing.noRing, ["h"]);
+  assert.ok(screenProblems({ keyboard: trapped }).includes("keyboard-trap"));
+  assert.ok(screenProblems({ keyboard: noRing }).includes("keyboard-no-focus-ring"));
+});

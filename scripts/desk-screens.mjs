@@ -32,6 +32,8 @@ import {
   auditInPage,
   baselineInPage,
   buildPlan,
+  focusInPage,
+  keyboardVerdict,
   localisedPath,
   runsForLang,
   screenProblems,
@@ -355,6 +357,27 @@ async function capture(page, device, audit, file) {
   return { mode: "viewport", height: vh, capped: false };
 }
 
+/** Tab through the page from the top: header, menu, primary actions, focus ring, no trap. */
+async function keyboardWalk(page) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  });
+  const focusables = await page.evaluate(
+    () =>
+      [...document.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,summary,[tabindex]:not([tabindex='-1'])")].filter(
+        (el) => el.getBoundingClientRect().width > 0 && !el.closest("[inert]"),
+      ).length,
+  );
+  const steps = [];
+  const max = Math.min(40, focusables + 4);
+  for (let i = 0; i < max; i += 1) {
+    await page.keyboard.press("Tab");
+    steps.push(await page.evaluate(focusInPage).catch(() => ({ none: true })));
+  }
+  return keyboardVerdict(steps, focusables);
+}
+
 async function storeProbe(page, device) {
   const googleVisible = await page
     .evaluate(() => {
@@ -458,6 +481,8 @@ async function runShard(browser, role) {
         rec.innerScroll = audit.innerScroll;
         if (screen.path.startsWith("/login") && role === "guest") rec.storeIsolation = await storeProbe(page, device);
         rec.capture = await capture(page, device, audit, file);
+        // Keyboard-only pass once per screen: Windows 1366, English, light.
+        if (device.keyboard && lang === "en" && theme === "light") rec.keyboard = await keyboardWalk(page);
       } catch (err) {
         rec.error = String(err?.message || err).split("\n")[0].slice(0, 240);
       }
