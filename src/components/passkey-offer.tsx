@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useCopy } from "@/lib/use-copy";
+import { usePasskeyText } from "@/lib/use-passkey-text";
 
 export function PasskeyOffer({
   busy,
@@ -13,6 +14,7 @@ export function PasskeyOffer({
   onLater: () => void;
 }) {
   const { t } = useCopy();
+  const pk = usePasskeyText();
   return (
     <div
       className="mt-6 space-y-3"
@@ -21,7 +23,7 @@ export function PasskeyOffer({
       data-ke="passkey-offer"
     >
       <h2 id="passkey-offer-title" className="font-display text-xl">
-        {t("passkeyOfferTitle")}
+        {pk("passkeyOfferTitle")}
       </h2>
       <p className="text-sm text-muted">{t("passkeyOfferLead")}</p>
       {error ? (

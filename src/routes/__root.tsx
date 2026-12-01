@@ -390,18 +390,20 @@ function RootDocument() {
       suppressHydrationWarning
     >
       <head>
-        {/* Very first: an engine too old to parse the bundle (Android 9 WebView 69) gets an update screen. */}
+        {/* Very first: an engine below the bundle's minimum (WebView 69, 83) gets an update screen before any app JS. */}
         <script
           dangerouslySetInnerHTML={{
             __html: oldWebViewGuardScript({
               title: t("webviewUpdateTitle"),
               body: t("webviewUpdateBody"),
               action: t("webviewUpdateAction"),
+              deviceTitle: t("webviewUpdateDeviceTitle"),
+              deviceBody: t("webviewUpdateDeviceBody"),
             }),
           }}
         />
         {/* First: shims for old engines (Fire OS / Chrome 91 WebView). */}
-        <script src="/legacy-boot.js?v=2" />
+        <script src="/legacy-boot.js?v=3" />
         <script
           data-ke-style-nonce=""
           dangerouslySetInnerHTML={{ __html: STYLE_NONCE_BOOT }}

@@ -58,6 +58,7 @@ const CentrePipeline = lazy(() =>
 import type { PipelineCard } from "@/lib/crm-pipeline";
 import { TourCard } from "@/components/tour-card";
 import { useCopy } from "@/lib/use-copy";
+import { englishFallbackProps } from "@/lib/fallback-lang";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import type { CopyKey } from "@/lib/copy";
 import { storedCentreName } from "@/lib/utils";
@@ -817,7 +818,7 @@ export function ProviderPage() {
           />
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
-          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border" data-ke="staff-hours-card" {...englishFallbackProps(locale)}>
             <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link

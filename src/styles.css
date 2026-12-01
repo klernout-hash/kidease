@@ -5358,6 +5358,24 @@ html[data-desk="1"]:not([lang^="en"]) [data-ke="app-tab"] > span:last-child {
   padding: 0;
 }
 
+/* UI part 5 (Android stores). Right-to-left desks: the photo and Menu overlay
+   sit at the left (the switcher's far end), and the work row reserves room there,
+   so the centre switcher is never covered. */
+html[dir="rtl"][data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"],
+html[dir="rtl"][data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+  right: auto !important;
+  left: max(0.75rem, var(--ke-safe-left, env(safe-area-inset-left, 0px))) !important;
+}
+html[dir="rtl"][data-desk="1"] [data-ke="desk-work-header"] {
+  padding-right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) !important;
+  padding-left: calc(max(0.75rem, var(--ke-safe-left, env(safe-area-inset-left, 0px))) + 48px + 0.5rem + 44px + 0.5rem) !important;
+}
+/* Right-to-left pages: a line still in English (no translation yet) takes its
+   direction from its own text, so the full stop stays at the end. */
+html[dir="rtl"] :is(p, h1, h2, h3, h4, li, label, dt, dd, legend) {
+  unicode-bidi: plaintext;
+}
+
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;

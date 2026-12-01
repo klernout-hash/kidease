@@ -1014,9 +1014,7 @@ export function Listing() {
                 </p>
               ) : null}
               {!hasPublicFees ? (
-                <p className="sr-only" data-ke="fee-ask-centre">
-                  <span className="font-medium text-fg">{t("feeAskCentre")}</span>
-                </p>
+                <p className="sr-only" data-ke="fee-ask-centre">{t("feeAskCentre")}</p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
               {hasPublicFees ? (

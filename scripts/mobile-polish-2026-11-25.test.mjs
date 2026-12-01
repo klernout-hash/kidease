@@ -154,7 +154,7 @@ test("old engines (Fire OS WebView 91) get API shims and a layer-free stylesheet
     assert.ok(boot.includes(api), api);
   }
   assert.match(boot, /CSSLayerBlockRule/);
-  assert.match(src("src/routes/__root.tsx"), /<script src="\/legacy-boot\.js\?v=2" \/>/);
+  assert.match(src("src/routes/__root.tsx"), /<script src="\/legacy-boot\.js\?v=3" \/>/);
   const root = src("src/routes/__root.tsx");
   assert.ok(root.indexOf("legacy-boot.js") < root.indexOf("asset-recover.js"));
   assert.match(src("vite.config.ts"), /target: \["es2020", "chrome91"/);
