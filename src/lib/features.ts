@@ -493,6 +493,14 @@ export function staffJobBoardEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STAFF_JOB_BOARD", env);
 }
 
+/**
+ * India jurisdiction: draft legal pack on /legal/in/*, Indian market rules.
+ * Default off. Off = every page, listing and message resolves to Canada as today.
+ */
+export function jurisdictionInEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_JURISDICTION_IN", env);
+}
+
 /** Enrolment e-sign, sign page, and signed PDF. Default off. */
 export function enrolmentEsignEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_ENROLMENT_ESIGN", env);

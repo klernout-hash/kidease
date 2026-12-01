@@ -4,6 +4,7 @@
  * sendTransactionalMail uses it by default (BRANDED_EMAILS=0 is the only opt-out).
  */
 import { CASL_SENDER } from "./casl.ts";
+import { marketMailFooter, marketPrivacyPath } from "./jurisdictions/mail-footer.ts";
 
 export type EmailLocale = "en" | "fr" | "fr-qc";
 export type EmailBlock =
@@ -20,6 +21,11 @@ export type EmailBlock =
 
 export type BrandedEmailInput = {
   locale: EmailLocale;
+  /**
+   * Recipient's market (residence country). Unset or "CA" = today's CASL footer,
+   * unchanged. Another market uses its own pack's footer, never CASL lines.
+   */
+  market?: string | null;
   preheader: string;
   heading: string;
   blocks: EmailBlock[];
@@ -159,6 +165,14 @@ function signoffHtml(input: BrandedEmailInput, f: (typeof COPY)["en"]): string {
   return `<p class="ke-text" style="margin:8px 0 0;font-family:${FONT};font-size:16px;line-height:26px;color:${BODY};">${escapeHtml(f.thanks)}<br><strong style="color:${INK};">${escapeHtml(name)}</strong></p>`;
 }
 
+function senderFooterHtml(input: BrandedEmailInput): string {
+  const market = marketMailFooter(input.market);
+  if (market) {
+    return market.lines.map((l) => ` <p class="ke-muted" style="margin:0 0 4px;color:${MUTED};">${escapeHtml(l)}</p>`).join("\n");
+  }
+  return ` <p class="ke-muted" style="margin:0;color:${MUTED};">${escapeHtml(CASL_SENDER.name)} · ${escapeHtml(CASL_SENDER.city)} · <a href="mailto:${escapeHtml(CASL_SENDER.email)}" style="color:${MUTED};">${escapeHtml(CASL_SENDER.email)}</a></p>`;
+}
+
 export function renderBrandedEmail(input: BrandedEmailInput): string {
   const origin = (input.origin || "https://www.kidease.ca").replace(/\/$/, "");
   const f = emailFooterCopy(input.locale);
@@ -212,9 +226,9 @@ ${second}
 <tr><td class="ke-card ke-pad" style="padding:0 40px 32px;background:#ffffff;border-radius:0 0 16px 16px;">&nbsp;</td></tr>
 <tr><td class="ke-pad" align="left" style="padding:24px 40px 8px;font-family:${FONT};font-size:12px;line-height:18px;color:${MUTED};">
  ${input.reason ? `<p class="ke-muted" style="margin:0 0 10px;color:${MUTED};">${escapeHtml(input.reason)}</p>` : ""}
- <p class="ke-muted" style="margin:0 0 10px;color:${MUTED};"><a href="${origin}/help" style="color:${MUTED};text-decoration:underline;">${f.help}</a> &nbsp;·&nbsp; <a href="${origin}/privacy" style="color:${MUTED};text-decoration:underline;">${f.privacy}</a>${unsub}</p>
+ <p class="ke-muted" style="margin:0 0 10px;color:${MUTED};"><a href="${origin}/help" style="color:${MUTED};text-decoration:underline;">${f.help}</a> &nbsp;·&nbsp; <a href="${origin}${marketPrivacyPath(input.market)}" style="color:${MUTED};text-decoration:underline;">${f.privacy}</a>${unsub}</p>
  <p class="ke-muted" style="margin:0 0 4px;color:${MUTED};">${escapeHtml(f.tag)}</p>
- <p class="ke-muted" style="margin:0;color:${MUTED};">${escapeHtml(CASL_SENDER.name)} · ${escapeHtml(CASL_SENDER.city)} · <a href="mailto:${escapeHtml(CASL_SENDER.email)}" style="color:${MUTED};">${escapeHtml(CASL_SENDER.email)}</a></p>
+${senderFooterHtml(input)}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -249,7 +263,8 @@ export function renderBrandedText(input: BrandedEmailInput): string {
   if (input.en) parts.push("---- English ----", t(input.en.heading, input.en.greeting, input.en.blocks, input.en.cta?.label));
   if (input.reason) parts.push(input.reason);
   if (input.unsubscribeUrl) parts.push(`${input.locale === "en" ? "Unsubscribe" : "Se désabonner / Unsubscribe"}: ${input.unsubscribeUrl}`);
-  parts.push(`${CASL_SENDER.name} · ${CASL_SENDER.city}\n${CASL_SENDER.email}\nkidease.ca`);
+  const market = marketMailFooter(input.market);
+  parts.push(market ? market.lines.join("\n") : `${CASL_SENDER.name} · ${CASL_SENDER.city}\n${CASL_SENDER.email}\nkidease.ca`);
   return parts.join("\n\n");
 }
 

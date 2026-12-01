@@ -329,6 +329,7 @@ import { Route as ApiVoiceRecordingRouteImport } from './routes/api/voice.record
 import { Route as ApiVoiceStatusRouteImport } from './routes/api/voice.status'
 import { Route as ApiWebhooksResendRouteImport } from './routes/api/webhooks.resend'
 import { Route as DaycareCityAgeRouteImport } from './routes/daycare.$city.$age'
+import { Route as LegalCountryDocRouteImport } from './routes/legal.$country.$doc'
 import { Route as DaycareCityCityRouteImport } from './routes/daycare.city.$city'
 import { Route as DaycaresCityAgeRouteImport } from './routes/daycares_.$city_.$age'
 import { Route as FrBackgroundChecksCodeRouteImport } from './routes/fr.background-checks.$code'
@@ -1992,6 +1993,11 @@ const DaycareCityAgeRoute = DaycareCityAgeRouteImport.update({
   path: '/daycare/$city/$age',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalCountryDocRoute = LegalCountryDocRouteImport.update({
+  id: '/legal/$country/$doc',
+  path: '/legal/$country/$doc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DaycareCityCityRoute = DaycareCityCityRouteImport.update({
   id: '/daycare/city/$city',
   path: '/daycare/city/$city',
@@ -2600,6 +2606,7 @@ export interface FileRoutesByFullPath {
   '/api/voice/status': typeof ApiVoiceStatusRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/daycare/$city/$age': typeof DaycareCityAgeRoute
+  '/legal/$country/$doc': typeof LegalCountryDocRoute
   '/daycare/city/$city': typeof DaycareCityCityRoute
   '/daycares/$city/$age': typeof DaycaresCityAgeRoute
   '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
@@ -2977,6 +2984,7 @@ export interface FileRoutesByTo {
   '/api/voice/status': typeof ApiVoiceStatusRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/daycare/$city/$age': typeof DaycareCityAgeRoute
+  '/legal/$country/$doc': typeof LegalCountryDocRoute
   '/daycare/city/$city': typeof DaycareCityCityRoute
   '/daycares/$city/$age': typeof DaycaresCityAgeRoute
   '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
@@ -3357,6 +3365,7 @@ export interface FileRoutesById {
   '/api/voice/status': typeof ApiVoiceStatusRoute
   '/api/webhooks/resend': typeof ApiWebhooksResendRoute
   '/daycare/$city/$age': typeof DaycareCityAgeRoute
+  '/legal/$country/$doc': typeof LegalCountryDocRoute
   '/daycare/city/$city': typeof DaycareCityCityRoute
   '/daycares_/$city_/$age': typeof DaycaresCityAgeRoute
   '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
@@ -3738,6 +3747,7 @@ export interface FileRouteTypes {
     | '/api/voice/status'
     | '/api/webhooks/resend'
     | '/daycare/$city/$age'
+    | '/legal/$country/$doc'
     | '/daycare/city/$city'
     | '/daycares/$city/$age'
     | '/fr/background-checks/$code'
@@ -4115,6 +4125,7 @@ export interface FileRouteTypes {
     | '/api/voice/status'
     | '/api/webhooks/resend'
     | '/daycare/$city/$age'
+    | '/legal/$country/$doc'
     | '/daycare/city/$city'
     | '/daycares/$city/$age'
     | '/fr/background-checks/$code'
@@ -4494,6 +4505,7 @@ export interface FileRouteTypes {
     | '/api/voice/status'
     | '/api/webhooks/resend'
     | '/daycare/$city/$age'
+    | '/legal/$country/$doc'
     | '/daycare/city/$city'
     | '/daycares_/$city_/$age'
     | '/fr/background-checks/$code'
@@ -4789,6 +4801,7 @@ export interface RootRouteChildren {
   ApiVoiceStatusRoute: typeof ApiVoiceStatusRoute
   ApiWebhooksResendRoute: typeof ApiWebhooksResendRoute
   DaycareCityAgeRoute: typeof DaycareCityAgeRoute
+  LegalCountryDocRoute: typeof LegalCountryDocRoute
   DaycareCityCityRoute: typeof DaycareCityCityRoute
   DaycaresCityAgeRoute: typeof DaycaresCityAgeRoute
   ApiContractsIdPdfRoute: typeof ApiContractsIdPdfRoute
@@ -7038,6 +7051,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DaycareCityAgeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/$country/$doc': {
+      id: '/legal/$country/$doc'
+      path: '/legal/$country/$doc'
+      fullPath: '/legal/$country/$doc'
+      preLoaderRoute: typeof LegalCountryDocRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/daycare/city/$city': {
       id: '/daycare/city/$city'
       path: '/daycare/city/$city'
@@ -8144,6 +8164,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceStatusRoute: ApiVoiceStatusRoute,
   ApiWebhooksResendRoute: ApiWebhooksResendRoute,
   DaycareCityAgeRoute: DaycareCityAgeRoute,
+  LegalCountryDocRoute: LegalCountryDocRoute,
   DaycareCityCityRoute: DaycareCityCityRoute,
   DaycaresCityAgeRoute: DaycaresCityAgeRoute,
   ApiContractsIdPdfRoute: ApiContractsIdPdfRoute,

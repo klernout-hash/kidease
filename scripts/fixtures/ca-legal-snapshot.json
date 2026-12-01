@@ -1,0 +1,40 @@
+{
+  "note": "Canadian legal copy as of origin/main 8f84d02a. A change here must be a deliberate, reviewed Canadian legal update.",
+  "docs": {
+    "terms.en": {
+      "sha256": "d0df8aab7443d9d52ab14cf2be74333ca83c2a11bebbc7752fa3543234676706",
+      "bytes": 10948
+    },
+    "terms.fr": {
+      "sha256": "32ede265cd48148a818ecfb95e7cbb33dc1391259809f2add8ee8a8989a2ad66",
+      "bytes": 12392
+    },
+    "privacy.en": {
+      "sha256": "996131bab1936878dd1eb4f0accc9e2c2f3d104e666a9811925ee76d566e7d26",
+      "bytes": 30887
+    },
+    "privacy.fr": {
+      "sha256": "c08a07c7398cfa38926ae877067e42cb77c77629e4cfdeb876cafbe9e465343a",
+      "bytes": 33808
+    },
+    "cookies.en": {
+      "sha256": "7478cef13785a962dec0ffc88dbf767522822b4d09990b548ceb1c4e9aa5e4b2",
+      "bytes": 5282
+    },
+    "cookies.fr": {
+      "sha256": "13445a358072efd3fc370b57e8430a7eaa771f47b663bbf9d16b62fc3f1575a1",
+      "bytes": 5747
+    }
+  },
+  "sources": {
+    "src/lib/legal-copy.ts": "f930ae38ad480ee72d1dae0155b91572c7087dd4828841a27b8b89ba10ef6da3",
+    "src/lib/legal-copy-v2.ts": "0fe33ece33960c5a4196359ed0ada8bbb8b8a5780cd5e11f054aafbef227adf8",
+    "src/lib/sms-legal.ts": "7ee36f24480112c3d1e77e7d5d6bc779e086b999e3bb35957d085d8faa13d457",
+    "src/routes/terms.tsx": "54d7d204745670e47344e8c7925fdcba819f23a7b0ee877b96e0d104366cabed",
+    "src/routes/privacy.tsx": "ea9b4125bb4fb3b2bbb2350d6765d292e6136cfb32b8cd5ca68dc059b24aea92",
+    "src/routes/cookies.tsx": "e4f0c6444da20ab3023a90d25edc3fbca9a68ad933ea29bfc486f09711776290",
+    "src/routes/fr.terms.tsx": "13a9c7e6fc1332b2c097b4fe28657d918a7910a1f8aeefc4fa91e30998e43c1c",
+    "src/routes/fr.privacy.tsx": "99ac32093a466076770d61ec544f44b212a5f860f24d77605077c3127e4e2ebf",
+    "src/routes/fr.cookies.tsx": "5141ded063410d697f2867839a30c27f11943d7085307b51c03e9449ef302462"
+  }
+}

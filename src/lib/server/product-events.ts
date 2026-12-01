@@ -1,4 +1,9 @@
-import { productEventsServerEnabled, sanitizeProductProperties, type ProductEventName } from "@/lib/product-events";
+import {
+  productEventsServerEnabled,
+  sanitizeProductProperties,
+  type ProductEventContext,
+  type ProductEventName,
+} from "@/lib/product-events";
 
 /**
  * Server events. No-ops when the flag is off or the public project key is missing.
@@ -8,9 +13,10 @@ export async function captureServerProductEvent(
   event: ProductEventName,
   properties: Record<string, unknown> = {},
   distinctId = "kidease-server",
+  context: ProductEventContext = {},
 ): Promise<void> {
   if (!productEventsServerEnabled()) return;
-  const clean = sanitizeProductProperties(event, properties);
+  const clean = sanitizeProductProperties(event, properties, context);
   if (!clean) return;
   const key = String(process.env.VITE_PUBLIC_POSTHOG_KEY || process.env.POSTHOG_FLAGS_KEY || "").trim();
   if (!key || key.length < 8) return;

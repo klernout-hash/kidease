@@ -10,6 +10,7 @@ import { envFlagOn, envFlagSet } from "./flags.ts";
 import { dropEmptyExceptionEvent, shouldCaptureException } from "./posthog-errors.ts";
 import { isNative } from "./native.ts";
 import { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from "./posthog-proxy.ts";
+import { childDataPolicyFor, trackingAllowedOnSurface } from "./jurisdictions/child-data.ts";
 
 export { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from "./posthog-proxy.ts";
 
@@ -134,6 +135,10 @@ export type SessionReplayGateInput = {
   env?: EnvMap;
   /** Live only when FEATURE_POSTHOG_ERRORS_LIVE is on. Default off. */
   captureExceptions?: boolean;
+  /** The screen shows a child record. Unset = today's behaviour. */
+  childSurface?: boolean;
+  /** Jurisdiction of that child record (listing or user country). Unset = Canada. */
+  country?: string | null;
 };
 
 /**
@@ -144,6 +149,9 @@ export type SessionReplayGateInput = {
  * on both surfaces — unset is not a yes.
  */
 export function sessionReplayEnabled(input: SessionReplayGateInput = {}): boolean {
+  if (input.childSurface && !trackingAllowedOnSurface(childDataPolicyFor(input.country), { childSurface: true })) {
+    return false;
+  }
   const env = input.env ?? viteEnv();
   if (envFlagSet(env[POSTHOG_REPLAY_ENV]) && !envFlagOn(env[POSTHOG_REPLAY_ENV])) {
     return false;

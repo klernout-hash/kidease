@@ -22,6 +22,7 @@
 
 import { catalogueNameKey, cataloguePlaceKey } from "./catalog-match.ts";
 import { classifyFacilityType } from "./facility-type.ts";
+import { marketHasSubsidyBadges } from "./jurisdictions/market.ts";
 import subsidyYes from "./data/subsidy-yes.json" with { type: "json" };
 
 export const MB_FUNDED_10_DAY = "mb-10-day" as const;
@@ -118,6 +119,8 @@ type SubsidyInput = {
   ageMaxMonths?: number | null;
   feeConfirmed?: boolean | null;
   feeProgram?: string | null;
+  /** Listing address country. Absent = Canada (every listing today). */
+  country?: string | null;
 };
 
 function tenDay(
@@ -201,6 +204,8 @@ export function hasConfirmedFeeLine(d: {
  * New Brunswick, and Nova Scotia stay blank until a high-confidence flag exists.
  */
 export function listingSubsidy(d: SubsidyInput): ListingSubsidy | null {
+  // Market isolation: Canadian programme pills only ever show on Canadian listings.
+  if (!marketHasSubsidyBadges(d.country)) return null;
   const stored = confirmedStoredFeeProgram(d);
   if (stored === "mb-10-day") {
     return subsidyFact(

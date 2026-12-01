@@ -4,6 +4,10 @@
  */
 import { envFlagOn, envFlagSet } from "./flags.ts";
 import { productEventsEnabled, type EnvMap } from "./features.ts";
+import { applyChildAnalyticsPolicy, childDataPolicyFor } from "./jurisdictions/child-data.ts";
+
+/** Where the event happened. `country` = the listing's or user's jurisdiction. Unset = Canada. */
+export type ProductEventContext = { country?: string | null };
 
 export const PRODUCT_EVENTS = [
   "signup_started",
@@ -96,8 +100,13 @@ export function provinceCode(value: unknown): string | undefined {
 export function sanitizeProductProperties(
   event: string,
   properties: Record<string, unknown> | undefined,
+  context: ProductEventContext = {},
 ): Record<string, string> | null {
   if (!isProductEvent(event)) return null;
+  // Children's-data rules (India: no analytics on child records). Canada passes through.
+  const allowed = applyChildAnalyticsPolicy(childDataPolicyFor(context.country), event, properties || {});
+  if (!allowed) return null;
+  properties = allowed;
   const out: Record<string, string> = {};
   for (const [key, raw] of Object.entries(properties || {})) {
     if (!ALLOWED_KEYS.has(key)) continue;

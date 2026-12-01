@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
 import { localeLine } from "@/lib/french-type";
@@ -11,7 +12,7 @@ function line(locale: string, text: string) {
   return localeLine(locale, text);
 }
 
-function Block({ block, locale }: { block: LegalBlock; locale: string }) {
+export function Block({ block, locale }: { block: LegalBlock; locale: string }) {
   if (block.type === "p") {
     return <p className="mt-2 text-sm leading-6 text-muted">{line(locale, block.text)}</p>;
   }
@@ -87,11 +88,12 @@ function Block({ block, locale }: { block: LegalBlock; locale: string }) {
   );
 }
 
-export function LegalPage({ doc }: { doc: LegalDoc }) {
+export function LegalPage({ doc, banner }: { doc: LegalDoc; banner?: ReactNode }) {
   const { t, locale } = useCopy();
   return (
     <Shell>
       <main className="ke-gutter mx-auto w-full min-w-0 max-w-2xl py-10 md:py-14" data-ke="legal-page">
+        {banner ?? null}
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-subtle">{line(locale, doc.kicker)}</p>
         <h1 className="mt-2 font-display text-3xl md:text-4xl">{line(locale, doc.title)}</h1>
         <p className="mt-2 text-sm text-subtle">{line(locale, doc.updated)}</p>

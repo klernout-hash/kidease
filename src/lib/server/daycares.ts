@@ -39,6 +39,8 @@ import { overlayPriority } from "./promos";
 import { featuredCentreIdsInLock, featuredCentreIdsInLockResult, overlayFeaturedCity } from "@/lib/server/provider-entitlements";
 import { compareWithPaidPins, sortFeaturedCityAfterPriority } from "@/lib/provider-entitlements";
 import { sponsoredPinsFirst } from "@/lib/sponsored-flag";
+import { DEFAULT_COUNTRY } from "@/lib/jurisdictions/registry";
+import { scopeToMarket } from "@/lib/jurisdictions/market";
 import { collapseAdjacentDuplicates, withJunkLast } from "@/lib/search-result-quality";
 import { parseSearchSort } from "@/lib/search-sort";
 import { compareSmartMatchOrNearest, whyForListing, type RankAge, type SmartMatchQuery } from "@/lib/ranking/score";
@@ -700,6 +702,10 @@ async function runSearch(data: SearchInput): Promise<SearchCandidates> {
     cards = cards.map((card) => ({ ...card, parentFitChips: parentFitScore(fitListing(card), fit).chips }));
   }
   cards = collapseAdjacentDuplicates(cards);
+  // Market isolation: one market per result set. Every listing today is Canadian,
+  // so this returns the same array. The market comes from searchMarket() once a
+  // second country is switched on (docs/jurisdictions.md).
+  cards = scopeToMarket(cards, DEFAULT_COUNTRY);
   const rankingV2 = rankingV2Enabled();
   if (rankingV2) cards = excludeRankingV2(cards, true);
   const pinsOn = sponsoredPinsFirst();
