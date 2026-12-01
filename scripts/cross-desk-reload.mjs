@@ -230,7 +230,13 @@ try {
 
   await browser.close();
 } finally {
-  if (child) child.kill();
+  if (child) {
+    child.kill();
+    // Piped output must not keep this process alive after the server is told to stop.
+    child.stdout?.destroy();
+    child.stderr?.destroy();
+    child.unref();
+  }
 }
 
 const failed = results.filter((row) => !row.ok);
