@@ -30,6 +30,27 @@ export function loopbackHost(host: string): boolean {
   return /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(first);
 }
 
+const FORWARDING_HEADERS = [
+  "forwarded",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-real-ip",
+  "x-vercel-forwarded-for",
+  "cf-connecting-ip",
+] as const;
+
+/** A proxy (or a caller posing as one) is in front. Loopback fixtures never run behind one. */
+export function forwardedRequest(headers: { has(name: string): boolean }): boolean {
+  return FORWARDING_HEADERS.some((name) => headers.has(name));
+}
+
+/** Vercel and its Lambda runtime. Loopback fixtures never run on a deployment. */
+export function deployedRuntime(
+  env: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env,
+): boolean {
+  return Boolean(env.VERCEL || env.VERCEL_ENV || env.VERCEL_REGION || env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
 export function e2eChromeFromRequest(input: {
   fixtureEnabled: boolean;
   host: string;
