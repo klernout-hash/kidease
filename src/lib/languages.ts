@@ -53,7 +53,7 @@ export const LANGUAGES: readonly {
 ];
 
 /** Official languages, the other eight mother tongues, and shipped Indian languages offered in the picker. Missing strings stay English. */
-export const SHIPPED_LOCALES = ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi"] as const;
+export const SHIPPED_LOCALES = ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi", "ks"] as const;
 export type ShippedLocale = (typeof SHIPPED_LOCALES)[number];
 
 /**
@@ -75,7 +75,6 @@ export const PENDING_LOCALES = [
   "as",
   "brx",
   "doi",
-  "ks",
   "kok",
   "mai",
   "mni",

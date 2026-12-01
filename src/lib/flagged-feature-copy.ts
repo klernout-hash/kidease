@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const ks: FeatureCopy = {
+  spotsTitle: "خٲلی جایہِ",
+  spotsLead: "کٲنسہِ اکِس عمرِ گروپس خٲطرٕ کوتاہ جایہِ خٲلی چھےٚ، پوسٹ کٔرِو۔ یِمو خاندانو یہِ سینٹر محفوظ کوٚر یا ویٹ لسٹس منٛز شٲمِل گٔیہِ، تِم ہیٚکن پَہلےٚ آن الرٹن ہِنٛدِ ذریعہٕ یُہ زانِتھ۔",
+  spotsAge: "عمرِ گروپ",
+  spotsCount: "خٲلی جایہِ",
+  spotsPost: "خٲلی جایہِ پوسٹ کٔرِو",
+  spotsPosted: "خٲلی جایہِ محفوظ گٔیہِ۔",
+  spotsOffer: "اَگلِس خاندانس پیش کٔرِو",
+  spotsOff: "عمرِ مطٲبق خٲلی جایہِ چھےٚ بنٛد۔",
+  infant: "شیر خوار",
+  toddler: "لۄکٹ شُر",
+  preschool: "پری سکوٗل",
+  centre: "سینٹر",
+  help: "مدد",
+  checkTitle: "آمد تہٕ روانگی",
+  checkLead: "یِنُک یا نِنُک وَقت محفوظ کٔرِو۔ اگر والدینو نِنن وٲلین ہِنٛدۍ ناو پَہلےٚ دِتۍ چھِ، دروازس پیٹھ انسان پَزِ تمہِ لسٹہِ منٛز آسُن۔",
+  checkIn: "آمد درج کٔرِو",
+  checkOut: "روانگی درج کٔرِو",
+  pickup: "نِنن وول انسان",
+  checkSaved: "محفوظ گوو۔",
+  checkEmpty: "یتھ اکاؤنٹس پیٹھ چھُنہٕ وۄنۍ تام کانٛہہ داخل شُر۔",
+  checkHistory: "آمدُک ریکارڈ",
+  checkHistoryLead: "تِم وَقت یِم یتھ سینٹرن تُہٕنِس شُرِس خٲطرٕ محفوظ کٔرۍ۔",
+  checkNone: "وۄنۍ تام کانٛہہ آمد درج نہٕ۔",
+  arrived: "واتیوو",
+  left: "نِنہٕ آمُت",
+  inboxNoThread: "یتھ درخواستہِ ہٕنز چھےٚ نہٕ وۄنۍ تام کانٛہہ گفتگو۔ درخواستہٕ کھولِو۔",
+  inboxSeeRequests: "درخواستہٕ وُچھِو",
+  taxTitle: "ٹیکس رسید",
+  taxLead: "KidEase چھُ اکِس ؤرِیُک ادا شُدہٕ بِل جمع کران۔ یہِ چھُنہٕ پانہٕ کانٛہہ فیس بناوان۔",
+  taxYear: "ؤری",
+  taxEmpty: "یتھ ؤرِیٚس کانٛہہ ادا شُدہٕ بِل نہٕ۔",
+  taxUnavailable: "أسؠ ہیٚوٚک نہٕ ادا شُدہٕ بِل پٔرِتھ۔ دوبارٕ کوشش کٔرِو۔",
+  taxTooMany: "یتہِ جمع کرنہٕ خٲطرٕ چھِ ادا شُدہٕ بِل واریاہ زیادٕ۔",
+  taxAmount: "KidEase منٛز ادا شُدہٕ",
+  taxPeriod: "مدت",
+  taxBills: "ادا شُدہٕ بِل",
+  taxChild: "شُر",
+  taxChildMissing: "یِمن بِلن پیٹھ چھُنہٕ شُرِس ہُند ناو۔",
+  taxCentre: "سینٹر",
+  taxDownloadOntario: "اونٹاریو رسید ڈاؤن لوڈ کٔرِو",
+  taxDownloadFederal: "وفٲقی رسید ڈاؤن لوڈ کٔرِو",
+  taxDownloadRl24: "کیوبیک RL-24 ڈاؤن لوڈ کٔرِو",
+  taxSaved: "رسید گٔیہِ ڈاؤن لوڈ۔",
+  taxNone: "یہِ رسید چھےٚ نہٕ تیار۔ کانٛہہ کُل پیمنٹ چھُنہٕ۔",
+  taxNote: "خٲلی قطارٕ چھےٚ تِم حقیقت یِم سانہِ نِش چھِنہٕ۔ KidEase چھُنہٕ ٹیکس کریڈٹ طے کران۔",
+  taxReceiptFor: "رسید یِمن خٲطرٕ",
+  taxDays: "ریکارڈس پیٹھ نگہداشتہِ ہِنٛدۍ دۄہ",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, ks };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

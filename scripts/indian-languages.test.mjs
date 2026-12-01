@@ -142,6 +142,35 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Kashmiri ships right to left in Perso-Arabic script, like Arabic", () => {
+  assert.equal(isShippedLocale("ks"), true);
+  assert.equal(isExtraLocale("ks"), true);
+  assert.equal(PENDING_LOCALES.includes("ks"), false);
+  assert.equal(localeFromPreference("ks"), "ks");
+  assert.equal(localeTag("ks"), "ks-CA");
+  assert.equal(isRtl("ks"), true);
+  const html = fakeDocument();
+  try {
+    applyDocumentLocale("ks");
+    assert.equal(html.lang, "ks-CA");
+    assert.equal(html.dir, "rtl");
+  } finally {
+    delete globalThis.document;
+  }
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/ks.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  for (const [key, value] of Object.entries(pack)) {
+    // Kashmiri/Urdu letters (ی ک ہ), not the Arabic look-alikes (ي ك ه ى); Latin digits; no Devanagari.
+    assert.doesNotMatch(value, /[يكهى]/, `ks.${key} uses an Arabic look-alike letter`);
+    assert.doesNotMatch(value, /[٠-٩۰-۹]/, `ks.${key} uses non-Latin digits`);
+    assert.doesNotMatch(value, /[ऀ-ॿ]/, `ks.${key} uses Devanagari`);
+  }
+  // Kashmiri vowel letters and marks (ٲ ۄ ؠ ٕ …) set it apart from Urdu.
+  assert.match(Object.values(pack).join(""), /[ؠٲۄٕ]/);
+  assert.match(pack.deleteAccountType, /DELETE/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
