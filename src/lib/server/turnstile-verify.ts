@@ -170,15 +170,9 @@ export async function verifyTurnstileResponse(input: {
   const mode = input.mode;
   if (mode === "off") return { ok: true, skipped: true };
   const trimmed = (input.token || "").trim();
-  if (!trimmed) {
-    if (mode === "enforce") return { ok: false, skipped: false, errorCodes: ["missing-input-response"] };
-    return { ok: true, skipped: true };
-  }
+  if (!trimmed) return { ok: false, skipped: false, errorCodes: ["missing-input-response"] };
   const secret = (input.secret || "").trim();
-  if (!secret) {
-    if (mode === "enforce") return { ok: false, skipped: false, errorCodes: ["missing-input-secret"] };
-    return { ok: true, skipped: true };
-  }
+  if (!secret) return { ok: false, skipped: false, errorCodes: ["missing-input-secret"] };
 
   const now = input.now ?? Date.now();
   const key = await turnstileIdempotencyKey(trimmed);
@@ -208,8 +202,7 @@ export async function verifyTurnstileResponse(input: {
     if (accepted && accepted > now && codes.includes("timeout-or-duplicate")) {
       return { ok: true, skipped: false, cached: true, errorCodes: codes };
     }
-    if (mode === "enforce") return { ok: false, skipped: false, errorCodes: codes };
-    return { ok: true, skipped: true, errorCodes: codes };
+    return { ok: false, skipped: false, errorCodes: codes };
   } finally {
     if (!pending) inFlight.delete(key);
   }
