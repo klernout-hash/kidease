@@ -186,19 +186,23 @@ export async function deliverNotice(input: {
     await logNotice({ feature: input.feature, userId: input.userId, channel, mode, body: input.body });
   }
   if (plan.mode !== "live") return plan;
+  // Every notice title is in the recipient's own language (EN/FR).
+  const { localizedNoticeTitle } = await import("@/lib/role-notice-titles");
+  const recipientLocale = await accountLocale(input.userId, input.province);
+  const title = localizedNoticeTitle(input.title, recipientLocale);
   if (plan.channels.includes("in_app")) {
     await inbox({
       userId: input.userId,
       role: input.role,
       feature: input.feature,
-      title: input.title,
+      title,
       body: input.body,
       href: input.href,
       senderUserId: input.senderUserId ?? null,
     });
   }
   const wantsMessage = plan.channels.includes("email") || plan.channels.includes("sms");
-  const locale = wantsMessage ? await accountLocale(input.userId, input.province) : "en";
+  const locale = recipientLocale;
   const composed = wantsMessage && input.compose ? input.compose(locale) : {};
   if (plan.channels.includes("email")) {
     const email = await accountEmail(input.userId);
@@ -209,12 +213,12 @@ export async function deliverNotice(input: {
         const origin = (process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://www.kidease.ca").replace(/\/$/, "");
         const ctaHref = input.href.startsWith("http") ? input.href : `${origin}${input.href.startsWith("/") ? input.href : `/${input.href}`}`;
         const fr = locale === "fr";
-        const subject = (composed.email?.subject || input.title).slice(0, 140);
+        const subject = (composed.email?.subject || title).slice(0, 140);
         const branded =
           composed.email?.branded ??
           brandedNotice({
             locale,
-            heading: input.title.slice(0, 140),
+            heading: title.slice(0, 140),
             text: input.body,
             greeting: fr ? "Bonjour," : "Hi there,",
             cta: /^https:\/\//i.test(ctaHref) ? { label: fr ? "Ouvrir dans KidEase" : "Open in KidEase", href: ctaHref } : undefined,

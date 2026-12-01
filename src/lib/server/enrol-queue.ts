@@ -129,9 +129,9 @@ export const listDaycareIncoming = createServerFn({ method: "GET" })
       .map((r) => mapRequest(r, r.child_id ? byId.get(r.child_id) ?? null : null));
     const { decorateCentreRequests } = await import("@/lib/server/child-portfolio");
     const decorated = await decorateCentreRequests(sql, mapped);
-    const { healthAccessDecision } = await import("@/lib/server/second-factor");
-    const gate = await healthAccessDecision(context.userId, "provider");
-    return gate.redact ? decorated.map((row) => hideHealthText(row)) : decorated;
+    const { providerHealthDaycareIds } = await import("@/lib/server/centre-access");
+    const healthCentres = new Set(decorated.length ? await providerHealthDaycareIds(sql, context.userId) : []);
+    return decorated.map((row) => (healthCentres.has(row.daycareId) ? row : hideHealthText(row)));
   });
 
 export const decideParentRequest = createServerFn({ method: "POST" })

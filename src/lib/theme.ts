@@ -10,6 +10,20 @@ export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
  */
 export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
 
+/**
+ * Dark mode is not finished: many surfaces are still hard-coded light, so text
+ * tokens flip to light-on-light (Kyle's iPhone, 2026-12-01). Until every desk
+ * passes scripts/dark-mode-audit.mjs, the app paints Light only and Appearance
+ * hides Dark and System. A saved Dark / System choice is kept, not erased, and
+ * comes back when this is true. Keep public/theme-boot.js (DARK_READY) in step.
+ */
+export const DARK_MODE_READY: boolean = false;
+
+/** The preference the app paints: the saved one, or Light while dark is off. */
+export function shownThemePreference(preference: ThemePreference): ThemePreference {
+  return DARK_MODE_READY ? preference : "light";
+}
+
 /** Brand navy — matches the existing theme-color meta. */
 export const THEME_COLOR_LIGHT = "#1A3790";
 /** Header / page background in dark appearance. */
@@ -51,6 +65,18 @@ export function readStoredThemePreference(): ThemePreference | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Kyle 2026-11-28: Light by default. 0076 stored 'system' on every profile as a
+ * column default, so 'system' only counts when the person saved it in
+ * Appearance (theme_chosen_at, 0242). Otherwise the account is Light.
+ */
+export function accountThemePreference(theme: string | null | undefined, chosenAt: unknown): ThemePreference | null {
+  if (!theme) return null;
+  const parsed = parseThemePreference(theme);
+  if (parsed === "system" && (chosenAt === null || chosenAt === undefined || chosenAt === "")) return "light";
+  return parsed;
 }
 
 /**

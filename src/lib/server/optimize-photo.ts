@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { listingStemFromSrc, shouldReplaceWithPerListingPlaceholder } from "../photo-honesty.ts";
 import { PHOTO_WIDTHS, canCfTransformBase, publicPhotoUrl, r2PublicBaseUrl } from "../photo.ts";
 import { listingSrcToR2Key, r2ReadOriginalsEnabled, sha256Hex } from "./r2.ts";
+import { visitorAddress } from "./visitor-address.ts";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOW = /^\/photos\/[a-z0-9/_-]+\.(jpe?g|png|webp|avif)$/i;
@@ -69,14 +70,29 @@ export async function encodePerListingPlaceholder(
 const imageBuckets = new Map<string, { count: number; start: number }>();
 
 function imageClient(headers: Headers): string {
-  return (
-    headers.get("cf-connecting-ip") ||
-    headers.get("x-real-ip") ||
-    headers.get("x-forwarded-for")?.split(",")[0] ||
-    "unknown"
-  )
-    .trim()
-    .slice(0, 64);
+  return visitorAddress(headers).slice(0, 64);
+}
+
+const ENCODE_CONCURRENCY = 4;
+const ENCODE_QUEUE_MAX = 64;
+let encodesRunning = 0;
+const encodeQueue: Array<() => void> = [];
+
+/** Bounds decode and encode work on one instance. Null means the queue is full. */
+async function withEncodeSlot<T>(work: () => Promise<T>): Promise<T | null> {
+  if (encodesRunning >= ENCODE_CONCURRENCY) {
+    if (encodeQueue.length >= ENCODE_QUEUE_MAX) return null;
+    await new Promise<void>((resolve) => encodeQueue.push(resolve));
+  } else {
+    encodesRunning += 1;
+  }
+  try {
+    return await work();
+  } finally {
+    const next = encodeQueue.shift();
+    if (next) next();
+    else encodesRunning -= 1;
+  }
 }
 
 export async function optimizePhoto(request: Request): Promise<Response> {
@@ -131,6 +147,17 @@ export async function optimizePhoto(request: Request): Promise<Response> {
     });
   }
 
+  const rendered = await withEncodeSlot(() => renderPhoto(request, src, width, format, cacheKey));
+  return rendered ?? new Response("busy", { status: 503, headers: { "retry-after": "5" } });
+}
+
+async function renderPhoto(
+  request: Request,
+  src: string,
+  width: number,
+  format: "avif" | "webp",
+  cacheKey: string,
+): Promise<Response> {
   const buf = await readListingOriginal(src, request);
   if (!buf || buf.byteLength > MAX_BYTES) {
     try {

@@ -14,6 +14,7 @@ import {
 } from "@/lib/compliance/incidents";
 import { caslSmsGranted, centreRow, logPractice, ownedCentreIds, readScope, sendComplianceEmail, sendComplianceSms, sqlClient } from "@/lib/server/compliance-common";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
+import { ENROLLED_BOOKING_STATUSES } from "@/lib/review-gate";
 import { requireAdmin } from "@/lib/server/roles";
 
 const ZONE: Record<string, string> = {
@@ -70,7 +71,10 @@ export const loadCentreIncidents = createServerFn({ method: "GET" })
 
 export const saveIncident = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { daycareId?: string; kind?: string; summary?: string; childLabel?: string; parentUserId?: string }) => input)
+  .validator(
+    (input: { daycareId?: string; kind?: string; summary?: string; childLabel?: string; bookingId?: string; childId?: string; parentUserId?: string }) =>
+      input,
+  )
   .handler(async ({ context, data }) => {
     const { blockViewAsSideEffect } = await import("@/lib/view-as-public");
     blockViewAsSideEffect("write");
@@ -88,14 +92,38 @@ export const saveIncident = createServerFn({ method: "POST" })
     if (!centre) return { ok: false as const, reason: "centre" };
     const id = nid("inc");
     const childLabel = String(data.childLabel || "").trim().slice(0, 80) || null;
+    const bookingId = String(data.bookingId || "").trim() || null;
+    const childId = String(data.childId || "").trim() || null;
     const parentUserId = String(data.parentUserId || "").trim() || null;
-    await sql`
-      insert into serious_incidents (
-        id, daycare_id, province, kind, summary, child_label, parent_user_id, aware_at, created_by
-      ) values (
-        ${id}, ${daycareId}, ${centre.province}, ${kind}, ${summary}, ${childLabel}, ${parentUserId}, now(), ${context.userId}
-      )
-    `;
+    if (!bookingId) {
+      // Without an enrolment there is no family to notify, so a family id alone is refused.
+      if (parentUserId || childId) return { ok: false as const, reason: "family" };
+      await sql`
+        insert into serious_incidents (
+          id, daycare_id, province, kind, summary, child_label, parent_user_id, aware_at, created_by
+        ) values (
+          ${id}, ${daycareId}, ${centre.province}, ${kind}, ${summary}, ${childLabel}, ${null}, now(), ${context.userId}
+        )
+      `;
+    } else {
+      // The family comes from the enrolled booking at this centre, read in the same statement as the insert.
+      const [accepted, active] = ENROLLED_BOOKING_STATUSES;
+      const saved = await sql<{ id: string }>`
+        insert into serious_incidents (
+          id, daycare_id, province, kind, summary, child_label, parent_user_id, aware_at, created_by
+        )
+        select ${id}, b.daycare_id, ${centre.province}, ${kind}, ${summary}, ${childLabel}, b.user_id, now(), ${context.userId}
+        from bookings b
+        where b.id = ${bookingId}
+          and b.daycare_id = ${daycareId}
+          and b.status in (${accepted}, ${active})
+          and b.user_id is not null
+          and (${parentUserId}::text is null or b.user_id = ${parentUserId}::text)
+          and (${childId}::text is null or b.child_id = ${childId}::text)
+        returning id
+      `;
+      if (!saved.length) return { ok: false as const, reason: "family" };
+    }
     logPractice("FEATURE_INCIDENTS", { action: "saved", incidentId: id, province: centre.province, kind, mode });
     return { ok: true as const, id };
   });

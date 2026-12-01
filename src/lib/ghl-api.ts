@@ -22,6 +22,7 @@ import {
 } from "./ghl-intake.ts";
 import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { isStoreReviewerEmail, logStoreReviewerSignupSkip } from "./reviewer-accounts.ts";
+import { ghlPayloadLeaks } from "./notification-routing.ts";
 import { runtimeProcessEnv, type EnvMap } from "./runtime-env.ts";
 
 export const GHL_API_BASE = "https://services.leadconnectorhq.com";
@@ -234,6 +235,24 @@ function duplicateOpportunity(status: number, json: unknown): boolean {
   return /already|duplicate|exist/.test(text);
 }
 
+/**
+ * GHL is KidEase's company CRM only. Message content and child data never go
+ * there: any such key is dropped before the request leaves (defence in depth;
+ * no caller sends one today).
+ */
+export function ghlSafeBody(body: Record<string, unknown>): Record<string, unknown> {
+  if (!ghlPayloadLeaks(body).length) return body;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(body)) {
+    if (ghlPayloadLeaks({ [key]: null }).length) continue;
+    out[key] =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? ghlSafeBody(value as Record<string, unknown>)
+        : value;
+  }
+  return out;
+}
+
 export async function ghlRequest(input: {
   token: string;
   url: string;
@@ -255,7 +274,7 @@ export async function ghlRequest(input: {
           "Content-Type": "application/json",
           "User-Agent": GHL_API_USER_AGENT,
         },
-        body: input.body ? JSON.stringify(input.body) : undefined,
+        body: input.body ? JSON.stringify(ghlSafeBody(input.body)) : undefined,
         signal: AbortSignal.timeout(GHL_API_TIMEOUT_MS),
       });
       const json = await readJson(res);

@@ -1,6 +1,7 @@
 import { tourStatusToLead } from "@/lib/lead-requests";
 import { notifyThreadParty } from "@/lib/server/notify";
-import { listCentreOwnerEmails } from "@/lib/server/thread-access";
+import { listCentreRecipients, recipientLocaleFor } from "@/lib/server/thread-access";
+import { tx, type CopyKey } from "@/lib/copy";
 import type { getSql } from "@/lib/db";
 import type { AlertDispatchResult } from "@/lib/server/alert-dispatch";
 
@@ -81,7 +82,27 @@ async function tourParent(sql: Sql, userId: string, errors: string[]) {
   };
 }
 
-/** Resend/SendGrid and existing push gates. Only this tour's alert is dispatched. */
+export type TourSubjectKind = "confirmed" | "declined" | "moved" | "cancelled" | "expired" | "reminder";
+
+const TOUR_SUBJECT_KEYS: Record<TourSubjectKind, CopyKey> = {
+  confirmed: "tourMailConfirmed",
+  declined: "tourMailDeclined",
+  moved: "tourMailMoved",
+  cancelled: "tourMailCancelled",
+  expired: "tourMailExpired",
+  reminder: "tourMailReminder",
+};
+
+/** Tour status subject in the recipient's language. */
+export function tourMailSubject(kind: TourSubjectKind, centre: string, locale: "en" | "fr"): string {
+  return tx(locale, TOUR_SUBJECT_KEYS[kind]).replaceAll("{name}", centre).slice(0, 160);
+}
+
+/**
+ * Resend/SendGrid and existing push gates. Only this tour's alert is dispatched.
+ * Recipients: the parent, the owners, and staff/managers with the requests
+ * grant. The person who clicked (actorUserId) is never told about their own action.
+ */
 export async function notifyTourParties(
   sql: Sql,
   input: {
@@ -92,8 +113,11 @@ export async function notifyTourParties(
     parentEmail?: string | null;
     parentName?: string | null;
     subject: string;
+    /** Localized subject per recipient. Falls back to `subject`. */
+    subjectKind?: TourSubjectKind;
     preview: string;
     now?: Date;
+    actorUserId?: string | null;
   },
 ): Promise<TourEffectResult & { mail: string[]; alerts: AlertDispatchResult[] }> {
   const errors: string[] = [];
@@ -103,23 +127,33 @@ export async function notifyTourParties(
   const parent = input.parentUserId.startsWith("guest:")
     ? { email: input.parentEmail ?? null, name: input.parentName ?? null }
     : await tourParent(sql, input.parentUserId, errors);
-  // Keep the shared owner recipient policy, but observe failures it otherwise hides.
+  // Shared centre recipient policy (owners + granted staff), with failures observed.
   const ownerSql = ((parts: TemplateStringsArray, ...values: unknown[]) =>
     sql(parts, ...values).catch((error: unknown) => {
-      errors.push("tour_owner_lookup_failed");
+      // Only the owner read is load-bearing; a missing staff table is not a failure.
+      if (parts.join("").includes("provider_daycares")) errors.push("tour_owner_lookup_failed");
       throw error;
     })) as Sql;
-  const owners = await listCentreOwnerEmails(ownerSql, input.daycareId).catch(() => {
+  const owners = await listCentreRecipients(ownerSql, input.daycareId, {
+    area: "requests",
+    actorUserId: input.actorUserId,
+  }).catch(() => {
     errors.push("tour_owner_lookup_failed");
     return [];
   });
+  const subjectFor = (locale: "en" | "fr") =>
+    input.subjectKind ? tourMailSubject(input.subjectKind, input.daycareName, locale) : input.subject;
 
-  const sendMail = async (to: string | null | undefined, name: string | null | undefined) => {
+  const sendMail = async (
+    to: string | null | undefined,
+    name: string | null | undefined,
+    locale: "en" | "fr",
+  ) => {
     try {
       const result = await notifyThreadParty({
         to,
         name,
-        subject: input.subject,
+        subject: subjectFor(locale),
         preview: input.preview,
         threadUrl,
         daycareName: input.daycareName,
@@ -131,12 +165,15 @@ export async function notifyTourParties(
       errors.push("tour_mail_failed");
     }
   };
-  const sendAlert = async (userId: string, category: "tour" | "enquiry", href: string) => {
+  const sendAlert = async (userId: string, category: "tour" | "enquiry", href: string, locale: "en" | "fr") => {
     try {
       const { dispatchTourCustomerAlert } = await import("@/lib/server/alert-dispatch");
       const result = await dispatchTourCustomerAlert({
         userId,
         category,
+        tier: 3,
+        actorUserId: input.actorUserId,
+        locale,
         vars: { name: input.daycareName },
         href,
         dedupeKey: `tour:${input.conversationId}:${userId}:${input.subject}`.slice(0, 180),
@@ -151,17 +188,24 @@ export async function notifyTourParties(
     }
   };
 
-  await sendMail(parent.email || input.parentEmail, parent.name || input.parentName);
-  if (input.parentUserId && !input.parentUserId.startsWith("guest:")) {
-    await sendAlert(input.parentUserId, "tour", `/inbox/${input.conversationId}`);
+  const parentIsActor = Boolean(input.actorUserId) && input.actorUserId === input.parentUserId;
+  if (!parentIsActor) {
+    const parentLocale = input.parentUserId.startsWith("guest:")
+      ? "en"
+      : await recipientLocaleFor(sql, input.parentUserId).catch(() => "en" as const);
+    await sendMail(parent.email || input.parentEmail, parent.name || input.parentName, parentLocale);
+    if (input.parentUserId && !input.parentUserId.startsWith("guest:")) {
+      await sendAlert(input.parentUserId, "tour", `/inbox/${input.conversationId}`, parentLocale);
+    }
   }
   for (const owner of owners) {
-    await sendMail(owner.email, owner.name);
+    await sendMail(owner.email, owner.name, owner.locale);
     if (owner.userId)
       await sendAlert(
         owner.userId,
         "enquiry",
         `/inbox/${input.conversationId}?view=centre&detail=1`,
+        owner.locale,
       );
   }
   return { ok: errors.length === 0, errors: [...new Set(errors)], mail, alerts };

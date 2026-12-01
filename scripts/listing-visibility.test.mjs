@@ -325,11 +325,10 @@ test("publicListings drops the QA ghost from homepage / search / map payloads", 
   assert.equal(rows[0].slug, "bonnie-bairns-childcare-services-1");
 });
 
-test("Turnstile enforces only in Vercel production when both keys are set", () => {
-  assert.equal(turnstileMode({ siteKey: "", secretKey: "", production: true }), "off");
-  assert.equal(turnstileMode({ siteKey: "site", secretKey: "", production: true }), "off");
-  assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret", production: false }), "optional");
-  assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret", production: true }), "enforce");
+test("Turnstile enforces on every host when both keys are set", () => {
+  assert.equal(turnstileMode({ siteKey: "", secretKey: "" }), "off");
+  assert.equal(turnstileMode({ siteKey: "site", secretKey: "" }), "off");
+  assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret" }), "enforce");
 });
 
 test("nearby SQL excludes admin-only and test rows so map pins stay clean", () => {

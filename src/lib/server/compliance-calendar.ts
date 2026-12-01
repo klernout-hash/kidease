@@ -163,21 +163,30 @@ export async function runCalendarJob(now = new Date()) {
       delivery: plan.delivery,
       overdue: isOverdue(dueOn, today, false),
     });
-    if (plan.delivery === "send" && centre?.contact_email) {
-      const sent = await sendComplianceEmail({
-        to: centre.contact_email,
-        subject: "KidEase: a compliance date is coming up",
-        text: `A ${row.kind.replaceAll("_", " ")} date is in ${plan.day} days. Open your daycare desk to review it.`,
-        heading: "A compliance date is coming up",
-        cta: { label: "Review the date", href: "https://www.kidease.ca/centre-compliance" },
-        reason: "You get this because your centre has a compliance date saved on KidEase.",
-        aboutTestListing: isAdminOnlyListing({
-          name: centre.name,
-          slug: centre.slug,
-          visibility: centre.visibility,
-          isTest: centre.is_test,
-        }),
-      });
+    if (plan.delivery === "send" && centre) {
+      const { complianceDateMail } = await import("@/lib/compliance-mail-copy");
+      const { complianceRecipients } = await import("@/lib/server/compliance-common");
+      const people = await complianceRecipients(sql, centre);
+      let sent: "sent" | "logged_no_mailer" | "failed" = "failed";
+      for (const person of people) {
+        const copy = complianceDateMail(person.locale, { kind: row.kind, days: plan.day });
+        const result = await sendComplianceEmail({
+          to: person.email,
+          subject: copy.subject,
+          text: copy.text,
+          heading: copy.heading,
+          cta: { label: copy.cta, href: "https://www.kidease.ca/centre-compliance" },
+          reason: copy.reason,
+          locale: person.locale,
+          aboutTestListing: isAdminOnlyListing({
+            name: centre.name,
+            slug: centre.slug,
+            visibility: centre.visibility,
+            isTest: centre.is_test,
+          }),
+        });
+        if (result !== "failed") sent = result;
+      }
       if (sent === "sent") {
         await sql`update compliance_dates set reminded_day = ${plan.day} where id = ${row.id}`;
       }
