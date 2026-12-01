@@ -537,6 +537,7 @@
   "guestSignInReturn": "Tornerà a questa scheda dopo aver effettuato l'accesso.",
   "needSignInTour": "Acceda per prenotare una visita. Tornerà a questa scheda.",
   "needSignInSave": "Acceda o crei un account per salvare questo centro. Poi tornerà qui.",
+  "saveRetry": "Non è stato possibile salvare questo centro. Riprova.",
   "needSignInMessage": "Acceda per scrivere a questo centro. Poi tornerà qui.",
   "listingMissing": "Scheda non disponibile",
   "listingMissingLead": "Questo centro non è su KidEase, oppure il link non è aggiornato.",

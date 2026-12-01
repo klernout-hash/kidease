@@ -67,6 +67,8 @@ const en = {
   withdrawalOwnerEmpty: "No family has given notice.",
   withdrawalOwnerRow: "Last day {day}",
   withdrawalReasonLabel: "Reason",
+  withdrawalEnd: "End enrolment",
+  withdrawalEnded: "Enrolment ended.",
   withdrawalNoticeDays: "Your notice period",
   error: "Something went wrong. Try again.",
 };
@@ -143,6 +145,8 @@ const fr: PipelineCopy = {
   withdrawalOwnerEmpty: "Aucune famille n’a donné de préavis.",
   withdrawalOwnerRow: "Dernier jour {day}",
   withdrawalReasonLabel: "Raison",
+  withdrawalEnd: "Mettre fin à l’inscription",
+  withdrawalEnded: "Inscription terminée.",
   withdrawalNoticeDays: "Votre période de préavis",
   error: "Un problème est survenu. Réessayez.",
 };

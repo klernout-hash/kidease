@@ -11,7 +11,12 @@ import { clampTapTime } from "@/lib/centre-tools";
 import { childCheckinEnabled, centreToolIds, offlineQueueEnabled } from "@/lib/features";
 import { attendancePreviewEnabled, centreLocalDay } from "@/lib/attendance-handoff";
 import { parentAbsenceBody } from "@/lib/daily-care";
-import { listAccessibleDaycareIds, listOwnerOrManagerDaycareIds, loadCentreRole } from "./centre-access";
+import {
+  childFileDaycareIds,
+  listAccessibleDaycareIds,
+  listOwnerOrManagerDaycareIds,
+  loadCentreRole,
+} from "./centre-access";
 import {
   cancelParentAbsenceReport,
   commitCorrection,
@@ -94,7 +99,13 @@ export const listDoorRoster = createServerFn({ method: "GET" })
     const centres = await listAccessibleDaycareIds(sql, context.userId);
     if (!centres.length) return { enabled: true as const, children: [], events: [], headcount: 0, canCorrect: false };
     const roles = await Promise.all(centres.map((id) => loadCentreRole(sql, context.userId, id)));
-    const day = await readCentreDay(sql, { centreIds: centres, role: maxCentreRole(roles), now: new Date() });
+    const pickupCentreIds = await childFileDaycareIds(sql, context.userId);
+    const day = await readCentreDay(sql, {
+      centreIds: centres,
+      pickupCentreIds,
+      role: maxCentreRole(roles),
+      now: new Date(),
+    });
     return {
       enabled: true as const,
       headcount: day.headcount,
