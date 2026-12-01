@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+/**
+ * Server-rendered desks: who gets what in the first HTML.
+ *
+ * Runs against a loopback preview of the build in --root (default: this
+ * checkout). Seeds a parent and a daycare (loopback fixture), then fetches
+ * the raw server HTML (no JavaScript) as a guest, as the parent and as the
+ * daycare:
+ *   - the parent's own /parent HTML already contains the desk (signed-in
+ *     render, the parent's id) and the daycare's /provider HTML contains its centre;
+ *   - a guest gets no desk and no account data at all;
+ *   - the other role gets none of the first role's desk data;
+ *   - no session token is ever written into the HTML.
+ *
+ *   node scripts/desk-ssr-guard.mjs [--root path]
+ */
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import playwright from "playwright";
+import { assertLoopback, seed, startPreview } from "./loopback-preview.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const argv = process.argv.slice(2);
+const rootArg = argv.indexOf("--root") >= 0 ? argv[argv.indexOf("--root") + 1] : join(here, "..");
+const results = [];
+function check(label, ok, detail = "") {
+  results.push({ label, ok: Boolean(ok) });
+  console.log(`${ok ? "PASS" : "FAIL"} ${label}${detail ? ` — ${String(detail).slice(0, 300).replace(/\s+/g, " ")}` : ""}`);
+}
+
+async function html(context, base, path) {
+  const res = await context.request.get(`${base}${path}`, { maxRedirects: 0, timeout: 60000 });
+  const status = res.status();
+  const location = res.headers()["location"] || "";
+  const body = status >= 300 && status < 400 ? "" : await res.text();
+  return { status, location, body };
+}
+
+const preview = await startPreview(resolve(rootArg));
+const base = preview.base;
+assertLoopback(base);
+const browser = await playwright.chromium.launch({ headless: true, args: ["--no-sandbox"] });
+try {
+  const guestCtx = await browser.newContext();
+  const parentCtx = await browser.newContext();
+  const providerCtx = await browser.newContext();
+  await seed(parentCtx, base, { role: "parent", showcase: true, unlockHome: true });
+  await seed(providerCtx, base, { role: "provider", showcase: true });
+  const cookieValues = [...(await parentCtx.cookies()), ...(await providerCtx.cookies())]
+    .filter((c) => /session|token/i.test(c.name) && c.value.length > 12)
+    .map((c) => decodeURIComponent(c.value).split(".")[0]);
+
+  // Signed-in: the desk is in the first HTML.
+  const parentHome = await html(parentCtx, base, "/parent");
+  const parentId = (parentHome.body.match(/data-ke="parent-identity" data-user-id="([^"]+)"/) || [])[1] || "";
+  check("parent: /parent server HTML already contains the parent home", parentHome.status === 200 && /data-ke="parent-home-title"/.test(parentHome.body), `status=${parentHome.status}`);
+  check("parent: the desk is rendered for this parent", Boolean(parentId), parentId);
+  const today = await html(providerCtx, base, "/provider?desk=today");
+  check("daycare: /provider server HTML already contains the centre", today.status === 200 && /E2E Centre/.test(today.body) && !/data-ke="provider-today-loading"/.test(today.body), `status=${today.status}`);
+
+  // Guest: no desk, no account.
+  for (const path of ["/parent", "/provider?desk=today", "/fr/parent"]) {
+    const page = await html(guestCtx, base, path);
+    const leaked = /data-ke="parent-identity"|data-ke="parent-home-title"|Leo Parent|Patel family|@kidease\.test|"sessionUser":\{/.test(page.body);
+    check(`guest: ${path} has no desk or account data`, !leaked, `status=${page.status} location=${page.location}`);
+  }
+
+  // Other role: no data of the first.
+  const crossParent = await html(providerCtx, base, "/parent");
+  check(
+    "daycare visiting /parent gets none of the parent's data",
+    !/Leo Parent|e2e-parent@kidease\.test/.test(crossParent.body) && !(parentId && crossParent.body.includes(`data-user-id="${parentId}"`)),
+    `status=${crossParent.status} location=${crossParent.location}`,
+  );
+  const crossProvider = await html(parentCtx, base, "/provider?desk=today");
+  check(
+    "parent visiting /provider gets none of the daycare's desk data",
+    !/Patel family|Okafor family|e2e-provider@kidease\.test|"listings":\[\{/.test(crossProvider.body),
+    `status=${crossProvider.status} location=${crossProvider.location}`,
+  );
+  check("the parent's /parent HTML has no daycare desk data", !/Patel family|Okafor family|e2e-provider@kidease\.test/.test(parentHome.body));
+  check("the daycare's /provider HTML has no parent account data", !/e2e-parent@kidease\.test/.test(today.body));
+
+  // Never a session token in HTML.
+  const allHtml = [parentHome.body, today.body, crossParent.body, crossProvider.body].join("\n");
+  check("no session token in any server HTML", cookieValues.length > 0 && cookieValues.every((v) => v.length < 12 || !allHtml.includes(v)), `${cookieValues.length} cookies checked`);
+} catch (err) {
+  check("desk SSR guard ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
+} finally {
+  await browser.close().catch(() => undefined);
+  await preview.stop();
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\ndesk-ssr-guard: ${results.length - failed.length}/${results.length} passed`);
+if (failed.length) process.exitCode = 1;

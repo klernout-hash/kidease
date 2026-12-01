@@ -1,0 +1,53 @@
+/**
+ * Server-rendered desks keep the same auth and role checks. Source-level
+ * checks here; scripts/desk-ssr-guard.mjs fetches the real server HTML as a
+ * guest, a parent and a daycare (CI: Desk SSR and performance workflow).
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
+
+test("role chrome carries only five public fields of the signed-in account, never a token", () => {
+  const route = read("src/lib/server/role-route.ts");
+  const shape = route.slice(route.indexOf("export type SsrSessionUser"), route.indexOf("};", route.indexOf("export type SsrSessionUser")));
+  for (const field of ["id", "name", "email", "image", "emailVerified"]) assert.match(shape, new RegExp(`${field}:`));
+  assert.doesNotMatch(shape, /token|sessionId|expires/);
+  const builder = route.slice(route.indexOf("export function ssrSessionUser"), route.indexOf("async function computeRoleChrome"));
+  assert.doesNotMatch(builder, /token|sessionId/);
+  // Same steps as getSessionUser: the session, then the view-as aware user for the role.
+  assert.match(route, /const session = await getVerifiedAuthSession\(bearerFrom\(req, bearer\)\);/);
+  assert.match(route, /user: await effectiveSessionUser\(session\)/);
+  // Guests, degraded and guest-view requests return EMPTY / DEGRADED (no sessionUser).
+  const empty = route.slice(route.indexOf("const EMPTY"), route.indexOf("};", route.indexOf("const EMPTY")));
+  assert.doesNotMatch(empty, /sessionUser/);
+});
+
+test("the server's account is only a stand-in while the browser's session is still loading", () => {
+  const hook = read("src/lib/auth/use-current-user.ts");
+  assert.match(hook, /if \(signedOut\) return \{ user: null, isPending: false \};/);
+  assert.match(hook, /if \(mapped\) return \{ user: mapped, isPending: false \};/);
+  assert.match(hook, /const known = lastUser \?\? ssrUser;/);
+  // A resolved "signed out" from the browser wins over the server copy.
+  assert.match(hook, /return \{ user: null, isPending: false \};\n\}/);
+  assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{sessionUser\}>/);
+});
+
+test("desk loaders read only through auth-checked server functions and are used only for the same viewer", () => {
+  const parent = read("src/routes/parent.tsx");
+  assert.match(parent, /beforeLoad: parentBeforeLoad/);
+  assert.match(parent, /return beforeLoadPrivate\(privateReturnPath\(location\), context\.roleChrome\);/);
+  assert.match(parent, /initialFamily=\{loaded\.viewerId === user\.id \? loaded\.family : null\}/);
+  assert.match(parent, /initialExtras=\{loaded\.viewerId === user\.id \? loaded\.extras : null\}/);
+  const desk = read("src/components/parent-desk.tsx");
+  assert.match(desk, /const seed = initialFamily && user\?\.id && initialFamily\.viewerId === user\.id \? initialFamily : null;/);
+  const provider = read("src/routes/provider.tsx");
+  assert.match(provider, /beforeLoad: providerBeforeLoad,\n  loader: providerLoader,/);
+  assert.match(provider, /if \(typeof window !== "undefined"\) return \{ viewerId: null, desk: null \};/);
+  assert.match(provider, /const ssrDesk = ssr\?\.desk && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.desk : null;/);
+  const family = read("src/lib/server/family.ts");
+  const getProvider = family.slice(family.indexOf("export const getProvider = createServerFn"));
+  assert.match(getProvider.slice(0, 200), /\.middleware\(\[authMiddleware\]\)/);
+  assert.match(getProvider, /viewerId: context\.userId,/);
+});

@@ -1,0 +1,86 @@
+name: Desk SSR and performance
+
+# Signed-in desks render on the server. This workflow builds the pull
+# request and its base, checks who gets what in the first server HTML
+# (blocking), and measures mobile LCP / INP / CLS / TBT before and after
+# (report only). Loopback previews with PGLite; no secrets, no deploys.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "server/**"
+      - "scripts/perf-measure.mjs"
+      - "scripts/perf-compare.mjs"
+      - "scripts/desk-ssr-guard.mjs"
+      - "scripts/loopback-preview.mjs"
+      - ".github/workflows/desk-perf.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: desk-perf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  desk-ssr-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: npm run build
+      - name: Who gets what in the first server HTML
+        timeout-minutes: 10
+        run: node scripts/desk-ssr-guard.mjs
+
+  perf-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    continue-on-error: true
+    steps:
+      - name: Check out this pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+      - name: Check out the base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Install and build the base
+        working-directory: base
+        run: npm ci && npm run build
+      - name: Install and build this pull request
+        working-directory: head
+        run: npm ci && npm run build
+      - name: Install Chromium
+        working-directory: head
+        run: npx playwright install --with-deps chromium
+      - name: Measure the base (before)
+        timeout-minutes: 25
+        run: node head/scripts/perf-measure.mjs --root base --label before --runs 3 --out perf
+      - name: Measure this pull request (after)
+        timeout-minutes: 25
+        run: node head/scripts/perf-measure.mjs --root head --label after --runs 3 --out perf
+      - name: Before and after
+        if: always()
+        run: node head/scripts/perf-compare.mjs perf/before.json perf/after.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desk-perf
+          path: perf/
+          if-no-files-found: ignore

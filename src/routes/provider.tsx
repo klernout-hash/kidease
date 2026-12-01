@@ -23,6 +23,7 @@ import { HealthSecondFactorBanner } from "@/components/email-code-setting";
 import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
+import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
@@ -297,8 +298,33 @@ export function providerValidateSearch(s: Record<string, unknown>) {
   return out;
 }
 
+type ProviderDeskRead = Awaited<ReturnType<typeof getProvider>>;
+
+/**
+ * Server render only: the signed-in visitor's own desk read (getProvider, the
+ * same auth-checked server function the desk calls), so Today paints with
+ * the centre instead of a skeleton. beforeLoad has already sent guests to
+ * sign-in. The desk uses it only when viewerId is the signed-in account.
+ * In the browser the desk loads as before (no second round trip here).
+ */
+export async function providerLoader({
+  location,
+}: { location?: { pathname?: string } } = {}): Promise<{ viewerId: string | null; desk: ProviderDeskRead | null }> {
+  if (typeof window !== "undefined") return { viewerId: null, desk: null };
+  // Nested pages (subscription, leads, families) render their own screens.
+  if (/\/provider\/(subscription|leads|families)(\/|$)/.test(location?.pathname || "")) return { viewerId: null, desk: null };
+  try {
+    const desk = await withTimeout(getProvider(), LOADER_SETTLE_MS, "provider-ssr-desk");
+    if (!desk || !Array.isArray(desk.listings) || !desk.viewerId) return { viewerId: null, desk: null };
+    return { viewerId: desk.viewerId, desk };
+  } catch {
+    return { viewerId: null, desk: null };
+  }
+}
+
 export const Route = createFileRoute("/provider")({
   beforeLoad: providerBeforeLoad,
+  loader: providerLoader,
   head: providerHead,
   pendingComponent: ProviderPending,
   validateSearch: providerValidateSearch,
@@ -379,7 +405,10 @@ export function ProviderPage() {
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
   const [desk, setDesk] = useState<DaycareDesk>(urlDesk);
-  const [listings, setListings] = useState<Daycare[]>([]);
+  // Server render: this viewer's own desk read, so Today paints with the centre.
+  const ssr = Route.useLoaderData() as Awaited<ReturnType<typeof providerLoader>> | undefined;
+  const ssrDesk = ssr?.desk && ssr.viewerId && ssr.viewerId === user?.id && !childRoute ? ssr.desk : null;
+  const [listings, setListings] = useState<Daycare[]>(() => (ssrDesk ? ssrDesk.listings : []));
   const [showTestListings, setShowTestListings] = useState(false);
   const [stats, setStats] = useState<
     Array<{
@@ -391,13 +420,13 @@ export function ProviderPage() {
       weekRequests?: number;
       demand?: DemandSnapshot;
     }>
-  >([]);
+  >(() => (ssrDesk && Array.isArray(ssrDesk.stats) ? ssrDesk.stats : []));
   const [requests, setRequests] = useState<SpotRequest[]>([]);
   const [tours, setTours] = useState<TourRequest[]>([]);
   const [leads, setLeads] = useState<LeadRequest[]>([]);
   const [pipeline, setPipeline] = useState<PipelineCard[]>([]);
-  const [upgradeDismissed, setUpgradeDismissed] = useState(false);
-  const [deskSettled, setDeskSettled] = useState(false);
+  const [upgradeDismissed, setUpgradeDismissed] = useState(() => Boolean(ssrDesk?.upgradeCardDismissed));
+  const [deskSettled, setDeskSettled] = useState(() => Boolean(ssrDesk));
   const [deskLoadFailed, setDeskLoadFailed] = useState(false);
   const [orgOn, setOrgOn] = useState(false);
   const [subscription, setSubscription] = useState<{
@@ -412,7 +441,7 @@ export function ProviderPage() {
     inquiryCap: number | null;
     inquiryUsed: number;
     siteCount: number;
-  } | null>(null);
+  } | null>(() => ssrDesk?.subscription ?? null);
   const [form, setForm] = useState({
     name: "",
     address: "",

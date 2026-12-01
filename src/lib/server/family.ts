@@ -1740,6 +1740,8 @@ export const getProvider = createServerFn({ method: "GET" })
     `;
     const healthCentres = new Set(requests.length ? await providerHealthDaycareIds(sql, context.userId) : []);
     return {
+      /** The account this read is for (the desk checks it before using a server-render copy). */
+      viewerId: context.userId,
       listings,
       stats,
       subscription: {

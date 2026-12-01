@@ -17,6 +17,7 @@ import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { useCopy } from "@/lib/use-copy";
 import { AuthProvider } from "@/lib/auth/provider";
+import { SsrSessionUserProvider } from "@/lib/auth/use-current-user";
 import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
@@ -138,6 +139,7 @@ export const Route = createRootRoute({
         subscriptionsEnabled: false,
         govPortalLink: false,
         bgCheckGuide: false,
+        sessionUser: null,
       })),
       getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
       readFrCaEnabled().catch(() => false),
@@ -333,6 +335,8 @@ function RootDocument() {
   const posthogErrors = Route.useRouteContext({ select: (s) => Boolean(s.posthogErrors) });
   const airbnbUi = Route.useRouteContext({ select: (s) => s.airbnbUi === true });
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
+  // The signed-in account the server saw for this request: desks paint on the first render.
+  const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
   const { locale } = useCopy();
   const deskShell = isDeskShellPath(pathname);
   const lang =
@@ -393,6 +397,7 @@ function RootDocument() {
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
+        <SsrSessionUserProvider user={sessionUser}>
         <AuthProvider>
           <ViewAsProvider>
           <ThemeBoot />
@@ -425,6 +430,7 @@ function RootDocument() {
             <SuccessConfirmHost />
           </Suspense>
         </AuthProvider>
+        </SsrSessionUserProvider>
         <Scripts />
       </body>
     </html>

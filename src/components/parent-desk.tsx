@@ -136,6 +136,8 @@ export function ParentDesk({
   initialChild = null,
   initialFocus = null,
   familyInvite = null,
+  initialFamily = null,
+  initialExtras = null,
 }: {
   initialTab?: ParentTab;
   plusReturn?: "success" | "cancel" | null;
@@ -147,8 +149,16 @@ export function ParentDesk({
   initialChild?: string | null;
   initialFocus?: string | null;
   familyInvite?: string | null;
+  /** Server render: this viewer's family read, so the home paints complete. Used only when it is this viewer's. */
+  initialFamily?: Awaited<ReturnType<typeof getFamily>> | null;
+  /** Server render: this viewer's bills, tours and requests. */
+  initialExtras?: { bills: Bill[]; tours: TourRequest[]; leads: LeadRequest[] } | null;
 }) {
   const { user } = useCurrentUserState();
+  // Seed only from this viewer's own server read.
+  const seed = initialFamily && user?.id && initialFamily.viewerId === user.id ? initialFamily : null;
+  const seedExtras = seed ? initialExtras : null;
+  const seededFor = useRef<string | null>(seed ? seed.viewerId : null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const locationHref = useRouterState({ select: (s) => s.location.href });
   const navigate = useNavigate();
@@ -174,17 +184,17 @@ export function ParentDesk({
   const [exploreReady, setExploreReady] = useState(false);
   const [exploreError, setExploreError] = useState(false);
   const [saved, setSaved] = useState<Card[]>(() => asList(initialSaved));
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [bills, setBills] = useState<Bill[]>([]);
-  const [children, setChildren] = useState<Child[]>([]);
-  const [tours, setTours] = useState<TourRequest[]>([]);
-  const [leads, setLeads] = useState<LeadRequest[]>([]);
-  const [centreMessages, setCentreMessages] = useState(0);
-  const [upgradeDismissed, setUpgradeDismissed] = useState(false);
-  const [homeSettled, setHomeSettled] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>(() => asList(seed?.bookings));
+  const [payments, setPayments] = useState<Payment[]>(() => asList(seed?.payments));
+  const [bills, setBills] = useState<Bill[]>(() => asList(seedExtras?.bills));
+  const [children, setChildren] = useState<Child[]>(() => asList(seed?.children));
+  const [tours, setTours] = useState<TourRequest[]>(() => asList(seedExtras?.tours));
+  const [leads, setLeads] = useState<LeadRequest[]>(() => asList(seedExtras?.leads));
+  const [centreMessages, setCentreMessages] = useState(() => seed?.centreMessages ?? 0);
+  const [upgradeDismissed, setUpgradeDismissed] = useState(() => Boolean(seed?.upgradeCardDismissed));
+  const [homeSettled, setHomeSettled] = useState(() => Boolean(seed));
   const [homeError, setHomeError] = useState(false);
-  const [extrasState, setExtrasState] = useState<"pending" | "ready" | "error">("pending");
+  const [extrasState, setExtrasState] = useState<"pending" | "ready" | "error">(() => (seedExtras ? "ready" : "pending"));
   const [editing, setEditing] = useState<Child | null | "new">(null);
   const [editorVersion, setEditorVersion] = useState(0);
   const [childHealthVersion, setChildHealthVersion] = useState(0);
@@ -211,11 +221,11 @@ export function ParentDesk({
   });
   const [childFocus, setChildFocus] = useState<string | null>(null);
   const [childOpen, setChildOpen] = useState(false);
-  const [childrenReady, setChildrenReady] = useState(false);
+  const [childrenReady, setChildrenReady] = useState(() => Boolean(seed));
   const familyInFlight = useRef(false);
   const refreshQueued = useRef(false);
   const refreshFamily = useRef<() => void>(() => undefined);
-  const [familyCanWrite, setFamilyCanWrite] = useState(true);
+  const [familyCanWrite, setFamilyCanWrite] = useState(() => seed?.familyCanWrite !== false);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [shareConsent, setShareConsent] = useState(false);
   const [picked, setPicked] = useState<Record<string, string[]>>({});
@@ -399,7 +409,8 @@ export function ParentDesk({
     const request = issueRequest("extras");
     const uid = request.viewerId;
     if (!uid || uid !== user?.id || !request.isCurrent()) return;
-    setExtrasState("pending");
+    // Already showing lists (server render or a refresh): keep them while this refreshes.
+    setExtrasState((current) => (current === "ready" ? current : "pending"));
     const [billed, tourRows, leadRows] = await Promise.allSettled([
       withTimeout(dedupedQuery(`parent-bills:${uid}`, QUERY_STALE_MS, () => listParentBills(), { fresh }), LOADER_SETTLE_MS, "parent-bills-timeout"),
       withTimeout(dedupedQuery(`parent-tours:${uid}`, QUERY_STALE_MS, () => listTourRequests({ data: { desk: "parent" } }), { fresh }), LOADER_SETTLE_MS, "parent-tours-timeout"),
@@ -447,6 +458,12 @@ export function ParentDesk({
   }
 
   useEffect(() => {
+    // First mount with this viewer's server read: keep it (no flash, no layout shift).
+    if (seededFor.current && seededFor.current === user?.id) {
+      seededFor.current = null;
+      return;
+    }
+    seededFor.current = null;
     setBookings([]);
     setPayments([]);
     setBills([]);
