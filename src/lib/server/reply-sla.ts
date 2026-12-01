@@ -8,6 +8,7 @@
  * No message text leaves the thread: alerts name the centre only.
  */
 
+import { createServerOnlyFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { replySlaStage } from "@/lib/notification-routing";
 
@@ -24,7 +25,12 @@ function stamp(value: string | Date): string {
   return value instanceof Date ? value.toISOString() : new Date(String(value)).toISOString();
 }
 
-export async function runReplySlaJob(opts?: { dryRun?: boolean; force?: boolean; now?: Date }) {
+/** Server-only: the cron route's job map must never carry this into the browser bundle. */
+export const runReplySlaJob = createServerOnlyFn((opts?: { dryRun?: boolean; force?: boolean; now?: Date }) =>
+  replySlaScan(opts),
+);
+
+async function replySlaScan(opts?: { dryRun?: boolean; force?: boolean; now?: Date }) {
   const now = opts?.now ?? new Date();
   const dryRun = Boolean(opts?.dryRun);
   const sql = await getSql();
