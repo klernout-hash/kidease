@@ -38,8 +38,8 @@ export function keptFolders({ current, runs, folders, keep, startedAt = {}, now 
   return { keep: [...new Set([...recent, ...inFlight])], runs: [current, ...runs.filter((r) => r !== current)].slice(0, Math.max(1, keep)) };
 }
 
-/** Top folders that are not runs and survive every final squash. */
-export const KEEP_ALWAYS = ["compare", "android"];
+/** Top folders that are not runs and survive every final squash. langs/ is the language matrix (scripts/lang-matrix-publish.mjs). */
+export const KEEP_ALWAYS = ["compare", "android", "langs"];
 
 export function validPrefix(prefix) {
   if (!/^compare(\/[A-Za-z0-9._-]+)+$/.test(String(prefix)) || String(prefix).includes("..")) throw new Error(`desk-screens-publish: bad prefix ${prefix}`);

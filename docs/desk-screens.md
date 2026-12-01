@@ -50,7 +50,7 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
   - `<sha>/index.json` merged compact index, `<sha>/summary.md` every failure grouped desk → screen → problem → devices, `<sha>/cross.json`
   - `<sha>/contact/<role>/<slug>.jpg` one sheet per screen with every device (English, light then dark)
   - `<sha>/contact-langs/<role>/<slug>.jpg` one sheet per screen with all ten languages on iPhone SE
-  - `compare/<spec>/<after-sha>/` BEFORE/AFTER side-by-sides (`index.md` lists them). Never pruned; `android/` (emulator results from #1227) is kept the same way.
+  - `compare/<spec>/<after-sha>/` BEFORE/AFTER side-by-sides (`index.md` lists them). Never pruned; `android/` (emulator results from #1227) is kept the same way. `langs/` (the language matrix, `.github/workflows/lang-matrix.yml`, see docs/qa/feature-language-matrix.md) is kept too; it prunes its own runs.
   - `latest/` is the newest finished run; `runs.txt` lists runs newest first. The newest 2 runs are kept (`keep` input). A full run is roughly 36,000 screenshots and about 2 GB, so raise `keep` with care: every extra run makes a full `git clone` of the repo (which fetches all branches) that much bigger. Use `git clone --single-branch` or the API to avoid downloading it.
 - Read them with the API, e.g. `gh api repos/klernout-hash/kidease/contents/latest/summary.md?ref=desk-screens -H 'Accept: application/vnd.github.raw'`.
 
