@@ -298,9 +298,10 @@ export const createTourRequest = createServerFn({ method: "POST" })
     await Promise.all(
       recipients.map(async (r) => {
         if (await emailAllowed(r.userId, "enquiry")) {
+          // English/French from the recipient's own choice (r.locale); a language pack adds its own subject line.
           const readerLocale = r.userId ? await savedLocale(sql, r.userId) : r.locale;
-          const frenchMail = (readerLocale === "fr" || r.locale === "fr") && frCaEnabled();
-          const theirSlots = formatPreferredTimes(times, frenchMail ? "fr" : "en");
+          const frenchMail = r.locale === "fr" && frCaEnabled();
+          const theirSlots = formatPreferredTimes(times, r.locale);
           const letter = frenchMail ? tourRequestMail(parentName, d.name, "fr") : null;
           const line = await packLine(readerLocale, "notifTourNew", { name: d.name });
           const preview = letter

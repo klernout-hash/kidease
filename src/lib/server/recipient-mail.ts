@@ -18,9 +18,12 @@ type Sql = Awaited<ReturnType<typeof getSql>>;
 export async function savedLocale(sql: Sql, userId: string | null | undefined): Promise<ShippedLocale> {
   const id = String(userId || "").trim();
   if (!id) return "en";
-  const rows = await sql<{ locale: string | null }>`
-    select locale from profiles where user_id = ${id} limit 1
-  `.catch(() => [] as { locale: string | null }[]);
+  const rows = await sql<{ locale: string | null; locale_chosen: boolean | number | null }>`
+    select locale, locale_chosen from profiles where user_id = ${id} limit 1
+  `.catch(() => [] as { locale: string | null; locale_chosen: boolean | number | null }[]);
+  // A default profile value is not a choice (same rule as recipientLocale in notification-routing).
+  const chosen = rows[0]?.locale_chosen === true || rows[0]?.locale_chosen === 1;
+  if (!chosen) return "en";
   const raw = String(rows[0]?.locale || "").trim().toLowerCase();
   return localeFromPreference(raw.startsWith("fr") ? "fr" : raw);
 }
