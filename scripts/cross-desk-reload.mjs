@@ -61,9 +61,18 @@ async function ensureServer() {
         FEATURE_TOUR_BOOKING: "1",
         BETTER_AUTH_SECRET: "loopback-e2e-not-a-production-secret",
       }).filter(([key]) => key !== "DATABASE_URL")),
-      stdio: "ignore",
+      stdio: ["ignore", "pipe", "pipe"],
     },
   );
+  for (const stream of [child.stdout, child.stderr]) {
+    stream?.on("data", (chunk) => {
+      for (const line of String(chunk).split("\n")) {
+        if (!line.trim()) continue;
+        serverLog.push(line.slice(0, 400));
+        if (serverLog.length > 400) serverLog.shift();
+      }
+    });
+  }
   await waitFor(base);
   return { base, child };
 }
@@ -81,6 +90,20 @@ function textOf(page) {
 }
 
 const results = [];
+/** Diagnostics printed only when a check fails: server output and browser errors. */
+const serverLog = [];
+const pageErrors = [];
+function watch(context, label) {
+  context.on("page", (page) => {
+    page.on("pageerror", (err) => pageErrors.push(`${label} pageerror: ${String(err?.message || err).slice(0, 300)}`));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") pageErrors.push(`${label} console: ${msg.text().slice(0, 300)}`);
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400 && res.url().includes("/_serverFn/")) pageErrors.push(`${label} ${res.status()} ${res.url().slice(-80)}`);
+    });
+  });
+}
 function report(name, ok, detail) {
   results.push({ name, ok, detail });
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
@@ -97,6 +120,7 @@ try {
   const staff = await browser.newContext({ viewport: { width: 1133, height: 744 } });
   const admin = await browser.newContext({ viewport: { width: 1133, height: 744 } });
   const gov = await browser.newContext({ viewport: { width: 1133, height: 744 } });
+  for (const [label, context] of Object.entries({ provider, parent, guest, staff, admin, gov })) watch(context, label);
 
   await seed(provider, base, "provider");
   await seed(parent, base, "parent");
@@ -212,6 +236,10 @@ try {
 const failed = results.filter((row) => !row.ok);
 if (failed.length) {
   console.log(`\n${failed.length} failed`);
+  console.log("\n--- browser errors (first 60) ---");
+  for (const line of pageErrors.slice(0, 60)) console.log(line);
+  console.log("\n--- server output (last 120 lines) ---");
+  for (const line of serverLog.slice(-120)) console.log(line);
   process.exitCode = 1;
 } else {
   console.log(`\n${results.length} passed`);
