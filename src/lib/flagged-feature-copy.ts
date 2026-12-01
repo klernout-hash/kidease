@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const sa: FeatureCopy = {
+  spotsTitle: "रिक्तस्थानानि",
+  spotsLead: "एकस्य वयोवर्गस्य कृते कति स्थानानि रिक्तानि इति प्रकाशयतु। ये परिवाराः इदं केन्द्रं रक्षितवन्तः प्रतीक्षासूच्यां सम्मिलिताः वा ते पूर्वसक्रियसूचनाभिः एतत् ज्ञातुं शक्नुवन्ति।",
+  spotsAge: "वयोवर्गः",
+  spotsCount: "रिक्तस्थानानि",
+  spotsPost: "रिक्तस्थानानि प्रकाश्यन्ताम्",
+  spotsPosted: "रिक्तस्थानानि रक्षितानि।",
+  spotsOffer: "अग्रिमपरिवाराय प्रस्तूयताम्",
+  spotsOff: "वयोनुसारं रिक्तस्थानानि निष्क्रियाणि।",
+  infant: "शिशुः",
+  toddler: "बालकः (1–3)",
+  preschool: "पूर्वप्राथमिकम्",
+  centre: "केन्द्रम्",
+  help: "साहाय्यम्",
+  checkTitle: "आगमनं निर्गमनं च",
+  checkLead: "आगमनस्य नयनस्य वा समयं रक्षतु। अभिभावकेन नेतारः पूर्वमेव नामतः सूचिताः चेत्, द्वारे स्थितः जनः तस्यां सूच्यां भवेत्।",
+  checkIn: "आगमनम्",
+  checkOut: "निर्गमनम्",
+  pickup: "नेता जनः",
+  checkSaved: "रक्षितम्।",
+  checkEmpty: "अस्यां लेखायाम् अद्यापि प्रविष्टः बालः नास्ति।",
+  checkHistory: "आगमन-इतिहासः",
+  checkHistoryLead: "अनेन केन्द्रेण भवतः बालस्य कृते रक्षिताः समयाः।",
+  checkNone: "अद्यापि आगमनं नास्ति।",
+  arrived: "आगतः",
+  left: "नीतः",
+  inboxNoThread: "अस्याः याचनायाः अद्यापि संवादः नास्ति। याचनाः उद्घाटयतु।",
+  inboxSeeRequests: "याचनाः दृश्यन्ताम्",
+  taxTitle: "कर-प्राप्तिपत्राणि",
+  taxLead: "KidEase एकस्य वर्षस्य प्रदत्तम् इति अङ्कितानि देयकानि योजयति। सा किमपि शुल्कं न कल्पयति।",
+  taxYear: "वर्षः",
+  taxEmpty: "अस्य वर्षस्य प्रदत्तदेयकानि न सन्ति।",
+  taxUnavailable: "प्रदत्तदेयकानि पठितुं न अशक्नुम। पुनः प्रयततु।",
+  taxTooMany: "अत्र योजयितुम् अत्यधिकानि प्रदत्तदेयकानि सन्ति।",
+  taxAmount: "KidEase मध्ये प्रदत्तम्",
+  taxPeriod: "अवधिः",
+  taxBills: "प्रदत्तदेयकानि",
+  taxChild: "बालः",
+  taxChildMissing: "एतेषु देयकेषु बालनाम नास्ति।",
+  taxCentre: "केन्द्रम्",
+  taxDownloadOntario: "Ontario प्राप्तिपत्रम् अवारोप्यताम्",
+  taxDownloadFederal: "संघीयप्राप्तिपत्रम् अवारोप्यताम्",
+  taxDownloadRl24: "Quebec RL-24 अवारोप्यताम्",
+  taxSaved: "प्राप्तिपत्रम् अवारोपितम्।",
+  taxNone: "तत् प्राप्तिपत्रं न सज्जम्। प्रदत्तयोगः नास्ति।",
+  taxNote: "रिक्तपङ्क्तयः अस्माकं समीपे अनुपलब्धाः विषयाः। KidEase करश्रेयः न निर्णयति।",
+  taxReceiptFor: "प्राप्तिपत्रम् अस्य कृते",
+  taxDays: "अभिलेखस्थानि पालनदिनानि",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, sa };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

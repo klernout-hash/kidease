@@ -142,6 +142,24 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Sanskrit ships: offered, loaded lazily, no longer pending, and keeps Latin digits", () => {
+  assert.equal(isShippedLocale("sa"), true);
+  assert.equal(isExtraLocale("sa"), true);
+  assert.equal(PENDING_LOCALES.includes("sa"), false);
+  assert.equal(localeFromPreference("sa"), "sa");
+  assert.equal(localeTag("sa"), "sa-CA");
+  assert.equal(isRtl("sa"), false);
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/sa.json"), "utf8"));
+  assert.equal(Object.keys(pack).length, Object.keys(en).length);
+  assert.equal(pack.app, "KidEase");
+  assert.equal(pack.forgotPassword, "कूटशब्दः विस्मृतः?");
+  assert.match(pack.deleteAccountType, /\bDELETE\b/);
+  for (const [key, value] of Object.entries(pack)) {
+    assert.doesNotMatch(value, /[०-९]/, `sa.${key} uses Latin digits`);
+  }
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");

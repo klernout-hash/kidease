@@ -18,6 +18,7 @@ const SKIP: Record<string, string> = {
   it: "Vai al contenuto principale",
   de: "Zum Hauptinhalt springen",
   hi: "मुख्य सामग्री पर जाएँ",
+  sa: "मुख्यसामग्रीं प्रति गम्यताम्",
 };
 
 function flagOn(raw: string | undefined): boolean {
