@@ -1,3 +1,4 @@
+import { intlLocale } from "../languages.ts";
 /**
  * Government desk pages: one list, used by the menu, the routes, and tests.
  * Pure. No database, no React. Every label has English and French.
@@ -261,5 +262,5 @@ export function shownCount(n: number | null | undefined, locale: GovLocale): str
   if (n == null) return locale === "fr" ? "Masqué (moins de 5)" : "Hidden (under 5)";
   const kept = suppressCount(n);
   if (kept == null) return locale === "fr" ? "Masqué (moins de 5)" : "Hidden (under 5)";
-  return kept.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA");
+  return kept.toLocaleStringintlLocale(locale);
 }

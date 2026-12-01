@@ -30,6 +30,7 @@ import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 import type { Daycare } from "@/lib/types";
+import { intlLocale } from "@/lib/languages";
 
 type Gear = "spots" | "closures" | "tours" | "waitlist";
 
@@ -153,7 +154,7 @@ function CentreCalendar({
   const byDay = new Map((payload?.days ?? []).map((row) => [row.day, row]));
   const cells = monthGrid(month);
   const labels = weekdayLabels(locale);
-  const title = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  const title = new Intl.DateTimeFormat(intlLocale(locale), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -293,7 +294,7 @@ function CentreCalendar({
                 aria-current={cell.date === today ? "date" : undefined}
                 aria-label={copy.dayLabel.replace("{date}", cell.date).replace("{detail}", detail)}
                 className={cn(
-                  "flex min-h-11 flex-col rounded-lg bg-surface px-1 py-1 text-left ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-11 flex-col rounded-lg bg-surface px-1 py-1 text-start ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   cell.date === today && "ring-2 ring-primary",
                   selected === cell.date && "bg-primary/10",
                 )}

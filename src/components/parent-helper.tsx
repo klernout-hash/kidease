@@ -85,7 +85,7 @@ export function ParentHelperPanel({ collapsed = false }: { collapsed?: boolean }
               type="button"
               disabled={busy}
               onClick={() => ask(t(key))}
-              className="min-h-11 w-full rounded-2xl bg-bg px-3 py-2 text-left text-sm font-medium leading-5 text-primary ring-1 ring-border"
+              className="min-h-11 w-full rounded-2xl bg-bg px-3 py-2 text-start text-sm font-medium leading-5 text-primary ring-1 ring-border"
             >
               {t(key)}
             </button>

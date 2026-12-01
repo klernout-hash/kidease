@@ -37,7 +37,6 @@ export function HeaderAccount() {
           aria-label={t("menuAccountSettings")}
           className="relative grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full touch-manipulation"
         >
-          <span className="sr-only">{t("menuAccountSettings")}</span>
           {session?.centreRole === "staff" ? (
             // A staff account is never mistaken for the owner desk.
             <span

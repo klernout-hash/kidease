@@ -17,6 +17,7 @@ import {
   type GovDeskPageData,
   type GovDeskRow,
 } from "@/lib/server/gov-desk";
+import { intlLocale } from "@/lib/languages";
 
 type L = "en" | "fr";
 const tx = (locale: L, en: string, fr: string) => (locale === "fr" ? fr : en);
@@ -55,7 +56,7 @@ function download(filename: string, text: string) {
 }
 
 function Stat({ label, value, text, tone, locale }: { label: string; value: number | null; text?: string; tone?: string; locale: L }) {
-  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA"));
+  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleStringintlLocale(locale));
   return (
     <StatTile className={TONE[tone ?? "ok"] ?? TONE.ok} label={label} value={shown} marker="gov-desk-stat" />
   );
@@ -164,7 +165,7 @@ function DeskTable({ data }: { data: GovDeskPageData }) {
         {table.countColumns.length ? ` ${tx(locale, "Groups under 5 are blank.", "Les groupes de moins de 5 sont vides.")}` : ""}
       </p>
       <div className="mt-3 w-full overflow-x-auto rounded-xl ring-1 ring-border">
-        <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+        <table className="w-full min-w-[40rem] border-collapse text-start text-sm">
           <thead className="bg-surface-2">
             <tr>
               {table.headers.map((header) => (

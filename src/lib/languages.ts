@@ -54,7 +54,25 @@ export function isRtl(code: Locale) {
 
 export function applyDocumentLocale(code: Locale) {
   if (typeof document === "undefined") return;
-  const meta = languageMeta(code);
+  // A /fr document URL is French, whatever language is saved on this device.
+  const path = typeof location === "undefined" ? "" : location.pathname;
+  const meta = languageMeta(path === "/fr" || path.startsWith("/fr/") ? "fr" : code);
   document.documentElement.lang = meta.bcp47;
   document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
+}
+
+/**
+ * The Intl locale for dates, numbers and money in the active language:
+ * fr-CA, en-CA, or the pack's language with the Canadian region (de-CA …),
+ * so "Dec 1" and "$10" follow the language on screen.
+ */
+export function intlLocale(code: string | null | undefined): string {
+  if (code === "fr") return "fr-CA";
+  if (!code || code === "en") return "en-CA";
+  const meta = LANGUAGES.find((l) => l.code === code);
+  if (!meta) return "en-CA";
+  // Cantonese is written in Traditional characters; Arabic keeps Western digits like the rest of the app.
+  if (code === "yue") return "zh-Hant-CA";
+  if (code === "ar") return "ar-CA-u-nu-latn";
+  return meta.bcp47.includes("-CA") ? meta.bcp47 : `${meta.bcp47}-CA`;
 }

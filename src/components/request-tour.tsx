@@ -465,7 +465,7 @@ export function RequestTourSheet({ daycare, open, unclaimed = false, onClose, on
                         key={slot.id}
                         type="button"
                         onClick={() => setWindowId(slot.id)}
-                        className={`min-h-11 rounded-lg px-3 py-2 text-left text-sm ring-1 ${
+                        className={`min-h-11 rounded-lg px-3 py-2 text-start text-sm ring-1 ${
                           windowId === slot.id
                             ? "bg-primary/10 ring-2 ring-primary"
                             : "bg-bg ring-border"

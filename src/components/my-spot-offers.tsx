@@ -13,11 +13,12 @@ import { RuntimePaused } from "@/components/runtime-paused";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import { pipelineCopy } from "@/lib/pipeline-copy";
 import { countdownLabel, offerCountdown } from "@/lib/pipeline-features";
+import { intlLocale } from "@/lib/languages";
 
 function when(iso: string, locale: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 }
 
 async function loadSpotOffers() {

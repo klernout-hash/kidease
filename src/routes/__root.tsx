@@ -10,7 +10,7 @@ import {
   type ParsedLocation,
 } from "@tanstack/react-router";
 import { canReuseRootContext, type RootReuseEntry } from "@/lib/root-context-reuse";
-import { localeTag } from "@/lib/languages";
+import { isRtl, localeTag } from "@/lib/languages";
 import { pathLocale } from "@/lib/locale-path";
 import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-choice";
 import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channel-request";
@@ -377,6 +377,7 @@ function RootDocument() {
   return (
     <html
       lang={lang}
+      dir={pathLocale(pathname) !== "fr" && isRtl(locale) ? "rtl" : "ltr"}
       className="antialiased"
       data-channel={deskShell ? "app" : "website"}
       data-desk={deskShell ? "1" : "0"}

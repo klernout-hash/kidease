@@ -28,6 +28,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import type { Conversation, Daycare, TourRequest } from "@/lib/types";
+import { intlLocale } from "@/lib/languages";
 
 const TONE_DOT: Record<TodayTone, string> = {
   navy: "bg-primary",
@@ -85,7 +86,7 @@ function emptyUntilLabel(iso: string | null, locale: string, t: (key: CopyKey) =
   if (!iso) return t("todayAllSetSoon");
   const ts = Date.parse(iso);
   if (!Number.isFinite(ts)) return t("todayAllSetSoon");
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     weekday: "short",
     month: "short",
     day: "numeric",

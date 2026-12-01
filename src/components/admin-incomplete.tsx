@@ -8,6 +8,7 @@ import { formatStamp } from "@/lib/family-time";
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { CentrePackChips } from "@/components/admin-contracts";
+import { intlLocale } from "@/lib/languages";
 
 const MISSING_COPY: Record<IncompleteMissingField, CopyKey> = {
   license_photo: "adminIncompleteNeedLicensePhoto",
@@ -31,7 +32,7 @@ function formatWhen(value: string | null | undefined, locale: string) {
   if (!value) return null;
   const at = new Date(value);
   if (Number.isNaN(at.getTime())) return null;
-  return formatStamp(at, null, locale === "fr" ? "fr-CA" : "en-CA");
+  return formatStamp(at, null, intlLocale(locale));
 }
 
 export function AdminIncompleteQueue({

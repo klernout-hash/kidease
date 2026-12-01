@@ -4084,6 +4084,13 @@ export const fr = {
     webviewUpdateTitle: "Veuillez mettre à jour Android System WebView",
     webviewUpdateBody: "KidEase a besoin d’une version plus récente d’Android System WebView sur ce téléphone. Mettez-la à jour dans le Play Store, puis rouvrez KidEase.",
     webviewUpdateAction: "Mettre à jour dans le Play Store",
+    cwelccDisclaimer: "KidEase n'est pas affilié à un gouvernement. Confirmez ces chiffres avec votre gestionnaire de services. KidEase ne transmet pas ceci au gouvernement.",
+    qboTaxDisclaimer: "KidEase n'est pas affilié à un gouvernement et ne produit pas votre déclaration. Confirmez la taxe avec votre comptable.",
+    govNativeTitle: "Le bureau gouvernemental est sur le site web",
+    govNativeBody: "Cette appli n’inclut pas le bureau gouvernemental. Ouvrez kidease.ca dans un navigateur pour l’utiliser.",
+    govNativeOpenWebsite: "Ouvrir kidease.ca",
+    govNativeSignedOut: "Votre session est fermée dans l’appli.",
+    adminOnWebBody: "Ouvrez l’administration dans le navigateur de l’appli. Connectez-vous et suivez les étapes de vérification.",
     webviewUpdateDeviceTitle: "Veuillez mettre à jour cet appareil",
     webviewUpdateDeviceBody: "KidEase a besoin d’un navigateur système plus récent sur cet appareil. Installez la dernière mise à jour du système dans Paramètres, puis rouvrez KidEase.",
 } as const satisfies Record<CopyKey, string>;

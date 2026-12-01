@@ -16,6 +16,7 @@ import { provincialVacancyIndexEnabled } from "@/lib/features";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import type { RuntimeSwitches } from "@/lib/runtime-switches";
+import { intlLocale } from "@/lib/languages";
 
 const BAND_LABEL: Record<PublicAgeBand, CopyKey> = {
   infant: "infant",
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/vacancy-index")({
 function formatCounted(iso: string, locale: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   if (!year || !month || !day) return iso;
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
     day: "numeric",

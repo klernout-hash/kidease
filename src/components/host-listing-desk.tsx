@@ -341,7 +341,7 @@ export function HostListingsDesk({
               </Link>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-xl px-3 text-left text-base font-semibold text-fg touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center rounded-xl px-3 text-start text-base font-semibold text-fg touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-ke="host-add-create"
                 onClick={startCreate}
               >
@@ -543,8 +543,8 @@ function CentreRow({
       data-layout={layout}
       className={
         layout === "rows"
-          ? "flex min-h-11 w-full items-center gap-3 py-3 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-left shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          ? "flex min-h-11 w-full items-center gap-3 py-3 text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          : "flex w-full flex-col rounded-[24px] bg-white p-3 text-start shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       }
       onClick={onOpen}
     >
@@ -796,7 +796,7 @@ function HostEditor({
         type="button"
         data-ke="host-cover"
         data-section="photos"
-        className="mt-4 w-full rounded-[16px] bg-surface p-4 text-left ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-4 w-full rounded-[16px] bg-surface p-4 text-start ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => setSection("photos")}
       >
         <span className="block text-[16px] font-semibold leading-[22px]">{locale === "fr" ? "Visite photo" : "Photo tour"}</span>
@@ -866,7 +866,7 @@ function HostEditor({
                     type="button"
                     data-ke="host-section-card"
                     data-section={id}
-                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-4 text-left shadow-card ring-1 ring-border/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-4 text-start shadow-card ring-1 ring-border/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => setSection(id)}
                   >
                     <span className="min-w-0 flex-1">

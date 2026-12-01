@@ -121,6 +121,7 @@ import type { PublicInspection } from "@/lib/inspection-history";
 import type { AvailabilityRow, Daycare, DaycareCard as Card, Review } from "@/lib/types";
 import { parseListingAsk, type ListingAsk } from "@/lib/lead-requests";
 import { roomPhotoIndex } from "@/lib/listing-gallery";
+import { intlLocale } from "@/lib/languages";
 
 export const Route = createFileRoute("/daycare/$slug")({
   validateSearch: (s: Record<string, unknown>) => {
@@ -579,7 +580,7 @@ export function Listing() {
   const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
   const updatedAt = d.lastVacancyUpdatedAt || d.lastPhotoUpdatedAt;
   const updatedLabel = updatedAt
-    ? new Date(updatedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+    ? new Date(updatedAt).toLocaleDateString(intlLocale(locale), {
         month: "short",
         day: "numeric",
       })
@@ -1114,7 +1115,7 @@ export function Listing() {
                             type="button"
                             data-ke="listing-room-card"
                             onClick={() => openRoomPhoto(src)}
-                            className="w-[min(78%,16rem)] shrink-0 text-left touch-manipulation"
+                            className="w-[min(78%,16rem)] shrink-0 text-start touch-manipulation"
                             aria-label={`${space.name} ${index + 1}`}
                           >
                             <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" width={480} height={360} />

@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Centre calendar dates. No database.
  * A day is YYYY-MM-DD in the centre's timezone, never a UTC slice of "now".
@@ -111,7 +112,7 @@ export function monthGrid(month: string): MonthCell[] {
 }
 
 export function weekdayLabels(locale: string): string[] {
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   const sunday = new Date(Date.UTC(2023, 0, 1));
   return Array.from({ length: 7 }, (_, i) =>
     new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone: "UTC" }).format(

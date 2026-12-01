@@ -109,12 +109,12 @@ function ShareControl({
         appearance === "photo" && "grid size-11 place-items-center rounded-full text-white",
         appearance === "labeled" &&
           "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-fg hover:bg-surface-2",
-        appearance === "menu" && "block w-full px-3 py-2.5 text-left text-sm text-fg hover:bg-surface-2",
+        appearance === "menu" && "block w-full px-3 py-2.5 text-start text-sm text-fg hover:bg-surface-2",
         appearance === "nav" && "whitespace-nowrap text-[13px] font-medium text-muted hover:text-fg",
         appearance === "drawer" &&
-          "flex min-h-12 w-full items-center rounded-xl px-3 text-left text-[15px] font-medium text-fg hover:bg-surface",
+          "flex min-h-12 w-full items-center rounded-xl px-3 text-start text-[15px] font-medium text-fg hover:bg-surface",
         appearance === "row" &&
-          "flex min-h-14 w-full items-center justify-between gap-3 border-b border-border px-1 text-left text-[15px] text-fg last:border-b-0",
+          "flex min-h-14 w-full items-center justify-between gap-3 border-b border-border px-1 text-start text-[15px] text-fg last:border-b-0",
         className,
       )}
     >

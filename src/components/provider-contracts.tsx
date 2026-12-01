@@ -21,7 +21,7 @@ export function ProviderContractsPanel() {
 
   if (rows.length === 0) {
     return (
-      <section className="rounded-xl bg-surface px-5 py-6 text-left ring-1 ring-border">
+      <section className="rounded-xl bg-surface px-5 py-6 text-start ring-1 ring-border">
         <h2 className="font-display text-2xl">{ds(locale, "providerTitle")}</h2>
         <p className="mt-2 max-w-prose text-sm text-muted">{ds(locale, "providerEmpty")}</p>
         <p className="mt-4">

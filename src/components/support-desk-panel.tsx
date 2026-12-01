@@ -301,7 +301,7 @@ export function AdminSupportDesk() {
           <li key={thread.id}>
             <button
               type="button"
-              className="min-h-11 w-full rounded-lg px-3 text-left text-sm ring-1 ring-border touch-manipulation"
+              className="min-h-11 w-full rounded-lg px-3 text-start text-sm ring-1 ring-border touch-manipulation"
               onClick={() => setActive(thread.id)}
             >
               {thread.unread ? "• " : ""}

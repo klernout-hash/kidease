@@ -33,7 +33,7 @@ export function HeroClaimStrip({ lower = false }: { lower?: boolean } = {}) {
       )}
       {lower ? (
       <div className="mx-auto mt-4 flex w-full max-w-[40rem] flex-col items-stretch gap-3 sm:max-w-[960px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
-        <p className="text-balance text-center text-sm font-medium leading-5 text-fg sm:max-w-[28rem] sm:text-left">
+        <p className="text-balance text-center text-sm font-medium leading-5 text-fg sm:max-w-[28rem] sm:text-start">
           {t("heroDaycareLead")}
         </p>
         <Button

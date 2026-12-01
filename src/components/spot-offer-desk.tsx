@@ -23,11 +23,12 @@ import { RuntimePaused } from "@/components/runtime-paused";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import { useRoleChrome } from "@/components/role-chrome";
 import { useInNativeShell } from "@/lib/use-native-shell";
+import { intlLocale } from "@/lib/languages";
 
 function when(iso: string, locale: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 /** Keep the file long enough for iPhone Safari to save it. Revoking at once opens a blank page. */

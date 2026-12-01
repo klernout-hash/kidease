@@ -504,7 +504,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
                   <li key={reply.id}>
                     <button
                       type="button"
-                      className="min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-bg"
+                      className="min-h-11 w-full rounded-lg px-3 py-2 text-start hover:bg-bg"
                       onClick={() => {
                         setBody((draft) => applyQuickReply(draft, reply));
                         setPlusOpen(false);

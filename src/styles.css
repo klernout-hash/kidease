@@ -640,7 +640,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
-    text-align: left;
+    text-align: start;
     box-shadow: inset 0 0 0 1px var(--color-border);
   }
   .ke-reply-toggle[aria-checked="true"] {
@@ -1179,7 +1179,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     padding: 0;
     border: 0;
     font: inherit;
-    text-align: left;
+    text-align: start;
     background: transparent;
     color: inherit;
     cursor: pointer;
@@ -3103,7 +3103,7 @@ html[data-desk="1"] [data-ke="home-explore-headline"] {
 }
 html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
 html[data-desk="1"] [data-ke="home-search-hero"] > p {
-  text-align: left;
+  text-align: start;
 }
 html[data-desk="1"] [data-ke="home-eyebrow"] {
   display: block;
@@ -4366,7 +4366,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  text-align: left;
+  text-align: start;
 }
 .ke-airbnb-sticky { position: sticky; top: 0; z-index: 20; background: var(--airbnb-card); padding-bottom: 0.15rem; }
 .ke-airbnb-cats {
@@ -4571,7 +4571,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   background: transparent;
   border: 0;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 0;
 }
 .ke-airbnb-hub { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1.5rem; }
@@ -4629,7 +4629,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   border: 0;
   background: transparent;
   color: var(--airbnb-text);
-  text-align: left;
+  text-align: start;
 }
 .ke-airbnb-lang.is-on { font-weight: 700; color: var(--airbnb-brand); }
 .ke-airbnb-tabs { display: flex; gap: 1rem; position: sticky; top: 0; background: var(--airbnb-card); padding: 0.5rem 0; }
@@ -5374,6 +5374,49 @@ html[dir="rtl"][data-desk="1"] [data-ke="desk-work-header"] {
    direction from its own text, so the full stop stays at the end. */
 html[dir="rtl"] :is(p, h1, h2, h3, h4, li, label, dt, dd, legend) {
   unicode-bidi: plaintext;
+}
+
+/* UI part 6. Tap targets: the root font is 14px, so Tailwind's 2.75rem
+   (min-h-11, min-w-11, size-11) came out at 38.5px. Keep 44px as the floor. */
+.min-h-11 {
+  min-height: max(2.75rem, 44px);
+}
+.min-w-11 {
+  min-width: max(2.75rem, 44px);
+}
+.size-11 {
+  width: max(2.75rem, 44px);
+  height: max(2.75rem, 44px);
+}
+/* Native checkboxes and radios: at least 24px, with a visible keyboard ring. */
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):not(.ke-switch):not([role="switch"]) {
+  width: max(1.5rem, 24px);
+  height: max(1.5rem, 24px);
+  flex-shrink: 0;
+}
+input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: 2px solid var(--color-ring, #1a3790);
+  outline-offset: 2px;
+}
+/* Small links and buttons the run measured under 44px on desks. */
+html[data-desk="1"] :is(
+  [data-ke="today-check-in"],
+  [data-ke="profile-edit"],
+  [data-ke="desk-map-link"],
+  [data-ke^="notice-edit-"],
+  [data-ke="health-second-factor-hide"],
+  [data-ke="msv2-summary"],
+  [data-ke="parent-home-bills-heading"]
+) {
+  min-width: max(2.75rem, 44px);
+  min-height: max(2.75rem, 44px);
+}
+html[data-desk="1"] [data-ke="parent-home-bills-heading"] {
+  display: inline-flex;
+  align-items: center;
+}
+html[data-desk="1"] select:not(.sr-only) {
+  min-height: max(2.75rem, 44px);
 }
 
 /* No sideways scroll on any desk width. */

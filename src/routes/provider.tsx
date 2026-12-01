@@ -156,6 +156,7 @@ const SpotOfferDesk = lazy(() =>
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
 import { loadProviderDeskBatch } from "@/lib/provider-desk-read";
 import { OwnerOnlyNotice } from "@/components/owner-only-notice";
+import { intlLocale } from "@/lib/languages";
 
 // Desk editors and reports load when their selected desk renders. Today keeps
 // its existing content while the navigation stays mounted during other loads.
@@ -801,7 +802,7 @@ export function ProviderPage() {
           <DeskHeader
             as="h2"
             className="flex-wrap"
-            eyebrow={new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}
+            eyebrow={new Date().toLocaleDateString(intlLocale(locale), { weekday: "long", month: "short", day: "numeric" })}
             title={
               <span data-ke="staff-welcome">
                 {staffFirstName(user?.displayName)
@@ -1804,7 +1805,7 @@ function MonthFrame({ locale }: { locale: string }) {
   const today = now.getDate();
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();
-  const label = now.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", year: "numeric" });
+  const label = now.toLocaleDateString(intlLocale(locale), { month: "long", year: "numeric" });
   const days = locale === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
   const cells: Array<number | null> = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   return (

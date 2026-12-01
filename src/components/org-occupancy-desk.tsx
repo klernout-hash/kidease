@@ -89,7 +89,7 @@ function OwnerOccupancyDesk() {
           </div>
           <div className="overflow-x-auto rounded-xl bg-surface ring-1 ring-border">
             <table className="w-full min-w-[32rem] text-sm">
-              <thead className="bg-surface-2 text-left text-xs text-muted">
+              <thead className="bg-surface-2 text-start text-xs text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">{copy.centre}</th>
                   <th className="px-3 py-2 font-medium">{copy.capacity}</th>

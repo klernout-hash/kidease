@@ -315,7 +315,7 @@ export function NavDrawer({
                         const label = item.labelKey ? t(item.labelKey) : item.label;
                         const on = deskMenu.active === item.id;
                         const rowClass = cn(
-                          "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-base font-medium",
+                          "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-start text-base font-medium",
                           on ? "bg-primary text-primary-fg" : "text-fg hover:bg-surface",
                         );
                         const body = (

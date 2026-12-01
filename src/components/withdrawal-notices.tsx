@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/wiring/withdrawal";
 import { pipelineCopy } from "@/lib/pipeline-copy";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 type Options = Awaited<ReturnType<typeof listMyWithdrawalOptions>>;
 type CentreRows = Awaited<ReturnType<typeof listCentreWithdrawals>>["rows"];
@@ -16,7 +17,7 @@ type CentreRows = Awaited<ReturnType<typeof listCentreWithdrawals>>["rows"];
 function dayLabel(day: string, locale: string) {
   const date = new Date(`${day}T12:00:00`);
   if (Number.isNaN(date.getTime())) return day;
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 function errorText(code: string, locale: string): string {

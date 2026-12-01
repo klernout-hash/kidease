@@ -61,7 +61,7 @@ export function DeskOpenSpots({
         <a
           href={searchHref}
           data-ke="desk-full-map"
-          className="absolute bottom-2 right-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border dark:bg-[#1c2538]"
+          className="absolute bottom-2 end-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-[#1A3790] shadow-card ring-1 ring-border dark:bg-[#1c2538]"
         >
           <Map className="size-4" aria-hidden="true" />
           {locale === "fr" ? "Carte complète" : "Full map"}

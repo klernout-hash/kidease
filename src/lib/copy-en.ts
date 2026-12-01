@@ -4069,6 +4069,13 @@ export const en = {
     webviewUpdateTitle: "Please update Android System WebView",
     webviewUpdateBody: "KidEase needs a newer version of Android System WebView on this phone. Update it from the Play Store, then open KidEase again.",
     webviewUpdateAction: "Update in the Play Store",
+    cwelccDisclaimer: "KidEase is not government-affiliated. Confirm these figures with your service system manager. KidEase does not submit this to the government.",
+    qboTaxDisclaimer: "KidEase is not government-affiliated and does not file your return. Confirm the tax line with your accountant.",
+    govNativeTitle: "The Government desk is on the website",
+    govNativeBody: "This app does not include the Government desk. Open kidease.ca in a web browser to use it.",
+    govNativeOpenWebsite: "Open kidease.ca",
+    govNativeSignedOut: "You are signed out of the app.",
+    adminOnWebBody: "Open Admin in the app’s browser. Sign in and follow the verification steps.",
     webviewUpdateDeviceTitle: "Please update this device",
     webviewUpdateDeviceBody: "KidEase needs a newer system web browser on this device. Install the latest system update in Settings, then open KidEase again.",
 } as const;

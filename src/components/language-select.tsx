@@ -123,7 +123,7 @@ export function LanguageSelect({
         }}
         className={cn(
           "ke-lang-select w-full cursor-pointer touch-manipulation rounded-full border-0 bg-transparent text-center font-medium text-muted hover:text-fg",
-          pill && "pr-5 text-left text-sm text-fg",
+          pill && "pr-5 text-start text-sm text-fg",
           compact
             ? "ke-header-chrome h-8 min-h-8 px-2.5 text-[11px] leading-none"
             : "h-11 min-h-[44px] px-3.5 text-[15px]",

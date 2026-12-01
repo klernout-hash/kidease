@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Child care receipts from bills already marked paid.
  * Ontario and the other provinces get a federal receipt for form T778.
@@ -81,7 +82,7 @@ export type TaxReceiptLocale = "en" | "fr";
 
 export function cadFromCents(cents: number, locale: TaxReceiptLocale = "en"): string {
   const safe = Number.isFinite(cents) ? Math.max(0, Math.round(cents)) : 0;
-  return formatCad(safe / 100, locale === "fr" ? "fr-CA" : "en-CA");
+  return formatCad(safe / 100, intlLocale(locale));
 }
 
 function asCents(value: number | null | undefined): number | null {

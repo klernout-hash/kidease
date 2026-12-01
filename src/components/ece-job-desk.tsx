@@ -17,6 +17,7 @@ import {
   setEceJobStatus,
 } from "@/lib/server/ece-jobs";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 type Post = { id: string; role: string; note: string; status: "open" | "closed"; daycareId: string; name: string; city: string };
 type Applicant = { id: string; jobId: string; role: string; name: string; email: string; note: string; status: string; centre: string };
@@ -268,11 +269,11 @@ export function GovJobShortage({ province, locale }: { province: string; locale:
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <dt className="text-sm text-muted">{copy.openJobs}</dt>
-          <dd className="mt-1 font-display text-2xl">{row.openJobs === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.openJobs.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA")}</dd>
+          <dd className="mt-1 font-display text-2xl">{row.openJobs === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.openJobs.toLocaleStringintlLocale(locale)}</dd>
         </div>
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <dt className="text-sm text-muted">{copy.hiringCentres}</dt>
-          <dd className="mt-1 font-display text-2xl">{row.centres === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.centres.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA")}</dd>
+          <dd className="mt-1 font-display text-2xl">{row.centres === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.centres.toLocaleStringintlLocale(locale)}</dd>
         </div>
       </dl>
     </section>

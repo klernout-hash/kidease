@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Cancel, resume, and payment-failed grace for paid subscriptions.
  * One-time add-ons (Claim boost, Job post) are not subscriptions and are not cancelled here.
@@ -56,7 +57,7 @@ export function unixToIso(seconds: number | null | undefined): string | null {
 export function formatBillingDate(iso: string, locale: BillingLocale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "long",
     timeZone: "America/Toronto",
   }).format(date);

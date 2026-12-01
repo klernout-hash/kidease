@@ -213,7 +213,7 @@ export function AdminMailPanel() {
               <li key={row.uid}>
                 <button
                   type="button"
-                  className="flex w-full items-start justify-between gap-3 px-5 py-4 text-left hover:bg-bg"
+                  className="flex w-full items-start justify-between gap-3 px-5 py-4 text-start hover:bg-bg"
                   onClick={() => void onOpen(row.uid)}
                   disabled={busy}
                 >

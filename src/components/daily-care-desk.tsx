@@ -11,7 +11,6 @@ import { UploadLimitHint } from "@/components/upload-limit-hint";
 import {
   attendanceFromAction,
   CARE_OPS_LATER_OUT_OF_SCOPE,
-  DAILY_CARE_HONESTY,
   isMealSlot,
   isNapState,
   journalPhotoDecision,
@@ -42,6 +41,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useViewAs } from "@/components/view-as-banner";
 import type { CopyKey } from "@/lib/copy";
 import { formatCad } from "@/lib/cad-format";
+import { intlLocale } from "@/lib/languages";
 
 const PRESENCE_COPY: Record<ReturnType<typeof presenceFromAttendance>, CopyKey> = {
   here: "careHere",
@@ -347,7 +347,7 @@ export function DailyCareDesk({
   }
 
   function money(cents: number) {
-    return formatCad(cents / 100, locale === "fr" ? "fr-CA" : "en-CA");
+    return formatCad(cents / 100, intlLocale(locale));
   }
 
   return (
@@ -397,7 +397,7 @@ export function DailyCareDesk({
                     <button
                       type="button"
                       aria-pressed={on}
-                      className="flex min-h-11 w-full items-center px-4 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="flex min-h-11 w-full items-center px-4 text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                       onClick={() => {
                         setCareFocus(key);
                         setCareOpen(true);
@@ -658,7 +658,7 @@ export function DailyCareDesk({
           onSend={(child) => void sendParentShare(child)}
         />
       ) : null}
-      <p className="sr-only">{DAILY_CARE_HONESTY}</p>
+      <p className="sr-only">{t("careOpsLite")}</p>
       <p className="sr-only">{CARE_OPS_LATER_OUT_OF_SCOPE}</p>
     </section>
   );

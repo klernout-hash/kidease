@@ -15,6 +15,7 @@ import {
   updateWalletMethod,
 } from "@/lib/server/connect-payments";
 import { planRemoveMethod, setupNextStep, type MandateView, type SetupNextStep } from "@/lib/wallet-ease";
+import { intlLocale } from "@/lib/languages";
 
 type Screen = "list" | "add" | "detail";
 
@@ -80,7 +81,7 @@ function MandateDetails({ method }: { method: WalletMethodView }) {
         : t("walletMandatePending")
     : null;
   const accepted = mandate?.acceptedAt
-    ? new Date(mandate.acceptedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" })
+    ? new Date(mandate.acceptedAt).toLocaleDateString(intlLocale(locale), { dateStyle: "medium" })
     : null;
   return (
     <div className="mt-6 rounded-[1.25rem] bg-surface p-4 ring-1 ring-border" data-ke="wallet-mandate">
@@ -228,7 +229,7 @@ export function ParentWallet({ state, fixBillId = null }: { state: ConnectPublic
             <li key={method.id}>
               <button
                 type="button"
-                className="flex min-h-16 w-full items-center gap-3 px-3 py-3 text-left touch-manipulation"
+                className="flex min-h-16 w-full items-center gap-3 px-3 py-3 text-start touch-manipulation"
                 data-ke="wallet-row"
                 onClick={() => openDetail(method)}
               >

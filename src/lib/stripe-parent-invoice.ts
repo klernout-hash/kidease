@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Parent ↔ daycare Stripe invoice events.
  * Pure: no database, no secrets. scripts/stripe-invoices.test.mjs loads this.
@@ -108,8 +109,8 @@ export function invoiceStatusLabel(status: ParentInvoiceStatus, locale: InvoiceL
 export function formatInvoiceMoney(cents: number | null, currency: string, locale: InvoiceLocale): string | null {
   if (cents == null || !Number.isFinite(cents)) return null;
   const code = /^[a-z]{3}$/i.test(currency) ? currency.toUpperCase() : "CAD";
-  if (code === "CAD") return formatCad(cents / 100, locale === "fr" ? "fr-CA" : "en-CA");
-  return new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  if (code === "CAD") return formatCad(cents / 100, intlLocale(locale));
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: code,
   }).format(cents / 100);
@@ -502,7 +503,7 @@ function smsBody(input: {
 function formatWhen(iso: string | null, locale: InvoiceLocale, now: Date): string {
   const date = iso ? new Date(iso) : now;
   const safe = Number.isNaN(date.getTime()) ? now : date;
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
     day: "numeric",

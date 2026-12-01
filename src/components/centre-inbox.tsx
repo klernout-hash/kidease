@@ -609,7 +609,7 @@ export function CentreInboxDesk({
                         <button
                           type="button"
                           onClick={() => insertQuick(row.id)}
-                          className="min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-bg"
+                          className="min-h-11 w-full rounded-lg px-3 py-2 text-start hover:bg-bg"
                         >
                           <p className="text-sm font-medium">{row.title}</p>
                           <p className="text-[11px] text-subtle">{row.meta}</p>

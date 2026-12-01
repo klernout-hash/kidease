@@ -23,6 +23,7 @@ import {
   setCentreLeadStage,
 } from "@/lib/server/centre-leads";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 type Centre = { id: string; name: string };
 type Lead = {
@@ -173,7 +174,7 @@ export function CentreLeadDesk({ initial }: { initial: CentreLeadPageData }) {
                   <Link
                     to={leadsTo}
                     search={{ daycareId: centre.id }}
-                    className="inline-flex min-h-11 w-full items-center rounded-2xl bg-surface px-4 py-3 text-left shadow-card ring-1 ring-slate-200/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 dark:ring-white/15"
+                    className="inline-flex min-h-11 w-full items-center rounded-2xl bg-surface px-4 py-3 text-start shadow-card ring-1 ring-slate-200/80 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 dark:ring-white/15"
                   >
                     {centre.name || copy.openCentre}
                   </Link>
@@ -418,7 +419,7 @@ function LeadButton({ copy, lead, onOpen }: { copy: LeadCopy; lead: Lead; onOpen
     <button
       type="button"
       onClick={onOpen}
-      className="flex min-h-11 w-full flex-col items-start gap-1 rounded-xl bg-surface p-4 text-left shadow-card ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+      className="flex min-h-11 w-full flex-col items-start gap-1 rounded-xl bg-surface p-4 text-start shadow-card ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
     >
       <span className="font-semibold">{lead.contactName || lead.contactEmail || copy.stages.inquiry}</span>
       <span className="text-sm text-muted">
@@ -594,7 +595,7 @@ function LeadEditor({
           <li key={item.id} className="text-sm">
             <p>{item.body}</p>
             <p className="text-xs text-subtle">
-              {[item.authorName, item.createdAt ? new Date(item.createdAt).toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" }) : ""]
+              {[item.authorName, item.createdAt ? new Date(item.createdAt).toLocaleString(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }) : ""]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

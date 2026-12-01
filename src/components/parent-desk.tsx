@@ -1016,7 +1016,7 @@ export function ParentDesk({
                     <button
                       type="button"
                       aria-pressed={activeChild?.id === c.id}
-                      className="flex min-h-11 w-full items-center px-4 text-left font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="flex min-h-11 w-full items-center px-4 text-start font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                       onClick={() => {
                         if (!discardChildEdits()) return;
                         setChildFocus(c.id);

@@ -11,6 +11,7 @@ import {
   type TrustTone,
 } from "@/lib/trust";
 import type { CopyKey } from "@/lib/copy";
+import { intlLocale } from "@/lib/languages";
 
 const TONE: Record<TrustTone, string> = {
   ok: "bg-ok/15 text-ok",
@@ -62,7 +63,7 @@ export function TrustBadge({
       {open ? (
         <span
           role="tooltip"
-          className="absolute left-0 top-full z-30 mt-1.5 w-64 rounded-lg bg-fg px-3 py-2 text-left text-xs font-normal leading-5 text-surface shadow-lift"
+          className="absolute left-0 top-full z-30 mt-1.5 w-64 rounded-lg bg-fg px-3 py-2 text-start text-xs font-normal leading-5 text-surface shadow-lift"
         >
           {tip}
         </span>
@@ -88,7 +89,7 @@ export function TrustSignals({
 }) {
   const { locale, t } = useCopy();
   const badges = trustBadgesFor(item, surface, stripeLive);
-  const licenceDate = formatAttestedOn(item.licenseVerifiedAt, locale === "fr" ? "fr-CA" : "en-CA");
+  const licenceDate = formatAttestedOn(item.licenseVerifiedAt, intlLocale(locale));
   const licenceExtra = licenceVerifiedExtra(licenceDate, t("verifiedOn"));
   if (!badges.length) return null;
   return (
@@ -103,9 +104,9 @@ export function TrustSignals({
             badge.id === "license_verified"
               ? licenceExtra || undefined
               : badge.id === "screening_on_file"
-              ? formatAttestedOn(item.screeningOnFileAt, locale === "fr" ? "fr-CA" : "en-CA")
+              ? formatAttestedOn(item.screeningOnFileAt, intlLocale(locale))
               : badge.id === "staff_attested"
-                ? formatAttestedOn(item.staffScreeningAttestedAt, locale === "fr" ? "fr-CA" : "en-CA")
+                ? formatAttestedOn(item.staffScreeningAttestedAt, intlLocale(locale))
                 : undefined
           }
         />

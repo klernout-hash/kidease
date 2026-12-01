@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /** 14 days from the first health-note visit. Existing staff keep access until then. */
 export const PROVIDER_HEALTH_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -75,7 +76,7 @@ export function providerGraceDeadline(
 export function formatDeadlineDay(day: string | null | undefined, locale: string): string {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
   const [y, m, d] = day.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(intlLocale(locale), {
     month: "long",
     day: "numeric",
     timeZone: "UTC",

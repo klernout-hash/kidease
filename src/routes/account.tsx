@@ -1056,7 +1056,7 @@ function ProfilePane() {
                         type="button"
                         data-ke={`profile-field-${row.id}`}
                         onClick={() => setEditField(row.id)}
-                        className="flex min-h-14 w-full items-center gap-3 text-left touch-manipulation"
+                        className="flex min-h-14 w-full items-center gap-3 text-start touch-manipulation"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block text-xs text-muted">{row.label}</span>

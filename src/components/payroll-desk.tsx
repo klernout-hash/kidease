@@ -75,7 +75,7 @@ function Fold({ title, count, children }: { title: string; count?: number; child
     <section className="rounded-2xl bg-surface ring-1 ring-border">
       <button
         type="button"
-        className="flex min-h-11 w-full items-center justify-between px-4 text-left font-medium touch-manipulation"
+        className="flex min-h-11 w-full items-center justify-between px-4 text-start font-medium touch-manipulation"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
@@ -382,7 +382,7 @@ export function MonthTable({ locale }: { locale: "en" | "fr" }) {
     <section className="mx-auto w-full max-w-xl space-y-3" data-ke="month-table">
       <h1 className="font-display text-[clamp(1.75rem,5vw,2.25rem)]">{copy.month}</h1>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[20rem] text-left text-sm">
+        <table className="w-full min-w-[20rem] text-start text-sm">
           <caption className="sr-only">{copy.government}</caption>
           <thead>
             <tr className="text-muted">
@@ -596,7 +596,7 @@ function FormFold({ locale, card, copy }: { locale: "en" | "fr"; card: EmployeeF
     <section className="rounded-2xl bg-surface ring-1 ring-border">
       <button
         type="button"
-        className="flex min-h-11 w-full items-center justify-between px-4 text-left font-medium touch-manipulation"
+        className="flex min-h-11 w-full items-center justify-between px-4 text-start font-medium touch-manipulation"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >

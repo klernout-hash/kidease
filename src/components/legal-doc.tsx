@@ -61,7 +61,7 @@ function Block({ block, locale }: { block: LegalBlock; locale: string }) {
   return (
     <div className="mt-3 overflow-x-auto">
       {block.caption ? <p className="text-sm font-medium text-fg">{line(locale, block.caption)}</p> : null}
-      <table className="mt-2 w-full min-w-[28rem] border-collapse text-left text-sm text-muted">
+      <table className="mt-2 w-full min-w-[28rem] border-collapse text-start text-sm text-muted">
         <thead>
           <tr>
             {block.headers.map((h) => (

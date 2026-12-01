@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Pure inbox presentation: filters, status lines, day separators, read receipts.
  * No database. scripts/inbox-thread-ui.test.mjs loads this in Node.
@@ -169,7 +170,7 @@ export function withYouPrefix(fromYou: boolean, body: string, prefix: string): s
 export function inboxTimeLabel(iso: string, now = new Date(), locale = "en", timeZone = "America/Winnipeg"): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const loc = locale === "fr" ? "fr-CA" : "en-CA";
+  const loc = intlLocale(locale);
   const zone = safeZone(timeZone);
   const day = zoneDay(d.toISOString(), zone);
   const today = zoneDay(now.toISOString(), zone);
@@ -193,7 +194,7 @@ function safeZone(timeZone: string): string {
 export function messageClock(iso: string, locale = "en", timeZone?: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString(locale === "fr" ? "fr-CA" : "en-CA", {
+  return d.toLocaleTimeString(intlLocale(locale), {
     hour: "numeric",
     minute: "2-digit",
     ...(timeZone ? { timeZone } : {}),
@@ -221,7 +222,7 @@ export function messageDayLabel(
 ): { today: boolean; yesterday: boolean; text: string } {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return { today: false, yesterday: false, text: "" };
-  const text = d.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+  const text = d.toLocaleDateString(intlLocale(locale), {
     month: "short",
     day: "numeric",
     year: d.getFullYear() === now.getFullYear() ? undefined : "numeric",
@@ -242,7 +243,7 @@ export function formatStayDate(iso: string | null | undefined, locale = "en"): s
   if (!iso) return "";
   const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "short", day: "numeric" });
+  return d.toLocaleDateString(intlLocale(locale), { month: "short", day: "numeric" });
 }
 
 export function readByNames(reads: InboxRead[], messageAt: string, viewerId: string): string[] {

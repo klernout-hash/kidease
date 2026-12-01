@@ -14,10 +14,11 @@ import { CurriculumGovStrip } from "@/components/curriculum-pack";
 import { GovMap } from "@/components/gov/gov-map";
 import { FilteredTableExport } from "@/components/gov/filtered-table-export";
 import { getGovCentre, listGovCentres, type GovCentreDetail, type GovCentreLine } from "@/lib/server/gov-portal";
+import { intlLocale } from "@/lib/languages";
 
 function show(value: number | null, locale: "en" | "fr", hidden: string): string {
   if (value == null) return hidden;
-  return value.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA");
+  return value.toLocaleStringintlLocale(locale);
 }
 
 function Kpi({ label, value }: { label: string; value: string }) {
@@ -188,7 +189,7 @@ function SurveyContext({ locale }: { locale: "en" | "fr" }) {
       <h2 id="gov-survey-title" className="font-display text-xl">{copy.surveyTitle}</h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{copy.surveyNote}</p>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead>
             <tr>{heads.map((head) => <th key={head} className="py-2 pr-3">{head}</th>)}</tr>
           </thead>
@@ -339,7 +340,7 @@ export function GovDashboardView({
     if (current == null || previous == null) return data.locale === "fr" ? "Pas encore relié" : "Not connected yet";
     const delta = current - previous;
     const sign = delta > 0 ? "+" : "";
-    return `${sign}${delta.toLocaleString(data.locale === "fr" ? "fr-CA" : "en-CA")}`;
+    return `${sign}${delta.toLocaleString(data.intlLocale(locale))}`;
   }
   const trendLast = data.trends.at(-1);
   const trendPrev = data.trends.at(-2);
@@ -417,7 +418,7 @@ export function GovDashboardView({
             {copy.cities}
           </h2>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr>
                   <th className="py-2 pr-3">{copy.city}</th>
@@ -434,7 +435,7 @@ export function GovDashboardView({
                       <td className="py-2 pr-3">
                         <button
                           type="button"
-                          className="min-h-11 text-left font-medium text-primary underline-offset-4 hover:underline"
+                          className="min-h-11 text-start font-medium text-primary underline-offset-4 hover:underline"
                           onClick={() => go({ city: row.label, region: regionForCity(row.label) })}
                         >
                           {row.label}
@@ -509,7 +510,7 @@ export function GovDashboardView({
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{copy.trendChart}</p>
           <TrendBars rows={data.trends} />
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr>
                   <th className="py-2 pr-3">{copy.month}</th>

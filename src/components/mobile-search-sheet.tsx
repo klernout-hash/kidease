@@ -44,6 +44,7 @@ import { localIsoDate as isoDay } from "@/lib/explore-search";
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
+import { intlLocale } from "@/lib/languages";
 
 export type SearchSheetPlace = ResolvedPlace & { source: "manual" | "gps" };
 
@@ -128,7 +129,7 @@ function MonthCalendar({
   const todayIso = isoDay(today);
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(selected) ? new Date(`${selected}T12:00:00`) : today;
   const [cursor, setCursor] = useState(() => new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   const monthLabel = cursor.toLocaleDateString(tag, { month: "long", year: "numeric" });
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   const canPrev = cursor.getTime() > monthStart.getTime();

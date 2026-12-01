@@ -19,6 +19,7 @@ import {
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { canWithdrawWaitlist, centreOfferStillOpen, waitlistEventProps, type ParentWaitlistStatus } from "@/lib/waitlist-tracker";
+import { intlLocale } from "@/lib/languages";
 
 const STATUS_KEY: Record<ParentWaitlistStatus, CopyKey> = {
   sent: "waitlistStatusSent",
@@ -33,7 +34,7 @@ const STATUS_KEY: Record<ParentWaitlistStatus, CopyKey> = {
 function when(iso: string, locale: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 function canLeaveCentre(status: string) {

@@ -6,6 +6,8 @@ import { DeskHeader, StatusChip } from "@/components/desk-kit";
 import { confirmedOpenSpots, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
+import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export type TodayRoom = { name: string; amenities?: string; accessibility?: string };
 
@@ -96,11 +98,13 @@ export function HostStyleToday({
   children?: ReactNode;
 }) {
   const fr = locale === "fr";
+  // Dates follow the language on screen (de, ar …), not only English or French.
+  const dateLocale = intlLocale(useCopy().locale);
   const day = todayKey(now);
   const booked = toursBookedOn(tours, day);
   const waiting = requestsWaiting(leads, tours);
   void owner;
-  const dateLabel = (now ?? new Date()).toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" });
+  const dateLabel = (now ?? new Date()).toLocaleDateString(dateLocale, { weekday: "long", month: "short", day: "numeric" });
   const hours = listings
     .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
     .find((value) => hasListedHours(value));
@@ -156,7 +160,7 @@ export function HostStyleToday({
       const upload = !request && !message && /licen|document|certif|permis|renouvel/i.test(String(title || ""));
       const overdue = upNextLeadState(lead, day) === "overdue";
       const createdLabel = overdue && lead.createdAt
-        ? new Date(lead.createdAt).toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "short", day: "numeric" })
+        ? new Date(lead.createdAt).toLocaleDateString(dateLocale, { month: "short", day: "numeric" })
         : "";
       return {
         key: `${lead.message}-${index}`,

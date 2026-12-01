@@ -154,7 +154,7 @@ export function SaveListingButton({
         className={cn(
           appearance === "photo"
             ? cn(
-                "pointer-events-auto absolute right-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
+                "pointer-events-auto absolute end-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
                 framed ? "size-12 bg-surface text-fg ring-1 ring-border" : "size-11 text-white",
               )
             : "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-fg",
@@ -235,7 +235,7 @@ export function SaveListingButton({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => void onSave(e)}
       className={cn(
-        "pointer-events-auto absolute right-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
+        "pointer-events-auto absolute end-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
         framed
           ? "size-12 bg-surface text-fg ring-1 ring-border"
           : "size-11 text-white",

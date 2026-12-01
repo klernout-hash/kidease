@@ -251,7 +251,7 @@ export function SuccessConfirm({
             </p>
           ) : null}
           {unlocked.length ? (
-            <ul className="mt-3 w-full max-w-sm list-disc space-y-1 pl-5 text-left text-sm text-muted" data-ke="upgrade-success-benefits">
+            <ul className="mt-3 w-full max-w-sm list-disc space-y-1 pl-5 text-start text-sm text-muted" data-ke="upgrade-success-benefits">
               {unlocked.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -259,7 +259,7 @@ export function SuccessConfirm({
           ) : null}
         </div>
         {cardTitle ? (
-          <div className="mt-4 flex items-center gap-3 rounded-[14px] bg-bg p-2.5 text-left ring-1 ring-border">
+          <div className="mt-4 flex items-center gap-3 rounded-[14px] bg-bg p-2.5 text-start ring-1 ring-border">
             {thumb ? (
               <img
                 src={thumb}

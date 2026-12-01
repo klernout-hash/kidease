@@ -24,7 +24,7 @@ export function useCopy() {
   const fromHint = isShippedLocale(hinted.visitorLocale?.locale) ? hinted.visitorLocale.locale : null;
   const fromQuery = localeFromSearch(searchStr);
   const locale: ShippedLocale =
-    fromQuery ?? (pathLocale(pathname) === "fr" ? "fr" : localeLocked ? stored : (fromHint ?? stored));
+    pathLocale(pathname) === "fr" ? "fr" : (fromQuery ?? (localeLocked ? stored : (fromHint ?? stored)));
   const [frenchReady, setFrenchReady] = useState(frenchCopyReady);
   useEffect(() => {
     if (locale !== "fr" || frenchCopyReady()) return;

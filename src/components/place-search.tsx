@@ -430,7 +430,7 @@ export function PlaceSearch({
                 tabIndex={-1}
                 data-ke="where-nearby"
                 className={cn(
-                  "mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                  "mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2.5 text-start",
                   active === 0 ? "bg-surface-2 ring-1 ring-border" : "bg-surface-2",
                 )}
                 onMouseDown={(e) => e.preventDefault()}
@@ -454,7 +454,7 @@ export function PlaceSearch({
                   type="button"
                   tabIndex={-1}
                   className={cn(
-                    "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-2",
+                    "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2",
                     active === i + 1 ? "bg-surface-2" : "",
                   )}
                   onMouseDown={(e) => e.preventDefault()}
@@ -487,7 +487,7 @@ export function PlaceSearch({
                 type="button"
                 tabIndex={-1}
                 className={cn(
-                  "flex w-full flex-col items-start px-3 py-2 text-left text-sm",
+                  "flex w-full flex-col items-start px-3 py-2 text-start text-sm",
                   i === active ? "bg-surface-2" : "hover:bg-surface-2",
                 )}
                 onMouseEnter={() => setActive(i)}

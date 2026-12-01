@@ -992,7 +992,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
                     const queued = group.rows.filter((c) => isQueued(c.claimStatus)).length;
                     return (
                       <div key={group.code} className="overflow-hidden rounded-xl bg-surface ring-1 ring-border">
-                        <button type="button" aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-3.5 text-left" onClick={() => setOpenProv((s) => ({ ...s, [group.code]: !open }))}>
+                        <button type="button" aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-3.5 text-start" onClick={() => setOpenProv((s) => ({ ...s, [group.code]: !open }))}>
                           <span className="font-display text-lg">
                             {group.name}
                             <span className="ml-2 text-sm font-sans font-normal text-muted">{group.code}</span>
@@ -1836,8 +1836,8 @@ function Stat({
   const labelClass = `block text-[11px] uppercase tracking-[0.14em] ${accent ? "text-primary-fg/70" : "text-subtle"}`;
   const valueClass = "mt-1 block font-display text-2xl tabular-nums";
   const boxClass = accent
-    ? "rounded-xl bg-primary px-4 py-3 text-left text-primary-fg"
-    : "rounded-xl bg-surface px-4 py-3 text-left ring-1 ring-border";
+    ? "rounded-xl bg-primary px-4 py-3 text-start text-primary-fg"
+    : "rounded-xl bg-surface px-4 py-3 text-start ring-1 ring-border";
   if (!onSelect) {
     return (
       <div className={boxClass}>
