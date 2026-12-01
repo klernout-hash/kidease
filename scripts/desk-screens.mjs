@@ -325,7 +325,9 @@ async function capture(page, device, audit, file) {
   mkdirSync(dirname(file), { recursive: true });
   const vh = device.height;
   const opts = { path: file, type: "jpeg", quality: args.quality, scale: "css", animations: "disabled", timeout: 30000 };
-  if (audit.docHeight > vh + 4) {
+  const innerExtra = audit.innerScroll?.extra ?? 0;
+  // Prefer the inner scroller when it hides more than the page itself does (desk shells at desktop widths).
+  if (audit.docHeight > vh + 4 && innerExtra <= audit.docHeight - vh) {
     const height = Math.min(audit.docHeight, args.maxHeight);
     await page.screenshot({ ...opts, fullPage: true, clip: { x: 0, y: 0, width: device.width, height } });
     return { mode: "full-page", height, capped: audit.docHeight > args.maxHeight };
