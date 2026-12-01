@@ -1367,7 +1367,7 @@
   "terms": "Nutzungsbedingungen",
   "cookies": "Cookies",
   "cookieConsentTitle": "Cookies und Analysen",
-  "cookieConsentBody": "Essenzielle Cookies halten Sie angemeldet und speichern Ihre Suche. Diese sind erforderlich. Optionale Analysen (PostHog) erfassen Seitenaufrufe und eine datenschutzmaskierte Sitzungswiedergabe, damit wir KidEase verbessern können: keine Werbung und nicht erforderlich, um die Website zu nutzen.",
+  "cookieConsentBody": "Essenzielle Cookies halten Sie angemeldet und speichern Ihre Suche. Diese sind erforderlich. Optionale Analysen (PostHog) erfassen Seitenaufrufe und eine datenschutzmaskierte Sitzungswiedergabe, damit wir KidEase verbessern können: keine Werbung und nicht erforderlich, um die Website zu nutzen. „Zulassen“ schaltet auch Absturzberichte (Sentry) von diesem Gerät ein.",
   "cookieConsentBannerLead": "Analysen bleiben deaktiviert, bis Sie zulassen.",
   "cookieConsentEssential": "Essenziell",
   "cookieConsentAllow": "Analysen erlauben, damit wir KidEase verbessern",

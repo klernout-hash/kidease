@@ -414,6 +414,8 @@ async function deliverOutbound(
       const locale = meta?.locale === "fr" ? "fr" : "en";
       const origin = (process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://www.kidease.ca").replace(/\/$/, "");
       const ctaHref = href.startsWith("http") ? href : `${origin}${href.startsWith("/") ? href : `/${href}`}`;
+      // Alerts are mail the person turned on: always offer the unsubscribe / preferences page (CASL).
+      const unsubscribeUrl = `${origin}${locale === "fr" ? "/fr" : ""}/unsubscribe`;
       try {
         await sendTransactionalMail({
           purpose: "customer_alert",
@@ -422,10 +424,12 @@ async function deliverOutbound(
           text: text.body,
           html: `<p>${safeBody}</p>`,
           aboutTestListing: Boolean(meta?.centreName) && isAdminOnlyListing({ name: meta?.centreName }),
+          unsubscribeUrl,
           branded: brandedNotice({
             heading: text.title,
             text: text.body,
             locale,
+            unsubscribeUrl,
             cta: /^https:\/\//i.test(ctaHref) ? { label: locale === "fr" ? "Ouvrir" : "Open", href: ctaHref } : undefined,
           }),
         });

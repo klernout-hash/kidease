@@ -101,6 +101,11 @@ export function scrubPiiString(value: string) {
   return value
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
     .replace(/Bearer\s+\S+/gi, "Bearer [Filtered]")
+    // One-time links and codes in URLs (unsubscribe, invite, reset, OTP).
+    .replace(/([?&#](?:token|code|otp|key|secret|password|sig|signature|invite)=)[^&#\s"']+/gi, "$1[Filtered]")
+    // North American phone numbers with separators, or E.164 +1XXXXXXXXXX.
+    .replace(/(?<![\w+])\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g, "[phone]")
+    .replace(/\+1\d{10}(?!\d)/g, "[phone]")
     .replace(/(authorization|cookie)\s*[:=]\s*\S+/gi, "$1=[Filtered]")
     .replace(/\b(allerg(?:y|ies|ic)|medications?|medical notes?|epi-?pen|anaphylaxis)\b[^.\n]{0,80}/gi, "[health]");
 }

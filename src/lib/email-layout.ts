@@ -4,6 +4,7 @@
  * sendTransactionalMail uses it by default (BRANDED_EMAILS=0 is the only opt-out).
  */
 import { CASL_SENDER } from "./casl.ts";
+import { COMPANY_LEGAL_NAME, COMPANY_MAILING_ADDRESS } from "./company.ts";
 
 export type EmailLocale = "en" | "fr" | "fr-qc";
 export type EmailBlock =
@@ -144,6 +145,16 @@ const COPY = {
   },
 };
 
+/**
+ * CASL sender identification for mail a person opted in to (it has an unsubscribe link):
+ * legal name and mailing address. Transactional mail keeps the short city line.
+ */
+export function caslMailingLine(locale: EmailLocale): string {
+  const address = COMPANY_MAILING_ADDRESS.trim();
+  if (!address) return "";
+  return `${locale === "en" ? "Mailing address: " : "Adresse postale : "}${COMPANY_LEGAL_NAME}, ${address}`;
+}
+
 /** Footer copy for a locale. fr and fr-qc use French. */
 export function emailFooterCopy(locale: EmailLocale) {
   return locale === "en" ? COPY.en : COPY.fr;
@@ -215,6 +226,7 @@ ${second}
  <p class="ke-muted" style="margin:0 0 10px;color:${MUTED};"><a href="${origin}/help" style="color:${MUTED};text-decoration:underline;">${f.help}</a> &nbsp;·&nbsp; <a href="${origin}/privacy" style="color:${MUTED};text-decoration:underline;">${f.privacy}</a>${unsub}</p>
  <p class="ke-muted" style="margin:0 0 4px;color:${MUTED};">${escapeHtml(f.tag)}</p>
  <p class="ke-muted" style="margin:0;color:${MUTED};">${escapeHtml(CASL_SENDER.name)} · ${escapeHtml(CASL_SENDER.city)} · <a href="mailto:${escapeHtml(CASL_SENDER.email)}" style="color:${MUTED};">${escapeHtml(CASL_SENDER.email)}</a></p>
+ ${input.unsubscribeUrl && caslMailingLine(input.locale) ? `<p class="ke-muted" style="margin:4px 0 0;color:${MUTED};">${escapeHtml(caslMailingLine(input.locale))}</p>` : ""}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -232,24 +244,30 @@ function blocksText(bs: EmailBlock[], sep = ": "): string[] {
 /** Plain-text part built from the same blocks. */
 export function renderBrandedText(input: BrandedEmailInput): string {
   const f = emailFooterCopy(input.locale);
+  // French puts a space before the colon.
+  const colon = input.locale === "en" ? ": " : " : ";
   const t = (h: string, greeting: string | undefined, bs: EmailBlock[], cta?: string) =>
     [
       h,
       "",
       ...(greeting ? [greeting, ""] : []),
-      ...blocksText(bs, input.locale === "en" ? ": " : " : ").flatMap((line) => [line, ""]),
-      ...(cta && input.cta ? [`${cta}: ${input.cta.href}`] : []),
+      ...blocksText(bs, colon).flatMap((line) => [line, ""]),
+      ...(cta && input.cta ? [`${cta}${colon}${input.cta.href}`] : []),
     ]
       .join("\n")
       .trim();
   const main = [t(input.heading, input.greeting, input.blocks, input.cta?.label)];
-  if (input.secondary) main.push(`${input.secondary.label}: ${input.secondary.href}`);
+  if (input.secondary) main.push(`${input.secondary.label}${colon}${input.secondary.href}`);
   if (input.signoff !== false) main.push(`${f.thanks}\n${typeof input.signoff === "string" && input.signoff.trim() ? input.signoff.trim() : f.signoff}`);
   const parts = [main.join("\n\n")];
   if (input.en) parts.push("---- English ----", t(input.en.heading, input.en.greeting, input.en.blocks, input.en.cta?.label));
   if (input.reason) parts.push(input.reason);
-  if (input.unsubscribeUrl) parts.push(`${input.locale === "en" ? "Unsubscribe" : "Se désabonner / Unsubscribe"}: ${input.unsubscribeUrl}`);
+  // Same footer links as the HTML part.
+  const textOrigin = (input.origin || "https://www.kidease.ca").replace(/\/$/, "");
+  parts.push(`${f.help}${colon}${textOrigin}/help\n${f.privacy}${colon}${textOrigin}/privacy`);
+  if (input.unsubscribeUrl) parts.push(`${input.locale === "en" ? "Unsubscribe" : "Se désabonner / Unsubscribe"}${colon}${input.unsubscribeUrl}`);
   parts.push(`${CASL_SENDER.name} · ${CASL_SENDER.city}\n${CASL_SENDER.email}\nkidease.ca`);
+  if (input.unsubscribeUrl && caslMailingLine(input.locale)) parts.push(caslMailingLine(input.locale));
   return parts.join("\n\n");
 }
 

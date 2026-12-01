@@ -98,6 +98,20 @@ export type ProviderJoinPayload = {
   providerEmail?: string | null;
 };
 
+/** The recipient's saved language for mail ("fr" or "en"). Unknown addresses get English. */
+async function recipientMailLocale(email: string): Promise<"en" | "fr"> {
+  try {
+    const sql = await getSql();
+    const rows = await sql.query<{ locale: string | null }>(
+      `select p.locale from "user" u join profiles p on p.user_id = u.id where lower(u.email) = lower($1) limit 1`,
+      [email.trim()],
+    );
+    return String(rows[0]?.locale || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+  } catch {
+    return "en";
+  }
+}
+
 function appOrigin() {
   return process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
 }
@@ -541,8 +555,10 @@ function thanksEmailCopy(subject: string, text: string) {
 async function sendActorConfirmation(kind: string, to: string) {
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
   const { title, text, html } = thanksEmailCopy(ACTOR_CONFIRM_SUBJECT, actorConfirmationText(kind));
-  await deliverEmail(title, text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
-    branded: brandedNotice({ heading: title, text }),
+  const { actorConfirmationEmail } = await import("@/lib/notification-templates");
+  const mail = actorConfirmationEmail({ locale: await recipientMailLocale(to), kind });
+  await deliverEmail(mail.subject || title, mail.text || text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
+    branded: mail.branded,
   });
 }
 
@@ -761,13 +777,21 @@ export async function notifyThreadParty(p: {
   </table>
 </body></html>`;
   try {
+    const { threadMessageEmail } = await import("@/lib/notification-templates");
+    const mail = threadMessageEmail({
+      locale: await recipientMailLocale(to),
+      name: p.name,
+      subject: p.subject,
+      preview: p.preview,
+      previewFr: p.previewFr,
+      preheader: p.preheader,
+      threadUrl: p.threadUrl,
+    });
     const status = await deliverEmail(p.subject, text, html, to, ADMIN_EMAIL, {
       aboutTestListing: p.aboutTestListing === true || isAdminOnlyListing({ name: p.daycareName }),
-      branded: brandedNotice({
-        heading: p.subject,
-        text,
-        cta: /^https:\/\//i.test(p.threadUrl) ? { label: "Open thread", href: p.threadUrl } : undefined,
-      }),
+      branded: /^https:\/\//i.test(p.threadUrl)
+        ? mail.branded
+        : brandedNotice({ heading: p.subject, text: mail.text }),
     });
     return { status };
   } catch (err) {
@@ -801,9 +825,8 @@ export async function notifyParentBill(p: {
     "",
     `Pay in KidEase: ${p.payUrl}`,
     "",
-    "Talk soon,",
-    "Kyle",
-    "KidEase",
+    "Thanks,",
+    "The KidEase team",
   ].join("\n");
   const html = `<!doctype html>
 <html><body style="font-family:Plus Jakarta Sans,Segoe UI,sans-serif;background:#f6f3ee;color:#1c2438;padding:24px;">
@@ -820,13 +843,19 @@ export async function notifyParentBill(p: {
   </table>
 </body></html>`;
   try {
-    const status = await deliverEmail(title, text, html, to, ADMIN_EMAIL, {
+    const { parentBillEmail } = await import("@/lib/notification-templates");
+    const mail = parentBillEmail({
+      locale: await recipientMailLocale(to),
+      parentName: p.parentName,
+      daycareName: p.daycareName,
+      amountLabel: p.amountLabel,
+      period: p.period,
+      dueAt: p.dueAt,
+      payUrl: p.payUrl,
+    });
+    const status = await deliverEmail(mail.subject, mail.text, html, to, ADMIN_EMAIL, {
       aboutTestListing: isAdminOnlyListing({ name: p.daycareName }),
-      branded: brandedNotice({
-        heading: title,
-        text,
-        cta: /^https:\/\//i.test(p.payUrl) ? { label: "Pay this bill", href: p.payUrl } : undefined,
-      }),
+      branded: /^https:\/\//i.test(p.payUrl) ? mail.branded : brandedNotice({ heading: mail.subject, text: mail.text }),
     });
     return { status };
   } catch (err) {
@@ -863,9 +892,10 @@ export async function notifyParentBillState(p: {
   try {
     const status = await deliverEmail(p.title, text, html, to, ADMIN_EMAIL, {
       aboutTestListing: isAdminOnlyListing({ name: p.daycareName }),
+      // The layout signs as the KidEase team, so the branded body is the message alone.
       branded: brandedNotice({
         heading: p.title,
-        text,
+        text: p.body,
         cta: /^https:\/\//i.test(p.ctaUrl) ? { label: p.ctaLabel, href: p.ctaUrl } : undefined,
       }),
     });

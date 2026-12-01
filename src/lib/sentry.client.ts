@@ -17,6 +17,12 @@ function publicDsn() {
   return String(import.meta.env[SENTRY_PUBLIC_DSN_ENV] ?? import.meta.env.VITE_PUBLIC_SENTRY_DSN ?? "").trim();
 }
 
+/** Git sha inlined at build (vite define). Matches the server release and the source-map upload. */
+export function clientRelease(): string | undefined {
+  const sha = String(import.meta.env.VITE_RELEASE_SHA ?? "").trim();
+  return sha || undefined;
+}
+
 function clientEnvironment() {
   const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
   if (env?.PROD) return "production";
@@ -46,6 +52,7 @@ export function initSentryBrowser() {
   Sentry.init({
     dsn,
     environment,
+    release: clientRelease(),
     dataCollection: sentryDataCollection(),
     tracesSampleRate: sentryTracesSampleRate(environment),
     ignoreErrors: [...SENTRY_IGNORE_ERRORS],

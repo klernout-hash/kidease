@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { ADMIN_EMAIL } from "@/lib/server/notify";
 import { assertResetMailConfigured, resetMailConfigured } from "@/lib/server/reset-mail-config";
 import { sendTransactionalMail } from "@/lib/transactional-mail";
-import { brandedNotice } from "@/lib/email-layout";
+import { passwordResetMail } from "@/lib/account-mail-templates";
 import { preferFrenchResetUrl, RESET_SUBJECT_EN, RESET_SUBJECT_FR } from "@/lib/fr-auth-qc";
 
 export { RESET_MAIL_NOT_CONFIGURED, assertResetMailConfigured, resetMailConfigured } from "@/lib/server/reset-mail-config";
@@ -45,9 +45,6 @@ export async function sendPasswordResetEmail(input: { to: string; url: string; f
     ? "Utilisez le bouton ci-dessous. Le lien expire dans environ une heure. Si vous n’avez pas demandé ceci, ignorez le courriel."
     : "Use the button below. The link expires in about an hour. If you did not ask for this, ignore the email.";
   const cta = french ? "Choisir un nouveau mot de passe" : "Choose a new password";
-  const reason = french
-    ? "Vous recevez ce message parce qu’une réinitialisation du mot de passe a été demandée pour ce courriel."
-    : "You get this because a password reset was requested for this email.";
   const text = french
     ? `Réinitialisez votre mot de passe KidEase avec ce lien :\n\n${url}\n\nCe lien expire dans environ une heure. Si vous n’avez pas demandé de réinitialisation, ignorez ce courriel.`
     : `Reset your KidEase password using this link:\n\n${url}\n\nThis link expires in about 1 hour. If you did not ask for a reset, you can ignore this email.`;
@@ -59,13 +56,7 @@ export async function sendPasswordResetEmail(input: { to: string; url: string; f
     text,
     html,
     replyTo: ADMIN_EMAIL,
-    branded: brandedNotice({
-      heading,
-      text: body,
-      cta: /^https:\/\//i.test(url) ? { label: cta, href: url } : undefined,
-      reason,
-      locale: french ? "fr" : "en",
-    }),
+    branded: passwordResetMail({ locale: french ? "fr" : "en", url }).branded,
   });
   return result.status;
 }

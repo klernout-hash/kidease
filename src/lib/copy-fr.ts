@@ -1762,7 +1762,7 @@ export const fr = {
     cookies: "Témoins",
     cookieConsentTitle: "Témoins et analytique",
     cookieConsentBody:
-      "Les témoins essentiels vous gardent connecté et mémorisent la recherche. Ils sont nécessaires. L’analytique facultative (PostHog) enregistre les pages vues et un replay de session masqué pour améliorer KidEase : pas de publicité, et pas exigé pour utiliser le site.",
+      "Les témoins essentiels vous gardent connecté et mémorisent la recherche. Ils sont nécessaires. L’analytique facultative (PostHog) enregistre les pages vues et un replay de session masqué pour améliorer KidEase : pas de publicité, et pas exigé pour utiliser le site. Autoriser active aussi les rapports de plantage (Sentry) de cet appareil.",
     cookieConsentBannerLead: "Les analyses restent désactivées tant que vous ne les autorisez pas.",
     cookieConsentEssential: "Essentiels seulement",
     cookieConsentAllowShort: "Autoriser",

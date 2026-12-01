@@ -11,6 +11,9 @@ export const COMPANY_ADDRESS_EN = "91 William Gibson Bay, Winnipeg, Manitoba, Ca
 /** French postal form. Empty hides the line. */
 export const COMPANY_ADDRESS_FR = "91 William Gibson Bay, Winnipeg (Manitoba) Canada R2C 5L7";
 
+/** Canada Post short form for email footers (CASL mailing address). Empty hides the line. */
+export const COMPANY_MAILING_ADDRESS = "91 William Gibson Bay, Winnipeg MB R2C 5L7";
+
 /** Empty hides the personal name and keeps the title plus privacy email. */
 export const PRIVACY_OFFICER_NAME = "Kyle Lernout";
 export const PRIVACY_CONTACT_EMAIL = "privacy@kidease.ca";

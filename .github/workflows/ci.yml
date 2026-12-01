@@ -434,7 +434,7 @@ jobs:
     name: a11y
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -457,7 +457,7 @@ jobs:
           path: artifacts/ci-build
       - name: Restore Vite build
         run: sh scripts/restore-ci-build.sh
-      - name: Axe on key pages in English and French
+      - name: Axe on key pages and the six desks, English and French
         run: node scripts/a11y-axe.mjs --start-preview
 
   # Same check name as before (`e2e`) so branch protection still matches.
