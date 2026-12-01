@@ -537,6 +537,7 @@
   "guestSignInReturn": "登录后，您将返回此名录。",
   "needSignInTour": "请登录以预约参观。您将返回此名录。",
   "needSignInSave": "请登录或创建账户以保存此中心。之后您将返回此处。",
+  "saveRetry": "无法保存此中心，请重试。",
   "needSignInMessage": "请登录以向此中心发送消息。之后您将返回此处。",
   "listingMissing": "名录不可用",
   "listingMissingLead": "此中心不在 KidEase 上，或链接已过期。",

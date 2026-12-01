@@ -537,6 +537,7 @@
   "guestSignInReturn": "登入之後你會返到呢個頁面。",
   "needSignInTour": "登入先可以預約參觀。你會返到呢個頁面。",
   "needSignInSave": "登入或者開一個帳戶先可以儲存呢間中心。之後你會返到呢度。",
+  "saveRetry": "未能儲存呢間中心，請再試一次。",
   "needSignInMessage": "登入先可以傳訊息畀呢間中心。之後你會返到呢度。",
   "listingMissing": "頁面唔可用",
   "listingMissingLead": "呢間中心唔喺 KidEase，或者條連結已經過時。",

@@ -5,21 +5,13 @@ import { useFrCaPack } from "@/components/fr-ca-boot";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { activateLocale, isExtraLocale } from "@/lib/extra-copy";
 import { applyDocumentLocale, languageMeta, shippedLanguages } from "@/lib/languages";
-import { LOCALE_SYNC_KEY, readLocaleCookie, writeLocaleChoiceCookie } from "@/lib/locale-geo";
+import { LOCALE_SYNC_KEY, queueLocaleSync, readLocaleCookie, writeLocaleChoiceCookie } from "@/lib/locale-geo";
 import { localeSwitchHref } from "@/lib/locale-path";
 import { saveMyLocale } from "@/lib/server/account-prefs";
 import { useAppStore } from "@/lib/store";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/types";
-
-function queueLocaleSync() {
-  try {
-    sessionStorage.setItem(LOCALE_SYNC_KEY, "1");
-  } catch {
-    /* private mode */
-  }
-}
 
 /** If a language pick happened before the session was ready, save it once. */
 export function LocaleChoiceSync() {
@@ -95,6 +87,10 @@ export function LanguageSelect({
             const dest = localeSwitchHref(path, search, next);
             writeLocaleChoiceCookie(next);
             if (dest) {
+              // A saved profile language beats the cookie on the next request, so a
+              // signed-in pick must reach the profile too. The page is about to unload,
+              // so queue it and LocaleChoiceSync saves it after the reload.
+              if (user || isPending) queueLocaleSync();
               window.location.assign(dest);
               return;
             }
