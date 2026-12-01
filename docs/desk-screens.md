@@ -50,6 +50,7 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
   - `<sha>/index.json` merged compact index, `<sha>/summary.md` every failure grouped desk → screen → problem → devices, `<sha>/cross.json`
   - `<sha>/contact/<role>/<slug>.jpg` one sheet per screen with every device (English, light then dark)
   - `<sha>/contact-langs/<role>/<slug>.jpg` one sheet per screen with all ten languages on iPhone SE
+  - `compare/<spec>/<after-sha>/` BEFORE/AFTER side-by-sides (`index.md` lists them). Never pruned.
   - `latest/` is the newest finished run; `runs.txt` lists runs newest first. The newest 2 runs are kept (`keep` input). A full run is roughly 36,000 screenshots and about 2 GB, so raise `keep` with care: every extra run makes a full `git clone` of the repo (which fetches all branches) that much bigger. Use `git clone --single-branch` or the API to avoid downloading it.
 - Read them with the API, e.g. `gh api repos/klernout-hash/kidease/contents/latest/summary.md?ref=desk-screens -H 'Accept: application/vnd.github.raw'`.
 
@@ -86,3 +87,11 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
 - `outbound`: `email` (`to`, `subject` regex, `lang`) must appear as a `[kidease-mail]` log line or a gated email; `sms` / `push`: `held` means nothing was sent.
 
 Each check is PASS/FAIL in `cross.json` and in the summary table.
+
+## Before / after
+
+Dispatch the workflow with `compare_spec` (a file in `scripts/desk-screens-compare/`, e.g. `ui-1215`), `before_ref` and `after_ref`. Each ref is built and captured with this branch's harness at the spec's widths in light and dark; the publish job writes one JPEG per screen × width × theme (BEFORE left, AFTER right) and `index.md` to `compare/<spec>/<after-sha>/` on the `desk-screens` branch.
+
+```sh
+gh workflow run desk-screens.yml --ref claude/desk-screens -f compare_spec=ui-1215 -f before_ref=main -f after_ref=claude/ui-menu-polish
+```

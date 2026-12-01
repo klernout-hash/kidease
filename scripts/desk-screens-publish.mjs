@@ -2,7 +2,8 @@
  * Push desk-screens output to the orphan `desk-screens` branch.
  *
  *   node scripts/desk-screens-publish.mjs shard --dir=<shard out> --sha=<short sha>
- *   node scripts/desk-screens-publish.mjs final --dir=<merged out> --sha=<short sha> --keep=5
+ *   node scripts/desk-screens-publish.mjs final --dir=<merged out> --sha=<short sha> --keep=2
+ *   node scripts/desk-screens-publish.mjs path  --dir=<dir> --prefix=compare/<name>/<sha>
  *
  * shard: adds the shard's files under <sha>/ on top of the branch tip (retries on a race).
  * final: adds index.json, summary.md and contact sheets, points latest/ at <sha>/, keeps the
@@ -35,6 +36,14 @@ export function keptFolders({ current, runs, folders, keep, startedAt = {}, now 
   const inFlight = folders.filter((f) => f !== current && f !== "latest" && /^[0-9a-f]{7,40}$/.test(f) && !finished.has(f) && now - Date.parse(startedAt[f] || 0) < ABANDONED_MS);
   const recent = [current, ...runs.filter((r) => r !== current && folders.includes(r))].slice(0, Math.max(1, keep));
   return { keep: [...new Set([...recent, ...inFlight])], runs: [current, ...runs.filter((r) => r !== current)].slice(0, Math.max(1, keep)) };
+}
+
+/** Top folders that are not runs and survive every final squash. */
+export const KEEP_ALWAYS = ["compare"];
+
+export function validPrefix(prefix) {
+  if (!/^compare(\/[A-Za-z0-9._-]+)+$/.test(String(prefix)) || String(prefix).includes("..")) throw new Error(`desk-screens-publish: bad prefix ${prefix}`);
+  return prefix;
 }
 
 export function validSha(sha) {
@@ -119,7 +128,7 @@ function push(git, commit, lease) {
 async function main() {
   const mode = process.argv[2];
   const dir = resolve(arg("dir", "artifacts/desk-screens"));
-  const sha = validSha(arg("sha", ""));
+  const sha = mode === "path" ? "" : validSha(arg("sha", ""));
   const keep = Number(arg("keep", process.env.DESK_SCREENS_KEEP || 2));
   const repo = process.env.GITHUB_REPOSITORY;
   const token = process.env.GITHUB_TOKEN;
@@ -129,7 +138,19 @@ async function main() {
     for (let attempt = 1; attempt <= 8; attempt += 1) {
       const tip = fetchTip(git);
       try {
-        if (mode === "shard") {
+        if (mode === "path") {
+          // A folder outside the run layout, e.g. compare/ui-1215/<sha>. Kept by final.
+          const prefix = validPrefix(arg("prefix", ""));
+          const tree = treeOfDir(git, repoDir, dir);
+          const root = withIndex(git, repoDir, (g) => {
+            if (tip) g(["read-tree", tip]);
+            else g(["read-tree", "--empty"]);
+            overlay(g, prefix, tree);
+            return g(["write-tree", "--missing-ok"]);
+          });
+          const commit = git(["commit-tree", root, ...(tip ? ["-p", tip] : []), "-m", `desk-screens: ${prefix}`]);
+          push(git, commit);
+        } else if (mode === "shard") {
           const tree = treeOfDir(git, repoDir, dir);
           const root = withIndex(git, repoDir, (g) => {
             if (tip) g(["read-tree", tip]);
@@ -161,7 +182,7 @@ async function main() {
           const extra = treeOfDir(git, repoDir, dir);
           const root = withIndex(git, repoDir, (g) => {
             g(["read-tree", "--empty"]);
-            for (const folder of plan.keep) {
+            for (const folder of [...plan.keep, ...KEEP_ALWAYS]) {
               if (folders.includes(folder)) g(["read-tree", `--prefix=${folder}/`, `${tip}:${folder}`]);
             }
             overlay(g, sha, extra);
@@ -179,7 +200,7 @@ async function main() {
         } else {
           throw new Error(`unknown mode ${mode}`);
         }
-        console.log(`[desk-screens-publish] ${mode} ${sha} pushed to ${BRANCH} (attempt ${attempt})`);
+        console.log(`[desk-screens-publish] ${mode} ${sha || arg("prefix", "")} pushed to ${BRANCH} (attempt ${attempt})`);
         return;
       } catch (err) {
         const msg = String(err?.stderr || err?.message || err).replace(/x-access-token:[^@\s]+/g, "***");

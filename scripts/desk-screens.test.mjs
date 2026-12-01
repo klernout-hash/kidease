@@ -277,3 +277,29 @@ test("desk-screens workflow pins actions, scopes write access, and stays on loop
   assert.match(wf, /desk-screens-publish\.mjs final/);
   assert.match(wf, /continue-on-error: true/);
 });
+
+test("compare spec for PR #1215 lists every requested screen and width", async () => {
+  const spec = JSON.parse(src("scripts/desk-screens-compare/ui-1215.json"));
+  const has = (role, path, width, id) => spec.screens.some((s) => s.role === role && s.path === path && s.widths.includes(width) && (!id || s.id === id));
+  for (const w of [390, 834, 1280, 1440, 1920]) for (const p of ["/", "/fr"]) assert.ok(has("guest", p, w), `guest ${p} ${w}`);
+  for (const w of [390, 1280]) assert.ok(has("guest", "/", w, "search-overlay"));
+  for (const w of [390, 834, 1280]) assert.ok(has("guest", "/search?q=Winnipeg", w));
+  assert.ok(has("guest", "/search?q=Winnipeg", 390, "search-map"));
+  assert.ok(has("parent", "/inbox?view=family", 960, "inbox-family-thread"));
+  for (const [p, w] of [["/provider?desk=employees", 1280], ["/provider?desk=screening", 1280], ["/provider?desk=tours", 1280], ["/provider?desk=requests", 1280], ["/inbox?view=centre", 960], ["/menu", 390], ["/provider?desk=listings", 834]]) assert.ok(has("daycare", p, w), `daycare ${p} ${w}`);
+  for (const w of [390, 1280]) {
+    assert.ok(has("admin", "/admin?tab=queue", w));
+    assert.ok(has("government", "/gov", w));
+    assert.ok(has("government", "/menu", w));
+  }
+  assert.deepEqual(spec.themes, ["light", "dark"]);
+  const { pairRecords } = await import("./desk-screens-compare.mjs");
+  const pairs = pairRecords([{ role: "guest", id: "home", width: 390, theme: "light" }], [{ role: "guest", id: "home", width: 390, theme: "light" }, { role: "guest", id: "fr", width: 390, theme: "dark" }]);
+  assert.equal(pairs.length, 2);
+  assert.equal(pairs.find((p) => p.key === "guest/fr/390-dark").before, null);
+  const { validPrefix, KEEP_ALWAYS } = await import("./desk-screens-publish.mjs");
+  assert.equal(validPrefix("compare/ui-1215/2865dfc"), "compare/ui-1215/2865dfc");
+  assert.throws(() => validPrefix("compare/../main"));
+  assert.throws(() => validPrefix("latest"));
+  assert.ok(KEEP_ALWAYS.includes("compare"));
+});

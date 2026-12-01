@@ -13,7 +13,7 @@
  * Writes <out>/<role>/<lang>/<device>/<theme>/<slug>.jpg and <out>/shards/<id>.json.
  */
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -35,6 +35,7 @@ import {
   localisedPath,
   runsForLang,
   screenProblems,
+  screenSlug,
   seedUrl,
 } from "./desk-screens-lib.mjs";
 import { runFlows } from "./desk-flows.mjs";
@@ -49,6 +50,7 @@ export function parseArgs(argv, env = process.env) {
   };
   return {
     plan: Boolean(get("plan")),
+    compare: get("compare") || env.DESK_SCREENS_COMPARE || "",
     startPreview: Boolean(get("start-preview")) || env.DESK_SCREENS_START_PREVIEW === "1",
     base: get("base") || env.DESK_SCREENS_BASE || "http://127.0.0.1:8081",
     role: get("role") || env.DESK_SCREENS_ROLE || "all",
@@ -471,6 +473,82 @@ async function runCross(browser) {
   });
 }
 
+/** Viewport heights and shells for the fixed widths a compare spec names. */
+const COMPARE_HEIGHTS = { 390: 844, 393: 852, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
+export function compareDevice(width) {
+  const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
+  const height = COMPARE_HEIGHTS[width] || Math.round(width * (width < 960 ? 1.43 : 0.625));
+  // Plain web shells: no store token, so BEFORE and AFTER are the website a reviewer opens.
+  const ua = base.ua.replace(/\s*KidEase\S*/g, "");
+  return { ...base, id: `w${width}`, width, height, dpr: 1, ua };
+}
+
+async function runCompareSteps(page, steps) {
+  const errors = [];
+  for (const step of steps ?? []) {
+    try {
+      if (step.wait) await page.waitForTimeout(Number(step.wait));
+      else if (step.click) await page.locator(step.click).first().click({ timeout: 6000 });
+      else if (step.fill) await page.locator(step.fill).first().fill(String(step.value ?? ""), { timeout: 6000 });
+      else if (step.press) await page.locator(step.press).first().press(step.key || "Enter", { timeout: 6000 });
+    } catch (err) {
+      errors.push(`${JSON.stringify(step).slice(0, 80)}: ${String(err?.message || err).split("\n")[0].slice(0, 120)}`);
+      if (!step.optional) break;
+    }
+  }
+  return errors;
+}
+
+/** BEFORE/AFTER capture: the screens and widths a spec file lists, on this build. */
+async function runCompare(browser, specFile) {
+  const spec = JSON.parse(readFileSync(specFile, "utf8"));
+  const themes = spec.themes || ["light", "dark"];
+  const roles = [...new Set(spec.screens.map((s) => s.role))];
+  const states = {};
+  for (const role of roles) states[role] = await signedInState(browser, role);
+  const tasks = [];
+  for (const screen of spec.screens) {
+    for (const width of screen.widths) for (const theme of themes) tasks.push({ screen, width, theme });
+  }
+  const records = [];
+  const queue = [...tasks];
+  const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
+    while (queue.length) {
+      const { screen, width, theme } = queue.shift();
+      const device = compareDevice(width);
+      const id = screen.id || screenSlug(screen.path);
+      const file = join(args.out, screen.role, id, `${width}-${theme}.jpg`);
+      const rec = { role: screen.role, id, path: screen.path, width, height: device.height, theme, file: relative(args.out, file) };
+      const { ctx } = await newDeskContext(browser, { device, theme, lang: "en", state: states[screen.role] });
+      try {
+        const page = await ctx.newPage();
+        const res = await settle(page, base + screen.path);
+        rec.status = res?.status() ?? 0;
+        rec.finalUrl = page.url().replace(base, "");
+        rec.stepErrors = await runCompareSteps(page, screen.steps);
+        await page.waitForTimeout(300);
+        const audit = await page.evaluate(auditInPage, { minTap: 44, errorText: ERROR_TEXT.source, lang: "en", tag: null, rtl: false });
+        rec.problems = screenProblems({ ...rec, checks: audit.checks });
+        if (screen.viewportOnly) {
+          // Overlays and maps: what the viewport shows, not the page behind them.
+          mkdirSync(dirname(file), { recursive: true });
+          await page.screenshot({ path: file, type: "jpeg", quality: args.quality, scale: "css" });
+          rec.capture = { mode: "viewport", height: device.height };
+        } else {
+          rec.capture = await capture(page, device, audit, file);
+        }
+      } catch (err) {
+        rec.error = String(err?.message || err).split("\n")[0].slice(0, 200);
+      }
+      await ctx.close();
+      records.push(rec);
+      console.log(`[desk-screens] compare ${records.length}/${tasks.length} ${rec.role} ${rec.id} ${width} ${theme}${rec.error ? ` ERROR ${rec.error}` : ""}`);
+    }
+  });
+  await Promise.all(workers);
+  writeFileSync(join(args.out, "compare.json"), JSON.stringify({ name: spec.name, finishedAt: new Date().toISOString(), records }, null, 2));
+}
+
 async function main() {
   mkdirSync(join(args.out, "shards"), { recursive: true });
   if (args.startPreview) {
@@ -480,6 +558,10 @@ async function main() {
   const { chromium } = await import("playwright");
   const browser = await chromium.launch({ headless: true });
   try {
+    if (args.compare) {
+      await runCompare(browser, args.compare);
+      return;
+    }
     const roles = args.role === "all" ? [...ROLES, "cross"] : args.role.split(",");
     for (const role of roles) {
       const startedAt = new Date().toISOString();
