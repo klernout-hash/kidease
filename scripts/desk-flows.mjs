@@ -158,12 +158,31 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     }
   }
 
+  /**
+   * Unread count from /notifications once its list has loaded (rows, the empty state, or the
+   * load error). The header badge is read too. `state` says which one the page showed.
+   */
   async function bellCount(p, locale) {
     await settle(p, `${base}${locale === "fr" ? "/fr/notifications" : "/notifications"}`);
+    const state = await p
+      .waitForFunction(
+        () => {
+          if (document.querySelector("[data-ke='notification-row']")) return "rows";
+          if (document.querySelector("main ul [role='alert']")) return "error";
+          if (document.querySelector("main ul [data-ke='empty-state'], main ul a[href*='/search']")) return "empty";
+          if (location.pathname.includes("/login")) return "signed-out";
+          return false;
+        },
+        null,
+        { timeout: 20000, polling: 200 },
+      )
+      .then((h) => h.jsonValue())
+      .catch(() => "timeout");
     const badge = await p.locator("[data-ke='notification-unread']").first().innerText().catch(() => "");
+    const rows = await p.locator("[data-ke='notification-row']").count().catch(() => 0);
     const dots = await p.locator("[data-ke='notification-row'] span.bg-danger").count().catch(() => 0);
     const n = Number(String(badge).replace(/\D/g, "")) || 0;
-    return { badge: n, unreadRows: dots, count: Math.max(n, dots) };
+    return { badge: n, unreadRows: dots, rows, state, count: Math.max(n, dots) };
   }
 
   const results = [];
@@ -190,6 +209,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     }
     await (await page(row.actor)).waitForTimeout(2000);
     const outbound = parseOutbound(outboxLines.slice(mark));
+    out.serverLog = outboxLines.slice(mark).slice(0, 40).map((l) => l.slice(0, 300));
 
     for (const obs of row.observers) {
       const p = await page(obs.desk, obs.locale || "en");
@@ -215,7 +235,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
         const a = obs.alert;
         const after = await bellCount(p, obs.locale);
         const bellOk = a.bell === "increment" ? after.count > (snap.bell?.count ?? 0) : a.bell === "nonzero" ? after.count > 0 : true;
-        add("alert: bell badge", bellOk, `${snap.bell?.count ?? 0} -> ${after.count} (badge ${after.badge}, unread rows ${after.unreadRows})`);
+        add("alert: bell badge", bellOk, `${snap.bell?.count ?? 0} -> ${after.count} (badge ${after.badge}, unread rows ${after.unreadRows} of ${after.rows}, page ${after.state})`);
         if (a.notifications) {
           const rowLoc = p.locator("[data-ke='notification-row']").filter({ hasText: new RegExp(fill(a.notifications.text, stamp), "i") }).first();
           const found = (await rowLoc.count()) > 0;

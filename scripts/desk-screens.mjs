@@ -122,6 +122,8 @@ function startPreview() {
       if (!line.trim()) continue;
       // Outbound capture for desk-flows: mail/SMS/push are logged, never sent (no provider keys here).
       if (/\[kidease-(mail|sms|push|outbound|thread)\]/.test(line)) outboxLines.push(line);
+      // Server errors too, so a flow that fails can show why (cross.json serverLog).
+      else if (/\b(?:Error|error|failed)\b/.test(line) && !/\[kidease-/.test(line)) outboxLines.push(`[server] ${line.slice(0, 400)}`);
       if (outboxLines.length > 20000) outboxLines.splice(0, 5000);
     }
   };
