@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const gu: FeatureCopy = {
+  spotsTitle: "ખાલી જગ્યાઓ",
+  spotsLead: "એક વય જૂથ માટે કેટલી જગ્યાઓ ખાલી છે તે પોસ્ટ કરો. આ કેન્દ્ર સાચવનાર કે પ્રતીક્ષા યાદીમાં જોડાનાર કુટુંબો પહેલેથી ચાલુ અલર્ટ દ્વારા તે વિશે જાણી શકે છે.",
+  spotsAge: "વય જૂથ",
+  spotsCount: "ખાલી જગ્યાઓ",
+  spotsPost: "ખાલી જગ્યાઓ પોસ્ટ કરો",
+  spotsPosted: "ખાલી જગ્યાઓ સાચવી.",
+  spotsOffer: "આગલા કુટુંબને ઓફર કરો",
+  spotsOff: "વય પ્રમાણે ખાલી જગ્યાઓ બંધ છે.",
+  infant: "શિશુ",
+  toddler: "ટૉડલર",
+  preschool: "પ્રીસ્કૂલ",
+  centre: "કેન્દ્ર",
+  help: "મદદ",
+  checkTitle: "ચેક ઇન અને ચેક આઉટ",
+  checkLead: "આગમન કે લઈ જવાનો સમય સાચવો. જો માતા-પિતાએ લઈ જનારા લોકોનાં નામ પહેલેથી આપ્યાં હોય, તો દરવાજે આવેલી વ્યક્તિ તે યાદીમાં હોવી જોઈએ.",
+  checkIn: "ચેક ઇન",
+  checkOut: "ચેક આઉટ",
+  pickup: "લઈ જનાર વ્યક્તિ",
+  checkSaved: "સાચવ્યું.",
+  checkEmpty: "હજી આ ખાતા પર કોઈ નોંધાયેલું બાળક નથી.",
+  checkHistory: "ચેક-ઇન ઇતિહાસ",
+  checkHistoryLead: "આ કેન્દ્રે આપના બાળક માટે સાચવેલા સમય.",
+  checkNone: "હજી કોઈ ચેક-ઇન નથી.",
+  arrived: "આવ્યું",
+  left: "લઈ ગયા",
+  inboxNoThread: "આ વિનંતીનો હજી કોઈ થ્રેડ નથી. વિનંતીઓ ખોલો.",
+  inboxSeeRequests: "વિનંતીઓ જુઓ",
+  taxTitle: "કર રસીદો",
+  taxLead: "KidEase એક વર્ષ માટે ચૂકવાયેલાં ચિહ્નિત બિલનો સરવાળો કરે છે. તે કોઈ ફી બનાવી કાઢતું નથી.",
+  taxYear: "વર્ષ",
+  taxEmpty: "આ વર્ષ માટે કોઈ ચૂકવાયેલું બિલ નથી.",
+  taxUnavailable: "અમે ચૂકવાયેલાં બિલ વાંચી શક્યા નહીં. ફરી પ્રયાસ કરો.",
+  taxTooMany: "અહીં સરવાળો કરવા માટે ઘણાં વધારે ચૂકવાયેલાં બિલ છે.",
+  taxAmount: "KidEase માં ચૂકવ્યું",
+  taxPeriod: "સમયગાળો",
+  taxBills: "ચૂકવાયેલાં બિલ",
+  taxChild: "બાળક",
+  taxChildMissing: "આ બિલ પર બાળકનું નામ નથી.",
+  taxCentre: "કેન્દ્ર",
+  taxDownloadOntario: "ઑન્ટારિયો રસીદ ડાઉનલોડ કરો",
+  taxDownloadFederal: "સંઘીય રસીદ ડાઉનલોડ કરો",
+  taxDownloadRl24: "ક્વિબેક RL-24 ડાઉનલોડ કરો",
+  taxSaved: "રસીદ ડાઉનલોડ થઈ.",
+  taxNone: "તે રસીદ તૈયાર નથી. કોઈ ચૂકવાયેલો કુલ નથી.",
+  taxNote: "ખાલી પંક્તિઓ એવાં તથ્યો છે જે અમારી પાસે નથી. KidEase ટેક્સ ક્રેડિટ નક્કી કરતું નથી.",
+  taxReceiptFor: "આ માટે રસીદ",
+  taxDays: "રેકોર્ડ પર સંભાળના દિવસો",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, gu };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
