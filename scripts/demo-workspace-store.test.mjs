@@ -39,7 +39,7 @@ const centreCols = `id, slug, name, name_fr, tagline, tagline_fr, description, d
 const centre = (id, slug, extra = "") =>
   `insert into daycares (${centreCols}${extra ? ", is_demo, visibility, is_test" : ""}) values
    ('${id}', '${slug}', 'Real ${id}', 'Real ${id}', 't', 't', 'd', 'd', '1 Main St', 'Winnipeg', 'MB', 'R3C 0A1',
-    49.9, -97.1, 'Mon-Fri', 'Lun-Ven', 0, 72, ''${extra})`;
+    49.9, -97.1, 'Mon-Fri', 'Lun-Ven', 0, 72, ''${extra});`;
 
 const user = (id, email, isDemo = 0) =>
   `insert into "user" (id, name, email, "emailVerified", is_demo) values ('${id}', '${id}', '${email}', true, ${isDemo});
