@@ -4077,4 +4077,7 @@ export const fr = {
     offlineBannerSyncing: "De retour en ligne. Envoi de {count} changements gardés…",
     offlineQueued: "Gardé sur cet appareil. L’envoi se fera au retour du réseau.",
     offlineShowingSaved: "Vous êtes hors ligne. Voici ce qui a été enregistré le {time}.",
+    notifBillPaid: "Facture payée · {name}",
+    notifBillFailed: "Le paiement n’a pas fonctionné · {name}",
+    notifBillAction: "Confirmez votre paiement · {name}",
 } as const satisfies Record<CopyKey, string>;

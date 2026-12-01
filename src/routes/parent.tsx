@@ -30,9 +30,20 @@ import { useCopy } from "@/lib/use-copy";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
-const ParentDesk = lazy(() =>
-  import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk })),
-);
+const loadParentDesk = () => import("@/components/parent-desk").then((m) => ({ default: m.ParentDesk }));
+const ParentDesk = lazy(loadParentDesk);
+
+/**
+ * Perf (mobile LCP): while the session check runs, fetch the desk chunk too,
+ * instead of only after it. Code only; no data is fetched.
+ */
+function PreloadParentDesk() {
+  useEffect(() => {
+    void loadParentDesk().catch(() => undefined);
+  }, []);
+  return null;
+}
+
 
 function ParentMenuFrame({ active, children }: { active: string; children: ReactNode }) {
   const navigate = useNavigate();
@@ -194,6 +205,7 @@ export function ParentDeskPage({ search, loaded }: { search: ParentSearch; loade
   if (isPending || chrome.pending || (user && upgradeSurface && !ready)) {
     return (
       <Shell>
+        <PreloadParentDesk />
         <DeskSkeleton />
       </Shell>
     );

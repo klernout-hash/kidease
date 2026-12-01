@@ -4062,6 +4062,9 @@ export const en = {
     offlineBannerSyncing: "Back online. Sending {count} saved changes…",
     offlineQueued: "Saved on this device. It will sync when you’re back online.",
     offlineShowingSaved: "You’re offline. Showing what was last saved on {time}.",
+    notifBillPaid: "Bill paid · {name}",
+    notifBillFailed: "Payment didn’t go through · {name}",
+    notifBillAction: "Confirm your payment · {name}",
 } as const;
 
 export type CopyKey = keyof typeof en;

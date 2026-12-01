@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "أنت غير متصل. ستتم مزامنة {count} تغييرات عند عودة الاتصال.",
   "offlineBannerSyncing": "عاد الاتصال. جارٍ إرسال {count} تغييرات محفوظة…",
   "offlineQueued": "حُفظ على هذا الجهاز. ستتم المزامنة عند عودة الاتصال.",
-  "offlineShowingSaved": "أنت غير متصل. نعرض آخر ما حُفظ في {time}."
+  "offlineShowingSaved": "أنت غير متصل. نعرض آخر ما حُفظ في {time}.",
+  "notifBillPaid": "تم دفع الفاتورة · {name}",
+  "notifBillFailed": "لم تكتمل الدفعة · {name}",
+  "notifBillAction": "أكّد دفعتك · {name}"
 }

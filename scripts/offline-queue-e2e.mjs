@@ -13,7 +13,7 @@
  *   node scripts/offline-queue-e2e.mjs
  */
 import playwright from "playwright";
-import { assertLoopback, dismissCookies, reporter, seed, startLoopbackPreview, waitForText } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const r = reporter("offline-queue-e2e");
@@ -53,8 +53,8 @@ try {
   const parentCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-CA" });
   await providerCtx.addInitScript(FAKE_OFFLINE);
   await parentCtx.addInitScript(FAKE_OFFLINE);
-  await seed(parentCtx, base, { role: "parent", payments: true });
-  await seed(providerCtx, base, { role: "provider", payments: true, ownSlug: "e2e-pay-centre" });
+  await seed(parentCtx, base, { role: "parent" });
+  await seed(providerCtx, base, { role: "provider", ownSlug: "e2e-day-centre", activity: true, enrolled: true });
 
   /* ---------- Check-in while offline ---------- */
   const provider = await providerCtx.newPage();
@@ -67,7 +67,8 @@ try {
   await dismissCookies(provider);
   const checkIn = provider.getByRole("button", { name: /^Check in$/ }).first();
   const shown = await checkIn.waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
-  r.check("check-in: Today shows Check in for the enrolled child", shown);
+  if (shown) await waitHydrated(checkIn);
+  r.check("check-in: Today shows Check in for the enrolled child", shown, shown ? "" : (await provider.locator("body").innerText().catch(() => "")).slice(0, 240));
   // Let the after-first-paint boot load the flag.
   await provider.mouse.move(10, 10);
   await provider.waitForTimeout(4500);
@@ -121,15 +122,19 @@ try {
   r.check("messages: list loads online", live.ok);
   await parent.waitForTimeout(4500);
   await goOffline(parentCtx, parent);
-  const home = parent.locator('a[href="/parent"], a[href^="/parent?"]').first();
-  if (await home.count()) await home.click().catch(() => undefined);
-  await parent.waitForTimeout(800);
-  const back = parent.locator('a[href="/inbox"], a[href^="/inbox?"]').first();
-  if (await back.count()) await back.click().catch(() => undefined);
-  else await parent.evaluate(() => history.back());
+  // In-app navigation away and back (popstate), so the list mounts again while offline.
+  const spa = async (path) => {
+    await parent.evaluate((to) => {
+      window.history.pushState({}, "", to);
+      window.dispatchEvent(new PopStateEvent("popstate", { state: {} }));
+    }, path);
+    await parent.waitForTimeout(1500);
+  };
+  await spa("/account");
+  await spa("/inbox");
   const copy = await parent.locator("[data-ke=offline-copy]").first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   const copyText = copy ? await parent.locator("[data-ke=offline-copy]").first().innerText() : "";
-  r.check("messages: offline shows the last saved list with its time", copy && /last saved|enregistr/i.test(copyText), copyText);
+  r.check("messages: offline shows the last saved list with its time", copy && /last saved|enregistr/i.test(copyText), copyText || `${parent.url()} ${(await parent.locator("body").innerText().catch(() => "")).slice(0, 200)}`);
   const parentBanner = await parent.locator("[data-ke=offline-banner]").count();
   r.check("banner: parent sees the offline banner too", parentBanner > 0);
   await goOnline(parentCtx, parent);
@@ -137,6 +142,7 @@ try {
   r.check("offline e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {
   await browser.close().catch(() => undefined);
+  dumpPreviewLogs(preview, r.results.some((row) => !row.ok));
   await preview.stop();
 }
 r.finish();

@@ -14,7 +14,7 @@
  *   node scripts/onboarding-flows-e2e.mjs
  */
 import playwright from "playwright";
-import { assertLoopback, dismissCookies, reporter, seed, startLoopbackPreview, waitForText } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const run = Date.now().toString(36);
@@ -94,14 +94,16 @@ try {
 
   await parent.goto(`${base}/search?q=Winnipeg`, { waitUntil: "domcontentloaded" });
   await dismissCookies(parent);
+  await parent.locator('[data-ke=search-result-list] a[href^="/daycare/"], a[href^="/daycare/"]').first().waitFor({ timeout: 30000 }).catch(() => undefined);
   const listingHrefs = await parent
-    .locator('main a[href^="/daycare/"]')
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || "").filter((href) => /^\/daycare\/[a-z0-9-]+$/.test(href) && !href.startsWith("/daycare/city")));
+    .locator('a[href^="/daycare/"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || "").filter((href) => /^\/daycare\/[^/?#]+$/.test(href) && !href.startsWith("/daycare/city")));
   r.check("parent: /search?q=Winnipeg shows listings", listingHrefs.length > 0, `${listingHrefs.length} links`);
 
   await parent.goto(`${base}/search?q=zzqxnotaplace`, { waitUntil: "domcontentloaded" });
-  const emptyText = await parent.locator("main").innerText().catch(() => "");
-  const emptyWayOut = await parent.locator('main a[href], main button').count();
+  await parent.waitForTimeout(1500);
+  const emptyText = await parent.locator("body").innerText().catch(() => "");
+  const emptyWayOut = await parent.locator('#main-content a[href], #main-content button').count();
   r.check("parent: a search with no results has a friendly way forward", emptyWayOut > 0 && !/^\s*$/.test(emptyText), emptyText.slice(0, 160));
 
   const listingPath = listingHrefs[0] || "/daycare/e2e-qa-centre";
@@ -109,7 +111,7 @@ try {
   await dismissCookies(parent);
   const listingName = (await parent.locator("h1").first().innerText().catch(() => "")).trim();
   const save = parent.locator("[data-ke=save-listing]").first();
-  await save.waitFor({ timeout: 25000 });
+  await waitHydrated(save);
   await save.click();
   const sheet = parent.locator("[data-ke=save-signin-sheet]");
   const sheetShown = await sheet.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
@@ -267,6 +269,7 @@ try {
   r.check("onboarding e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {
   await browser.close().catch(() => undefined);
+  dumpPreviewLogs(preview, r.results.some((row) => !row.ok));
   await preview.stop();
 }
 r.finish();

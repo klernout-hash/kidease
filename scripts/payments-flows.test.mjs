@@ -267,3 +267,14 @@ test("pay page and daycare money desk wiring", () => {
   const checkout = readFileSync(new URL("../src/lib/server/stripe-checkout.ts", import.meta.url), "utf8");
   assert.match(checkout, /\$\{stripeApiBase\(\)\}\$\{path\}/);
 });
+
+test("bill alerts: Paid, failed and confirm-payment reach the bell", async () => {
+  const { NOTIFICATION_KINDS, NOTIFICATION_TITLE_KEYS, isAllowedNotificationHref } = await import("../src/lib/notifications.ts");
+  assert.ok(NOTIFICATION_KINDS.includes("bill"));
+  for (const key of ["notifBillPaid", "notifBillFailed", "notifBillAction"]) assert.ok(NOTIFICATION_TITLE_KEYS.includes(key));
+  assert.equal(isAllowedNotificationHref("/parent?tab=payments"), true);
+  assert.equal(isAllowedNotificationHref("/provider?desk=money"), true);
+  const server = readFileSync(new URL("../src/lib/server/notifications.ts", import.meta.url), "utf8");
+  assert.match(server, /projectFromBills\(sql, userId\)/);
+  assert.match(server, /if \(state === "requires_action" && !parent\) continue;/);
+});

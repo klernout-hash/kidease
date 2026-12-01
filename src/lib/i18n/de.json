@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "Sie sind offline. {count} Änderungen werden synchronisiert, sobald Sie wieder online sind.",
   "offlineBannerSyncing": "Wieder online. {count} gespeicherte Änderungen werden gesendet…",
   "offlineQueued": "Auf diesem Gerät gespeichert. Wird synchronisiert, sobald Sie wieder online sind.",
-  "offlineShowingSaved": "Sie sind offline. Angezeigt wird der zuletzt gespeicherte Stand vom {time}."
+  "offlineShowingSaved": "Sie sind offline. Angezeigt wird der zuletzt gespeicherte Stand vom {time}.",
+  "notifBillPaid": "Rechnung bezahlt · {name}",
+  "notifBillFailed": "Zahlung fehlgeschlagen · {name}",
+  "notifBillAction": "Zahlung bestätigen · {name}"
 }

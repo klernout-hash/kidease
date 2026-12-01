@@ -105,10 +105,11 @@ try {
   // A real catalogue listing from the Winnipeg results, else the seeded one.
   const probe = await parentCtx.newPage();
   await probe.goto(`${base}/search?q=Winnipeg`, { waitUntil: "domcontentloaded" });
+  await probe.locator('a[href^="/daycare/"]').first().waitFor({ timeout: 30000 }).catch(() => undefined);
   const listing =
     (await probe
-      .locator('main a[href^="/daycare/"]')
-      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") || "").find((h) => /^\/daycare\/[a-z0-9-]+$/.test(h)))
+      .locator('a[href^="/daycare/"]')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") || "").find((h) => /^\/daycare\/[^/?#]+$/.test(h)))
       .catch(() => null)) || "/daycare/e2e-qa-centre";
   await parentCtx.close();
   await providerCtx.close();

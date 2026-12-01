@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "你而家離線。返到網絡之後會同步 {count} 項改動。",
   "offlineBannerSyncing": "返到網絡。傳送緊 {count} 項已儲存嘅改動…",
   "offlineQueued": "已儲存喺呢部裝置。返到網絡之後會同步。",
-  "offlineShowingSaved": "你而家離線。顯示緊 {time} 最後儲存嘅內容。"
+  "offlineShowingSaved": "你而家離線。顯示緊 {time} 最後儲存嘅內容。",
+  "notifBillPaid": "賬單已付 · {name}",
+  "notifBillFailed": "付款唔成功 · {name}",
+  "notifBillAction": "確認你嘅付款 · {name}"
 }

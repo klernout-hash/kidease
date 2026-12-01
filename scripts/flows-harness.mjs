@@ -130,6 +130,32 @@ export async function dismissCookies(page) {
   }
 }
 
+/** Wait until React has hydrated this element (a click before that does nothing). */
+export async function waitHydrated(locator, timeout = 25000) {
+  await locator.first().waitFor({ timeout });
+  await locator
+    .first()
+    .evaluate(
+      (node) =>
+        new Promise((resolve) => {
+          const start = Date.now();
+          const tick = () => {
+            if (Object.keys(node).some((key) => key.startsWith("__react")) || Date.now() - start > 20000) resolve(true);
+            else setTimeout(tick, 100);
+          };
+          tick();
+        }),
+    )
+    .catch(() => undefined);
+}
+
+/** Print the preview's last server lines when a run failed (test placeholders only, no real secrets). */
+export function dumpPreviewLogs(preview, failed) {
+  if (!failed || !preview?.logs?.length) return;
+  const lines = preview.logs.join("").split("\n").filter((line) => /kidease|error|Error|warn/i.test(line));
+  console.log(`\n--- preview server log (last ${Math.min(80, lines.length)} matching lines) ---\n${lines.slice(-80).join("\n")}`);
+}
+
 /** Wait until the page body text matches. Returns the text either way. */
 export async function waitForText(page, pattern, timeout = 20000) {
   const source = pattern instanceof RegExp ? pattern.source : String(pattern).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

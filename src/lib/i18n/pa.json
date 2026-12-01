@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ {count} ਤਬਦੀਲੀਆਂ ਸਿੰਕ ਹੋਣਗੀਆਂ।",
   "offlineBannerSyncing": "ਵਾਪਸ ਔਨਲਾਈਨ। {count} ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ ਭੇਜ ਰਹੇ ਹਾਂ…",
   "offlineQueued": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੰਭਾਲਿਆ। ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੋਵੇਗਾ।",
-  "offlineShowingSaved": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। {time} ਨੂੰ ਆਖਰੀ ਵਾਰ ਸੰਭਾਲਿਆ ਦਿਖਾ ਰਹੇ ਹਾਂ।"
+  "offlineShowingSaved": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। {time} ਨੂੰ ਆਖਰੀ ਵਾਰ ਸੰਭਾਲਿਆ ਦਿਖਾ ਰਹੇ ਹਾਂ।",
+  "notifBillPaid": "ਬਿੱਲ ਭਰਿਆ ਗਿਆ · {name}",
+  "notifBillFailed": "ਭੁਗਤਾਨ ਨਹੀਂ ਹੋਇਆ · {name}",
+  "notifBillAction": "ਆਪਣੇ ਭੁਗਤਾਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ · {name}"
 }

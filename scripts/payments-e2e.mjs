@@ -17,7 +17,7 @@
  */
 import playwright from "playwright";
 import { createStripeDouble, signStripeEvent, stripeEvent } from "./stripe-double.mjs";
-import { assertLoopback, dismissCookies, reporter, seed, startLoopbackPreview, stubStripeInBrowser, waitForText } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, reporter, seed, startLoopbackPreview, stubStripeInBrowser, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const WEBHOOK_SECRET = "whsec_e2e_loopback_double_only";
@@ -102,6 +102,7 @@ try {
   await dismissCookies(provider);
   const start = provider.locator("[data-ke=connect-start]");
   const startShown = await start.waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
+  if (startShown) await waitHydrated(start);
   r.check("payouts: Set up payouts button shows on test keys", startShown);
   if (startShown) await start.click();
   const embedded = await provider
@@ -187,14 +188,17 @@ try {
   r.check("PAD failure: daycare desk shows the failed payment, still unpaid", failProvider.status === "sent" && /didn.t go through|fail|échou/i.test(failProvider.text), failProvider.text);
 
   /* ---------- Step 7: 3D Secure card ---------- */
-  const pi3ds = double.intentForBill(BILLS.card3ds.id);
+  const pi3ds = intentObject(BILLS.card3ds.id, BILLS.card3ds.cents).id;
   if (pi3ds) double.setIntent(pi3ds, { status: "requires_action" });
   const action = await webhook("payment_intent.requires_action", intentObject(BILLS.card3ds.id, BILLS.card3ds.cents, { status: "requires_action", payment_method_types: ["card"] }));
   r.check("3DS: requires_action webhook accepted", action.status === 200 && action.body.paymentState === "requires_action", JSON.stringify(action.body));
   const threeDs = await billStatus(parent, BILLS.card3ds.id);
   r.check("3DS: parent sees Confirm payment", threeDs.state === "requires_action", JSON.stringify(threeDs));
   const confirm = parent.locator("[data-ke=bill-payment-state] button");
-  if (await confirm.count()) await confirm.first().click();
+  if (await confirm.count()) {
+    await waitHydrated(confirm);
+    await confirm.first().click();
+  }
   const confirmed = await parent
     .waitForFunction(() => (window.__stripeDouble?.nextActions || 0) > 0, null, { timeout: 15000 })
     .then(() => true)
@@ -273,13 +277,15 @@ try {
   const refundProvider = await providerBill(provider, BILLS.padOk.id);
   r.check("refund: daycare desk sees Paid + Partly refunded", refundProvider.status === "paid" && /partly refunded/i.test(refundProvider.text), refundProvider.text);
 
-  /* ---------- Alerts on both desks ---------- */
-  await parent.goto(`${base}/inbox/e2e-pay-convo`, { waitUntil: "domcontentloaded" });
-  const parentAlert = await waitForText(parent, /Bill paid/, 20000);
-  r.check("alerts: parent thread has the Bill paid notice", parentAlert.ok, parentAlert.text.slice(0, 200));
-  await provider.goto(`${base}/inbox/e2e-pay-convo`, { waitUntil: "domcontentloaded" });
-  const providerAlert = await waitForText(provider, /Bill paid/, 20000);
-  r.check("alerts: daycare thread has the Bill paid notice", providerAlert.ok, providerAlert.text.slice(0, 200));
+  /* ---------- Alerts on both desks (the bell) ---------- */
+  await parent.goto(`${base}/notifications`, { waitUntil: "domcontentloaded" });
+  const parentAlert = await waitForText(parent, /Bill paid/, 25000);
+  r.check("alerts: parent gets a Bill paid alert", parentAlert.ok, parentAlert.text.slice(0, 200));
+  const parentFailAlert = /didn.t go through/i.test(parentAlert.text);
+  r.check("alerts: parent gets the failed-payment alert", parentFailAlert, parentAlert.text.slice(0, 200));
+  await provider.goto(`${base}/notifications`, { waitUntil: "domcontentloaded" });
+  const providerAlert = await waitForText(provider, /Bill paid/, 25000);
+  r.check("alerts: daycare gets a Bill paid alert", providerAlert.ok, providerAlert.text.slice(0, 200));
 
   /* ---------- Safety ---------- */
   r.check("safety: the Stripe double never saw a non-test key", double.state.refusedKeys === 0, `${double.state.refusedKeys} refused`);
@@ -290,6 +296,7 @@ try {
   r.check("payments e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {
   await browser.close().catch(() => undefined);
+  dumpPreviewLogs(preview, r.results.some((row) => !row.ok));
   await preview.stop();
   await stripeServer.close();
 }

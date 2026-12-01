@@ -31,7 +31,7 @@ const PAY_BILLS = [
 
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; payments?: boolean; fresh?: string } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; payments?: boolean; fresh?: string; enrolled?: boolean } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -418,6 +418,41 @@ async function seed(request: Request) {
   if (payments) {
     // Test-key routing: a QA payer and a QA centre. Never a live charge.
     await sql`update profiles set is_test = 1 where user_id = ${userId}`.catch(() => undefined);
+  }
+  if (body.enrolled && role === "provider") {
+    // Offline e2e: one enrolled child of e2e-parent at this provider's centre, for the door roster.
+    const centreRows = await sql<{ id: string }>`
+      select daycare_id as id from provider_daycares where user_id = ${userId} order by daycare_id limit 1
+    `.catch(() => [] as { id: string }[]);
+    const parents = await sql<{ id: string }>`
+      select id from "user" where lower(email) = 'e2e-parent@kidease.test' limit 1
+    `.catch(() => [] as { id: string }[]);
+    const centreId = centreRows[0]?.id;
+    const parentId = parents[0]?.id;
+    if (centreId && parentId) {
+      await sql`
+        insert into children (id, user_id, name, birthdate)
+        values (${"e2e-day-child"}, ${parentId}, ${"Noor Day"}, ${"2023-03-01"})
+        on conflict (id) do update set user_id = excluded.user_id, name = excluded.name
+      `.catch(() => undefined);
+      await sql`delete from child_check_events where booking_id = ${"e2e-day-booking"}`.catch(() => undefined);
+      await sql`
+        insert into bookings (id, user_id, daycare_id, child_id, start_month, schedule, age_group, status, monthly_amount)
+        values (${"e2e-day-booking"}, ${parentId}, ${centreId}, ${"e2e-day-child"}, ${"2026-09"}, ${"full"}, ${"toddler"}, ${"active"}, ${1100})
+        on conflict (id) do update set user_id = excluded.user_id, daycare_id = excluded.daycare_id, child_id = excluded.child_id, status = 'active'
+      `.catch(() => undefined);
+      await sql`
+        insert into conversations (id, user_id, daycare_id, last_at)
+        values (${"e2e-day-convo"}, ${parentId}, ${centreId}, now())
+        on conflict (user_id, daycare_id) do nothing
+      `.catch(() => undefined);
+      await sql`
+        insert into messages (id, conversation_id, sender, body, kind)
+        select ${"e2e-day-msg"}, c.id, ${"provider"}, ${"Noor had a great morning."}, ${"chat"}
+        from conversations c where c.user_id = ${parentId} and c.daycare_id = ${centreId}
+        on conflict (id) do nothing
+      `.catch(() => undefined);
+    }
   }
   if (payments && role === "provider") {
     const centreRows = await sql<{ id: string }>`

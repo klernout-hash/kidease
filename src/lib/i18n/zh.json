@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "您已离线。恢复联网后将同步 {count} 项更改。",
   "offlineBannerSyncing": "已恢复联网。正在发送 {count} 项已保存的更改…",
   "offlineQueued": "已保存在此设备上。恢复联网后将同步。",
-  "offlineShowingSaved": "您已离线。正在显示 {time} 最后保存的内容。"
+  "offlineShowingSaved": "您已离线。正在显示 {time} 最后保存的内容。",
+  "notifBillPaid": "账单已付 · {name}",
+  "notifBillFailed": "付款未成功 · {name}",
+  "notifBillAction": "确认您的付款 · {name}"
 }

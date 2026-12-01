@@ -3837,5 +3837,8 @@
   "offlineBannerWaiting": "Offline ka. Mag-sync ang {count} pagbabago pagbalik mo online.",
   "offlineBannerSyncing": "Online na ulit. Ipinapadala ang {count} naka-save na pagbabago…",
   "offlineQueued": "Naka-save sa device na ito. Mag-sync ito pagbalik mo online.",
-  "offlineShowingSaved": "Offline ka. Ipinapakita ang huling na-save noong {time}."
+  "offlineShowingSaved": "Offline ka. Ipinapakita ang huling na-save noong {time}.",
+  "notifBillPaid": "Bayad na ang bill · {name}",
+  "notifBillFailed": "Hindi natuloy ang bayad · {name}",
+  "notifBillAction": "Kumpirmahin ang bayad mo · {name}"
 }
