@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getCookie } from "@tanstack/react-start/server";
+import { HEALTH_BANNER_HIDDEN_COOKIE, parseBannerHiddenDay } from "@/lib/second-factor-policy";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 
@@ -43,7 +45,13 @@ export const getProviderFirstPaint = createServerFn({ method: "GET" })
       pipeline: settled(pipeline),
       leads: settled(leads),
       healthBanner: code
-        ? { providerPrompt: code.providerPrompt, providerLocked: code.providerLocked, graceEndsDay: code.graceEndsDay ?? null }
+        ? {
+            providerPrompt: code.providerPrompt,
+            providerLocked: code.providerLocked,
+            graceEndsDay: code.graceEndsDay ?? null,
+            // "Hide" on this device, so the first HTML already shows the folded line.
+            hiddenFor: parseBannerHiddenDay(getCookie(HEALTH_BANNER_HIDDEN_COOKIE)),
+          }
         : null,
     };
   });

@@ -13,7 +13,8 @@
  *
  *   node scripts/perf-measure.mjs --root ../base --label before --runs 3
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import playwright from "playwright";
@@ -53,6 +54,82 @@ const OBSERVERS = `
 })();`;
 
 /** Self time per script + function from a CDP CPU profile. */
+// Optional: with a sourcemapped build (PERF_SOURCEMAP=1), name the hot code by
+// its original file and function. Uses source-map-js from the build's own tree.
+const consumers = new Map();
+let SourceMapConsumer = null;
+try {
+  SourceMapConsumer = createRequire(join(rootDir, "package.json"))("source-map-js").SourceMapConsumer;
+} catch {
+  SourceMapConsumer = null;
+}
+function consumerFor(url) {
+  if (!SourceMapConsumer || !url) return null;
+  if (consumers.has(url)) return consumers.get(url);
+  let found = null;
+  try {
+    const path = new URL(url).pathname;
+    for (const dir of [".vercel/output/static", ".output/public", "dist/client"]) {
+      const file = join(rootDir, dir, path);
+      if (existsSync(`${file}.map`)) {
+        found = new SourceMapConsumer(JSON.parse(readFileSync(`${file}.map`, "utf8")));
+        break;
+      }
+    }
+  } catch {
+    found = null;
+  }
+  consumers.set(url, found);
+  return found;
+}
+function originalFrame(frame) {
+  const map = consumerFor(frame.url);
+  if (!map) return null;
+  const pos = map.originalPositionFor({ line: frame.lineNumber + 1, column: frame.columnNumber });
+  if (!pos?.source) return null;
+  const source = pos.source.replace(/^.*?node_modules\//, "nm:").replace(/^.*?\/src\//, "src/");
+  return { source, name: pos.name || frame.functionName || "(anonymous)", line: pos.line };
+}
+/** Self time by original file, and inclusive time by original function. */
+function originalCost(profile, limit = 25) {
+  if (!SourceMapConsumer) return null;
+  const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+  const parent = new Map();
+  for (const n of profile.nodes) for (const c of n.children || []) parent.set(c, n.id);
+  const frameCache = new Map();
+  const frameOf = (node) => {
+    if (!frameCache.has(node.id)) frameCache.set(node.id, originalFrame(node.callFrame));
+    return frameCache.get(node.id);
+  };
+  const selfFile = new Map();
+  const inclusive = new Map();
+  const deltas = profile.timeDeltas || [];
+  let mapped = false;
+  (profile.samples || []).forEach((id, i) => {
+    const ms = (deltas[i] || 0) / 1000;
+    const leaf = byId.get(id);
+    if (!leaf) return;
+    const own = frameOf(leaf);
+    if (own) {
+      mapped = true;
+      selfFile.set(own.source, (selfFile.get(own.source) || 0) + ms);
+    }
+    const seen = new Set();
+    for (let cur = id; cur != null; cur = parent.get(cur)) {
+      const node = byId.get(cur);
+      const f = node && frameOf(node);
+      if (!f || !f.source.startsWith("src/")) continue;
+      const key = `${f.name} @ ${f.source}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      inclusive.set(key, (inclusive.get(key) || 0) + ms);
+    }
+  });
+  if (!mapped) return null;
+  const sort = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([k, v]) => [k, Math.round(v)]);
+  return { files: sort(selfFile), appInclusive: sort(inclusive) };
+}
+
 function topSelfTime(profile, limit = 12) {
   const byId = new Map(profile.nodes.map((n) => [n.id, n]));
   const self = new Map();
@@ -96,6 +173,14 @@ async function measure(browser, base, page, storage, profile) {
   });
   await context.addInitScript(OBSERVERS);
   const tab = await context.newPage();
+  const hydration = [];
+  const noteError = (text) => {
+    if (/hydrat|#418|#423|#425|did not match|server rendered/i.test(text) && hydration.length < 5) hydration.push(text.slice(0, 300));
+  };
+  tab.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") noteError(msg.text());
+  });
+  tab.on("pageerror", (err) => noteError(String(err?.message || err)));
   const cdp = await context.newCDPSession(tab);
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
@@ -116,6 +201,7 @@ async function measure(browser, base, page, storage, profile) {
   if (profile) {
     const { profile: data } = await cdp.send("Profiler.stop");
     cpu = topSelfTime(data);
+    cpu.original = originalCost(data);
   }
   const target = tab.locator("main h1, h1").first();
   const box = (await target.count()) ? await target.boundingBox().catch(() => null) : null;
@@ -127,7 +213,7 @@ async function measure(browser, base, page, storage, profile) {
     return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, longest: (m.long || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 5).map(([at, d]) => `${Math.round(d)}ms@${Math.round(at)}`), shifts: m.shifts || [] };
   });
   await context.close();
-  return { status: res?.status() || 0, ...raw, cpu };
+  return { status: res?.status() || 0, ...raw, cpu, hydration };
 }
 
 const median = (values) => {
@@ -190,10 +276,16 @@ try {
       shifts: samples.flatMap((s, i) => s.shifts.map((shift) => ({ run: i + 1, ...shift }))).filter((s) => s.value >= 0.005).slice(0, 20),
       cpu: samples[0].cpu,
       longest: samples[0].longest,
+      hydration: samples.flatMap((x) => x.hydration || []).slice(0, 5),
       runs: samples.length,
     };
     results.push(row);
     console.log(`[perf:${label}] ${row.id} LCP ${row.lcp} · INP ${row.inp} · CLS ${row.cls} · TBT ${row.tbt} · FCP ${row.fcp} (LCP: ${row.lcpElement}) runs=${JSON.stringify(row.samples)}`);
+    for (const h of row.hydration || []) console.log(`[perf:${label}]   hydration error: ${h}`);
+    if (row.cpu?.original) {
+      console.log(`[perf:${label}]   by original file (ms): ${row.cpu.original.files.map(([k, v]) => `${k}=${v}`).join(", ")}`);
+      console.log(`[perf:${label}]   app code inclusive (ms): ${row.cpu.original.appInclusive.map(([k, v]) => `${k}=${v}`).join(" ; ")}`);
+    }
     if (row.longest?.length) console.log(`[perf:${label}]   longest tasks run1: ${row.longest.join(", ")}`);
     for (const shift of row.shifts) console.log(`[perf:${label}]   shift run${shift.run} @${shift.at}ms ${shift.value} ← ${shift.sources.join(" | ")}`);
     if (row.cpu) {

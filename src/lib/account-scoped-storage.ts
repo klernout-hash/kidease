@@ -20,6 +20,9 @@ export const ACCOUNT_SCOPED_LOCAL_KEYS = [
   "ke.healthCodeBanner.hiddenFor",
 ] as const;
 
+/** Cookie copies of account choices (the server render reads them). */
+export const ACCOUNT_SCOPED_COOKIES = ["ke_hcb_hidden"] as const;
+
 /** Lets open screens (for example the home "Recently viewed" row) refresh. */
 export const ACCOUNT_SCOPED_CLEARED_EVENTS = ["kidease-recent"] as const;
 
@@ -38,6 +41,15 @@ export function clearAccountScopedStorage(storage?: Pick<Storage, "removeItem"> 
       target.removeItem(key);
     } catch {
       /* storage unavailable */
+    }
+  }
+  if (typeof document !== "undefined") {
+    for (const name of ACCOUNT_SCOPED_COOKIES) {
+      try {
+        document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+      } catch {
+        /* cookies off */
+      }
     }
   }
   if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {

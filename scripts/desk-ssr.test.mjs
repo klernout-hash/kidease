@@ -49,7 +49,7 @@ test("desk loaders read only through auth-checked server functions and are used 
   const provider = read("src/routes/provider.tsx");
   assert.match(provider, /beforeLoad: providerBeforeLoad,\n {2}loader: providerLoader,/);
   assert.match(provider, /if \(typeof window !== "undefined"\) return \{ viewerId: null, first: null \};/);
-  assert.match(provider, /const ssrFirst = ssr\?\.first && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.first : null;/);
+  assert.match(provider, /const ssrFirst = ssr\?\.first && ssrComplete && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.first : null;/);
   assert.match(provider, /first\.desk\.viewerId !== first\.viewerId/);
   const providerFirst = read("src/lib/server/provider-first-paint.ts");
   assert.match(providerFirst, /\.middleware\(\[authMiddleware\]\)/);
@@ -81,4 +81,23 @@ test("off-screen card photos do not turn; parent home holds room for open spots"
   const desk = read("src/components/parent-desk.tsx");
   assert.match(desk, /\{explore\.length \? null : <OpenSpotsPlaceholder \/>\}/);
   assert.match(desk, /data-ke="parent-home-matches-placeholder" aria-hidden="true"/);
+});
+
+test("review fixes: complete Today seed only, folded banner in the first HTML, seed survives a repeated effect", async () => {
+  const provider = read("src/routes/provider.tsx");
+  assert.match(provider, /ssr\?\.first\?\.desk && ssr\.first\.requests && ssr\.first\.tours && ssr\.first\.pipeline && ssr\.first\.leads/);
+  assert.match(provider, /const ssrFirst = ssr\?\.first && ssrComplete && /);
+  const first = read("src/lib/server/provider-first-paint.ts");
+  assert.match(first, /hiddenFor: parseBannerHiddenDay\(getCookie\(HEALTH_BANNER_HIDDEN_COOKIE\)\)/);
+  const banner = read("src/components/email-code-setting.tsx");
+  assert.match(banner, /hiddenFor: initial\.hiddenFor \?\? null/);
+  assert.match(banner, /function writeBannerHidden\(day: string \| null\): void \{\n  writeBannerCookie\(day\);/);
+  const policy = await import("../src/lib/second-factor-policy.ts");
+  assert.equal(policy.parseBannerHiddenDay("2026-12-15"), "2026-12-15");
+  assert.equal(policy.parseBannerHiddenDay("<script>"), null);
+  assert.equal(policy.parseBannerHiddenDay(undefined), null);
+  const scoped = await import("../src/lib/account-scoped-storage.ts");
+  assert.deepEqual([...scoped.ACCOUNT_SCOPED_COOKIES], [policy.HEALTH_BANNER_HIDDEN_COOKIE]);
+  const desk = read("src/components/parent-desk.tsx");
+  assert.match(desk, /if \(seededFor\.current === viewer\) return;\n    seededFor\.current = viewer;/);
 });

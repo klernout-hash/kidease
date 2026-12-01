@@ -65,6 +65,9 @@ jobs:
         run: npm ci && npm run build
       - name: Install and build this pull request
         working-directory: head
+        # Sourcemaps stay on the runner; perf-measure uses them to name the hot code.
+        env:
+          PERF_SOURCEMAP: "1"
         run: npm ci && npm run build
       - name: Install Chromium
         working-directory: head

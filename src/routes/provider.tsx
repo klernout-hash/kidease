@@ -411,7 +411,13 @@ export function ProviderPage() {
   const [desk, setDesk] = useState<DaycareDesk>(urlDesk);
   // Server render: this viewer's own desk read, so Today paints with the centre.
   const ssr = Route.useLoaderData() as ProviderLoaded | undefined;
-  const ssrFirst = ssr?.first && ssr.viewerId && ssr.viewerId === user?.id && !childRoute ? ssr.first : null;
+  // Seed only a complete first screen. A feed that failed or timed out on the
+  // server is null: then the browser loads the desk as before, instead of
+  // painting an empty list that fills in later.
+  const ssrComplete = Boolean(
+    ssr?.first?.desk && ssr.first.requests && ssr.first.tours && ssr.first.pipeline && ssr.first.leads,
+  );
+  const ssrFirst = ssr?.first && ssrComplete && ssr.viewerId && ssr.viewerId === user?.id && !childRoute ? ssr.first : null;
   const ssrDesk = ssrFirst?.desk ?? null;
   const [listings, setListings] = useState<Daycare[]>(() => (ssrDesk ? ssrDesk.listings : []));
   const [showTestListings, setShowTestListings] = useState(false);

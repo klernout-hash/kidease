@@ -179,7 +179,7 @@ export function ParentDesk({
   // Seed only from this viewer's own server read.
   const seed = initialFamily && user?.id && initialFamily.viewerId === user.id ? initialFamily : null;
   const seedExtras = seed ? initialExtras : null;
-  const seededFor = useRef<string | null>(seed ? seed.viewerId : null);
+  const seededFor = useRef<string | null | undefined>(seed ? seed.viewerId : undefined);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const locationHref = useRouterState({ select: (s) => s.location.href });
   const navigate = useNavigate();
@@ -479,12 +479,12 @@ export function ParentDesk({
   }
 
   useEffect(() => {
-    // First mount with this viewer's server read: keep it (no flash, no layout shift).
-    if (seededFor.current && seededFor.current === user?.id) {
-      seededFor.current = null;
-      return;
-    }
-    seededFor.current = null;
+    // Reset only when the viewer changes. The first mount with this viewer's
+    // server read keeps it (no flash, no layout shift), and a repeated run of
+    // this effect for the same viewer (StrictMode) does not wipe it either.
+    const viewer = user?.id ?? null;
+    if (seededFor.current === viewer) return;
+    seededFor.current = viewer;
     setBookings([]);
     setPayments([]);
     setBills([]);
