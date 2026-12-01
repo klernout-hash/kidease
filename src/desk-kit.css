@@ -316,7 +316,7 @@ html[data-desk="1"] .text-\[12px\] {
   color: var(--desk-muted);
 }
 
-html[data-desk="1"] [data-ke="today-arrivals"] :is(p, h2, h3, .text-xs) {
+html[data-desk="1"] [data-ke="today-arrivals"] :is(p, h2, h3, .text-xs, .text-\[11px\]) {
   color: #fff;
 }
 

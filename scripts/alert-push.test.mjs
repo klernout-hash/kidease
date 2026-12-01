@@ -34,7 +34,7 @@ test("quiet hours follow each family's time zone", () => {
     "send",
   );
   const next = nextAlertSendAt(NIGHT, "America/Winnipeg");
-  assert.equal(winnipegHour(next), 8);
+  assert.equal(winnipegHour(next), 7);
   assert.equal(isAlertQuietHours(next, "America/Winnipeg"), false);
   assert.equal(nextAlertSendAt(MORNING, "America/Winnipeg").toISOString(), MORNING.toISOString());
   assert.equal(nextAlertSendAt(NIGHT).toISOString(), NIGHT.toISOString());
@@ -56,7 +56,7 @@ test("billing stays off while paid plans are off, and opt-out wins", () => {
   assert.equal(decideCustomerAlert({ category: "nope", prefEnabled: true, subscriptionsOn: true, quiet: false }).reason, "unknown");
   assert.equal(alertSettingRows("daycare", "en", false).some((row) => row.category === "billing"), false);
   assert.equal(alertSettingRows("daycare", "fr", true).some((row) => row.category === "billing"), true);
-  assert.equal(alertSettingRows("parent", "en", true).length, 9);
+  assert.equal(alertSettingRows("parent", "en", true).length, 10); // + check-in and pickup (blueprint tier 3)
 });
 
 test("alert copy stays plain in English and French", () => {

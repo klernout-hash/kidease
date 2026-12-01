@@ -395,16 +395,14 @@ export const replyToListingReview = createServerFn({ method: "POST" })
     const centre = await sql<{ name: string; slug: string }>`
       select name, slug from daycares where id = ${review.daycare_id} limit 1
     `;
-    if (review.user_id && centre[0]) {
-      const { saveParentInAppNotice } = await import("@/lib/server/parent-notice");
-      await saveParentInAppNotice(sql, {
+    if (review.user_id && centre[0] && review.user_id !== context.userId) {
+      // E24: one bell row + push through the review_reply alert (prefs, quiet hours, unsubscribe).
+      const { notifyReviewReply } = await import("@/lib/server/alert-fanout");
+      await notifyReviewReply({
         userId: review.user_id,
-        kind: "inbox",
-        titleKey: "notifInbox",
-        href: centre[0].slug ? `/daycare/${centre[0].slug}` : "/notifications",
-        sourceKey: `review-reply:${review.id}`,
         daycareName: centre[0].name,
-        status: "reply",
+        slug: centre[0].slug || null,
+        reviewId: review.id,
       }).catch(() => undefined);
     }
     return { ok: true as const };

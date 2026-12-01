@@ -26,9 +26,9 @@ type RoomFact = {
 
 const ROOM_ICONS = [Baby, Smile, GraduationCap];
 const ROOM_TONES = [
-  "bg-[#E1F3FC] text-[#0F86C9]",
-  "bg-[#EFEAFF] text-[#6E4FF0]",
-  "bg-[#FFF3D6] text-[#D98A00]",
+  "bg-[#E1F3FC] text-[#0A6699]",
+  "bg-[#EFEAFF] text-[#5A3BD6]",
+  "bg-[#FFF3D6] text-[#8A5A00]",
 ];
 const ARRIVE_TONES = ["ke-av-2", "ke-av-5", "ke-av-3", "ke-av-4"];
 
@@ -146,7 +146,7 @@ export function HostStyleToday({
         minutes: minutesOf(time),
         title: who.toLowerCase().includes("tour") ? who : `${fr ? "Visite" : "Tour"} · ${who}`,
         tag: fr ? "Visite" : "Tour",
-        tone: "bg-[#EFEAFF] text-[#6E4FF0]",
+        tone: "bg-[#EFEAFF] text-[#5A3BD6]",
         desk: "tours" as const,
         action: fr ? "Ouvrir" : "Open",
         primary: false,
@@ -172,8 +172,8 @@ export function HostStyleToday({
           ? (fr ? "En retard" : "Overdue")
           : request ? (fr ? "Demande" : "Request") : message ? "Message" : (fr ? "Action" : "Action"),
         tone: overdue
-          ? "bg-[#FFEBE5] text-[#E5553B]"
-          : request ? "bg-[#FFF3D6] text-[#D98A00]" : message ? "bg-[#E1F3FC] text-[#0F86C9]" : "bg-[#FFEBE5] text-[#E5553B]",
+          ? "bg-[#FFEBE5] text-[#B33A22]"
+          : request ? "bg-[#FFF3D6] text-[#8A5A00]" : message ? "bg-[#E1F3FC] text-[#0A6699]" : "bg-[#FFEBE5] text-[#B33A22]",
         desk: upload ? ("documents" as const) : ("requests" as const),
         action: request
           ? (fr ? "Voir" : "Review")
@@ -222,12 +222,12 @@ export function HostStyleToday({
                 {roster ? (
                   <>
                     <div className="text-[27px] font-extrabold leading-none">{roster.here}</div>
-                    <div className="text-[11px] font-semibold opacity-80">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
+                    <div className="text-[11px] font-semibold text-white/85">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
                   </>
                 ) : (
                   <>
                     <div className="text-[27px] font-extrabold leading-none" data-ke="today-ring-zero">0</div>
-                    <div className="text-[11px] font-semibold opacity-80">{fr ? "présents" : "here"}</div>
+                    <div className="text-[11px] font-semibold text-white/85">{fr ? "présents" : "here"}</div>
                   </>
                 )}
               </div>
@@ -277,22 +277,22 @@ export function HostStyleToday({
         <div className="grid grid-cols-3 gap-3" data-ke="today-tiles">
           <article className="ke-today-tile bg-[#EFEAFF]" data-ke="today-tours">
             <div className="flex items-start justify-between">
-              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#6E4FF0]">{booked.length}</p>
-              <CalendarCheck className="size-5 text-[#6E4FF0]" aria-hidden="true" />
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#5A3BD6]">{booked.length}</p>
+              <CalendarCheck className="size-5 text-[#5A3BD6]" aria-hidden="true" />
             </div>
             <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Visites aujourd'hui" : "Tours today"}</h3>
           </article>
           <article className="ke-today-tile bg-[#FFF3D6]" data-ke="today-requests">
             <div className="flex items-start justify-between">
-              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#D98A00]">{waiting}</p>
-              <Mail className="size-5 text-[#D98A00]" aria-hidden="true" />
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#8A5A00]">{waiting}</p>
+              <Mail className="size-5 text-[#8A5A00]" aria-hidden="true" />
             </div>
             <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Demandes en attente" : "Requests waiting"}</h3>
           </article>
           <article className="ke-today-tile bg-[#E2F7EE]" data-ke="today-spots">
             <div className="flex items-start justify-between">
-              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0E9F6E]">{openSpotCount ?? "—"}</p>
-              <Sparkles className="size-5 text-[#0E9F6E]" aria-hidden="true" />
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0B6E4D]">{openSpotCount ?? "—"}</p>
+              <Sparkles className="size-5 text-[#0B6E4D]" aria-hidden="true" />
             </div>
             <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Places ouvertes" : "Open spots"}</h3>
           </article>
@@ -372,7 +372,7 @@ export function HostStyleToday({
         <article className="rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]" data-ke="today-arriving">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-display text-base font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
-            {roster?.arriving ? <span className="inline-flex h-6 items-center rounded-full bg-[#E1F3FC] px-2 text-[11.5px] font-semibold text-[#0F86C9]">{roster.arriving} {fr ? "attendues" : "expected"}</span> : null}
+            {roster?.arriving ? <span className="inline-flex h-6 items-center rounded-full bg-[#E1F3FC] px-2 text-[11.5px] font-semibold text-[#0A6699]">{roster.arriving} {fr ? "attendues" : "expected"}</span> : null}
           </div>
           <div className={roster?.arrivals.length ? "grid grid-cols-1 gap-2.5 min-[700px]:grid-cols-2" : ""}>
             {(roster?.arrivals.length ? roster.arrivals : []).map((child, index) => (

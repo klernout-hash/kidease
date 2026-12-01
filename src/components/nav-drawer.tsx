@@ -8,6 +8,7 @@ import type { ChromeRole } from "@/lib/role-access";
 import { dismissPopovers } from "@/lib/dismiss-popovers";
 import { LanguageSelect } from "@/components/language-select";
 import { AppearanceControl } from "@/components/appearance-control";
+import { DARK_MODE_READY } from "@/lib/theme";
 import { ShareKidEaseButton } from "@/components/share-button";
 import { MenuGlyph } from "@/components/menu-row";
 import { CountBadge } from "@/components/count-badge";
@@ -417,11 +418,14 @@ export function NavDrawer({
             <MenuGlyph id="language" />
             <LanguageSelect className="w-full justify-start" />
           </div>
-          <div className="flex items-center gap-3 overflow-visible rounded-full bg-surface px-3 ring-1 ring-border">
-            <MenuGlyph id="appearance" />
-            <span className="shrink-0 text-[13px] font-medium text-muted">{t("appearance")}</span>
-            <AppearanceControl variant="select" className="min-w-0 flex-1 justify-end" />
-          </div>
+          {/* Dark and System are hidden until dark mode is finished (DARK_MODE_READY). */}
+          {DARK_MODE_READY ? (
+            <div className="flex items-center gap-3 overflow-visible rounded-full bg-surface px-3 ring-1 ring-border">
+              <MenuGlyph id="appearance" />
+              <span className="shrink-0 text-[13px] font-medium text-muted">{t("appearance")}</span>
+              <AppearanceControl variant="select" className="min-w-0 flex-1 justify-end" />
+            </div>
+          ) : null}
         </div>
       </aside>
     </div>,

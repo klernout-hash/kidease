@@ -107,7 +107,11 @@ try {
   const providerPage = await provider.newPage();
   await providerPage.goto(`${base}/provider?desk=listings`, { waitUntil: "domcontentloaded" });
   const listingsText = await providerPage.waitForFunction(
-    () => (document.body.innerText || "").includes("Leo Parent") || (document.body.innerText || "").includes("Accept"),
+    // Wait for the tour row itself: "Accept" alone can match other UI before the row renders.
+    () => {
+      const text = document.body.innerText || "";
+      return text.includes("Leo Parent") && text.includes("Accept");
+    },
     null,
     { timeout: 20000 },
   ).then(() => textOf(providerPage)).catch(async () => textOf(providerPage));

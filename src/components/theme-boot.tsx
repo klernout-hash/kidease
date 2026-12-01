@@ -3,7 +3,7 @@ import { paintStatusBar } from "@/lib/native";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { getMyTheme, saveMyTheme } from "@/lib/server/account-prefs";
 import { useAppStore } from "@/lib/store";
-import { applyTheme, readStoredThemePreference, readThemePreference, setThemePersister, signInThemePlan, subscribeSystemTheme } from "@/lib/theme";
+import { applyTheme, readStoredThemePreference, readThemePreference, setThemePersister, shownThemePreference, signInThemePlan, subscribeSystemTheme } from "@/lib/theme";
 import { applyTextScale, readTextScale } from "@/lib/text-scale";
 
 /** Hydrate the stored Appearance preference and keep System in sync with the OS. */
@@ -13,14 +13,14 @@ export function ThemeBoot() {
 
   useLayoutEffect(() => {
     const pref = readThemePreference();
-    const resolved = applyTheme(pref);
+    const resolved = applyTheme(shownThemePreference(pref));
     const textScale = readTextScale();
     applyTextScale(textScale);
     useAppStore.setState({ theme: pref, resolvedTheme: resolved, textScale });
     return subscribeSystemTheme(() => {
       const current = useAppStore.getState().theme;
       if (current !== "system") return;
-      const next = applyTheme(current);
+      const next = applyTheme(shownThemePreference(current));
       useAppStore.setState({ resolvedTheme: next });
     });
   }, []);

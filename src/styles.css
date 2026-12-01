@@ -5204,11 +5204,11 @@ html[data-desk="1"] [data-ke="listing-open-maps"] {
 
 /* Status colours, word and icon together: orange act now, amber waiting, green good,
    blue info, grey closed. */
-html[data-desk="1"] [data-status="act"] { color: #e5553b; }
-html[data-desk="1"] [data-status="wait"] { color: #b26f00; }
-html[data-desk="1"] [data-status="good"] { color: #0e9f6e; }
-html[data-desk="1"] [data-status="info"] { color: #0f86c9; }
-html[data-desk="1"] [data-status="closed"] { color: #6b7591; }
+html[data-desk="1"] [data-status="act"] { color: #b33a22; }
+html[data-desk="1"] [data-status="wait"] { color: #8a5a00; }
+html[data-desk="1"] [data-status="good"] { color: #0b6e4d; }
+html[data-desk="1"] [data-status="info"] { color: #0a6699; }
+html[data-desk="1"] [data-status="closed"] { color: #565f78; }
 
 /* Today tile labels never hyphenate mid-word; they wrap at word boundaries. */
 html[data-desk="1"] [data-ke="today-tiles"] h3 {

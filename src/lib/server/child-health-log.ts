@@ -21,6 +21,8 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
+    const { providerHealthDaycareIds } = await import("@/lib/server/centre-access");
+    const centres = await providerHealthDaycareIds(sql, context.userId);
     const rows = await sql<Row>`
       select ch.id, ch.name, ch.user_id as owner_id,
         (
@@ -28,19 +30,7 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
             select 1 from bookings b
             where b.child_id = ch.id
               and b.status in ('accepted', 'active')
-              and (
-                exists (
-                  select 1 from provider_daycares p
-                  where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id
-                )
-                or exists (
-                  select 1 from centre_members m
-                  where m.user_id = ${context.userId}
-                    and m.daycare_id = b.daycare_id
-                    and m.status = 'active'
-                    and m.role in ('owner', 'manager', 'staff')
-                )
-              )
+              and b.daycare_id = any(${centres}::text[])
           )
         ) as enrolled,
         ch.immunization_status, ch.immunization_note, ch.allergies, ch.medications
@@ -50,19 +40,7 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
             select 1 from bookings b
             where b.child_id = ch.id
               and b.status in ('accepted', 'active')
-              and (
-                exists (
-                  select 1 from provider_daycares p
-                  where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id
-                )
-                or exists (
-                  select 1 from centre_members m
-                  where m.user_id = ${context.userId}
-                    and m.daycare_id = b.daycare_id
-                    and m.status = 'active'
-                    and m.role in ('owner', 'manager', 'staff')
-                )
-              )
+              and b.daycare_id = any(${centres}::text[])
          )
       order by ch.name
       limit 40
