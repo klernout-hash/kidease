@@ -288,8 +288,8 @@ export async function paintStatusBar(resolved?: "light" | "dark"): Promise<void>
     const dark =
       resolved === "dark" ||
       (resolved !== "light" && document.documentElement.dataset.resolvedTheme === "dark");
-    // Capacitor: Style.Light = dark text/icons for a light background,
-    // Style.Dark = light text/icons for a dark background. (It was the other
+    // Capacitor: Style.Light = dark text/icons for a light page,
+    // Style.Dark = light text/icons for a dark page. (It was the other
     // way round, so a light page got white icons on #fafafa, 1.04:1.)
     await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
   } catch {
