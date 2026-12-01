@@ -137,7 +137,7 @@ describe("Sentry wiring", () => {
     const { buildContentSecurityPolicy } = await import("./csp.mjs");
     const csp = buildContentSecurityPolicy("sentry-test");
     for (const host of SENTRY_CSP_CONNECT) {
-      assert.match(csp, new RegExp(host.replace(/\./g, "\\.").replace(/\*/g, "\\*")));
+      assert.ok(csp.includes(host), host);
     }
     assert.match(csp, /connect-src[^;]*https:\/\/tiles\.openfreemap\.org/);
     assert.match(csp, /connect-src[^;]*https:\/\/maps\.googleapis\.com/);

@@ -16,18 +16,8 @@ name: Android emulator desks
 # No real accounts, no hosted host.
 # Results: desk-screens branch, android/<run id>/summary.md, index.json and the JPEGs.
 # Report only: every capture job is continue-on-error and no branch protection check needs it.
+# Manual runs only: 20 emulator jobs on every pull request starved CI.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "src/**"
-      - "public/**"
-      - "native-www/**"
-      - "capacitor.config.ts"
-      - "package-lock.json"
-      - "scripts/android-*"
-      - ".github/workflows/android-emulator.yml"
   workflow_dispatch:
     inputs:
       devices:

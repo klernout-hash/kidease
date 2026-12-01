@@ -4,12 +4,10 @@ name: Desk screens
 # dark, in all ten languages, plus the cross-desk flows in scripts/desk-flows.json.
 # Local `vite preview` + loopback role fixture only (docs/desk-screens.md).
 # Non-blocking: no branch protection check depends on this workflow.
+# Manual runs only (like the iOS simulator desks): the full matrix is about 96
+# shards and starved CI when it ran on every pull request. Start it from the
+# Actions tab or the API, on the branch to capture; compare mode is one small run.
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
   workflow_dispatch:
     inputs:
       roles:

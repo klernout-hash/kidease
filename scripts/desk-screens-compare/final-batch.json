@@ -1,0 +1,31 @@
+{
+  "$comment": "BEFORE (main) / AFTER (batch/final) for the final batch PR. Phone 390 and desktop 1280, light, English; French on a phone for five screens; one Arabic phone screen for the right-to-left header. A screen may set \"lang\".",
+  "name": "final-batch",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "path": "/", "widths": [390, 1280] },
+    { "role": "guest", "path": "/search?q=Winnipeg", "widths": [390, 1280] },
+    { "role": "guest", "path": "/daycare/e2e-qa-centre", "widths": [390, 1280] },
+    { "role": "guest", "path": "/login", "widths": [390] },
+    { "role": "guest", "path": "/", "lang": "fr", "id": "home-fr", "widths": [390] },
+    { "role": "guest", "path": "/login", "lang": "fr", "id": "login-fr", "widths": [390] },
+    { "role": "parent", "id": "parent-home", "path": "/", "widths": [390, 1280] },
+    { "role": "parent", "path": "/inbox?view=family", "widths": [390, 1280] },
+    { "role": "parent", "id": "inbox-family-thread", "path": "/inbox?view=family", "widths": [390], "steps": [{ "click": "[data-ke='inbox-row']", "optional": true }, { "wait": 1500 }] },
+    { "role": "parent", "id": "parent-menu", "path": "/menu", "widths": [390] },
+    { "role": "parent", "id": "settings-appearance", "path": "/account?tab=profile&section=appearance&desk=parent", "widths": [390] },
+    { "role": "parent", "id": "settings-language", "path": "/menu?screen=language", "widths": [390] },
+    { "role": "parent", "id": "parent-home-fr", "path": "/", "lang": "fr", "widths": [390] },
+    { "role": "parent", "id": "parent-menu-fr", "path": "/menu", "lang": "fr", "widths": [390] },
+    { "role": "daycare", "path": "/provider?desk=today", "widths": [390, 1280] },
+    { "role": "daycare", "path": "/provider?desk=calendar", "widths": [390] },
+    { "role": "daycare", "path": "/provider?desk=listings", "widths": [390, 1280] },
+    { "role": "daycare", "path": "/inbox?view=centre", "widths": [390] },
+    { "role": "daycare", "id": "daycare-menu", "path": "/menu", "widths": [390] },
+    { "role": "daycare", "id": "today-fr", "path": "/provider?desk=today", "lang": "fr", "widths": [390] },
+    { "role": "daycare", "id": "today-ar", "path": "/provider?desk=today", "lang": "ar", "widths": [390] },
+    { "role": "staff", "id": "staff-today", "path": "/provider?desk=today", "widths": [390] },
+    { "role": "admin", "path": "/admin?tab=queue", "widths": [390, 1280] },
+    { "role": "government", "path": "/gov", "widths": [390, 1280] }
+  ]
+}

@@ -604,21 +604,25 @@ async function runCompare(browser, specFile) {
     while (queue.length) {
       const { screen, width, theme } = queue.shift();
       const device = compareDevice(width);
-      const id = screen.id || screenSlug(screen.path);
+      // A screen may name one language (default English); its id carries it so pairs stay unique.
+      const lang = ALL_LANGS.includes(screen.lang) ? screen.lang : "en";
+      const meta = LANG_META[lang] || LANG_META.en;
+      const id = screen.id || `${screenSlug(screen.path)}${lang === "en" ? "" : `-${lang}`}`;
+      const path = localisedPath(screen.path, lang);
       const file = join(args.out, screen.role, id, `${width}-${theme}.jpg`);
-      const rec = { role: screen.role, id, path: screen.path, width, height: device.height, theme, file: relative(args.out, file) };
-      const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang: "en", state: states[screen.role] });
+      const rec = { role: screen.role, id, path, lang, width, height: device.height, theme, file: relative(args.out, file) };
+      const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang, state: states[screen.role] });
       let box = null;
       try {
         const page = await ctx.newPage();
         box = attachCollectors(page);
-        const res = await settle(page, base + screen.path);
+        const res = await settle(page, base + path);
         Object.assign(rec, lastSettle.get(page) || {});
         rec.status = res?.status() ?? 0;
         rec.finalUrl = page.url().replace(base, "");
         rec.stepErrors = await runCompareSteps(page, screen.steps);
         await page.waitForTimeout(300);
-        const audit = await page.evaluate(auditInPage, { minTap: 44, errorText: ERROR_TEXT.source, lang: "en", tag: null, rtl: false });
+        const audit = await page.evaluate(auditInPage, { minTap: 44, errorText: ERROR_TEXT.source, lang, tag: lang === "en" ? null : meta.tag, rtl: Boolean(meta.rtl) });
         rec.problems = screenProblems({ ...rec, checks: audit.checks });
         rec.themeSeen = audit.theme;
         rec.overflow = {

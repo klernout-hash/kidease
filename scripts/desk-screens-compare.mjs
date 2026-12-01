@@ -7,7 +7,7 @@
  * Writes one JPEG per screen × width × theme (BEFORE left, AFTER right, labelled)
  * and index.md listing them with status and any step errors.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 function arg(name, fallback = "") {
@@ -57,11 +57,18 @@ async function sideBySide(sharp, pair, file, { beforeLabel, afterLabel }) {
     else composites.push({ input: label("missing", width, 60, "#b91c1c"), left, top: head });
   }
   mkdirSync(dirname(file), { recursive: true });
-  await sharp({ create: { width: width * 2 + gap, height: height + head, channels: 3, background: "#e5e7eb" } })
+  // One JPEG per pair, kept under about 400 KB so the set is quick to review on a phone.
+  const flat = await sharp({ create: { width: width * 2 + gap, height: height + head, channels: 3, background: "#e5e7eb" } })
     .composite(composites)
-    .jpeg({ quality: 75, mozjpeg: true })
-    .toFile(file);
+    .png()
+    .toBuffer();
+  for (const quality of [75, 62, 50, 38]) {
+    await sharp(flat).jpeg({ quality, mozjpeg: true }).toFile(file);
+    if (statSync(file).size <= MAX_PAIR_BYTES) break;
+  }
 }
+
+export const MAX_PAIR_BYTES = 400 * 1024;
 
 const median = (xs) => {
   const v = xs.filter((x) => Number.isFinite(x)).sort((m, n) => m - n);
