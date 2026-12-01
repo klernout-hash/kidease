@@ -41,10 +41,9 @@ import {
   type ScheduleChoice,
 } from "@/lib/mobile-search-v2";
 import { localIsoDate as isoDay } from "@/lib/explore-search";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
-import { intlLocale } from "@/lib/languages";
 
 export type SearchSheetPlace = ResolvedPlace & { source: "manual" | "gps" };
 

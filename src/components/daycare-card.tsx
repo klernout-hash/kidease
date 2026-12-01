@@ -7,7 +7,7 @@ import { explorePhotoSlides, PhotoCarousel } from "@/components/photo-carousel";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { SaveListingButton } from "@/components/save-listing-button";
 import { localePath } from "@/lib/locale-path";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { useRoleChrome } from "@/components/role-chrome";
 import { showsParentBrowseActions } from "@/lib/role-access";
 import { cn, displayCentreName, displayListingText, money } from "@/lib/utils";
@@ -51,7 +51,6 @@ import { CardMicroPills } from "@/components/card-micro-pills";
 import { SponsoredMark } from "@/components/sponsored-mark";
 import { VerifiedCheck } from "@/components/verified-check";
 import { showVerifiedCheck } from "@/lib/listing-verified";
-import { intlLocale } from "@/lib/languages";
 
 function whyMatchLine(
   item: Card,

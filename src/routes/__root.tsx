@@ -403,13 +403,18 @@ function RootDocument() {
         {/* Very first: an engine below the bundle's minimum (WebView 69, 83) gets an update screen before any app JS. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: oldWebViewGuardScript({
-              title: t("webviewUpdateTitle"),
-              body: t("webviewUpdateBody"),
-              action: t("webviewUpdateAction"),
-              deviceTitle: t("webviewUpdateDeviceTitle"),
-              deviceBody: t("webviewUpdateDeviceBody"),
-            }),
+            // Server-only: the script already ran from the HTML and React keeps
+            // that text on hydration. import.meta.env.SSR is false in the client
+            // build, so the builder is not shipped in the client bundle.
+            __html: import.meta.env.SSR
+              ? oldWebViewGuardScript({
+                  title: t("webviewUpdateTitle"),
+                  body: t("webviewUpdateBody"),
+                  action: t("webviewUpdateAction"),
+                  deviceTitle: t("webviewUpdateDeviceTitle"),
+                  deviceBody: t("webviewUpdateDeviceBody"),
+                })
+              : "",
           }}
         />
         {/* First: shims for old engines (Fire OS / Chrome 91 WebView). */}

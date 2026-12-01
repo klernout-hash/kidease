@@ -9,8 +9,7 @@ import {
   requestWithdrawal,
 } from "@/lib/server/wiring/withdrawal";
 import { pipelineCopy } from "@/lib/pipeline-copy";
-import { useCopy } from "@/lib/use-copy";
-import { intlLocale } from "@/lib/languages";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { tx } from "@/lib/copy-runtime";
 import type { Locale } from "@/lib/types";
 

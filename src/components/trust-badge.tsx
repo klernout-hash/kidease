@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 import { licenceVerifiedExtra } from "@/lib/license-status";
 import {
@@ -11,7 +11,6 @@ import {
   type TrustTone,
 } from "@/lib/trust";
 import type { CopyKey } from "@/lib/copy";
-import { intlLocale } from "@/lib/languages";
 
 const TONE: Record<TrustTone, string> = {
   ok: "bg-ok/15 text-ok",

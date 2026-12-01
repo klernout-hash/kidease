@@ -16,8 +16,7 @@ import {
   setEceApplicationStatus,
   setEceJobStatus,
 } from "@/lib/server/ece-jobs";
-import { useCopy } from "@/lib/use-copy";
-import { intlLocale } from "@/lib/languages";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 type Post = { id: string; role: string; note: string; status: "open" | "closed"; daycareId: string; name: string; city: string };
 type Applicant = { id: string; jobId: string; role: string; name: string; email: string; note: string; status: string; centre: string };

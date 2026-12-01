@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button";
 import { inboxThreadTo } from "@/lib/desk-nav";
 import { formatVisitSlot, parentRequestKindKey, parentRequestStatusLabelKey, type ParentRequestRow } from "@/lib/parent-request-rows";
 import { summarizeTourCounts } from "@/lib/tour-counts";
-import { useCopy } from "@/lib/use-copy";
-import { intlLocale } from "@/lib/languages";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 function requestDate(value: string, locale: string): string {
   const date = new Date(value);

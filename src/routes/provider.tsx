@@ -59,7 +59,7 @@ const CentrePipeline = lazy(() =>
 );
 import type { PipelineCard } from "@/lib/crm-pipeline";
 import { TourCard } from "@/components/tour-card";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { englishFallbackProps } from "@/lib/fallback-lang";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import type { CopyKey } from "@/lib/copy";
@@ -158,7 +158,6 @@ const SpotOfferDesk = lazy(() =>
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
 import { loadProviderDeskBatch } from "@/lib/provider-desk-read";
 import { OwnerOnlyNotice } from "@/components/owner-only-notice";
-import { intlLocale } from "@/lib/languages";
 
 // Desk editors and reports load when their selected desk renders. Today keeps
 // its existing content while the navigation stays mounted during other loads.
@@ -680,7 +679,6 @@ export function ProviderPage() {
     requestedCentre: search.centre,
   }) : null;
   const fr = locale === "fr";
-
 
   return (
     <HealthBannerSeedProvider seed={ssrFirst?.healthBanner ?? null}>

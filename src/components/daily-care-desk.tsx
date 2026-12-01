@@ -38,11 +38,10 @@ import { ChildCheckHistory } from "@/components/child-checkin-desk";
 import { KioskParentScan, KioskTablet } from "@/components/qr-kiosk-panel";
 import { CareChildRoomSelect, CareOpsPanel } from "@/components/care-ops-panel";
 import { useCentreWrite } from "@/lib/use-centre-write";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { useViewAs } from "@/components/view-as-banner";
 import type { CopyKey } from "@/lib/copy";
 import { formatCad } from "@/lib/cad-format";
-import { intlLocale } from "@/lib/languages";
 
 const PRESENCE_COPY: Record<ReturnType<typeof presenceFromAttendance>, CopyKey> = {
   here: "careHere",
