@@ -213,7 +213,9 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
   await ctx.addInitScript(
     ({ themeKey, theme: t, localeKey, lang: l, textScale, safe }) => {
       try {
-        localStorage.setItem(themeKey, t);
+        // "system" + the emulated color scheme: the app then follows prefers-color-scheme and never
+        // saves a theme to the shared fixture account (signInThemePlan only saves an explicit light/dark).
+        localStorage.setItem(themeKey, t === "light" || t === "dark" ? "system" : t);
         localStorage.setItem(localeKey, l);
         // Answer the cookie banner (analytics off) so it does not cover every screen.
         localStorage.setItem("kidease-analytics-consent", "denied");
