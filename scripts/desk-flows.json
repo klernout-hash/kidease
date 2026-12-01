@@ -141,7 +141,7 @@
         "type": "steps",
         "steps": [
           {
-            "goto": "/provider?desk=listings"
+            "goto": "/provider?desk=listings&section=ages&centre=e2e-e2e-centre"
           },
           {
             "fill": "[data-ke='listing-spots'] input",
@@ -286,6 +286,10 @@
               "steps": [
                 {
                   "goto": "/admin?tab=queue&stat=waiting"
+                },
+                {
+                  "click": "#admin-full-review > summary",
+                  "optional": true
                 }
               ],
               "text": "E2E Claim Centre"

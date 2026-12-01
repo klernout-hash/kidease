@@ -427,7 +427,7 @@ jobs:
           mkdir -p "$out"
           git -C app rev-parse --short=7 HEAD > "$out/sha.txt"
           node --experimental-strip-types --no-warnings app/scripts/desk-screens.mjs --start-preview --role=cross --out="$out" || true
-          node -e 'const d=require(process.argv[1]);for(const f of d.flows){console.log((f.ok?"PASS ":"FAIL ")+f.id+(f.error?" — "+f.error:""));for(const o of f.observers)for(const c of o.checks)console.log("   "+(c.ok?"ok   ":"FAIL ")+o.desk+": "+c.name+" — "+c.detail)}' "$out/cross.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          node -e 'const d=require(process.argv[1]);for(const f of d.flows){console.log((f.ok?"PASS ":"FAIL ")+f.id+(f.error?" — "+f.error:""));if((f.actorSaw||[]).length)console.log("   actor saw: "+f.actorSaw.join(" | "));for(const o of f.observers)for(const c of o.checks)console.log("   "+(c.ok?"ok   ":"FAIL ")+o.desk+": "+c.name+" — "+c.detail)}' "$out/cross.json" | tee -a "$GITHUB_STEP_SUMMARY"
           # Server lines seen during each action (mail, SMS, push, errors) for debugging.
           node -e 'const d=require(process.argv[1]);for(const f of d.flows){console.log("== "+f.id);for(const l of f.serverLog||[])console.log("   "+l)}' "$out/cross.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

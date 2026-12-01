@@ -119,7 +119,9 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
       contexts.set(key, (async () => {
         const ctx = await newContext({ desk, locale });
         // A non-English observer also saves that language on the account, so mail and alerts can follow it.
-        if (desk !== "guest") await seed(ctx.request, locale === "en" ? seedBodies[desk] : { ...seedBodies[desk], locale });
+        // Each context saves its language on the account, so mail and alerts can follow it
+        // and an earlier French observer does not leave the account in French.
+        if (desk !== "guest") await seed(ctx.request, { ...seedBodies[desk], locale });
         const p = await ctx.newPage();
         p.on("dialog", (d) => d.accept().catch(() => undefined));
         return { ctx, page: p };
@@ -192,6 +194,8 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     const before = new Map();
     for (const obs of row.observers) {
       const p = await page(obs.desk, obs.locale || "en");
+      // The account's saved language is per account, not per browser: set it for this observer.
+      if (obs.desk !== "guest") await seed(p.context().request, { ...seedBodies[obs.desk], locale: obs.locale || "en" }).catch(() => undefined);
       const snap = { bell: obs.alert ? await bellCount(p, obs.locale) : null, selectors: {} };
       for (const ui of obs.ui ?? []) {
         if (!ui.selector) continue;
@@ -202,11 +206,18 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     }
     const mark = outboxLines.length;
     if (row.action.type === "steps") {
+      const actorPage = await page(row.actor);
       try {
-        await runSteps(await page(row.actor), row.action.steps);
+        await runSteps(actorPage, row.action.steps);
       } catch (err) {
         out.error = `action failed: ${err.message}`;
       }
+      // What the actor saw right after: toasts, status lines, errors.
+      out.actorSaw = await actorPage
+        .locator("[role='status'],[role='alert'],[data-sonner-toast]")
+        .allInnerTexts()
+        .then((list) => list.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 6))
+        .catch(() => []);
     }
     await (await page(row.actor)).waitForTimeout(2000);
     const outbound = parseOutbound(outboxLines.slice(mark));
