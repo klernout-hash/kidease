@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, Suspense, useMemo, useState } from "react";
 import { DaycareCard } from "@/components/daycare-card";
 import { ListingRail } from "@/components/listing-rail";
 import { ChipButton } from "@/components/chip";
@@ -84,6 +84,61 @@ function DaycareTypeMenu({
   );
 }
 
+/** Cards on the first phone screen hydrate with the page. */
+export const STACK_FIRST_SCREEN = 6;
+
+type StackCardsProps = {
+  items: readonly Card[];
+  start: number;
+  end?: number;
+  labelFar: boolean;
+  ratingFloor?: number;
+  showFees?: boolean;
+};
+
+const StackCards = memo(function StackCards({ items, start, end, labelFar, ratingFloor, showFees }: StackCardsProps) {
+  return (
+    <>
+      {items.slice(start, end).map((item, offset) => {
+        const index = start + offset;
+        return (
+          <DaycareCard
+            key={item.id}
+            item={item}
+            presentation="visual"
+            eager={index < 2}
+            priority={index === 0}
+            labelFar={labelFar}
+            ratingFloor={ratingFloor}
+            showFees={showFees}
+          />
+        );
+      })}
+    </>
+  );
+});
+
+/**
+ * Perf (search TBT): a page holds up to 96 cards. The server renders all of
+ * them (works before JavaScript, same HTML for Google). Cards below the first
+ * screen sit in one Suspense boundary, so React hydrates them after the page,
+ * in small slices that let taps through. Suspense adds no DOM, so the grid is
+ * unchanged. StackCards is memoized and gets only stable props: an update to
+ * the page never forces that boundary to hydrate in one blocking pass.
+ */
+function StackResults(props: Omit<StackCardsProps, "start" | "end">) {
+  return (
+    <>
+      <StackCards {...props} start={0} end={STACK_FIRST_SCREEN} />
+      {props.items.length > STACK_FIRST_SCREEN ? (
+        <Suspense fallback={null}>
+          <StackCards {...props} start={STACK_FIRST_SCREEN} />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
 /** Canada daycare-type rows. Same six-type menu on Explore and Search. */
 export function DaycareTypeRails({
   items,
@@ -129,35 +184,30 @@ export function DaycareTypeRails({
     else setLocalType(type);
   }
   const source = items ?? [];
-  const resolved: Record<BrowseDaycareType, Card[]> = {
-    child_care_centre: rows?.child_care_centre ?? browseTypeRailItems(source, "child_care_centre", BROWSE_RAIL_CAP, skipLiveLooking),
-    family_home: rows?.family_home ?? browseTypeRailItems(source, "family_home", BROWSE_RAIL_CAP, skipLiveLooking),
-    group_home: rows?.group_home ?? browseTypeRailItems(source, "group_home", BROWSE_RAIL_CAP, skipLiveLooking),
-    nursery_preschool: rows?.nursery_preschool ?? browseTypeRailItems(source, "nursery_preschool", BROWSE_RAIL_CAP, skipLiveLooking),
-    school_age: rows?.school_age ?? browseTypeRailItems(source, "school_age", BROWSE_RAIL_CAP, skipLiveLooking),
-    before_after: rows?.before_after ?? browseTypeRailItems(source, "before_after", BROWSE_RAIL_CAP, skipLiveLooking),
-  };
   const kinds = active ? BROWSE_DAYCARE_TYPES.filter((kind) => kind === active) : BROWSE_DAYCARE_TYPES;
-  const stackItems = active ? resolved[active] : uniqueById(source);
+  // Perf (search TBT): build only the rows this layout shows, once per input.
+  // The stack shows one type (or all), so it no longer sorts six rails on every render.
+  const needed = layout === "stack" ? (active ? [active] : []) : kinds;
+  const resolved = useMemo(() => {
+    const out: Partial<Record<BrowseDaycareType, Card[]>> = {};
+    for (const kind of needed) out[kind] = rows?.[kind] ?? browseTypeRailItems(source, kind, BROWSE_RAIL_CAP, skipLiveLooking);
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, rows, skipLiveLooking, needed.join(",")]);
+  const stackAll = useMemo(() => uniqueById(source), [source]);
+  const stackItems = active ? (resolved[active] ?? []) : stackAll;
 
   if (layout === "stack") {
     return (
       <div data-ke="daycare-type-browse" data-ke-layout="guest-stack">
         {menu ? <DaycareTypeMenu selected={active} onSelect={pick} /> : null}
         {stackItems.length ? (
-          <div className="ke-result-stack mt-4" data-ke="guest-search-stack">
-            {stackItems.map((item, index) => (
-              <DaycareCard
-                key={item.id}
-                item={item}
-                presentation="visual"
-                eager={index < 2}
-                priority={index === 0}
-                labelFar={labelFar}
-                ratingFloor={ratingFloor}
-                showFees={showFees}
-              />
-            ))}
+          // Perf (search TBT): cards below the first screen skip layout and paint
+          // until they come near the viewport (content-visibility), so every
+          // layout the page forces at start-up stays small. Same DOM, same HTML.
+          // The clip margin keeps focus rings and the card shadow in view.
+          <div className="ke-result-stack mt-4 [&>*:nth-child(n+7)]:[content-visibility:auto] [&>*:nth-child(n+7)]:[contain-intrinsic-size:auto_26rem] [&>*:nth-child(n+7)]:[overflow-clip-margin:0.5rem]" data-ke="guest-search-stack">
+            <StackResults items={stackItems} labelFar={labelFar} ratingFloor={ratingFloor} showFees={showFees} />
           </div>
         ) : (
           <p className="mt-6 text-sm text-muted">{t("noFacilityTypeResultsLead").replace("{type}", active ? t(BROWSE_RAIL_COPY[active]).toLowerCase() : t("catAll").toLowerCase())}</p>
@@ -172,7 +222,7 @@ export function DaycareTypeRails({
       <div data-ke="daycare-type-rails">
         {kinds.map((kind) => {
           const title = t(BROWSE_RAIL_COPY[kind]);
-          const row = resolved[kind];
+          const row = resolved[kind] ?? [];
           const forced = active === kind;
           return (
             <ListingRail

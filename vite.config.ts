@@ -288,7 +288,9 @@ export default defineConfig(({ command, isPreview, mode }) => {
     sourcemap: Boolean(
       process.env.POSTHOG_CLI_API_KEY ||
         process.env.POSTHOG_PERSONAL_API_KEY ||
-        String(process.env.SENTRY_UPLOAD_SOURCEMAPS || "").trim() === "1",
+        String(process.env.SENTRY_UPLOAD_SOURCEMAPS || "").trim() === "1" ||
+        // CI perf diagnostics only (desk-perf.yml): maps stay on the runner.
+        String(process.env.PERF_SOURCEMAP || "").trim() === "1",
     ),
     rolldownOptions: {
       output: {

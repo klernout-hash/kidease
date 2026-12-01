@@ -116,6 +116,16 @@ export function healthFactorDecision(input: {
  * deadline opens the full banner again.
  */
 export const HEALTH_BANNER_HIDDEN_KEY = "ke.healthCodeBanner.hiddenFor";
+/**
+ * Same choice as a cookie, so the server render paints the folded line too
+ * (no full banner that folds after load). Only a day; cleared at sign-out.
+ */
+export const HEALTH_BANNER_HIDDEN_COOKIE = "ke_hcb_hidden";
+
+export function parseBannerHiddenDay(value: string | null | undefined): string | null {
+  const day = String(value ?? "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+}
 
 export type HealthBannerMode = "none" | "full" | "folded";
 
