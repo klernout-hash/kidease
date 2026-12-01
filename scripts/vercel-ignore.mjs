@@ -4,8 +4,8 @@
  *
  * The project skips every cursor/*, claude/* and codex/* preview. These branches need a public
  * preview: the parent sign-up form, the PostHog Allow opt-in fix, the
- * Stripe test-invoice preview, and the home LCP measurement. Other cursor
- * branches stay skipped.
+ * Stripe test-invoice preview, the home LCP measurement, and the locked desk shell.
+ * Other cursor branches stay skipped.
  * main and every other ref still build.
  */
 import { execFileSync } from "node:child_process";
@@ -17,6 +17,7 @@ const PREVIEW_BRANCHES = new Set([
   "cursor/stripe-test-invoices-031c",
   "cursor/home-lcp-13f1",
   "cursor/background-check-guidance-25df",
+  "cursor/locked-desk-shell-4a6d",
 ]);
 
 /** Paths that do not change the website Vercel ships. */

@@ -38,6 +38,12 @@ import { publicListings } from "@/lib/listing-visibility";
 import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
+import { localePath } from "@/lib/locale-path";
+import { DeskOpenSpots } from "@/components/desk-open-spots";
+import { ParentNextTour } from "@/components/parent-next-tour";
+import { DeskHomeTitle } from "@/components/parent-explore-hello";
+import { useRoleChrome } from "@/components/role-chrome";
+import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { readLiveSearchFlag } from "@/lib/explore-search";
@@ -146,6 +152,7 @@ function Home() {
 
 export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot; liveClaimed?: boolean }) {
   const { t, locale } = useCopy();
+  const chrome = useRoleChrome();
   const navigate = useNavigate();
   const origin = useAppStore((s) => s.origin);
   const originSource = useAppStore((s) => s.originSource);
@@ -271,8 +278,16 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           ·
         </span>
         <ResumeVisitCard quiet />
+        <a
+          href={localePath("/search", locale)}
+          data-ke="desk-continue"
+          className="hidden min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 [[data-desk=1]_&]:inline-flex"
+        >
+          {t("resumeVisitPill")}
+        </a>
       </div>
-      <HeroClaimStrip />
+      <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
+      {chrome.role === "parent" ? null : <HeroClaimStrip />}
 
       {featuredReady && strip.liveCount > 0 ? (
         <div className="mt-4 flex min-h-11 flex-wrap gap-2" data-ke="home-live-strip">
@@ -317,9 +332,17 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       </div>
       <JsonLd json={organizationGraphJsonLdScript(locale === "fr" ? "fr" : "en")} />
       <div className="ke-home w-full min-w-0" data-ke="home-discovery-surface">
-      <h1 className="ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] leading-tight tracking-[-0.03em]">
-        {t("tagline")}
-      </h1>
+      <DeskHomeTitle
+        guest={
+          <>
+            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
+            <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
+              <span data-ke="home-tagline">{t("tagline")}</span>
+              <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
+            </h1>
+          </>
+        }
+      />
       <section data-ke="home-search-hero" className="from-soft border-b border-border bg-bg">
         <div className="ke-gutter mx-auto w-full pb-10 pt-2 md:pb-14">
           {featuredSearch}
@@ -457,30 +480,18 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       </div>
 
       <div className="ke-home-app ke-app-only hidden w-full [[data-channel=app]_&]:block">
-        <section className="ke-gutter mx-auto w-full pb-6 pt-6">
+        <section className="ke-gutter mx-auto w-full pb-4 pt-2">
           <div className="ke-clean-only pb-5">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
-          <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only">{t(strip.featuredTitleKey)}</h2>
-          <HomeDiscovery
-            ready={featuredReady}
-            shown={liveClaimed ? claimedLive : shown}
-            publicFeatured={publicFeatured}
-            placeLabel={origin.label}
-            priorityFirst
-            liveOnly={liveOnly}
-            hasPublic={publicFeatured.length > 0}
-            onShowAll={() => setLiveOnly(false)}
-            careType={homeType}
-            onCareType={(type) => setHomeCareType(type)}
-            city={origin.label}
+          <ParentNextTour />
+          <DeskOpenSpots
+            items={shown}
+            origin={originSource ? origin : boot.origin}
+            radiusKm={radiusKm}
+            placeLabel={(originSource ? origin : boot.origin).label}
+            heading={chrome.role === "parent" ? (locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you") : undefined}
           />
-          <div className="mt-6">
-            <Button size="md" variant="secondary" className="w-full rounded-[14px]" onClick={() => goSearch(origin.label)}>
-              <Search className="size-5" />
-              {t("heroCta")}
-            </Button>
-          </div>
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>

@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { AppTabBar } from "@/components/app-tab-bar";
-import { BrandMark } from "@/components/brand-mark";
-import { HeaderAccount } from "@/components/header-account";
+import { DeskHeaderChrome } from "@/components/desk-header";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { useRoleChrome } from "@/components/role-chrome";
+import { stripLocalePrefix } from "@/lib/locale-path";
+import { useCopy } from "@/lib/use-copy";
 
 /**
  * Header-only shell for /menu and /verify-2fa so those routes do not pull
@@ -16,25 +19,25 @@ export function ShellLite({
   children: ReactNode;
   appTabs?: boolean;
 }) {
+  const { locale } = useCopy();
+  const { user } = useCurrentUserState();
+  const chrome = useRoleChrome();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onVerify = stripLocalePrefix(pathname).startsWith("/verify-2fa");
+  const showTabs = appTabs || onVerify;
+  const signedIn = Boolean(user) || (chrome.signedIn && !chrome.pending && !chrome.guestView);
   return (
-    <div data-ke="shell-frame" data-ke-compact="" className="flex w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg">
-      <header className="ke-site-header sticky top-0 z-40 border-b border-slate-200/80 bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md dark:border-white/15">
-        <div className="ke-gutter mx-auto flex min-h-16 max-w-6xl items-center py-2">
-          <Link to="/" className="shrink-0" aria-label="KidEase">
-            <BrandMark size="sm" />
-          </Link>
-          <div className="ml-auto">
-            <HeaderAccount />
-          </div>
-        </div>
+    <div data-ke="shell-frame" data-ke-shell="desk" data-ke-compact="" className="flex w-full min-w-0 flex-col bg-bg pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] text-fg">
+      <header className="ke-site-header sticky top-0 z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md">
+        <DeskHeaderChrome homeTo="/" locale={locale} showForDaycares={!signedIn} signedIn={signedIn} />
       </header>
       <div
-        data-ke={appTabs ? "menu-content" : undefined}
+        data-ke={showTabs && !onVerify ? "menu-content" : undefined}
         className="flex min-w-0 flex-col"
       >
         {children}
       </div>
-      {appTabs ? <AppTabBar /> : null}
+      {showTabs ? <AppTabBar /> : null}
     </div>
   );
 }

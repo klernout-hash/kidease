@@ -16,11 +16,11 @@ test("the government desk has five groups", () => {
   ]);
   assert.ok(GOV_MENU.every((item) => item.fr && item.fr !== item.en));
   const frame = read("src/components/gov/gov-frame.tsx");
-  assert.match(frame, /data-ke="gov-menu"/);
+  assert.doesNotMatch(frame, /data-ke="gov-menu"/);
+  assert.match(frame, /<Shell>/);
   assert.match(frame, /data-ke="gov-search"/);
   assert.match(frame, /data-ke="gov-province-lock"/);
   assert.match(frame, /data-ke="gov-as-of"/);
-  assert.match(frame, /sticky top-0/);
   assert.match(frame, /overflow-x-auto/);
   assert.match(frame, /data-ke="gov-pill-fade"/);
   assert.match(read("src/components/gov/gov-dashboard.tsx"), /whitespace-nowrap hyphens-none/);
