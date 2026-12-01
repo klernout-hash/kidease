@@ -1,3 +1,4 @@
+import { register } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -20,6 +21,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function row(city, province, slug, name = "Centre") {
   return { slug, name, city, province };
 }
+
+register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
 
 test("city search param is read and does not replace q", () => {
   assert.equal(cityParamFromUnknown({ city: "Toronto" }), "Toronto");

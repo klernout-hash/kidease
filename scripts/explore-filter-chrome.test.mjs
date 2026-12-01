@@ -68,7 +68,7 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.match(chips, /localePath\("\/search", locale\)/);
   assert.doesNotMatch(chips, /ChipCarousel/);
 
-  const chrome = search.slice(search.indexOf("<ExploreSearchBar"), search.indexOf("{askLocation"));
+  const chrome = search.slice(search.indexOf("<MobileSearchResults"), search.indexOf("{askLocation"));
   assert.match(chrome, /ExploreFilterBar/);
   assert.match(chrome, /ExploreCategoryChips/);
   assert.doesNotMatch(chrome, /onLiveOnly=\{setLiveOnly\}/);
@@ -104,20 +104,20 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.match(copy, /scopeAll: "Tout"/);
 
   assert.match(css, /\.ke-explore-filter-bar/);
-  assert.match(css, /\.ke-explore-filter-sticky/);
+  assert.match(css, /\.ke-explore-filter-strip/);
   assert.match(css, /--ke-header-h/);
-  assert.doesNotMatch(search, /ke-explore-filter-sticky relative z-10/);
-  const stickyStart = search.indexOf('className="ke-explore-filter-sticky');
-  const stickyBlock = search.slice(stickyStart, search.indexOf("PioneerFilterRail", stickyStart));
-  assert.match(stickyBlock, /ExploreFilterBar/);
-  assert.doesNotMatch(stickyBlock, /CommuteDetourBar/);
+  assert.doesNotMatch(search, /ke-explore-filter-strip relative z-10/);
+  const stripStart = search.indexOf('className="ke-explore-filter-strip');
+  const stripBlock = search.slice(stripStart, search.indexOf("PioneerFilterRail", stripStart));
+  assert.match(stripBlock, /ExploreFilterBar/);
+  assert.doesNotMatch(stripBlock, /CommuteDetourBar/);
   assert.match(search, /<CommuteDetourBar/);
-  assert.match(css, /--ke-help-clear/);
+  assert.doesNotMatch(css, /\.ke-explore-filter-strip \{[^}]*position:\s*(sticky|fixed)/);
   assert.match(css, /\.ke-reply-toggle/);
   assert.match(css, /\.ke-explore-scope-tab/);
   assert.match(css, /\.ke-explore-icon-btn/);
   assert.match(css, /@media \(max-width: 639px\)/);
-  assert.match(search, /ke-explore-filter-sticky/);
+  assert.match(search, /ke-explore-filter-strip/);
 
   assert.match(explore, /redirect\(\{ to: "\/search" \}\)/);
   assert.match(search, /splitSearchResults/);
@@ -190,4 +190,9 @@ test("Filters badge counts only picked filters, not the commute anchor or age ra
   // ...and only when the search really uses a work place (no stale default commute).
   assert.match(search, /const commuteAnchorOn = Boolean\(workForSearch && anchorMode !== "home"\)/);
   assert.match(search, /data-ke="search-commute-chip"/);
+});
+
+test("public search preserves readable age details and touch targets", () => {
+  assert.match(src("src/components/daycare-card.tsx"), /whitespace-normal break-words[^>]+data-ke="card-age-range"/);
+  assert.match(src("src/components/mobile-search-sheet.tsx"), /min-h-14[^"]*touch-manipulation/);
 });

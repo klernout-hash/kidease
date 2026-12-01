@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { AI_FLAGS } from "@/lib/ai/flags";
@@ -15,19 +15,20 @@ const SmartMatchChat = lazy(() =>
 
 export function SmartMatchEntry({ inline = false, quiet = false, card = false }: { inline?: boolean; quiet?: boolean; card?: boolean }) {
   const { user } = useCurrentUserState();
-  const { t, locale } = useCopy();
+  const { t } = useCopy();
   const on = useAiFeatureFlag(AI_FLAGS.smartMatch);
   const [open, setOpen] = useState(false);
 
   const button = card ? (
-    <Button
+    <button
       type="button"
-      className="min-h-[44px] min-w-[44px] shrink-0 rounded-md px-5 touch-manipulation max-sm:w-full"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#E7EEFF] px-4 text-sm font-semibold text-[#1A3790] touch-manipulation"
       data-ke="smart-match-open"
       data-flag={on ? "on" : "off"}
     >
-      {locale === "fr" ? "Trouver ma garderie" : "Find my match"} <span aria-hidden="true">→</span>
-    </Button>
+      <Sparkles className="size-4" aria-hidden="true" />
+      {t("smartMatchCta")}
+    </button>
   ) : quiet ? (
     <button
       type="button"
@@ -53,20 +54,9 @@ export function SmartMatchEntry({ inline = false, quiet = false, card = false }:
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       {card ? (
-        <section
-          data-ke="smart-match-card"
-          className="mx-auto mt-4 flex w-full max-w-[960px] flex-col gap-4 rounded-xl border border-primary/15 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-        >
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold leading-snug text-fg">
-              {locale === "fr" ? "Besoin d’aide pour trouver la bonne garderie?" : "Need help finding the right daycare?"}
-            </h2>
-            <p className="mt-1 text-sm leading-5 text-muted">
-              {locale === "fr" ? "Répondez à 5 questions pour explorer les options pour votre famille." : "Answer 5 quick questions to explore options for your family."}
-            </p>
-          </div>
+        <div data-ke="smart-match-card" className="mx-auto mt-3 flex w-full justify-center">
           {trigger}
-        </section>
+        </div>
       ) : inline ? trigger : <div className="mt-3 flex justify-center">{trigger}</div>}
       {open ? <SmartMatchDialog onClose={() => setOpen(false)} signedIn={Boolean(user)} visitorId={user?.id} /> : null}
     </Dialog.Root>

@@ -104,8 +104,8 @@ test("Huawei manifest declares location and holds call permissions, with en and 
   }
 });
 
-test("Google sign-in stays off the huawei build and off flags stay off", () => {
-  assert.ok(!signInChoicesForChannel("huawei", { playServices: true }).includes("google"));
+test("Browser-based Google sign-in works without Play Services and off flags stay off", () => {
+  assert.ok(signInChoicesForChannel("huawei", { playServices: false }).includes("google"));
   assert.equal(huaweiSignInVisible({}), false);
   assert.equal(huaweiSignInVisible({ FEATURE_SIGNIN_HUAWEI: "1" }), false);
   assert.equal(callPushEnabled({}), false);

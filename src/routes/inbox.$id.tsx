@@ -23,6 +23,7 @@ import { billDollars, billIsOpen, type Bill } from "@/lib/bill";
 import { sendConnectedMessage } from "@/lib/server/inbox";
 import { getConversationDetails, setConversationUserState } from "@/lib/server/conversation-state";
 import type { ConversationDetails } from "@/lib/inbox-thread-ui";
+import { useViewerTimeZone } from "@/lib/time-zone-sync";
 import { formatStayDate, rowTitle } from "@/lib/inbox-thread-ui";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
 import { draftInboxReply } from "@/lib/server/reply-drafts";
@@ -103,6 +104,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
   const [callsMatched, setCallsMatched] = useState(false);
   const callMediaBlocked = useCallMediaBlocked();
   const [timeZone, setTimeZone] = useState("");
+  // Message times follow the parent's own zone; tour slots stay in the centre's.
+  const viewerZone = useViewerTimeZone();
   const [details, setDetails] = useState<ConversationDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [blockedByMe] = useThreadBlocked(id, { load: true });
@@ -461,7 +464,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
               centreName={name}
               reads={details?.reads ?? []}
               peers={details?.participants || []}
-              timeZone={timeZone || undefined}
+              timeZone={(viewerRole === "parent" && viewerZone) || timeZone || undefined}
               conversationId={id}
               videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
             />

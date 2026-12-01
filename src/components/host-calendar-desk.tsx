@@ -229,11 +229,26 @@ function CentreCalendar({
             </Button>
           </div>
         ) : (
-          <p role="status" className="text-sm text-muted">
-            {locale === "fr"
-              ? "Le calendrier n’est pas disponible pour ce centre."
-              : "The calendar isn’t available for this centre."}
-          </p>
+          <div data-ke="month-frame">
+            <p role="status" className="text-sm text-muted">
+              {locale === "fr" ? "Aucune visite sur ce calendrier." : "No tours on this calendar."}
+            </p>
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted" aria-hidden="true">
+              {labels.map((label, index) => (
+                <span key={`${label}-${index}`}>{label}</span>
+              ))}
+            </div>
+            <div className="mt-1 grid grid-cols-7 gap-1 text-center text-sm">
+              {cells.map((cell, index) => (
+                <span
+                  key={cell.date || `blank-${index}`}
+                  className={cell.inMonth && cell.date === today ? "grid h-9 place-items-center rounded-full bg-[#1A3790] font-semibold text-white" : "grid h-9 place-items-center text-fg"}
+                >
+                  {cell.inMonth ? Number(cell.date.slice(8)) : ""}
+                </span>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     );

@@ -66,7 +66,7 @@ try {
             window.__visualControls = { radii: [], layers: [], locates: 0, zooms: [] };
           });
           await page.addScriptTag({ content: fixture.script });
-          await page.locator('[data-radius="quiet"] select').waitFor();
+          await page.locator('[data-radius="panel"] select').waitFor();
           await page.evaluate(() => document.fonts.ready);
           const geometry = await page.evaluate(() => {
             const rect = (element) => {
@@ -146,17 +146,12 @@ try {
               mapLayers.every((control) => control.height < 44),
               "Record the existing short map-layer controls",
             );
-            if (look === "clean")
-              assert(
-                geometry.controls.find((control) => control.kind === "quiet").height < 44,
-                "Record the existing short clean quiet radius select",
-              );
           } else
             assert(
               geometry.controls.every((control) => control.width >= 44 && control.height >= 44),
               "Every recorded control is at least 44 by44 CSS pixels",
             );
-          const radius = page.locator('[data-radius="quiet"] select');
+          const radius = page.locator('[data-radius="panel"] select');
           await radius.focus();
           assert(await radius.evaluate((element) => document.activeElement === element));
           await radius.selectOption("50");

@@ -21,8 +21,11 @@ test("P3-4: the hidden-from-public notice sits below the title row, full width",
 });
 
 test("P3-16: the listing goes two-column only from 1024px; portrait tablets get one column", () => {
-  const grid = css.slice(css.indexOf(".ke-listing-page {\n    display: grid;") - 80, css.indexOf(".ke-listing-page {\n    display: grid;"));
+  const marker = 'html:not([data-desk="1"]) .ke-listing-page {\n    display: grid;';
+  const grid = css.slice(css.indexOf(marker) - 80, css.indexOf(marker));
   assert.match(grid, /@media \(min-width: 1024px\)/);
+  assert.doesNotMatch(css, /@media \(min-width: 1024px\) \{\s*\.ke-listing-page \{\s*display: grid;/);
+  assert.match(css, /html\[data-desk="1"\] \.ke-listing-page \{\s*display: block !important;/);
   assert.doesNotMatch(css, /@media \(min-width: 768px\) \{\s*\.ke-listing-page \{\s*display: grid;/);
   // Side cards and the phone action bar switch at the same breakpoint.
   const asides = page.match(/<aside className="ke-listing-summary[^"]*"/g) ?? [];
@@ -35,6 +38,7 @@ test("P3-16: the listing goes two-column only from 1024px; portrait tablets get 
   const bar = page.slice(page.lastIndexOf("<div", page.indexOf('data-ke="listing-sticky-bar"')), page.indexOf('data-ke="listing-sticky-bar"'));
   assert.match(bar, /lg:hidden/);
   assert.doesNotMatch(bar, /md:hidden/);
+  assert.ok(bar.includes(":not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]"));
   assert.match(page, /data-ke="listing-next-step-lead"/);
   assert.match(page, /text-muted lg:hidden" data-ke="listing-next-step-lead"/);
   assert.match(page, /<div className="mt-4 lg:hidden">\s*<EarlyListingActions/);
@@ -44,7 +48,7 @@ test("P3-16: on portrait tablets the sticky bar reserves room and does not cover
   const at = css.indexOf("@media (min-width: 768px) and (max-width: 1023px) {\n  html:has([data-ke=\"listing-sticky-bar\"]) .ke-listing-page");
   assert.ok(at > 0, "tablet sticky-bar block exists");
   const block = css.slice(at, css.indexOf("\n}\n", at));
-  assert.match(block, /\.ke-listing-page \{\s*padding-bottom: calc\(7rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
+  assert.match(block, /\.ke-listing-page \{\s*padding-bottom: calc\(13rem \+ var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\);/);
   assert.match(block, /scroll-padding-bottom/);
-  assert.match(block, /\.ke-help-bot \{\s*bottom:/);
+  assert.match(src("src/components/use-help-bubble-position.ts"), /const bottomBars = .*listing-sticky-bar/);
 });

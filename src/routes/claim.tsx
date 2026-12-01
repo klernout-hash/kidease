@@ -391,7 +391,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
 
   return (
     <Shell>
-      <main className="mx-auto max-w-3xl px-4 py-10" data-ke="claim-page" data-commerce={nativeShell ? "hidden" : "web"}>
+      <main className="mx-auto w-full max-w-none px-4 py-10" data-ke="claim-page" data-commerce={nativeShell ? "hidden" : "web"}>
         <h1 className="font-display text-4xl">{t("claimFindTitle")}</h1>
         <p className="mt-3 max-w-xl text-muted">{t("claimFindLead")}</p>
         {!pending && !previewWizard ? (

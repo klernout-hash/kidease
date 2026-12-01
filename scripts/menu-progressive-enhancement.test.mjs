@@ -24,20 +24,24 @@ test("desktop Menu has a native locale-aware link fallback, with link keyboard s
   assert.equal(attribute("data-ke").initializer.text, "menu-trigger");
 });
 
-function clickEvent(overrides = {}) {
+function clickEvent(overrides = {}, shell = "site") {
   const result = { prevented: 0, stopped: 0, opened: [] };
   const event = {
     button: 0, defaultPrevented: false, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false,
     preventDefault() { result.prevented++; }, stopPropagation() { result.stopped++; }, ...overrides,
   };
   const handlerSource = attribute("onClick").initializer.expression.getText(file);
-  const handler = new Function("setOpen", `return (${handlerSource});`)((open) => result.opened.push(open));
+  const handler = new Function("setOpen", "deskShell", `return (${handlerSource});`)((open) => result.opened.push(open), shell);
   handler(event);
   return result;
 }
 
 test("hydrated primary click opens the drawer and prevents native navigation", () => {
   assert.deepEqual(clickEvent(), { prevented: 1, stopped: 1, opened: [true] });
+});
+
+test("a desk Menu click follows the link into the in-app menu", () => {
+  assert.deepEqual(clickEvent({}, "desk"), { prevented: 0, stopped: 0, opened: [] });
 });
 
 test("modified, non-primary and already handled clicks retain native anchor behavior", () => {

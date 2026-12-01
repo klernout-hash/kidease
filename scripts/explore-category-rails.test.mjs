@@ -170,8 +170,8 @@ test("phone and desktop rail chrome stays first-class", () => {
   const listingRail = src("src/components/listing-rail.tsx");
   const chips = src("src/components/explore-category-chips.tsx");
 
-  assert.match(search, /ke-explore-filter-sticky/);
-  assert.match(css, /\.ke-explore-filter-sticky/);
+  assert.match(search, /ke-explore-filter-strip/);
+  assert.match(css, /\.ke-explore-filter-strip/);
   assert.match(css, /position:\s*sticky/);
   assert.match(css, /\.ke-explore-filter-bar \.ke-chip-on/);
   assert.match(css, /--color-primary/);

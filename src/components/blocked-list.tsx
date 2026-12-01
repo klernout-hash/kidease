@@ -28,7 +28,7 @@ export function BlockedListScreen() {
   }, [user]);
 
   return (
-    <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-10 pt-6" data-ke="blocked-list">
+    <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-5 pt-6" data-ke="blocked-list">
       <Link to="/menu" search={{ section: "legal" }} className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
         {t("menuPrivacyLegal")}
       </Link>

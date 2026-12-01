@@ -6,7 +6,7 @@ Flag off: the `data-ui` attribute is omitted and the new nodes are not rendered.
 
 What the flag turns on, under 768px:
 
-- Home: search pill (the existing Where / When / Who sheet when `FEATURE_MOBILE_SEARCH_V2` is also on), honest filter chips, a sideways card rail. No street for a home daycare. No “spots left”. A fee is not shown.
+- Home: one search pill that opens the search panel on every device, honest filter chips, a sideways card rail. No street for a home daycare. No “spots left”. A fee is not shown.
 - Tabs: Explore, Saved, Messages, Menu. The bell stays off the tab bar. Daycare and admin tabs stay as they are.
 - Menu: profile row, account hub, globe with the current language.
 - Account: personal info inline edit (existing profile save), login and security, privacy, notifications, languages, receipts only, accessibility, legal, log out.

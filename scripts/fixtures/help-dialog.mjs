@@ -14,7 +14,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const canonicalRoot = realpathSync(root);
 const ui = ["src/components/help-launcher-shell.tsx", "src/components/help-bot.tsx", "src/components/turnstile-field.tsx"];
 const allowed = new Set([
-  ...ui, "src/components/ui/button.tsx", "src/lib/help-launcher.ts", "src/lib/gov/access.ts",
+  ...ui, "src/components/ui/button.tsx", "src/components/use-help-bubble-position.ts",
+  "src/lib/help-bubble-position.ts", "src/lib/help-launcher.ts", "src/lib/gov/access.ts",
   "src/lib/locale-path.ts", "src/lib/ai/help-bubble.ts", "src/lib/ai/desk-help.ts", "src/lib/ai/flags.ts", "src/lib/ai/flag-gate.ts",
   "src/lib/ai/pii.ts", "src/lib/ai/event-props.ts", "src/lib/ranking/weights.ts", "src/lib/turnstile-widget.ts",
   "src/lib/utils.ts", "src/lib/cad-format.ts", "src/lib/secure-random.ts", "src/lib/html-text.ts", "src/lib/languages.ts", "src/lib/french-type.ts",

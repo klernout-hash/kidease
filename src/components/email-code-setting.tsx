@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { NoticeCard, PillButton } from "@/components/desk-kit";
 import { Button } from "@/components/ui/button";
 import { getEmailCodePreference, setParentEmailCode } from "@/lib/server/second-factor";
 import { useCopy } from "@/lib/use-copy";
 import {
-  HEALTH_BANNER_SNOOZE_KEY,
-  healthBannerCanSnooze,
-  healthBannerVisible,
+  formatDeadlineDay,
+  HEALTH_BANNER_HIDDEN_KEY,
+  healthBannerCanHide,
+  healthBannerMode,
 } from "@/lib/second-factor-policy";
 
-function readBannerSnooze(): number | null {
+function readBannerHidden(): string | null {
   try {
-    const raw = window.localStorage.getItem(HEALTH_BANNER_SNOOZE_KEY);
-    const at = raw ? Number(raw) : NaN;
-    return Number.isFinite(at) ? at : null;
+    return window.localStorage.getItem(HEALTH_BANNER_HIDDEN_KEY);
   } catch {
     return null;
   }
 }
 
-function writeBannerSnooze(at: number): void {
+function writeBannerHidden(day: string | null): void {
   try {
-    window.localStorage.setItem(HEALTH_BANNER_SNOOZE_KEY, String(at));
+    if (day) window.localStorage.setItem(HEALTH_BANNER_HIDDEN_KEY, day);
+    else window.localStorage.removeItem(HEALTH_BANNER_HIDDEN_KEY);
   } catch {
-    /* private mode: the banner hides for this visit only */
+    /* private mode: the choice lasts for this visit only */
   }
 }
 
@@ -90,9 +91,8 @@ export function HealthSecondFactorBanner() {
   const [state, setState] = useState<{
     prompt: boolean;
     locked: boolean;
-    graceEndsAt: number | null;
-    snoozedAt: number | null;
-    checkedAt: number;
+    deadlineDay: string | null;
+    hiddenFor: string | null;
   } | null>(null);
 
   useEffect(() => {
@@ -103,9 +103,8 @@ export function HealthSecondFactorBanner() {
           setState({
             prompt: row.providerPrompt,
             locked: row.providerLocked,
-            graceEndsAt: row.graceEndsAt,
-            snoozedAt: readBannerSnooze(),
-            checkedAt: Date.now(),
+            deadlineDay: row.graceEndsDay ?? null,
+            hiddenFor: readBannerHidden(),
           });
         }
       })
@@ -117,40 +116,68 @@ export function HealthSecondFactorBanner() {
     };
   }, []);
 
-  if (!state?.prompt) return null;
-  if (!healthBannerVisible({ prompt: state.prompt, locked: state.locked, snoozedAt: state.snoozedAt, now: state.checkedAt })) {
-    return null;
-  }
-  const canSnooze = healthBannerCanSnooze({ prompt: state.prompt, locked: state.locked });
-  const date = state.graceEndsAt
-    ? new Date(state.graceEndsAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", day: "numeric" })
-    : "";
-  const message = state.locked || !date ? t("healthCodeLocked") : t("healthCodePrompt").replace("{date}", date);
-  return (
-    <section className="mb-4 rounded-xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="health-second-factor">
-      <p className="text-sm">{message}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button type="button" className="min-h-11" asChild>
-          <Link to="/verify-2fa" search={{ next: "/provider" }}>
+  if (!state) return null;
+  const mode = healthBannerMode(state);
+  if (mode === "none") return null;
+  // N-25: the server picks the day; every device shows that same day.
+  const date = formatDeadlineDay(state.deadlineDay, locale);
+  const setHidden = (day: string | null) => {
+    writeBannerHidden(day);
+    setState((prev) => (prev ? { ...prev, hiddenFor: day } : prev));
+  };
+
+  if (mode === "folded") {
+    return (
+      <section className="ke-desk-notice" data-ke="health-second-factor-folded">
+        <p className="ke-desk-body min-w-0">{t("healthCodeFolded").replace("{date}", date)}</p>
+        <div className="ke-desk-notice-actions">
+          <Link
+            to="/verify-2fa"
+            search={{ next: "/provider" }}
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          >
             {t("healthCodeAction")}
           </Link>
-        </Button>
-        {canSnooze ? (
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="min-h-11"
-            data-ke="health-second-factor-snooze"
-            onClick={() => {
-              const at = Date.now();
-              writeBannerSnooze(at);
-              setState((prev) => (prev ? { ...prev, snoozedAt: at, checkedAt: at } : prev));
-            }}
+            className="inline-flex min-h-11 touch-manipulation items-center text-muted underline underline-offset-4"
+            data-ke="health-second-factor-show"
+            onClick={() => setHidden(null)}
           >
-            {t("healthCodeSnooze")}
-          </Button>
-        ) : null}
-      </div>
-    </section>
+            {t("healthCodeShow")}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const canHide = healthBannerCanHide(state);
+  const message = state.locked || !date ? t("healthCodeLocked") : t("healthCodePrompt").replace("{date}", date);
+  return (
+    <NoticeCard
+      marker="health-second-factor"
+      title={locale === "fr" ? "À traiter." : "Needs your attention."}
+      action={
+        <>
+          <PillButton type="button" asChild>
+            <Link to="/verify-2fa" search={{ next: "/provider" }}>
+              {t("healthCodeAction")}
+            </Link>
+          </PillButton>
+          {canHide ? (
+            <PillButton
+              type="button"
+              tone="soft"
+              data-ke="health-second-factor-hide"
+              onClick={() => setHidden(state.deadlineDay)}
+            >
+              {t("healthCodeHide")}
+            </PillButton>
+          ) : null}
+        </>
+      }
+    >
+      {message}
+    </NoticeCard>
   );
 }

@@ -45,9 +45,10 @@ test("default home supplies the shared category navigation inside Shell without 
   assert.match(branch.whenFalse.getText(source), /city=\{origin\.label\}/);
   assert.doesNotMatch(branch.whenFalse.getText(source), /\bfit\b/);
   assert.equal((home.match(/<HomeCareTypeRow\b/g) ?? []).length, 1);
-  // The same controlled rail behavior remains in both website and app content.
-  assert.equal((home.match(/careType=\{homeType\}/g) ?? []).length, 2);
-  assert.equal((home.match(/onCareType=\{\(type\) => setHomeCareType\(type\)\}/g) ?? []).length, 2);
+  // Facility browsing stays in the header and on the website home.
+  // Resting desk Explore uses the spot map, not a second care-type rail.
+  assert.equal((home.match(/careType=\{homeType\}/g) ?? []).length, 1);
+  assert.equal((home.match(/onCareType=\{\(type\) => setHomeCareType\(type\)\}/g) ?? []).length, 1);
   assert.match(read("src/components/home-discovery.tsx"), /menu=\{!onCareType\}/);
   assert.match(read("public/look-boot.js"), /DEFAULT_LOOK = "classic"/);
 });

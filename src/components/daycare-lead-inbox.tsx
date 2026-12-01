@@ -33,7 +33,7 @@ export function DaycareLeadInbox({
       </div>
       <LeadInboxList
         items={waiting}
-        empty={t("providerRequestsEmpty")}
+        empty={items.length === 0 ? t("providerRequestsEmpty") : ""}
         onChanged={onChanged}
         locale={locale}
         canAct={canWrite}

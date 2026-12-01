@@ -64,19 +64,13 @@ test("changing radius keeps all unrelated URL fields, restarts pagination, and d
   assert.equal(radius.withSearchRadius(changed, 25).km, undefined);
 });
 
-test("home search serializes selected radius for English and French before navigation", () => {
-  for (const locale of ["en", "fr"]) {
-    let navigation;
-    const goSearch = routeFunction("goSearch", { locale, radiusKm: 5, homeStart: "this-month", navigate: (next) => { navigation = next; } }, "index");
-    goSearch("Winnipeg", { name: "Synthetic Maple", from: "2027-01-15", age: "infant" });
-    assert.equal(navigation.to, locale === "fr" ? "/fr/search" : "/search");
-    assert.equal(navigation.search.km, 5);
-    assert.equal(navigation.search.q, "Winnipeg");
-    assert.equal(navigation.search.name, "Synthetic Maple");
-    assert.equal(navigation.search.from, "2027-01-15");
-    assert.equal(navigation.search.age, "infant");
-    assert.equal(navigation.search.start, "this-month");
-  }
+test("the search panel serializes radius, daycare name, dates and child age", async () => {
+  const { draftFromParams, mobileSearchParams } = await import("../src/lib/mobile-search-v2.ts");
+  const fields = { q: "Winnipeg", km: 5, name: "Synthetic Maple", from: "2027-01-15", age: "infant" };
+  const { start, ...params } = mobileSearchParams(draftFromParams(fields));
+  assert.ok(["now", "this-month", "next-month"].includes(start));
+  assert.deepEqual(params, { ...fields, ages: "infant" });
+  assert.match(readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8"), /locale === "fr" \? "\/fr\/search" : "\/search", search:/);
 });
 
 test("first server search read uses the URL radius without a later client correction", async () => {
