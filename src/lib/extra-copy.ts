@@ -1,7 +1,9 @@
 import type { CopyKey } from "./copy";
+import type { PendingLocale } from "./languages";
 import type { Locale } from "./types";
 
-export type ExtraLocale = Exclude<Locale, "en" | "fr">;
+/** Pending languages have no pack yet, so they are not extra locales (they read English). */
+export type ExtraLocale = Exclude<Locale, "en" | "fr" | PendingLocale>;
 type Pack = Partial<Record<CopyKey, string>>;
 
 /** Languages besides English and French. Each pack loads only after it is chosen. */
