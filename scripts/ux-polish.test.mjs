@@ -48,7 +48,8 @@ test("app home uses one location bar; website does not stack rails and the featu
   assert.doesNotMatch(appBlock, /locationForm/);
   assert.doesNotMatch(appBlock, /useLocation\(\)/);
   assert.doesNotMatch(home, /ParentDeskRails/);
-  assert.match(appBlock, /<HomeDiscovery/);
+  assert.match(appBlock, /<DeskOpenSpots/);
+  assert.doesNotMatch(appBlock, /<HomeDiscovery/);
   assert.doesNotMatch(webBlock, /featuredSearch/);
   assert.match(home, /data-ke="home-search-hero"[\s\S]*?\{featuredSearch\}/);
   assert.doesNotMatch(webBlock, /heroCityBrowse/);

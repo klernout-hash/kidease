@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./desk-kit.css";
 
 @custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *));
 
@@ -30,45 +31,56 @@
 }
 
 @theme {
-  /* Glossy elevated look. One set of tokens, used by every desk and the public site. */
-  --color-bg: #f7f7f8;
+  /* Light cool-white app. Colour is reserved for status. Text colours stay dark enough for 4.5:1 on white. */
+  --color-bg: #f6f8fd;
   --color-surface: #ffffff;
-  --color-surface-2: #efeff2;
-  --color-fg: #141210;
-  --color-muted: #3c3832;
-  --color-subtle: #514c46;
+  --color-surface-2: #eef1f7;
+  --color-fg: #0d1433;
+  --color-muted: #4b5675;
+  --color-subtle: #5c6784;
   --color-primary: #1a3790;
   --color-primary-fg: #ffffff;
-  --color-accent: #a8481a;
+  --color-interactive: #2b4fd8;
+  --color-accent: #2b4fd8;
   --color-accent-fg: #ffffff;
-  --color-border: #e4e4e7;
-  --color-ring: #1a3790;
-  --color-danger: #b42318;
-  --color-warn: #8a5110;
-  --color-ok: #1a7a5a;
-  --color-soft: #eef2fb;
-  --color-map: #ececee;
+  --color-border: #e7ebf4;
+  --color-ring: #2b4fd8;
+  --color-danger: #c13b28;
+  --color-warn: #8a5a00;
+  --color-ok: #0c7a54;
+  --color-soft: #ebf0ff;
+  --color-map: #e7ebf4;
+  --color-mint: #0e9f6e;
+  --color-mint-tint: #e2f7ee;
+  --color-sun: #d98a00;
+  --color-sun-tint: #fff3d6;
+  --color-coral: #e5553b;
+  --color-coral-tint: #ffebe5;
+  --color-lilac: #6e4ff0;
+  --color-lilac-tint: #efeaff;
+  --color-sky: #0f86c9;
+  --color-sky-tint: #e1f3fc;
   --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
-  /* Cards 22px, inputs 12px, buttons and pills full-round. */
+  /* Sheets 28, cards 22, chips and buttons full-round. */
   --radius-xs: 8px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 22px;
-  --radius-2xl: 24px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+  --radius-2xl: 28px;
   --radius-card: 22px;
   --radius-pill: 999px;
   --radius-device: 36px;
-  --ke-hairline: rgba(0, 0, 0, 0.06);
+  --ke-hairline: rgba(13, 20, 51, 0.08);
   --ke-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 40%);
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
-  --shadow-2: 0 2px 4px rgba(16, 24, 40, 0.04), 0 6px 16px rgba(16, 24, 40, 0.08);
-  --shadow-3: 0 4px 8px rgba(16, 24, 40, 0.05), 0 12px 32px rgba(16, 24, 40, 0.12);
+  --shadow-1: 0 1px 2px rgba(13, 20, 51, 0.05), 0 4px 14px rgba(13, 20, 51, 0.06);
+  --shadow-2: 0 2px 6px rgba(13, 20, 51, 0.06), 0 14px 36px rgba(13, 20, 51, 0.1);
+  --shadow-3: 0 8px 18px rgba(13, 20, 51, 0.08), 0 18px 40px rgba(13, 20, 51, 0.12);
   --shadow-card: var(--shadow-2);
   --shadow-lift: var(--shadow-3);
   /* One picture box for Recently Viewed, category rows, and native listing rails. */
@@ -137,6 +149,7 @@
   html {
     color-scheme: light;
     font-size: calc(14px * var(--ke-text-scale, 1));
+    font-variant-numeric: tabular-nums;
   }
   html,
   body,
@@ -171,16 +184,44 @@
     display: none !important;
     pointer-events: none !important;
   }
-  /* A wide browser that was marked as the phone channel still gets the full home page. */
-  @media (min-width: 1024px) {
-    html[data-runtime="web"][data-channel="app"] .ke-home-web.ke-web-only {
-      display: block !important;
-      pointer-events: auto !important;
-    }
-    html[data-runtime="web"][data-channel="app"] .ke-home-app.ke-app-only {
-      display: none !important;
-      pointer-events: none !important;
-    }
+  /* Desks stay on the shared shell at every width. This beats the website hide. */
+  html[data-desk="1"] [data-ke="app-tab-bar"].ke-app-only {
+    display: block !important;
+    pointer-events: auto !important;
+  }
+  /* Every width: the five tabs stay a floating bottom bar. Never a left rail. */
+  html[data-desk="1"] [data-ke="app-tab-bar"] {
+    position: fixed !important;
+    left: var(--ke-safe-left, env(safe-area-inset-left, 0px)) !important;
+    right: var(--ke-safe-right, env(safe-area-inset-right, 0px)) !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    display: block !important;
+    background: transparent;
+    z-index: 50;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"] > div {
+    display: grid !important;
+    grid-auto-flow: column !important;
+  }
+  html[data-desk="1"] [data-ke="desk-layout"] {
+    flex-direction: column !important;
+  }
+  /* Same layer as the rule above, so the keyboard can hide the bottom bar at every width. */
+  html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+    display: none !important;
+  }
+  html[data-desk="1"] .ke-home-app.ke-app-only {
+    display: block !important;
+    pointer-events: auto !important;
+  }
+  html[data-desk="1"] .ke-home-web,
+  html[data-desk="1"] [data-ke="desk-desktop-nav"],
+  html[data-desk="1"] [data-ke="gov-menu"] {
+    display: none !important;
+    pointer-events: none !important;
   }
   /* Explainer is the desktop website only. 1024px is the same cutoff as the full home.
      Hidden below that so the section takes no space. Native shells stay hidden at any width. */
@@ -1779,7 +1820,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     visibility: hidden;
   }
   html[data-channel="app"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
-    --ke-help-bottom: calc(4.75rem + var(--ke-safe-bottom, 0px));
+    --ke-help-bottom: calc(6.75rem + var(--ke-safe-bottom, 0px));
   }
   @media (max-width: 767px) {
     html[data-ui="airbnb-v1"]:not([data-keyboard="open"]):has([data-ke="app-tab-bar"]) .ke-help-bot {
@@ -1794,10 +1835,13 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
       scroll-padding-left: 4.75rem;
     }
     html:has([data-ke="listing-sticky-bar"]) {
-      scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+      scroll-padding-bottom: calc(14rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
     }
     html:has([data-ke="listing-sticky-bar"]) .ke-listing-page {
-      padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(13rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    }
+    html:has([data-ke="listing-sticky-bar"]) [data-ke="listing-offers"] {
+      scroll-margin-bottom: calc(14rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
     }
     html:has([data-ke="listing-sticky-bar"]) #listing-reviews {
       scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -2175,21 +2219,21 @@ html[data-channel="website"] .ke-web-grid > article {
 
 dialog.msv2-dialog {
   margin: 0;
-  margin-top: auto;
   max-height: calc(100dvh - 2.5rem);
   overflow: hidden;
   width: 100%;
   max-width: 100%;
   border: 0;
-  /* Left and right padding come from the class list: the safe insets on a phone. */
   padding-block: 0;
-  background: var(--color-bg);
+  background: transparent;
   color: var(--color-fg);
-  border-radius: 1.5rem 1.5rem 0 0;
-  animation: msv2-rise 300ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  border-radius: 0;
+  animation: msv2-drop 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 dialog.msv2-dialog::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(246 248 253 / 0.45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 /* Tablet and the inner foldable display: a centred sheet, not a full-bleed one.
    The sheet is portalled to <body>, so it stays visible when a phone unfolds. */
@@ -2202,11 +2246,13 @@ dialog.msv2-dialog::backdrop {
     border-radius: 1.5rem;
   }
 }
-@keyframes msv2-rise {
+@keyframes msv2-drop {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(-1.25rem);
   }
   to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -2621,28 +2667,10 @@ select.ke-lang-select.ke-header-chrome {
   font-size: 11px;
 }
 
-/* The public website keeps its own widths. Phones, tablets, and foldables
-   use the app channel, and that column is capped in px (root font is 14px). */
+/* The public website keeps its own widths. Desk pages fill the window above the
+   bottom tab bar. Forms keep their own max-w-lg / max-w-3xl. */
 .ke-page {
   width: 100%;
-}
-@media (min-width: 768px) {
-  html[data-channel="app"] .ke-page {
-    max-width: 720px;
-    margin-inline: auto;
-  }
-}
-/* Inner foldable display (951pt) and iPad landscape: fill the width. The panes
-   inside cap themselves, and forms keep their own max-w-lg / max-w-3xl. */
-@media (min-width: 900px) {
-  html[data-channel="app"] .ke-page {
-    max-width: min(100%, 1040px);
-  }
-}
-@media (min-width: 1200px) {
-  html[data-channel="app"] .ke-page {
-    max-width: 1040px;
-  }
 }
 
 /* App look with the map beside the list (inner foldable display, iPad landscape):
@@ -2661,6 +2689,12 @@ html[data-channel="app"]:not([data-channel="website"]) [data-ke="search-split"]:
 @media (min-width: 900px) {
   html[data-channel="app"] [data-ke="search-split"] {
     column-gap: 2rem;
+  }
+  /* The first column ends just before the window's middle, so a fold crease
+     stays in the gap after the side nav rail is gone. A right safe area no
+     longer shifts two equal columns off that line. */
+  html[data-channel="app"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) {
+    grid-template-columns: minmax(0, calc(50vw - 1rem)) minmax(0, 1fr);
   }
 }
 /* List plus detail from a tablet width up. The website at 1280 and wider
@@ -2741,18 +2775,20 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   }
 }
 
-/* Home and search photo rails become a card grid on a tablet, not on the website. */
-@media (min-width: 768px) {
+/* Home and search photo rails become a card grid on a tablet, not on the website.
+   Two columns, then three, so the row fills the window. Phone landscape stays a rail. */
+@media (min-width: 768px) and (min-height: 600px) {
   html[data-channel="app"] .ke-rail--visual {
     display: grid;
-    grid-template-columns: repeat(auto-fill, var(--ke-card-w));
-    justify-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    width: 100%;
     overflow: visible;
     scroll-snap-type: none;
   }
   html[data-channel="app"] .ke-rail--visual .ke-rail-card {
     flex: none;
-    width: auto;
+    width: 100%;
     max-width: none;
     min-width: 0;
     contain-intrinsic-size: auto;
@@ -2761,7 +2797,15 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
     display: none;
   }
   html[data-channel="app"] .ke-listings-narrow {
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) and (min-height: 600px) {
+  html[data-channel="app"] .ke-rail--visual {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-channel="app"] .ke-listings-narrow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -2890,15 +2934,27 @@ body {
 }
 [data-ke="app-tab-bar"] {
   position: fixed;
-  inset-inline: 0;
+  /* Stay inside the side strip on a foldable cover. A full-bleed bar puts the last tab under the hinge. */
+  left: var(--ke-safe-left, env(safe-area-inset-left, 0px));
+  right: var(--ke-safe-right, env(safe-area-inset-right, 0px));
   bottom: 0;
   z-index: 50;
-  /* Safe-area pad lives once on the bar (pb --ke-safe-bottom). Do not add another here. */
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  border-top: 1px solid var(--ke-hairline);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  /* The box reaches the bottom edge so the home indicator is inside the padding,
+     and stops at the side safe area so a tab never sits in a fold strip.
+     The glass pill is the child. Pointer events stay on the pill. */
+  background: transparent;
+  border: 0;
+  padding: 0 0.7rem calc(0.45rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  pointer-events: none;
+}
+[data-ke="app-tab-bar"] > div {
   pointer-events: auto;
+  border-radius: 1.625rem;
+  background: rgb(255 255 255 / 0.86);
+  box-shadow: 0 10px 30px rgb(13 20 51 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  min-height: 4.25rem;
 }
 [data-ke="app-tab-bar"] > * {
   position: relative;
@@ -2952,7 +3008,8 @@ html[data-resolved-theme="dark"] .ke-site-footer {
   z-index: 100 !important;
 }
 
-/* Keyboard open: the bottom tab bar steps aside instead of floating over content. */
+/* Keyboard open: the phone tab bar steps aside. The winning copy of this
+   rule lives in @layer base, next to the desk rule that forces the bar on. */
 html[data-keyboard="open"] [data-ke="app-tab-bar"] {
   display: none !important;
 }
@@ -3029,25 +3086,1046 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 }
 /* This file's space is about 0.17em. A normal word space is closer to 0.28em,
    and the heading tracking makes the gap look like the words ran together. */
-/* Listing and the provider editor are the surfaces this change owns.
-   The font's space is about 0.17em. Keep the correction off the rest of the site. */
+/* The font's space is about 0.17em. Desk pages use the same correction so
+   "Sign in", "For daycares", and "City or postal code" stay separate words. */
+html[data-desk="1"] :where(body, button, a, input, textarea, select, label, p, span, h1, h2, h3, li) {
+  word-spacing: 0.22em;
+}
+/* The singular tagline stays on the website. Desks use the locked headline. */
+[data-ke="home-explore-headline"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="home-tagline"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="home-explore-headline"] {
+  display: block !important;
+}
+html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+html[data-desk="1"] [data-ke="home-search-hero"] > p {
+  text-align: left;
+}
+html[data-desk="1"] [data-ke="home-eyebrow"] {
+  display: block;
+}
+@media (max-height: 820px) and (min-width: 700px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] > h1 {
+    padding-top: 0.15rem;
+    font-size: 1.65rem;
+  }
+  html[data-desk="1"] [data-ke="smart-match-card"],
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    margin-top: 0.35rem;
+  }
+  html[data-desk="1"] [data-ke="home-claim-strip"] a {
+    margin-top: 0.35rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+}
+html[data-desk="1"] [data-ke="home-search-hero"] > .ke-gutter {
+  padding-bottom: 0.35rem;
+}
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-eyebrow"],
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-tagline"],
+html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="home-explore-headline"] {
+  display: none !important;
+}
+@media (min-width: 700px) {
+  /* The work header replaces the logo row. The account photo stays visible. */
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+    position: absolute;
+    top: 0.35rem;
+    right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+    z-index: 30;
+    width: auto;
+    height: auto;
+    padding: 0;
+    pointer-events: none;
+  }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a:not([data-ke="header-avatar"]),
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
+    display: none !important;
+  }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="header-avatar"] {
+    pointer-events: auto;
+    display: grid;
+  }
+  html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-work-header"] {
+    padding-right: 3.75rem;
+  }
+}
+html[data-desk="1"] main:has([data-ke="parent-signup"]) > div {
+  padding-bottom: 0.5rem;
+}
+@media (max-width: 340px) {
+  html[data-desk="1"] main:has([data-ke="parent-signup"]) > div {
+    padding-bottom: 1.4rem;
+  }
+}
+html[data-desk="1"] [data-ke="desk-layout"] > aside,
+html[data-channel="app"] [data-ke="desk-layout"] > aside {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  max-width: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+html[data-desk="1"] .ke-dense,
+html[data-desk="1"] [data-ke="desk-layout"] > div {
+  max-width: none;
+  width: 100%;
+}
+html[data-desk="1"] body {
+  background: #f6f8fd;
+}
+/* Same interior as the locked desks: white cards, soft shadow, roomy type.
+   The search pill and its overlay stay as they are. */
+html[data-desk="1"] :is(
+  [data-ke="host-calendar"],
+  [data-ke="claim-page"],
+  [data-ke="help-page"],
+  [data-ke="menu-content"],
+  [data-ke="login-split"],
+  [data-ke="parent-home"],
+  [data-ke="page"]
+) :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl) {
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(13 20 51 / 0.06);
+}
+html[data-desk="1"] :is([data-ke="page"], [data-ke="menu-content"], [data-ke="help-page"], [data-ke="claim-page"], [data-ke="host-calendar"]) :is(h1, h2) {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+html[data-desk="1"]:has([data-ke="app-tab-bar"]) .ke-help-bot {
+  display: none;
+}
+html[data-desk="1"]:not(:has([data-ke="app-tab-bar"])) .ke-help-bot {
+  inset: auto auto 1rem 1rem;
+  width: auto;
+  height: auto;
+  place-items: end start;
+}
+html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="parent"] [data-ke="age-tile-school-age"] {
+  display: none;
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="parent"] [data-ke="age-tile-school-age"] {
+    display: flex;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="parent"] [data-ke="age-tile-meals"],
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="parent"] [data-ke="age-tile-french"] {
+    display: none;
+  }
+}
+html[data-desk="1"] .ke-help-bot > button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    display: flex !important;
+    gap: 6px !important;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+    flex-direction: column !important;
+    align-items: center;
+    width: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border-radius: 16px !important;
+    padding: 9px 0 8px !important;
+    gap: 5px;
+    flex: 1 1 0;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a span {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    max-width: none !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.2px;
+  }
+  html[data-desk="1"] [data-ke="age-tile-open"] {
+    background: #0d1433 !important;
+    color: #fff !important;
+  }
+  html[data-desk="1"] [data-ke="age-tile-open"] span {
+    color: #fff !important;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"][data-phone-map="0"] [data-ke="desk-map"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+}
+@media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="desk-full-map"] {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 2;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] article:nth-child(n + 5) {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"][data-phone-map="0"] [data-ke="desk-map-link"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+}
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-age-range"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="desk-spots"] h3,
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
+  min-height: 0 !important;
+}
+@media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] a {
+    flex-direction: row !important;
+    width: auto;
+    min-height: 2.75rem;
+    border-radius: 999px !important;
+    padding: 0.35rem 0.8rem;
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] a {
+    flex-direction: column !important;
+    width: 100%;
+    min-width: 0;
+    border-radius: 1rem;
+    padding-block: 0.4rem;
+  }
+  html[data-desk="1"] [data-ke="home-claim-strip"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-desk="1"] [data-ke="home-search-hero"],
+  html[data-desk="1"] [data-ke="msv2-home"],
+  html[data-desk="1"] [data-ke="parent-explore-hello"],
+  html[data-desk="1"] [data-ke="home-eyebrow"] {
+    display: block;
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+    line-height: 1.1;
+    padding-top: 0.15rem;
+  }
+  html[data-desk="1"] [data-ke="msv2-home"] {
+    max-width: none;
+  }
+  html[data-desk="1"] [data-ke="msv2-home"] .sticky {
+    position: static;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-desk="1"] [data-ke="msv2-pill"] {
+    min-height: 3.25rem;
+  }
+  html[data-desk="1"] [data-ke="home-eyebrow"] {
+    padding-top: 0.1rem;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+    padding-top: 0;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] h3 {
+    min-height: 0;
+    line-height: 1.25;
+  }
+  html[data-desk="1"] [data-ke="desk-map"] {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0.35rem !important;
+    overflow: hidden;
+  }
+  html[data-desk="1"] [data-ke="desk-map"] [data-ke="desk-map-canvas"] {
+    height: 68px !important;
+  }
+  html[data-desk="1"]:has([data-ke="parent-explore-hello"]) [data-ke="desk-map"] [data-ke="desk-map-canvas"] {
+    height: 8.5rem !important;
+  }
+  html[data-desk="1"] .ke-home-app > .ke-gutter,
+  html[data-desk="1"] [data-ke="desk-spots"] {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-desk="1"] [data-ke="home-hero-pills"] {
+    min-height: 0;
+    margin-top: 0.15rem;
+  }
+  html[data-desk="1"] [data-ke="smart-match-card"],
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    margin-top: 0.2rem;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 0.65rem;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"][data-audience="guest"] a {
+    flex-direction: column !important;
+    width: 100% !important;
+    min-height: 5.5rem !important;
+    border-radius: 1.15rem !important;
+    padding: 0.75rem 0.35rem !important;
+  }
+  html[data-desk="1"] .ke-home-app {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.35rem;
+  }
+  html[data-desk="1"] [data-ke="home-eyebrow"] {
+    padding-top: 0;
+    line-height: 1.2;
+  }
+  html[data-desk="1"] [data-ke="msv2-home"] {
+    margin-top: 0;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+    aspect-ratio: 16 / 10 !important;
+    max-height: 9.5rem !important;
+    overflow: hidden;
+    background: #e7eef8;
+  }
+  html[data-desk="1"] [data-ke="desk-map"] {
+    overflow: hidden;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] article {
+    min-width: 0;
+    height: auto;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-status"],
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-open-spots"],
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
+    flex-shrink: 0;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] h3 {
+    overflow-wrap: break-word;
+    padding-right: 0.35rem;
+    min-height: 0 !important;
+    line-height: 1.15;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] [data-ke="card-name"] {
+    min-height: 0 !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-pill"] {
+    min-height: 3rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame,
+html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo {
+  overflow: hidden;
+  background: #e7eef8;
+}
+html[data-desk="1"] [data-ke="desk-spots"] img.ke-photo,
+html[data-desk="1"] .ke-listing-hero img.ke-photo {
+  opacity: 1;
+  position: relative;
+  z-index: 1;
+}
+html[data-desk="1"] [data-ke="photo-fallback"],
+html[data-desk="1"] [data-ke="photo-fallback"] .ke-unclaimed-wash {
+  background: #e7eef8 !important;
+  overflow: hidden;
+}
+html[data-desk="1"] [data-ke="photo-fallback"] .ke-unclaimed-mark,
+html[data-desk="1"] [data-ke="photo-fallback"] svg,
+html[data-desk="1"] [data-ke="photo-fallback"] img:not(.ke-photo),
+html[data-desk="1"] [data-ke="photo-fallback"] a {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-photo-empty"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+html[data-desk="1"] .ke-listing-hero,
+html[data-desk="1"] [data-ke="listing-hero"] {
+  aspect-ratio: 16 / 10 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 14rem !important;
+  max-height: 22rem !important;
+  border-radius: 1.25rem !important;
+  background: #e7eef8;
+  overflow: hidden;
+}
+html[data-desk="1"] .ke-listing-hero img.ke-photo {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+html[data-desk="1"] .ke-listing-page {
+  display: block !important;
+  grid-template-columns: none !important;
+  padding-bottom: 7.5rem !important;
+}
+html[data-desk="1"] .ke-listing-page > .ke-listing-summary,
+html[data-desk="1"] aside.ke-listing-summary {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="shell-content"]:has([data-ke="listing-sticky-bar"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) {
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  grid-auto-rows: 0 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
+  overflow: hidden;
+  gap: 0;
+  padding: 0 0.75rem 0 !important;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-site-footer {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
+  grid-row: 1;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
+  grid-row: 2;
+}
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: auto !important;
+  padding-bottom: 0.75rem !important;
+  margin-bottom: 0 !important;
+}
+html[data-desk="1"] [data-ke="listing-about"] .line-clamp-4 {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  flex: 0 0 auto;
+  margin: 0 !important;
+  z-index: 30;
+  border-radius: 1.25rem;
+}
+html[data-desk="1"] [data-ke="listing-map-frame"] {
+  height: auto;
+  min-height: 12rem;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+html[data-desk="1"] [data-ke="listing-map-frame"] > div {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+html[data-desk="1"] [data-ke="listing-location"] {
+  scroll-margin-bottom: 1.5rem;
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    column-gap: 0.75rem;
+    align-content: start;
+    align-items: start;
+  }
+  html[data-desk="1"] .ke-listing-page > .ke-gutter,
+  html[data-desk="1"] .ke-listing-page > .ke-gutter > .mt-6,
+  html[data-desk="1"] #listing-overview {
+    display: contents;
+  }
+  html[data-desk="1"] .ke-listing-page > div:first-child,
+  html[data-desk="1"] #listing-overview > :not(#listing-location) {
+    grid-column: 1;
+  }
+  html[data-desk="1"] #listing-location {
+    grid-column: 2;
+    grid-row: 1 / span 24;
+    align-self: start;
+    margin-top: 0 !important;
+  }
+}
+html[data-desk="1"] #listing-location {
+  padding-bottom: 0.75rem;
+}
+html[data-desk="1"] .ke-listing-page .ke-gutter > nav,
+html[data-desk="1"] [data-ke="programs-unknown-once"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-highlights"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0.35rem 0 0.15rem;
+}
+html[data-desk="1"] [data-ke="listing-highlights"] > div {
+  min-width: 9rem;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+}
+html[data-desk="1"] .ke-listing-page .lg\:hidden:has([data-ke="listing-early-actions"]) {
+  display: block !important;
+}
+html[data-desk="1"]:has(.ke-listing-page) header.ke-site-header {
+  display: none !important;
+}
+html[data-desk="1"]:has([data-ke="listing-sticky-bar"]) [data-ke="shell-frame"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+html[data-desk="1"] .ke-listing-crumb {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="listing-highlights"]:not(:has(> div)) {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.75rem;
+  overflow: visible;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: 0.65rem 1rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+}
+html[data-desk="1"] .ke-listing-jump a {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #1a3790;
+  font-weight: 600;
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  html[data-desk="1"] [data-ke="desk-map"] {
+    height: auto !important;
+    margin-bottom: 0.35rem !important;
+  }
+  html[data-desk="1"] [data-ke="desk-map"] [data-ke="desk-map-canvas"] {
+    height: 11rem !important;
+  }
+  html[data-desk="1"] [data-ke="home-search-hero"] > .ke-gutter {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] h1,
+  html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+    font-size: 1.65rem;
+    line-height: 1.1;
+    padding-top: 0.1rem;
+  }
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-card-photo,
+  html[data-desk="1"] [data-ke="desk-spots"] .ke-photo-frame {
+    max-height: 9.5rem;
+  }
+  html[data-desk="1"] [data-ke="explore-age-tiles"] {
+    margin-top: 0.35rem;
+  }
+}
+html[data-desk="1"] [data-ke="parent-home"] {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  gap: 0.65rem;
+  padding-bottom: 6.5rem;
+}
+html[data-desk="1"] [data-ke="admin-users"] {
+  margin-bottom: 5.5rem;
+}
+html[data-desk="1"] [data-ke="search-split"],
+html[data-desk="1"] [data-ke="msv2-list"] {
+  padding-bottom: 5.5rem;
+}
+html[data-desk="1"] [data-ke="msv2-categories"] {
+  display: none;
+}
+@media (max-height: 720px) and (min-width: 900px) {
+  html[data-desk="1"] .ke-listing-hero,
+  html[data-desk="1"] [data-ke="listing-hero"] {
+    min-height: 8rem !important;
+    max-height: 12rem !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+html[data-desk="1"] [data-ke="parent-home-matches"] {
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  html[data-desk="1"] [data-ke="health-second-factor"] {
+    margin-bottom: 0.25rem;
+    padding: 0.35rem 0.7rem;
+  }
+  html[data-desk="1"] [data-ke="host-style-today"] > * + * {
+    margin-top: 0.35rem;
+  }
+  html[data-desk="1"] [data-ke="today-grid"] {
+    gap: 0.4rem;
+  }
+  html[data-desk="1"] [data-ke="today-arrivals"] {
+    padding: 20px 22px !important;
+  }
+  html[data-desk="1"] [data-ke="host-listing-card"] [data-ke="host-card-no-photo"] {
+    max-height: 5.25rem;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] h2 {
+    font-size: 1.45rem;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] section {
+    margin-top: 0.4rem;
+    padding: 0.65rem 0.8rem;
+  }
+}
+html[data-desk="1"] .ke-listing-page section,
+html[data-desk="1"] .ke-listing-page [data-ke="listing-about"] {
+  margin-top: 0.75rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+}
+html[data-desk="1"] [data-ke="health-checklist"] ul {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="health-checklist"] ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 1099px) {
+  html[data-desk="1"] [data-ke="host-listing-card"] [data-ke="host-card-no-photo"] {
+    max-height: 7.5rem;
+  }
+}
+@media (min-width: 1100px) and (max-height: 820px) {
+  html[data-desk="1"] [data-ke="host-listing-card"] img,
+  html[data-desk="1"] [data-ke="host-listing-card"] [data-ke="host-card-no-photo"] {
+    height: 150px !important;
+    max-height: none !important;
+    min-height: 150px !important;
+  }
+  html[data-desk="1"] [data-ke="provider-listings-stack"] {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="listings-desk-header"] {
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="locked-listing-grid"] > div:first-child {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  html[data-desk="1"] [data-ke="my-listing-health"] {
+    max-height: none;
+    overflow: visible;
+  }
+  html[data-desk="1"] [data-ke="listing-standout"],
+  html[data-desk="1"] [data-ke="listing-tour-requests"] {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+}
+html[data-desk="1"] [data-ke="locked-listing-grid"],
+html[data-desk="1"] [data-ke="locked-listing-grid"] ul {
+  width: 100%;
+}
+html[data-desk="1"] [data-ke="locked-listing-grid"] ul {
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+html[data-desk="1"] [data-ke="today-arriving"] {
+  margin-bottom: 1.5rem;
+}
+html[data-desk="1"] [data-ke="shell-frame"][data-ke-compact] > [data-ke="app-tab-bar"] {
+  position: fixed !important;
+  bottom: 0 !important;
+}
+html[data-desk="1"] [data-ke="host-calendar"] {
+  width: 100%;
+  max-width: 56rem;
+}
+html[data-desk="1"] [data-ke="profile-health-card"] {
+  background: #fff;
+}
+html[data-desk="1"] [data-ke="help-page"] {
+  padding-bottom: 1.5rem;
+}
+html[data-desk="1"] [data-ke="menu-content"] {
+  padding-bottom: 1.15rem;
+}
+@media (max-width: 420px) {
+  html[data-desk="1"] [data-ke="menu-content"] {
+    padding-bottom: 1.6rem;
+  }
+}
+@media (max-width: 340px) {
+  html[data-desk="1"] [data-ke="menu-content"] {
+    padding-bottom: 2.6rem;
+  }
+}
+html[data-desk="1"] [data-ke="parent-home"] > section {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+html[data-desk="1"] [data-ke="parent-home"] > section,
+html[data-desk="1"] [data-ke="parent-home"] [data-ke="parent-home-search"] {
+  border-radius: 1.5rem;
+  background: #fff;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+}
+html[data-desk="1"] [data-ke="parent-home"] > div:first-child {
+  border-radius: 1.5rem;
+  background: #fff;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 0 0 1px var(--color-border, #e6eaf2);
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  html[data-desk="1"] [data-ke="msv2-when-body"] {
+    display: grid;
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  html[data-desk="1"] [data-ke="msv2-when-body"] [data-ke="msv2-calendar"] {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="msv2-schedule"] > button {
+    flex-shrink: 0;
+  }
+  html[data-desk="1"] [data-ke="msv2-open"] {
+    padding: 0.6rem 0.75rem !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-when-body"] > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-calendar"] .mt-2,
+  html[data-desk="1"] [data-ke="msv2-calendar"] .py-1 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  html[data-desk="1"] [data-ke="msv2-calendar"] button.size-11 {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+}
+html[data-desk="1"] [data-ke="msv2-open"] [data-ke="where-destinations"] ul {
+  max-height: 11.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-desk="1"] [data-ke="shell-frame"] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+/* Menu and sign-up keep the tab bar in the page flow. The fixed-bar padding
+   would lift that bar off the bottom and clip the page. */
+html[data-desk="1"] [data-ke="shell-frame"][data-ke-compact] {
+  height: auto;
+  max-height: none;
+  min-height: 100dvh;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  overflow: visible;
+}
+html[data-desk="1"] [data-ke="desk-layout"] > div {
+  width: 100%;
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="shell-content"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 2.5rem;
+}
+html[data-desk="1"] [data-ke="daycare-type-menu"],
+html[data-desk="1"] [data-ke="msv2-name-field"],
+html[data-desk="1"] [data-ke="msv2-schedule"] {
+  display: none !important;
+}
+/* The radius select stays on screen. The home smoke measures 5/10/25/50 km. */
+html[data-desk="1"] [data-ke="msv2-where-extra"] {
+  display: block;
+}
+html[data-desk="1"] [data-ke="msv2-radius"] {
+  width: 100%;
+  max-width: 11rem;
+  min-height: 2.75rem;
+}
+html[data-desk="1"] [data-ke="msv2-when-body"] {
+  display: flex;
+  flex-direction: column;
+}
+html[data-desk="1"] [data-ke="msv2-calendar"] { order: 2; }
+html[data-desk="1"] [data-ke="msv2-starts"] { order: 3; }
+html[data-desk="1"] [data-ke="msv2-flex"] { order: 4; }
+html[data-desk="1"] [data-ke="msv2-flex"] button:not([data-flex="school-year"]) { display: none; }
+html[data-desk="1"] [data-ke="visual-card"]:has([data-ke="photo-fallback"]) [data-ke="card-licensed"],
+html[data-desk="1"] [data-ke="visual-card"] [data-ke="photo-fallback"] svg,
+html[data-desk="1"] [data-ke="visual-card"] [data-ke="photo-fallback"] img {
+  display: none;
+}
+html[data-desk="1"] [data-ke="admin-queue-filters"],
+html[data-desk="1"] [data-ke="gov-filters"] {
+  position: static;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+html[data-desk="1"] [data-ke="gov-header"],
+html[data-desk="1"] [data-ke="gov-task"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="health-second-factor"] {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+}
+html[data-desk="1"] .ke-provider-page .ke-dense {
+  width: 100%;
+  max-width: none;
+}
+html[data-desk="1"] [data-ke="host-style-today"] {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0.5rem;
+}
+html[data-desk="1"] [data-ke="today-grid"],
+html[data-desk="1"] [data-ke="admin-overview"],
+html[data-desk="1"] [data-ke="staff-today"],
+html[data-desk="1"] [data-ke="staff-today-grid"] {
+  width: 100%;
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="today-grid"] {
+  display: grid;
+  align-items: stretch;
+  gap: 0.75rem;
+  grid-template-areas:
+    "arrivals"
+    "tiles"
+    "next"
+    "rooms"
+    "arrive";
+}
+html[data-desk="1"] [data-ke="today-arrivals"] { grid-area: arrivals; }
+html[data-desk="1"] [data-ke="today-tiles"] { grid-area: tiles; }
+html[data-desk="1"] [data-ke="today-up-next"] { grid-area: next; }
+html[data-desk="1"] [data-ke="today-rooms"] { grid-area: rooms; }
+html[data-desk="1"] [data-ke="today-arriving"] { grid-area: arrive; margin-bottom: 5.5rem; }
+html[data-desk="1"] [data-ke="today-room-card"] {
+  min-height: 7.5rem;
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  html[data-desk="1"] [data-ke="today-grid"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "arrivals arrivals"
+      "tiles tiles"
+      "next rooms"
+      "arrive arrive";
+  }
+}
+@media (min-width: 1100px) {
+  html[data-desk="1"] [data-ke="today-grid"] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "arrivals next"
+      "tiles next"
+      "rooms next";
+  }
+  html[data-desk="1"] [data-ke="today-arriving"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="today-up-next"] {
+    height: auto;
+    align-self: start;
+  }
+}
+html[data-desk="1"] [data-ke="admin-overview"] > section {
+  height: auto;
+  min-width: 0;
+  align-self: start;
+}
+html[data-desk="1"] [data-ke="staff-today-grid"] {
+  align-items: start;
+  align-content: start;
+}
+html[data-desk="1"] [data-ke="staff-today-grid"] > * {
+  height: auto;
+  min-width: 0;
+  align-self: start;
+}
+html[data-desk="1"] [data-ke="my-ece-certs"] {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="staff-cert-fields"] label {
+  min-width: 0;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+html[data-desk="1"] [data-ke="staff-cert-fields"] label > span {
+  display: block;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@container (min-width: 18rem) {
+  html[data-desk="1"] [data-ke="staff-cert-fields"] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container (min-width: 32rem) {
+  html[data-desk="1"] [data-ke="staff-cert-fields"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+html[data-desk="1"] [data-ke="host-style-today"] article:not([data-ke="today-arrivals"]):not([data-ke="today-tours"]):not([data-ke="today-requests"]):not([data-ke="today-spots"]) {
+  padding-block: 0.55rem;
+}
+html[data-desk="1"] [data-ke="today-arrivals"] {
+  padding: 20px 22px !important;
+  background: radial-gradient(70% 120% at 100% 0%, #5b7bff 0%, transparent 60%), linear-gradient(135deg, #2b4fd8, #1a3790);
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="today-arrivals"] {
+    padding: 0.7rem 0.9rem !important;
+  }
+  html[data-desk="1"] [data-ke="today-arrivals"] p {
+    margin-top: 0.15rem;
+  }
+}
+html[data-desk="1"] [data-ke="today-timeline"] section,
+html[data-desk="1"] [data-ke="today-timeline"] [data-ke="attention-list"],
+html[data-desk="1"] [data-ke="today-timeline"] details,
+html[data-desk="1"] [data-ke="today-timeline"] [data-ke="daycare-desk"] {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0;
+  box-shadow: none;
+}
+html[data-desk="1"] [data-ke="desk-spots"] [data-ke="photo-fallback"] {
+  background: linear-gradient(160deg, #e7eef8, #f6f8fd);
+}
 .ke-listing-page,
 [data-ke="host-listings"],
 [data-ke="host-editor"],
 [data-ke="host-section"] {
   word-spacing: 0.14em;
 }
-/* P3-16: two columns from 1024px. Portrait tablets (768-1023) get the phone
-   layout: one column with the sticky action bar, so the side card never
-   squeezes or overlaps the main column. */
+/* P3-16: two columns from 1024px on the public website only.
+   A desk never uses that grid, and never a left rail. */
 @media (min-width: 1024px) {
-  .ke-listing-page {
+  html:not([data-desk="1"]) .ke-listing-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
     column-gap: 1.5rem;
     align-items: start;
   }
-  .ke-listing-page > .ke-listing-summary {
+  html:not([data-desk="1"]) .ke-listing-page > .ke-listing-summary {
     grid-column: 2;
     grid-row: 1 / span 4;
     position: sticky;
@@ -3055,10 +4133,17 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
     align-self: start;
   }
 }
+html[data-desk="1"] .ke-listing-page {
+  display: block !important;
+  grid-template-columns: none !important;
+}
 /* Portrait tablets keep the phone action bar. Reserve room so it never covers content. */
 @media (min-width: 768px) and (max-width: 1023px) {
   html:has([data-ke="listing-sticky-bar"]) .ke-listing-page {
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(13rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  html:has([data-ke="listing-sticky-bar"]) [data-ke="listing-offers"] {
+    scroll-margin-bottom: calc(14rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   html:has([data-ke="listing-sticky-bar"]) {
     scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -3114,8 +4199,13 @@ h1, h2, h3, h4, p, li, label, legend, dt, dd {
 #main-content:has(> [data-ke-compact]) {
   flex-grow: 0;
 }
+[data-ke="shell-frame"][data-ke-compact] {
+  min-height: 100dvh;
+}
 [data-ke-compact]:not(:has(> [data-ke="menu-content"] .ke-above-tabs)) > [data-ke="app-tab-bar"] {
   position: sticky;
+  bottom: 0;
+  margin-top: auto;
   flex-shrink: 0;
 }
 html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .ke-help-bot {
@@ -3124,67 +4214,22 @@ html:has([data-ke-compact]):not(:has([data-ke="menu-content"] .ke-above-tabs)) .
 html[data-channel="app"] [data-ke="menu-content"]:has(.ke-above-tabs) {
   padding-block-end: calc(4.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
-@media (min-width: 768px) and (min-aspect-ratio: 6/5) {
-  html[data-channel="app"] {
-    --ke-rail-w: 5.5rem;
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] {
-    top: 0;
-    bottom: 0;
-    right: auto;
-    left: 0;
-    width: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-    border-top: 0;
-    border-right: 1px solid var(--color-border);
-    padding-top: calc(var(--ke-header-h, 3.5rem) + 0.5rem);
-    padding-right: 0;
-    overflow-y: auto;
-  }
-  html[data-channel="app"] [data-ke="app-tab-bar"] > div {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: none;
-    grid-template-columns: none !important;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
-  }
-  /* Typing does not hide the rail: it is beside the keyboard, not under it. */
-  html[data-channel="app"][data-keyboard="open"] [data-ke="app-tab-bar"] {
-    display: block !important;
-  }
-  /* Only frames that own a bar make room for it (/login and 2FA have none). */
-  html[data-channel="app"] [data-ke="shell-frame"]:has(> [data-ke="app-tab-bar"]) {
-    padding-left: calc(var(--ke-rail-w) + var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-  }
-  /* The rail replaces the bottom bar: no bottom clearance for it. */
-  html[data-channel="app"] .ke-tab-pad {
-    padding-bottom: 0;
-  }
-  html[data-channel="app"] [data-ke-viewport="inbox"] > [data-ke="shell-content"] {
-    padding-bottom: 0;
-  }
-  html[data-channel="app"] .ke-page::after {
-    height: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  html[data-channel="app"] .ke-page.ke-provider-page {
-    padding-block-end: calc(2rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  /* Layers that used to sit "above the tab bar" drop back to the safe bottom. */
-  html[data-channel="app"] [data-ke="cookie-consent"] {
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  /* Bars that pad their own safe bottom (compare, prompts, payments, statements). */
-  html[data-channel="app"] .ke-above-tabs {
-    bottom: var(--ke-keyboard, 0px);
-  }
-  html[data-channel="app"] [data-ke="push-explain"] {
-    bottom: calc(0.75rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--ke-keyboard, 0px));
-  }
-  /* Compact screens make the bottom bar sticky; the landscape rail stays fixed at the side. */
-  html[data-channel="app"] [data-ke-compact] > [data-ke="app-tab-bar"] {
-    position: fixed !important;
-  }
+/* Desk pages fill the window. The tab bar stays the bottom pill at every width. */
+html[data-channel="app"] :is(.ke-menu-main, .ke-listing-page, [data-ke="claim-page"], [data-ke="help-page"]) {
+  max-width: none !important;
+  width: 100%;
+}
+html[data-channel="app"] [data-ke="desk-layout"] {
+  flex-direction: column;
+}
+html[data-channel="app"] [data-ke="desk-layout"] > aside {
+  width: 100%;
+  max-width: none;
+  position: static;
+  max-height: none;
+}
+html[data-channel="app"] [data-ke="desk-desktop-nav"] {
+  display: none;
 }
 html[data-channel="app"] .ke-page:not(:where([data-ke-compact] *))::after,
 html[data-runtime="native"] .ke-page:not(:where([data-ke-compact] *))::after {
@@ -3755,6 +4800,20 @@ dialog.msv2-dialog,
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   backdrop-filter: blur(16px) saturate(180%);
 }
+/* Open search is a top overlay. The blur sits on the backdrop, over the tab bar.
+   The dialog itself stays clear so the Where / When / Who cards read on top. */
+dialog.msv2-dialog {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .ke-avatar,
 [data-ke="header-avatar"] .rounded-full,
 [data-ke="inbox-row"] > .rounded-full {
@@ -3908,6 +4967,25 @@ html:not([data-look="clean"]) .ke-clean-only {
     max-width: 6rem;
     padding-inline: 0.35rem;
   }
+}
+
+html[data-channel="app"] [data-ke="home-search-hero"] [data-ke="msv2-categories"] {
+  display: none;
+}
+html[data-channel="app"] [data-ke="msv2-pill"] {
+  min-height: 4.1rem;
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+/* Primary actions use the brand gradient. Secondary actions use the blue tint. */
+.ke-button.bg-primary {
+  background-image: linear-gradient(135deg, #2b4fd8, #1a3790);
+}
+.ke-button.bg-surface.text-fg.ring-border {
+  background: var(--color-soft);
+  color: var(--color-interactive);
+  box-shadow: none;
 }
 
 /*
