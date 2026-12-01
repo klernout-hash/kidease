@@ -95,6 +95,24 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Urdu ships right to left in Urdu script, like Arabic", () => {
+  assert.equal(isShippedLocale("ur"), true);
+  assert.equal(isExtraLocale("ur"), true);
+  assert.equal(PENDING_LOCALES.includes("ur"), false);
+  assert.equal(localeFromPreference("ur"), "ur");
+  assert.equal(localeTag("ur"), "ur-CA");
+  assert.equal(isRtl("ur"), true);
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/ur.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  for (const [key, value] of Object.entries(pack)) {
+    // Urdu letters (ی ک ہ), not the Arabic look-alikes (ي ك ه ى), and Latin digits.
+    assert.doesNotMatch(value, /[\u064A\u0643\u0647\u0649]/, `ur.${key} uses an Arabic look-alike letter`);
+    assert.doesNotMatch(value, /[\u0660-\u0669\u06F0-\u06F9]/, `ur.${key} uses non-Latin digits`);
+  }
+  assert.match(pack.deleteAccountType, /DELETE/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");

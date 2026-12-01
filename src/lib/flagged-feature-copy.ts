@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const ur: FeatureCopy = {
+  spotsTitle: "خالی جگہیں",
+  spotsLead: "کسی ایک عمر کے گروپ کے لیے کتنی جگہیں خالی ہیں، پوسٹ کریں۔ جن خاندانوں نے یہ سینٹر محفوظ کیا ہے یا ویٹ لسٹ میں شامل ہوئے ہیں، وہ پہلے سے چالو الرٹس کے ذریعے اس کے بارے میں جان سکتے ہیں۔",
+  spotsAge: "عمر کا گروپ",
+  spotsCount: "خالی جگہیں",
+  spotsPost: "خالی جگہیں پوسٹ کریں",
+  spotsPosted: "خالی جگہیں محفوظ ہو گئیں۔",
+  spotsOffer: "اگلے خاندان کو پیش کریں",
+  spotsOff: "عمر کے لحاظ سے خالی جگہیں بند ہیں۔",
+  infant: "شیر خوار",
+  toddler: "چھوٹا بچہ",
+  preschool: "پری اسکول",
+  centre: "سینٹر",
+  help: "مدد",
+  checkTitle: "آمد اور روانگی",
+  checkLead: "آنے یا لے جانے کا وقت محفوظ کریں۔ اگر والدین نے پہلے سے لے جانے والے افراد کے نام دیے ہیں تو دروازے پر موجود شخص اس فہرست میں ہونا چاہیے۔",
+  checkIn: "آمد درج کریں",
+  checkOut: "روانگی درج کریں",
+  pickup: "لے جانے والا شخص",
+  checkSaved: "محفوظ ہو گیا۔",
+  checkEmpty: "اس اکاؤنٹ پر ابھی کوئی داخل شدہ بچہ نہیں۔",
+  checkHistory: "آمد کا ریکارڈ",
+  checkHistoryLead: "وہ اوقات جو اس سینٹر نے آپ کے بچے کے لیے محفوظ کیے۔",
+  checkNone: "ابھی کوئی آمد درج نہیں۔",
+  arrived: "پہنچ گیا",
+  left: "لے جایا گیا",
+  inboxNoThread: "اس درخواست کی ابھی کوئی گفتگو نہیں۔ درخواستیں کھولیں۔",
+  inboxSeeRequests: "درخواستیں دیکھیں",
+  taxTitle: "ٹیکس کی رسیدیں",
+  taxLead: "KidEase ایک سال کے ادا شدہ بلوں کو جمع کرتا ہے۔ یہ کوئی فیس خود سے نہیں گھڑتا۔",
+  taxYear: "سال",
+  taxEmpty: "اس سال کوئی ادا شدہ بل نہیں۔",
+  taxUnavailable: "ہم ادا شدہ بل نہیں پڑھ سکے۔ دوبارہ کوشش کریں۔",
+  taxTooMany: "یہاں جمع کرنے کے لیے ادا شدہ بل بہت زیادہ ہیں۔",
+  taxAmount: "KidEase میں ادا شدہ",
+  taxPeriod: "مدت",
+  taxBills: "ادا شدہ بل",
+  taxChild: "بچہ",
+  taxChildMissing: "ان بلوں پر بچے کا نام نہیں۔",
+  taxCentre: "سینٹر",
+  taxDownloadOntario: "اونٹاریو کی رسید ڈاؤن لوڈ کریں",
+  taxDownloadFederal: "وفاقی رسید ڈاؤن لوڈ کریں",
+  taxDownloadRl24: "کیوبیک RL-24 ڈاؤن لوڈ کریں",
+  taxSaved: "رسید ڈاؤن لوڈ ہو گئی۔",
+  taxNone: "وہ رسید تیار نہیں۔ ادائیگی کی کوئی کل رقم نہیں۔",
+  taxNote: "خالی سطریں وہ حقائق ہیں جو ہمارے پاس نہیں۔ KidEase ٹیکس کریڈٹ طے نہیں کرتا۔",
+  taxReceiptFor: "رسید برائے",
+  taxDays: "ریکارڈ پر نگہداشت کے دن",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, ur };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
