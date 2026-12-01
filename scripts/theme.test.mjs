@@ -88,7 +88,7 @@ describe("appearance is wired across public + desks chrome", () => {
     assert.match(boot, /prefers-color-scheme: dark/);
     assert.match(boot, /dataset\.theme/);
     assert.match(boot, /dataset\.resolvedTheme/);
-    assert.match(rootHtml, /src="\/theme-boot\.js\?v=2"/);
+    assert.match(rootHtml, /src="\/theme-boot\.js\?v=3"/);
     assert.match(rootHtml, /data-theme="light"/);
     assert.match(rootHtml, /data-resolved-theme="light"/);
     assert.doesNotMatch(rootHtml, /data-theme="dark"/);
@@ -96,7 +96,9 @@ describe("appearance is wired across public + desks chrome", () => {
   });
 
   it("first paint is Light for new visitors and keeps a saved Dark / System choice", () => {
-    const boot = src("public/theme-boot.js");
+    // With dark mode switched back on (DARK_READY = true) the saved choice paints.
+    const boot = src("public/theme-boot.js").replace("var DARK_READY = false;", "var DARK_READY = true;");
+    assert.match(boot, /var DARK_READY = true;/);
     for (const [stored, osDark, preference, resolved] of [
       [null, false, "light", "light"],
       [null, true, "light", "light"],

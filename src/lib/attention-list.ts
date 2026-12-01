@@ -174,6 +174,14 @@ export function providerAttentionFacts(input: {
   documents?: readonly { id: string; daycareId: string; title: string; status: string; doneAt?: string | null }[];
   certs?: readonly { id: string; daycareId: string; title: string; expiresAt: string }[];
   listingGaps?: readonly { id: string; daycareId: string; title: string; open: boolean; doneAt?: string | null }[];
+  /**
+   * Payroll pay-date items (payroll/deadlines payrollAttentionFacts). Only
+   * produced when FEATURE_PAYROLL_ALERTS is on; the caller passes that flag.
+   */
+  payroll?: {
+    enabled: boolean;
+    items: readonly { id: string; centreId: string; title: string; href: string; resolvedAt: string | null }[];
+  };
 }): AttentionFact[] {
   const now = input.now ?? Date.now();
   const facts: AttentionFact[] = [];
@@ -271,6 +279,20 @@ export function providerAttentionFacts(input: {
       resolvedAt: gap.open ? null : gap.doneAt ?? null,
       dismissible: true,
     });
+  }
+  if (input.payroll?.enabled) {
+    for (const item of input.payroll.items) {
+      facts.push({
+        id: `payroll:${item.id}`,
+        role: "provider",
+        centreId: item.centreId,
+        title: item.title,
+        detail: "payrollDue",
+        href: item.href,
+        resolvedAt: item.resolvedAt,
+        dismissible: false,
+      });
+    }
   }
   return facts;
 }

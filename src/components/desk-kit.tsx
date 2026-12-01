@@ -168,11 +168,11 @@ export function NoticeCard({
 export type StatusTone = "act" | "wait" | "good" | "info" | "closed";
 
 const STATUS_CLASS: Record<StatusTone, string> = {
-  act: "bg-[#FFEBE5] text-[#E5553B]",
-  wait: "bg-[#FFF3D6] text-[#B26F00]",
-  good: "bg-[#E2F7EE] text-[#0E9F6E]",
-  info: "bg-[#E1F3FC] text-[#0F86C9]",
-  closed: "bg-[#EEF1F7] text-[#6B7591]",
+  act: "bg-[#FFEBE5] text-[#B33A22]",
+  wait: "bg-[#FFF3D6] text-[#8A5A00]",
+  good: "bg-[#E2F7EE] text-[#0B6E4D]",
+  info: "bg-[#E1F3FC] text-[#0A6699]",
+  closed: "bg-[#EEF1F7] text-[#565F78]",
 };
 const STATUS_MARK: Record<StatusTone, string> = { act: "!", wait: "•", good: "✓", info: "i", closed: "–" };
 

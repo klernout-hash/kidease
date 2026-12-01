@@ -118,7 +118,7 @@ export function AttentionList({
         {buckets.open.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border-l-4 border-[#E5553B] bg-white p-4 shadow-[var(--desk-shadow)]" data-status="act">
             <div className="flex min-w-0 flex-1 items-start gap-2">
-              <AlertCircle className="mt-3 size-4 shrink-0 text-[#E5553B]" aria-hidden="true" />
+              <AlertCircle className="mt-3 size-4 shrink-0 text-[#B33A22]" aria-hidden="true" />
               <div className="min-w-0">
                 <a href={item.href} className="inline-flex min-h-11 items-center font-semibold text-[#0D1433] underline-offset-4 hover:underline">
                   {item.title}

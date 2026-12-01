@@ -6,7 +6,7 @@ import { intlLocale } from "./languages.ts";
  * invoice.finalized emails the parent a pay link and a PDF link, and texts
  * them only with stored CASL SMS consent. invoice.paid emails and texts both
  * sides. invoice.payment_failed notifies the parent. SMS also needs
- * FEATURE_SMS and stays quiet from 21:00 to 08:00 in that person's time zone.
+ * FEATURE_SMS and stays quiet from 21:00 to 07:00 in that person's time zone.
  */
 
 import { nextAlertSendAt } from "./alert-push.ts";

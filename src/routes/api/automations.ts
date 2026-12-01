@@ -3,6 +3,7 @@ import { isAutomationCronJob } from "@/lib/automations";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { shouldDeferCronToInngest } from "@/lib/inngest";
 import { runCareReminderJob } from "@/lib/server/care-reminders";
+import { runReplySlaJob } from "@/lib/server/reply-sla";
 import { runNeonBackupJob } from "@/lib/server/automation-backup";
 import {
   runInvoiceRemindersJob,
@@ -22,6 +23,7 @@ const JOBS = {
   "tour-followups": runTourFollowupsJob,
   "neon-backup": runNeonBackupJob,
   "care-reminders": runCareReminderJob,
+  "reply-sla": runReplySlaJob,
 } as const;
 
 async function clientError(request: Request) {

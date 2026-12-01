@@ -16,7 +16,7 @@ import { lookupUser, notifyPlatform, notifyThreadParty } from "@/lib/server/noti
 import { notifyTourParties, syncLeadFromTour } from "@/lib/server/tour-hold-notify";
 import { tourUpdateCalendarText } from "@/lib/tour-ics";
 import {
-  listCentreOwnerEmails,
+  listCentreRecipients,
   markConversationRead,
   requireConversationRead,
 } from "@/lib/server/thread-access";
@@ -276,30 +276,62 @@ export const createTourRequest = createServerFn({ method: "POST" })
       console.error("[kidease-mail] tour request notify failed", err);
     }
 
-    const owners = await listCentreOwnerEmails(sql, data.daycareId);
+    // Owner AND staff/managers who manage tours (requests grant), each in their own language.
+    const owners = await listCentreRecipients(sql, data.daycareId, {
+      area: "requests",
+      actorUserId: context.userId,
+      actorEmail: actor.email,
+    });
     const extras = (d.contact_email || "").trim();
-    const recipients = [...owners];
+    const recipients: Array<{ email: string; name: string | null; userId?: string | null; locale: "en" | "fr" }> = [
+      ...owners,
+    ];
     if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
-      recipients.push({ email: extras, name: d.name });
+      recipients.push({ email: extras, name: d.name, locale: (d.province || "").toUpperCase() === "QC" ? "fr" : "en" });
     }
     const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
     const threadUrl = `${origin}/inbox/${cid}`;
-    const frenchMail = locale === "fr" && frCaEnabled();
-    const letter = frenchMail ? tourRequestMail(parentName, d.name, locale) : null;
+    const centreHref = `/inbox/${cid}?view=centre&detail=1`;
+    const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
     await Promise.all(
-      recipients.map((r) =>
-        notifyThreadParty({
+      recipients.map(async (r) => {
+        const frenchMail = r.locale === "fr" && frCaEnabled();
+        const theirSlots = formatPreferredTimes(times, r.locale);
+        const letter = frenchMail ? tourRequestMail(parentName, d.name, "fr") : null;
+        await notifyThreadParty({
           to: r.email,
           name: r.name,
           subject: letter?.daycareSubject ?? `Tour request for ${d.name}`,
-          preview: letter ? `${letter.preview} ${slots}`.trim() : `${parentName} asked to tour ${d.name}. ${slots}`,
+          preview: letter
+            ? `${letter.preview} ${theirSlots}`.trim()
+            : `${parentName} asked to tour ${d.name}. ${theirSlots}`,
           threadUrl,
           daycareName: d.name,
-        }).catch(() => undefined),
-      ),
+        }).catch(() => undefined);
+        if (r.userId) {
+          await dispatchCustomerAlert({
+            userId: r.userId,
+            category: "enquiry",
+            tier: 2,
+            actorUserId: context.userId,
+            vars: { name: d.name },
+            href: centreHref,
+            dedupeKey: `enquiry:tour:${tourId}:${r.userId}`,
+            emailFallback: false,
+            locale: r.locale,
+          }).catch(() => undefined);
+        }
+      }),
     );
     void import("@/lib/server/sms-notify")
-      .then((mod) => mod.notifyCentreSms({ daycareId: data.daycareId, body: parentRequestSms(d.name, locale) }))
+      .then((mod) =>
+        mod.notifyCentreSms({
+          daycareId: data.daycareId,
+          area: "requests",
+          actorUserId: context.userId,
+          body: (theirs) => parentRequestSms(d.name, theirs),
+        }),
+      )
       .catch(() => undefined);
 
     return { id: tourId, conversationId: cid, status: "pending" as const };
@@ -478,6 +510,8 @@ export const respondTourRequest = createServerFn({ method: "POST" })
       parentEmail: tour.contact_email,
       parentName: guestName || null,
       subject: next === "accepted" ? `Tour confirmed: ${tour.daycare_name}` : `Tour declined: ${tour.daycare_name}`,
+      subjectKind: next === "accepted" ? "confirmed" : "declined",
+      actorUserId: context.userId,
       preview: customerAlertSummary({
         kind: "tour",
         centreName: tour.daycare_name,
@@ -632,6 +666,8 @@ export const proposeTourTime = createServerFn({ method: "POST" })
       parentEmail: tour.contact_email,
       parentName: guestName || null,
       subject: `Tour time updated: ${tour.daycare_name}`,
+      subjectKind: "moved",
+      actorUserId: context.userId,
       preview: `${body}\n\n${tourUpdateCalendarText({
         uid: tour.id,
         centre: tour.daycare_name,
@@ -713,6 +749,8 @@ export const cancelTourRequest = createServerFn({ method: "POST" })
       parentEmail: tour.contact_email,
       parentName: guestName || null,
       subject: `Tour cancelled: ${tour.daycare_name}`,
+      subjectKind: "cancelled",
+      actorUserId: context.userId,
       preview: `${body}\n\nThis visit is cancelled. Remove it from your calendar if you added it.`,
     }).catch(() => undefined);
 

@@ -98,6 +98,7 @@ export async function sendComplianceEmail(input: {
   aboutTestListing?: boolean;
   /** Emergency notices: counted, never blocked by a switch or cap. */
   essential?: boolean;
+  locale?: "en" | "fr";
 }): Promise<"sent" | "logged_no_mailer" | "failed"> {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return "logged_no_mailer";
@@ -112,6 +113,7 @@ export async function sendComplianceEmail(input: {
       text: input.text,
       cta: input.cta,
       reason: input.reason,
+      locale: input.locale === "fr" ? "fr" : "en",
     });
     const prepared = await prepareMailBody({
       purpose: "customer_alert",
@@ -166,4 +168,23 @@ export async function sendComplianceSms(input: {
 
 export async function sqlClient(): Promise<Sql> {
   return getSql();
+}
+
+/**
+ * Who gets a compliance reminder: the owners and managers who handle documents
+ * at this centre, each in their own language. The listing contact email is a
+ * fallback only when no account can be found.
+ */
+export async function complianceRecipients(
+  sql: Sql,
+  centre: { id: string; province?: string | null; contact_email: string | null },
+): Promise<Array<{ email: string; locale: "en" | "fr" }>> {
+  const { listCentreRecipients } = await import("@/lib/server/thread-access");
+  const people = await listCentreRecipients(sql, centre.id, { area: "documents", need: "edit" }).catch(() => []);
+  const out = people.filter((p) => p.email).map((p) => ({ email: p.email, locale: p.locale }));
+  const contact = (centre.contact_email || "").trim();
+  if (!out.length && contact) {
+    out.push({ email: contact, locale: String(centre.province || "").toUpperCase() === "QC" ? "fr" : "en" });
+  }
+  return out;
 }
