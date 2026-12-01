@@ -239,7 +239,16 @@ test("outbound capture reads mail, SMS and push log lines without sending", () =
 });
 
 test("publish keeps the newest runs and never drops a run still pushing", () => {
-  const plan = keptFolders({ current: "eeeeeee", runs: ["ddddddd", "ccccccc", "bbbbbbb", "aaaaaaa"], folders: ["aaaaaaa", "bbbbbbb", "ccccccc", "ddddddd", "fffffff", "latest", "README.md", "runs.txt"], keep: 3 });
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  const plan = keptFolders({
+    current: "eeeeeee",
+    runs: ["ddddddd", "ccccccc", "bbbbbbb", "aaaaaaa"],
+    folders: ["aaaaaaa", "bbbbbbb", "ccccccc", "ddddddd", "fffffff", "0000000", "latest", "README.md", "runs.txt"],
+    keep: 3,
+    startedAt: { fffffff: "2026-12-01T11:00:00Z", "0000000": "2026-11-30T01:00:00Z" },
+    now,
+  });
+  // fffffff is still pushing shards; 0000000 started a day ago and never finished.
   assert.deepEqual(plan.keep.sort(), ["ccccccc", "ddddddd", "eeeeeee", "fffffff"]);
   assert.deepEqual(plan.runs, ["eeeeeee", "ddddddd", "ccccccc"]);
   assert.throws(() => validSha("../main"));

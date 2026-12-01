@@ -30,7 +30,7 @@ node --experimental-strip-types scripts/desk-screens-report.mjs --dir=artifacts/
 node --experimental-strip-types scripts/desk-screens.mjs --plan
 ```
 
-Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (ids, families, or `reduced`), `--screens`, `--concurrency` (default 4), `--out` (default `artifacts/desk-screens`). `DESK_SCREENS_JPEG_QUALITY` (70), `DESK_SCREENS_MAX_HEIGHT` (4000 CSS px). The reduced set is for local runs only; CI captures every device.
+Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (ids, families, or `reduced`), `--screens`, `--concurrency` (default 4), `--out` (default `artifacts/desk-screens`). `DESK_SCREENS_JPEG_QUALITY` (70), `DESK_SCREENS_MAX_HEIGHT` (3000 CSS px; taller pages are cut there and marked `capped`). The reduced set is for local runs only; CI captures every device.
 
 ## Matrix
 
@@ -38,6 +38,7 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
 - Devices (`DEVICES` in `scripts/desk-screens-lib.mjs`), one family per store: Apple (iPhone SE, 15/16, Pro Max, iPhone Duo inner two-pane in both poses with the #1015 insets, iPhone 15 at 1.3× text, iPad mini, Air, Pro 13, landscape), Google (Pixel 7/8, Pixel Fold folded and unfolded, Pixel Tablet), Samsung (S24, S24 Ultra, Z Flip main screen, Z Fold folded and unfolded, Tab S9, Tab S9 at 1.3× text), Amazon (Fire 7, Fire HD 8 and HD 10 in both orientations), Huawei (P60/Mate, MatePad, HarmonyOS/EMUI user agent with `KidEaseNoGms`), Microsoft (1280×800, 1366×768, 1920×1080, snapped 500×800). The Z Flip cover screen is skipped: the app does not run there. User agents carry the native store tokens (`KidEaseNative`, `KidEaseStore*`), so the web build picks the store channel; behaviour that only the native shell controls is noted in the record (for example `storeIsolation` on `/login`).
 - Large text is emulated by scaling the root font size to 130% (the app uses rem), which is close to Android font scale and iOS Dynamic Type in a WebView.
 - Languages: English and French on every device in light and dark. The other eight packs (`src/lib/i18n/*.json`: ar, de, es, it, pa, tl, yue, zh) in light on iPhone SE, Galaxy S24, Z Fold folded, iPad mini, Fire HD 8 and 1280 desktop, plus dark on iPhone SE. The locale is set the way the app reads it: the `kidease-locale` cookie and storage key, plus the `/fr` routes for French where they exist.
+- The cookie banner is answered (analytics off) before each page loads, so it does not cover the screens. The first-visit banner itself is covered by the e2e smoke.
 - Checks run at the device's real pixel ratio. Screenshots are saved as JPEG (quality 70) at one image pixel per CSS pixel.
 
 ## Where screens land
@@ -49,7 +50,7 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
   - `<sha>/index.json` merged compact index, `<sha>/summary.md` every failure grouped desk → screen → problem → devices, `<sha>/cross.json`
   - `<sha>/contact/<role>/<slug>.jpg` one sheet per screen with every device (English, light then dark)
   - `<sha>/contact-langs/<role>/<slug>.jpg` one sheet per screen with all ten languages on iPhone SE
-  - `latest/` is the newest finished run; `runs.txt` lists runs newest first. The newest 5 runs are kept (`keep` input).
+  - `latest/` is the newest finished run; `runs.txt` lists runs newest first. The newest 2 runs are kept (`keep` input). A full run is roughly 36,000 screenshots and about 2 GB, so raise `keep` with care: every extra run makes a full `git clone` of the repo (which fetches all branches) that much bigger. Use `git clone --single-branch` or the API to avoid downloading it.
 - Read them with the API, e.g. `gh api repos/klernout-hash/kidease/contents/latest/summary.md?ref=desk-screens -H 'Accept: application/vnd.github.raw'`.
 
 ## What the checks mean

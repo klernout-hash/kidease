@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FLOW_DESKS = ["guest", "parent", "daycare", "staff", "admin", "government"];
-const STEP_KEYS = ["goto", "reload", "click", "fill", "select", "wait", "expectText"];
+const STEP_KEYS = ["goto", "reload", "click", "fill", "press", "select", "wait", "expectText"];
 
 export function loadFlows(file = join(here, "desk-flows.json")) {
   return JSON.parse(readFileSync(file, "utf8"));
@@ -130,7 +130,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
   for (const desk of ["daycare", "parent", "staff", "admin", "government"]) await page(desk);
 
   const textOf = (p) => p.locator("body").innerText().catch(() => "");
-  const hasText = async (p, src, ms = 12000) =>
+  const hasText = async (p, src, ms = 8000) =>
     p.waitForFunction((s) => new RegExp(s, "i").test(document.body.innerText || ""), src, { timeout: ms }).then(() => true).catch(() => false);
 
   async function runSteps(p, steps) {
@@ -149,6 +149,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
           await loc.first().click({ timeout: 8000 });
           await p.waitForTimeout(400);
         } else if (step.fill) await p.locator(step.fill).first().fill(fill(step.value, stamp), { timeout: 8000 });
+        else if (step.press) await p.locator(step.press).first().press(step.key || "Enter", { timeout: 8000 });
         else if (step.select) await p.locator(step.select).first().selectOption({ index: Number(step.index ?? 0) }, { timeout: 8000 });
       } catch (err) {
         if (step.optional) continue;

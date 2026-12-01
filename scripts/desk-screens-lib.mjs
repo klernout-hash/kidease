@@ -533,7 +533,9 @@ export function auditInPage(opts) {
   let englishLeak = [];
   if (lang !== "en" && Array.isArray(opts.enLines)) {
     const en = new Set(opts.enLines);
-    englishLeak = [...lineSet].filter((l) => l.length >= 20 && /[a-z]{3,}\s+[a-z]{2,}\s+[a-z]{2,}/i.test(l) && en.has(l)).slice(0, max);
+    // A sentence, not a name: at least two common English words. Daycare names and addresses stay out.
+    const stop = /\b(?:the|you|your|a|an|to|for|near|and|of|in|with|is|are|on|this|that|from|by|we|our|can|will|not|no|or|at|it|be|has|have|was)\b/gi;
+    englishLeak = [...lineSet].filter((l) => l.length >= 20 && en.has(l) && (l.match(stop) || []).length >= 2).slice(0, max);
   }
   // Tofu: a character that measures like the .notdef glyph has no font.
   const tofu = [];

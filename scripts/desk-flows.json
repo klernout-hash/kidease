@@ -35,7 +35,7 @@
           { "goto": "/inbox?view=centre" },
           { "click": "[data-ke='inbox-row']", "text": "Leo|Parent", "fallbackFirst": true },
           { "fill": "[data-ke='thread-composer'] input", "value": "{stamp}" },
-          { "click": "[data-ke='thread-composer'] button[type='submit']" },
+          { "press": "[data-ke='thread-composer'] input", "key": "Enter" },
           { "expectText": "{stamp}" }
         ]
       },

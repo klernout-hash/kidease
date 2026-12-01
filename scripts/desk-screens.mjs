@@ -59,7 +59,7 @@ export function parseArgs(argv, env = process.env) {
     out: get("out") || env.DESK_SCREENS_OUT || join(root, "artifacts", "desk-screens"),
     concurrency: Number(get("concurrency") || env.DESK_SCREENS_CONCURRENCY || 4),
     quality: Number(env.DESK_SCREENS_JPEG_QUALITY || 70),
-    maxHeight: Number(env.DESK_SCREENS_MAX_HEIGHT || 4000),
+    maxHeight: Number(env.DESK_SCREENS_MAX_HEIGHT || 3000),
   };
 }
 
@@ -213,6 +213,8 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
       try {
         localStorage.setItem(themeKey, t);
         localStorage.setItem(localeKey, l);
+        // Answer the cookie banner (analytics off) so it does not cover every screen.
+        localStorage.setItem("kidease-analytics-consent", "denied");
       } catch {
         /* storage blocked */
       }
@@ -231,11 +233,16 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
     },
     { themeKey: THEME_KEY, theme, localeKey: LOCALE_COOKIE, lang, textScale: device.textScale || 1, safe: device.safe || null },
   );
-  const blocked = { count: 0 };
+  const blocked = { count: 0, hosts: new Set() };
   // Nothing leaves this machine: no production, no analytics, no third parties.
   await ctx.route("**/*", (route) => {
     if (isLoopbackUrl(route.request().url())) return route.continue();
     blocked.count += 1;
+    try {
+      blocked.hosts.add(new URL(route.request().url()).hostname);
+    } catch {
+      /* not a URL */
+    }
     return route.abort("blockedbyclient");
   });
   return { ctx, blocked };
@@ -260,7 +267,8 @@ async function settle(page, url) {
 function attachCollectors(page) {
   const box = { consoleErrors: [], failedRequests: [] };
   page.on("console", (msg) => {
-    if (msg.type() === "error" && box.consoleErrors.length < 10) box.consoleErrors.push(msg.text().slice(0, 200));
+    // ERR_BLOCKED_BY_CLIENT is this script refusing a non-loopback request, not an app error.
+    if (msg.type() === "error" && !/ERR_BLOCKED_BY_CLIENT/.test(msg.text()) && box.consoleErrors.length < 10) box.consoleErrors.push(msg.text().slice(0, 200));
   });
   page.on("pageerror", (err) => {
     if (box.consoleErrors.length < 10) box.consoleErrors.push(`pageerror: ${String(err?.message || err).slice(0, 200)}`);
@@ -385,7 +393,8 @@ async function runShard(browser, role) {
           minTap: 44,
           errorText: ERROR_TEXT.source,
           lang,
-          tag: meta.tag,
+          // A /fr route is French whatever the cookie says.
+          tag: path === "/fr" || path.startsWith("/fr/") || path.startsWith("/fr?") ? LANG_META.fr.tag : meta.tag,
           rtl: meta.rtl,
           enLines: enBase?.lines ?? null,
           enMarks: meta.rtl ? (enBase?.marks ?? null) : null,
@@ -406,6 +415,7 @@ async function runShard(browser, role) {
       rec.consoleErrors = [...box.consoleErrors];
       rec.failedRequests = [...box.failedRequests];
       rec.blockedExternal = blocked.count - blockedBefore;
+      rec.blockedHosts = [...blocked.hosts].slice(0, 10);
       rec.ms = Date.now() - t0;
       rec.problems = screenProblems(rec);
       if (rec.storeIsolation && !rec.storeIsolation.ok) rec.problems.push("store-isolation");
@@ -449,6 +459,14 @@ async function runCross(browser) {
       const meta = LANG_META[locale] || LANG_META.en;
       const ctx = await browser.newContext({ viewport: viewports[desk] || desktop, locale: meta.tag, timezoneId: "America/Winnipeg" });
       await ctx.addCookies([{ name: LOCALE_COOKIE, value: locale, url: base, sameSite: "Lax" }]);
+      await ctx.addInitScript((l) => {
+        try {
+          localStorage.setItem("kidease-locale", l);
+          localStorage.setItem("kidease-analytics-consent", "denied");
+        } catch {
+          /* storage blocked */
+        }
+      }, locale);
       await ctx.route("**/*", (route) => (isLoopbackUrl(route.request().url()) ? route.continue() : route.abort("blockedbyclient")));
       return ctx;
     },

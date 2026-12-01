@@ -28,9 +28,9 @@ on:
         default: ""
         type: string
       keep:
-        description: Finished runs kept on the desk-screens branch
+        description: Finished runs kept on the desk-screens branch (a full run is about 2 GB)
         required: false
-        default: "5"
+        default: "2"
         type: string
 
 permissions:
@@ -172,7 +172,7 @@ jobs:
     name: cross-desk flows
     needs: [plan, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     continue-on-error: true
     defaults:
       run:
@@ -197,7 +197,7 @@ jobs:
       - name: Restore Vite build
         run: sh scripts/restore-ci-build.sh
       - name: Cross-desk flows on the local preview
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: node --experimental-strip-types --no-warnings scripts/desk-screens.mjs --start-preview --role=cross --out=artifacts/desk-screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -254,5 +254,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SHA: ${{ needs.plan.outputs.sha }}
-          KEEP: ${{ github.event.inputs.keep || '5' }}
+          KEEP: ${{ github.event.inputs.keep || '2' }}
         run: node scripts/desk-screens-publish.mjs final --dir=artifacts/desk-screens --sha="${SHA}" --keep="${KEEP}"

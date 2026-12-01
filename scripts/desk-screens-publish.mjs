@@ -6,7 +6,7 @@
  *
  * shard: adds the shard's files under <sha>/ on top of the branch tip (retries on a race).
  * final: adds index.json, summary.md and contact sheets, points latest/ at <sha>/, keeps the
- *        newest --keep finished runs (plus any run still pushing shards), and replaces the
+ *        newest --keep (default 2) finished runs (plus any run still pushing shards), and replaces the
  *        branch with one parentless commit so old screenshots do not pile up in history.
  *
  * Uses a blob-less partial fetch, so old screenshots are never downloaded.
@@ -28,9 +28,11 @@ function arg(name, fallback) {
  * Which run folders survive. `runs` is newest-first from runs.txt; `folders` is what
  * the tip holds. Folders not in runs.txt are runs still pushing shards: always kept.
  */
-export function keptFolders({ current, runs, folders, keep }) {
+export const ABANDONED_MS = 6 * 3600 * 1000;
+export function keptFolders({ current, runs, folders, keep, startedAt = {}, now = Date.now() }) {
   const finished = new Set(runs);
-  const inFlight = folders.filter((f) => f !== current && f !== "latest" && /^[0-9a-f]{7,40}$/.test(f) && !finished.has(f));
+  // A run that has not finished within 6 hours was cancelled or failed: drop it.
+  const inFlight = folders.filter((f) => f !== current && f !== "latest" && /^[0-9a-f]{7,40}$/.test(f) && !finished.has(f) && now - Date.parse(startedAt[f] || 0) < ABANDONED_MS);
   const recent = [current, ...runs.filter((r) => r !== current && folders.includes(r))].slice(0, Math.max(1, keep));
   return { keep: [...new Set([...recent, ...inFlight])], runs: [current, ...runs.filter((r) => r !== current)].slice(0, Math.max(1, keep)) };
 }
@@ -118,7 +120,7 @@ async function main() {
   const mode = process.argv[2];
   const dir = resolve(arg("dir", "artifacts/desk-screens"));
   const sha = validSha(arg("sha", ""));
-  const keep = Number(arg("keep", process.env.DESK_SCREENS_KEEP || 5));
+  const keep = Number(arg("keep", process.env.DESK_SCREENS_KEEP || 2));
   const repo = process.env.GITHUB_REPOSITORY;
   const token = process.env.GITHUB_TOKEN;
   if (!repo || !token) throw new Error("desk-screens-publish: GITHUB_REPOSITORY and GITHUB_TOKEN are required");
@@ -133,6 +135,8 @@ async function main() {
             if (tip) g(["read-tree", tip]);
             else g(["read-tree", "--empty"]);
             overlay(g, sha, tree);
+            const started = g(["ls-files", "--", `${sha}/started.txt`]);
+            if (!started) g(["update-index", "--add", "--cacheinfo", `100644,${blob(git, `${new Date().toISOString()}\n`)},${sha}/started.txt`]);
             return g(["write-tree", "--missing-ok"]);
           });
           const parents = tip ? ["-p", tip] : [];
@@ -144,7 +148,16 @@ async function main() {
           if (tip && folders.includes("runs.txt")) {
             runs = git(["cat-file", "-p", `${tip}:runs.txt`]).split("\n").map((l) => l.split(" ")[0]).filter(Boolean);
           }
-          const plan = keptFolders({ current: sha, runs, folders, keep });
+          const startedAt = {};
+          for (const f of folders) {
+            if (!/^[0-9a-f]{7,40}$/.test(f) || runs.includes(f) || f === sha) continue;
+            try {
+              startedAt[f] = git(["cat-file", "-p", `${tip}:${f}/started.txt`]);
+            } catch {
+              startedAt[f] = "";
+            }
+          }
+          const plan = keptFolders({ current: sha, runs, folders, keep, startedAt });
           const extra = treeOfDir(git, repoDir, dir);
           const root = withIndex(git, repoDir, (g) => {
             g(["read-tree", "--empty"]);
