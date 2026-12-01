@@ -13,6 +13,7 @@ export function SubsidyPill({
   className,
 }: {
   item: {
+    id?: string | null;
     province?: string | null;
     city?: string | null;
     name?: string | null;

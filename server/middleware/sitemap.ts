@@ -6,6 +6,7 @@
  * Generation never throws — empty urlset on failure.
  */
 import listingSlugs from "../../src/lib/data/sitemap-listing-slugs.json" with { type: "json" };
+import { isSeedSuppressedCatalogRow } from "../../src/lib/catalog-fallback.ts";
 import {
   isListingSitemapPath,
   listingSitemapXmlForPath,
@@ -28,7 +29,10 @@ let slugCache: { at: number; slugs: string[] } | null = null;
 
 function bundledPublicSlugs(): string[] {
   return stableListingSitemapSlugs(
-    publicSitemapSlugs((listingSlugs as string[]).map((slug) => ({ slug })), LISTING_SITEMAP_TOTAL_CAP),
+    publicSitemapSlugs(
+      (listingSlugs as string[]).filter((slug) => !isSeedSuppressedCatalogRow({ slug })).map((slug) => ({ slug })),
+      LISTING_SITEMAP_TOTAL_CAP,
+    ),
   );
 }
 

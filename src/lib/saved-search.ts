@@ -296,7 +296,9 @@ export type ActiveSearchFilter =
   | { kind: "support" }
   | { kind: "spoken"; code: string }
   | { kind: "diet"; key: string }
-  | { kind: "licence"; value: string };
+  | { kind: "licence"; value: string }
+  /** One licence or program category from `?tags=`. */
+  | { kind: "tag"; value: string };
 
 export type SearchSheetFilterInput = {
   filters: Partial<PickedListingFilters>;
@@ -311,6 +313,8 @@ export type SearchSheetFilterInput = {
   careKeys?: readonly string[];
   /** Licence bucket from `?licence=`. */
   licence?: string | null;
+  /** Licence and program categories from `?tags=`. */
+  tags?: readonly string[];
 };
 
 /**
@@ -338,6 +342,7 @@ export function searchActiveFilters(input: SearchSheetFilterInput): ActiveSearch
   }
   for (const key of care) if (key !== "special-needs") out.push({ kind: "diet", key });
   if (input.licence) out.push({ kind: "licence", value: input.licence });
+  for (const value of [...new Set(input.tags ?? [])]) out.push({ kind: "tag", value });
   return out;
 }
 

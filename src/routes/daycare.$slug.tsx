@@ -52,7 +52,7 @@ import { emptyMealOfferings, publicMealSummary } from "@/lib/meal-offerings";
 import { spaceTypeLabel, type SpaceGroup } from "@/lib/listing-spaces";
 import { licenseRecordUrl, subsidyEstimatorUrl } from "@/lib/licensing";
 import { reportSearchProvince } from "@/lib/licensing-offices";
-import { listingSubsidy, subsidyNote, subsidyNoteKey } from "@/lib/fee-program";
+import { listingSubsidy, subsidyCapsDailyFee, subsidyNote, subsidyNoteKey } from "@/lib/fee-program";
 import { publicMonthlyFee } from "@/lib/listing-fee";
 import { publicLicenseBadge } from "@/lib/license-verify";
 import { TrustBadge } from "@/components/trust-badge";
@@ -100,6 +100,8 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useRoleChrome } from "@/components/role-chrome";
 import { listingActionMode, showsOwnListingEdit, showsParentListingActions } from "@/lib/role-access";
 import { isPublicListing } from "@/lib/listing-visibility";
+import { suppressionReasonLabel } from "@/lib/listing-suppression";
+import { ListingCategoryChips } from "@/components/parent-category-filters";
 import { useCopy } from "@/lib/use-copy";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
@@ -892,6 +894,14 @@ export function Listing() {
               data-ke="hidden-from-public"
             >
               {t("hiddenFromPublic")}
+              {d.suppressionReason ? (
+                <span className="mt-1 block font-normal" data-ke="suppression-reason">
+                  {suppressionReasonLabel(d.suppressionReason, locale === "fr" ? "fr" : "en")} ·{" "}
+                  <Link to="/admin-listing-suppressions" className="text-primary underline underline-offset-4">
+                    {locale === "fr" ? "Gérer" : "Manage"}
+                  </Link>
+                </span>
+              ) : null}
             </p>
           ) : null}
           {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
@@ -900,6 +910,7 @@ export function Listing() {
             </p>
           ) : null}
           <p className="mt-2 text-base text-muted" data-ke="listing-place-type">{facilityLabel} · {publicPlace}</p>
+          <ListingCategoryChips listing={d} />
           {d.addressProtected ? (
             <p className="mt-2 max-w-prose text-sm" data-ke="home-address-note">{t("homeAddressNote")}</p>
           ) : null}
@@ -1024,7 +1035,7 @@ export function Listing() {
                 <NetCostCalculator
                   province={d.province}
                   fees={publicFees}
-                  participating={listingSubsidy(d) != null}
+                  participating={subsidyCapsDailyFee(listingSubsidy(d))}
                 />
               </div>
               ) : null}

@@ -146,6 +146,8 @@ export type Daycare = {
   agesSourceUrl?: string | null;
   visibility?: "public" | "admin_only";
   isTest?: boolean;
+  /** Active listing_suppression reason (admin view only). Public pages never get this row. */
+  suppressionReason?: string | null;
   /** Provider-set Canada facility class. Null = derive from amenities (never a name guess). */
   facilityType?:
     | "child_care_centre"

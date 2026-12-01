@@ -31,6 +31,7 @@ import { Route as AdminGovIncidentsRouteImport } from './routes/admin-gov-incide
 import { Route as AdminGovRatiosRouteImport } from './routes/admin-gov-ratios'
 import { Route as AdminGovScreeningRouteImport } from './routes/admin-gov-screening'
 import { Route as AdminQcHomeRouteImport } from './routes/admin-qc-home'
+import { Route as AdminListingSuppressionsRouteImport } from './routes/admin-listing-suppressions'
 import { Route as AdminRankingRouteImport } from './routes/admin-ranking'
 import { Route as AdminSpamRouteImport } from './routes/admin-spam'
 import { Route as AdminSupportRouteImport } from './routes/admin-support'
@@ -495,6 +496,11 @@ const AdminGovScreeningRoute = AdminGovScreeningRouteImport.update({
 const AdminQcHomeRoute = AdminQcHomeRouteImport.update({
   id: '/admin-qc-home',
   path: '/admin-qc-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminListingSuppressionsRoute = AdminListingSuppressionsRouteImport.update({
+  id: '/admin-listing-suppressions',
+  path: '/admin-listing-suppressions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRankingRoute = AdminRankingRouteImport.update({
@@ -2302,6 +2308,7 @@ export interface FileRoutesByFullPath {
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -2681,6 +2688,7 @@ export interface FileRoutesByTo {
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -3059,6 +3067,7 @@ export interface FileRoutesById {
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -3440,6 +3449,7 @@ export interface FileRouteTypes {
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -3819,6 +3829,7 @@ export interface FileRouteTypes {
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -4196,6 +4207,7 @@ export interface FileRouteTypes {
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -4576,6 +4588,7 @@ export interface RootRouteChildren {
   AdminGovRatiosRoute: typeof AdminGovRatiosRoute
   AdminGovScreeningRoute: typeof AdminGovScreeningRoute
   AdminQcHomeRoute: typeof AdminQcHomeRoute
+  AdminListingSuppressionsRoute: typeof AdminListingSuppressionsRoute
   AdminRankingRoute: typeof AdminRankingRoute
   AdminSpamRoute: typeof AdminSpamRoute
   AdminSupportRoute: typeof AdminSupportRoute
@@ -4950,6 +4963,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-qc-home'
       fullPath: '/admin-qc-home'
       preLoaderRoute: typeof AdminQcHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-listing-suppressions': {
+      id: '/admin-listing-suppressions'
+      path: '/admin-listing-suppressions'
+      fullPath: '/admin-listing-suppressions'
+      preLoaderRoute: typeof AdminListingSuppressionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-ranking': {
@@ -7931,6 +7951,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminGovRatiosRoute: AdminGovRatiosRoute,
   AdminGovScreeningRoute: AdminGovScreeningRoute,
   AdminQcHomeRoute: AdminQcHomeRoute,
+  AdminListingSuppressionsRoute: AdminListingSuppressionsRoute,
   AdminRankingRoute: AdminRankingRoute,
   AdminSpamRoute: AdminSpamRoute,
   AdminSupportRoute: AdminSupportRoute,

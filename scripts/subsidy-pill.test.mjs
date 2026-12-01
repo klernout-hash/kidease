@@ -87,8 +87,9 @@ test("Manitoba, PEI, and Newfoundland need a sourced yes, not a harvested amenit
   assert.equal(listingSubsidy(row({ province: "YT", feeProgram: "yt-reduced" }))?.subsidy_label, "Reduced fees");
 });
 
-test("Quebec $9.65 only on a contribution-reduite match", () => {
+test("Quebec $9.65 only on a contribution-reduite registry flag for this listing id", () => {
   const subsidized = row({
+    id: "qc-960-cabane-habil",
     province: "QC",
     city: "Montreal",
     name: "Cabane Habile Enr",
@@ -101,10 +102,14 @@ test("Quebec $9.65 only on a contribution-reduite match", () => {
   assert.equal(confirmedFeeProgramBadge(privateCentre), null);
   assert.equal(listingSubsidy(privateCentre), null);
   assert.equal(subsidyNoteKey(privateCentre), "subsidyNoteQcNo");
+  // The same name without the listing id is not proof.
+  assert.equal(listingSubsidy({ ...subsidized, id: null }), null);
 });
 
-test("British Columbia $10 only when the official name and city match", () => {
-  const listed = row({ province: "BC", city: "Nelson", name: "Cornerstone Children's Centre", amenities: "licensed" });
+test("British Columbia $10 only on a dedicated official-list flag, never a name and city match", () => {
+  const nameOnly = row({ id: "bc-1533", province: "BC", city: "Nelson", name: "Cornerstone Children's Centre", amenities: "licensed" });
+  assert.equal(confirmedFeeProgramBadge(nameOnly), null);
+  const listed = { ...nameOnly, feeProgram: "bc-10-day" };
   assert.equal(confirmedFeeProgramBadge(listed), "badgeTen");
   assert.equal(listingSubsidy(listed)?.subsidy_label, "CA$10 / Day");
   const random = row({ province: "BC", city: "Vancouver", name: "Bonnie Bairns Childcare Services", amenities: "licensed,funded" });
@@ -114,10 +119,11 @@ test("British Columbia $10 only when the official name and city match", () => {
 });
 
 test("Northwest Territories reduced fees only on a directory subsidy yes", () => {
-  const yellowknife = row({ province: "NT", city: "Yellowknife", name: "A Bright Start Day Home", amenities: "licensed,home" });
+  const yellowknife = row({ id: "mx-9e0cb9636c28", province: "NT", city: "Yellowknife", name: "A Bright Start Day Home", amenities: "licensed,home" });
   assert.equal(confirmedFeeProgramBadge(yellowknife), "badgeReduced");
   assert.equal(listingSubsidy(yellowknife)?.subsidy_label, "Reduced fees");
   assert.doesNotMatch(listingSubsidy(yellowknife)?.subsidy_label ?? "", /\$10/);
   assert.equal(confirmedFeeProgramBadge(row({ province: "NT", city: "Yellowknife", name: "Not On The Directory" })), null);
+  assert.equal(confirmedFeeProgramBadge({ ...yellowknife, id: null }), null);
   assert.equal(subsidyNoteKey(yellowknife), "subsidyNoteReduced");
 });
