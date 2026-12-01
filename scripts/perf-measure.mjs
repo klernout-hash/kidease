@@ -124,7 +124,7 @@ async function measure(browser, base, page, storage, profile) {
   const raw = await tab.evaluate(() => {
     const m = window.__kePerf || { long: [], shifts: [] };
     const tbt = (m.long || []).filter(([start]) => start >= (m.fcp || 0)).reduce((sum, [, d]) => sum + Math.max(0, d - 50), 0);
-    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, shifts: m.shifts || [] };
+    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, longest: (m.long || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 5).map(([at, d]) => `${Math.round(d)}ms@${Math.round(at)}`), shifts: m.shifts || [] };
   });
   await context.close();
   return { status: res?.status() || 0, ...raw, cpu };
@@ -189,10 +189,12 @@ try {
       lcpElement: samples.at(-1).lcpTag,
       shifts: samples.flatMap((s, i) => s.shifts.map((shift) => ({ run: i + 1, ...shift }))).filter((s) => s.value >= 0.005).slice(0, 20),
       cpu: samples[0].cpu,
+      longest: samples[0].longest,
       runs: samples.length,
     };
     results.push(row);
     console.log(`[perf:${label}] ${row.id} LCP ${row.lcp} · INP ${row.inp} · CLS ${row.cls} · TBT ${row.tbt} · FCP ${row.fcp} (LCP: ${row.lcpElement}) runs=${JSON.stringify(row.samples)}`);
+    if (row.longest?.length) console.log(`[perf:${label}]   longest tasks run1: ${row.longest.join(", ")}`);
     for (const shift of row.shifts) console.log(`[perf:${label}]   shift run${shift.run} @${shift.at}ms ${shift.value} ← ${shift.sources.join(" | ")}`);
     if (row.cpu) {
       console.log(`[perf:${label}]   main thread by file (ms): ${row.cpu.files.map(([k, v]) => `${k}=${v}`).join(", ")}`);

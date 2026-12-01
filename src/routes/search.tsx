@@ -1,4 +1,5 @@
 import { useSplitMap } from "@/lib/use-split-map";
+import { keepUnchangedRows } from "@/lib/stable-rows";
 import { useAppChannel } from "@/lib/use-app-channel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
@@ -925,7 +926,9 @@ export function SearchScreen({
     const fresh = retryRequest?.pageKey === pageKey;
     const data = requestData.current;
     function apply(result: SearchPageResponse) {
-      setItems(result.items);
+      // Same rows as on screen (the usual revalidation after hydration) keep their
+      // objects, so the memoized result cards do not all render again.
+      setItems((rows) => keepUnchangedRows(rows, result.items));
       setNextPage(result.nextPage);
       setPageLimitReached(result.pageLimitReached);
       setResultTotal(result.total);
@@ -1595,17 +1598,27 @@ export function SearchScreen({
   const shownList = gated ? split.primary : list;
   const resultCount = shownList.length + (gated ? split.ageUnknown.length : 0);
   const pooled = shownList;
-  const railItems = nameQuery.trim() ? orderNameMatches(pooled) : preferCompleteCards(pooled);
-  const visualItems = railItems.filter((row) => {
-    if (
-      selectedAges.length &&
-      !selectedAges.some((age) => matchesRailAge(row, age) || listingAgeUnknown(row))
-    ) {
-      return false;
-    }
-    if (openingsOn && honestVacancy(row).kind !== "open") return false;
-    return true;
-  });
+  // Perf (search TBT): the page re-renders on every store change; sort and filter
+  // the result rows only when the rows or the filters change.
+  const byName = Boolean(nameQuery.trim());
+  const railItems = useMemo(() => (byName ? orderNameMatches(pooled) : preferCompleteCards(pooled)), [byName, pooled]);
+  const agesKey = selectedAges.join(",");
+  const visualItems = useMemo(
+    () =>
+      railItems.filter((row) => {
+        if (
+          selectedAges.length &&
+          !selectedAges.some((age) => matchesRailAge(row, age) || listingAgeUnknown(row))
+        ) {
+          return false;
+        }
+        if (openingsOn && honestVacancy(row).kind !== "open") return false;
+        return true;
+      }),
+    // selectedAges is rebuilt each render; agesKey is its value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [railItems, agesKey, openingsOn],
+  );
   const showSearchEmpty =
     items !== null &&
     railItems.length === 0 &&

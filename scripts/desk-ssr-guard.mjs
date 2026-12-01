@@ -79,15 +79,21 @@ try {
 
   // Other role: no data of the first.
   const crossParent = await html(browser, providerState, base, "/parent");
+  // The daycare is sent to its own desk. Its own requests can name the
+  // parent who asked (that is the daycare's data); the parent's desk and
+  // account must not be there.
   check(
-    "daycare visiting /parent gets none of the parent's data",
-    !/Leo Parent|e2e-parent@kidease\.test/.test(crossParent.body) && !(parentId && crossParent.body.includes(`data-user-id="${parentId}"`)),
+    "daycare visiting /parent gets no parent desk and not the parent's account",
+    !/data-ke="parent-identity"|data-ke="parent-home-title"|e2e-parent@kidease\.test/.test(crossParent.body) &&
+      !(parentId && crossParent.body.includes(parentId)),
     `status=${crossParent.status} location=${crossParent.location}`,
   );
   const crossProvider = await html(browser, parentState, base, "/provider?desk=today");
+  const providerId = (today.body.match(/"sessionUser":\{"id":"([^"]+)"|sessionUser:\{id:"([^"]+)"/) || []).slice(1).find(Boolean) || "";
   check(
-    "parent visiting /provider gets none of the daycare's desk data",
-    !/Patel family|Okafor family|e2e-provider@kidease\.test|"listings":\[\{/.test(crossProvider.body),
+    "parent visiting /provider gets no daycare desk and not the daycare's account",
+    !/Patel family|Okafor family|e2e-provider@kidease\.test|data-ke="provider-today-loading"|data-ke="today-rooms"/.test(crossProvider.body) &&
+      !(providerId && crossProvider.body.includes(providerId)),
     `status=${crossProvider.status} location=${crossProvider.location}`,
   );
   check("the parent's /parent HTML has no daycare desk data", !/Patel family|Okafor family|e2e-provider@kidease\.test/.test(parentHome.body));

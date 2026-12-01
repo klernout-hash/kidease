@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { DaycareCard } from "@/components/daycare-card";
 import { ListingRail } from "@/components/listing-rail";
 import { ChipButton } from "@/components/chip";
@@ -84,30 +84,6 @@ function DaycareTypeMenu({
   );
 }
 
-/** First screen of results hydrates at once; the rest in later, separate steps. */
-export const STACK_FIRST_CHUNK = 6;
-export const STACK_CHUNK = 8;
-
-/**
- * Perf (search TBT): a page can hold 96 cards. The server still renders every
- * card (works without JavaScript, crawlable, same markup), but cards after
- * the first screen sit in Suspense boundaries, so React hydrates and commits
- * them in separate short tasks instead of one long one. Suspense adds no DOM,
- * so the grid layout is unchanged.
- */
-export function hydrateInChunks<T>(rows: readonly T[], render: (row: T, index: number) => ReactNode): ReactNode[] {
-  const out: ReactNode[] = rows.slice(0, STACK_FIRST_CHUNK).map((row, index) => render(row, index));
-  for (let start = STACK_FIRST_CHUNK; start < rows.length; start += STACK_CHUNK) {
-    const chunk = rows.slice(start, start + STACK_CHUNK);
-    out.push(
-      <Suspense key={`chunk-${start}`} fallback={null}>
-        {chunk.map((row, offset) => render(row, start + offset))}
-      </Suspense>,
-    );
-  }
-  return out;
-}
-
 /** Canada daycare-type rows. Same six-type menu on Explore and Search. */
 export function DaycareTypeRails({
   items,
@@ -172,7 +148,7 @@ export function DaycareTypeRails({
         {menu ? <DaycareTypeMenu selected={active} onSelect={pick} /> : null}
         {stackItems.length ? (
           <div className="ke-result-stack mt-4" data-ke="guest-search-stack">
-            {hydrateInChunks(stackItems, (item, index) => (
+            {stackItems.map((item, index) => (
               <DaycareCard
                 key={item.id}
                 item={item}

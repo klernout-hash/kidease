@@ -59,12 +59,14 @@ test("desk loaders read only through auth-checked server functions and are used 
   assert.match(getProvider, /viewerId: context\.userId,/);
 });
 
-test("search results hydrate in short steps and build only the rail they show", () => {
+test("search keeps unchanged result rows and builds only the rail it shows", () => {
   const rails = read("src/components/facility-type-rail-list.tsx");
-  assert.match(rails, /export function hydrateInChunks/);
-  assert.match(rails, /<Suspense key=\{`chunk-\$\{start\}`\} fallback=\{null\}>/);
-  assert.match(rails, /\{hydrateInChunks\(stackItems, \(item, index\) => \(/);
+  const search = read("src/routes/search.tsx");
+  assert.match(rails, /\{stackItems\.map\(\(item, index\) => \(/);
   assert.match(rails, /const needed = layout === "stack" \? \(active \? \[active\] : \[\]\) : kinds;/);
+  assert.match(search, /setItems\(\(rows\) => keepUnchangedRows\(rows, result\.items\)\)/);
+  assert.match(search, /const visualItems = useMemo\(/);
+  assert.match(read("src/components/daycare-card.tsx"), /export const DaycareCard = memo\(function DaycareCard/);
   // Every card is still server-rendered: nothing is dropped from the HTML.
   assert.doesNotMatch(rails, /stackItems\.slice\(0, \d+\)\.map/);
 });
