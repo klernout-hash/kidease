@@ -35,7 +35,7 @@ test("English is the default and an explicit language choice sticks", () => {
   assert.equal(isShippedLocale("es"), true);
   assert.deepEqual(
     shippedLanguages().map((lang) => lang.code),
-    ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi"],
+    ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi", "mni"],
   );
   const boot = src("src/components/native-boot.tsx");
   const select = src("src/components/language-select.tsx");

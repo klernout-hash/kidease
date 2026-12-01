@@ -142,6 +142,25 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Manipuri ships in Meetei Mayek: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("mni"), true);
+  assert.equal(isExtraLocale("mni"), true);
+  assert.equal(PENDING_LOCALES.includes("mni"), false);
+  assert.equal(localeFromPreference("mni"), "mni");
+  assert.equal(localeTag("mni"), "mni-CA");
+  assert.equal(intlTag("mni"), "en-CA");
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/mni.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  const values = Object.values(pack).join("\n");
+  // Meetei Mayek letters, never Bengali script, and Latin digits only.
+  assert.match(values, /[\uABC0-\uABE2]/);
+  assert.doesNotMatch(values, /[\u0980-\u09FF]/);
+  assert.doesNotMatch(values, /[\uABF0-\uABF9]/);
+  assert.match(pack.forgotPassword, /^[\uABC0-\uABFF ?]+$/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
