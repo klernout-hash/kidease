@@ -300,6 +300,36 @@ export async function providerHealthDaycareIds(sql: Sql, userId: string): Promis
   return redact ? [] : [...centres];
 }
 
+/**
+ * Centres whose child files (health notes, pickup people, home address) this
+ * person may open: owner centres, plus active memberships with the children
+ * view grant (and, when given, one of `memberRoles`). Decided from one read of
+ * owner rows and grants, so callers act only on bookings at these ids.
+ */
+export async function childFileDaycareIds(
+  sql: Sql,
+  userId: string,
+  options: { memberRoles?: readonly string[] } = {},
+): Promise<string[]> {
+  const [owned, memberships] = await Promise.all([
+    listOwnedDaycareIds(sql, userId),
+    listMemberGrants(sql, userId),
+  ]);
+  const ids = new Set<string>(owned);
+  for (const row of memberships) {
+    if (options.memberRoles && !options.memberRoles.includes(row.role)) continue;
+    const gate = decideStaffArea({
+      ownsTarget: false,
+      membership: row,
+      hasOtherCentre: false,
+      area: "children",
+      need: "view",
+    });
+    if (gate.ok) ids.add(row.daycareId);
+  }
+  return [...ids];
+}
+
 export async function explainBillsList(sql: Sql, userId: string) {
   const [owned, memberships, admin] = await Promise.all([
     listOwnedDaycareIds(sql, userId),

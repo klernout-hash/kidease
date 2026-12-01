@@ -17,8 +17,9 @@ import { isAdminOnlyListing, listingVisibilityForOwners, providerDeskListingVisi
 import { callerMayUseAdminOnlyListing } from "@/lib/server/public-listing";
 import { fromPrice, mapDaycare, spotsTotal, type DaycareRow } from "./map-row";
 import { emptyChild, mapChild, type ChildRow } from "@/lib/child-profile";
-import { openHealth, revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
-import { hideHealthText } from "@/lib/second-factor-policy";
+import { revealChildHealth, sealHealth } from "@/lib/child-health-crypto";
+import { hideChildCare, hideHealthText } from "@/lib/second-factor-policy";
+import { REQUEST_HEALTH_STATUSES, childHealthCentreIds, requestHealthSql, sqlFlag } from "@/lib/server/request-health";
 import { logChildProfileAccess } from "@/lib/server/child-access-log";
 import { childBirthdateMessage, childBirthdateProblem } from "@/lib/child-birthdate";
 import type { AgeGroup, Booking, BookingStatus, Child, Conversation, Locale, Message, PayMethod, Schedule } from "@/lib/types";
@@ -70,7 +71,6 @@ import {
   ensureOwnerMembership,
   listAccessibleDaycareIds,
   loadCentreRole,
-  providerHealthDaycareIds,
 } from "@/lib/server/centre-access";
 import { centreCanMutateVacancies } from "@/lib/centre-roles";
 import { assertListingOperator } from "@/lib/server/listing-owner-access";
@@ -373,7 +373,7 @@ export const getFamily = createServerFn({ method: "GET" })
     const { healthAccessDecision } = await import("@/lib/server/second-factor");
     const parentGate = await healthAccessDecision(context.userId, "parent");
     const revealed = children.map((row) => mapChild(revealChildHealth(row)));
-    const shown = parentGate.redact ? revealed.map((child) => hideHealthText(child)) : revealed;
+    const shown = parentGate.redact ? revealed.map((child) => hideChildCare(child)) : revealed;
     const { childrenForViewer } = await import("@/lib/server/child-portfolio");
     const viewedChildren = await childrenForViewer(sql, context.userId, home, shown);
     return {
@@ -421,7 +421,7 @@ export const getFamily = createServerFn({ method: "GET" })
         startDate: b.start_date,
         schedule: b.schedule,
         days: b.days,
-        parentNote: b.parent_note,
+        parentNote: parentGate.redact ? "" : b.parent_note,
         parentName: b.parent_name,
         conversationId: b.conversation_id,
         ageGroup: b.age_group,
@@ -524,6 +524,9 @@ export const updateChild = createServerFn({ method: "POST" })
     const sql = await getSql();
     const { assertChildFileWrite } = await import("@/lib/server/child-portfolio");
     await assertChildFileWrite(sql, context.userId, home);
+    // A locked file was sent with care fields cleared; saving it would wipe the real ones.
+    const { assertSensitiveFileAccess } = await import("@/lib/server/second-factor");
+    await assertSensitiveFileAccess(context.userId, "parent");
     const previous = await sql<{ pickup_people: string | null }>`
       select pickup_people from children where id = ${data.id} and user_id = ${home.dataUserId} limit 1
     `;
@@ -1167,7 +1170,11 @@ export const getThread = createServerFn({ method: "GET" })
       select id, sender, body, created_at, kind from messages
       where conversation_id = ${conversationId} order by created_at
     `;
-    const booking = await sql<{
+    // #1207: health on the booking (birth date, child file) only for a shared, enrolled child at a
+    // centre where this login has the children view grant. The thread's own booking is preferred.
+    const familyView = access.role === "parent";
+    const healthCentres = familyView ? [] : await childHealthCentreIds(sql, context.userId);
+    const booking = await sql.query<{
       id: string;
       daycare_id: string;
       status: BookingStatus;
@@ -1182,32 +1189,50 @@ export const getThread = createServerFn({ method: "GET" })
       parent_name: string | null;
       monthly_amount: number;
       payment_status: string | null;
-    }>`
-      select b.id, b.daycare_id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
+      health_ok: boolean | number | string | null;
+    }>(
+      `select b.id, b.daycare_id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
              b.schedule, b.days, b.parent_note, b.parent_name, b.monthly_amount,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$4", "$5")} as health_ok
       from bookings b
       left join children ch on ch.id = b.child_id
-      where b.conversation_id = ${conversationId}
-         or (b.user_id = ${conv[0].user_id} and b.daycare_id = ${conv[0].daycare_id})
-      order by b.created_at desc
-      limit 1
-    `;
+      where b.conversation_id = $1
+         or (b.user_id = $2 and b.daycare_id = $3)
+      order by case when b.conversation_id = $1 then 0 else 1 end, b.created_at desc
+      limit 1`,
+      [conversationId, conv[0].user_id, conv[0].daycare_id, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
     const b = booking[0];
+    const childHealth = familyView || sqlFlag(b?.health_ok);
+    // #1210: one email-code decision for this viewer; a locked view keeps name and birthday only.
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const healthGate = await healthAccessDecision(context.userId, familyView ? "parent" : "provider");
     let child: Child | null = null;
-    if (b?.child_id) {
+    if (b?.child_id && familyView) {
+      // #1208: the parent's own view is bound to the conversation's family and the co-parent lock.
       const kids = await sql<ChildRow>`
         select id, name, preferred_name, birthdate, allergies, epi_pen, medical_notes, medications,
                doctor_name, doctor_phone, foods_like, foods_avoid, diet, likes, comfort_item, nap_routine,
                toilet, home_language, soothes, fears, emergency_name, emergency_phone, pickup_people,
                photo_ok, sunscreen_ok, notes, immunization_status, immunization_note, home_address
-        from children where id = ${b.child_id} limit 1
+        from children where id = ${b.child_id} and user_id = ${conv[0].user_id} limit 1
       `;
-      if (kids[0]) child = mapChild(revealChildHealth(kids[0]));
-      if (child && access.role === "centre") {
-        const healthCentres = await providerHealthDaycareIds(sql, context.userId);
-        if (!healthCentres.includes(b.daycare_id)) child = hideHealthText(child);
+      if (kids[0]) {
+        const { childrenForViewer } = await import("@/lib/server/child-portfolio");
+        const revealed = mapChild(revealChildHealth(kids[0]));
+        const shown = healthGate.redact ? hideChildCare(revealed) : revealed;
+        const viewed = await childrenForViewer(sql, context.userId, await familyHome(context.userId), [shown]);
+        child = viewed.children[0] ?? null;
       }
+    } else if (b?.child_id && access.role === "centre" && childHealth) {
+      // #1208/#1209: children view grant at this centre, enrolled, shared, the child belongs to this
+      // family, and the provider second factor. Admin and every other role get no child file.
+      const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+      const files = await loadCentreChildFiles(sql, context.userId, [
+        { childId: b.child_id, daycareId: conv[0].daycare_id, parentUserId: conv[0].user_id, status: b.status },
+      ]);
+      child = files.get(centreChildFileKey(b.child_id, conv[0].daycare_id)) ?? null;
     }
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
@@ -1221,11 +1246,11 @@ export const getThread = createServerFn({ method: "GET" })
       const copy = {
         parentName: b.parent_name ?? "A parent",
         childName: b.child_name ?? "child",
-        age: b.birthdate ? formatAgeLabel(b.birthdate, locale) : "",
+        age: childHealth && b.birthdate ? formatAgeLabel(b.birthdate, locale) : "",
         daycareName: conv[0].name,
         start: formatStart(b.start_date ?? b.start_month, locale),
         schedule: scheduleLabel(b.schedule, b.days, locale),
-        note: b.parent_note,
+        note: healthGate.redact ? null : b.parent_note,
       };
       const notify = pushNewRequest(copy, locale);
       mapped.unshift(
@@ -1282,12 +1307,12 @@ export const getThread = createServerFn({ method: "GET" })
             id: b.id,
             status: b.status,
             childName: b.child_name,
-            birthdate: b.birthdate,
+            birthdate: childHealth ? b.birthdate : null,
             startDate: b.start_date,
             startMonth: b.start_month,
             schedule: b.schedule,
             days: b.days,
-            parentNote: b.parent_note,
+            parentNote: healthGate.redact ? "" : b.parent_note,
             parentName: b.parent_name,
             monthlyAmount: b.monthly_amount,
             paymentStatus: b.payment_status,
@@ -1703,7 +1728,9 @@ export const getProvider = createServerFn({ method: "GET" })
         )
       order by c.last_at desc
     `;
-    const requests = await sql<{
+    // #1207: birth date only for a shared, enrolled child at a centre with the children grant.
+    const healthCentres = await childHealthCentreIds(sql, context.userId);
+    const requests = await sql.query<{
       id: string;
       daycare_id: string;
       daycare_name: string;
@@ -1721,24 +1748,40 @@ export const getProvider = createServerFn({ method: "GET" })
       status: BookingStatus;
       monthly_amount: number;
       created_at: string;
-      allergies: string | null;
-      epi_pen: boolean | number | string | null;
+      child_id: string | null;
+      user_id: string | null;
       payment_status: string | null;
-    }>`
-      select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
-             ch.allergies, ch.epi_pen,
+      health_ok: boolean | number | string | null;
+    }>(
+      `select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
+             b.child_id, b.user_id,
              b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
              b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
+             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+             ${requestHealthSql("b", "$2", "$3")} as health_ok
       from bookings b
       join daycares d on d.id = b.daycare_id
       left join children ch on ch.id = b.child_id
-      where exists (select 1 from provider_daycares p where p.user_id = ${context.userId} and p.daycare_id = b.daycare_id)
-         or exists (select 1 from centre_members m where m.user_id = ${context.userId} and m.daycare_id = b.daycare_id and m.status = 'active')
+      where exists (select 1 from provider_daycares p where p.user_id = $1 and p.daycare_id = b.daycare_id)
+         or exists (select 1 from centre_members m where m.user_id = $1 and m.daycare_id = b.daycare_id and m.status = 'active')
       order by b.created_at desc
-      limit 40
-    `;
-    const healthCentres = new Set(requests.length ? await providerHealthDaycareIds(sql, context.userId) : []);
+      limit 40`,
+      [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
+    );
+    // #1208/#1209: allergies and EpiPen come only from a child file this login may open.
+    const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
+    const files = await loadCentreChildFiles(
+      sql,
+      context.userId,
+      requests
+        .filter((b) => sqlFlag(b.health_ok))
+        .map((b) => ({ childId: b.child_id, daycareId: b.daycare_id, parentUserId: b.user_id, status: b.status })),
+    );
+    const fileFor = (b: { child_id: string | null; daycare_id: string }) =>
+      b.child_id ? files.get(centreChildFileKey(b.child_id, b.daycare_id)) : undefined;
+    // #1210: past the email-code grace, every care field on the row (and the request note) is cleared.
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const healthGate = await healthAccessDecision(context.userId, "provider");
     return {
       listings,
       stats,
@@ -1764,29 +1807,32 @@ export const getProvider = createServerFn({ method: "GET" })
         )[0]?.dismissed,
       ),
       inbox,
-      requests: requests.map((b) => ({
-        id: b.id,
-        daycareId: b.daycare_id,
-        daycareName: b.daycare_name,
-        daycareSlug: b.slug,
-        childId: null,
-        childName: b.child_name,
-        startMonth: b.start_month,
-        startDate: b.start_date,
-        schedule: b.schedule,
-        days: b.days,
-        parentNote: b.parent_note,
-        parentName: b.parent_name,
-        conversationId: b.conversation_id,
-        ageGroup: b.age_group,
-        status: b.status,
-        monthlyAmount: b.monthly_amount,
-        createdAt: String(b.created_at),
-        paymentStatus: b.payment_status,
-        birthdate: b.birthdate,
-        allergies: healthCentres.has(b.daycare_id) ? openHealth(b.allergies ?? "") : "",
-        epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
-      })),
+      requests: requests.map((b) => {
+        const row = {
+          id: b.id,
+          daycareId: b.daycare_id,
+          daycareName: b.daycare_name,
+          daycareSlug: b.slug,
+          childId: null,
+          childName: b.child_name,
+          startMonth: b.start_month,
+          startDate: b.start_date,
+          schedule: b.schedule,
+          days: b.days,
+          parentNote: b.parent_note,
+          parentName: b.parent_name,
+          conversationId: b.conversation_id,
+          ageGroup: b.age_group,
+          status: b.status,
+          monthlyAmount: b.monthly_amount,
+          createdAt: String(b.created_at),
+          paymentStatus: b.payment_status,
+          birthdate: sqlFlag(b.health_ok) ? b.birthdate : null,
+          allergies: fileFor(b)?.allergies ?? "",
+          epiPen: fileFor(b)?.epiPen === true,
+        };
+        return healthGate.redact ? hideHealthText(row) : row;
+      }),
     };
   });
 
