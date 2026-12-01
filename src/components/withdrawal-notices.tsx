@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   cancelWithdrawal,
+  closeWithdrawal,
   listCentreWithdrawals,
   listMyWithdrawalOptions,
   requestWithdrawal,
@@ -34,6 +35,12 @@ function errorText(code: string, locale: string): string {
       ? "Le centre n’a pas encore indiqué son préavis."
       : "The centre has not set its notice period yet.";
   if (code === "past") return fr ? "Le dernier jour est passé." : "The last day has passed.";
+  if (code === "open")
+    return fr
+      ? "Vous avez déjà donné un préavis pour cet enfant. Annulez-le pour en envoyer un autre."
+      : "You already gave notice for this child. Cancel it to send a new one.";
+  if (code === "closed")
+    return fr ? "Cette inscription est déjà terminée." : "This enrolment has already ended.";
   return pipelineCopy(locale).error;
 }
 
@@ -62,7 +69,6 @@ export function ParentWithdrawalForm() {
   }, []);
 
   if (!options) return <p className="text-sm text-muted">{pc.agreementLoading}</p>;
-  const centre = options.centres.find((row) => row.daycareId === daycareId);
 
   return (
     <div className="space-y-6" data-ke="parent-withdrawal">
@@ -76,7 +82,7 @@ export function ParentWithdrawalForm() {
             setBusy(true);
             setNote("");
             void requestWithdrawal({
-              data: { daycareId, ageGroup: centre?.ageGroup || "preschool", lastDay, reason },
+              data: { daycareId, lastDay, reason },
             })
               .then((row) => {
                 if (!row.ok) {
@@ -190,21 +196,19 @@ export function CentreWithdrawalNotices({ hideWhenEmpty = false }: { hideWhenEmp
   const pc = pipelineCopy(locale);
   const [rows, setRows] = useState<CentreRows | null>(null);
   const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let live = true;
-    void listCentreWithdrawals()
+  function load() {
+    return listCentreWithdrawals()
       .then((result) => {
-        if (!live) return;
         setEnabled(result.enabled);
         setRows(result.rows);
       })
-      .catch(() => {
-        if (live) setRows([]);
-      });
-    return () => {
-      live = false;
-    };
+      .catch(() => setRows([]));
+  }
+
+  useEffect(() => {
+    void load();
   }, []);
 
   if (!enabled || !rows) return null;
@@ -217,17 +221,43 @@ export function CentreWithdrawalNotices({ hideWhenEmpty = false }: { hideWhenEmp
       ) : (
         <ul className="divide-y divide-border rounded-xl bg-surface px-4 ring-1 ring-border">
           {rows.map((row) => (
-            <li key={row.id} className="py-3">
-              <p className="font-medium">
-                {row.parentName} · {row.daycareName}
-              </p>
-              <p className="text-sm text-muted">
-                {pc.withdrawalOwnerRow.replace("{day}", dayLabel(row.lastDay, locale))}
-              </p>
-              {row.reason ? (
-                <p className="text-sm">
-                  {pc.withdrawalReasonLabel}: {row.reason}
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {row.parentName} · {row.daycareName}
                 </p>
+                <p className="text-sm text-muted">
+                  {pc.withdrawalOwnerRow.replace("{day}", dayLabel(row.lastDay, locale))}
+                </p>
+                {row.reason ? (
+                  <p className="text-sm">
+                    {pc.withdrawalReasonLabel}: {row.reason}
+                  </p>
+                ) : null}
+              </div>
+              {row.endable ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setBusy(true);
+                    void closeWithdrawal({ data: { id: row.id } })
+                      .then((result) => {
+                        if (!result.ok) {
+                          toast.error(errorText(result.error, locale));
+                          return;
+                        }
+                        toast.success(pc.withdrawalEnded);
+                        return load();
+                      })
+                      .catch(() => toast.error(pc.error))
+                      .finally(() => setBusy(false));
+                  }}
+                >
+                  {pc.withdrawalEnd}
+                </Button>
               ) : null}
             </li>
           ))}

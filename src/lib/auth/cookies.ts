@@ -9,7 +9,7 @@
  * `__Secure-kidease.*` with `Domain=kidease.ca` so both public hosts share
  * the same session (and 2FA device) token.
  */
-import { loopbackHost } from "../e2e-role-cookie.ts";
+import { deployedRuntime, forwardedRequest, loopbackHost } from "../e2e-role-cookie.ts";
 import {
   ADMIN_IDLE_COOKIE,
   REAUTH_COOKIE,
@@ -182,12 +182,17 @@ function inboundCookieUsable(value: string | undefined): boolean {
  */
 export function withE2eSessionCookie(cookieHeader?: string | null, host?: string | null): string {
   const raw = cookieHeader || "";
-  if (process.env.E2E_ROLE_FIXTURE !== "1" || !loopbackHost(String(host || ""))) return raw;
+  if (process.env.E2E_ROLE_FIXTURE !== "1" || deployedRuntime() || !loopbackHost(String(host || ""))) return raw;
   const cookies = parseCookieHeader(raw);
   const e2e = cookies.get(E2E_SESSION_COOKIE);
   if (!e2e || inboundCookieUsable(cookies.get(SESSION_TOKEN_COOKIE))) return raw;
   cookies.set(SESSION_TOKEN_COOKIE, e2e);
   return [...cookies.entries()].map(([name, value]) => `${name}=${value}`).join("; ");
+}
+
+/** Host for {@link withE2eSessionCookie}. Never X-Forwarded-Host, and nothing behind a proxy. */
+export function e2eSessionCookieHost(headers: Headers): string {
+  return forwardedRequest(headers) ? "" : headers.get("host") || "";
 }
 
 export function aliasInboundAuthCookies(cookieHeader?: string | null): string {
@@ -204,7 +209,7 @@ export function requestWithAliasedAuthCookies(request: Request): Request {
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   const raw = request.headers.get("cookie");
   const aliased = isKideasePublicHost(host) ? aliasInboundAuthCookies(raw) : raw || "";
-  const next = withE2eSessionCookie(aliased, host);
+  const next = withE2eSessionCookie(aliased, e2eSessionCookieHost(request.headers));
   if (next === (raw || "")) return request;
   const headers = new Headers(request.headers);
   headers.set("cookie", next);

@@ -21,7 +21,7 @@ import { dailyLogsEnabled } from "@/lib/features";
 import { nid } from "@/lib/utils";
 import { INVOICE_READ_MODEL_SQL } from "@/lib/invoice-read-model";
 import { careMonthBill, type CareMonthBill, type CareMonthBillRow } from "@/lib/care-month-bill";
-import { listAccessibleDaycareIds, loadCentreRole } from "./centre-access";
+import { daycareIdsForArea, listAccessibleDaycareIds, loadCentreRole } from "./centre-access";
 import { insertCareStatusMessage, loadEnrolledBooking, requireEnrolledBooking } from "./daily-care";
 import {
   canWriteDayNote,
@@ -186,6 +186,14 @@ export const listCareOps = createServerFn({ method: "POST" })
         : []
       : await listAccessibleDaycareIds(sql, context.userId);
     const isProvider = accessible.length > 0;
+    const inScope = (ids: string[]) => (data.daycareId ? ids.filter((id) => id === data.daycareId) : ids);
+    // Health records need children view and fee splits need bills view at that centre.
+    // Membership alone covers rooms, roster, staff, and the records this person wrote there.
+    // Parents keep their own child.
+    const [childrenIds, billsIds] = await Promise.all([
+      daycareIdsForArea(sql, context.userId, "children", "view").then(inScope),
+      daycareIdsForArea(sql, context.userId, "bills", "view").then(inScope),
+    ]);
 
     const roomsP = sql
       .query<{
@@ -312,16 +320,14 @@ export const listCareOps = createServerFn({ method: "POST" })
          where m.archived_at is null
            and (
              m.parent_user_id = $1
-             or m.created_by = $1
-             or m.daycare_id in (select daycare_id from provider_daycares where user_id = $1)
-             or m.daycare_id in (
-               select daycare_id from centre_members
-               where user_id = $1 and status = 'active'
-             )
+             or m.daycare_id = any($2::text[])
+             or (m.created_by = $1 and m.daycare_id = any($3::text[]))
            )
-           ${data.daycareId ? "and m.daycare_id = $2" : ""}
+           ${data.daycareId ? "and m.daycare_id = $4" : ""}
          order by m.child_name, m.name`,
-        data.daycareId ? [context.userId, data.daycareId] : [context.userId],
+        data.daycareId
+          ? [context.userId, childrenIds, accessible, data.daycareId]
+          : [context.userId, childrenIds, accessible],
       )
       .catch(() => []);
 
@@ -344,16 +350,14 @@ export const listCareOps = createServerFn({ method: "POST" })
          where day = $1
            and (
              parent_user_id = $2
-             or given_by = $2
-             or daycare_id in (select daycare_id from provider_daycares where user_id = $2)
-             or daycare_id in (
-               select daycare_id from centre_members
-               where user_id = $2 and status = 'active'
-             )
+             or daycare_id = any($3::text[])
+             or (given_by = $2 and daycare_id = any($4::text[]))
            )
-           ${data.daycareId ? "and daycare_id = $3" : ""}
+           ${data.daycareId ? "and daycare_id = $5" : ""}
          order by created_at desc`,
-        data.daycareId ? [day, context.userId, data.daycareId] : [day, context.userId],
+        data.daycareId
+          ? [day, context.userId, childrenIds, accessible, data.daycareId]
+          : [day, context.userId, childrenIds, accessible],
       )
       .catch(() => []);
 
@@ -385,16 +389,14 @@ export const listCareOps = createServerFn({ method: "POST" })
          where i.day = $1
            and (
              i.parent_user_id = $2
-             or i.author_user_id = $2
-             or i.daycare_id in (select daycare_id from provider_daycares where user_id = $2)
-             or i.daycare_id in (
-               select daycare_id from centre_members
-               where user_id = $2 and status = 'active'
-             )
+             or i.daycare_id = any($3::text[])
+             or (i.author_user_id = $2 and i.daycare_id = any($4::text[]))
            )
-           ${data.daycareId ? "and i.daycare_id = $3" : ""}
+           ${data.daycareId ? "and i.daycare_id = $5" : ""}
          order by i.created_at desc`,
-        data.daycareId ? [day, context.userId, data.daycareId] : [day, context.userId],
+        data.daycareId
+          ? [day, context.userId, childrenIds, accessible, data.daycareId]
+          : [day, context.userId, childrenIds, accessible],
       )
       .catch(() => []);
 
@@ -413,11 +415,7 @@ export const listCareOps = createServerFn({ method: "POST" })
          from care_day_notes
          where day = $1
            and (
-             daycare_id in (select daycare_id from provider_daycares where user_id = $2)
-             or daycare_id in (
-               select daycare_id from centre_members
-               where user_id = $2 and status = 'active'
-             )
+             daycare_id = any($3::text[])
              or booking_id in (
                select id from bookings
                where user_id = $2 and status in ('accepted', 'active')
@@ -435,8 +433,8 @@ export const listCareOps = createServerFn({ method: "POST" })
                )
              )
            )
-           ${data.daycareId ? "and daycare_id = $3" : ""}`,
-        data.daycareId ? [day, context.userId, data.daycareId] : [day, context.userId],
+           ${data.daycareId ? "and daycare_id = $4" : ""}`,
+        data.daycareId ? [day, context.userId, childrenIds, data.daycareId] : [day, context.userId, childrenIds],
       )
       .catch(() => []);
 
@@ -453,18 +451,14 @@ export const listCareOps = createServerFn({ method: "POST" })
         `select booking_id, daycare_id, child_name, parent_daily_cents, program_daily_cents, program_kind, program_label
          from care_enrolment_splits
          where (
-             daycare_id in (select daycare_id from provider_daycares where user_id = $1)
-             or daycare_id in (
-               select daycare_id from centre_members
-               where user_id = $1 and status = 'active'
-             )
+             daycare_id = any($2::text[])
              or booking_id in (
                select id from bookings
                where user_id = $1 and status in ('accepted', 'active')
              )
            )
-           ${data.daycareId ? "and daycare_id = $2" : ""}`,
-        data.daycareId ? [context.userId, data.daycareId] : [context.userId],
+           ${data.daycareId ? "and daycare_id = $3" : ""}`,
+        data.daycareId ? [context.userId, billsIds, data.daycareId] : [context.userId, billsIds],
       )
       .catch(() => []);
 
@@ -858,6 +852,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
           )
         )
     `.catch(() => [] as { booking_id: string; day: string; action: string }[]);
+    const billingCentres = await daycareIdsForArea(sql, context.userId, "bills", "view");
     const splitRows = await sql<{
       booking_id: string;
       daycare_id: string;
@@ -870,11 +865,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
       select booking_id, daycare_id, child_name, parent_daily_cents, program_daily_cents, program_kind, program_label
       from care_enrolment_splits
       where (
-          daycare_id in (select daycare_id from provider_daycares where user_id = ${context.userId})
-          or daycare_id in (
-            select daycare_id from centre_members
-            where user_id = ${context.userId} and status = 'active'
-          )
+          daycare_id = any(${billingCentres}::text[])
           or booking_id in (
             select id from bookings
             where user_id = ${context.userId} and status in ('accepted', 'active')
@@ -882,9 +873,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
         )
     `.catch(() => []);
     const { familyScopeFor } = await import("./coparent");
-    const { daycareIdsForArea } = await import("./centre-access");
     const homeId = (await familyScopeFor(context.userId)).dataUserId;
-    const billingCentres = await daycareIdsForArea(sql, context.userId, "bills", "view");
     const billRows = kids.length
       ? await sql.query<CareMonthBillRow>(
           `select id, booking_id, period, status, settlement_status, read_amount_cents as amount_cents, total, currency, created_at

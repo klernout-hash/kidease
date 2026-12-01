@@ -3,9 +3,10 @@ import { e2eLoopbackFixtureRequest } from "@/lib/server/e2e-fixture.server";
 
 /**
  * Loopback preview only. Creates a real parent or provider session that owns
- * a centre when asked. Production hosts and any process without
- * E2E_ROLE_FIXTURE=1 get 404. The role cookie is a separate path and is
- * ignored in production builds.
+ * a centre when asked. 404 unless E2E_ROLE_FIXTURE=1, the process is not a
+ * deployment, and the connection was accepted on a loopback socket with no
+ * proxy headers (see e2eLoopbackFixtureRequest). The role cookie is a separate
+ * path and is ignored in production builds.
  */
 const PASSWORD = "E2e-role-fixture-pass-1";
 
@@ -65,6 +66,7 @@ async function seed(request: Request) {
       headers,
       asResponse: true,
     });
+    if (!response.ok) return response;
   }
   const { getSql } = await import("@/lib/db");
   const { flushSearchMemo } = await import("@/lib/server/search-memo");
