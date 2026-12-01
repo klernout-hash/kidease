@@ -474,6 +474,8 @@ export const createLeadRequest = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("lead_request", { userId: context.userId });
     if (!isLeadKind(data.kind)) throw new Error("Invalid request type");
     const daycareId = (data.daycareId || "").trim();
     if (!daycareId) throw new Error("Centre not found");
@@ -525,6 +527,11 @@ export const createInfoRequest = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const contact = normalizeInfoContact(data);
     if (!contact.ok) throw new Error("Please enter your name, phone, and email.");
+    {
+      const signedIn = await resolveActorUserId(data.userId);
+      const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+      await assertActionAllowed(signedIn ? "lead_request" : "guest_contact", { userId: signedIn, email: contact.email });
+    }
     const daycareId = (data.daycareId || "").trim();
     if (!daycareId) throw new Error("Centre not found");
     const listed = await catalogByIdGet(daycareId);
@@ -598,6 +605,13 @@ export const createTourInterest = createServerFn({ method: "POST" })
       message: data.message,
     });
     if (!actorId && !contact.ok) throw new Error("Please enter your name, phone, and email.");
+    {
+      const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+      await assertActionAllowed(actorId ? "lead_request" : "guest_contact", {
+        userId: actorId,
+        email: contact.ok ? contact.email : data.email,
+      });
+    }
     const daycareId = (data.daycareId || "").trim();
     if (!daycareId) throw new Error("Centre not found");
     const listed = await catalogByIdGet(daycareId);

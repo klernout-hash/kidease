@@ -3826,5 +3826,6 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
-  "adminOpenReportedThread": "افتح المحادثة المُبلَّغ عنها (مُسجَّل)"
+  "adminOpenReportedThread": "افتح المحادثة المُبلَّغ عنها (مُسجَّل)",
+  "actionRateLimited": "أنت تكرر هذا كثيرًا الآن. انتظر بضع دقائق ثم حاول مرة أخرى."
 }

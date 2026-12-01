@@ -34,6 +34,7 @@ import { testListingMailAllowed } from "@/lib/test-listing-mail";
 import { mailPreheaderHtml } from "@/lib/mail-copy";
 import { dayKeyInTimeZone, formatInTimeZone } from "@/lib/family-time";
 import { gateOutboundEmail } from "@/lib/server/outbound-gate";
+import { mailStubLogArgs } from "@/lib/log-redact";
 
 /** Owner / admin notify. Support cases route through support@kidease.ca on the desk — not this address. */
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "kyle@kidease.ca").trim();
@@ -513,7 +514,7 @@ async function deliverEmail(
     if (!res.ok) throw new Error(`SendGrid ${res.status}: ${await res.text()}`);
     return "sent";
   }
-  console.info("[kidease-mail]", to, subject, "reply_to", reply, "\n", text);
+  console.info("[kidease-mail]", ...mailStubLogArgs({ to, subject, text, replyTo: reply }));
   if (process.env.VERCEL_ENV === "production") {
     throw new Error("Email is not configured (missing RESEND_API_KEY or SENDGRID_API_KEY)");
   }

@@ -696,6 +696,8 @@ export const createBooking = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const home = await familyWrite(context.userId);
     const homeId = home.dataUserId;
     const sql = await getSql();
@@ -847,6 +849,8 @@ export const createSpotRequest = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ context, data }) => {
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const home = await familyWrite(context.userId);
     const homeId = home.dataUserId;
     const sql = await getSql();

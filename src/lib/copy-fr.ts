@@ -4066,4 +4066,5 @@ export const fr = {
     leadTrackerNav: "Familles",
     leadTrackerNavHint: "L’étape de chaque famille",
     adminOpenReportedThread: "Ouvrir la conversation signalée (consigné)",
+    actionRateLimited: "Vous faites cette action très souvent. Attendez quelques minutes, puis réessayez.",
 } as const satisfies Record<CopyKey, string>;

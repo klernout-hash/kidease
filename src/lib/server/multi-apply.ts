@@ -53,6 +53,8 @@ export const createMultiSpotRequest = createServerFn({ method: "POST" })
     }) => input,
   )
   .handler(async ({ context, data }): Promise<MultiApplyResponse> => {
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const sql = await getSql();
     const ids = [...new Set((data.daycareIds || []).map((id) => String(id || "").trim()).filter(Boolean))].slice(
       0,

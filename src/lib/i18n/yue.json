@@ -3826,5 +3826,6 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
-  "adminOpenReportedThread": "打開被舉報嘅對話（有記錄）"
+  "adminOpenReportedThread": "打開被舉報嘅對話（有記錄）",
+  "actionRateLimited": "你而家做得太密喇。等幾分鐘再試吓。"
 }

@@ -3826,5 +3826,6 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
-  "adminOpenReportedThread": "Buksan ang inulat na usapan (naka-log)"
+  "adminOpenReportedThread": "Buksan ang inulat na usapan (naka-log)",
+  "actionRateLimited": "Madalas mo itong ginagawa ngayon. Maghintay ng ilang minuto, saka subukan ulit."
 }

@@ -393,6 +393,8 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     blockViewAsSideEffect("message");
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("message_send", { userId: context.userId });
     const sql = await getSql();
     const body = chatBodyWithoutSmsFooter(data.body);
     if (!body) return { ok: false as const };

@@ -233,7 +233,9 @@ function VerifyTwoFactorForm({ dest, userId }: { dest: string; userId: string })
   // The code email follows the screen's language, not only the QC flag (#1014 item 4).
   const mailLocale: "fr" | "en" = locale === "fr" || isFrPath(pathname) ? "fr" : "en";
   const show = (message: string) => presentAuthCopy(locale, message);
-  const staff = staffTwoFactorRequired(dest);
+  // FEATURE_MFA_ALL_DESKS: an owner or staff member cannot skip the code when the server says so.
+  const [deskRequired, setDeskRequired] = useState(false);
+  const staff = staffTwoFactorRequired(dest) || deskRequired;
   const [code, setCode] = useState("");
   const [hint, setHint] = useState("");
   const [delivered, setDelivered] = useState<boolean | null>(null);
@@ -294,6 +296,7 @@ function VerifyTwoFactorForm({ dest, userId }: { dest: string; userId: string })
       void getTwoFactorStatus()
         .then((s) => {
           if (cancelled) return;
+          if ("required" in s && s.required === true) setDeskRequired(true);
           if (s.verified) {
             captureLoginFunnel({ step: "two_factor_skipped", reason: "already_verified" });
             return leave(dest, mailLocale);

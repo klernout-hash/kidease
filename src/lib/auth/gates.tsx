@@ -4,6 +4,7 @@ import { authEnabled, signOut } from "./client";
 import { useCurrentUser, useCurrentUserState } from "./use-current-user";
 import { getTwoFactorStatus } from "@/lib/server/two-factor";
 import { yieldToMain } from "@/lib/yield-main";
+import { isCentreDeskPath } from "@/lib/desk-mfa";
 import { isFrPath } from "@/lib/locale-path";
 import { isSafeInternalPath } from "@/lib/safe-internal-path";
 import { Shell } from "@/components/shell";
@@ -112,7 +113,19 @@ export function TwoFactorGate({
     if (!user) return;
     if (!staffTwoFactorRequired(gateNext)) {
       setState("ok");
-      return;
+      if (!isCentreDeskPath(gateNext)) return;
+      // FEATURE_MFA_ALL_DESKS: the daycare desk renders at once; the server answers
+      // required=false while the flag is off, so nothing changes until Kyle turns it on.
+      let stop = false;
+      void yieldToMain()
+        .then(() => getTwoFactorStatus())
+        .then((s) => {
+          if (!stop && "required" in s && s.required === true && s.verified !== true) setState("need");
+        })
+        .catch(() => undefined);
+      return () => {
+        stop = true;
+      };
     }
     let cancelled = false;
     const userId = user.id;

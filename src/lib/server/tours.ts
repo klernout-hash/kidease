@@ -145,6 +145,8 @@ export const createTourRequest = createServerFn({ method: "POST" })
     assertRuntimeSwitch("FEATURE_TOUR_BOOKING");
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("tour_request", { userId: context.userId });
     const { assertFamilyWrite } = await import("@/lib/server/coparent");
     const homeId = (await assertFamilyWrite(context.userId)).dataUserId;
     const sql = await getSql();

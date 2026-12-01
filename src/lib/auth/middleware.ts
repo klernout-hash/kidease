@@ -59,6 +59,9 @@ export const authMiddleware = createMiddleware({ type: "function" })
     const userId = await requireUserId(context.bearerToken);
     const { rejectGovernmentOnPrivateApi } = await import("@/lib/server/gov-guard.server");
     await rejectGovernmentOnPrivateApi(userId);
+    // FEATURE_MFA_ALL_DESKS (off by default): owner, staff and admin sessions need the second factor.
+    const { enforceDeskSecondFactor } = await import("@/lib/server/desk-mfa.server");
+    await enforceDeskSecondFactor(userId);
     return next({ context: { userId } });
   });
 

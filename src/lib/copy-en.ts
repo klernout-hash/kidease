@@ -4051,6 +4051,7 @@ export const en = {
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
     adminOpenReportedThread: "Open reported thread (logged)",
+    actionRateLimited: "You are doing that a lot right now. Wait a few minutes, then try again.",
 } as const;
 
 export type CopyKey = keyof typeof en;

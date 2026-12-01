@@ -243,6 +243,7 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_PLAY_APP_SHORTCUTS` | Play home-screen shortcuts for search, saved centres, and help. Default off. |
 | `FEATURE_PLAY_INTEGRITY` | Play Integrity. Default off. Needs the Play Console cloud project number. The token is not shown and not logged. |
 | `FEATURE_PERSISTENT_SESSIONS` | Phone stays signed in until Sign out. Website sign-in adds an unticked 30-day choice. Default off. Set to 1 on the server. Admin sign-in is unchanged. |
+| `FEATURE_MFA_ALL_DESKS` | Owner, staff and admin sign-ins need the second factor (the emailed code or a passkey) before any signed-in server call answers. Government already works this way. Parents without a desk are not asked. Default off; Kyle decides when. Set to 1 on the server only (auth reads the env var, not PostHog). See the section below. |
 | `FEATURE_MS_SHARE_TARGET` | Microsoft share sheet opens search. Default off. The static manifest is unchanged. |
 | `FEATURE_MS_PROTOCOL_HANDLERS` | `web+kidease` opens search. Default off. |
 | `FEATURE_MS_WIDGETS` | Microsoft search widget. Default off. No centre names or fees. |
@@ -342,3 +343,19 @@ Stored in the database (migration `0210_outbound_controls.sql`), not in Vercel. 
 - **Test mode** (off by default): every outgoing email and text goes to the test address instead, with the real recipient at the start of the subject or text. Addresses come from the admin page, else `OUTBOUND_TEST_EMAIL` and `OUTBOUND_TEST_PHONE` in Vercel, else Kyle's operator contacts `ADMIN_EMAIL` and `ADMIN_SMS`. Nothing is hardcoded. If test mode is on and no address is set, nothing is sent. Essential messages (sign-in codes, password resets, email verification, emergency notices) are never rerouted, so real people can still sign in.
 - Kyle's own hand-typed replies from Admin mail are not gated or rerouted.
 - If the database can't be read, the last known settings are used; a broken counter never stops mail.
+
+## `FEATURE_MFA_ALL_DESKS` (second factor for every desk)
+
+Default **off**. Kyle decides when to turn it on. Auth reads the server env var only (`src/lib/desk-mfa.ts`); it is not a PostHog flag and not in `FEATURE_FLAG_KEYS`.
+
+| | Off (today) | On (`FEATURE_MFA_ALL_DESKS=1`) |
+| --- | --- | --- |
+| Admin and support desks | Email code or passkey required (unchanged). | Same, and every other signed-in call from an admin session too. |
+| Daycare owner and staff | Code optional on `/provider`. | Code or passkey required. `/provider` sends the person to `/verify-2fa` (no "continue without a code"). Every signed-in server call answers 401 until then (`authMiddleware` → `enforceDeskSecondFactor`). |
+| Government | Required (unchanged). | Unchanged. |
+| Parents with no desk | Optional. | Unchanged. |
+
+Who counts as a desk person: a `provider_daycares` owner, an active `centre_members` row, or the admin (`resolveAdminAccess`), cached one minute per server instance. While the flag is off the check is a single env read with no query.
+
+Before turning it on: try it on a Preview deploy with an owner, a staff member, a parent, and the admin; confirm the code email arrives (Resend) and a passkey sign-in also passes. Turn it off by setting `0` (or deleting it) and redeploying.
+

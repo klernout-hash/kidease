@@ -20,6 +20,7 @@ import {
 } from "@/lib/listing-incomplete";
 import { HIDDEN_REVIEW_POSSIBLE_SECOND_SITE, isAdminOnlyListing } from "@/lib/listing-visibility";
 import { gateOutboundEmail } from "@/lib/server/outbound-gate";
+import { mailStubLogArgs } from "@/lib/log-redact";
 
 export type AdminCentreRow = {
   daycareId: string;
@@ -196,7 +197,7 @@ async function deliverToProvider(to: string, subject: string, text: string, abou
     if (!res.ok) throw new Error(`SendGrid ${res.status}: ${await res.text()}`);
     return "sent";
   }
-  console.info("[kidease-mail] provider-decision", to, subject, "\n", text);
+  console.info("[kidease-mail] provider-decision", ...mailStubLogArgs({ to, subject, text }));
   return "logged";
 }
 
