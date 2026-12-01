@@ -72,3 +72,4 @@ export { apiErrorMessage, localizeApiError } from "./api-error-copy";
 export { tourCalendarPack } from "./tour-add-to-calendar";
 export { setThreadBlocked, subscribeThreadBlocks, threadBlocked } from "./thread-block-state";
 export { ADMIN_QUEUE_PAGE, usePagedList } from "./use-paged-list";
+export { intlLocale } from "./languages";

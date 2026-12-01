@@ -5,10 +5,9 @@ import type { IncompleteMissingField } from "@/lib/listing-incomplete";
 import type { AdminCentreRow, Decision } from "@/lib/server/admin-centres";
 import type { AdminPackRow } from "@/lib/server/contracts";
 import { formatStamp } from "@/lib/family-time";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { CentrePackChips } from "@/components/admin-contracts";
-import { intlLocale } from "@/lib/languages";
 
 const MISSING_COPY: Record<IncompleteMissingField, CopyKey> = {
   license_photo: "adminIncompleteNeedLicensePhoto",

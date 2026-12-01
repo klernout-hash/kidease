@@ -13,8 +13,7 @@ import {
   saveStaffShift,
   staffDeskStatus,
 } from "@/lib/server/staff-scheduling";
-import { useCopy } from "@/lib/use-copy";
-import { intlLocale } from "@/lib/languages";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 
 type Desk = Awaited<ReturnType<typeof listStaffDesk>>;
 type SavedShift = Desk["shifts"][number];

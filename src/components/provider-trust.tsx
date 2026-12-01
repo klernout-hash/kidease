@@ -10,10 +10,9 @@ import { claimVerificationState, formatAttestedOn, isHonestLicenseMatch } from "
 import { licenseRecordUrl, officialLicenceNumber } from "@/lib/licensing";
 import { adminLicenceFact, approvalScreeningFact, publicApprovalEligible } from "@/lib/approve-live";
 import { KidEaseApprovalStrip } from "@/components/kidease-approval";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";
 import type { CopyKey } from "@/lib/copy";
-import { intlLocale } from "@/lib/languages";
 
 function claimCopy(d: Daycare): { label: CopyKey; tip: CopyKey } {
   const state = claimVerificationState(d);

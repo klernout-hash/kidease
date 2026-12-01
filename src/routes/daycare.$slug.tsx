@@ -102,7 +102,7 @@ import { listingActionMode, showsOwnListingEdit, showsParentListingActions } fro
 import { isPublicListing } from "@/lib/listing-visibility";
 import { suppressionReasonLabel } from "@/lib/listing-suppression";
 import { ListingCategoryChips } from "@/components/parent-category-filters";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
 import { captureRankingEvent, publicTelHref, publicWebsiteHref } from "@/lib/ranking/events";
@@ -115,7 +115,6 @@ import { classifyFacilityType, type FacilityType } from "@/lib/facility-type";
 import { publicAgeSourceUrl, standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import type { ListingSeoSource } from "@/lib/listing-seo";
 import { formatMonth, displayCentreName, displayListingText } from "@/lib/utils";
-
 import { openDirections } from "@/lib/maps";
 import { ListingMap } from "@/components/listing-map";
 import { OpenInMapsLink } from "@/components/map-unavailable";
@@ -123,7 +122,6 @@ import type { PublicInspection } from "@/lib/inspection-history";
 import type { AvailabilityRow, Daycare, DaycareCard as Card, Review } from "@/lib/types";
 import { parseListingAsk, type ListingAsk } from "@/lib/lead-requests";
 import { roomPhotoIndex } from "@/lib/listing-gallery";
-import { intlLocale } from "@/lib/languages";
 
 export const Route = createFileRoute("/daycare/$slug")({
   validateSearch: (s: Record<string, unknown>) => {
@@ -954,7 +952,6 @@ export function Listing() {
           <HiringEceBadge show={Boolean(data.jobs?.length)} />
           {parentActions ? <p className="mt-4 text-sm text-muted lg:hidden" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
 
-
         </header>
         <ListingJumpNav />
         <div className="mt-6">
@@ -963,7 +960,6 @@ export function Listing() {
               <ListingStatusBadge claimStatus={d.claimStatus} live={live} />
             ) : null}
             {ownEdit ? <CompletenessBanner item={d} /> : null}
-
 
 
             {(desc || tagline || "").trim() ? (

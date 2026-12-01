@@ -4,7 +4,7 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ConnectPublicState, WalletMethodView } from "@/lib/connect-payments";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { loadStripeClient, paymentElementOptions, type SetupIntentResult } from "@/lib/stripe-browser";
 import {
   createWalletSetup,
@@ -15,7 +15,6 @@ import {
   updateWalletMethod,
 } from "@/lib/server/connect-payments";
 import { planRemoveMethod, setupNextStep, type MandateView, type SetupNextStep } from "@/lib/wallet-ease";
-import { intlLocale } from "@/lib/languages";
 
 type Screen = "list" | "add" | "detail";
 

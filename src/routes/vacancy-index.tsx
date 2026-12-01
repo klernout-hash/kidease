@@ -8,7 +8,7 @@ import { jurisdiction } from "@/lib/province-registry";
 import { loadVacancyIndex, type VacancyIndexPage as VacancyIndexData } from "@/lib/server/vacancy-index";
 import type { PublicAgeBand } from "@/lib/public-programs";
 import type { CopyKey } from "@/lib/copy";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { formatCount } from "@/lib/utils";
 import { vacancyIndexSearch, type FreshnessCounts } from "@/lib/vacancy-history";
 import { vacancyProvinceCopy } from "@/lib/vacancy-province-copy";
@@ -16,7 +16,6 @@ import { provincialVacancyIndexEnabled } from "@/lib/features";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import type { RuntimeSwitches } from "@/lib/runtime-switches";
-import { intlLocale } from "@/lib/languages";
 
 const BAND_LABEL: Record<PublicAgeBand, CopyKey> = {
   infant: "infant",

@@ -16,10 +16,9 @@ import {
   type MyWaitlistsResult,
   type WaitlistRow,
 } from "@/lib/server/waitlist-tracker";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
 import { canWithdrawWaitlist, centreOfferStillOpen, waitlistEventProps, type ParentWaitlistStatus } from "@/lib/waitlist-tracker";
-import { intlLocale } from "@/lib/languages";
 
 const STATUS_KEY: Record<ParentWaitlistStatus, CopyKey> = {
   sent: "waitlistStatusSent",

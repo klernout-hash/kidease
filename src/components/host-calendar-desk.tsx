@@ -27,10 +27,9 @@ import {
 } from "@/lib/server/host-calendar";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { useCentreWrite } from "@/lib/use-centre-write";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 import type { Daycare } from "@/lib/types";
-import { intlLocale } from "@/lib/languages";
 
 type Gear = "spots" | "closures" | "tours" | "waitlist";
 

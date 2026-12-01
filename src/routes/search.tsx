@@ -71,7 +71,7 @@ import { trackLocation } from "@/lib/telemetry";
 import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { useAppStore, type SortKey } from "@/lib/store";
 import { localePath } from "@/lib/locale-path";
-import { useCopy } from "@/lib/use-copy";
+import { useCopy, intlLocale } from "@/lib/use-copy";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { cn } from "@/lib/utils";
@@ -167,10 +167,8 @@ import { preferCompleteCards } from "@/lib/explore-category-rails";
 import { dismissPopovers } from "@/lib/dismiss-popovers";
 import { MARKETING_PAGE_SEO, MARKETING_PAGE_SEO_FR, pageSeoHead } from "@/lib/page-seo";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
-
 import { StoreMapFallback } from "@/components/store-map-fallback";
 import { useStoreChannel } from "@/lib/use-native-shell";
-import { intlLocale } from "@/lib/languages";
 
 const MapView = lazy(() => import("@/components/map-view").then((m) => ({ default: m.MapView })));
 const EMPTY_MAP_PINS: MapPin[] = [];
@@ -2354,7 +2352,6 @@ export function SearchScreen({
             </div>
           </div>
         ) : null}
-
 
         {items !== null && pageCanSearch && (searchFailed || coverage.incomplete) ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status" data-ke="search-coverage" data-coverage={searchFailed ? "error" : coverage.evidence.status}>
