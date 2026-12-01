@@ -32,7 +32,19 @@ Leave that box alone until you want it. This repo cannot flip it from a pull req
 
 `.github/workflows/live-smoke.yml` runs after a GitHub `deployment_status` event whose environment is `Production` or `production`. It also runs from the Actions tab with “Run workflow”. It has a 2 minute limit. It only hits public pages on `https://www.kidease.ca` (`/`, `/login`, `/fr/login`, `/robots.txt`, `/sign-in`, `/sign-up`). It does not sign in on production. The static robots probe replaces `/api/health`, whose handler can write. These probes check public page availability, not database health.
 
-If a check fails and these Actions secrets exist, the script calls Vercel’s instant rollback:
+### Cloudflare challenges
+
+Cloudflare Super Bot Fight Mode sends managed challenges to automated clients, which includes GitHub's runners. The approved posture (29 Nov 2026) is managed challenge, not off and not block, so the smoke must live with it. A probe that gets a 403/429/503 with `cf-mitigated: challenge` (or a Cloudflare challenge page body) is marked **CHALLENGED**, not FAIL: the runner was blocked, which says nothing about whether the site is up.
+
+- Every failure is a challenge → the job passes with a `::warning::` annotation. No rollback.
+- A real failure plus any challenge → the job fails. No rollback (the signal is not trustworthy).
+- A real failure, no challenge → the job fails. Rollback only if enabled below.
+
+To get a fully green signal without weakening bot protection, Kyle can approve one of: a Cloudflare WAF custom rule that skips Super Bot Fight Mode only for a signed smoke header (secret stored as a GitHub Actions secret and in Cloudflare, never logged), or probing an origin URL that Cloudflare doesn't front. Neither is set up; both are settings changes that need his OK.
+
+### Rollback (off by default)
+
+Automatic rollback runs only when `LIVE_SMOKE_AUTO_ROLLBACK=1` is set as a repository Actions **variable** and these Actions secrets exist, and never when any probe was challenged. Then the script calls Vercel’s instant rollback:
 
 `POST /v1/projects/{projectId}/rollback/{deploymentId}`
 
@@ -40,7 +52,7 @@ If a check fails and these Actions secrets exist, the script calls Vercel’s in
 
 It picks the previous READY production deployment, not the one that just failed.
 
-Set these as repository Actions secrets when you want rollback. Until then a failed smoke stays red and does not call Vercel.
+Set these as repository Actions secrets, plus the `LIVE_SMOKE_AUTO_ROLLBACK=1` variable, only when Kyle wants rollback. Until then a failed smoke stays red and does not call Vercel.
 
 | Secret | What it is |
 | --- | --- |

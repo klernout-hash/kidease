@@ -40,7 +40,7 @@ test("public browse stays open and private URLs follow the role", () => {
   assert.equal(guardPrivatePath({ pathname: "/admin", signedIn: true, role: "admin" }).kind, "allow");
   assert.deepEqual(guardPrivatePath({ pathname: "/provider", signedIn: true, role: "parent" }), {
     kind: "home",
-    to: "/parent",
+    to: "/",
   });
   for (const prefix of ["", "/fr"]) {
     assert.deepEqual(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "provider" }), {
@@ -49,7 +49,7 @@ test("public browse stays open and private URLs follow the role", () => {
     });
     assert.deepEqual(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "parent" }), {
       kind: "home",
-      to: prefix + "/parent",
+      to: prefix === "/fr" ? "/fr" : "/",
     });
     assert.equal(guardPrivatePath({ pathname: prefix + "/parent", signedIn: true, role: "admin" }).kind, "allow");
     assert.equal(guardPrivatePath({ pathname: prefix + "/provider", signedIn: true, role: "admin" }).kind, "allow");
@@ -71,11 +71,11 @@ test("public browse stays open and private URLs follow the role", () => {
 });
 
 test("sign-in lands on the stored role home unless the next path is allowed", () => {
-  assert.equal(destinationAfterSignIn({ role: "parent" }), "/parent");
+  assert.equal(destinationAfterSignIn({ role: "parent" }), "/");
   assert.equal(destinationAfterSignIn({ role: "provider" }), "/provider");
   assert.equal(destinationAfterSignIn({ role: "admin" }), "/admin");
   assert.equal(destinationAfterSignIn({ role: "parent", next: "/search" }), "/search");
-  assert.equal(destinationAfterSignIn({ role: "parent", next: "/provider" }), "/parent");
+  assert.equal(destinationAfterSignIn({ role: "parent", next: "/provider" }), "/");
   assert.equal(destinationAfterSignIn({ role: "provider", next: "/parent?tab=saved" }), "/provider");
   assert.equal(destinationAfterSignIn({ role: "provider", next: "/search" }), "/search");
   assert.equal(destinationAfterSignIn({ role: "parent", ownsCentre: true }), "/provider");

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { NoticeCard, PillButton } from "@/components/desk-kit";
 import { Button } from "@/components/ui/button";
 import { getEmailCodePreference, setParentEmailCode } from "@/lib/server/second-factor";
 import { useCopy } from "@/lib/use-copy";
@@ -127,53 +128,56 @@ export function HealthSecondFactorBanner() {
 
   if (mode === "folded") {
     return (
-      <div
-        className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface px-4 py-2 text-sm ring-1 ring-border"
-        data-ke="health-second-factor-folded"
-      >
-        <span>{t("healthCodeFolded").replace("{date}", date)}</span>
-        <Link
-          to="/verify-2fa"
-          search={{ next: "/provider" }}
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
-        >
-          {t("healthCodeAction")}
-        </Link>
-        <button
-          type="button"
-          className="inline-flex min-h-11 touch-manipulation items-center text-muted underline underline-offset-4"
-          data-ke="health-second-factor-show"
-          onClick={() => setHidden(null)}
-        >
-          {t("healthCodeShow")}
-        </button>
-      </div>
+      <section className="ke-desk-notice" data-ke="health-second-factor-folded">
+        <p className="ke-desk-body min-w-0">{t("healthCodeFolded").replace("{date}", date)}</p>
+        <div className="ke-desk-notice-actions">
+          <Link
+            to="/verify-2fa"
+            search={{ next: "/provider" }}
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          >
+            {t("healthCodeAction")}
+          </Link>
+          <button
+            type="button"
+            className="inline-flex min-h-11 touch-manipulation items-center text-muted underline underline-offset-4"
+            data-ke="health-second-factor-show"
+            onClick={() => setHidden(null)}
+          >
+            {t("healthCodeShow")}
+          </button>
+        </div>
+      </section>
     );
   }
 
   const canHide = healthBannerCanHide(state);
   const message = state.locked || !date ? t("healthCodeLocked") : t("healthCodePrompt").replace("{date}", date);
   return (
-    <section className="mb-4 rounded-xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="health-second-factor">
-      <p className="text-sm">{message}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button type="button" className="min-h-11" asChild>
-          <Link to="/verify-2fa" search={{ next: "/provider" }}>
-            {t("healthCodeAction")}
-          </Link>
-        </Button>
-        {canHide ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            data-ke="health-second-factor-hide"
-            onClick={() => setHidden(state.deadlineDay)}
-          >
-            {t("healthCodeHide")}
-          </Button>
-        ) : null}
-      </div>
-    </section>
+    <NoticeCard
+      marker="health-second-factor"
+      title={locale === "fr" ? "À traiter." : "Needs your attention."}
+      action={
+        <>
+          <PillButton type="button" asChild>
+            <Link to="/verify-2fa" search={{ next: "/provider" }}>
+              {t("healthCodeAction")}
+            </Link>
+          </PillButton>
+          {canHide ? (
+            <PillButton
+              type="button"
+              tone="soft"
+              data-ke="health-second-factor-hide"
+              onClick={() => setHidden(state.deadlineDay)}
+            >
+              {t("healthCodeHide")}
+            </PillButton>
+          ) : null}
+        </>
+      }
+    >
+      {message}
+    </NoticeCard>
   );
 }

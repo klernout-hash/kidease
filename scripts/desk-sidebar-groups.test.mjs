@@ -152,9 +152,9 @@ test("staff rail omits groups with no destinations and keeps available groups di
   assert.deepEqual(groups.find(({ group }) => group.id === "team")?.items.map(({ id }) => id), ["hours"]);
 
   const rail = src("src/components/desk-shell.tsx");
-  assert.match(rail, /<ChevronDown aria-hidden="true"[^>]*group-open\/desk-rail:rotate-180/);
-  assert.match(rail, /if \(activeItem && details.current\) details.current.open = true/);
-  assert.match(rail, /aria-current=\{on \? "page" : undefined\}/);
+  assert.doesNotMatch(rail, /DeskRailGroup/);
+  assert.match(src("src/components/app-tab-bar.tsx"), /navMyRoom/);
+  assert.match(src("src/components/app-tab-bar.tsx"), /aria-current=\{active \? "page" : undefined\}/);
   const account = src("src/routes/account.tsx");
   assert.match(account, /<AccountDeskFrame desk=\{desk\} section=\{section\}>/);
   assert.match(account, /section === "alerts" \? "notify-prefs"/);

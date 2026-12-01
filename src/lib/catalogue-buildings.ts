@@ -15,3 +15,9 @@ export function isMissingCatalogueBuilding(src?: string | null): boolean {
   if (!MAPPED_BUILDINGS.has(path)) return false;
   return !PRESENT_BUILDINGS.has(path);
 }
+
+/** True when this checkout has the JPEG under public/. Media may still have it. */
+export function catalogueBuildingOnDisk(src?: string | null): boolean {
+  const path = String(src ?? "").trim().split("?")[0] ?? "";
+  return PRESENT_BUILDINGS.has(path);
+}

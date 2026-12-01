@@ -82,7 +82,9 @@ test("Daycare desk chrome is keyed for EN and FR", () => {
   }
   assert.equal(DESK_META.daycare.titleKey, "daycareDeskTitle");
   const shell = src("src/components/desk-shell.tsx");
+  const bar = src("src/components/app-tab-bar.tsx");
   assert.match(shell, /useCopy/);
-  assert.match(shell, /item\.labelKey/);
   assert.match(shell, /DeskMenuProvider/);
+  assert.match(bar, /t\("todayHome"\)/);
+  assert.match(bar, /t\("deskNavListings"\)/);
 });
