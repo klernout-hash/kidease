@@ -334,6 +334,9 @@ export async function applyStripeBillEvent(input: {
   } catch (err) {
     console.error("[kidease-bill] paid notify failed", err);
   }
+  await notifyCentreBillPaid(sql, fresh).catch((err) => {
+    console.error("[kidease-bill] centre paid notice skipped", err instanceof Error ? err.message : "failed");
+  });
   return { ok: true, billId: fresh.id, status: "paid", handled: type };
 }
 
@@ -453,6 +456,30 @@ export async function applyStripePaymentStateEvent(input: {
   return { ok: true, billId: bill.id, paymentState: plan.paymentState, handled: type };
 }
 
+/** E32: the centre is told a bill was paid (owner + staff with the bills grant). Tier 3. */
+async function notifyCentreBillPaid(sql: Sql, bill: Bill) {
+  const { listCentreRecipients } = await import("@/lib/server/thread-access");
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  const people = await listCentreRecipients(sql, bill.daycareId, {
+    area: "bills",
+    actorUserId: bill.parentUserId,
+  });
+  for (const person of people) {
+    if (!person.userId) continue;
+    await dispatchCustomerAlert({
+      userId: person.userId,
+      category: "billing",
+      tier: 3,
+      billScope: "family_bill",
+      locale: person.locale,
+      vars: { name: bill.daycareName, status: "paid" },
+      href: "/provider?tab=bills",
+      dedupeKey: `bill:${bill.id}:paid:${person.userId}`,
+      emailFallback: false,
+    }).catch(() => undefined);
+  }
+}
+
 async function notifyPaymentState(sql: Sql, bill: Bill, state: BillPaymentState, errorCode: string | null) {
   const profile = await sql<{ locale: string | null }>`
     select locale from profiles where user_id = ${bill.parentUserId} limit 1
@@ -470,10 +497,20 @@ async function notifyPaymentState(sql: Sql, bill: Bill, state: BillPaymentState,
   });
   await postBillMessage(sql, bill, state, text.body);
   if (state === "processing") return;
-  const { sendPushNotification } = await import("@/lib/server/push.server");
-  await sendPushNotification({ userId: bill.parentUserId, title: text.title, body: text.body, url: `/pay/bill/${bill.id}` }).catch(
-    () => undefined,
-  );
+  // Tier 2 (bill failed / needs you): through the alert path so 'billing' prefs,
+  // the CASL unsubscribe and the bell row all apply. Never a direct push.
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  await dispatchCustomerAlert({
+    userId: bill.parentUserId,
+    category: "billing",
+    tier: 2,
+    billScope: "family_bill",
+    locale,
+    vars: { name: bill.daycareName, status: state === "failed" ? "failed" : "requires_action" },
+    href: `/pay/bill/${bill.id}`,
+    dedupeKey: `bill:${bill.id}:${state}:${errorCode || "none"}`,
+    emailFallback: false,
+  }).catch(() => undefined);
   await notifyParentBillState({
     to: bill.parentEmail,
     title: text.title,
@@ -772,18 +809,50 @@ export const sendBill = createServerFn({ method: "POST" })
     } catch (err) {
       console.error("[kidease-connect] bill attach skipped", err);
     }
+    // Tier 2 (bill due): email + push + bell row, in the parent's own language and zone.
+    const parentFacts = await sql<{ locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }>`
+      select p.locale, p.locale_chosen, p.time_zone, d.province
+      from daycares d
+      left join profiles p on p.user_id = ${fresh.parentUserId}
+      where d.id = ${fresh.daycareId}
+      limit 1
+    `.catch(() => [] as { locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }[]);
+    const { recipientLocale, provinceTimeZone } = await import("@/lib/notification-routing");
+    const parentLocale = recipientLocale(
+      parentFacts[0] ? { locale: parentFacts[0].locale, localeChosen: parentFacts[0].locale_chosen } : null,
+    );
+    const parentZone = (parentFacts[0]?.time_zone || "").trim() || provinceTimeZone(parentFacts[0]?.province);
     try {
       await notifyParentBill({
         to: fresh.parentEmail,
         parentName: fresh.parentName,
         daycareName: fresh.daycareName,
-        amountLabel: formatPlanCad(Math.round(fresh.amountCents / 100), "en"),
+        amountLabel: formatPlanCad(Math.round(fresh.amountCents / 100), parentLocale),
         period: fresh.period,
         dueAt: fresh.dueAt,
         payUrl: `${appOrigin()}/pay/bill/${fresh.id}`,
+        locale: parentLocale,
+        timeZone: parentZone,
       });
     } catch (err) {
       console.error("[kidease-bill] send mail failed", err);
+    }
+    try {
+      const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+      await dispatchCustomerAlert({
+        userId: fresh.parentUserId,
+        category: "billing",
+        tier: 2,
+        billScope: "family_bill",
+        actorUserId: context.userId,
+        locale: parentLocale,
+        vars: { name: fresh.daycareName, status: "new" },
+        href: `/pay/bill/${fresh.id}`,
+        dedupeKey: `bill:${fresh.id}:sent`,
+        emailFallback: false,
+      });
+    } catch (err) {
+      console.error("[kidease-bill] bill alert skipped", err instanceof Error ? err.message : "failed");
     }
     return fresh;
   });

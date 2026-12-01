@@ -1,0 +1,287 @@
+name: iOS simulator desks
+
+# On demand only (macOS runners cost about $0.062 a minute, about $8 a full run): no push, no
+# pull_request, no schedule. The real KidEase iOS app (Debug, simulator build) on 14 iPhone and
+# iPad profiles, 3 simulators at a time in 5 jobs. Each walks the six desks in English and
+# French; Dark Mode on 2 devices and the largest Dynamic Type on 1. Screenshots via
+# `xcrun simctl io`, checks in scripts/ios-sim-lib.mjs, results to desk-screens:ios/<run>/.
+#
+# Sign-in: each simulator's copy of the app loads https://127.0.0.1:844x, a per-run loopback
+# TLS front (scripts/ios-sim-harness.mjs) over a `vite preview` in the same job with
+# E2E_ROLE_FIXTURE=1. The per-run CA is trusted only inside those simulators. No real accounts,
+# no Vercel or production host, and /api/e2e-seed is only ever called on 127.0.0.1.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA of the app to test
+        required: false
+        default: main
+        type: string
+      profiles:
+        description: Profile ids (comma list, scripts/ios-sim-lib.mjs) or empty for all 14
+        required: false
+        default: ""
+        type: string
+      runner:
+        description: macOS runner label
+        required: false
+        default: macos-26
+        type: string
+      keep:
+        description: iOS runs kept on the desk-screens branch
+        required: false
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    name: plan, web build, loopback certificate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+          ref: ${{ github.event.inputs.ref || 'main' }}
+      - name: App SHA
+        id: sha
+        run: echo "sha=$(git -C app rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Shard plan
+        id: plan
+        env:
+          PROFILES: ${{ github.event.inputs.profiles || '' }}
+        run: |
+          set -euo pipefail
+          m="$(node -e 'import("./harness/scripts/ios-sim-lib.mjs").then(({ matrix }) => console.log(JSON.stringify(matrix(process.env.PROFILES))))')"
+          echo "matrix=${m}" >> "$GITHUB_OUTPUT"
+          echo "$m"
+      - name: Build the web app (same as CI)
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          sh scripts/stage-ci-build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-sim-web-build
+          path: app/artifacts/ci-build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+      - name: Per-run loopback CA and certificate (127.0.0.1 / localhost, 30 days)
+        run: |
+          set -euo pipefail
+          mkdir -p tls && cd tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -sha256 -subj "/CN=KidEase CI loopback CA ${GITHUB_RUN_ID}" \
+            -keyout ca-key.pem -out ca.pem -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
+          openssl req -newkey rsa:2048 -nodes -subj "/CN=127.0.0.1" -keyout leaf-key.pem -out leaf.csr 2>/dev/null
+          printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n' > leaf.ext
+          openssl x509 -req -in leaf.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 30 -sha256 -extfile leaf.ext -out leaf.pem 2>/dev/null
+          rm -f ca-key.pem leaf.csr leaf.ext ca.srl
+      # Throwaway loopback-only key (the CA key is already deleted). Not a secret.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-sim-tls
+          path: tls/
+          if-no-files-found: error
+          retention-days: 1
+
+  app:
+    name: build the simulator app
+    runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
+    timeout-minutes: 40
+    steps:
+      # The native shell comes from the dispatched branch (main plus this workflow's offline-timer
+      # fix, so a loopback build does not reload at 40 s or probe www.kidease.ca). The web app
+      # under test is `ref` (main by default), built in prep.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Newest stable Xcode on the image
+        run: |
+          set -euo pipefail
+          x="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)"
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi
+          xcodebuild -version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Debug build for the iOS simulator (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build -quiet
+          app=build/ios/Build/Products/Debug-iphonesimulator/App.app
+          grep -q '"url": "https://www.kidease.ca"' "$app/capacitor.config.json"
+          ditto -c -k --keepParent "$app" App.app.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-sim-app
+          path: App.app.zip
+          if-no-files-found: error
+          retention-days: 2
+
+  sims:
+    name: simulators ${{ matrix.shard }} (${{ matrix.profiles }})
+    needs: [prep, app]
+    runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
+    timeout-minutes: 55
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+          ref: ${{ github.event.inputs.ref || 'main' }}
+      - name: Newest stable Xcode on the image
+        run: |
+          x="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)"
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi
+          xcodebuild -version
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (app, then the harness's own sharp)
+        run: |
+          set -euo pipefail
+          (cd app && npm ci)
+          cp harness/scripts/ios-sim-*.mjs app/scripts/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-sim-web-build
+          path: app/artifacts/ci-build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-sim-tls
+          path: tls
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-sim-app
+          path: appzip
+      - name: Tap tool (idb) for the keyboard check
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          brew tap facebook/fb >/dev/null && brew install facebook/fb/idb-companion >/dev/null
+          pipx install fb-idb >/dev/null || pip3 install --user --break-system-packages fb-idb >/dev/null
+          idb --help >/dev/null && echo "idb ready"
+      - name: Start the loopback preview (E2E role fixture, PGLite, no provider keys)
+        working-directory: app
+        run: |
+          set -euo pipefail
+          mkdir -p ../artifacts/ios
+          start() {
+            dest=.vercel/output/functions/__server.func
+            if [ -d "$dest" ]; then
+              for f in pglite.data pglite.wasm initdb.wasm; do
+                [ -f "node_modules/@electric-sql/pglite/dist/$f" ] && cp "node_modules/@electric-sql/pglite/dist/$f" "$dest/$f"
+              done
+            fi
+            env -u DATABASE_URL -u VERCEL \
+              E2E_ROLE_FIXTURE=1 FEATURE_GOV_PORTAL=1 FEATURE_TOUR_BOOKING=1 SHOW_PAY_CTAS=1 SUBSCRIPTIONS_ENABLED=1 \
+              BETTER_AUTH_SECRET=loopback-e2e-not-a-production-secret \
+              nohup npm run preview > "../artifacts/ios/preview-${{ matrix.shard }}.log" 2>&1 &
+            echo $! > ../preview.pid
+            for i in $(seq 1 90); do
+              code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/ || true)"
+              if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then echo "preview up ($code)"; return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+          sh scripts/restore-ci-build.sh
+          if ! start; then
+            echo "::warning::Linux build did not serve on macOS; building here"
+            kill "$(cat ../preview.pid)" 2>/dev/null || true
+            pkill -f "vite preview" || true
+            npm run build
+            start
+          fi
+      - name: Simulators and desks
+        working-directory: app
+        timeout-minutes: 42
+        run: |
+          set -euo pipefail
+          (cd .. && rm -rf appbin && mkdir appbin && ditto -x -k appzip/App.app.zip appbin)
+          node scripts/ios-sim-desks.mjs --profiles="${{ matrix.profiles }}" --app=../appbin/App.app \
+            --ca=../tls/ca.pem --cert=../tls/leaf.pem --key=../tls/leaf-key.pem --out=../artifacts/ios --budget-min=36
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-desks-${{ matrix.shard }}
+          path: artifacts/ios/
+          if-no-files-found: ignore
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    name: summary, cost and desk-screens push
+    needs: [prep, app, sims]
+    if: always() && needs.prep.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Write access only to add ios/<run>/ to desk-screens; Actions read access to count runner minutes.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ios-desks-*
+          path: artifacts/ios
+          merge-multiple: true
+      - name: Summary, index and runner minutes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+          SHA: ${{ needs.prep.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ios
+          node scripts/ios-sim-publish.mjs report --dir=artifacts/ios --run="${RUN}" --sha="${SHA}"
+          du -sh artifacts/ios || true
+          head -c 60000 artifacts/ios/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push to desk-screens/ios/
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+          KEEP: ${{ github.event.inputs.keep || '5' }}
+        run: node scripts/ios-sim-publish.mjs push --dir=artifacts/ios --run="${RUN}" --keep="${KEEP}"

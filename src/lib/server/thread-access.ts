@@ -3,6 +3,14 @@ import { centreCanWriteInbox } from "@/lib/centre-roles";
 import { loadCentreRole } from "@/lib/server/centre-access";
 import { resolveAdminAccess } from "@/lib/server/roles";
 import { resolveThreadAccess, type ThreadAccess } from "@/lib/threads";
+import {
+  recipientLocale,
+  selectCentreRecipients,
+  type CentreRecipient,
+  type CentreRecipientRow,
+  type RouteLocale,
+} from "@/lib/notification-routing";
+import type { StaffArea } from "@/lib/staff-permissions";
 
 export type ConversationRow = {
   id: string;
@@ -156,4 +164,113 @@ export async function listCentreOwnerEmails(
     out.push({ email, name: row.name, userId: row.id || undefined });
   }
   return out;
+}
+
+/**
+ * Everyone at a centre who should hear about work in one area: owners, plus
+ * managers and staff whose grant covers that area (blueprint: "owner AND named
+ * staff who manage it"). Each recipient carries their own saved language.
+ * The actor is never in the list.
+ */
+export async function listCentreRecipients(
+  sql: Sql,
+  daycareId: string,
+  input: {
+    area: StaffArea;
+    need?: "view" | "edit";
+    actorUserId?: string | null;
+    actorEmail?: string | null;
+  },
+): Promise<CentreRecipient[]> {
+  const owners = await sql<{
+    id: string | null;
+    email: string | null;
+    name: string | null;
+    locale: string | null;
+    locale_chosen: unknown;
+  }>`
+    select u.id, u.email, u.name, pr.locale, pr.locale_chosen
+    from provider_daycares p
+    join "user" u on u.id = p.user_id
+    left join profiles pr on pr.user_id = u.id
+    where p.daycare_id = ${daycareId}
+  `.catch(async () => {
+    const plain = await listCentreOwnerEmails(sql, daycareId);
+    return plain.map((row) => ({
+      id: row.userId ?? null,
+      email: row.email,
+      name: row.name,
+      locale: null,
+      locale_chosen: null,
+    }));
+  });
+  const members = await sql<{
+    id: string | null;
+    email: string | null;
+    name: string | null;
+    role: string;
+    permission_preset: string | null;
+    permissions: unknown;
+    locale: string | null;
+    locale_chosen: unknown;
+  }>`
+    select u.id, u.email, u.name, m.role, m.permission_preset, m.permissions,
+           pr.locale, pr.locale_chosen
+    from centre_members m
+    join "user" u on u.id = m.user_id
+    left join profiles pr on pr.user_id = u.id
+    where m.daycare_id = ${daycareId} and m.status = 'active'
+  `.catch(() =>
+    sql<{
+      id: string | null;
+      email: string | null;
+      name: string | null;
+      role: string;
+      permission_preset: string | null;
+      permissions: unknown;
+      locale: string | null;
+      locale_chosen: unknown;
+    }>`
+      select u.id, u.email, u.name, m.role, null as permission_preset, null as permissions,
+             null as locale, null as locale_chosen
+      from centre_members m
+      join "user" u on u.id = m.user_id
+      where m.daycare_id = ${daycareId} and m.status = 'active'
+    `.catch(() => []),
+  );
+  const rows: CentreRecipientRow[] = [
+    ...owners.map((row) => ({
+      userId: row.id,
+      email: row.email,
+      name: row.name,
+      role: "owner",
+      locale: row.locale,
+      localeChosen: row.locale_chosen,
+    })),
+    ...members.map((row) => ({
+      userId: row.id,
+      email: row.email,
+      name: row.name,
+      role: row.role,
+      preset: row.permission_preset,
+      permissions: row.permissions,
+      locale: row.locale,
+      localeChosen: row.locale_chosen,
+    })),
+  ];
+  return selectCentreRecipients(rows, input);
+}
+
+/** One person's saved language, for any alert sent to them. */
+export async function recipientLocaleFor(sql: Sql, userId: string | null | undefined): Promise<RouteLocale> {
+  const id = String(userId || "").trim();
+  if (!id || id.startsWith("guest:")) return "en";
+  const rows = await sql<{ locale: string | null; locale_chosen: unknown }>`
+    select locale, locale_chosen from profiles where user_id = ${id} limit 1
+  `.catch(() =>
+    sql<{ locale: string | null; locale_chosen: unknown }>`
+      select locale from profiles where user_id = ${id} limit 1
+    `.catch(() => []),
+  );
+  return recipientLocale(rows[0] ? { locale: rows[0].locale, localeChosen: rows[0].locale_chosen } : null);
 }

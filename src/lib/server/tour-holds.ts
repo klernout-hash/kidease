@@ -173,6 +173,7 @@ export async function expireDueTourHolds(input?: {
           parentEmail: tour.contact_email,
           parentName: guestName || null,
           subject: `Tour hold expired: ${tour.daycare_name}`,
+          subjectKind: "expired",
           preview: body,
         });
         if (!notified.ok) throw new Error("Tour notification failed");

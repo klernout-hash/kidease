@@ -33,7 +33,7 @@ import { currentAuthPageBack, isAuthPagePath } from "@/lib/auth/auth-back";
 import { safeInternalPath } from "@/lib/safe-internal-path";
 import { usePushRegistration } from "@/lib/use-push";
 import { useHuaweiCallPushRegistration } from "@/lib/use-huawei-call-push";
-import { applyTheme, readThemePreference } from "@/lib/theme";
+import { applyTheme, readThemePreference, shownThemePreference } from "@/lib/theme";
 
 /**
  * Web boot must never paint a full-screen BrandMark. Without CSS an in-flow
@@ -116,7 +116,7 @@ export function NativeBoot() {
       setWorkOrigin(dual.work);
       setAnchorMode(dual.mode);
       const theme = readThemePreference();
-      useAppStore.setState({ theme, resolvedTheme: applyTheme(theme) });
+      useAppStore.setState({ theme, resolvedTheme: applyTheme(shownThemePreference(theme)) });
     } catch {
       /* ignore */
     }

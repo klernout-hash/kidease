@@ -15,7 +15,13 @@ import { splitPhotoList } from "@/lib/listing-photo";
 import { clampRadiusKm } from "@/lib/proximity";
 import { resolveFoundCatalogRow, suppressedCatalogKey, type SuppressedCatalogKeys } from "@/lib/catalog-fallback";
 import { hiddenReviewPlaceFromRow } from "@/lib/hidden-review";
-import { isPublicListing, listingVisibilityOf, PUBLIC_LISTING_SQL, SUPPRESSED_CATALOG_SQL } from "@/lib/listing-visibility";
+import {
+  isPublicListing,
+  LISTING_SUPPRESSION_REASON_SQL,
+  listingVisibilityOf,
+  PUBLIC_LISTING_SQL,
+  SUPPRESSED_CATALOG_SQL,
+} from "@/lib/listing-visibility";
 import { correctCentreNameTypos, listingSlugLookupKeys, normalizeListingSlug } from "@/lib/listing-slug";
 import { listingCultureFrom } from "@/lib/listing-culture";
 import { agesKnownFromConfirmedFlag } from "@/lib/standard-age-groups";
@@ -87,6 +93,7 @@ export type CatalogDbRow = {
   website?: string | null;
   merged_into?: string | null;
   import_fault?: string | null;
+  suppression_reason?: string | null;
   distance_km?: number | null;
 };
 
@@ -99,7 +106,8 @@ spots_preschool, waitlist, rating_x10, review_count, license_number,
 license_status, registry_match_state, license_verification_source,
 languages, staff_languages, cultural_programs, cultural_team_note,
 amenities, photos, claimed_at, founding_member, claim_status, listing_active, staff_screening_attested, screening_on_file, visibility, is_test, is_demo,
-google_place_id, contact_email, website, merged_into, import_fault
+google_place_id, contact_email, website, merged_into, import_fault,
+${LISTING_SUPPRESSION_REASON_SQL} as suppression_reason
 `;
 
 /**
@@ -312,7 +320,9 @@ export async function loadSuppressedCatalogKeys(opts?: SearchReadOptions): Promi
   try {
     const sql = await Promise.race([getSql(), rejectAfter(4000, "suppressed-catalog-timeout")]);
     const rows = await sql.query<{ id: string | null; slug: string | null }>(
-      `select id, slug from daycares where ${SUPPRESSED_CATALOG_SQL}`,
+      `select id, slug from daycares where ${SUPPRESSED_CATALOG_SQL}
+       union all
+       select listing_id as id, null as slug from listing_suppression where lifted_at is null`,
     );
     const ids = new Set<string>();
     const slugs = new Set<string>();
@@ -419,6 +429,7 @@ export function catalogRowToListing(row: CatalogDbRow): CatalogDaycare {
     website: row.website || "",
     mergedInto: row.merged_into || null,
     importFault: row.import_fault || null,
+    suppressionReason: row.suppression_reason || null,
   };
 }
 

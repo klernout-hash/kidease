@@ -19,7 +19,7 @@ function emailFor(role: "parent" | "provider" | "staff" | "admin" | "government"
 
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; locale?: string } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -81,6 +81,18 @@ async function seed(request: Request) {
     insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role === "staff" ? "provider" : role})
     on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role === "staff" ? "provider" : role}
   `;
+  // Dark-mode audit: a saved Appearance choice, like a person picking it in settings.
+  if (body.theme === "light" || body.theme === "dark" || body.theme === "system") {
+    await sql`update profiles set theme = ${body.theme}, theme_chosen_at = now() where user_id = ${userId}`;
+  }
+  // Saved language, so cross-desk checks can prove mail and alerts follow the recipient's language.
+  {
+    const { isShippedLocale } = await import("@/lib/languages");
+    const wanted = String(body.locale || "").trim().toLowerCase();
+    if (isShippedLocale(wanted)) {
+      await sql`update profiles set locale = ${wanted}, locale_chosen = true where user_id = ${userId}`.catch(() => undefined);
+    }
+  }
   if (role === "government") {
     await sql`
       insert into government_orgs (id, name, province, demo)
@@ -335,6 +347,50 @@ async function seed(request: Request) {
       }
     }
   }
+  if (role === "provider" && showcase) {
+    // A claim this provider filed and KidEase has not decided yet. It meets the approval
+    // minimum (photo, licence, fees, ages), so an admin can approve it and the claimant
+    // gets the in-app notice and the approval email.
+    await sql`
+      insert into daycares (
+        id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+        address, city, province, postal_code, lat, lng, hours, hours_fr,
+        age_min_months, age_max_months, photos, claim_status, is_test, listing_active,
+        license_number, license_status, license_expiry, license_verification_source,
+        infant_monthly, toddler_monthly, preschool_monthly, staff_screening_attested
+      ) values (
+        ${"e2e-claim-centre"}, ${"e2e-claim-centre"}, ${"E2E Claim Centre"}, ${"Centre E2E à réclamer"},
+        ${"Licensed centre"}, ${"Centre permis"},
+        ${"Seeded claim for the cross-desk checks."}, ${"Réclamation créée pour les essais."},
+        ${"5 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+        ${49.896}, ${-97.139},
+        ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+        ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, ${1},
+        ${"MB-CLAIM-1"}, ${"matched"}, ${"2028-12-31"}, ${"admin"},
+        ${900}, ${850}, ${800}, ${1}
+      )
+      on conflict (id) do update set
+        claim_status = 'waiting',
+        claimed_at = null,
+        -- Active but waiting: not live until approved (a waiting claim is never platform-live).
+        listing_active = 1,
+        is_test = 0,
+        photos = excluded.photos,
+        license_number = excluded.license_number,
+        license_status = 'matched',
+        license_expiry = excluded.license_expiry,
+        infant_monthly = excluded.infant_monthly,
+        toddler_monthly = excluded.toddler_monthly,
+        preschool_monthly = excluded.preschool_monthly,
+        license_verification_source = excluded.license_verification_source,
+        staff_screening_attested = 1
+    `.catch(() => undefined);
+    await sql`
+      insert into listing_claims (id, daycare_id, user_id, code, status, review_note, created_at)
+      values (${"e2e-claim-centre-claim"}, ${"e2e-claim-centre"}, ${userId}, ${"e2e-claim"}, ${"pending"}, ${"claim|Licence number matches"}, now() - interval '1 hour')
+      on conflict (id) do update set status = 'pending', user_id = excluded.user_id, reviewed_at = null
+    `.catch(() => undefined);
+  }
   if (role === "parent" && showcase) {
     await sql`
       insert into children (id, user_id, name, birthdate)
@@ -397,6 +453,34 @@ async function seed(request: Request) {
           insert into lead_requests (id, kind, status, user_id, daycare_id, message)
           values (${"e2e-cross-lead"}, ${"waitlist"}, ${"requested"}, ${userId}, ${tourCentreId}, ${"10:00|Leo Parent tour"})
           on conflict (id) do update set status = 'requested', message = excluded.message
+        `.catch(() => undefined);
+      }
+    }
+    // Leo is enrolled at E2E Centre (the staff fixture's centre), so a staff check-in has a child
+    // to check in, and the parent follows E2E Centre, so an open spot there reaches them.
+    const home = await sql<{ id: string }>`select id from daycares where slug = 'e2e-centre' limit 1`.catch(() => []);
+    const homeCentreId = home[0]?.id;
+    if (homeCentreId) {
+      await sql`
+        insert into bookings (
+          id, user_id, daycare_id, child_id, start_month, schedule, age_group, status, monthly_amount
+        ) values (
+          ${"e2e-enrolled-leo"}, ${userId}, ${homeCentreId}, ${`e2e-child-${userId}`.slice(0, 40)},
+          ${"2026-09"}, ${"full"}, ${"toddler"}, ${"active"}, ${0}
+        )
+        on conflict (id) do update set
+          user_id = excluded.user_id,
+          daycare_id = excluded.daycare_id,
+          child_id = excluded.child_id,
+          status = 'active'
+      `.catch(() => undefined);
+      await sql`
+        delete from child_check_events where booking_id = ${"e2e-enrolled-leo"}
+      `.catch(() => undefined);
+      for (const followed of [homeCentreId, "e2e-qa-centre"]) {
+        await sql`
+          insert into saved_daycares (user_id, daycare_id) values (${userId}, ${followed})
+          on conflict do nothing
         `.catch(() => undefined);
       }
     }

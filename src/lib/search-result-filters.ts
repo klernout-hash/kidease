@@ -16,6 +16,7 @@ import { honestVacancy, listingAgeUnknown, splitSearchResults } from "./now-loop
 import { matchesParentListingFilters, parentSearchActive, parseParentListingSearch, type ParentListingSearch } from "./parent-listing.ts";
 import { licenceMatches, LICENCE_BUCKETS, type LicenceBucket } from "./phase1-search.ts";
 import { parsePioneerSearch, pioneerFiltersFrom, rowMatchesPioneer, type PioneerSearch } from "./pioneer-filters.ts";
+import { listingMatchesParentCategories, parseParentCategoryParam, type ParentCategoryKey } from "./parent-categories.ts";
 import { isSearchStart, type SearchStart } from "./search-start.ts";
 import { isClaimVerified } from "./trust.ts";
 import type { DaycareCard } from "./types.ts";
@@ -48,6 +49,8 @@ export type SearchResultFilters = {
   start?: SearchStart;
   licensedOnly?: boolean;
   topRatedOnly?: boolean;
+  /** Licence and program categories (`?tags=`). Registry or verified-owner facts only. */
+  tags?: ParentCategoryKey[];
 };
 
 const BOOLEAN_FILTERS = [
@@ -86,6 +89,7 @@ export function normalizeSearchResultFilters(value: unknown): SearchResultFilter
   out.needBy = typeof input.needBy === "string" && isIsoDate(input.needBy) ? input.needBy.trim() : undefined;
   out.name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
   out.start = isSearchStart(input.start) ? input.start : undefined;
+  out.tags = parseParentCategoryParam(input.tags);
   return out;
 }
 
@@ -164,6 +168,7 @@ export function filterSearchResults<T extends DaycareCard>(rows: readonly T[], s
     if ((filters.openings || pioneer.openings) && vacancy.kind !== "open") return false;
     if (filters.licensedOnly && !row.licenseNumber) return false;
     if (filters.topRatedOnly && row.topRated !== true) return false;
+    if (filters.tags?.length && !listingMatchesParentCategories(row, filters.tags)) return false;
     return true;
   });
   const age = selectedAges.length === 1 ? selectedAges[0] : isRailAge(filters.category ?? "") ? filters.category as RailAge : undefined;

@@ -610,7 +610,7 @@ export type UnifiedSettings = {
   digest: DigestMode;
 };
 
-export const DEFAULT_PARENT_QUIET = { start: "21:00", end: "08:00" };
+export const DEFAULT_PARENT_QUIET = { start: "21:00", end: "07:00" };
 export const DEFAULT_STAFF_QUIET = { start: "18:00", end: "07:00" };
 
 export function defaultUnifiedSettings(audience: UnifiedAudience, timeZone?: string | null): UnifiedSettings {

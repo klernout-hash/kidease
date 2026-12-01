@@ -59,7 +59,8 @@ export type PlatformKind =
   | "review"
   | "tour_request"
   | "waitlist_request"
-  | "lead_request";
+  | "lead_request"
+  | "reply_sla";
 
 export type ProviderJoinKind = "claim" | "signup" | "listing";
 
@@ -77,6 +78,14 @@ export type PlatformEvent = {
   authMethod?: string | null;
   actorRole?: AccountNotifyRole;
   detail?: string;
+  /**
+   * "digest": record the event for the daily admin digest only. No admin email,
+   * no on-call SMS, no actor confirmation. Used for per-message events (the
+   * blueprint: admin is not notified per message).
+   */
+  delivery?: "realtime" | "digest";
+  /** Overrides the stored link (used as a dedupe marker for SLA flags). */
+  listingUrl?: string;
 };
 
 export type LookupUser = {
@@ -152,6 +161,7 @@ function listingUrl(slug?: string) {
 }
 
 function eventLink(p: PlatformEvent) {
+  if (p.listingUrl) return p.listingUrl;
   const role = p.actorRole || accountRoleFromKind(p.kind);
   if (role && isAccountEventKind(p.kind)) return adminAccountDeepLink(appOrigin(), role);
   return listingUrl(p.slug);
@@ -597,6 +607,17 @@ export async function notifyPlatform(p: PlatformEvent) {
   await ensureEventsTable();
   const sql = await getSql();
   const id = nid("ev");
+  if (p.delivery === "digest") {
+    await sql
+      .query(
+        `insert into platform_events (
+      id, kind, daycare_name, slug, listing_url, email_to, email_status, detail
+    ) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [id, filled.kind, filled.daycareName ?? null, filled.slug ?? null, eventLink(filled), ADMIN_EMAIL, "digest", filled.detail ?? null],
+      )
+      .catch((e) => console.error("[platform_events]", e instanceof Error ? e.message : "insert failed"));
+    return { id, status: "digest", error: null };
+  }
   const persistDetail = account
     ? serializeAccountEventDetail({
         role,
@@ -726,23 +747,30 @@ export async function notifyThreadParty(p: {
   threadUrl: string;
   daycareName: string;
   aboutTestListing?: boolean;
+  /** Recipient's language for the greeting and button. French has its own; others use English. */
+  locale?: string | null;
 }) {
   const to = (p.to || "").trim();
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
     console.info("[kidease-thread] no recipient email — in-app notice only", p.daycareName, p.subject);
     return { status: "skipped" as const };
   }
-  const who = (p.name || "there").split(" ")[0] || "there";
+  const fr = String(p.locale || "").toLowerCase().startsWith("fr");
+  const chrome = fr
+    ? { hi: "Bonjour", there: "", open: "Ouvrir la conversation", bye: "À bientôt," }
+    : { hi: "Hi", there: "there", open: "Open thread", bye: "Talk soon," };
+  const who = (p.name || chrome.there).split(" ")[0] || chrome.there;
+  const greet = who ? `${chrome.hi} ${who},` : `${chrome.hi},`;
   const french = (p.previewFr || "").trim();
   const text = [
-    `Hi ${who},`,
+    greet,
     "",
     p.preview,
-    ...(french ? ["", french] : []),
+    ...(french && !fr ? ["", french] : []),
     "",
-    `Open the thread: ${p.threadUrl}`,
+    `${chrome.open}: ${p.threadUrl}`,
     "",
-    "Talk soon,",
+    chrome.bye,
     "KidEase",
   ].join("\n");
   const html = `<!doctype html>
@@ -752,11 +780,11 @@ export async function notifyThreadParty(p: {
     <tr><td style="padding:28px;">
       <p style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5c6578;">KidEase</p>
       <h1 style="margin:12px 0 0;font-size:24px;line-height:1.2;">${esc(p.subject)}</h1>
-      <p style="margin:16px 0 0;">Hi ${esc(who)},</p>
+      <p style="margin:16px 0 0;">${esc(greet)}</p>
       <p style="margin:16px 0 0;">${esc(p.preview)}</p>
-      ${french ? `<p style="margin:12px 0 0;">${esc(french)}</p>` : ""}
+      ${french && !fr ? `<p style="margin:12px 0 0;">${esc(french)}</p>` : ""}
       <p style="margin:24px 0 0;">
-        <a href="${esc(p.threadUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">Open thread</a>
+        <a href="${esc(p.threadUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">${esc(chrome.open)}</a>
       </p>
     </td></tr>
   </table>
@@ -767,7 +795,7 @@ export async function notifyThreadParty(p: {
       branded: brandedNotice({
         heading: p.subject,
         text,
-        cta: /^https:\/\//i.test(p.threadUrl) ? { label: "Open thread", href: p.threadUrl } : undefined,
+        cta: /^https:\/\//i.test(p.threadUrl) ? { label: chrome.open, href: p.threadUrl } : undefined,
       }),
     });
     return { status };
@@ -777,7 +805,11 @@ export async function notifyThreadParty(p: {
   }
 }
 
-/** Parent notice when a centre Sends a bill. Uses Resend/SendGrid when wired; otherwise logs. */
+/**
+ * Parent notice when a centre Sends a bill. Uses Resend/SendGrid when wired; otherwise logs.
+ * Recipient's own language (EN/FR), due date in local Canadian time with the
+ * zone, signed by the KidEase team.
+ */
 export async function notifyParentBill(p: {
   to?: string | null;
   parentName?: string | null;
@@ -786,37 +818,39 @@ export async function notifyParentBill(p: {
   period: string;
   dueAt?: string | null;
   payUrl: string;
+  locale?: "en" | "fr";
+  timeZone?: string | null;
 }) {
   const to = (p.to || "").trim();
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
     console.info("[kidease-bill] no parent email — in-app notice only", p.daycareName, p.amountLabel);
     return { status: "skipped" as const };
   }
-  const who = (p.parentName || "there").split(" ")[0] || "there";
-  const due = p.dueAt ? ` Due ${p.dueAt}.` : "";
-  const title = `New bill from ${p.daycareName}`;
-  const text = [
-    `Hi ${who},`,
-    "",
-    `${p.daycareName} sent you a bill for ${p.amountLabel} (${p.period}).${due}`,
-    "",
-    `Pay in KidEase: ${p.payUrl}`,
-    "",
-    "Talk soon,",
-    "Kyle",
-    "KidEase",
-  ].join("\n");
+  const { billMailCopy } = await import("@/lib/bill-mail-copy");
+  const letter = billMailCopy({
+    locale: p.locale === "fr" ? "fr" : "en",
+    parentName: p.parentName,
+    daycareName: p.daycareName,
+    amountLabel: p.amountLabel,
+    period: p.period,
+    dueAt: p.dueAt,
+    timeZone: p.timeZone,
+    payUrl: p.payUrl,
+  });
+  const title = letter.subject;
+  const text = letter.text;
   const html = `<!doctype html>
 <html><body style="font-family:Plus Jakarta Sans,Segoe UI,sans-serif;background:#f6f3ee;color:#1c2438;padding:24px;">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fffcf8;border:1px solid #e3ddd3;border-radius:16px;">
     <tr><td style="padding:28px;">
       <p style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5c6578;">KidEase</p>
-      <h1 style="margin:12px 0 0;font-size:24px;line-height:1.2;">New bill from ${esc(p.daycareName)}</h1>
-      <p style="margin:16px 0 0;">Hi ${esc(who)},</p>
-      <p style="margin:16px 0 0;">${esc(p.daycareName)} sent you a bill for <strong>${esc(p.amountLabel)}</strong> (${esc(p.period)}).${due ? ` ${esc(due.trim())}` : ""}</p>
+      <h1 style="margin:12px 0 0;font-size:24px;line-height:1.2;">${esc(letter.subject)}</h1>
+      <p style="margin:16px 0 0;">${esc(letter.greeting)}</p>
+      <p style="margin:16px 0 0;">${esc(letter.body)}${letter.due ? ` ${esc(letter.due)}` : ""}</p>
       <p style="margin:24px 0 0;">
-        <a href="${esc(p.payUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">Pay this bill</a>
+        <a href="${esc(p.payUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">${esc(letter.cta)}</a>
       </p>
+      <p style="margin:24px 0 0;">${esc(letter.signoff)}</p>
     </td></tr>
   </table>
 </body></html>`;
@@ -825,8 +859,10 @@ export async function notifyParentBill(p: {
       aboutTestListing: isAdminOnlyListing({ name: p.daycareName }),
       branded: brandedNotice({
         heading: title,
-        text,
-        cta: /^https:\/\//i.test(p.payUrl) ? { label: "Pay this bill", href: p.payUrl } : undefined,
+        text: [letter.greeting, "", `${letter.body}${letter.due ? ` ${letter.due}` : ""}`, "", letter.payLine].join("\n"),
+        signoff: letter.signoff,
+        locale: p.locale === "fr" ? "fr" : "en",
+        cta: /^https:\/\//i.test(p.payUrl) ? { label: letter.cta, href: p.payUrl } : undefined,
       }),
     });
     return { status };
@@ -949,7 +985,8 @@ export const submitPublicMessage = createServerFn({ method: "POST" })
         name: data.name,
         phone: data.phone,
         company: data.centre,
-        subject: title,
+        // GHL is the company CRM only: never the visitor's own typed words.
+        subject: data.kind === "contact" ? "Contact form" : title,
       });
     }
     return afterPublicAdminNotify({

@@ -70,6 +70,7 @@ import {
   ensureOwnerMembership,
   listAccessibleDaycareIds,
   loadCentreRole,
+  providerHealthDaycareIds,
 } from "@/lib/server/centre-access";
 import { centreCanMutateVacancies } from "@/lib/centre-roles";
 import { assertListingOperator } from "@/lib/server/listing-owner-access";
@@ -1014,8 +1015,56 @@ export const createSpotRequest = createServerFn({ method: "POST" })
       console.error("[kidease-mail] spot request notify failed", err);
     }
 
+    // Tier 2 (action needed): owner AND staff with the requests grant get the
+    // bell (lead projection), an email and a push, each in their OWN language.
+    try {
+      const { listCentreRecipients } = await import("@/lib/server/thread-access");
+      const { notifyThreadParty } = await import("@/lib/server/notify");
+      const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+      const people = await listCentreRecipients(sql, data.daycareId, {
+        area: "requests",
+        actorUserId: context.userId,
+        actorEmail: actor.email,
+      });
+      const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
+      await Promise.all(
+        people.map(async (person) => {
+          await notifyThreadParty({
+            to: person.email,
+            name: person.name,
+            subject: emailSubjectNewRequest(copy, person.locale),
+            preview: emailBodyNewRequest(copy, person.locale),
+            threadUrl: `${origin}/inbox/${cid}?view=centre&detail=1`,
+            daycareName: d.name,
+          }).catch(() => undefined);
+          if (person.userId) {
+            await dispatchCustomerAlert({
+              userId: person.userId,
+              category: "enquiry",
+              tier: 2,
+              actorUserId: context.userId,
+              locale: person.locale,
+              vars: { name: d.name },
+              href: `/inbox/${cid}?view=centre&detail=1`,
+              dedupeKey: `enquiry:booking:${bookingId}:${person.userId}`,
+              emailFallback: false,
+            }).catch(() => undefined);
+          }
+        }),
+      );
+    } catch (err) {
+      console.error("[kidease-lead] spot request centre notice skipped", err instanceof Error ? err.message : "failed");
+    }
+
     void import("@/lib/server/sms-notify")
-      .then((mod) => mod.notifyCentreSms({ daycareId: data.daycareId, body: parentRequestSms(d.name, locale) }))
+      .then((mod) =>
+        mod.notifyCentreSms({
+          daycareId: data.daycareId,
+          area: "requests",
+          actorUserId: context.userId,
+          body: (theirs) => parentRequestSms(d.name, theirs),
+        }),
+      )
       .catch(() => undefined);
 
     void import("@/lib/server/product-events")
@@ -1154,6 +1203,7 @@ export const getThread = createServerFn({ method: "GET" })
     }
     const booking = await sql<{
       id: string;
+      daycare_id: string;
       status: BookingStatus;
       child_id: string | null;
       child_name: string | null;
@@ -1167,7 +1217,7 @@ export const getThread = createServerFn({ method: "GET" })
       monthly_amount: number;
       payment_status: string | null;
     }>`
-      select b.id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
+      select b.id, b.daycare_id, b.status, b.child_id, ch.name as child_name, ch.birthdate, b.start_date, b.start_month,
              b.schedule, b.days, b.parent_note, b.parent_name, b.monthly_amount,
              (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status
       from bookings b
@@ -1189,6 +1239,10 @@ export const getThread = createServerFn({ method: "GET" })
         from children where id = ${b.child_id} limit 1
       `;
       if (kids[0]) child = mapChild(revealChildHealth(kids[0]));
+      if (child && access.role === "centre") {
+        const healthCentres = await providerHealthDaycareIds(sql, context.userId);
+        if (!healthCentres.includes(b.daycare_id)) child = hideHealthText(child);
+      }
     }
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
@@ -1614,12 +1668,15 @@ export const getProvider = createServerFn({ method: "GET" })
     const since = analyticsSinceDate(entitlements.analyticsDays);
     const weekSince = analyticsSinceDate(7);
     const viewer = await lookupUser(context.userId);
+    const demoIds = new Set(
+      owned.filter((row) => Number((row as DaycareRow & { is_demo?: number | null }).is_demo) === 1).map((row) => row.id),
+    );
     const listings = (
       await overlayDemandSnapshots(
         await overlayFeaturedCity(await overlayQuality(owned.map(mapDaycare))),
       )
     ).filter((d) =>
-      providerDeskListingVisible(d, {
+      providerDeskListingVisible({ ...d, isDemo: demoIds.has(d.id) }, {
         ownedByViewer: true,
         viewerEmail: viewer.email,
       }),
@@ -1719,7 +1776,10 @@ export const getProvider = createServerFn({ method: "GET" })
       order by b.created_at desc
       limit 40
     `;
+    const healthCentres = new Set(requests.length ? await providerHealthDaycareIds(sql, context.userId) : []);
     return {
+      /** The account this read is for (the desk checks it before using a server-render copy). */
+      viewerId: context.userId,
       listings,
       stats,
       subscription: {
@@ -1764,7 +1824,7 @@ export const getProvider = createServerFn({ method: "GET" })
         createdAt: String(b.created_at),
         paymentStatus: b.payment_status,
         birthdate: b.birthdate,
-        allergies: openHealth(b.allergies ?? ""),
+        allergies: healthCentres.has(b.daycare_id) ? openHealth(b.allergies ?? "") : "",
         epiPen: Boolean(b.epi_pen === true || b.epi_pen === 1 || b.epi_pen === "t" || b.epi_pen === "true"),
       })),
     };

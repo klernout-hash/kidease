@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SESSION_SETTLE_MS } from "@/lib/timeout";
 import { authClient, authEnabled, isLocallySignedOut, subscribeLocalAuth } from "./client";
 
@@ -28,6 +28,39 @@ export const DEV_USER: AppUser = {
   emailVerified: true,
   isDevFallback: true,
 };
+
+/**
+ * The signed-in account as the server saw it for this request (root
+ * beforeLoad → roleChrome.sessionUser). Only used while the browser's own
+ * session read is still in flight, so the first render (server HTML and
+ * hydration) already shows the desk instead of a skeleton. The browser's
+ * session always wins once it answers: signed out means signed out.
+ */
+const SsrSessionUserContext = createContext<AppUser | null>(null);
+
+/**
+ * Only the two desks use the server's account on the first render. Other
+ * pages keep waiting for the browser session, so their buttons still appear
+ * only once the page can respond to them.
+ */
+export function usesSsrSessionUser(pathname: string | null | undefined): boolean {
+  return /^(?:\/fr)?\/(?:parent|provider)(?:\/|$)/.test(pathname || "");
+}
+
+export function SsrSessionUserProvider({
+  user,
+  children,
+}: {
+  user: { id: string; name?: string | null; email?: string | null; image?: string | null; emailVerified?: boolean | null } | null | undefined;
+  children: ReactNode;
+}) {
+  const value = useMemo(
+    () => mapAuthUser(user),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user?.id, user?.name, user?.email, user?.image, user?.emailVerified],
+  );
+  return createElement(SsrSessionUserContext.Provider, { value }, children);
+}
 
 /** `useCurrentUserState()` result: the user plus the session-loading flag. */
 export type CurrentUserState = {
@@ -106,13 +139,15 @@ function mapAuthUser(
  */
 export function useSettledUser(timeoutMs = SESSION_SETTLE_MS): CurrentUserState {
   if (!authEnabled) return { user: DEV_USER, isPending: false };
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const ssrUser = useContext(SsrSessionUserContext);
   const { data, isPending } = authClient.useSession();
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const signedOut = useSyncExternalStore(subscribeLocalAuth, isLocallySignedOut, () => false);
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const [expired, setExpired] = useState(false);
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  const [lastUser, setLastUser] = useState<AppUser | null>(null);
+  const [seenUser, setLastUser] = useState<AppUser | null>(null);
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (!isPending) {
@@ -150,6 +185,8 @@ export function useSettledUser(timeoutMs = SESSION_SETTLE_MS): CurrentUserState 
   ]);
   if (signedOut) return { user: null, isPending: false };
   if (mapped) return { user: mapped, isPending: false };
+  // Last user this tab saw, else the account the server rendered for.
+  const lastUser = seenUser ?? ssrUser;
   if (isPending && !expired) return { user: lastUser, isPending: !lastUser };
   if (expired) return { user: lastUser, isPending: false };
   return { user: null, isPending: false };

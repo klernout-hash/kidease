@@ -121,6 +121,7 @@ async function fixture() {
     "@/lib/server/thread-access": {
       isCentreOwner: async (_sql, userId, daycareId) => userId === `owner-${daycareId}`,
       listCentreOwnerEmails: async () => [],
+      listCentreRecipients: async () => [],
     },
     "@/lib/threads": threads,
     "@/lib/tour-hold": holds,

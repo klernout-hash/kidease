@@ -20,7 +20,9 @@ import {
   type GhlIntakeAudience,
   type GhlIntakeTrigger,
 } from "./ghl-intake.ts";
+import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { isStoreReviewerEmail, logStoreReviewerSignupSkip } from "./reviewer-accounts.ts";
+import { ghlPayloadLeaks } from "./notification-routing.ts";
 import { runtimeProcessEnv, type EnvMap } from "./runtime-env.ts";
 
 export const GHL_API_BASE = "https://services.leadconnectorhq.com";
@@ -52,7 +54,7 @@ export const GHL_DEFAULT_PARENT_SIGNED_UP_STAGE_ID = "b219bee7-1593-4003-8798-d5
  */
 export const GHL_FORBIDDEN_APPROVED_STAGE_ID = "fd5410ec-da7b-48a7-8f34-32f3f58045c7";
 
-export type GhlApiSkipReason = "flag-off" | "no-api-token" | "no-email" | "reviewer-account";
+export type GhlApiSkipReason = "flag-off" | "no-api-token" | "no-email" | "reviewer-account" | "demo-account";
 
 export type GhlApiResult =
   | { ok: true; skipped: true; reason: GhlApiSkipReason }
@@ -233,6 +235,24 @@ function duplicateOpportunity(status: number, json: unknown): boolean {
   return /already|duplicate|exist/.test(text);
 }
 
+/**
+ * GHL is KidEase's company CRM only. Message content and child data never go
+ * there: any such key is dropped before the request leaves (defence in depth;
+ * no caller sends one today).
+ */
+export function ghlSafeBody(body: Record<string, unknown>): Record<string, unknown> {
+  if (!ghlPayloadLeaks(body).length) return body;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(body)) {
+    if (ghlPayloadLeaks({ [key]: null }).length) continue;
+    out[key] =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? ghlSafeBody(value as Record<string, unknown>)
+        : value;
+  }
+  return out;
+}
+
 export async function ghlRequest(input: {
   token: string;
   url: string;
@@ -254,7 +274,7 @@ export async function ghlRequest(input: {
           "Content-Type": "application/json",
           "User-Agent": GHL_API_USER_AGENT,
         },
-        body: input.body ? JSON.stringify(input.body) : undefined,
+        body: input.body ? JSON.stringify(ghlSafeBody(input.body)) : undefined,
         signal: AbortSignal.timeout(GHL_API_TIMEOUT_MS),
       });
       const json = await readJson(res);
@@ -311,6 +331,10 @@ export async function postGhlCrmSignup(input: {
     if (isStoreReviewerEmail(email) && !input.allowReviewer) {
       logStoreReviewerSignupSkip(ghlAudienceForTrigger(input.trigger), email);
       return { ok: true, skipped: true, reason: "reviewer-account" };
+    }
+    if (isDemoWorkspaceEmail(email)) {
+      input.onSkip?.("demo-account");
+      return { ok: true, skipped: true, reason: "demo-account" };
     }
     const fetchImpl = input.fetchImpl ?? fetch;
     const trigger = input.trigger;

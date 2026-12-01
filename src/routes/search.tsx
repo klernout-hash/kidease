@@ -1,4 +1,5 @@
 import { useSplitMap } from "@/lib/use-split-map";
+import { keepUnchangedRows } from "@/lib/stable-rows";
 import { useAppChannel } from "@/lib/use-app-channel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
@@ -17,6 +18,8 @@ import { ExploreFilterChips } from "@/components/explore-filter-chips";
 import { PioneerFilterRail } from "@/components/pioneer-filter-rail";
 import { InclusiveCareFilters } from "@/components/inclusive-care-filters";
 import { LicenceTypeFilters } from "@/components/licence-type-filters";
+import { ParentCategoryFilters } from "@/components/parent-category-filters";
+import { parentCategoryParam, parseParentCategoryParam, type ParentCategoryKey } from "@/lib/parent-categories";
 import { careKeysParam, parseCareKeys, type CareDetailKey } from "@/lib/inclusive-search";
 import { licenceFromSearch, type LicenceBucket } from "@/lib/phase1-search";
 import { CommuteDetourBar } from "@/components/commute-detour-bar";
@@ -270,6 +273,7 @@ export async function searchLoader({ location, abortController }: { location: { 
           diet: careKeysParam(parseCareKeys(searchRecord.diet)),
           name: searchRecord.name,
           licence: licenceFromSearch(searchRecord.licence),
+          tags: parseParentCategoryParam(searchRecord.tags),
         }),
       },
     };
@@ -337,6 +341,7 @@ export function searchValidateSearch(s: Record<string, unknown>) {
       subsidy?: "1";
       lang?: string;
       licence?: LicenceBucket;
+      tags?: string;
       km?: number;
     } = { ...fields, ...compactSearchRadius(s) };
     const city = typeof s.city === "string" ? s.city.trim().slice(0, 80) : "";
@@ -366,6 +371,8 @@ export function searchValidateSearch(s: Record<string, unknown>) {
     if (diet) out.diet = diet;
     const licence = licenceFromSearch(s.licence);
     if (licence) out.licence = licence;
+    const tags = parentCategoryParam(parseParentCategoryParam(s.tags));
+    if (tags) out.tags = tags;
     const parent = compactParentListingSearch(parseParentListingSearch(s));
     return { ...out, ...parent, ...parsePioneerSearch(s) };
 }
@@ -557,6 +564,7 @@ export function SearchScreen({
   useEffect(() => {
     setLicence(incoming.licence ?? null);
   }, [incoming.licence]);
+  const tagKeys = useMemo(() => parseParentCategoryParam(incoming.tags), [incoming.tags]);
   const [extended, setExtended] = useState(false);
   const [infantOnly, setInfantOnly] = useState(false);
   const [catchmentOnly, setCatchmentOnly] = useState(false);
@@ -829,6 +837,7 @@ export function SearchScreen({
     start: incoming.start, needBy, name: nameQuery,
     licensedOnly: boot.mobileSearchV2 && appChannel && licensedChip,
     topRatedOnly: boot.mobileSearchV2 && appChannel && topRatedChip,
+    tags: tagKeys,
   });
   const resultFiltersKey = JSON.stringify(resultFilters);
   const searchData = {
@@ -925,7 +934,9 @@ export function SearchScreen({
     const fresh = retryRequest?.pageKey === pageKey;
     const data = requestData.current;
     function apply(result: SearchPageResponse) {
-      setItems(result.items);
+      // Same rows as on screen (the usual revalidation after hydration) keep their
+      // objects, so the memoized result cards do not all render again.
+      setItems((rows) => keepUnchangedRows(rows, result.items));
       setNextPage(result.nextPage);
       setPageLimitReached(result.pageLimitReached);
       setResultTotal(result.total);
@@ -1154,7 +1165,17 @@ export function SearchScreen({
       live: liveSearchParam(liveOn),
       diet: dietParam || undefined,
       licence: incoming.licence,
+      tags: incoming.tags,
       page: page > 1 ? page : undefined,
+    });
+  }
+
+  function writeTags(next: ParentCategoryKey[]) {
+    void navigate({
+      search: {
+        ...listingPageSearch(1),
+        tags: parentCategoryParam(next),
+      },
     });
   }
 
@@ -1595,17 +1616,27 @@ export function SearchScreen({
   const shownList = gated ? split.primary : list;
   const resultCount = shownList.length + (gated ? split.ageUnknown.length : 0);
   const pooled = shownList;
-  const railItems = nameQuery.trim() ? orderNameMatches(pooled) : preferCompleteCards(pooled);
-  const visualItems = railItems.filter((row) => {
-    if (
-      selectedAges.length &&
-      !selectedAges.some((age) => matchesRailAge(row, age) || listingAgeUnknown(row))
-    ) {
-      return false;
-    }
-    if (openingsOn && honestVacancy(row).kind !== "open") return false;
-    return true;
-  });
+  // Perf (search TBT): the page re-renders on every store change; sort and filter
+  // the result rows only when the rows or the filters change.
+  const byName = Boolean(nameQuery.trim());
+  const railItems = useMemo(() => (byName ? orderNameMatches(pooled) : preferCompleteCards(pooled)), [byName, pooled]);
+  const agesKey = selectedAges.join(",");
+  const visualItems = useMemo(
+    () =>
+      railItems.filter((row) => {
+        if (
+          selectedAges.length &&
+          !selectedAges.some((age) => matchesRailAge(row, age) || listingAgeUnknown(row))
+        ) {
+          return false;
+        }
+        if (openingsOn && honestVacancy(row).kind !== "open") return false;
+        return true;
+      }),
+    // selectedAges is rebuilt each render; agesKey is its value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [railItems, agesKey, openingsOn],
+  );
   const showSearchEmpty =
     items !== null &&
     railItems.length === 0 &&
@@ -1718,6 +1749,7 @@ export function SearchScreen({
     pioneer: pioneerFilters,
     careKeys,
     licence,
+    tags: tagKeys,
   };
   // One chip per active filter; the Filters badge always equals the chip count.
   const activeFilters = searchActiveFilters(sheetFilterInput);
@@ -1744,6 +1776,7 @@ export function SearchScreen({
       void navigate({ search: (prev) => ({ ...prev, spoken: rest || undefined, page: undefined }) });
     } else if (item.kind === "diet") writeDiet(careKeys.filter((key) => key !== item.key));
     else if (item.kind === "licence") writeLicence(null);
+    else if (item.kind === "tag") writeTags(tagKeys.filter((key) => key !== item.value));
     else if (item.kind === "support") clearDeclaredFilters(["support"]);
   }
   function clearDeclaredFilters(kinds: Array<"support" | "diet"> = ["support", "diet"]) {
@@ -2053,6 +2086,7 @@ export function SearchScreen({
     </div>
     <InclusiveCareFilters locale={locale === "fr" ? "fr" : "en"} selected={careKeys} onChange={writeDiet} />
     <LicenceTypeFilters locale={locale === "fr" ? "fr" : "en"} selected={licence} onChange={writeLicence} />
+    <ParentCategoryFilters selected={tagKeys} onChange={writeTags} />
     </div>
   );
 

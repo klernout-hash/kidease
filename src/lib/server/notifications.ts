@@ -11,7 +11,8 @@ import { nid } from "@/lib/utils";
 import { isKidEaseOperatorEmail } from "@/lib/admin-email";
 import { lookupUser } from "@/lib/server/notify";
 import { isLeadKind } from "@/lib/lead-requests";
-import { OUTBOX_BELL_CATEGORIES, isAlertCategory, safeAlertHref } from "@/lib/alert-push";
+import { isAlertCategory, outboxRowInBell, safeAlertHref } from "@/lib/alert-push";
+import { allows, grantsForMember } from "@/lib/staff-permissions";
 import {
   claimNotificationHref,
   claimTitleKey,
@@ -19,6 +20,8 @@ import {
   inboxNotificationHref,
   isAllowedNotificationHref,
   isNotificationKind,
+  isoOrNull,
+  isoTime,
   isNotificationTitleKey,
   leadNotificationHref,
   leadTitleKey,
@@ -32,7 +35,25 @@ import {
 
 type Sql = Awaited<ReturnType<typeof getSql>>;
 
-const bellCategories = new Set<string>(OUTBOX_BELL_CATEGORIES);
+/**
+ * Centres where this login gets the bell for an area: owners always, staff and
+ * managers only with that grant (blueprint: owner AND named staff).
+ */
+async function centresForBell(sql: Sql, userId: string, area: "requests" | "messages"): Promise<Set<string>> {
+  const owned = await sql<{ daycare_id: string }>`
+    select daycare_id from provider_daycares where user_id = ${userId}
+  `.catch(() => [] as { daycare_id: string }[]);
+  const members = await sql<{ daycare_id: string; role: string; permission_preset: string | null; permissions: unknown }>`
+    select daycare_id, role, permission_preset, permissions
+    from centre_members where user_id = ${userId} and status = 'active'
+  `.catch(() => [] as { daycare_id: string; role: string; permission_preset: string | null; permissions: unknown }[]);
+  const ids = new Set(owned.map((row) => row.daycare_id));
+  for (const row of members) {
+    const grants = grantsForMember({ role: row.role, preset: row.permission_preset, permissions: row.permissions });
+    if (allows(grants, area, "view")) ids.add(row.daycare_id);
+  }
+  return ids;
+}
 
 async function ensureNotificationsTable(sql: Sql) {
   if (!import.meta.env.SSR) return;
@@ -46,13 +67,14 @@ async function projectFromLeads(sql: Sql, userId: string): Promise<ProjectedNoti
     kind: string;
     status: string;
     user_id: string;
+    daycare_id: string;
     conversation_id: string | null;
     daycare_name: string | null;
     created_at: string;
     updated_at: string;
     source_kind: string | null;
   }>`
-    select l.id, l.kind, l.status, l.user_id, l.conversation_id, d.name as daycare_name,
+    select l.id, l.kind, l.status, l.user_id, l.daycare_id, l.conversation_id, d.name as daycare_name,
            l.created_at, l.updated_at, l.source_kind
     from lead_requests l
     join daycares d on d.id = l.daycare_id
@@ -61,12 +83,18 @@ async function projectFromLeads(sql: Sql, userId: string): Promise<ProjectedNoti
          select 1 from provider_daycares p
          where p.user_id = ${userId} and p.daycare_id = l.daycare_id
        )
+       or exists (
+         select 1 from centre_members m
+         where m.user_id = ${userId} and m.daycare_id = l.daycare_id and m.status = 'active'
+       )
     order by l.updated_at desc
     limit 40
   `.catch(() => []);
+  const centres = rows.some((row) => row.user_id !== userId) ? await centresForBell(sql, userId, "requests") : new Set<string>();
 
   return rows.flatMap((row) => {
     const audience = row.user_id === userId ? ("parent" as const) : ("provider" as const);
+    if (audience === "provider" && !centres.has(row.daycare_id)) return [];
     if (audience === "parent" && (row.status === "requested" || row.status === "received")) return [];
     // projectFromTours covers the parent's own tour answers (accepted, declined, moved).
     if (audience === "parent" && row.source_kind === "tour_request") return [];
@@ -80,7 +108,7 @@ async function projectFromLeads(sql: Sql, userId: string): Promise<ProjectedNoti
       }),
       href: leadNotificationHref({ audience, conversationId: row.conversation_id }),
       sourceKey: notificationSourceKey(kind, row.id, `${audience}:${row.status}`),
-      createdAt: String(row.updated_at || row.created_at),
+      createdAt: isoTime(row.updated_at || row.created_at),
       daycareName: row.daycare_name,
       status: row.status,
     }];
@@ -118,7 +146,7 @@ async function projectFromTours(sql: Sql, userId: string): Promise<ProjectedNoti
     titleKey: "notifTourUpdated" as const,
     href: leadNotificationHref({ audience: "parent", conversationId: row.conversation_id }),
     sourceKey: notificationSourceKey("tour", row.id, `parent:${row.status}:${tourSlotKey(row.preferred_times)}`),
-    createdAt: String(row.responded_at || row.created_at),
+    createdAt: isoTime(row.responded_at || row.created_at),
     daycareName: row.daycare_name,
     status: row.status === "accepted" ? "confirmed" : row.status === "pending" ? "rescheduled" : row.status,
   }));
@@ -153,7 +181,7 @@ async function projectFromClaims(
     titleKey: claimTitleKey(row.status, "provider"),
     href: claimNotificationHref("provider"),
     sourceKey: notificationSourceKey("claim", row.id, row.status),
-    createdAt: String(row.reviewed_at || row.created_at),
+    createdAt: isoTime(row.reviewed_at || row.created_at),
     daycareName: row.daycare_name,
     status: row.status,
   }));
@@ -180,7 +208,7 @@ async function projectFromClaims(
       titleKey: "notifAdminClaim",
       href: claimNotificationHref("admin"),
       sourceKey: notificationSourceKey("admin_queue", row.id, row.status),
-      createdAt: String(row.created_at),
+      createdAt: isoTime(row.created_at),
       daycareName: row.daycare_name,
       status: row.status,
     });
@@ -196,8 +224,9 @@ async function projectFromInbox(sql: Sql, userId: string): Promise<ProjectedNoti
     created_at: string;
     read_at: string | null;
     parent_user_id: string;
+    daycare_id: string;
   }>`
-    select m.id, c.id as conversation_id, d.name, m.created_at,
+    select m.id, c.id as conversation_id, c.daycare_id, d.name, m.created_at,
            case when r.last_read_at >= m.created_at then r.last_read_at
                 else (
                   select max(n.read_at) from user_notifications n
@@ -217,19 +246,28 @@ async function projectFromInbox(sql: Sql, userId: string): Promise<ProjectedNoti
           select 1 from provider_daycares p
           where p.user_id = ${userId} and p.daycare_id = c.daycare_id
         )
+        or exists (
+          select 1 from centre_members cm
+          where cm.user_id = ${userId} and cm.daycare_id = c.daycare_id and cm.status = 'active'
+        )
       )
       and m.sender = case when c.user_id = ${userId} then 'provider' else 'parent' end
     order by m.created_at desc, m.id desc
     limit 60
   `.catch(() => []);
+  const centres = rows.some((row) => row.parent_user_id !== userId)
+    ? await centresForBell(sql, userId, "messages")
+    : new Set<string>();
 
-  return rows.map((row) => ({
+  return rows
+    .filter((row) => row.parent_user_id === userId || centres.has(row.daycare_id))
+    .map((row) => ({
     kind: "inbox",
     titleKey: "notifInbox",
     href: inboxNotificationHref(row.conversation_id, row.parent_user_id === userId ? "family" : "centre"),
     sourceKey: notificationSourceKey("inbox", "message", row.id),
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.name,
     status: null,
   }));
@@ -269,8 +307,8 @@ async function projectFromSearchAlerts(sql: Sql, userId: string): Promise<Projec
     titleKey: "notifSearchAlert",
     href: searchAlertHref(row.link_path),
     sourceKey: notificationSourceKey("search_alert", row.id),
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.title,
     status: row.read_at ? "read" : "unread",
   }));
@@ -299,6 +337,27 @@ async function projectFromPlatformSignups(sql: Sql, isAdmin: boolean): Promise<P
     .filter((row): row is ProjectedNotification => Boolean(row));
 }
 
+/** Admin queue: 48 h reply SLA breaches (blueprint). Not every message — only the breach. */
+async function projectFromReplySla(sql: Sql, isAdmin: boolean): Promise<ProjectedNotification[]> {
+  if (!isAdmin) return [];
+  const rows = await sql<{ id: string; daycare_name: string | null; created_at: string }>`
+    select id, daycare_name, created_at
+    from platform_events
+    where kind = 'reply_sla'
+    order by created_at desc
+    limit 20
+  `.catch(() => []);
+  return rows.map((row) => ({
+    kind: "admin_queue" as const,
+    titleKey: "notifReplyOverdue" as const,
+    href: "/admin",
+    sourceKey: notificationSourceKey("admin_queue", row.id, "reply_sla"),
+    createdAt: isoTime(row.created_at),
+    daycareName: row.daycare_name,
+    status: "reply_sla",
+  }));
+}
+
 function bellHref(raw: string): string {
   const safe = safeAlertHref(raw);
   if (safe.startsWith("/")) return safe.split("#")[0] || "/notifications";
@@ -314,18 +373,20 @@ async function projectFromAlertOutbox(sql: Sql, userId: string): Promise<Project
   const rows = await sql<{
     id: string;
     category: string;
+    dedupe_key: string | null;
     title: string;
     href: string;
-    sent_at: string;
+    sent_at: string | Date;
   }>`
-    select id, category, title, href, sent_at
+    select id, category, dedupe_key, title, href, coalesce(sent_at, created_at) as sent_at
     from notification_outbox
-    where user_id = ${userId} and sent_at is not null
-    order by sent_at desc
-    limit 20
+    where user_id = ${userId}
+    order by coalesce(sent_at, created_at) desc
+    limit 30
   `.catch(() => []);
+  // In-app always: a push held for quiet hours still shows in the bell now.
   return rows.flatMap((row) => {
-    if (!isAlertCategory(row.category) || !bellCategories.has(row.category)) return [];
+    if (!isAlertCategory(row.category) || !outboxRowInBell(row.category, row.dedupe_key)) return [];
     const href = bellHref(row.href);
     if (!isAllowedNotificationHref(href)) return [];
     return [
@@ -334,9 +395,45 @@ async function projectFromAlertOutbox(sql: Sql, userId: string): Promise<Project
         titleKey: "notifCustomerAlert" as const,
         href,
         sourceKey: notificationSourceKey("customer_alert", row.id, row.category),
-        createdAt: String(row.sent_at),
+        createdAt: isoTime(row.sent_at),
         daycareName: row.title,
         status: row.category,
+      },
+    ];
+  });
+}
+
+/**
+ * Provider and parent notices from the notification centre (child profile,
+ * withdrawal, change-request decisions, claim notices...). They used to live
+ * only on /parent/notifications; now they count in the bell on both desks.
+ */
+async function projectFromRoleInbox(sql: Sql, userId: string): Promise<ProjectedNotification[]> {
+  const rows = await sql<{
+    id: string;
+    title: string;
+    href: string;
+    created_at: string;
+    read_at: string | null;
+  }>`
+    select id, title, href, created_at, read_at
+    from role_inbox
+    where user_id = ${userId} and role in ('provider', 'parent')
+    order by created_at desc
+    limit 20
+  `.catch(() => []);
+  return rows.flatMap((row) => {
+    const href = isAllowedNotificationHref(row.href) ? row.href : "/notifications";
+    return [
+      {
+        kind: "customer_alert" as const,
+        titleKey: "notifCustomerAlert" as const,
+        href,
+        sourceKey: notificationSourceKey("customer_alert", row.id, "role_inbox"),
+        createdAt: isoTime(row.created_at),
+        readAt: isoOrNull(row.read_at),
+        daycareName: row.title,
+        status: "notice",
       },
     ];
   });
@@ -353,7 +450,9 @@ export async function projectUserNotifications(sql: Sql, userId: string): Promis
     projectFromInbox(sql, userId),
     projectFromSearchAlerts(sql, userId),
     projectFromPlatformSignups(sql, isAdmin),
+    projectFromReplySla(sql, isAdmin),
     projectFromAlertOutbox(sql, userId),
+    projectFromRoleInbox(sql, userId),
     import("./pipeline-notifications").then((m) => m.projectFromPipeline(sql, userId)).catch(() => []),
   ]);
   return batches.flat().filter((row) => isAllowedNotificationHref(row.href));
@@ -370,8 +469,8 @@ async function persistProjected(sql: Sql, userId: string, rows: ProjectedNotific
     source_key: row.sourceKey,
     daycare_name: row.daycareName ?? null,
     status: row.status ?? null,
-    created_at: row.createdAt,
-    read_at: row.readAt ?? null,
+    created_at: isoTime(row.createdAt),
+    read_at: isoOrNull(row.readAt),
   }));
   await sql`
     insert into user_notifications (
@@ -410,8 +509,8 @@ function mapRow(row: {
     titleKey: row.title_key,
     href: row.href,
     sourceKey: row.source_key,
-    createdAt: String(row.created_at),
-    readAt: row.read_at ? String(row.read_at) : null,
+    createdAt: isoTime(row.created_at),
+    readAt: isoOrNull(row.read_at),
     daycareName: row.daycare_name,
     status: row.status,
   };

@@ -13,6 +13,13 @@
   } catch {
     dark = false;
   }
+  // Dark mode is not finished: paint Light only and keep the saved choice
+  // (src/lib/theme.ts DARK_MODE_READY). Flip both together.
+  var DARK_READY = false;
+  if (!DARK_READY) {
+    pref = "light";
+    dark = false;
+  }
   var resolved = pref === "dark" || dark ? "dark" : "light";
   var r = document.documentElement;
   r.dataset.theme = pref;

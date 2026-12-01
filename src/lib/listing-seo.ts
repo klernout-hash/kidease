@@ -103,6 +103,11 @@ function feeProgramPhrase(src: ListingSeoSource, locale: ListingSeoLocale) {
       ? " Service de garde subventionné du Québec. Contribution réduite de 9,65 $ par jour en 2026."
       : " Quebec subsidized child care. The 2026 reduced contribution is $9.65 a day.";
   }
+  if (pill === "badgeReduced" && String(src.province || "").trim().toUpperCase() === "BC") {
+    return locale === "fr"
+      ? " Participe à l’Initiative de réduction des frais de garde (CCFRI) de la Colombie-Britannique. Ce n’est pas 10 $ par jour."
+      : " Takes part in British Columbia’s Child Care Fee Reduction Initiative (CCFRI). This is not $10 a day.";
+  }
   if (pill === "badgeReduced") {
     return locale === "fr"
       ? " Réduction territoriale des frais. 10 $ par jour est une moyenne ici, pas un plafond."

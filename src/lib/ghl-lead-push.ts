@@ -4,6 +4,7 @@
  * These leads never belong in a daycare's CRM.
  * scripts/ghl-lead-push.test.mjs loads this file in Node.
  */
+import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { isProtectedQaIdentity, isStoreReviewerEmail } from "./reviewer-accounts.ts";
 import type { EnvMap } from "./runtime-env.ts";
 
@@ -40,6 +41,8 @@ export type LeadPushInput = {
   company?: string | null;
   isTest?: boolean;
   testListing?: boolean;
+  /** Admin > Demo workspace account. Never sent to the CRM. */
+  isDemo?: boolean;
 };
 
 export type StoredLeadPush = {
@@ -235,6 +238,10 @@ export async function runLeadPush(
   if (!userId || !email) {
     deps.onSkip?.(userId ? "no-email" : "no-user-id");
     return { tookOver: false, reason: "no-email" };
+  }
+  if (input.isDemo === true || isDemoWorkspaceEmail(email)) {
+    deps.onSkip?.("demo-account");
+    return { tookOver: false, reason: "skipped", detail: "demo-account" };
   }
   const existing = await deps.loadRow(userId);
   if (!retryIsDue(existing, deps.now, deps.force === true)) {

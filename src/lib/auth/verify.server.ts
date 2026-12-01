@@ -48,6 +48,10 @@ export class UnauthorizedError extends Error {
 export type VerifiedUser = { id: string; email: string | null };
 
 export type VerifiedAuthSession = VerifiedUser & {
+  /** Public profile fields of the signed-in account (what /api/auth/get-session returns). */
+  name?: string | null;
+  image?: string | null;
+  emailVerified?: boolean;
   /** Public session identifier; unlike token this is not an authentication credential. */
   sessionId: string | null;
   expiresAtMs: number;
@@ -135,6 +139,9 @@ export async function getVerifiedAuthSession(
   return {
     id: session.user.id,
     email: session.user.email ?? null,
+    name: typeof session.user.name === "string" ? session.user.name : null,
+    image: typeof session.user.image === "string" ? session.user.image : null,
+    emailVerified: session.user.emailVerified === true,
     sessionId: typeof session.session?.id === "string" ? session.session.id : null,
     expiresAtMs: parseTimestampMs(session.session?.expiresAt),
     token,

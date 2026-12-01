@@ -23,7 +23,7 @@ import { nid } from "@/lib/utils";
 import { ClientInputError } from "@/lib/observe";
 import { lookupUser, notifyPlatform, notifyThreadParty } from "./notify";
 import {
-  listCentreOwnerEmails,
+  listCentreRecipients,
   markConversationRead,
   requireConversationWrite,
 } from "./thread-access";
@@ -31,18 +31,20 @@ import type { BookingStatus, Conversation, TourStatus } from "@/lib/types";
 import { openMessageBody, sealMessageBody } from "@/lib/message-crypto";
 import { viewAsActive } from "@/lib/view-as-active";
 
+/**
+ * Message mail in the reader's saved language: English or French copy, and for the
+ * other language packs a localized subject and lead line (src/lib/server/recipient-mail.ts).
+ */
 async function savedMessageLocale(
   sql: Awaited<ReturnType<typeof getSql>>,
   userId: string,
-): Promise<"en" | "fr"> {
-  const rows = await sql<{ locale: string | null }>`
-    select locale from profiles where user_id = ${userId} limit 1
-  `.catch(() => [] as Array<{ locale: string | null }>);
-  return String(rows[0]?.locale || "")
-    .toLowerCase()
-    .startsWith("fr")
-    ? "fr"
-    : "en";
+  centreName: string,
+): Promise<{ locale: string; subject: string; preview: string }> {
+  const { mailBaseLocale, packLine, savedLocale } = await import("./recipient-mail");
+  const locale = await savedLocale(sql, userId);
+  const base = customerAlertSummary({ kind: "message", centreName, locale: mailBaseLocale(locale) });
+  const line = await packLine(locale, "notifInbox", { name: centreName });
+  return { locale, subject: line ?? base.subject, preview: line ? `${line}\n\n${base.preview}` : base.preview };
 }
 
 export const listInbox = createServerFn({ method: "GET" })
@@ -459,27 +461,38 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
         }),
       )
       .catch(() => undefined);
+    // SMS is a heads-up only (no message text, no SMS bridge), in the recipient's
+    // own language, and never during quiet hours.
     if (sender === "parent") {
       void import("@/lib/server/sms-notify")
         .then((mod) =>
-          mod.notifyCentreSms({ daycareId: row.daycare_id, body: parentMessageSms(row.name) }),
+          mod.notifyCentreSms({
+            daycareId: row.daycare_id,
+            area: "messages",
+            actorUserId: context.userId,
+            body: (locale) => parentMessageSms(row.name, locale),
+          }),
         )
         .catch(() => undefined);
     } else {
       void import("@/lib/server/sms-notify")
         .then((mod) =>
-          mod.notifyConsentedUserSms({ userId: row.user_id, body: daycareReplySms(row.name) }),
+          mod.notifyConsentedUserSms({
+            userId: row.user_id,
+            actorUserId: context.userId,
+            body: (locale) => daycareReplySms(row.name, locale),
+          }),
         )
         .catch(() => undefined);
     }
 
+    // Admin is not notified per message (blueprint). The event is kept for the daily digest only.
     void notifyPlatform({
       kind: "chat",
+      delivery: "digest",
       title: sender === "parent" ? `Parent message: ${row.name}` : `Daycare message: ${row.name}`,
       daycareName: row.name,
       slug: row.slug,
-      actorName: actor.name,
-      actorEmail: actor.email,
       detail: "A message was sent. The note stays in the thread.",
     }).catch(() => undefined);
 
@@ -487,28 +500,36 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     const threadUrl = `${origin}/inbox/${row.id}`;
     const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
     if (sender === "parent") {
-      const owners = await listCentreOwnerEmails(sql, row.daycare_id);
+      // Owner AND staff with the messages grant: bell, email and push, same list.
+      const owners = await listCentreRecipients(sql, row.daycare_id, {
+        area: "messages",
+        actorUserId: context.userId,
+        actorEmail: actor.email,
+      });
       const extras = (row.contact_email || "").trim();
-      const recipients = [...owners];
+      const recipients: Array<{ email: string; name: string | null; userId?: string | null; locale?: "en" | "fr" }> = [
+        ...owners,
+      ];
       if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
         recipients.push({ email: extras, name: row.name });
       }
+      const { emailAllowed } = await import("./recipient-mail");
       for (const r of recipients) {
         if (sameMailbox(actor.email, r.email)) continue;
-        const centreLocale = r.userId ? await savedMessageLocale(sql, r.userId) : "en";
-        const centreMail = customerAlertSummary({
-          kind: "message",
-          centreName: row.name,
-          locale: centreLocale,
-        });
-        void notifyThreadParty({
-          to: r.email,
-          name: r.name,
-          subject: centreMail.subject,
-          preview: centreMail.preview,
-          threadUrl,
-          daycareName: row.name,
-        }).catch(() => undefined);
+        const centreMail = r.userId
+          ? await savedMessageLocale(sql, r.userId, row.name)
+          : { locale: r.locale ?? "en", ...customerAlertSummary({ kind: "message", centreName: row.name, locale: r.locale ?? "en" }) };
+        if (await emailAllowed(r.userId, "message")) {
+          void notifyThreadParty({
+            to: r.email,
+            name: r.name,
+            subject: centreMail.subject,
+            preview: centreMail.preview,
+            threadUrl,
+            daycareName: row.name,
+            locale: centreMail.locale,
+          }).catch(() => undefined);
+        }
         if (r.userId) {
           const alert = messageAlertFor({ senderId: context.userId, recipientId: r.userId });
           if (alert) {
@@ -525,6 +546,9 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
           void dispatchCustomerAlert({
             userId: r.userId,
             category: "message",
+            tier: 2,
+            actorUserId: context.userId,
+            locale: centreMail.locale === "fr" ? "fr" : "en",
             vars: { name: row.name },
             href: `/inbox/${row.id}?view=centre&detail=1`,
             dedupeKey: `message:${messageId}:${r.userId}`,
@@ -546,13 +570,9 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
         });
       }
       const parent = await lookupUser(row.user_id);
-      if (!sameMailbox(actor.email, parent.email)) {
-        const parentLocale = await savedMessageLocale(sql, row.user_id);
-        const parentMail = customerAlertSummary({
-          kind: "message",
-          centreName: row.name,
-          locale: parentLocale,
-        });
+      const { emailAllowed } = await import("./recipient-mail");
+      if (!sameMailbox(actor.email, parent.email) && (await emailAllowed(row.user_id, "message"))) {
+        const parentMail = await savedMessageLocale(sql, row.user_id, row.name);
         void notifyThreadParty({
           to: parent.email,
           name: parent.name,
@@ -560,11 +580,14 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
           preview: parentMail.preview,
           threadUrl,
           daycareName: row.name,
+          locale: parentMail.locale,
         }).catch(() => undefined);
       }
       void dispatchCustomerAlert({
         userId: row.user_id,
         category: "message",
+        tier: 2,
+        actorUserId: context.userId,
         vars: { name: row.name },
         href: `/inbox/${row.id}`,
         dedupeKey: `message:${messageId}:${row.user_id}`,

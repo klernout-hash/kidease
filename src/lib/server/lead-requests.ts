@@ -26,7 +26,7 @@ import { guestInfoUserId, normalizeInfoContact } from "@/lib/parent-listing";
 import { callerIsAdmin, callerMayUseAdminOnlyListing } from "@/lib/server/public-listing";
 import { lookupUser, notifyPlatform, notifyThreadParty } from "@/lib/server/notify";
 import { requireAdmin } from "@/lib/server/roles";
-import { listCentreOwnerEmails } from "@/lib/server/thread-access";
+import { listCentreRecipients } from "@/lib/server/thread-access";
 import { upsertDaycare } from "@/lib/server/seed";
 import { infoQuestionMail, leadReplyMail, spotRequestMail, tourRequestMail, waitlistRequestMail } from "@/lib/mail-copy";
 import { parentRequestSms } from "@/lib/sms-copy";
@@ -255,7 +255,11 @@ export async function recordLeadRequest(
       select name from daycares where id = ${input.daycareId} limit 1
     `.catch(() => [] as { name: string }[]);
     const noticeKind = kind === "tour" ? "tour" : "lead";
-    const owners = await listCentreOwnerEmails(sql, input.daycareId);
+    // Owner AND staff/managers with the requests grant; never the parent who asked.
+    const owners = await listCentreRecipients(sql, input.daycareId, {
+      area: "requests",
+      actorUserId: input.userId,
+    });
     for (const owner of owners) {
       if (!owner.userId || owner.userId === input.userId) continue;
       await saveParentInAppNotice(sql, {
@@ -328,19 +332,18 @@ async function notifyNewLead(
   if (!d) return;
   const actor = await lookupUser(input.userId);
   const parentName = (actor.name || "A parent").trim() || "A parent";
-  const localeRows = await sql<{ locale: string | null; locale_chosen: boolean | string | number | null }>`
-    select locale, locale_chosen from profiles where user_id = ${input.userId} limit 1
-  `.catch(() => [] as { locale: string | null; locale_chosen: boolean | string | number | null }[]);
-  const { savedFrLocale } = await import("@/lib/fr-ca");
-  const mailLocale = savedFrLocale(localeRows[0]);
-  const letter =
-    input.kind === "waitlist"
+  // Each centre recipient reads the alert in their OWN saved language, not the parent's.
+  const letterFor = (locale: "en" | "fr") => {
+    const mailLocale = locale === "fr" ? ("fr" as const) : undefined;
+    return input.kind === "waitlist"
       ? waitlistRequestMail(parentName, d.name, mailLocale)
       : input.kind === "spot_inquiry"
         ? spotRequestMail(parentName, d.name, null, mailLocale)
         : input.kind === "info"
           ? infoQuestionMail(parentName, d.name, mailLocale)
           : tourRequestMail(parentName, d.name, mailLocale);
+  };
+  const letter = letterFor("en");
   try {
     await notifyPlatform({
       kind: leadNotifyKind(input.kind),
@@ -360,29 +363,47 @@ async function notifyNewLead(
 
   const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
   const inboxUrl = `${origin}${DAYCARE_INBOX_HREF}`;
-  const owners = await listCentreOwnerEmails(sql, input.daycareId);
+  const owners = await listCentreRecipients(sql, input.daycareId, {
+    area: "requests",
+    actorUserId: input.userId,
+    actorEmail: actor.email,
+  });
   const extras = (d.contact_email || "").trim();
-  const recipients = [...owners];
-  if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
-    recipients.push({ email: extras, name: d.name });
+  const recipients: Array<{ email: string; name: string | null; userId?: string | null; locale: "en" | "fr" }> = [
+    ...owners,
+  ];
+  if (
+    extras &&
+    !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase()) &&
+    extras.toLowerCase() !== String(actor.email || "").trim().toLowerCase()
+  ) {
+    recipients.push({ email: extras, name: d.name, locale: (d.province || "").toUpperCase() === "QC" ? "fr" : "en" });
   }
   await Promise.all(
-    recipients.map((r) =>
-      notifyThreadParty({
+    recipients.map((r) => {
+      const mine = letterFor(r.locale);
+      return notifyThreadParty({
         to: r.email,
         name: r.name,
-        subject: letter.daycareSubject,
-        preview: letter.preview,
-        previewFr: letter.previewFr,
-        preheader: letter.preview,
+        subject: mine.daycareSubject,
+        preview: mine.preview,
+        previewFr: mine.previewFr,
+        preheader: mine.preview,
         threadUrl: inboxUrl,
         daycareName: d.name,
-      }).catch(() => undefined),
-    ),
+      }).catch(() => undefined);
+    }),
   );
   const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
   void import("@/lib/server/sms-notify")
-    .then((mod) => mod.notifyCentreSms({ daycareId: input.daycareId, body: parentRequestSms(d.name, mailLocale) }))
+    .then((mod) =>
+      mod.notifyCentreSms({
+        daycareId: input.daycareId,
+        area: "requests",
+        actorUserId: input.userId,
+        body: (locale) => parentRequestSms(d.name, locale),
+      }),
+    )
     .catch(() => undefined);
   await Promise.all(
     recipients.map((r) => {
@@ -390,10 +411,13 @@ async function notifyNewLead(
       return dispatchCustomerAlert({
         userId: r.userId,
         category: "enquiry",
+        tier: 2,
+        actorUserId: input.userId,
         vars: { name: d.name },
         href: DAYCARE_INBOX_HREF,
         dedupeKey: `enquiry:${input.leadId}:${r.userId}`,
         emailFallback: false,
+        locale: r.locale,
       });
     }),
   );

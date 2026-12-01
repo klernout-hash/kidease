@@ -15,6 +15,7 @@
  * This POST is the signup event. It does not send a stage field.
  */
 
+import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { isStoreReviewerEmail, logStoreReviewerSignupSkip } from "./reviewer-accounts.ts";
 import { runtimeProcessEnv, type EnvMap } from "./runtime-env.ts";
 
@@ -39,7 +40,7 @@ export type GhlSignupPayload = {
 };
 
 export type GhlIntakeResult =
-  | { ok: true; skipped: true; reason: "flag-off" | "no-webhook-url" | "reviewer-account" }
+  | { ok: true; skipped: true; reason: "flag-off" | "no-webhook-url" | "reviewer-account" | "demo-account" }
   | { ok: true; skipped: false; status: number }
   | { ok: false; error: string };
 
@@ -149,6 +150,7 @@ export async function postGhlSignupIntake(input: {
     logStoreReviewerSignupSkip(ghlAudienceForTrigger(input.trigger), input.email);
     return { ok: true, skipped: true, reason: "reviewer-account" };
   }
+  if (isDemoWorkspaceEmail(input.email)) return { ok: true, skipped: true, reason: "demo-account" };
   const env = readEnv(input.env);
   if (!ghlIntakeEnabled(env)) {
     input.onSkip?.("flag-off");

@@ -268,6 +268,38 @@ export async function daycareIdsForArea(
   return [...ids];
 }
 
+/**
+ * Centres where this person may read child health notes: owners, plus owner,
+ * manager, or staff members with the children view grant. Read-only logins
+ * never may. Empty when the provider email-code decision says to redact.
+ * Decide once per request and filter rows by this list.
+ */
+export async function providerHealthDaycareIds(sql: Sql, userId: string): Promise<string[]> {
+  const [owned, memberships] = await Promise.all([
+    listOwnedDaycareIds(sql, userId),
+    listMemberGrants(sql, userId),
+  ]);
+  const centres = new Set<string>(owned);
+  for (const row of memberships) {
+    const role = parseCentreMemberRole(row.role);
+    if (role !== "owner" && role !== "manager" && role !== "staff") continue;
+    const gate = decideStaffArea({
+      ownsTarget: false,
+      membership: row,
+      hasOtherCentre: false,
+      area: "children",
+      need: "view",
+    });
+    if (gate.ok) centres.add(row.daycareId);
+  }
+  if (!centres.size) return [];
+  const redact = await import("@/lib/server/second-factor")
+    .then((mod) => mod.healthAccessDecision(userId, "provider"))
+    .then((decision) => decision.redact)
+    .catch(() => true);
+  return redact ? [] : [...centres];
+}
+
 export async function explainBillsList(sql: Sql, userId: string) {
   const [owned, memberships, admin] = await Promise.all([
     listOwnedDaycareIds(sql, userId),

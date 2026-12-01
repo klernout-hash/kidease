@@ -1146,8 +1146,19 @@ export async function applyMandateEvent(
   `;
   const text = mandateEndedMessage(owner[0]?.locale === "fr" ? "fr" : "en");
   try {
-    const { sendPushNotification } = await import("./push.server");
-    await sendPushNotification({ userId, title: text.title, body: text.body, url: "/account?section=wallet" });
+    // Tier 2 through the alert path: 'billing' prefs, unsubscribe and the bell row apply.
+    const { dispatchCustomerAlert } = await import("./alert-dispatch");
+    await dispatchCustomerAlert({
+      userId,
+      category: "billing",
+      tier: 2,
+      billScope: "family_bill",
+      locale: owner[0]?.locale === "fr" ? "fr" : "en",
+      vars: { name: "KidEase", status: "mandate_ended" },
+      href: "/account?section=wallet",
+      dedupeKey: `bill:mandate:${row.mandateId}:${row.status}`,
+      emailFallback: false,
+    });
   } catch (err) {
     console.error("[kidease-connect] mandate notice skipped", err instanceof Error ? err.message : "failed");
   }
