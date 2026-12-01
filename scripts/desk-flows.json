@@ -141,10 +141,15 @@
         "type": "steps",
         "steps": [
           {
-            "goto": "/provider?desk=calendar"
+            "goto": "/provider?desk=listings"
           },
           {
-            "click": "button[aria-expanded]:has(svg.lucide-settings)"
+            "click": "[data-ke='host-listing-card']:has-text('E2E Centre')",
+            "optional": true
+          },
+          {
+            "click": "[data-ke='host-section-card'][data-section='ages']",
+            "optional": true
           },
           {
             "fill": "[data-ke='listing-spots'] input",
@@ -157,7 +162,7 @@
             "wait": 3000
           }
         ],
-        "note": "Calendar desk → settings → Spots: the listing form's open-spots fields (the live save path)."
+        "note": "Listings → E2E Centre → Ages and spots: the listing form's open-spots fields (the live save path)."
       },
       "observers": [
         {
