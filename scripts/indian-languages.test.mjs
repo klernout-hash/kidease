@@ -142,6 +142,22 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Assamese ships: offered, loaded lazily, and no longer pending", () => {
+  assert.equal(isShippedLocale("as"), true);
+  assert.equal(isExtraLocale("as"), true);
+  assert.equal(PENDING_LOCALES.includes("as"), false);
+  assert.equal(localeFromPreference("as"), "as");
+  assert.equal(localeTag("as"), "as-CA");
+  assert.equal(localeFromPreference(null), "en");
+  // Assamese letters ৰ (U+09F0) and ৱ (U+09F1), never Bengali র (U+09B0).
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/as.json"), "utf8"));
+  assert.equal(pack.app, "KidEase");
+  const values = Object.values(pack).join("\n");
+  assert.doesNotMatch(values, /\u09B0/);
+  assert.match(values, /\u09F0/);
+  assert.match(values, /\u09F1/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
@@ -149,8 +165,8 @@ test("a language is offered only with a complete pack and a chunk marker", () =>
     if (code === "en" || code === "fr") continue;
     assert.ok(EXTRA_LOCALES.includes(code), `${code} is offered, so it needs a pack loader`);
     assert.ok(existsSync(join(root, `src/lib/i18n/${code}.json`)), `${code} pack file`);
-    assert.match(extraCopy, new RegExp(`\\b${code}: \\(\\) => import\\("\\./i18n/${code}\\.json"`), `${code} loader`);
-    assert.match(markers, new RegExp(`\\b${code}: "`), `${code} chunk marker`);
+    assert.match(extraCopy, new RegExp(`(?:\\b|")${code}"?: \\(\\) => import\\("\\./i18n/${code}\\.json"`), `${code} loader`);
+    assert.match(markers, new RegExp(`(?:\\b|")${code}"?: "`), `${code} chunk marker`);
   }
   for (const code of EXTRA_LOCALES) assert.ok(isShippedLocale(code), `${code} has a pack but is not offered`);
 });

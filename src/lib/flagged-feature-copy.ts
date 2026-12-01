@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const asm: FeatureCopy = {
+  spotsTitle: "খালী আসন",
+  spotsLead: "এটা বয়সৰ গোটৰ বাবে কিমান আসন খালী আছে পোষ্ট কৰক। এই কেন্দ্ৰ ছেভ কৰা বা অপেক্ষা-তালিকাত যোগদান কৰা পৰিয়ালে আগৰে পৰা অন কৰা সতৰ্কবাণীৰ জৰিয়তে এই বিষয়ে জানিব পাৰে।",
+  spotsAge: "বয়সৰ গোট",
+  spotsCount: "খালী আসন",
+  spotsPost: "খালী আসন পোষ্ট কৰক",
+  spotsPosted: "খালী আসন ছেভ কৰা হ'ল।",
+  spotsOffer: "পৰৱৰ্তী পৰিয়ালক আগবঢ়াওক",
+  spotsOff: "বয়স অনুসৰি খালী আসন অফ আছে।",
+  infant: "কেঁচুৱা",
+  toddler: "সৰু শিশু",
+  preschool: "প্ৰাক-বিদ্যালয়",
+  centre: "কেন্দ্ৰ",
+  help: "সহায়",
+  checkTitle: "চেক ইন আৰু চেক আউট",
+  checkLead: "অহা বা লৈ যোৱাৰ সময় ছেভ কৰক। অভিভাৱকে আগতেই লৈ যাব পৰা লোকৰ নাম দিছে যদি, দুৱাৰমুখত থকা ব্যক্তিজন সেই তালিকাত থাকিব লাগিব।",
+  checkIn: "চেক ইন",
+  checkOut: "চেক আউট",
+  pickup: "লৈ যোৱা ব্যক্তি",
+  checkSaved: "ছেভ কৰা হ'ল।",
+  checkEmpty: "এই একাউণ্টত এতিয়ালৈকে কোনো নামভুক্ত শিশু নাই।",
+  checkHistory: "চেক-ইনৰ ইতিহাস",
+  checkHistoryLead: "এই কেন্দ্ৰই আপোনাৰ শিশুৰ বাবে ছেভ কৰা সময়।",
+  checkNone: "এতিয়ালৈকে কোনো চেক-ইন নাই।",
+  arrived: "আহি পালে",
+  left: "লৈ যোৱা হ'ল",
+  inboxNoThread: "এই অনুৰোধৰ এতিয়াও কোনো বাৰ্তালাপ নাই। অনুৰোধবোৰ খোলক।",
+  inboxSeeRequests: "অনুৰোধ চাওক",
+  taxTitle: "কৰৰ ৰচিদ",
+  taxLead: "KidEase-এ এবছৰৰ পৰিশোধিত বুলি চিহ্নিত বিলবোৰ যোগ কৰে। ই কোনো মাচুল নিজে বনাই নলয়।",
+  taxYear: "বছৰ",
+  taxEmpty: "এই বছৰৰ কোনো পৰিশোধিত বিল নাই।",
+  taxUnavailable: "আমি পৰিশোধিত বিলবোৰ পঢ়িব নোৱাৰিলোঁ। আকৌ চেষ্টা কৰক।",
+  taxTooMany: "ইয়াত মুঠ কৰিবলৈ পৰিশোধিত বিল বহুত বেছি।",
+  taxAmount: "KidEase-ত পৰিশোধিত",
+  taxPeriod: "সময়কাল",
+  taxBills: "পৰিশোধিত বিল",
+  taxChild: "শিশু",
+  taxChildMissing: "এই বিলবোৰত কোনো শিশুৰ নাম নাই।",
+  taxCentre: "কেন্দ্ৰ",
+  taxDownloadOntario: "অণ্টাৰিঅ'ৰ ৰচিদ ডাউনলোড কৰক",
+  taxDownloadFederal: "কেন্দ্ৰীয় ৰচিদ ডাউনলোড কৰক",
+  taxDownloadRl24: "কুইবেক RL-24 ডাউনলোড কৰক",
+  taxSaved: "ৰচিদ ডাউনলোড হ'ল।",
+  taxNone: "সেই ৰচিদ সাজু নহয়। কোনো পৰিশোধিত মুঠ নাই।",
+  taxNote: "খালী শাৰী মানে সেই তথ্য আমাৰ হাতত নাই। KidEase-এ কৰ ক্ৰেডিট নিৰ্ধাৰণ নকৰে।",
+  taxReceiptFor: "যাৰ বাবে ৰচিদ",
+  taxDays: "ৰেকৰ্ডত থকা যতনৰ দিন",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, "as": asm };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
