@@ -29,6 +29,7 @@ import {
 } from "./thread-access";
 import type { BookingStatus, Conversation, TourStatus } from "@/lib/types";
 import { openMessageBody, sealMessageBody } from "@/lib/message-crypto";
+import { viewAsActive } from "@/lib/view-as-active";
 
 async function savedMessageLocale(
   sql: Awaited<ReturnType<typeof getSql>>,
@@ -278,8 +279,7 @@ export const listInbox = createServerFn({ method: "GET" })
 
     const messageCentres = await messageCentresLoad;
     // Admin "view as" never shows message text.
-    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
-    const viewAsHidden = isViewAsReadOnly();
+    const viewAsHidden = viewAsActive();
     const out: Conversation[] = [];
     const now = Date.now();
     for (const r of rows) {

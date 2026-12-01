@@ -80,6 +80,7 @@ import {
   resolveCreateListingDuplicate,
 } from "@/lib/listing-identity";
 import { messageRowsToSeal, openMessageBody, sealMessageBody } from "@/lib/message-crypto";
+import { viewAsActive } from "@/lib/view-as-active";
 
 async function ensureProfile(sql: Awaited<ReturnType<typeof getSql>>, userId: string) {
   const inserted = await sql<{ user_id: string }>`
@@ -1066,8 +1067,7 @@ export const listInbox = createServerFn({ method: "GET" })
       where c.user_id = ${home.dataUserId}
       order by c.last_at desc
     `;
-    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
-    const viewAsHidden = isViewAsReadOnly();
+    const viewAsHidden = viewAsActive();
     const out: Conversation[] = [];
     for (const r of rows) {
       const last = await sql<{ body: string }>`
@@ -1127,8 +1127,7 @@ export const getThread = createServerFn({ method: "GET" })
     `;
     // Admin "view as" is read-only and never shows message text. Admin reads a thread only
     // through the reported-thread path below, which is audit-logged.
-    const { isViewAsReadOnly } = await import("@/lib/view-as-public");
-    const viewAsHidden = isViewAsReadOnly();
+    const viewAsHidden = viewAsActive();
     if (viewAsHidden) {
       /* No lazy seal and no bodies while viewing as someone. */
     } else if (access.role === "admin") {
