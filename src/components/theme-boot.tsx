@@ -26,7 +26,19 @@ export function ThemeBoot() {
   }, []);
 
   useEffect(() => {
+    // The native status bar can miss the first call while the bridge starts, which
+    // left white icons on the light page (Android 12/14/15). Paint again shortly
+    // after, and whenever the app comes back to the front. No-op on the web.
     void paintStatusBar(resolvedTheme);
+    const timers = [400, 1500].map((ms) => window.setTimeout(() => void paintStatusBar(resolvedTheme), ms));
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void paintStatusBar(resolvedTheme);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [resolvedTheme]);
 
   useEffect(() => {

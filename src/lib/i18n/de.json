@@ -3834,5 +3834,11 @@
   "menuEarningsNoneThisMonth": "Diesen Monat noch keine bezahlten Rechnungen",
   "staffWelcome": "Willkommen",
   "staffWelcomeName": "Willkommen, {name}",
-  "staffBadge": "Personal"
+  "staffBadge": "Personal",
+  "parentHelloName": "Hallo {name}",
+  "parentFindCareFor": "Finden Sie eine Betreuung, die {name} lieben wird.",
+  "parentHomeDefaultTitle": "Ihr KidEase-Elternbereich",
+  "webviewUpdateTitle": "Bitte Android System WebView aktualisieren",
+  "webviewUpdateBody": "KidEase braucht auf diesem Telefon eine neuere Version von Android System WebView. Aktualisieren Sie sie im Play Store und öffnen Sie KidEase dann erneut.",
+  "webviewUpdateAction": "Im Play Store aktualisieren"
 }

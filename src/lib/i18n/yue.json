@@ -3834,5 +3834,11 @@
   "menuEarningsNoneThisMonth": "今個月暫時未有已付帳單",
   "staffWelcome": "歡迎",
   "staffWelcomeName": "歡迎，{name}",
-  "staffBadge": "職員"
+  "staffBadge": "職員",
+  "parentHelloName": "你好，{name}",
+  "parentFindCareFor": "搵一間{name}會鍾意嘅託兒中心。",
+  "parentHomeDefaultTitle": "你嘅 KidEase 家長主頁",
+  "webviewUpdateTitle": "請更新 Android System WebView",
+  "webviewUpdateBody": "KidEase 需要喺呢部手機用較新版本嘅 Android System WebView。請喺 Play 商店更新，然後再開 KidEase。",
+  "webviewUpdateAction": "喺 Play 商店更新"
 }

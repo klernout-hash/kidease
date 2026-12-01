@@ -780,6 +780,7 @@ export function ProviderPage() {
                 onChanged={() => void load()}
                 onOpenDesk={(next) => setDesk(next)}
                 quietSetup={hostToday}
+                owner={centreOwner && !staffDesk}
               />
             </>
           ) : null}
@@ -882,6 +883,7 @@ export function ProviderPage() {
           onChanged={() => void load()}
           onOpenDesk={(next) => setDesk(next)}
           quietSetup={hostToday}
+          owner={centreOwner && !staffDesk}
         />
         <FamilyEmailPreview centreName={listings[0]?.name || ""} />
         </>

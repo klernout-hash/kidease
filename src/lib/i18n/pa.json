@@ -3834,5 +3834,11 @@
   "menuEarningsNoneThisMonth": "ਇਸ ਮਹੀਨੇ ਅਜੇ ਕੋਈ ਭੁਗਤਾਨ ਨਹੀਂ",
   "staffWelcome": "ਜੀ ਆਇਆਂ ਨੂੰ",
   "staffWelcomeName": "ਜੀ ਆਇਆਂ ਨੂੰ, {name}",
-  "staffBadge": "ਸਟਾਫ਼"
+  "staffBadge": "ਸਟਾਫ਼",
+  "parentHelloName": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name}",
+  "parentFindCareFor": "ਅਜਿਹੀ ਦੇਖਭਾਲ ਲੱਭੋ ਜੋ {name} ਨੂੰ ਪਸੰਦ ਆਵੇ।",
+  "parentHomeDefaultTitle": "ਤੁਹਾਡਾ KidEase ਮਾਪੇ ਘਰ",
+  "webviewUpdateTitle": "ਕਿਰਪਾ ਕਰਕੇ Android System WebView ਅੱਪਡੇਟ ਕਰੋ",
+  "webviewUpdateBody": "KidEase ਨੂੰ ਇਸ ਫ਼ੋਨ ’ਤੇ Android System WebView ਦੇ ਨਵੇਂ ਵਰਜਨ ਦੀ ਲੋੜ ਹੈ। ਇਸਨੂੰ Play Store ਤੋਂ ਅੱਪਡੇਟ ਕਰੋ, ਫਿਰ KidEase ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+  "webviewUpdateAction": "Play Store ਵਿੱਚ ਅੱਪਡੇਟ ਕਰੋ"
 }

@@ -27,7 +27,7 @@ test("every desk header carries the Menu button, top right, at every width", () 
   assert.doesNotMatch(header, /hidden[^"]*"[^>]*DeskMenuButton/);
   const shell = read("src/components/shell.tsx");
   // Desk shell (guest, parent, staff, daycare, admin, government): the header chrome is always rendered.
-  assert.match(shell, /<DeskWorkHeader \/>\s*<div data-ke="desk-guest-header">\s*<DeskHeaderChrome/);
+  assert.match(shell, /<DeskWorkHeader \/>\s*<div data-ke="desk-guest-header"[^>]*>\s*<DeskHeaderChrome/);
   // /menu and /verify-2fa headers use the same chrome.
   assert.equal((shell.match(/<DeskHeaderChrome /g) || []).length, 3);
   assert.match(read("src/components/shell-lite.tsx"), /<DeskHeaderChrome /);

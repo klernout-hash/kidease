@@ -288,8 +288,19 @@ export async function paintStatusBar(resolved?: "light" | "dark"): Promise<void>
     const dark =
       resolved === "dark" ||
       (resolved !== "light" && document.documentElement.dataset.resolvedTheme === "dark");
+    // Style.Dark means dark icons, for a light page; Style.Light is light icons on dark.
     await StatusBar.setStyle({ style: dark ? Style.Light : Style.Dark });
-    await StatusBar.setBackgroundColor({ color: dark ? "#101218" : "#f7f7f8" });
+  } catch {
+    /* plugin not ready yet: ThemeBoot paints again */
+  }
+  try {
+    const { StatusBar } = await import("@capacitor/status-bar");
+    const dark =
+      resolved === "dark" ||
+      (resolved !== "light" && document.documentElement.dataset.resolvedTheme === "dark");
+    // Separate call: Android 15 edge-to-edge rejects a background colour, and that
+    // must not undo the icon style above.
+    await StatusBar.setBackgroundColor({ color: dark ? "#161b26" : "#f6f8fd" });
   } catch {
     /* ios/android variant */
   }

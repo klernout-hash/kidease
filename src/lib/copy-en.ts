@@ -4059,6 +4059,12 @@ export const en = {
     staffWelcome: "Welcome",
     staffWelcomeName: "Welcome, {name}",
     staffBadge: "Staff",
+    parentHelloName: "Hi {name}",
+    parentFindCareFor: "Find care {name} will love.",
+    parentHomeDefaultTitle: "Your KidEase parent home",
+    webviewUpdateTitle: "Please update Android System WebView",
+    webviewUpdateBody: "KidEase needs a newer version of Android System WebView on this phone. Update it from the Play Store, then open KidEase again.",
+    webviewUpdateAction: "Update in the Play Store",
 } as const;
 
 export type CopyKey = keyof typeof en;

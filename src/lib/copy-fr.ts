@@ -4074,4 +4074,10 @@ export const fr = {
     staffWelcome: "Bienvenue",
     staffWelcomeName: "Bienvenue, {name}",
     staffBadge: "Personnel",
+    parentHelloName: "Bonjour {name}",
+    parentFindCareFor: "Trouvez une garde que {name} va aimer.",
+    parentHomeDefaultTitle: "Votre espace parent KidEase",
+    webviewUpdateTitle: "Veuillez mettre à jour Android System WebView",
+    webviewUpdateBody: "KidEase a besoin d’une version plus récente d’Android System WebView sur ce téléphone. Mettez-la à jour dans le Play Store, puis rouvrez KidEase.",
+    webviewUpdateAction: "Mettre à jour dans le Play Store",
 } as const satisfies Record<CopyKey, string>;

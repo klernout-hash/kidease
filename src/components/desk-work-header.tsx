@@ -14,6 +14,11 @@ function placeholderFor(role: string, path: string, fr: boolean): string {
   return fr ? "Chercher familles, personnel, visites" : "Search families, staff, tours";
 }
 
+/** Roles whose desk uses the work header (switcher, search, bell). */
+export function workDeskRole(role: string | null | undefined): boolean {
+  return role === "provider" || role === "admin" || role === "government" || role === "support";
+}
+
 /** iPad and landscape header for daycare, admin, and government desks. */
 export function DeskWorkHeader() {
   const chrome = useRoleChrome();
@@ -35,7 +40,7 @@ export function DeskWorkHeader() {
       /* private mode */
     }
   }, [work.label, role]);
-  if (role !== "provider" && role !== "admin" && role !== "government" && role !== "support") return null;
+  if (!workDeskRole(role)) return null;
   const path = `${stripLocalePrefix(pathname)}${search || ""}`;
   const fallback = role === "government" ? "Government desk" : role === "admin" || role === "support" ? "Admin desk" : "Daycare desk";
   const label = work.label || lastLabel || fallback;

@@ -3834,5 +3834,11 @@
   "menuEarningsNoneThisMonth": "لا توجد فواتير مدفوعة هذا الشهر بعد",
   "staffWelcome": "مرحبًا",
   "staffWelcomeName": "مرحبًا، {name}",
-  "staffBadge": "الموظفون"
+  "staffBadge": "الموظفون",
+  "parentHelloName": "مرحبًا {name}",
+  "parentFindCareFor": "اعثر على رعاية سيحبها {name}.",
+  "parentHomeDefaultTitle": "مساحة الوالدين في KidEase",
+  "webviewUpdateTitle": "يُرجى تحديث Android System WebView",
+  "webviewUpdateBody": "يحتاج KidEase إلى إصدار أحدث من Android System WebView على هذا الهاتف. حدّثه من متجر Play ثم افتح KidEase مرة أخرى.",
+  "webviewUpdateAction": "التحديث في متجر Play"
 }

@@ -112,7 +112,9 @@
           if (nonce) { style.setAttribute("nonce", nonce); try { style.nonce = nonce; } catch (e) { /* read-only in old engines */ } }
           style.setAttribute("data-ke-legacy-css", "");
           style.textContent = flatten(css);
-          if (link.parentNode) link.parentNode.insertBefore(style, link.nextSibling);
+          // Append at the very end of <head>. A node slipped between React's own head
+          // tags shifted hydration matching and threw React error #418 on WebView 91.
+          (document.head || document.documentElement).appendChild(style);
         }).catch(function () {});
       });
     };

@@ -13,6 +13,7 @@ import { pathLocale } from "@/lib/locale-path";
 import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-choice";
 import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channel-request";
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
+import { oldWebViewGuardScript } from "@/lib/old-webview-guard";
 import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { useCopy } from "@/lib/use-copy";
@@ -333,7 +334,7 @@ function RootDocument() {
   const posthogErrors = Route.useRouteContext({ select: (s) => Boolean(s.posthogErrors) });
   const airbnbUi = Route.useRouteContext({ select: (s) => s.airbnbUi === true });
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const deskShell = isDeskShellPath(pathname);
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
@@ -353,8 +354,18 @@ function RootDocument() {
       suppressHydrationWarning
     >
       <head>
+        {/* Very first: an engine too old to parse the bundle (Android 9 WebView 69) gets an update screen. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: oldWebViewGuardScript({
+              title: t("webviewUpdateTitle"),
+              body: t("webviewUpdateBody"),
+              action: t("webviewUpdateAction"),
+            }),
+          }}
+        />
         {/* First: shims for old engines (Fire OS / Chrome 91 WebView). */}
-        <script src="/legacy-boot.js?v=1" />
+        <script src="/legacy-boot.js?v=2" />
         <script
           data-ke-style-nonce=""
           dangerouslySetInnerHTML={{ __html: STYLE_NONCE_BOOT }}

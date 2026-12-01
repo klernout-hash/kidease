@@ -3834,5 +3834,11 @@
   "menuEarningsNoneThisMonth": "Wala pang bayad na bill ngayong buwan",
   "staffWelcome": "Maligayang pagdating",
   "staffWelcomeName": "Maligayang pagdating, {name}",
-  "staffBadge": "Staff"
+  "staffBadge": "Staff",
+  "parentHelloName": "Hi {name}",
+  "parentFindCareFor": "Maghanap ng pangangalagang magugustuhan ni {name}.",
+  "parentHomeDefaultTitle": "Ang iyong KidEase parent home",
+  "webviewUpdateTitle": "Paki-update ang Android System WebView",
+  "webviewUpdateBody": "Kailangan ng KidEase ang mas bagong Android System WebView sa teleponong ito. I-update ito sa Play Store, saka buksan muli ang KidEase.",
+  "webviewUpdateAction": "I-update sa Play Store"
 }

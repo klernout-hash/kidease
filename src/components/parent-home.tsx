@@ -355,17 +355,11 @@ export function ParentHome({
       <div>
         {parentFirst ? (
           <p className="ke-desk-eyebrow" data-ke="parent-hello">
-            {fr ? `Bonjour ${parentFirst}` : `Hi ${parentFirst}`}
+            {withName(t("parentHelloName"), parentFirst)}
           </p>
         ) : null}
         <h1 className="ke-desk-title" data-ke="parent-home-title">
-          {childFirst
-            ? fr
-              ? `Trouvez une garde que ${childFirst} va aimer.`
-              : `Find care ${childFirst} will love.`
-            : fr
-              ? "Votre espace parent KidEase"
-              : "Your KidEase parent home"}
+          {childFirst ? withName(t("parentFindCareFor"), childFirst) : t("parentHomeDefaultTitle")}
         </h1>
         {explore ? null : (
         <p className="mt-2 text-sm text-muted">
@@ -437,5 +431,18 @@ export function ParentHome({
         ))
       )}
     </div>
+  );
+}
+
+/** Fills {name} with the child's or parent's first name, isolated so RTL punctuation stays put. */
+function withName(template: string, name: string): ReactNode {
+  const at = template.indexOf("{name}");
+  if (at < 0) return template;
+  return (
+    <>
+      {template.slice(0, at)}
+      <bdi>{name}</bdi>
+      {template.slice(at + "{name}".length)}
+    </>
   );
 }
