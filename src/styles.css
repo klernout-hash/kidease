@@ -5349,6 +5349,15 @@ html[data-desk="1"]:not([lang^="en"]) [data-ke="app-tab"] > span:last-child {
   max-width: 100%;
   text-align: center;
 }
+/* UI part 4 (iOS). Menu: "Compliance and funding" lines up with "Your centre"
+   and the other group headings (no extra inset, same top gap). */
+.ke-phone-cats [data-ke="owner-compliance-menu"] {
+  margin-top: 0;
+}
+.ke-phone-cats [data-ke="owner-compliance-menu"] > h2 {
+  padding: 0;
+}
+
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;

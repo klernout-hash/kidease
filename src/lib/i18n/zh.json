@@ -3826,6 +3826,7 @@
   "navTours": "参观",
   "exploreHeadline": "查找您附近的持证托儿中心。",
   "exploreEyebrow": "家庭免费使用",
+  "exploreEyebrowIn": "{city}的家庭免费使用",
   "deskSpotsOpenIn": "{city}的空位",
   "deskSpotsLicensedIn": "{city}的持牌托儿中心",
   "deskSpotsLicensed": "持牌托儿中心",

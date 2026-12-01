@@ -65,7 +65,7 @@ class KidEaseBridgeViewController: CAPBridgeViewController {
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                     guard let self, self.pathMonitor.currentPath.status != .satisfied else { return }
-                    self.showOfflinePage()
+                    self.confirmOffline()
                 }
             }
         }
@@ -91,21 +91,31 @@ class KidEaseBridgeViewController: CAPBridgeViewController {
             scheduleOfflineCheck(after: 8)
             return
         }
-        if pathMonitor.currentPath.status == .satisfied {
-            // Online but slow. Ask the site before calling it offline.
-            probeSite { [weak self] reachable in
-                guard let self else { return }
-                if reachable && self.offlineWaits < 3 {
-                    self.offlineWaits += 1
-                    if self.offlineWaits == 2 { self.loadLiveSite() }
-                    self.scheduleOfflineCheck(after: 10)
-                } else if !reachable {
-                    self.showOfflinePage()
+        // Online but slow, or a path report that is not settled yet (iPad cold
+        // start). Ask the site before calling it offline.
+        confirmOffline()
+    }
+
+    /// The offline page shows only after the site fails to answer three times
+    /// in a row (first try plus two retries). Any HTTP answer, even an error
+    /// status, means the network works, so it never shows for one.
+    private func confirmOffline(attempt: Int = 0) {
+        if showingOffline || remotePageReady { return }
+        probeSite { [weak self] reachable in
+            guard let self, !self.showingOffline, !self.remotePageReady else { return }
+            if reachable {
+                guard self.offlineWaits < 3 else { return }
+                self.offlineWaits += 1
+                if self.offlineWaits == 2 || !self.remotePageStarted { self.loadLiveSite() }
+                self.scheduleOfflineCheck(after: 10)
+            } else if attempt < 2 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                    self?.confirmOffline(attempt: attempt + 1)
                 }
+            } else {
+                self.showOfflinePage()
             }
-            return
         }
-        showOfflinePage()
     }
 
     /// Any HTTP answer from kidease.ca means the network works.

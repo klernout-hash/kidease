@@ -3826,6 +3826,7 @@
   "navTours": "Visitas",
   "exploreHeadline": "Encuentra guarderías con licencia cerca de ti.",
   "exploreEyebrow": "Gratis para las familias",
+  "exploreEyebrowIn": "Gratis para las familias en {city}",
   "deskSpotsOpenIn": "Cupos en {city}",
   "deskSpotsLicensedIn": "Guarderías con licencia en {city}",
   "deskSpotsLicensed": "Guarderías con licencia",

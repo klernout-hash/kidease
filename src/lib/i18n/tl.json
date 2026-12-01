@@ -3826,6 +3826,7 @@
   "navTours": "Mga pagbisita",
   "exploreHeadline": "Maghanap ng lisensyadong daycare malapit sa iyo.",
   "exploreEyebrow": "Libre para sa mga pamilya",
+  "exploreEyebrowIn": "Libre para sa mga pamilya sa {city}",
   "deskSpotsOpenIn": "Bakanteng slot sa {city}",
   "deskSpotsLicensedIn": "Mga lisensyadong daycare sa {city}",
   "deskSpotsLicensed": "Mga lisensyadong daycare",

@@ -161,6 +161,15 @@ function isNetworkFailure(error) {
   return error instanceof TypeError || error.name === "TypeError";
 }
 
+function fetchDocument(request, tries) {
+  return fetch(request, { cache: "no-store" }).catch((error) => {
+    if (tries >= 2 || !isNetworkFailure(error)) return Promise.reject(error);
+    return new Promise((resolve) => setTimeout(resolve, 800 * (tries + 1))).then(() =>
+      fetchDocument(request, tries + 1),
+    );
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -168,8 +177,11 @@ self.addEventListener("fetch", (event) => {
   if (!sameOrigin(url)) return;
   // Do not cache HTML. Offline only when the network itself fails.
   if (isDocument(request)) {
+    // A cold start can fail the first request while the network wakes up, so
+    // a network failure is retried twice (0.8 s, then 1.6 s) before the
+    // offline page. An HTTP error status is a response, never offline.
     event.respondWith(
-      fetch(request, { cache: "no-store" }).catch((error) => {
+      fetchDocument(request, 0).catch((error) => {
         if (isAuthFailure(error)) return Promise.reject(error);
         const browserOffline = typeof navigator !== "undefined" && navigator.onLine === false;
         if (browserOffline || isNetworkFailure(error)) return caches.match("/offline.html");

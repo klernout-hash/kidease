@@ -3826,6 +3826,7 @@
   "navTours": "參觀",
   "exploreHeadline": "搵你附近嘅持牌託兒中心。",
   "exploreEyebrow": "家庭免費使用",
+  "exploreEyebrowIn": "{city}嘅家庭免費使用",
   "deskSpotsOpenIn": "{city}嘅空位",
   "deskSpotsLicensedIn": "{city}嘅持牌託兒中心",
   "deskSpotsLicensed": "持牌託兒中心",

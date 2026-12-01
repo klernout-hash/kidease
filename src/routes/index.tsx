@@ -167,6 +167,9 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   const liveOnly = useAppStore((s) => s.liveOnly);
   const setLiveOnly = useAppStore((s) => s.setLiveOnly);
   const radiusKm = useAppStore((s) => s.radiusKm);
+  // One resolved place for the hero eyebrow and "Open spots in {city}".
+  const spotsOrigin = originSource ? origin : boot.origin;
+  const spotsCity = (spotsOrigin.label || "").split(",")[0].trim();
   const [homeType, setHomeType] = useState<BrowseDaycareType | undefined>(() => getHomeCareType());
   useEffect(() => subscribeHomeCareType(setHomeType), []);
   const [featured, setFeatured] = useState<Card[]>(publicListings(boot.featured ?? []));
@@ -343,7 +346,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <DeskHomeTitle
         guest={
           <>
-            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{t("exploreEyebrow")}</p>
+            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{spotsCity ? t("exploreEyebrowIn").replace("{city}", spotsCity) : t("exploreEyebrow")}</p>
             <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
               <span data-ke="home-tagline">{t("tagline")}</span>
               <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
@@ -495,9 +498,9 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <ParentNextTour />
           <DeskOpenSpots
             items={shown}
-            origin={originSource ? origin : boot.origin}
+            origin={spotsOrigin}
             radiusKm={radiusKm}
-            placeLabel={(originSource ? origin : boot.origin).label}
+            placeLabel={spotsOrigin.label}
             heading={chrome.role === "parent" ? (locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you") : undefined}
           />
           <div className="ke-classic-only">

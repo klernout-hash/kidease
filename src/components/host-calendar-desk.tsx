@@ -299,8 +299,17 @@ function CentreCalendar({
                 )}
                 onClick={() => setSelected(cell.date)}
               >
-                <span className="text-xs tabular-nums">{Number(cell.date.slice(8))}</span>
-                <span className={cn("text-[11px] tabular-nums", row ? "font-medium text-fg" : "text-muted")}>{closed ? copy.closed : spots}</span>
+                {/* Date top-left, open-spot count as a small chip on the right, so "1" over "6" never reads as "1 / 6". */}
+                <span className="text-xs font-semibold tabular-nums" data-ke="host-day-date">{Number(cell.date.slice(8))}</span>
+                <span
+                  data-ke="host-day-spots"
+                  className={cn(
+                    "mt-0.5 max-w-full self-end truncate rounded px-1 text-[10px] leading-4 tabular-nums",
+                    closed ? "bg-danger/10 text-danger" : row ? "bg-ok/10 font-medium text-ok" : "bg-muted/10 text-muted",
+                  )}
+                >
+                  {closed ? copy.closed : spots}
+                </span>
                 <span className="mt-auto flex gap-0.5" aria-hidden>
                   {enrol > 0 ? <span className="h-1 flex-1 rounded-full bg-ok" /> : null}
                   {tours > 0 ? <span className="h-1 flex-1 rounded-full bg-primary" /> : null}
@@ -312,6 +321,7 @@ function CentreCalendar({
         </div>
       </div>
       <ul className="flex flex-wrap gap-3 text-xs text-muted">
+        <li className="inline-flex items-center gap-1" data-ke="host-day-spots-key"><span className="h-3 w-4 rounded bg-ok/15 ring-1 ring-ok/40" aria-hidden />{copy.spotsCount}</li>
         <li className="inline-flex items-center gap-1"><span className="h-1 w-4 rounded-full bg-ok" aria-hidden />{copy.enrolments}</li>
         <li className="inline-flex items-center gap-1"><span className="h-1 w-4 rounded-full bg-primary" aria-hidden />{copy.toursBar}</li>
         <li className="inline-flex items-center gap-1"><span className="h-1 w-4 rounded-full bg-danger" aria-hidden />{copy.closureBar}</li>

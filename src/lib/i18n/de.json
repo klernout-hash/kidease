@@ -3826,6 +3826,7 @@
   "navTours": "Besuche",
   "exploreHeadline": "Lizenzierte Kitas in Ihrer Nähe finden.",
   "exploreEyebrow": "Kostenlos für Familien",
+  "exploreEyebrowIn": "Kostenlos für Familien in {city}",
   "deskSpotsOpenIn": "Freie Plätze in {city}",
   "deskSpotsLicensedIn": "Lizenzierte Kitas in {city}",
   "deskSpotsLicensed": "Lizenzierte Kitas",

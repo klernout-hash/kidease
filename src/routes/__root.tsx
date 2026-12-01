@@ -7,7 +7,9 @@ import {
   redirect,
   Scripts,
   useRouterState,
+  type ParsedLocation,
 } from "@tanstack/react-router";
+import { canReuseRootContext, type RootReuseEntry } from "@/lib/root-context-reuse";
 import { localeTag } from "@/lib/languages";
 import { pathLocale } from "@/lib/locale-path";
 import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-choice";
@@ -110,89 +112,118 @@ const GUEST_LOCALE = {
   redirectTo: null as string | null,
 };
 
+async function loadRootContext(location: ParsedLocation) {
+  const frenchDoc = location.pathname === "/fr" || location.pathname.startsWith("/fr/");
+  const frenchPack = frenchDoc ? ensureFrenchCopy() : Promise.resolve();
+  const barePath =
+    location.pathname.length > 1 && location.pathname.endsWith("/")
+      ? location.pathname.slice(0, -1)
+      : location.pathname;
+  if (barePath === "/account/delete") {
+    throw redirect({ href: "/delete-account", statusCode: 301 });
+  }
+  if (barePath === "/fr/account/delete") {
+    throw redirect({ href: "/fr/delete-account", statusCode: 301 });
+  }
+  const search = `${location.searchStr || ""}${location.hash || ""}`;
+  const [, roleChrome, visitorLocale, frCa, frAuthQc, storeRead, airbnbUi, switches] = await Promise.all([
+    frenchPack,
+    getRoleChrome().catch(() => ({
+      signedIn: true,
+      role: null as null,
+      paid: false,
+      planLabel: null,
+      renewsOn: null,
+      ownedSlugs: [] as string[],
+      e2e: false,
+      degraded: true,
+      subscriptionsEnabled: false,
+      govPortalLink: false,
+      bgCheckGuide: false,
+    })),
+    getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
+    readFrCaEnabled().catch(() => false),
+    readFrAuthQc().catch(() => false),
+    readRequestStoreChannel(location.searchStr || ""),
+    readAirbnbUi().catch(() => airbnbUiEnabled()),
+    readRuntimeSwitches().catch(() => runtimeSwitchSnapshot()),
+  ]);
+  if (!frenchDoc && visitorLocale.locale === "fr") await ensureFrenchCopy();
+  if (visitorLocale.redirectTo) {
+    throw redirect({ href: visitorLocale.redirectTo, statusCode: 302 });
+  }
+  const storeChannel = storeRead.channel;
+  const nativeShell = shellBlocksCommerce(storeChannel);
+  const hideAdmin = storeRead.hideAdmin;
+  // N-27: everyone but the admin account falls through to the route's plain 404.
+  if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
+    throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
+  }
+  return {
+    roleChrome,
+    visitorLocale,
+    nativeShell,
+    storeChannel,
+    hideAdmin,
+    microsoftSetCookie: storeRead.setCookie,
+    a11yPass: a11yPassEnabled(),
+    posthogErrors:
+      automationMode(posthogErrorsEnabled(), process.env[automationLiveEnv("FEATURE_POSTHOG_ERRORS")]) ===
+      "live",
+    frCa: frCa === true,
+    frAuthQc: frAuthQc === true,
+    airbnbUi,
+    switches,
+    ...(storeRead.appleLiveActivities ? { appleLiveActivities: true as const } : {}),
+    ...(storeRead.appleShortcuts ? { appleShortcuts: true as const } : {}),
+    ...(storeRead.appleHomeWidget ? { appleHomeWidget: true as const } : {}),
+    ...(storeRead.playUpdates ? { playUpdates: true as const } : {}),
+    ...(storeRead.playShortcuts ? { playShortcuts: true as const } : {}),
+    ...(storeRead.playIntegrity ? { playIntegrity: true as const } : {}),
+    ...(storeRead.msShareTarget ? { msShareTarget: true as const } : {}),
+    ...(storeRead.msProtocol ? { msProtocol: true as const } : {}),
+    ...(storeRead.msWidgets ? { msWidgets: true as const } : {}),
+    ...(storeRead.msShortcuts ? { msShortcuts: true as const } : {}),
+    ...(storeRead.msBadging ? { msBadging: true as const } : {}),
+    ...(storeRead.msStoreUrl ? { msStoreUrl: storeRead.msStoreUrl } : {}),
+    ...(storeRead.samsungStore ? { samsungStore: true as const } : {}),
+    ...(storeRead.samsungPush ? { samsungPush: true as const } : {}),
+    ...(storeRead.huaweiAlertPush ? { huaweiAlertPush: true as const } : {}),
+    ...(storeRead.huaweiAppLinking ? { huaweiAppLinking: true as const } : {}),
+    ...(storeRead.huaweiReview ? { huaweiReview: true as const } : {}),
+    ...(storeRead.huaweiGallery ? { huaweiGallery: true as const } : {}),
+    ...(storeRead.amazonDeepLink ? { amazonDeepLink: true as const } : {}),
+  };
+}
+
+let rootReuse: RootReuseEntry<RootContext> | null = null;
+
+type RootContext = Awaited<ReturnType<typeof loadRootContext>>;
+
+function seedRootReuse(value: Partial<RootContext> | null | undefined, pathname: string, search: string) {
+  if (rootReuse || typeof window === "undefined" || !value) return;
+  const chrome = value.roleChrome;
+  if (!chrome || typeof chrome.signedIn !== "boolean" || chrome.degraded) return;
+  if (!value.visitorLocale || !value.switches) return;
+  rootReuse = {
+    pathname,
+    search,
+    at: Date.now(),
+    value: value as RootContext,
+  };
+}
+
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
-    const frenchDoc = location.pathname === "/fr" || location.pathname.startsWith("/fr/");
-    const frenchPack = frenchDoc ? ensureFrenchCopy() : Promise.resolve();
-    const barePath =
-      location.pathname.length > 1 && location.pathname.endsWith("/")
-        ? location.pathname.slice(0, -1)
-        : location.pathname;
-    if (barePath === "/account/delete") {
-      throw redirect({ href: "/delete-account", statusCode: 301 });
-    }
-    if (barePath === "/fr/account/delete") {
-      throw redirect({ href: "/fr/delete-account", statusCode: 301 });
-    }
+    if (typeof window === "undefined") return loadRootContext(location);
     const search = `${location.searchStr || ""}${location.hash || ""}`;
-    const [, roleChrome, visitorLocale, frCa, frAuthQc, storeRead, airbnbUi, switches] = await Promise.all([
-      frenchPack,
-      getRoleChrome().catch(() => ({
-        signedIn: true,
-        role: null as null,
-        paid: false,
-        planLabel: null,
-        renewsOn: null,
-        ownedSlugs: [] as string[],
-        e2e: false,
-        degraded: true,
-        subscriptionsEnabled: false,
-        govPortalLink: false,
-        bgCheckGuide: false,
-      })),
-      getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
-      readFrCaEnabled().catch(() => false),
-      readFrAuthQc().catch(() => false),
-      readRequestStoreChannel(location.searchStr || ""),
-      readAirbnbUi().catch(() => airbnbUiEnabled()),
-      readRuntimeSwitches().catch(() => runtimeSwitchSnapshot()),
-    ]);
-    if (!frenchDoc && visitorLocale.locale === "fr") await ensureFrenchCopy();
-    if (visitorLocale.redirectTo) {
-      throw redirect({ href: visitorLocale.redirectTo, statusCode: 302 });
+    if (canReuseRootContext(rootReuse, location.pathname, search, Date.now())) {
+      rootReuse = { ...rootReuse, search };
+      return rootReuse.value;
     }
-    const storeChannel = storeRead.channel;
-    const nativeShell = shellBlocksCommerce(storeChannel);
-    const hideAdmin = storeRead.hideAdmin;
-    // N-27: everyone but the admin account falls through to the route's plain 404.
-    if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
-      throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
-    }
-    return {
-      roleChrome,
-      visitorLocale,
-      nativeShell,
-      storeChannel,
-      hideAdmin,
-      microsoftSetCookie: storeRead.setCookie,
-      a11yPass: a11yPassEnabled(),
-      posthogErrors:
-        automationMode(posthogErrorsEnabled(), process.env[automationLiveEnv("FEATURE_POSTHOG_ERRORS")]) ===
-        "live",
-      frCa: frCa === true,
-      frAuthQc: frAuthQc === true,
-      airbnbUi,
-      switches,
-      ...(storeRead.appleLiveActivities ? { appleLiveActivities: true as const } : {}),
-      ...(storeRead.appleShortcuts ? { appleShortcuts: true as const } : {}),
-      ...(storeRead.appleHomeWidget ? { appleHomeWidget: true as const } : {}),
-      ...(storeRead.playUpdates ? { playUpdates: true as const } : {}),
-      ...(storeRead.playShortcuts ? { playShortcuts: true as const } : {}),
-      ...(storeRead.playIntegrity ? { playIntegrity: true as const } : {}),
-      ...(storeRead.msShareTarget ? { msShareTarget: true as const } : {}),
-      ...(storeRead.msProtocol ? { msProtocol: true as const } : {}),
-      ...(storeRead.msWidgets ? { msWidgets: true as const } : {}),
-      ...(storeRead.msShortcuts ? { msShortcuts: true as const } : {}),
-      ...(storeRead.msBadging ? { msBadging: true as const } : {}),
-      ...(storeRead.msStoreUrl ? { msStoreUrl: storeRead.msStoreUrl } : {}),
-      ...(storeRead.samsungStore ? { samsungStore: true as const } : {}),
-      ...(storeRead.samsungPush ? { samsungPush: true as const } : {}),
-      ...(storeRead.huaweiAlertPush ? { huaweiAlertPush: true as const } : {}),
-      ...(storeRead.huaweiAppLinking ? { huaweiAppLinking: true as const } : {}),
-      ...(storeRead.huaweiReview ? { huaweiReview: true as const } : {}),
-      ...(storeRead.huaweiGallery ? { huaweiGallery: true as const } : {}),
-      ...(storeRead.amazonDeepLink ? { amazonDeepLink: true as const } : {}),
-    };
+    const value = await loadRootContext(location);
+    rootReuse = value.roleChrome.degraded ? null : { pathname: location.pathname, search, at: Date.now(), value };
+    return value;
   },
   errorComponent: (props) => {
     const path = typeof window !== "undefined" ? window.location.pathname : "";
@@ -326,6 +357,11 @@ async function readRequestStoreChannel(search: string): Promise<ServerStoreRead>
 
 function RootDocument() {
   useEffect(() => installStaleChunkReload(), []);
+  // The first tab switch after a cold load can reuse the context it loaded with.
+  const loadedContext = Route.useRouteContext({ select: (s) => s as Partial<RootContext> });
+  const loadedPath = useRouterState({ select: (s) => s.location.pathname });
+  const loadedSearch = useRouterState({ select: (s) => `${s.location.searchStr || ""}${s.location.hash || ""}` });
+  useEffect(() => seedRootReuse(loadedContext, loadedPath, loadedSearch), [loadedContext, loadedPath, loadedSearch]);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const nativeShell = Route.useRouteContext({ select: (s) => Boolean(s.nativeShell) });
   const hideAdmin = Route.useRouteContext({ select: (s) => Boolean(s.hideAdmin) });

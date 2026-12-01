@@ -3826,6 +3826,7 @@
   "navTours": "Visite",
   "exploreHeadline": "Trova asili autorizzati vicino a te.",
   "exploreEyebrow": "Gratis per le famiglie",
+  "exploreEyebrowIn": "Gratis per le famiglie a {city}",
   "deskSpotsOpenIn": "Posti liberi a {city}",
   "deskSpotsLicensedIn": "Asili autorizzati a {city}",
   "deskSpotsLicensed": "Asili autorizzati",
