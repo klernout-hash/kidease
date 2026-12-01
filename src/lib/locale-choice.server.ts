@@ -10,6 +10,7 @@ import {
   localeRedirectHeaders,
   localeRedirectTarget,
   readLocaleCookie,
+  visitorInQuebec,
   type VisitorLocaleHint,
 } from "@/lib/locale-geo";
 
@@ -120,10 +121,10 @@ async function computeHint(request: Request, url: URL, asDocument: boolean): Pro
     ),
     frAuthQc: frAuthQcEnabled(),
   });
-  // English is the default unless the visitor chose French: an unchosen French
-  // guess (Quebec location or browser language) must not paint French copy on an
-  // English URL. /fr URLs still render French from the path.
-  if (!decision.explicit && decision.locale === "fr") {
+  // English by default, French automatically only in Québec: an unchosen French
+  // guess from browser language (or another region) must not paint French copy on
+  // an English URL. /fr URLs still render French from the path.
+  if (!decision.explicit && decision.locale === "fr" && !visitorInQuebec(shared)) {
     return { ...decision, locale: "en", source: "default", redirectTo };
   }
   return { ...decision, redirectTo };

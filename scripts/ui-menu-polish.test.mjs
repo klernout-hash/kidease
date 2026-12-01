@@ -47,22 +47,23 @@ test("the Menu page and the five-tab bar are not restyled by the Menu button", (
   assert.doesNotMatch(read("src/components/app-menu-screen.tsx"), /desk-menu-button|DeskMenuButton/);
 });
 
-test("English is the default unless the visitor chose French", () => {
+test("English is the default, French is automatic only in Québec, and a saved choice wins", () => {
   for (const input of [
     {},
     { country: "CA", region: "MB" },
-    { country: "CA", region: "QC" },
     { country: "CA", region: "NB", acceptLanguage: "fr-CA,fr;q=0.9" },
     { preferredLocale: "fr" },
   ]) {
     assert.equal(localeRedirectTarget({ ...document, pathname: "/", ...input }), null, JSON.stringify(input));
   }
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/", country: "CA", region: "QC" }), "/fr");
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/", cookie: "en", country: "CA", region: "QC" }), null);
   assert.equal(localeRedirectTarget({ ...document, pathname: "/", cookie: "fr" }), "/fr");
   assert.equal(localeRedirectTarget({ ...document, pathname: "/", profileChosen: true, profileLocale: "fr" }), "/fr");
   assert.equal(localeRedirectTarget({ ...document, pathname: "/fr", cookie: "fr" }), null);
   assert.equal(decideVisitorLocale({ cookie: "fr" }).explicit, true);
   const server = read("src/lib/locale-choice.server.ts");
-  assert.match(server, /if \(!decision\.explicit && decision\.locale === "fr"\) \{\s*return \{ \.\.\.decision, locale: "en", source: "default", redirectTo \};/);
+  assert.match(server, /if \(!decision\.explicit && decision\.locale === "fr" && !visitorInQuebec\(shared\)\) \{\s*return \{ \.\.\.decision, locale: "en", source: "default", redirectTo \};/);
   assert.doesNotMatch(read("src/components/fr-ca-boot.tsx"), /location\.replace|navigator\.language/);
 });
 

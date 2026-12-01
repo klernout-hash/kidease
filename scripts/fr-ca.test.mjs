@@ -78,7 +78,7 @@ test("flag on: Quebec and New Brunswick, and the browser or device, choose Frenc
   assert.equal(frCaChoiceLocked({ cookie: "en" }), true);
 });
 
-test("flag on never moves a fresh visitor onto French and leaves an explicit English choice", () => {
+test("flag on: browser French alone stays English outside Québec, and an explicit choice wins", () => {
   const browser = frCaRedirectExtras(headers({ "accept-language": "fr" }), on);
   const target = localeRedirectTarget({
     method: "GET",
@@ -89,7 +89,7 @@ test("flag on never moves a fresh visitor onto French and leaves an explicit Eng
     region: "ON",
     ...browser.redirect,
   });
-  // Kyle, 30 Nov 2026: English is the default unless the user chose French.
+  // Kyle, 30 Nov 2026: outside Québec a browser language alone stays on English.
   assert.equal(target, null);
   const chosen = localeRedirectTarget({
     method: "GET",

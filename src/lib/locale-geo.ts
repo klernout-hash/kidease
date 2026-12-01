@@ -245,6 +245,11 @@ function attachSearch(path: string, search?: string | null): string {
  * Location never pulls a crawler, and never pulls a visitor off an explicit French URL
  * unless they already saved a choice. One hop: the destination matches the decision.
  */
+/** True when the request's location is Québec (country CA, region QC). */
+export function visitorInQuebec(input: { country?: string | null; region?: string | null }): boolean {
+  return (input.country || "").trim().toUpperCase() === "CA" && normalizeGeoRegion(input.region) === "QC";
+}
+
 export function localeRedirectTarget(input: LocaleRedirectInput): string | null {
   if (!isLocaleDocumentRequest(input)) return null;
   if (isSearchCrawler(input.userAgent)) return null;
@@ -269,11 +274,11 @@ export function localeRedirectTarget(input: LocaleRedirectInput): string | null 
   }
   if (decision.suppressGeo) return null;
   if (decision.locale !== "en" && decision.locale !== "fr") return null;
-  // English is the default unless this visitor chose French (Kyle, 30 Nov 2026).
-  // Location and browser or device language never move a fresh visitor onto /fr.
-  // A saved cookie, a saved profile choice, or ?lang= still wins. The flag-gated
-  // Quebec auth pages (FEATURE_FR_AUTH_QC, default off) keep their own hop.
-  if (!decision.explicit && !(input.frAuthQc === true && isAuthFrPath(pathname))) return null;
+  // Kyle, 30 Nov 2026: English by default, with automatic French only for visitors
+  // located in Québec. A browser or device language alone never moves a fresh
+  // visitor onto /fr. A saved cookie, a saved profile choice, or ?lang= always wins.
+  // The flag-gated Québec auth pages (FEATURE_FR_AUTH_QC, default off) keep their hop.
+  if (!decision.explicit && !visitorInQuebec(input) && !(input.frAuthQc === true && isAuthFrPath(pathname))) return null;
 
   if (!pairedForRedirect(pathname, input.frAuthQc)) return null;
 
