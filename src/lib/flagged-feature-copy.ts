@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const sat: FeatureCopy = {
+  spotsTitle: "ᱠᱷᱟᱹᱞᱤ ᱡᱟᱭᱜᱟ",
+  spotsLead: "ᱢᱤᱫ ᱩᱢᱮᱨ ᱫᱟᱞ ᱞᱟᱹᱜᱤᱫ ᱛᱤᱱᱟᱹᱜ ᱡᱟᱭᱜᱟ ᱠᱷᱟᱹᱞᱤ ᱢᱮᱱᱟᱜᱼᱟ ᱚᱞ ᱯᱮ᱾ ᱱᱚᱶᱟ ᱥᱮᱱᱴᱟᱨ ᱥᱟᱸᱪᱟᱣ ᱟᱠᱟᱫ ᱥᱮ ᱛᱟᱹᱝᱜᱤ ᱛᱟᱹᱞᱠᱟᱹ ᱨᱮ ᱥᱮᱞᱮᱫ ᱜᱷᱟᱨᱚᱸᱡᱽ ᱠᱚ ᱪᱟᱹᱞᱩ ᱮᱞᱟᱨᱴ ᱛᱮ ᱱᱚᱶᱟ ᱵᱟᱵᱚᱛ ᱟᱸᱡᱚᱢ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
+  spotsAge: "ᱩᱢᱮᱨ ᱫᱟᱞ",
+  spotsCount: "ᱠᱷᱟᱹᱞᱤ ᱡᱟᱭᱜᱟ",
+  spotsPost: "ᱠᱷᱟᱹᱞᱤ ᱡᱟᱭᱜᱟ ᱚᱞ ᱯᱮ",
+  spotsPosted: "ᱠᱷᱟᱹᱞᱤ ᱡᱟᱭᱜᱟ ᱥᱟᱸᱪᱟᱣ ᱮᱱᱟ᱾",
+  spotsOffer: "ᱤᱱᱟᱹ ᱛᱟᱭᱚᱢ ᱜᱷᱟᱨᱚᱸᱡᱽ ᱴᱷᱮᱱ ᱮᱢ ᱯᱮ",
+  spotsOff: "ᱩᱢᱮᱨ ᱞᱮᱠᱟᱛᱮ ᱠᱷᱟᱹᱞᱤ ᱡᱟᱭᱜᱟ ᱵᱚᱸᱫ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+  infant: "ᱦᱚᱯᱚᱱ ᱜᱤᱫᱨᱤ",
+  toddler: "ᱦᱩᱰᱤᱧ ᱜᱤᱫᱨᱤ",
+  preschool: "ᱯᱨᱤᱥᱠᱩᱞ",
+  centre: "ᱥᱮᱱᱴᱟᱨ",
+  help: "ᱜᱚᱲᱚ",
+  checkTitle: "ᱪᱮᱠ ᱤᱱ ᱟᱨ ᱪᱮᱠ ᱟᱣᱩᱴ",
+  checkLead: "ᱦᱮᱡᱽ ᱥᱮ ᱤᱫᱤ ᱚᱠᱛᱚ ᱥᱟᱸᱪᱟᱣ ᱯᱮ᱾ ᱮᱸᱜᱟ ᱟᱯᱟ ᱢᱟᱲᱟᱝ ᱠᱷᱚᱱ ᱤᱫᱤᱭᱤᱡ ᱦᱚᱲ ᱠᱚᱣᱟᱜ ᱧᱩᱛᱩᱢ ᱮᱢ ᱟᱠᱟᱫ ᱠᱷᱟᱱ, ᱫᱩᱣᱟᱹᱨ ᱨᱮᱭᱟᱜ ᱦᱚᱲ ᱫᱚ ᱚᱱᱟ ᱛᱟᱹᱞᱠᱟᱹ ᱨᱮ ᱛᱟᱦᱮᱸ ᱞᱟᱹᱠᱛᱤ᱾",
+  checkIn: "ᱪᱮᱠ ᱤᱱ",
+  checkOut: "ᱪᱮᱠ ᱟᱣᱩᱴ",
+  pickup: "ᱤᱫᱤᱭᱤᱡ ᱦᱚᱲ",
+  checkSaved: "ᱥᱟᱸᱪᱟᱣ ᱮᱱᱟ᱾",
+  checkEmpty: "ᱱᱚᱶᱟ ᱮᱠᱟᱣᱩᱱᱴ ᱨᱮ ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱥᱮᱞᱮᱫ ᱜᱤᱫᱨᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+  checkHistory: "ᱪᱮᱠ-ᱤᱱ ᱱᱟᱜᱟᱢ",
+  checkHistoryLead: "ᱟᱯᱱᱟᱨ ᱜᱤᱫᱨᱤ ᱞᱟᱹᱜᱤᱫ ᱱᱚᱶᱟ ᱥᱮᱱᱴᱟᱨ ᱥᱟᱸᱪᱟᱣ ᱟᱠᱟᱫ ᱚᱠᱛᱚ᱾",
+  checkNone: "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱪᱮᱠ-ᱤᱱ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+  arrived: "ᱦᱮᱡᱽ ᱮᱱᱟ",
+  left: "ᱤᱫᱤ ᱮᱱᱟ",
+  inboxNoThread: "ᱱᱚᱶᱟ ᱟᱨᱡᱤ ᱨᱮ ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱜᱟᱞᱚᱪ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾ ᱟᱨᱡᱤ ᱠᱷᱩᱞᱟᱹ ᱯᱮ᱾",
+  inboxSeeRequests: "ᱟᱨᱡᱤ ᱧᱮᱞ ᱯᱮ",
+  taxTitle: "ᱴᱮᱠᱥ ᱨᱚᱥᱤᱫ",
+  taxLead: "KidEase ᱫᱚ ᱢᱤᱫ ᱥᱮᱨᱢᱟ ᱨᱮᱭᱟᱜ ᱴᱟᱠᱟ ᱮᱢ ᱪᱤᱱᱦᱟᱹᱣ ᱵᱤᱞ ᱡᱚᱛᱚ ᱡᱚᱢᱟᱭᱟ᱾ ᱱᱚᱶᱟ ᱫᱚ ᱯᱷᱤ ᱵᱟᱝ ᱵᱮᱱᱟᱣᱟ᱾",
+  taxYear: "ᱥᱮᱨᱢᱟ",
+  taxEmpty: "ᱱᱚᱶᱟ ᱥᱮᱨᱢᱟ ᱞᱟᱹᱜᱤᱫ ᱴᱟᱠᱟ ᱮᱢ ᱵᱤᱞ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+  taxUnavailable: "ᱴᱟᱠᱟ ᱮᱢ ᱵᱤᱞ ᱵᱟᱝ ᱯᱟᱲᱦᱟᱣ ᱫᱟᱲᱮᱭᱟᱫᱼᱟ᱾ ᱫᱩᱦᱲᱟᱹ ᱪᱮᱥᱴᱟᱭ ᱯᱮ᱾",
+  taxTooMany: "ᱱᱚᱸᱰᱮ ᱡᱚᱢᱟ ᱞᱟᱹᱜᱤᱫ ᱟᱹᱰᱤ ᱡᱟᱹᱥᱛᱤ ᱴᱟᱠᱟ ᱮᱢ ᱵᱤᱞ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+  taxAmount: "KidEase ᱨᱮ ᱴᱟᱠᱟ ᱮᱢ ᱮᱱᱟ",
+  taxPeriod: "ᱚᱠᱛᱚ",
+  taxBills: "ᱴᱟᱠᱟ ᱮᱢ ᱵᱤᱞ",
+  taxChild: "ᱜᱤᱫᱨᱤ",
+  taxChildMissing: "ᱱᱚᱶᱟ ᱵᱤᱞ ᱠᱚ ᱨᱮ ᱜᱤᱫᱨᱤ ᱨᱮᱭᱟᱜ ᱧᱩᱛᱩᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+  taxCentre: "ᱥᱮᱱᱴᱟᱨ",
+  taxDownloadOntario: "ᱚᱱᱴᱟᱨᱤᱭᱳ ᱨᱚᱥᱤᱫ ᱰᱟᱣᱱᱞᱚᱰ ᱯᱮ",
+  taxDownloadFederal: "ᱯᱷᱮᱰᱟᱨᱮᱞ ᱨᱚᱥᱤᱫ ᱰᱟᱣᱱᱞᱚᱰ ᱯᱮ",
+  taxDownloadRl24: "ᱠᱩᱭᱮᱵᱮᱠ RL-24 ᱰᱟᱣᱱᱞᱚᱰ ᱯᱮ",
+  taxSaved: "ᱨᱚᱥᱤᱫ ᱰᱟᱣᱱᱞᱚᱰ ᱮᱱᱟ᱾",
+  taxNone: "ᱚᱱᱟ ᱨᱚᱥᱤᱫ ᱵᱟᱝ ᱛᱮᱭᱟᱨ ᱠᱟᱱᱟ᱾ ᱴᱟᱠᱟ ᱮᱢ ᱡᱚᱢᱟ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+  taxNote: "ᱠᱷᱟᱹᱞᱤ ᱜᱟᱨ ᱫᱚ ᱟᱞᱮ ᱴᱷᱮᱱ ᱵᱟᱹᱱᱩᱜ ᱠᱟᱛᱷᱟ ᱠᱟᱱᱟ᱾ KidEase ᱫᱚ ᱴᱮᱠᱥ ᱠᱨᱮᱰᱤᱴ ᱵᱟᱝ ᱴᱷᱟᱹᱣᱠᱟᱹᱭᱟ᱾",
+  taxReceiptFor: "ᱱᱚᱶᱟ ᱞᱟᱹᱜᱤᱫ ᱨᱚᱥᱤᱫ",
+  taxDays: "ᱨᱮᱠᱚᱨᱰ ᱨᱮᱭᱟᱜ ᱥᱮᱣᱟ ᱫᱤᱱ",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, sat };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

@@ -142,6 +142,29 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Santali ships: offered, loaded lazily, Ol Chiki script, and no longer pending", () => {
+  assert.equal(isShippedLocale("sat"), true);
+  assert.equal(isExtraLocale("sat"), true);
+  assert.equal(PENDING_LOCALES.includes("sat"), false);
+  assert.equal(localeFromPreference("sat"), "sat");
+  assert.equal(localeTag("sat"), "sat-CA");
+  assert.equal(isRtl("sat"), false);
+  assert.equal(localeFromPreference(null), "en");
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/sat.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  assert.match(pack.forgotPassword, /[\u1C5A-\u1C7D]/);
+  assert.match(pack.deleteAccountType, /DELETE/);
+  for (const [key, value] of Object.entries(pack)) {
+    // Ol Chiki, never Devanagari, Bengali or Odia, and never a look-alike such as Georgian U+1CB2 for U+1C72.
+    assert.doesNotMatch(value, /[\u0900-\u0DFF]/, `sat.${key} uses another Indic script`);
+    assert.doesNotMatch(value, /[\u10A0-\u10FF\u1C90-\u1CBF\u2D00-\u2D2F]/, `sat.${key} uses a Georgian look-alike`);
+    // Latin digits only: no Ol Chiki digits.
+    assert.doesNotMatch(value, /[\u1C50-\u1C59]/, `sat.${key} uses Ol Chiki digits`);
+    if (value !== en[key]) assert.match(value, /[\u1C5A-\u1C7D]/, `sat.${key} is not in Ol Chiki`);
+  }
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
