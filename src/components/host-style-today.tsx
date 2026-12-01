@@ -171,7 +171,8 @@ export function HostStyleToday({
                 {roster ? (
                   <>
                     <div className="text-[27px] font-extrabold leading-none">{roster.here}</div>
-                    <div className="text-[11px] font-semibold text-[#DCE3FA]">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
+                    {/* 13px like the desk caption, but not .text-[11px]: desk-kit.css paints that grey, which vanished on the blue ring (axe color-contrast). */}
+                    <div className="text-[0.8125rem] font-semibold leading-[1.35] text-[#DCE3FA]">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
                   </>
                 ) : null}
               </div>

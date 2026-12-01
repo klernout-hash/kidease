@@ -113,6 +113,10 @@ test("actual parent route withholds another viewer's saved seed and keeps its 2F
     "@/lib/auth/gates": { TwoFactorGate: gate },
     "@/lib/server/family": { getFamily: () => readFamily() },
     "@/lib/timeout": { LOADER_SETTLE_MS: 20, withTimeout },
+    // React.lazy for a named export, as src/lib/lazy-retry.ts does (minus the retry).
+    "@/lib/lazy-retry": {
+      lazyNamed: (loader, name) => require("react").lazy(() => loader().then((m) => ({ default: m[name] }))),
+    },
   });
   const module = { exports: {} };
   const code = ts.transpileModule(source, {
