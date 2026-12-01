@@ -3798,6 +3798,7 @@ export const en = {
     exploreHeadline: "Find licensed daycares near you.",
     exploreEyebrow: "Free for families",
     exploreEyebrowIn: "Free for families in {city}",
+    languageBeta: "beta",
     menuEarningsMonth: "Earnings this month",
     menuReviews: "Reviews",
     menuCreateListing: "Create a new listing",

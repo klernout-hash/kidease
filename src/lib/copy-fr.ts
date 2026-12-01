@@ -3813,6 +3813,7 @@ export const fr = {
     exploreHeadline: "Trouvez des garderies autorisées près de chez vous.",
     exploreEyebrow: "Gratuit pour les familles",
     exploreEyebrowIn: "Gratuit pour les familles à {city}",
+    languageBeta: "bêta",
     menuEarningsMonth: "Revenus ce mois-ci",
     menuReviews: "Avis",
     menuCreateListing: "Créer une nouvelle fiche",

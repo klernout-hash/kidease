@@ -133,6 +133,8 @@ export function LanguageSelect({
         {shippedLanguages().map((lang) => (
           <option key={lang.code} value={lang.code}>
             {frCa && lang.code === "fr" ? "Français (Canada)" : lang.native}
+            {/* Arabic is still being checked (right-to-left layout): mark it beta. */}
+            {lang.code === "ar" ? ` (${t("languageBeta")})` : ""}
           </option>
         ))}
       </select>
