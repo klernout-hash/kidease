@@ -46,6 +46,12 @@ export type GateDeps = {
   alertCapHit?: (input: { channel: OutboundChannel; day: string; cap: number }) => Promise<void>;
   log?: (line: string, data: Record<string, unknown>) => void;
   onError?: (err: unknown) => void;
+  /**
+   * Admin > Demo workspace accounts and centres. Non-essential email and SMS
+   * to them is stopped here, so demo data never reaches a real inbox or phone.
+   * Sign-in codes and password resets (essential) still go out.
+   */
+  isDemoRecipient?: (input: { channel: "email" | "sms"; to: string }) => Promise<boolean>;
 };
 
 export function createOutboundGate(deps: GateDeps) {
@@ -116,8 +122,23 @@ export function createOutboundGate(deps: GateDeps) {
     return { allow: true, testMode: reroute, testRecipient };
   }
 
+  async function demoBlocked(channel: "email" | "sms", to: string, essential: boolean | undefined, label?: string) {
+    if (essential || !deps.isDemoRecipient) return false;
+    let demo = false;
+    try {
+      demo = await deps.isDemoRecipient({ channel, to });
+    } catch (err) {
+      deps.onError?.(err);
+    }
+    if (demo) log("[kidease-outbound] blocked", { channel, reason: "demo_recipient", label: label ?? "" });
+    return demo;
+  }
+
   /** Email: gate, then reroute in test mode. */
   async function gateEmail(input: { to: string; subject: string; essential?: boolean; label?: string }) {
+    if (await demoBlocked("email", input.to, input.essential, input.label)) {
+      return { allow: false as const, reason: "demo_recipient" as const };
+    }
     const r = await gate({ channel: "email", essential: input.essential, label: input.label });
     if (!r.allow) return { allow: false as const, reason: r.reason };
     if (!r.testMode) return { allow: true as const, to: input.to, subject: input.subject, testMode: false };
@@ -131,6 +152,9 @@ export function createOutboundGate(deps: GateDeps) {
 
   /** SMS: gate, then reroute in test mode. */
   async function gateSms(input: { to: string; body: string; essential?: boolean; label?: string }) {
+    if (await demoBlocked("sms", input.to, input.essential, input.label)) {
+      return { allow: false as const, reason: "demo_recipient" as const };
+    }
     const r = await gate({ channel: "sms", essential: input.essential, label: input.label });
     if (!r.allow) return { allow: false as const, reason: r.reason };
     if (!r.testMode) return { allow: true as const, to: input.to, body: input.body, testMode: false };
@@ -148,6 +172,7 @@ export function blockedMessage(reason: OutboundBlockReason): string {
   if (reason === "controls_unavailable") return "Not sent: safety settings could not load. Please try again.";
   if (reason === "switch_off") return "Not sent: this channel is switched off in admin.";
   if (reason === "daily_cap") return "Not sent: today's limit for this channel is reached.";
+  if (reason === "demo_recipient") return "Not sent: this is a demo account. Only the in-app bell shows it.";
   return "Not sent: test mode is on but no test address is set.";
 }
 

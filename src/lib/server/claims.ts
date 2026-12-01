@@ -723,9 +723,10 @@ export const updateListing = createServerFn({ method: "POST" })
       address?: string | null;
       visibility?: string | null;
       is_test?: number | boolean | null;
+      is_demo?: number | boolean | null;
       claim_status?: string | null;
     }>`
-      select photos, amenities, id, slug, name, license_number, address, visibility, is_test, claim_status
+      select photos, amenities, id, slug, name, license_number, address, visibility, is_test, is_demo, claim_status
       from daycares where id = ${data.daycareId}
     `.catch(
       () =>
@@ -739,6 +740,7 @@ export const updateListing = createServerFn({ method: "POST" })
           address?: string | null;
           visibility?: string | null;
           is_test?: number | boolean | null;
+          is_demo?: number | boolean | null;
           claim_status?: string | null;
         }>`
           select photos, amenities from daycares where id = ${data.daycareId}
@@ -769,6 +771,7 @@ export const updateListing = createServerFn({ method: "POST" })
           address: row.address,
           visibility: row.visibility,
           isTest: row.is_test,
+          isDemo: row.is_demo,
           claimStatus: row.claim_status,
         },
         { ownedByViewer: true, viewerEmail: actor.email },
