@@ -8,7 +8,18 @@ export type Locale =
   | "ar"
   | "tl"
   | "it"
-  | "de";
+  | "de"
+  // Indian languages: registered, not offered until their packs are complete (see PENDING_LOCALES).
+  | "hi"
+  | "bn"
+  | "te"
+  | "mr"
+  | "ta"
+  | "ur"
+  | "gu"
+  | "kn"
+  | "ml"
+  | "or";
 export type AgeGroup = "infant" | "toddler" | "preschool";
 export type Schedule = "full" | "part" | "custom";
 export type BookingStatus =
