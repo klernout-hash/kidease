@@ -179,6 +179,11 @@ export function buildPlan({ roles = ROLES, langs = ALL_LANGS, devices = DEVICES 
   return shards;
 }
 
+/** Escape every regex metacharacter, backslash included. */
+export function escapeRegExp(text) {
+  return String(text).replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&");
+}
+
 /** French route patterns from src/routes/fr.*.tsx, e.g. "fr.gov_.centres" -> /fr/gov/centres. */
 export function frenchRoutePatterns(files = readdirSync(join(here, "..", "src", "routes"))) {
   return files
@@ -187,7 +192,7 @@ export function frenchRoutePatterns(files = readdirSync(join(here, "..", "src", 
     .map((name) => {
       const parts = name.split(".").map((part) => part.replace(/_$/, ""));
       if (parts[parts.length - 1] === "index") parts.pop();
-      const source = parts.map((part) => (part.startsWith("$") ? "[^/]+" : part.replace(/[-]/g, "\\-"))).join("/");
+      const source = parts.map((part) => (part.startsWith("$") ? "[^/]+" : escapeRegExp(part))).join("/");
       return new RegExp(`^/${source}/?$`);
     });
 }
@@ -697,7 +702,9 @@ export function keyboardVerdict(steps, focusables) {
     hidden: [...new Map(real.filter((s) => !s.visible).map((s) => [s.id, s.label])).values()].slice(0, 8),
     header: real.some((s) => s.inHeader),
     nav: real.some((s) => s.inNav),
-    main: real.some((s) => s.inMain),
+    // Content: anything past the header and nav. A missing <main> landmark is reported on its own.
+    main: real.some((s) => s.inMain || (!s.inHeader && !s.inNav)),
+    mainLandmark: real.some((s) => s.inMain),
     trap: trap ? tail.slice(0, 3) : null,
   };
 }

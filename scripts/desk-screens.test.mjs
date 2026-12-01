@@ -340,3 +340,11 @@ test("Windows pass: window sizes, 150% scale, snapped, Surface touch, Edge + Sto
   assert.ok(screenProblems({ keyboard: trapped }).includes("keyboard-trap"));
   assert.ok(screenProblems({ keyboard: noRing }).includes("keyboard-no-focus-ring"));
 });
+
+test("French route patterns escape every regex metacharacter", async () => {
+  const { escapeRegExp, frenchRoutePatterns } = await import("./desk-screens-lib.mjs");
+  assert.equal(escapeRegExp("a\\b-c.d"), "a\\\\b\\-c\\.d");
+  const [re] = frenchRoutePatterns(["fr.a+b.tsx"]);
+  assert.ok(re.test("/fr/a+b"));
+  assert.ok(!re.test("/fr/aab"));
+});

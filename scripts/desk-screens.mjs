@@ -315,6 +315,11 @@ function attachCollectors(page) {
   const box = { consoleErrors: [], failedRequests: [] };
   page.on("console", (msg) => {
     // ERR_BLOCKED_BY_CLIENT is this script refusing a non-loopback request, not an app error.
+    // 429 is the preview's own auth rate limit under this script's parallel pages: counted, not an app error.
+    if (msg.type() === "error" && /status of 429/.test(msg.text())) {
+      box.rateLimited = (box.rateLimited || 0) + 1;
+      return;
+    }
     if (msg.type() === "error" && !/ERR_BLOCKED_BY_CLIENT/.test(msg.text()) && box.consoleErrors.length < 10) box.consoleErrors.push(msg.text().slice(0, 200));
   });
   page.on("pageerror", (err) => {
@@ -328,6 +333,7 @@ function attachCollectors(page) {
   });
   page.on("response", (res) => {
     if (res.status() < 400 || !isLoopbackUrl(res.url())) return;
+    if (res.status() === 429) return; // counted through the console message above
     if (box.failedRequests.length < 10) box.failedRequests.push(`${res.request().method()} ${new URL(res.url()).pathname} HTTP ${res.status()}`);
   });
   return box;
@@ -488,6 +494,8 @@ async function runShard(browser, role) {
       }
       rec.consoleErrors = [...box.consoleErrors];
       rec.failedRequests = [...box.failedRequests];
+      rec.rateLimited = box.rateLimited || 0;
+      box.rateLimited = 0;
       rec.blockedExternal = blocked.count - blockedBefore;
       rec.blockedHosts = [...blocked.hosts].slice(0, 10);
       rec.ms = Date.now() - t0;
