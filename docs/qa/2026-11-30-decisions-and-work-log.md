@@ -34,6 +34,8 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 | 27 | Babysitters: not licensed in Canada — not added for now (keeps "licensed only" promise); any future unlicensed section needs Kyle + legal review | — |
 | 28 | Catalogue Master v2 (registry-led rebuild with provenance) goes LAST, only if usage remains; app quality first. Paused; branch claude/catalogue-master-v2 may hold partial work | Queued last |
 | 29 | Source plan for v2: registries lead; centre websites for enrichment; Google Places only after pricing + Kyle OK; never add rows from Kijiji/directories/social media | Proposed |
+| 30 | 3% platform fee: DAYCARES pay it (taken from the payout; parents pay exactly the bill). Replaces the 8/11 Nov "passed to parents" decision. Code already does this | Decided 9:21 PM |
+| 31 | Language default: English, except automatic French for visitors in Québec; a saved choice always wins | Decided 9:21 PM, #1215 |
 | 24 | Nothing left out of this build: existing security PRs, KID-32 queue, payments E2E, onboarding, performance, screen readers, offline, email branding, error alerting, legal/consent all included | — |
 
 ## Work in flight
@@ -56,7 +58,6 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 
 - Sign up 3 demo accounts (demo-daycare@, demo-staff@, demo-parent@kidease.ca) and send the emails only.
 - OK on before/after screenshots before the UI PR ships.
-- The 3% fee: if code takes it from daycares instead of adding it for parents, decide.
 - Security settings (with the security PR): enforce_admins on main, delete 37 preview env vars, firewall log→block, repo private (cost), data residency + Law 25 assessment, DMARC ~Dec 4, HSTS preload, switch app to least-privilege DB role, turn on MFA for all desks, 2FA on every provider account, pen test before provincial roll-outs.
 - Real-device checks: push, Google/Apple sign-in, store builds; Android via Android Studio or Grok bot.
 - Later: GA4 property → measurement ID.
