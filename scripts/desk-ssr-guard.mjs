@@ -28,12 +28,22 @@ function check(label, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"} ${label}${detail ? ` — ${String(detail).slice(0, 300).replace(/\s+/g, " ")}` : ""}`);
 }
 
-async function html(context, base, path) {
-  const res = await context.request.get(`${base}${path}`, { maxRedirects: 0, timeout: 60000 });
-  const status = res.status();
-  const location = res.headers()["location"] || "";
-  const body = status >= 300 && status < 400 ? "" : await res.text();
-  return { status, location, body };
+/**
+ * The raw server HTML of a document, as this account's browser would get it,
+ * with JavaScript off (nothing runs after the server render). A real page is
+ * used so the browser's own cookie rules apply on loopback.
+ */
+async function html(browser, storage, base, path) {
+  const context = await browser.newContext({ javaScriptEnabled: false, storageState: storage || undefined });
+  try {
+    const page = await context.newPage();
+    const res = await page.goto(`${base}${path}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    const finalUrl = new URL(page.url());
+    const redirected = `${finalUrl.pathname}${finalUrl.search}` !== path;
+    return { status: res?.status() || 0, location: redirected ? `${finalUrl.pathname}${finalUrl.search}` : "", body: redirected && /\/login/.test(finalUrl.pathname) ? "" : (await res?.text().catch(() => "")) || "" };
+  } finally {
+    await context.close();
+  }
 }
 
 const preview = await startPreview(resolve(rootArg));
@@ -46,33 +56,35 @@ try {
   const providerCtx = await browser.newContext();
   await seed(parentCtx, base, { role: "parent", showcase: true, unlockHome: true });
   await seed(providerCtx, base, { role: "provider", showcase: true });
+  const parentState = await parentCtx.storageState();
+  const providerState = await providerCtx.storageState();
   const cookieValues = [...(await parentCtx.cookies()), ...(await providerCtx.cookies())]
     .filter((c) => /session|token/i.test(c.name) && c.value.length > 12)
     .map((c) => decodeURIComponent(c.value).split(".")[0]);
 
   // Signed-in: the desk is in the first HTML.
-  const parentHome = await html(parentCtx, base, "/parent");
+  const parentHome = await html(browser, parentState, base, "/parent");
   const parentId = (parentHome.body.match(/data-ke="parent-identity" data-user-id="([^"]+)"/) || [])[1] || "";
   check("parent: /parent server HTML already contains the parent home", parentHome.status === 200 && /data-ke="parent-home-title"/.test(parentHome.body), `status=${parentHome.status}`);
   check("parent: the desk is rendered for this parent", Boolean(parentId), parentId);
-  const today = await html(providerCtx, base, "/provider?desk=today");
+  const today = await html(browser, providerState, base, "/provider?desk=today");
   check("daycare: /provider server HTML already contains the centre", today.status === 200 && /E2E Centre/.test(today.body) && !/data-ke="provider-today-loading"/.test(today.body), `status=${today.status}`);
 
   // Guest: no desk, no account.
   for (const path of ["/parent", "/provider?desk=today", "/fr/parent"]) {
-    const page = await html(guestCtx, base, path);
+    const page = await html(browser, null, base, path);
     const leaked = /data-ke="parent-identity"|data-ke="parent-home-title"|Leo Parent|Patel family|@kidease\.test|"sessionUser":\{/.test(page.body);
     check(`guest: ${path} has no desk or account data`, !leaked, `status=${page.status} location=${page.location}`);
   }
 
   // Other role: no data of the first.
-  const crossParent = await html(providerCtx, base, "/parent");
+  const crossParent = await html(browser, providerState, base, "/parent");
   check(
     "daycare visiting /parent gets none of the parent's data",
     !/Leo Parent|e2e-parent@kidease\.test/.test(crossParent.body) && !(parentId && crossParent.body.includes(`data-user-id="${parentId}"`)),
     `status=${crossParent.status} location=${crossParent.location}`,
   );
-  const crossProvider = await html(parentCtx, base, "/provider?desk=today");
+  const crossProvider = await html(browser, parentState, base, "/provider?desk=today");
   check(
     "parent visiting /provider gets none of the daycare's desk data",
     !/Patel family|Okafor family|e2e-provider@kidease\.test|"listings":\[\{/.test(crossProvider.body),

@@ -28,7 +28,7 @@ test("the server's account is only a stand-in while the browser's session is sti
   const hook = read("src/lib/auth/use-current-user.ts");
   assert.match(hook, /if \(signedOut\) return \{ user: null, isPending: false \};/);
   assert.match(hook, /if \(mapped\) return \{ user: mapped, isPending: false \};/);
-  assert.match(hook, /const known = lastUser \?\? ssrUser;/);
+  assert.match(hook, /const lastUser = seenUser \?\? ssrUser;/);
   // A resolved "signed out" from the browser wins over the server copy.
   assert.match(hook, /return \{ user: null, isPending: false \};\n\}/);
   assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{sessionUser\}>/);
@@ -48,10 +48,23 @@ test("desk loaders read only through auth-checked server functions and are used 
   assert.match(desk, /const seed = initialFamily && user\?\.id && initialFamily\.viewerId === user\.id \? initialFamily : null;/);
   const provider = read("src/routes/provider.tsx");
   assert.match(provider, /beforeLoad: providerBeforeLoad,\n {2}loader: providerLoader,/);
-  assert.match(provider, /if \(typeof window !== "undefined"\) return \{ viewerId: null, desk: null \};/);
-  assert.match(provider, /const ssrDesk = ssr\?\.desk && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.desk : null;/);
+  assert.match(provider, /if \(typeof window !== "undefined"\) return \{ viewerId: null, first: null \};/);
+  assert.match(provider, /const ssrFirst = ssr\?\.first && ssr\.viewerId && ssr\.viewerId === user\?\.id && !childRoute \? ssr\.first : null;/);
+  assert.match(provider, /first\.desk\.viewerId !== first\.viewerId/);
+  const providerFirst = read("src/lib/server/provider-first-paint.ts");
+  assert.match(providerFirst, /\.middleware\(\[authMiddleware\]\)/);
   const family = read("src/lib/server/family.ts");
   const getProvider = family.slice(family.indexOf("export const getProvider = createServerFn"));
   assert.match(getProvider.slice(0, 200), /\.middleware\(\[authMiddleware\]\)/);
   assert.match(getProvider, /viewerId: context\.userId,/);
+});
+
+test("search results hydrate in short steps and build only the rail they show", () => {
+  const rails = read("src/components/facility-type-rail-list.tsx");
+  assert.match(rails, /export function hydrateInChunks/);
+  assert.match(rails, /<Suspense key=\{`chunk-\$\{start\}`\} fallback=\{null\}>/);
+  assert.match(rails, /\{hydrateInChunks\(stackItems, \(item, index\) => \(/);
+  assert.match(rails, /const needed = layout === "stack" \? \(active \? \[active\] : \[\]\) : kinds;/);
+  // Every card is still server-rendered: nothing is dropped from the HTML.
+  assert.doesNotMatch(rails, /stackItems\.slice\(0, \d+\)\.map/);
 });

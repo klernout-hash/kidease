@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { DaycareCard } from "@/components/daycare-card";
 import { ListingRail } from "@/components/listing-rail";
 import { ChipButton } from "@/components/chip";
@@ -84,6 +84,30 @@ function DaycareTypeMenu({
   );
 }
 
+/** First screen of results hydrates at once; the rest in later, separate steps. */
+export const STACK_FIRST_CHUNK = 6;
+export const STACK_CHUNK = 8;
+
+/**
+ * Perf (search TBT): a page can hold 96 cards. The server still renders every
+ * card (works without JavaScript, crawlable, same markup), but cards after
+ * the first screen sit in Suspense boundaries, so React hydrates and commits
+ * them in separate short tasks instead of one long one. Suspense adds no DOM,
+ * so the grid layout is unchanged.
+ */
+export function hydrateInChunks<T>(rows: readonly T[], render: (row: T, index: number) => ReactNode): ReactNode[] {
+  const out: ReactNode[] = rows.slice(0, STACK_FIRST_CHUNK).map((row, index) => render(row, index));
+  for (let start = STACK_FIRST_CHUNK; start < rows.length; start += STACK_CHUNK) {
+    const chunk = rows.slice(start, start + STACK_CHUNK);
+    out.push(
+      <Suspense key={`chunk-${start}`} fallback={null}>
+        {chunk.map((row, offset) => render(row, start + offset))}
+      </Suspense>,
+    );
+  }
+  return out;
+}
+
 /** Canada daycare-type rows. Same six-type menu on Explore and Search. */
 export function DaycareTypeRails({
   items,
@@ -129,16 +153,18 @@ export function DaycareTypeRails({
     else setLocalType(type);
   }
   const source = items ?? [];
-  const resolved: Record<BrowseDaycareType, Card[]> = {
-    child_care_centre: rows?.child_care_centre ?? browseTypeRailItems(source, "child_care_centre", BROWSE_RAIL_CAP, skipLiveLooking),
-    family_home: rows?.family_home ?? browseTypeRailItems(source, "family_home", BROWSE_RAIL_CAP, skipLiveLooking),
-    group_home: rows?.group_home ?? browseTypeRailItems(source, "group_home", BROWSE_RAIL_CAP, skipLiveLooking),
-    nursery_preschool: rows?.nursery_preschool ?? browseTypeRailItems(source, "nursery_preschool", BROWSE_RAIL_CAP, skipLiveLooking),
-    school_age: rows?.school_age ?? browseTypeRailItems(source, "school_age", BROWSE_RAIL_CAP, skipLiveLooking),
-    before_after: rows?.before_after ?? browseTypeRailItems(source, "before_after", BROWSE_RAIL_CAP, skipLiveLooking),
-  };
   const kinds = active ? BROWSE_DAYCARE_TYPES.filter((kind) => kind === active) : BROWSE_DAYCARE_TYPES;
-  const stackItems = active ? resolved[active] : uniqueById(source);
+  // Perf (search TBT): build only the rows this layout shows, once per input.
+  // The stack shows one type (or all), so it no longer sorts six rails on every render.
+  const needed = layout === "stack" ? (active ? [active] : []) : kinds;
+  const resolved = useMemo(() => {
+    const out: Partial<Record<BrowseDaycareType, Card[]>> = {};
+    for (const kind of needed) out[kind] = rows?.[kind] ?? browseTypeRailItems(source, kind, BROWSE_RAIL_CAP, skipLiveLooking);
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, rows, skipLiveLooking, needed.join(",")]);
+  const stackAll = useMemo(() => uniqueById(source), [source]);
+  const stackItems = active ? (resolved[active] ?? []) : stackAll;
 
   if (layout === "stack") {
     return (
@@ -146,7 +172,7 @@ export function DaycareTypeRails({
         {menu ? <DaycareTypeMenu selected={active} onSelect={pick} /> : null}
         {stackItems.length ? (
           <div className="ke-result-stack mt-4" data-ke="guest-search-stack">
-            {stackItems.map((item, index) => (
+            {hydrateInChunks(stackItems, (item, index) => (
               <DaycareCard
                 key={item.id}
                 item={item}
@@ -172,7 +198,7 @@ export function DaycareTypeRails({
       <div data-ke="daycare-type-rails">
         {kinds.map((kind) => {
           const title = t(BROWSE_RAIL_COPY[kind]);
-          const row = resolved[kind];
+          const row = resolved[kind] ?? [];
           const forced = active === kind;
           return (
             <ListingRail

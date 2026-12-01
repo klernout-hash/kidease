@@ -86,14 +86,23 @@ export function EmailCodeSetting() {
   );
 }
 
-export function HealthSecondFactorBanner() {
+export function HealthSecondFactorBanner({
+  initial = null,
+}: {
+  /** Server render: this account's banner state, so the banner is in the first paint (no late shift). */
+  initial?: { providerPrompt: boolean; providerLocked: boolean; graceEndsDay: string | null } | null;
+} = {}) {
   const { t, locale } = useCopy();
   const [state, setState] = useState<{
     prompt: boolean;
     locked: boolean;
     deadlineDay: string | null;
     hiddenFor: string | null;
-  } | null>(null);
+  } | null>(() =>
+    initial
+      ? { prompt: initial.providerPrompt, locked: initial.providerLocked, deadlineDay: initial.graceEndsDay, hiddenFor: null }
+      : null,
+  );
 
   useEffect(() => {
     let cancelled = false;

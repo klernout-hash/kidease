@@ -138,7 +138,7 @@ export function useSettledUser(timeoutMs = SESSION_SETTLE_MS): CurrentUserState 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const [expired, setExpired] = useState(false);
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  const [lastUser, setLastUser] = useState<AppUser | null>(null);
+  const [seenUser, setLastUser] = useState<AppUser | null>(null);
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (!isPending) {
@@ -176,10 +176,9 @@ export function useSettledUser(timeoutMs = SESSION_SETTLE_MS): CurrentUserState 
   ]);
   if (signedOut) return { user: null, isPending: false };
   if (mapped) return { user: mapped, isPending: false };
-  if (isPending && !expired) {
-    const known = lastUser ?? ssrUser;
-    return { user: known, isPending: !known };
-  }
-  if (expired) return { user: lastUser ?? ssrUser, isPending: false };
+  // Last user this tab saw, else the account the server rendered for.
+  const lastUser = seenUser ?? ssrUser;
+  if (isPending && !expired) return { user: lastUser, isPending: !lastUser };
+  if (expired) return { user: lastUser, isPending: false };
   return { user: null, isPending: false };
 }
