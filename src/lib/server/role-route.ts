@@ -164,8 +164,11 @@ async function queryRoleRow(userId: string) {
 async function computeRoleChrome(bearer: string | undefined, req: Request | null): Promise<RoleChromePayload> {
   const host = req?.headers.get("x-forwarded-host") || req?.headers.get("host") || "";
   const cookie = req?.headers.get("cookie") || "";
+  const fixtureEnabled =
+    process.env.E2E_ROLE_FIXTURE === "1" &&
+    (await import("@/lib/server/e2e-fixture.server")).e2eLoopbackFixtureRequest(req);
   const fixture = e2eChromeFromRequest({
-    fixtureEnabled: process.env.E2E_ROLE_FIXTURE === "1",
+    fixtureEnabled,
     host,
     cookie,
     productionBuild: import.meta.env.PROD,
