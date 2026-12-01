@@ -5239,8 +5239,11 @@ html[data-desk="1"] [data-tour="inbox-search"] {
   min-width: 0;
 }
 html[data-desk="1"] [data-ke="inbox-row"] p {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {

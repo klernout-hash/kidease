@@ -125,7 +125,13 @@ try {
   report("waitlist request on daycare today", todayText.includes("Chen family"), todayText.includes("Chen family") ? "" : "Chen family missing");
 
   await providerPage.goto(`${base}/inbox?view=centre`, { waitUntil: "domcontentloaded" });
-  await providerPage.waitForTimeout(1500);
+  // Wait for the thread list itself (same check as Today above), not a fixed 1.5s:
+  // on a busy runner the list can land after that, which failed on main ee4e49d too.
+  await providerPage.waitForFunction(
+    () => (document.body.innerText || "").includes("Leo") || (document.body.innerText || "").includes("Tour request"),
+    null,
+    { timeout: 20000 },
+  ).catch(() => {});
   const messages = await textOf(providerPage);
   report("parent tour in daycare messages", messages.includes("Leo") || messages.includes("Tour request"), messages.includes("Leo") ? "" : "message text missing");
 
