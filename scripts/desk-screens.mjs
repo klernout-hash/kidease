@@ -250,6 +250,9 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
   return { ctx, blocked };
 }
 
+/** Loading placeholders: the app's DeskSkeleton/PageSkeleton use .ke-skel; Tailwind pulses and aria-busy too. */
+export const SKELETON_SELECTOR = ".ke-skel,[class*='animate-pulse'],[data-ke*='skeleton'],[aria-busy='true']";
+
 /** Per page: how long the last settle took to show content, and whether skeletons cleared. */
 export const lastSettle = new WeakMap();
 
@@ -273,14 +276,23 @@ async function settle(page, url) {
     if (!page.url().startsWith(base)) throw err;
   }
   const loadMs = Date.now() - t0;
+  // Time to content: until loading skeletons give way (12 s on /provider and /parent, 6 s elsewhere).
+  const budget = skeletonBudgetMs(url);
+  const noSkeleton = (ms) =>
+    page
+      .waitForFunction((sel) => ![...document.querySelectorAll(sel)].some((el) => el.getBoundingClientRect().height > 0), SKELETON_SELECTOR, { timeout: Math.max(100, ms), polling: 100 })
+      .then(() => true)
+      .catch(() => false);
+  let cleared = await noSkeleton(budget);
+  let ttcMs = Date.now() - t0;
   // Desks keep a poll or socket open, so full network idle may never come. Give it a short window.
   await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
-  // Wait for loading skeletons to give way to content, so a slow desk is not captured mid-load.
-  const cleared = await page
-    .waitForFunction(() => ![...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].some((el) => el.getBoundingClientRect().height > 0), null, { timeout: skeletonBudgetMs(url), polling: 100 })
-    .then(() => true)
-    .catch(() => false);
-  const ttcMs = Date.now() - t0;
+  // A lazy panel can put a second skeleton up after the first data arrives.
+  const again = await page.evaluate((sel) => [...document.querySelectorAll(sel)].some((el) => el.getBoundingClientRect().height > 0), SKELETON_SELECTOR).catch(() => false);
+  if (again) {
+    cleared = await noSkeleton(budget - (Date.now() - t0 - loadMs));
+    ttcMs = Date.now() - t0;
+  }
   await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true)).catch(() => undefined);
   await page.waitForTimeout(300);
   lastSettle.set(page, { loadMs, ttcMs, skeletonCleared: cleared });
@@ -560,11 +572,11 @@ async function runCompare(browser, specFile) {
         // What is on screen at capture: skeletons still up, the tab bar, and whether the desk has content.
         Object.assign(
           rec,
-          await page.evaluate(() => {
+          await page.evaluate((sel) => {
             const vis = (el) => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== "hidden";
             const main = document.querySelector("main") || document.body;
             return {
-              skeletonAtCapture: [...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].filter(vis).length,
+              skeletonAtCapture: [...document.querySelectorAll(sel)].filter(vis).length,
               tabs: [...document.querySelectorAll("[data-ke='app-tab']")].filter(vis).map((el) => (el.textContent || "").trim()),
               mainTextLength: (main.innerText || "").trim().length,
               markers: ["today-tiles", "staff-centre", "centre-switcher", "app-menu", "attention-list"].filter((ke) => {
@@ -572,7 +584,7 @@ async function runCompare(browser, specFile) {
                 return Boolean(el && vis(el));
               }),
             };
-          }),
+          }, SKELETON_SELECTOR),
         );
         if (screen.viewportOnly) {
           // Overlays and maps: what the viewport shows, not the page behind them.

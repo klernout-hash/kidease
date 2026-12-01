@@ -316,6 +316,8 @@ jobs:
         env:
           SPEC: ${{ github.event.inputs.compare_spec }}
           SIDE: ${{ matrix.side }}
+          # Fewer pages at once so time to content is not mostly runner contention.
+          DESK_SCREENS_CONCURRENCY: "3"
         run: |
           set -euo pipefail
           case "$SPEC" in *[!A-Za-z0-9._-]*) echo "bad spec name"; exit 1;; esac
