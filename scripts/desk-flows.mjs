@@ -113,6 +113,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
   const doc = validateFlows(loadFlows(flowsFile));
   const stamp = `Desk screens ${Date.now().toString(36)}`;
   const contexts = new Map();
+  const dialogs = [];
   const page = async (desk, locale = "en") => {
     const key = `${desk}|${locale}`;
     if (!contexts.has(key)) {
@@ -123,7 +124,10 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
         // and an earlier French observer does not leave the account in French.
         if (desk !== "guest") await seed(ctx.request, { ...seedBodies[desk], locale });
         const p = await ctx.newPage();
-        p.on("dialog", (d) => d.accept().catch(() => undefined));
+        p.on("dialog", (d) => {
+          dialogs.push(d.message().slice(0, 200));
+          d.accept().catch(() => undefined);
+        });
         return { ctx, page: p };
       })());
     }
@@ -156,7 +160,11 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
         else if (step.select) await p.locator(step.select).first().selectOption({ index: Number(step.index ?? 0) }, { timeout: 8000 });
       } catch (err) {
         if (step.optional) continue;
-        throw new Error(`${Object.keys(step).find((k) => STEP_KEYS.includes(k))} ${JSON.stringify(step).slice(0, 120)}: ${String(err?.message || err).split("\n")[0]}`);
+        // Where the step was, so a moved control can be found from the CI log.
+        const where = await p
+          .evaluate(() => `${location.pathname}${location.search} markers: ${[...new Set([...document.querySelectorAll("[data-ke]")].filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.dataset.ke))].slice(0, 40).join(",")}`)
+          .catch(() => "");
+        throw new Error(`${Object.keys(step).find((k) => STEP_KEYS.includes(k))} ${JSON.stringify(step).slice(0, 120)}: ${String(err?.message || err).split("\n")[0]} @ ${where}`);
       }
     }
   }
@@ -207,6 +215,9 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
     const mark = outboxLines.length;
     if (row.action.type === "steps") {
       const actorPage = await page(row.actor);
+      // A fresh sign-in for the actor, so step-up checks (admin decisions) see a recent session.
+      if (row.actor !== "guest") await seed(actorPage.context().request, { ...seedBodies[row.actor], locale: "en" }).catch(() => undefined);
+      dialogs.length = 0;
       try {
         await runSteps(actorPage, row.action.steps);
       } catch (err) {
@@ -218,6 +229,7 @@ export async function runFlows(browser, { base, seed, seedBodies, outboxLines, o
         .allInnerTexts()
         .then((list) => list.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 6))
         .catch(() => []);
+      out.actorSaw.push(...dialogs.map((m) => `dialog: ${m}`));
     }
     await (await page(row.actor)).waitForTimeout(2000);
     const outbound = parseOutbound(outboxLines.slice(mark));
