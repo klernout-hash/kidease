@@ -27,7 +27,11 @@ const FAKE_OFFLINE = `
   const real = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine');
   Object.defineProperty(Navigator.prototype, 'onLine', {
     configurable: true,
-    get() { return window.__keOffline ? false : (real && real.get ? real.get.call(this) : true); },
+    get() {
+      let off = window.__keOffline;
+      try { off = off || sessionStorage.getItem('ke-fake-offline') === '1'; } catch (e) {}
+      return off ? false : (real && real.get ? real.get.call(this) : true);
+    },
   });
 })();`;
 
@@ -35,6 +39,7 @@ async function goOffline(context, page) {
   await context.route("**/_serverFn/**", (route) => route.abort("internetdisconnected"));
   await page.evaluate(() => {
     window.__keOffline = true;
+    sessionStorage.setItem("ke-fake-offline", "1");
     window.dispatchEvent(new Event("offline"));
   });
 }
@@ -43,6 +48,7 @@ async function goOnline(context, page) {
   await context.unroute("**/_serverFn/**");
   await page.evaluate(() => {
     window.__keOffline = false;
+    sessionStorage.removeItem("ke-fake-offline");
     window.dispatchEvent(new Event("online"));
   });
 }
@@ -124,16 +130,9 @@ try {
   r.check("messages: list loads online", live.ok);
   await parent.waitForTimeout(4500);
   await goOffline(parentCtx, parent);
-  // In-app navigation away and back (popstate), so the list mounts again while offline.
-  const spa = async (path) => {
-    await parent.evaluate((to) => {
-      window.history.pushState({}, "", to);
-      window.dispatchEvent(new PopStateEvent("popstate", { state: {} }));
-    }, path);
-    await parent.waitForTimeout(1500);
-  };
-  await spa("/account");
-  await spa("/inbox");
+  // Reopen Messages with the server unreachable (the page itself still loads
+  // from the preview; every server function call fails like a dead network).
+  await parent.reload({ waitUntil: "domcontentloaded" });
   const copy = await parent.locator("[data-ke=offline-copy]").first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   const copyText = copy ? await parent.locator("[data-ke=offline-copy]").first().innerText() : "";
   let keys = "";

@@ -198,8 +198,8 @@ export function reporter(name) {
     outDir,
     results,
     check(label, ok, detail = "") {
-      results.push({ label, ok: Boolean(ok), detail: String(detail || "").slice(0, 400) });
-      console.log(`${ok ? "PASS" : "FAIL"} ${label}${detail ? ` — ${String(detail).slice(0, 240).replace(/\s+/g, " ")}` : ""}`);
+      results.push({ label, ok: Boolean(ok), detail: String(detail || "").slice(0, 1200) });
+      console.log(`${ok ? "PASS" : "FAIL"} ${label}${detail ? ` — ${String(detail).slice(0, 900).replace(/\s+/g, " ")}` : ""}`);
       return Boolean(ok);
     },
     finish() {

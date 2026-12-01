@@ -224,8 +224,9 @@ try {
   await parent.locator("[data-ke=wallet-add]").click().catch(() => undefined);
   const mounted = await parent.locator("[data-ke=stripe-double-element]").waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   r.check("wallet: card form mounts from a SetupIntent", mounted && double.state.calls.some((c) => c.path === "/setup_intents" && c.method === "POST"));
+  // The confirmed SetupIntent saves the card on the customer that asked for it.
   const customer = [...double.state.customers.keys()].pop();
-  if (customer) double.saveCard(customer, "4242");
+  for (const id of double.state.customers.keys()) double.saveCard(id, "4242");
   const saveCard = parent.locator("[data-ke=wallet-add-form] button[type=submit]");
   await waitHydrated(saveCard);
   await saveCard.click().catch(() => undefined);

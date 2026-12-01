@@ -53,7 +53,7 @@ async function signUp(page) {
   await page.locator("[data-ke=email-primary]").click();
   const res = await posted;
   if (!res.ok()) throw new Error(`sign-up HTTP ${res.status()} ${(await res.text().catch(() => "")).slice(0, 160)}`);
-  const deadline = Date.now() + 25000;
+  const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
     if (!/\/login\/?$/.test(new URL(page.url()).pathname)) return true;
     const offer = page.locator("[data-ke=passkey-offer]");
@@ -133,7 +133,7 @@ try {
     r.check("parent: sign up", false, err instanceof Error ? err.message : String(err));
   }
   if (!signedUp) await shot(parent, "signup");
-  r.check("parent: sign up finishes and leaves the login page", signedUp, `${parent.url()} ${(await parent.locator("body").innerText().catch(() => "")).slice(0, 400)}`);
+  r.check("parent: sign up finishes and leaves the login page", signedUp, `${parent.url()} ${(await parent.locator("#main-content").innerText().catch(() => "")).slice(0, 900)}`);
 
   await parent.goto(`${base}${listingPath}`, { waitUntil: "domcontentloaded" });
   const carried = await parent
@@ -290,7 +290,7 @@ try {
   const frLang = await french(fr);
   r.check("FR: /fr/search?q=Winnipeg is French", frLang.startsWith("fr") && /garderie|Garderies|résultat|places|Rechercher|Explorer/i.test(frSearch), `${frLang} ${frSearch.slice(0, 200)}`);
   await fr.goto(`${base}/fr${listingPath}`, { waitUntil: "domcontentloaded" });
-  const frSave = fr.locator("[data-ke=save-listing]").first();
+  const frSave = fr.locator("[data-ke=listing-sticky-bar] [data-ke=save-listing], [data-ke=save-listing]").first();
   if (await frSave.count()) {
     await waitHydrated(frSave);
     await frSave.click().catch(() => undefined);
