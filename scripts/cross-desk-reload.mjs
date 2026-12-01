@@ -149,13 +149,15 @@ try {
   report("waitlist request on daycare today", todayText.includes("Chen family"), todayText.includes("Chen family") ? "" : "Chen family missing");
 
   await providerPage.goto(`${base}/inbox?view=centre`, { waitUntil: "domcontentloaded" });
-  // Same check as before; wait for the list like the other steps instead of a fixed 1.5 s (dev compiles on first visit).
-  await providerPage.waitForFunction(
-    () => (document.body.innerText || "").includes("Leo") || (document.body.innerText || "").includes("Tour request"),
+  // The inbox list loads after hydration; wait for it instead of a fixed pause (flaked on slow runners).
+  const messages = await providerPage.waitForFunction(
+    () => {
+      const text = document.body.innerText || "";
+      return text.includes("Leo") || text.includes("Tour request");
+    },
     null,
     { timeout: 20000 },
-  ).catch(() => undefined);
-  const messages = await textOf(providerPage);
+  ).then(() => textOf(providerPage)).catch(async () => textOf(providerPage));
   report("parent tour in daycare messages", messages.includes("Leo") || messages.includes("Tour request"), messages.includes("Leo") ? "" : "message text missing");
 
   const accept = providerPage.getByRole("button", { name: "Accept" });

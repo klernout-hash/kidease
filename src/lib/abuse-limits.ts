@@ -54,7 +54,8 @@ export const ABUSE_LIMITS: Record<AbuseAction, readonly LimitRule[]> = {
 export function exemptAddress(address: string | null | undefined): boolean {
   const value = String(address || "").trim().toLowerCase();
   if (!value || value === "unknown") return true;
-  return value === "127.0.0.1" || value === "::1" || value.startsWith("::ffff:127.");
+  // "0:0:0:0::/64" is how the visitor-address helper keys IPv6 loopback (::1, ::ffff:127.x).
+  return value === "127.0.0.1" || value === "::1" || value.startsWith("::ffff:127.") || value === "0:0:0:0::/64";
 }
 
 /** Who is counted: the signed-in account first, else the visitor address. Null = not counted. */
