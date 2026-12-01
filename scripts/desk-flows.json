@@ -144,6 +144,10 @@
             "goto": "/provider?desk=listings&section=ages&centre=e2e-e2e-centre"
           },
           {
+            "click": "[data-ke='host-section-card'][data-section='ages']",
+            "optional": true
+          },
+          {
             "fill": "[data-ke='listing-spots'] input",
             "value": "12"
           },
@@ -151,7 +155,7 @@
             "click": "form:has([data-ke='listing-spots']) button[type='submit']"
           },
           {
-            "wait": 2500
+            "wait": 3000
           }
         ]
       },
@@ -332,9 +336,20 @@
             "click": "[data-ke='admin-review-card']:has-text('E2E Claim Centre') [data-ke='approve-button']:not([disabled])"
           },
           {
-            "wait": 2500
+            "fill": "[data-ke='reauth-dialog'] input[autocomplete='current-password']",
+            "value": "{fixturePassword}",
+            "optional": true
+          },
+          {
+            "press": "[data-ke='reauth-dialog'] input[autocomplete='current-password']",
+            "key": "Enter",
+            "optional": true
+          },
+          {
+            "wait": 8000
           }
-        ]
+        ],
+        "note": "Approve is a high-stakes action: the admin desk asks for the password again (step-up). The harness types the loopback fixture password from src/routes/api/e2e-seed.ts."
       },
       "observers": [
         {

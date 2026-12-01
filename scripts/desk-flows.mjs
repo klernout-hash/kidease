@@ -80,8 +80,21 @@ function regex(src, at, errors) {
   }
 }
 
+/**
+ * The loopback role fixture's password, read from the seed route so it is never copied.
+ * Only used to answer the admin step-up prompt on the local preview.
+ */
+export function fixturePassword(root = join(here, "..")) {
+  try {
+    const seed = readFileSync(join(root, "src", "routes", "api", "e2e-seed.ts"), "utf8");
+    return (seed.match(/const PASSWORD = "([^"]+)"/) || [])[1] || "";
+  } catch {
+    return "";
+  }
+}
+
 export function fill(value, stamp) {
-  return String(value ?? "").replaceAll("{stamp}", stamp);
+  return String(value ?? "").replaceAll("{stamp}", stamp).replaceAll("{fixturePassword}", fixturePassword());
 }
 
 /** Outbound log lines between two points, split by channel. */
