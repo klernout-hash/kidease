@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLoaderData, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -410,7 +410,8 @@ export function ProviderPage() {
   );
   const [desk, setDesk] = useState<DaycareDesk>(urlDesk);
   // Server render: this viewer's own desk read, so Today paints with the centre.
-  const ssr = Route.useLoaderData() as ProviderLoaded | undefined;
+  // Not Route.useLoaderData(): /fr/provider renders this same page from its own route.
+  const ssr = useLoaderData({ strict: false }) as ProviderLoaded | undefined;
   // Seed only a complete first screen. A feed that failed or timed out on the
   // server is null: then the browser loads the desk as before, instead of
   // painting an empty list that fills in later.

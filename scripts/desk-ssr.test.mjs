@@ -31,7 +31,7 @@ test("the server's account is only a stand-in while the browser's session is sti
   assert.match(hook, /const lastUser = seenUser \?\? ssrUser;/);
   // A resolved "signed out" from the browser wins over the server copy.
   assert.match(hook, /return \{ user: null, isPending: false \};\n\}/);
-  assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{sessionUser\}>/);
+  assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{usesSsrSessionUser\(pathname\) \? sessionUser : null\}>/);
 });
 
 test("desk loaders read only through auth-checked server functions and are used only for the same viewer", () => {
@@ -116,4 +116,12 @@ test("search start-up: copy is read once at the root; cards skip store watches a
   const rails = read("src/components/facility-type-rail-list.tsx");
   assert.match(rails, /\[&>\*:nth-child\(n\+7\)\]:\[content-visibility:auto\]/);
   assert.match(rails, /export const STACK_FIRST_SCREEN = 6;/);
+});
+
+test("only the two desks use the server account on the first render", async () => {
+  const src = read("src/lib/auth/use-current-user.ts");
+  const body = src.slice(src.indexOf("export function usesSsrSessionUser"), src.indexOf("export function SsrSessionUserProvider"));
+  const re = new RegExp(body.match(/return \/(.+)\/\.test/)[1]);
+  for (const path of ["/parent", "/fr/parent", "/provider", "/provider/leads"]) assert.ok(re.test(path), path);
+  for (const path of ["/account", "/", "/search", "/parents", "/providers", "/fr/account"]) assert.ok(!re.test(path), path);
 });

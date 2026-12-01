@@ -71,7 +71,7 @@ try {
   check("daycare: /provider server HTML already contains the centre", today.status === 200 && /E2E Centre/.test(today.body) && !/data-ke="provider-today-loading"/.test(today.body), `status=${today.status}`);
 
   // Guest: no desk, no account.
-  for (const path of ["/parent", "/provider?desk=today", "/fr/parent"]) {
+  for (const path of ["/parent", "/provider?desk=today", "/fr/parent", "/fr/provider?desk=today"]) {
     const page = await html(browser, null, base, path);
     const leaked = /data-ke="parent-identity"|data-ke="parent-home-title"|Leo Parent|Patel family|@kidease\.test|"sessionUser":\{/.test(page.body);
     check(`guest: ${path} has no desk or account data`, !leaked, `status=${page.status} location=${page.location}`);

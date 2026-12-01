@@ -38,6 +38,15 @@ export const DEV_USER: AppUser = {
  */
 const SsrSessionUserContext = createContext<AppUser | null>(null);
 
+/**
+ * Only the two desks use the server's account on the first render. Other
+ * pages keep waiting for the browser session, so their buttons still appear
+ * only once the page can respond to them.
+ */
+export function usesSsrSessionUser(pathname: string | null | undefined): boolean {
+  return /^(?:\/fr)?\/(?:parent|provider)(?:\/|$)/.test(pathname || "");
+}
+
 export function SsrSessionUserProvider({
   user,
   children,

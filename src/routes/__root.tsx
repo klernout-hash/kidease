@@ -17,7 +17,7 @@ import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { CopyProvider, useCopy } from "@/lib/use-copy";
 import { AuthProvider } from "@/lib/auth/provider";
-import { SsrSessionUserProvider } from "@/lib/auth/use-current-user";
+import { SsrSessionUserProvider, usesSsrSessionUser } from "@/lib/auth/use-current-user";
 import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
@@ -399,7 +399,7 @@ function RootDocument() {
         <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
         <CopyProvider value={copy}>
-        <SsrSessionUserProvider user={sessionUser}>
+        <SsrSessionUserProvider user={usesSsrSessionUser(pathname) ? sessionUser : null}>
         <AuthProvider>
           <ViewAsProvider>
           <ThemeBoot />
