@@ -448,8 +448,9 @@ test("wiring: boot script, boot component, stylesheet, and phone sheets", () => 
   assert.match(rootRoute, /<NativeFeelBoot \/>/);
   assert.match(src("src/styles.css"), /@import "\.\/native-feel\.css";/);
   const css = src("src/native-feel.css");
-  assert.match(css, /html\[data-ui-platform="ios"\] \{\s*--font-sans: -apple-system/);
-  assert.match(css, /html\[data-ui-platform="android"\] \{\s*--font-sans: Roboto/);
+  // Body text keeps the brand face, size and weight on every platform (no system font swap).
+  assert.doesNotMatch(css, /--font-sans/);
+  assert.doesNotMatch(css, /-apple-system,|Roboto/);
   assert.match(css, /prefers-reduced-motion/);
   // Saved theme choices and Kyle's Light default are untouched.
   assert.match(src("src/lib/theme.ts"), /DEFAULT_THEME_PREFERENCE: ThemePreference = "light"/);

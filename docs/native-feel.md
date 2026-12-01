@@ -16,7 +16,7 @@ Kyle's goal: KidEase should feel like the phone people use every day, down to te
 
 | Area | iOS (Apple HIG) | Android (Material 3) | Web (desktop) |
 | --- | --- | --- | --- |
-| Body font | `-apple-system` (SF Pro) | Roboto / system | Plus Jakarta Sans (brand) |
+| Body font | Plus Jakarta Sans (brand), same size and weight as the website | same | same |
 | Headings | KidEase display face on all platforms | same | same |
 | Text size | Follows Settings › Text Size (Dynamic Type) in the app, capped at 150% | Store build (see below) | Browser zoom |
 | Dark mode | Light by default (Kyle, 28 Nov 2026). Dark and System stay a choice in Appearance. Saved choices are never changed. | same | same |

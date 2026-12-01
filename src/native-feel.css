@@ -2,13 +2,9 @@
    public/ui-platform-boot.js (see src/lib/ui-platform.ts, docs/native-feel.md).
    Logical properties only (start / end), so Arabic mirrors correctly. */
 
-/* System text font per platform. Headings keep the KidEase display face. */
-html[data-ui-platform="ios"] {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-}
-html[data-ui-platform="android"] {
-  --font-sans: Roboto, "Google Sans Text", "Noto Sans", system-ui, sans-serif;
-}
+/* Body text keeps the KidEase face on every platform, at the same size and weight
+   as the website. A system body font reads smaller and lighter
+   than the brand face at the same pixel size, so it is not swapped in. */
 
 /* iOS Dynamic Type (components/native-feel-boot.tsx). Unset at the default size. */
 html[data-type-scale] {
