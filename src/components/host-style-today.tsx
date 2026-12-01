@@ -1,90 +1,346 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Baby, CalendarCheck, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
+import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
-import { finishListingCopy, requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
-import { listingCompleteness } from "@/lib/listing-readiness";
+import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
+import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
 
-/** Arrivals, today's tours, and requests waiting. One primary step: open requests when any are waiting. */
+export type TodayRoom = { name: string; amenities?: string; accessibility?: string };
+
+type RoomFact = {
+  label: string;
+  kids: number;
+  staff: number;
+  cap: number;
+  inRatio: boolean;
+  here: number;
+  capacity: number;
+  arriving: number;
+  door: string;
+  arrivals: { name: string; room: string; when: string }[];
+};
+
+const ROOM_ICONS = [Baby, Smile, GraduationCap];
+const ROOM_TONES = [
+  "bg-[#E1F3FC] text-[#0F86C9]",
+  "bg-[#EFEAFF] text-[#6E4FF0]",
+  "bg-[#FFF3D6] text-[#D98A00]",
+];
+const ARRIVE_TONES = ["ke-av-2", "ke-av-5", "ke-av-3", "ke-av-4"];
+
+function minutesOf(stamp: string): number {
+  const match = /(\d{1,2}):(\d{2})/.exec(stamp);
+  if (!match) return 24 * 60;
+  let hour = Number(match[1]);
+  // Morning stamps under 8 are afternoon on this desk (1:00 is 1 PM).
+  if (hour > 0 && hour < 8) hour += 12;
+  return hour * 60 + Number(match[2]);
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "•";
+}
+
+function roomFact(room: TodayRoom): RoomFact {
+  const text = `${room.amenities || ""} ${room.accessibility || ""}`;
+  const roster = /roster:(\d+)\/(\d+)\/(\d+)/.exec(text);
+  return {
+    label: room.name.trim(),
+    kids: Number(/kids:(\d+)/.exec(text)?.[1] || 0),
+    staff: Number(/staff:(\d+)/.exec(text)?.[1] || 0),
+    cap: Number(/cap:(\d+)/.exec(text)?.[1] || 0),
+    inRatio: text.includes("in-ratio"),
+    here: roster ? Number(roster[1]) : 0,
+    capacity: roster ? Number(roster[2]) : 0,
+    arriving: roster ? Number(roster[3]) : 0,
+    door: /door:([0-9]+)/.exec(text)?.[1] || "",
+    arrivals: [...text.matchAll(/arrive:([^,]+)/g)].map((match) => {
+      const [name, roomName, when] = match[1].split("|");
+      return { name: name || "", room: roomName || "", when: when || "" };
+    }).filter((row) => row.name),
+  };
+}
+
+/** Arrivals, today's tours, and requests waiting. One primary step: check in. */
 export function HostStyleToday({
   locale,
   leads,
   tours,
   listings,
+  rooms = [],
   owner,
   now,
+  settled = false,
+  attention,
+  children,
 }: {
   locale: "en" | "fr";
-  leads: readonly TodayLead[];
+  leads: readonly (TodayLead & { kind?: string; message?: string | null })[];
   tours: readonly TodayTour[];
   listings: readonly Daycare[];
+  /** Named rooms saved for this centre. Empty means no room is confirmed. */
+  rooms?: readonly TodayRoom[];
   owner: boolean;
   now?: Date;
+  settled?: boolean;
+  attention?: ReactNode;
+  children?: ReactNode;
 }) {
   const fr = locale === "fr";
   const day = todayKey(now);
   const booked = toursBookedOn(tours, day);
   const waiting = requestsWaiting(leads, tours);
-  const missing = listings[0] ? listingCompleteness(listings[0]).missing.length : 0;
-  const finish = owner ? finishListingCopy(locale, missing) : null;
+  void owner;
+  const dateLabel = (now ?? new Date()).toLocaleDateString(fr ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" });
+  const hours = listings
+    .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
+    .find((value) => hasListedHours(value));
+  const roomCards = rooms
+    .map(roomFact)
+    .filter((room) => room.label)
+    .filter((room, index, all) => all.findIndex((item) => item.label === room.label) === index)
+    .slice(0, 3);
+  const roster = roomCards.find((room) => room.capacity > 0);
+  const door = roomCards.find((room) => room.door)?.door || "";
+  const staffOn = roomCards.reduce((sum, room) => sum + room.staff, 0);
+  const allRatio = roomCards.length > 0 && roomCards.every((room) => room.inRatio);
+  const ring = roster && roster.capacity > 0 ? Math.round((roster.here / roster.capacity) * 100) : 0;
+  const [showDoor, setShowDoor] = useState(false);
+  const confirmed = listings.filter((listing) => listing.availabilityKnown === true);
+  const openSpots = confirmed.reduce(
+    (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
+    0,
+  );
+  const nextItems = [
+    ...booked.map((tour) => {
+      const slot = tour.preferredTimes?.find((item) => item.time || item.date);
+      const who = tour.childName || tour.parentName || (fr ? "Visite" : "Tour");
+      const time = slot?.time || "";
+      return {
+        key: tour.id,
+        time,
+        minutes: minutesOf(time),
+        title: who.toLowerCase().includes("tour") ? who : `${fr ? "Visite" : "Tour"} · ${who}`,
+        tag: fr ? "Visite" : "Tour",
+        tone: "bg-[#EFEAFF] text-[#6E4FF0]",
+        desk: "tours" as const,
+        action: fr ? "Ouvrir" : "Open",
+      };
+    }),
+    ...leads.filter((lead) => lead.message).map((lead, index) => {
+      const [stamp, title] = String(lead.message).includes("|") ? String(lead.message).split("|") : ["", String(lead.message)];
+      const message = String(title).toLowerCase().includes("message");
+      const request = lead.kind === "waitlist";
+      return {
+        key: `${lead.message}-${index}`,
+        time: stamp,
+        minutes: minutesOf(stamp),
+        title: title || "",
+        tag: request ? (fr ? "Demande" : "Request") : message ? "Message" : (fr ? "Action" : "Action"),
+        tone: request ? "bg-[#FFF3D6] text-[#D98A00]" : message ? "bg-[#E1F3FC] text-[#0F86C9]" : "bg-[#FFEBE5] text-[#E5553B]",
+        desk: "requests" as const,
+        action: request ? (fr ? "Voir" : "Review") : (fr ? "Ouvrir" : "Open"),
+      };
+    }),
+  ].sort((a, b) => a.minutes - b.minutes).slice(0, 6);
   return (
-    <section className="space-y-3" data-ke="host-style-today">
-      <div>
-        <h2 className="font-display text-2xl">{fr ? "Aujourd'hui" : "Today"}</h2>
-        <p className="mt-1 text-sm text-muted">
-          {fr
-            ? "Les arrivées, les visites d'aujourd'hui et les demandes en attente."
-            : "Arrivals, tours booked today, and requests that are waiting."}
-        </p>
+    <section className="w-full min-w-0 space-y-3" data-ke="host-style-today">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="ke-desk-eyebrow">{dateLabel}</p>
+          <h2 className="ke-desk-title">{fr ? "Aujourd'hui" : "Today"}</h2>
+        </div>
+        {hours ? (
+          <p className="inline-flex min-h-11 items-center rounded-full bg-[#e5f6ea] px-3 text-sm font-semibold text-[#146c36]">
+            {fr ? "Ouvert" : "Open"} · {hours}
+          </p>
+        ) : null}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <article className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border" data-ke="today-arrivals">
-          <h3 className="font-medium">{fr ? "Arrivées" : "Arrivals"}</h3>
-          <p className="mt-1 text-sm text-muted">
-            {fr ? "Les présences sont juste en dessous." : "Check-in is just below."}
-          </p>
-        </article>
-        <article className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border" data-ke="today-tours">
-          <h3 className="font-medium">{fr ? "Visites aujourd'hui" : "Tours today"}</h3>
-          {booked.length === 0 ? (
-            <p className="mt-1 text-sm text-muted">{fr ? "Aucune visite réservée aujourd'hui." : "No tours booked today."}</p>
-          ) : (
-            <ul className="mt-1 space-y-1 text-sm">
-              {booked.slice(0, 3).map((tour) => (
-                <li key={tour.id}>{tour.childName || tour.parentName || (fr ? "Visite" : "Tour")}</li>
-              ))}
-            </ul>
-          )}
-        </article>
-        <article className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border" data-ke="today-requests">
-          <h3 className="font-medium">{fr ? "Demandes en attente" : "Requests waiting"}</h3>
-          <p className="mt-1 text-sm tabular-nums">
-            {waiting === 0
-              ? fr
-                ? "Rien n'attend."
-                : "Nothing is waiting."
-              : fr
-                ? `${waiting} en attente`
-                : `${waiting} waiting`}
-          </p>
-          {waiting > 0 ? (
-            <Link
-              to="/provider"
-              search={{ desk: "requests" }}
-              className="mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-fg touch-manipulation"
+      <div data-ke="today-grid">
+        <article className="ke-today-hero text-white" data-ke="today-arrivals">
+          <div className="flex items-center gap-4">
+            <div
+              className="ke-today-ring shrink-0"
+              aria-hidden="true"
+              data-ke="today-arrival-ring"
+              style={{ background: roster ? `conic-gradient(#7CF0C4 0 ${ring}%, rgba(255,255,255,.18) ${ring}% 100%)` : "rgba(255,255,255,.18)" }}
             >
-              {fr ? "Ouvrir les demandes" : "Open requests"}
-            </Link>
-          ) : null}
+              <div className="ke-today-ring-core">
+                {roster ? (
+                  <>
+                    <div className="text-[27px] font-extrabold leading-none">{roster.here}</div>
+                    <div className="text-[11px] font-semibold opacity-80">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
+                  </>
+                ) : null}
+              </div>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[20px] font-extrabold leading-tight">
+                {roster
+                  ? (fr ? `${roster.arriving} arrivent avant 9 h 30` : `${roster.arriving} arriving by 9:30`)
+                  : (fr ? "Aucune arrivée enregistrée" : "No arrivals recorded")}
+              </p>
+              <p className="mt-1 text-[13px] font-medium text-white/80">
+                {roster
+                  ? (allRatio && staffOn
+                    ? (fr ? `Toutes les salles en ratio · ${staffOn} au travail` : `All rooms in ratio · ${staffOn} staff on shift`)
+                    : (fr ? "Personne n'est en route." : "No one is arriving."))
+                  : (fr ? "Personne n'est en route." : "No one is arriving.")}
+              </p>
+              {roomCards.some((room) => room.cap > 0) ? (
+                <div className="mt-3.5 flex gap-4">
+                  {roomCards.filter((room) => room.cap > 0).map((room) => (
+                    <div key={room.label} className="min-w-0 flex-1">
+                      <div className="flex justify-between text-[11.5px] font-bold text-white/90">
+                        <span>{room.label}</span>
+                        <span>{room.kids}/{room.cap}</span>
+                      </div>
+                      <div className="mt-1.5 h-2 overflow-hidden rounded bg-white/20">
+                        <div className="h-full rounded bg-[#7CF0C4]" style={{ width: `${Math.min(100, Math.round((room.kids / room.cap) * 1000) / 10)}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="mt-[18px] flex gap-2.5">
+            <a href="#provider-check-in" className="ke-today-hero-btn ke-today-hero-btn-white">
+              <UserCheck className="size-[19px]" aria-hidden="true" />
+              {fr ? "Faire l'arrivée" : "Check in arrivals"}
+            </a>
+            {door ? (
+              <button type="button" className="ke-today-hero-btn ke-today-hero-btn-glass" onClick={() => setShowDoor((open) => !open)}>
+                {showDoor ? door : (fr ? "Code de porte" : "Show door code")}
+              </button>
+            ) : null}
+          </div>
+        </article>
+        <div className="grid grid-cols-3 gap-3" data-ke="today-tiles">
+          <article className="ke-today-tile bg-[#EFEAFF]" data-ke="today-tours">
+            <div className="flex items-start justify-between">
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#6E4FF0]">{booked.length}</p>
+              <CalendarCheck className="size-5 text-[#6E4FF0]" aria-hidden="true" />
+            </div>
+            <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Visites aujourd'hui" : "Tours today"}</h3>
+          </article>
+          <article className="ke-today-tile bg-[#FFF3D6]" data-ke="today-requests">
+            <div className="flex items-start justify-between">
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#D98A00]">{waiting}</p>
+              <Mail className="size-5 text-[#D98A00]" aria-hidden="true" />
+            </div>
+            <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Demandes en attente" : "Requests waiting"}</h3>
+          </article>
+          <article className="ke-today-tile bg-[#E2F7EE]" data-ke="today-spots">
+            <div className="flex items-start justify-between">
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0E9F6E]">{confirmed.length ? openSpots : "—"}</p>
+              <Sparkles className="size-5 text-[#0E9F6E]" aria-hidden="true" />
+            </div>
+            <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Places ouvertes" : "Open spots"}</h3>
+          </article>
+        </div>
+        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-up-next">
+          <h3 className="font-display text-base font-extrabold">{fr ? "À suivre" : "Up next"}</h3>
+          <ul className="text-sm">
+            {attention ? <li className="border-t border-[#E7EBF4] py-2 first:border-t-0">{attention}</li> : null}
+            {nextItems.map((item) => (
+              <li key={item.key} className="flex items-center gap-3 border-t border-[#E7EBF4] py-3">
+                <span className="w-12 shrink-0 text-[13.5px] font-extrabold tabular-nums">{item.time}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14.5px] font-bold">{item.title}</p>
+                  <span className={`mt-1 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${item.tone}`}>{item.tag}</span>
+                </div>
+                <Link to="/provider" search={{ desk: item.desk }} className="inline-flex h-9 min-h-11 shrink-0 items-center rounded-full bg-[#EBF0FF] px-3.5 text-[13.5px] font-bold text-[#2B4FD8]">
+                  {item.action}
+                </Link>
+              </li>
+            ))}
+            {nextItems.length === 0 && !attention ? (
+              <li className="py-2 text-sm text-muted">{fr ? "Aucune visite réservée aujourd'hui." : "No tours booked today."}</li>
+            ) : null}
+          </ul>
+        </article>
+        <article className="min-w-0" data-ke="today-rooms">
+          <h3 className="mb-2.5 font-display text-base font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
+          <div className={roomCards.length > 1 ? "grid grid-cols-1 gap-3 min-[700px]:grid-cols-3" : ""}>
+            {roomCards.length ? roomCards.map((room, index) => {
+              const Icon = ROOM_ICONS[index % ROOM_ICONS.length];
+              return (
+                <div key={room.label} className="rounded-[22px] bg-white p-3.5 shadow-[var(--desk-shadow)]" data-ke="today-room-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`grid size-9 place-items-center rounded-xl ${ROOM_TONES[index % ROOM_TONES.length]}`} aria-hidden="true">
+                      <Icon className="size-[18px]" />
+                    </span>
+                    {room.inRatio ? <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold text-[#0E9F6E]">{fr ? "En ratio" : "In ratio"}</span> : null}
+                  </div>
+                  <p className="mt-2.5 text-[15px] font-extrabold text-fg">{room.label}</p>
+                  {room.kids ? <p className="mt-0.5 whitespace-nowrap text-[11.5px] font-semibold text-[#4B5675]">{room.kids} {fr ? "enfants" : "kids"} · {room.staff} {fr ? "personnel" : "staff"}</p> : null}
+                </div>
+              );
+            }) : (
+              <div className="rounded-[22px] bg-white p-3.5 shadow-[var(--desk-shadow)]" data-ke="today-room-card">
+                <p className="text-[15px] font-extrabold text-fg">{fr ? "Salles" : "Rooms"}</p>
+                <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+              </div>
+            )}
+          </div>
+        </article>
+        <article className="rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-arriving">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-display text-base font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
+            {roster?.arriving ? <span className="inline-flex h-6 items-center rounded-full bg-[#E1F3FC] px-2 text-[11.5px] font-semibold text-[#0F86C9]">{roster.arriving} {fr ? "attendues" : "expected"}</span> : null}
+          </div>
+          <div className={roster?.arrivals.length ? "grid grid-cols-1 gap-2.5 min-[700px]:grid-cols-2" : ""}>
+            {(roster?.arrivals.length ? roster.arrivals : []).map((child, index) => (
+              <div key={`${child.name}-${child.when}`} className="flex items-center gap-2.5 rounded-[18px] bg-[#F6F8FD] p-2.5">
+                <span className={`grid size-10 place-items-center rounded-full text-sm font-extrabold text-white ${ARRIVE_TONES[index % ARRIVE_TONES.length]}`} aria-hidden="true">{initials(child.name)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold">{child.name}</span>
+                  <span className="block whitespace-nowrap text-[11.5px] font-semibold text-[#4B5675]">{[child.room, child.when].filter(Boolean).join(" · ")}</span>
+                </span>
+                <a href="#provider-check-in" className="inline-flex h-[34px] min-h-11 items-center rounded-full bg-[#1A3790] px-3 text-[13px] font-bold text-white">{fr ? "In" : "In"}</a>
+              </div>
+            ))}
+            {roster?.arrivals.length ? null : <p className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</p>}
+          </div>
         </article>
       </div>
-      {finish ? (
-        <details className="rounded-xl bg-surface px-4 py-3 text-sm ring-1 ring-border" data-ke="finish-listing">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">{finish.title}</summary>
-          <p className="mt-2 text-muted">{finish.body}</p>
-          <Link to="/provider" search={{ desk: "listings" }} className="mt-2 inline-flex min-h-11 items-center font-medium text-primary">
-            {fr ? "Ouvrir la fiche" : "Open the listing"}
-          </Link>
-        </details>
-      ) : null}
+      <div className="mt-3" data-ke="today-timeline">
+        <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>{children}</div>
+      </div>
     </section>
   );
+}
+
+/** Loads saved rooms for this centre, then paints Today. No rooms stays one empty card. */
+export function HostStyleTodayRooms({
+  daycareId,
+  ...props
+}: Parameters<typeof HostStyleToday>[0] & { daycareId?: string }) {
+  const [rooms, setRooms] = useState<TodayRoom[] | null>(null);
+  useEffect(() => {
+    if (!daycareId) {
+      setRooms([]);
+      return;
+    }
+    let live = true;
+    void listListingSpaces({ data: { daycareId } })
+      .then((group) => {
+        if (!live) return;
+        setRooms((group?.spaces ?? []).map((space) => ({
+          name: space.name,
+          amenities: space.amenities.join(","),
+          accessibility: space.accessibility.join(","),
+        })));
+      })
+      .catch(() => {
+        if (live) setRooms([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [daycareId]);
+  return <HostStyleToday {...props} rooms={rooms ?? []} />;
 }

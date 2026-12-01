@@ -37,9 +37,11 @@ const DETAIL_KEY: Record<AttentionDetail, CopyKey> = {
 export function AttentionList({
   userId,
   facts,
+  asRows = false,
 }: {
   userId: string;
   facts: readonly AttentionFact[];
+  asRows?: boolean;
 }) {
   const { t } = useCopy();
   const [raw, setRaw] = useState(() => {
@@ -61,6 +63,33 @@ export function AttentionList({
       /* private mode */
     }
     setRaw(next);
+  }
+
+  if (asRows) {
+    if (!buckets.open.length) return null;
+    return (
+      <ul className="divide-y divide-border" data-ke="attention-list">
+        <li className="sr-only" data-ke="attention-count">{buckets.open.length}</li>
+        {buckets.open.map((item) => (
+          <li key={item.id} className="flex items-center gap-3 py-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{item.title}</p>
+              <span className="mt-1 inline-flex rounded-full bg-[#efe8ff] px-2 py-0.5 text-xs font-semibold text-[#5b3cc4]">{t(DETAIL_KEY[item.detail])}</span>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <a href={item.href} className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation">
+                {t("todayOpenItem")}
+              </a>
+              {item.dismissible ? (
+                <Button type="button" variant="secondary" className="min-h-11 touch-manipulation" onClick={() => dismiss(item.id)}>
+                  {t("attentionDismiss")}
+                </Button>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
@@ -201,12 +230,14 @@ export function ProviderAttention({
   documents,
   listings,
   certs = [],
+  asRows = false,
 }: {
   userId: string;
   requests: readonly { id: string; daycareId: string; title: string; status: string; respondedAt?: string | null }[];
   documents: readonly { id: string; daycareId: string; title: string; status: string }[];
   listings: readonly { id: string; name: string; open: boolean }[];
   certs?: readonly { id: string; daycareId: string; title: string; expiresAt: string }[];
+  asRows?: boolean;
 }) {
   const { locale } = useCopy();
   const [bills, setBills] = useState<Parameters<typeof providerAttentionFacts>[0]["bills"]>([]);
@@ -287,5 +318,5 @@ export function ProviderAttention({
       }),
     [locale, requests, messages, documents, bills, offers, certs, listings],
   );
-  return <AttentionList userId={userId} facts={facts} />;
+  return <AttentionList userId={userId} facts={facts} asRows={asRows} />;
 }

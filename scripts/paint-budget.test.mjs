@@ -48,10 +48,10 @@ describe("shell does not wait on catalogue", () => {
 
   it("critical CSS and the media preconnect sit ahead of boot scripts", () => {
     const rootHtml = src("src/routes/__root.tsx");
-    const cssAt = rootHtml.indexOf("html,body{margin:0;background:#f7f7f8");
+    const cssAt = rootHtml.indexOf("html,body{margin:0;background:#f6f8fd");
     const preloadAt = rootHtml.indexOf('rel="preload" href={appCss}');
     const mediaAt = rootHtml.indexOf('rel="preconnect" href="https://media.kidease.ca"');
-    const bootAt = rootHtml.indexOf('src="/channel-boot.js?v=10"');
+    const bootAt = rootHtml.indexOf('src="/channel-boot.js?v=11"');
     assert.ok(cssAt > 0 && cssAt < bootAt);
     assert.ok(preloadAt > 0 && preloadAt < bootAt);
     assert.ok(mediaAt > 0 && mediaAt < bootAt);

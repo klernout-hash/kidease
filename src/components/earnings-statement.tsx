@@ -19,7 +19,7 @@ export function EarningsStatementsScreen({ desk }: { desk: EarningsResult | null
   const statements = desk?.ok ? desk.statements : [];
 
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-28 pt-4" data-ke="earnings-statements">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-statements">
       <EarningsHeader title={t("statementsTitle")} back={{ screen: "earnings" }} />
       <p className="mt-3 text-sm text-muted">{t("statementsLead")}</p>
       {!desk?.ok ? (
@@ -84,7 +84,7 @@ export function EarningsStatementScreen({ desk, period }: { desk: EarningsResult
   const cad = (cents: number) => formatPlanCad(cents / 100, french ? "fr" : "en");
 
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-28 pt-4" data-ke="earnings-statement">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4 has-[.ke-above-tabs]:pb-28" data-ke="earnings-statement">
       <EarningsHeader title={statement ? periodLabel(statement.period, french ? "fr" : "en") : t("earningsStatement")} back={{ screen: "earnings" }} icon="close" />
       {!desk?.ok ? (
         <div className="mt-6">

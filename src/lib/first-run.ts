@@ -587,7 +587,7 @@ export const PARENT_SLIDES: readonly Slide[] = [
   {
     anchors: [SEARCH_WHERE_ANCHOR],
     title: { en: "Search here", fr: "Cherchez ici" },
-    body: { en: "Type a city or a postal code.", fr: "Écrivez une ville ou un code postal." },
+    body: { en: "Open search to enter a city or postal code.", fr: "Ouvrez la recherche pour entrer une ville ou un code postal." },
   },
   {
     anchors: ['[data-ke="home-care-types"]', '[data-ke="airbnb-care-cats"]', '[data-ke="header-care-categories"]'],
@@ -671,8 +671,8 @@ const tip = (anchor: string, enTitle: string, enBody: string, frTitle: string, f
 
 export const TOURS: Record<TourKey, readonly TourStep[]> = {
   "tour:parent:search": [
-    tip(SEARCH_WHERE_ANCHOR, "Search here", "Type a city or a postal code.", "Cherchez ici", "Écrivez une ville ou un code postal."),
-    tip("[data-ke=search-submit]", "See the list", "This starts the search.", "Voir la liste", "Ce bouton lance la recherche."),
+    tip(SEARCH_WHERE_ANCHOR, "Search here", "Open search to enter a city or postal code.", "Cherchez ici", "Ouvrez la recherche pour entrer une ville ou un code postal."),
+    tip(SEARCH_WHERE_ANCHOR, "See the list", "Choose Search in the panel to see the results.", "Voir la liste", "Choisissez Rechercher dans le panneau pour voir les résultats."),
     tip('[data-ke="search-count"], [data-ke="msv2-count"]', "Real results", "A fee or an open spot shows only when the centre entered it.", "Des résultats vrais", "Un tarif ou une place s’affiche seulement si le centre l’a entré."),
     tip("[data-ke=sort-row]", "Sort the list", "Pick nearest, or another order, when you want a shorter list.", "Trier la liste", "Choisissez le plus près, ou un autre ordre, pour une liste plus courte."),
   ],

@@ -14,22 +14,20 @@ test("390px guest chrome wraps instead of forcing a horizontal page scroll", () 
   const css = src("src/styles.css");
   assert.match(css, /html\[data-channel="website"\] \.ke-listings \{[\s\S]*grid-template-columns: 1fr;/);
   assert.match(css, /overflow-x:\s*hidden/);
-  const trust = src("src/components/trust-bar.tsx");
-  assert.match(trust, /text-balance/);
-  assert.doesNotMatch(trust, /whitespace-nowrap/);
-  assert.doesNotMatch(trust, /min-w-\[78%\]/);
-  assert.doesNotMatch(trust, /grid-cols-2/);
+  const claim = src("src/components/hero-claim-strip.tsx");
+  assert.match(claim, /flex-wrap/);
+  assert.doesNotMatch(claim, /whitespace-nowrap/);
+  assert.doesNotMatch(claim, /min-w-\[78%\]/);
+  assert.doesNotMatch(claim, /grid-cols-2/);
   const map = src("src/components/map-view.tsx");
   assert.match(map, /size-11 place-items-center rounded-full bg-surface/);
   assert.match(map, /size-11 place-items-center text-fg/);
   const search = src("src/routes/search.tsx");
   assert.match(search, /min-w-0/);
-  assert.match(search, /ExploreSearchBar/);
+  assert.match(search, /MobileSearchResults/);
   assert.match(search, /ExploreFilterBar/);
-  const pill = src("src/components/explore-search-bar.tsx");
-  assert.match(pill, /flex-col/);
-  assert.match(pill, /lg:flex-row/);
-  assert.match(pill, /size-11 shrink-0/);
+  const pill = src("src/components/mobile-search-sheet.tsx");
+  assert.match(pill, /min-h-14 min-w-0 flex-1/);
 });
 
 test("PWA manifest is installable and points at pin icons", () => {

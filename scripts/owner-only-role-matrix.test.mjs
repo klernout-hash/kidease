@@ -162,6 +162,11 @@ test("N-13: one owner-only notice component for every gated desk", () => {
 
 test("N-02: staff hours run for real: Staff see only their own shifts, get 403 on the CSV and on other people's shifts", async () => {
   const pg = new PGlite();
+  const openWeek = timesheet.torontoWeek(new Date());
+  const clockIn = new Date(openWeek.startMs + 3 * 60 * 60 * 1000).toISOString();
+  const clockOut = new Date(openWeek.startMs + 5 * 60 * 60 * 1000).toISOString();
+  const clockInSql = `'${clockIn}'::timestamptz`;
+  const clockOutSql = `'${clockOut}'::timestamptz`;
   try {
     await pg.exec(`
       create table daycares(id text primary key, name text);
@@ -178,8 +183,8 @@ test("N-02: staff hours run for real: Staff see only their own shifts, get 403 o
       insert into centre_members values ('a','staff','active','staff'),('a','manager','active','manager'),
         ('a','reader','active','read_only'),('a','colleague','active','staff');
       insert into staff_time_entries (id, daycare_id, staff_name, clock_in_at, clock_out_at, created_by) values
-        ('mine','a','Synthetic Staff',now()-interval '3 hours',now()-interval '1 hour','staff'),
-        ('theirs','a','Synthetic Colleague',now()-interval '3 hours',now()-interval '1 hour','colleague');
+        ('mine','a','Synthetic Staff',${clockInSql},${clockOutSql},'staff'),
+        ('theirs','a','Synthetic Colleague',${clockInSql},${clockOutSql},'colleague');
       insert into staff_time_edits (id, entry_id, daycare_id, actor_id, field_name) values
         ('e-mine','mine','a','staff','clock_in'),('e-theirs','theirs','a','colleague','clock_in');
     `);

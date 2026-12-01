@@ -1,8 +1,11 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
+import { BadgeCheck, FileOutput, Flag, LifeBuoy, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { StatTile } from "@/components/desk-kit";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
+import { ChildHealthLog } from "@/components/child-health-log";
 import { AdminLicenceReads } from "@/components/admin-licence-reads";
 import { useCleanLook } from "@/lib/use-clean-look";
 import { CatalogueHealthStrip } from "@/components/catalogue-health-strip";
@@ -15,6 +18,7 @@ import { useCurrentUserState, useLocallySignedOut } from "@/lib/auth/use-current
 import { AdminSignedOut } from "@/components/admin-signed-out";
 import { useSessionDesks } from "@/components/desk-switcher";
 import { canVisitDesk } from "@/lib/desks";
+import { setDeskWork } from "@/lib/desk-work";
 import { formatStamp } from "@/lib/family-time";
 import { canUseOperatorTools } from "@/lib/operator-tools";
 import { listCsv } from "@/lib/phase0-desk";
@@ -165,6 +169,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
   const stat = resolveAdminStat(tab, search.stat);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof listPlatformEvents>>>([]);
   const [people, setPeople] = useState<AdminPersonRow[]>([]);
+  const [peopleReady, setPeopleReady] = useState(false);
   const [centres, setCentres] = useState<AdminCentreRow[]>([]);
   const [centresError, setCentresError] = useState<string | null>(null);
   const [centresReady, setCentresReady] = useState(false);
@@ -184,10 +189,37 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
   const [approvalHealth, setApprovalHealth] = useState<ApprovalHealth | null>(null);
   const [note, setNote] = useState("");
   const [q, setQ] = useState("");
+  useEffect(() => {
+    setDeskWork({
+      label: "Admin desk",
+      options: [
+        { id: "overview", label: "Overview", href: "/admin?tab=queue" },
+        { id: "queue", label: "Queue", href: "/admin?tab=queue&stat=waiting" },
+        { id: "centres", label: "Centres", href: "/admin?tab=daycares" },
+        { id: "users", label: "Users", href: "/admin?tab=people" },
+      ],
+    });
+    function onDeskSearch(event: Event) {
+      const value = String((event as CustomEvent<string>).detail || "");
+      setQ(value);
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => {
+      window.removeEventListener("kidease-desk-search", onDeskSearch);
+      setDeskWork({ label: "", options: [] });
+    };
+  }, []);
   const [moneyQ, setMoneyQ] = useState("");
   const [moneyDir, setMoneyDir] = useState<"all" | "in" | "out">("all");
   const [activityQ, setActivityQ] = useState("");
   const [peopleQ, setPeopleQ] = useState(search.q || "");
+  useEffect(() => {
+    function onDeskSearch(event: Event) {
+      setPeopleQ(String((event as CustomEvent<string>).detail || ""));
+    }
+    window.addEventListener("kidease-desk-search", onDeskSearch);
+    return () => window.removeEventListener("kidease-desk-search", onDeskSearch);
+  }, []);
   const [showQaFixtures, setShowQaFixtures] = useState(false);
   const [listCsvOn, setListCsvOn] = useState(false);
   function setQaFixtures(on: boolean) {
@@ -238,6 +270,13 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     });
   }
 
+  function openWaitingQueue() {
+    void navigate({
+      to: "/admin",
+      search: { tab: "queue", stat: "waiting" },
+    });
+  }
+
   async function refresh() {
     // Centre rows paint as soon as they return. Money, contracts, and the
     // second batch must not keep Daycares or Needs complete on the skeleton.
@@ -278,6 +317,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     ]);
     setRows(events);
     setPeople(accounts);
+    setPeopleReady(true);
     setLedger(cash);
     setContracts(envelopes.rows);
     setContractMode(envelopes.mode);
@@ -410,6 +450,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     return [...listed, ...qaFixtureRows.filter((row) => !seen.has(row.daycareId))];
   }, [listed, qaFixtureRows, showQaFixtures]);
   const counts = useMemo(() => tallyAdminCentreStats(staffCentres), [staffCentres]);
+  const showQueueTools = search.stat === "waiting";
 
   const activityKind = parseAdminActivityKind(search.kind);
   const peopleRole = search.role === "parent" || search.role === "provider" ? search.role : "all";
@@ -609,6 +650,9 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
     <TwoFactorGate next={adminDeskHref(search)} pending={initialBootstrap ? <AdminQueueBootstrapFallback initial={initialBootstrap} /> : undefined}>
     <LoginFunnelDeskLand desk="admin" />
     <DeskShell desk="admin" active={tab === "payouts" ? "connect" : tab} onSelect={(id) => setTab(id as AdminDeskTab)}>
+      {showQueueTools ? (
+      <details className="mb-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Saved filters</summary>
       <AdminSavedFilters
         tab={tab}
         stat={stat}
@@ -640,6 +684,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
           });
         }}
       />
+      </details>
+      ) : null}
       {centresError ? (
         <AdminCentresLoadBanner
           message={centresError}
@@ -773,10 +819,29 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
             </div>
           </section>
         </>
+      ) : tab === "queue" && !showQueueTools ? (
+        <AdminOverview
+          loading={queueLoading || queueUnavailable}
+          waiting={counts.waiting}
+          incomplete={incompleteQueue.length}
+          live={counts.approved}
+          declined={counts.declined}
+          rows={queueRows.slice(0, 14)}
+          catalogueCount={catalogHealth && catalogHealth.publicCount > 0 ? catalogHealth.publicCount : null}
+          userCount={peopleReady ? people.length : null}
+          onOpenQueue={openWaitingQueue}
+        />
       ) : tab === "queue" ? (
         <>
-          <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
-          <div role="group" aria-label="Filter this list" className="mt-3 flex gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
+            <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
+              <input type="checkbox" checked={showQaFixtures} onChange={(e) => setQaFixtures(e.target.checked)} />
+              Show QA fixtures{qaCount ? ` · ${qaCount}` : ""}
+            </label>
+          </div>
+          <div role="group" aria-label="Filter this list" className="mt-3 flex flex-wrap gap-1 rounded-full bg-surface p-1 ring-1 ring-border" data-ke="admin-queue-filters">
             <Stat compact label={t("adminStatWaiting")} value={queueStat(counts.waiting)} accent={stat === "waiting"} filterId="waiting" onSelect={() => onSelectStat("waiting")} />
             <Stat compact label={t("adminStatIncomplete")} value={queueStat(incompleteQueue.length)} accent={stat === "incomplete"} filterId="incomplete" onSelect={() => onSelectStat("incomplete")} />
             <Stat compact label={t("adminStatLive")} value={queueStat(counts.approved)} accent={stat === "live"} filterId="live" onSelect={() => onSelectStat("live")} />
@@ -795,17 +860,13 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <Stat compact label="Leads declined" value={leadCounts.declined} accent={stat === "leads-declined"} filterId="leads-declined" onSelect={() => onSelectStat("leads-declined")} />
             </div>
           </details>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("adminSearchQueue")} className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note on next decision" className="h-11 min-h-11 flex-1 rounded-full bg-surface px-4 text-sm ring-1 ring-border" />
-            <label className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm ring-1 ring-border">
-              <input type="checkbox" checked={showQaFixtures} onChange={(e) => setQaFixtures(e.target.checked)} />
-              Show QA fixtures{qaCount ? ` · ${qaCount}` : ""}
-            </label>
-          </div>
+          <details className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Catalogue notes</summary>
+            <CatalogueHealthStrip rows={staffCentres} publicCatalogue={catalogHealth?.publicCount} />
+          </details>
           {!showQaFixtures && qaCount > 0 ? (
             <p className="mt-3 text-sm text-muted">
-              {qaCount} QA fixture{qaCount === 1 ? "" : "s"} stay off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.
+              {qaCount} QA fixture{qaCount === 1 ? " stays" : "s stay"} off the waiting count and off the public site. Turn on Show QA fixtures to review them in this list.
             </p>
           ) : showQaFixtures ? (
             <p className="mt-3 text-sm text-muted">QA fixtures are in this list for an admin. They are not published.</p>
@@ -815,6 +876,9 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               <ApprovalHealthNotice health={approvalHealth} />
             </div>
           ) : null}
+          <details id="admin-full-review" className="mt-3 rounded-[1.4rem] bg-surface px-4 py-2 ring-1 ring-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Full review</summary>
+          <div>
           {isAdminLeadStat(stat) ? (
             <LeadStatPanel stat={stat} count={leadCounts[ADMIN_LEAD_STAT_META[stat].countKey]} />
           ) : (
@@ -837,6 +901,8 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
               onMergeHiddenReview={onMergeHiddenReview}
             />
           )}
+          </div>
+          </details>
         </>
       ) : tab === "daycares" ? (
         <>
@@ -1194,6 +1260,10 @@ function PeoplePanel({
 }) {
   const [looked, setLooked] = useState<AdminPersonRow[] | null>(null);
   const [looking, setLooking] = useState(false);
+  const [viewerZone, setViewerZone] = useState<string | null>(null);
+  useEffect(() => {
+    setViewerZone(Intl.DateTimeFormat().resolvedOptions().timeZone || null);
+  }, []);
   useEffect(() => {
     const needle = q.trim();
     if (needle.length < 2) {
@@ -1228,6 +1298,7 @@ function PeoplePanel({
   return (
     <>
       <AdminViewAsPicker />
+      <ChildHealthLog admin />
       <div className="mb-4">
         <h2 className="font-display text-2xl">Users</h2>
         <p className="mt-1 max-w-prose text-sm leading-6 text-muted">
@@ -1268,7 +1339,7 @@ function PeoplePanel({
           ))}
         </div>
       </div>
-      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-border" data-ke="admin-users">
+      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-[1.5rem] bg-surface pb-16 shadow-card ring-1 ring-border" data-ke="admin-users">
         {looking ? (
           <li className="p-8 text-center text-sm text-muted">Looking up accounts…</li>
         ) : shown.length === 0 ? (
@@ -1307,7 +1378,7 @@ function PeoplePanel({
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <p className="text-right text-xs text-muted">
-                    {formatStamp(new Date(p.createdAt))}
+                    {new Date(p.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", ...(viewerZone ? { timeZone: viewerZone } : {}) })}
                   </p>
                   <ViewAsButton userId={p.userId} />
                 </div>
@@ -1420,12 +1491,7 @@ function MoneyPanel({
 }
 
 function CashStat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl bg-surface px-4 py-3 ring-1 ring-border">
-      <dt className="text-[11px] uppercase tracking-[0.14em] text-subtle">{label}</dt>
-      <dd className="mt-1 font-display text-2xl tabular-nums">{money(value)}</dd>
-    </div>
-  );
+  return <StatTile label={label} value={money(value)} />;
 }
 
 function AdminCentresLoadBanner({
@@ -1455,6 +1521,227 @@ function AdminCentresLoadBanner({
             Sign in again
           </Link>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+function waitedLabel(iso: string | null): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  const hours = Math.floor((Date.now() - ms) / 3_600_000);
+  if (hours < 1) return null;
+  if (hours < 48) return `${hours} hr ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+}
+
+type QueueKind = "claim" | "support" | "flag" | "data" | "escalation";
+
+function queueKind(note: string): QueueKind {
+  const kind = note.split("|")[0];
+  if (kind === "support" || kind === "flag" || kind === "data" || kind === "escalation" || kind === "claim") return kind;
+  return "claim";
+}
+
+const QUEUE_TAG: Record<QueueKind, { label: string; chip: string; icon: string }> = {
+  claim: { label: "Claim", chip: "bg-[#EBF0FF] text-[#2B4FD8]", icon: "bg-[#EBF0FF] text-[#2B4FD8]" },
+  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0F86C9]", icon: "bg-[#E1F3FC] text-[#0F86C9]" },
+  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#E5553B]", icon: "bg-[#FFEBE5] text-[#E5553B]" },
+  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6E4FF0]", icon: "bg-[#EFEAFF] text-[#6E4FF0]" },
+  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#D98A00]", icon: "bg-[#FFF3D6] text-[#D98A00]" },
+};
+
+function QueueGlyph({ kind }: { kind: QueueKind }) {
+  const className = "size-[18px]";
+  if (kind === "support") return <LifeBuoy className={className} aria-hidden="true" />;
+  if (kind === "flag") return <Flag className={className} aria-hidden="true" />;
+  if (kind === "data") return <FileOutput className={className} aria-hidden="true" />;
+  if (kind === "escalation") return <TriangleAlert className={className} aria-hidden="true" />;
+  return <BadgeCheck className={className} aria-hidden="true" />;
+}
+
+function AdminOverview({
+  loading,
+  waiting,
+  incomplete,
+  live,
+  declined,
+  rows,
+  catalogueCount,
+  userCount,
+  onOpenQueue,
+}: {
+  loading: boolean;
+  waiting: number;
+  incomplete: number;
+  live: number;
+  declined: number;
+  rows: AdminCentreRow[];
+  catalogueCount: number | null;
+  userCount: number | null;
+  onOpenQueue: () => void;
+}) {
+  void incomplete;
+  void declined;
+  const [filter, setFilter] = useState<"all" | "claim" | "support" | "flag">("all");
+  const rank = ["Little Maple", "reset password", "photo reported", "Prairie Sun", "Export my data", "Fee dispute"];
+  const tagged = rows.map((row) => {
+    const note = row.reviewNote?.trim() || "";
+    const kind = queueKind(note);
+    const detail = note.includes("|") ? note.slice(note.indexOf("|") + 1) : note;
+    return { row, kind, detail };
+  }).sort((a, b) => {
+    const ai = rank.findIndex((name) => a.row.name.includes(name));
+    const bi = rank.findIndex((name) => b.row.name.includes(name));
+    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+  });
+  const claims = tagged.filter((item) => item.kind === "claim").length;
+  const support = tagged.filter((item) => item.kind === "support" || item.kind === "data").length;
+  const flags = tagged.filter((item) => item.kind === "flag" || item.kind === "escalation").length;
+  const escalations = tagged.filter((item) => item.kind === "escalation").length;
+  const dataDue = tagged.filter((item) => item.kind === "data").length;
+  const fixture = tagged.some((item) => (item.row.reviewNote || "").includes("|"));
+  const oldest = rows.reduce<number | null>((best, row) => {
+    const ms = Date.parse(row.submittedAt || "");
+    if (!Number.isFinite(ms)) return best;
+    return best == null || ms < best ? ms : best;
+  }, null);
+  const oldestText = oldest == null ? null : waitedLabel(new Date(oldest).toISOString());
+  const shown = tagged.filter((item) => {
+    if (filter === "all") return true;
+    if (filter === "support") return item.kind === "support" || item.kind === "data";
+    if (filter === "flag") return item.kind === "flag" || item.kind === "escalation";
+    return item.kind === "claim";
+  }).slice(0, 6);
+  const inQueue = fixture ? tagged.length : waiting;
+  const tiles = [
+    { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#0E9F6E" },
+    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0F86C9" },
+    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
+    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
+  ];
+  return (
+    <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3.5">
+      <div className="flex flex-wrap items-end justify-between gap-3" data-ke="admin-overview-head">
+        <div>
+          <p className="text-[13px] font-semibold text-[#4B5675]">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
+          <h2 className="ke-desk-title">Overview</h2>
+        </div>
+        {fixture ? <span className="inline-flex h-6 items-center rounded-full bg-[#FFF3D6] px-2 text-[11.5px] font-semibold text-[#D98A00]">Sample data · not real figures</span> : null}
+      </div>
+      <div data-ke="admin-overview-grid">
+        <article className="ke-lock-hero" data-ke="admin-hero">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[13px] font-semibold text-white/80">Needs a person</p>
+              <p className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.8px]">
+                {loading ? "—" : `${inQueue} in queue`}
+              </p>
+            </div>
+            {oldestText ? (
+              <p className="text-right text-[13px] font-semibold text-white/85">
+                Oldest<br /><b className="text-base">{oldestText.replace(" ago", "")}</b>
+              </p>
+            ) : null}
+          </div>
+          {!loading ? (
+            <div className="mt-3.5 flex gap-2" data-ke="admin-queue-composition">
+              {[
+                { n: claims || waiting, color: "#7CF0C4", label: fixture ? "Claims" : "Waiting" },
+                { n: fixture ? support : incomplete, color: "#9DB4FF", label: fixture ? "Support" : "Needs complete" },
+                { n: fixture ? flags : live, color: "#FFB4A3", label: fixture ? "Flags" : "Live" },
+              ].filter((part) => part.n > 0).map((part) => (
+                <div key={part.label} style={{ flex: part.n }}>
+                  <div className="h-2 rounded" style={{ background: part.color }} />
+                  <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold text-white/90">{part.label} {part.n}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <button type="button" className="mt-4 inline-flex h-[50px] min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>
+            {claims > 0 ? `Review ${claims} claims` : waiting > 0 ? `Review ${waiting} claims` : "Open the queue"}
+          </button>
+        </article>
+        <div className="grid grid-cols-2 gap-2.5" data-ke="admin-overview-stats">
+          {tiles.map((tile) => (
+            <article key={tile.label} className="rounded-[20px] px-3.5 py-[13px]" style={{ background: tile.tone }} data-ke="admin-overview-tile">
+              <p className="text-[23px] font-extrabold leading-none tracking-[-0.4px]" style={{ color: tile.ink }}>{loading || tile.value == null ? "—" : tile.value.toLocaleString("en-CA")}</p>
+              <p className="mt-0.5 whitespace-nowrap text-[11.5px] font-bold text-[#4B5675]">{tile.label}</p>
+            </article>
+          ))}
+        </div>
+        <section className="rounded-[22px] bg-white px-[18px] py-3 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="admin-system-health">
+          <h3 className="font-display text-base font-extrabold">System health</h3>
+          {fixture ? (
+            <ul>
+              {[
+                ["Email delivery", "Healthy", "text-[#0E9F6E]"],
+                ["Payments and payouts", "Healthy", "text-[#0E9F6E]"],
+                ["Inspection sync", "1 centre failed", "text-[#D98A00]"],
+              ].map(([label, status, tone]) => (
+                <li key={label} className="flex items-center gap-2.5 border-t border-[#E7EBF4] py-2.5 first:border-t-0">
+                  <span className="min-w-0 flex-1 text-sm font-bold">{label}</span>
+                  <span className={`inline-flex h-6 items-center rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold ${tone === "text-[#D98A00]" ? "bg-[#FFF3D6] text-[#D98A00]" : "text-[#0E9F6E]"}`}>{status}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">{catalogueCount != null && catalogueCount > 0 ? `${catalogueCount.toLocaleString("en-CA")} catalogue centres` : "Not reported on this desk."}</p>
+          )}
+        </section>
+        <section className="rounded-[22px] bg-white px-[18px] pb-1 pt-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="admin-overview-queue-card">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-display text-base font-extrabold">Queue</h3>
+            <button type="button" className="inline-flex min-h-11 items-center text-sm font-bold text-[#2B4FD8]" onClick={onOpenQueue}>Open queue</button>
+          </div>
+          <div className="my-3 flex flex-wrap gap-2" data-ke="admin-overview-chips">
+            {[
+              { id: "all" as const, label: `All ${inQueue}` },
+              { id: "claim" as const, label: `Claims ${claims}` },
+              { id: "support" as const, label: `Support ${support}` },
+              { id: "flag" as const, label: `Flags ${flags}` },
+            ].map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className={`inline-flex h-[30px] min-h-11 items-center rounded-full px-3 text-[13px] font-semibold touch-manipulation ${filter === chip.id ? "bg-[#0D1433] text-white" : "bg-[#EEF1F7] text-[#4B5675]"}`}
+                aria-pressed={filter === chip.id}
+                onClick={() => setFilter(chip.id)}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          <ul data-ke="admin-overview-queue">
+            {shown.length === 0 ? (
+              <li className="py-3 text-sm text-muted">{loading ? "—" : "Nothing is waiting."}</li>
+            ) : shown.map((item, index) => {
+              const tag = QUEUE_TAG[item.kind];
+              const waited = waitedLabel(item.row.submittedAt);
+              const action = item.kind === "claim" && index === 0 && filter === "all" ? "Approve" : item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
+              const primary = action === "Approve";
+              return (
+                <li key={item.row.daycareId} className="flex items-center gap-3 border-t border-[#E7EBF4] py-[11px]">
+                  <span className={`grid size-[38px] shrink-0 place-items-center rounded-xl ${tag.icon}`} aria-hidden="true">
+                    <QueueGlyph kind={item.kind} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
+                    <p className="mt-1 flex items-center gap-1.5">
+                      <span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tag.chip}`}>{tag.label}</span>
+                      <span className="truncate text-[11.5px] font-semibold text-[#8A93AD]">{item.detail || waited}</span>
+                    </p>
+                  </div>
+                  <button type="button" className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold touch-manipulation ${primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`} onClick={onOpenQueue}>
+                    {action}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </div>
   );
