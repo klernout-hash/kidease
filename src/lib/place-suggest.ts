@@ -1,5 +1,5 @@
 /** Local + browser place fallbacks. Relative imports so Node tests can load this. */
-import { CITIES, geocode } from "./geo.ts";
+import { CITIES, geocode, postalSearchLabel } from "./geo.ts";
 
 export type PlaceSuggestion = { placeId: string; label: string; secondary: string };
 export type ResolvedPlace = { lat: number; lng: number; label: string };
@@ -68,10 +68,13 @@ export function rankPlaceSuggestions<T extends { label: string; secondary?: stri
   return out;
 }
 
-/** City / neighbourhood matches when Places autocomplete is empty or denied. */
+/** Indexed postal codes and city or neighbourhood matches for place autocomplete. */
 export function suggestLocalPlaces(query: string, limit = 6): PlaceSuggestion[] {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
+  const postal = postalSearchLabel(query);
+  const postalHit = postal && geocode(postal);
+  if (postalHit) return [{ placeId: localPlaceId(postal), label: postal, secondary: postalHit.label }];
   const out: PlaceSuggestion[] = [];
   const seen = new Set<string>();
   for (const city of CITIES) {

@@ -1,3 +1,4 @@
+import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { isNative, nativePlatform, type NativePlatform } from "@/lib/native";
 import { isNativeUserAgent, readClientStoreChannel, shellBlocksCommerce } from "./native-entitlements.ts";
 
@@ -25,8 +26,9 @@ function forceAppFromUrl(): boolean {
   return false;
 }
 
-export function resolveChannel(input: { native: boolean; widthPx: number; forceApp?: boolean }): Channel {
+export function resolveChannel(input: { native: boolean; widthPx: number; forceApp?: boolean; pathname?: string }): Channel {
   if (input.forceApp || input.native) return "app";
+  if (input.pathname && isDeskShellPath(input.pathname)) return "app";
   return input.widthPx >= STOREFRONT_MIN_PX ? "website" : "app";
 }
 
@@ -41,7 +43,8 @@ export function readWidth(): number {
 
 export function channel(): Channel {
   const uaNative = typeof navigator !== "undefined" && isNativeUserAgent(navigator.userAgent);
-  return resolveChannel({ native: isNative() || uaNative, widthPx: readWidth(), forceApp: forceAppFromUrl() });
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  return resolveChannel({ native: isNative() || uaNative, widthPx: readWidth(), forceApp: forceAppFromUrl(), pathname });
 }
 
 export function isApp() {
@@ -68,6 +71,8 @@ export function paintRuntime() {
   if (!shellBlocksCommerce(store)) root.dataset.runtime = "web";
   else if (platform === "ios" || platform === "android") root.dataset.runtime = platform;
   else root.dataset.runtime = "native";
+  const pathname = window.location.pathname;
+  root.dataset.desk = isDeskShellPath(pathname) ? "1" : "0";
   root.dataset.channel = channel();
 }
 

@@ -60,6 +60,17 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          regex: "(^|/)explore-search-bar(?:\\.[jt]sx?)?$",
+          message: "Use the single search pill and panel in mobile-search-sheet.",
+        }],
+      }],
+    },
+  },
   // Disable rules that conflict with Prettier formatting.
   prettier,
 );

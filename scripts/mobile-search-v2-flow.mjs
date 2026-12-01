@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Phone-width walk of the mobile search sheet.
- * The dev server must already be running with FEATURE_MOBILE_SEARCH_V2=1.
+ * Run against a local dev or preview server.
  * Usage: node scripts/mobile-search-v2-flow.mjs http://127.0.0.1:8099
  */
 import { mkdirSync } from "node:fs";
@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 
 const base = (process.argv[2] || "http://127.0.0.1:8099").replace(/\/$/, "");
-const outDir = join(process.cwd(), "docs/mobile-search-v2");
+const outDir = process.argv[3] || join(process.cwd(), "artifacts/mobile-search");
 mkdirSync(outDir, { recursive: true });
 
 const steps = [];
@@ -39,22 +39,15 @@ async function dismissCookies() {
   }
 }
 
-async function phoneRoot() {
-  await page.waitForFunction(() => document.documentElement.dataset.channel);
-  const channel = await page.evaluate(() => document.documentElement.dataset.channel);
-  return channel === "app" ? ".ke-home-app" : ".ke-home-web";
-}
-
 try {
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 90000 });
   await dismissCookies();
-  const homeRoot = await phoneRoot();
-  const pill = page.locator(`${homeRoot} [data-ke=msv2-pill]`);
+  const pill = page.locator("[data-search-entry]");
   await pill.waitFor({ state: "visible" });
   await page.waitForFunction((sel) => {
     const el = document.querySelector(sel);
     return !!el && Object.keys(el).some((key) => key.startsWith("__reactProps"));
-  }, `${homeRoot} [data-ke=msv2-pill]`);
+  }, "[data-search-entry]");
   await page.screenshot({ path: join(outDir, "01-pill.png") });
   mark("pill", true);
 
@@ -64,8 +57,8 @@ try {
   await page.screenshot({ path: join(outDir, "02-where.png") });
   mark("where", (await sheet.getAttribute("data-step")) === "where");
 
-  await page.locator("[data-ke=msv2-where-input]").fill("Winnipeg");
-  const suggestion = page.locator("[data-ke=msv2-where-list] button", { hasText: "Winnipeg" }).first();
+  await page.locator("[data-ke=msv2-where-input] input").fill("Winnipeg");
+  const suggestion = page.locator("[data-ke=msv2-where-input] [role=option]", { hasText: "Winnipeg" }).first();
   if (await suggestion.count()) await suggestion.click();
   await page.locator("[data-ke=msv2-next]").click();
   const day = page.locator("[data-ke=msv2-calendar] button:not([disabled])").filter({ hasText: /^\d{1,2}$/ }).first();
@@ -86,7 +79,7 @@ try {
   const results = page.locator("[data-ke=msv2-results]");
   await results.waitFor({ state: "visible", timeout: 45000 });
   await page
-    .locator("[data-ke=msv2-list]")
+    .locator("[data-ke=search-result-list], [data-ke=msv2-list]")
     .getByText(/licensed|Aucun|No licensed|Loading/i)
     .first()
     .waitFor({ timeout: 8000 })
@@ -97,13 +90,12 @@ try {
 
   await page.goto(`${base}/fr`, { waitUntil: "domcontentloaded", timeout: 90000 });
   await dismissCookies();
-  const frRoot = await phoneRoot();
-  const frPill = page.locator(`${frRoot} [data-ke=msv2-pill]`);
+  const frPill = page.locator("[data-search-entry]");
   await frPill.waitFor({ state: "visible" });
   await page.waitForFunction((sel) => {
     const el = document.querySelector(sel);
     return !!el && Object.keys(el).some((key) => key.startsWith("__reactProps"));
-  }, `${frRoot} [data-ke=msv2-pill]`);
+  }, "[data-search-entry]");
   const frText = await frPill.innerText();
   await page.screenshot({ path: join(outDir, "06-pill-fr.png") });
   await frPill.click();

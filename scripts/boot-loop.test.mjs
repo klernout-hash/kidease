@@ -137,8 +137,8 @@ describe("home / session / splash cannot stay pending forever", () => {
     assert.doesNotMatch(footer, /ke-web-only/);
     assert.match(shell, /<SiteFooter \/>/);
     assert.equal((shell.match(/<SiteFooter/g) ?? []).length, 1);
-    assert.match(help, /width=\{44\}/);
-    assert.match(help, /maxWidth: 44/);
+    assert.match(help, /<button[\s\S]*min-h-11 min-w-11[\s\S]*<CircleHelp className="size-6"/);
+    assert.doesNotMatch(help, /<CircleHelp[^>]*width=\{44\}/);
   });
 
   it("admin beforeLoad timeout goes to login, not home, so desk bounce cannot loop", () => {

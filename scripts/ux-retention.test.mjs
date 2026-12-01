@@ -33,7 +33,7 @@ test("listing detail keeps website CTAs, login next, and a back link", () => {
   assert.match(listing, /const primaryLabel = tourReady \? t\("requestTour"\) : t\("requestInfo"\)/);
   assert.equal((listing.match(/onClick=\{primaryAction\}/g) ?? []).length, 2);
   assert.match(listing, /lg:hidden/); // P3-16: phone action bar through portrait tablets
-  assert.match(listing, /\[\[data-channel=app\]_&\]:bottom-\[calc\(5rem\+var\(--ke-keyboard,0px\)\)\]/);
+  assert.ok(listing.includes(":not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]"));
   assert.doesNotMatch(listing, /\[\[data-channel=website\]_&\]:hidden/);
   assert.doesNotMatch(listing, /to="\/checkin\/\$id"/);
   assert.doesNotMatch(listing, /<Button disabled>\{t\("notOnKidEase"\)\}<\/Button>/);
@@ -106,6 +106,8 @@ test("home offers a resume CTA and records a sanitized last path", () => {
   const resume = src("src/components/resume-visit.tsx");
   assert.match(resume, /resumeVisitPill/);
   assert.match(resume, /data-ke="resume-visit"/);
+  assert.match(resume, /text-primary underline/);
+  assert.doesNotMatch(resume, /text-muted/);
   assert.doesNotMatch(resume, /resumeVisitLead/);
   assert.doesNotMatch(resume, /rounded-xl bg-surface p-4/);
   assert.match(src("docs/posthog.md"), /retention_touch/);

@@ -44,12 +44,13 @@ test("Amazon flags default off", () => {
   }
 });
 
-test("Amazon features only on Amazon build + Amazon device", () => {
+test("Login with Amazon uses web configuration while ADM and Fire kiosk stay device-gated", () => {
+  assert.equal(loginWithAmazonAllowed(ON), true);
+  assert.equal(loginWithAmazonAllowed({ ...ON, FEATURE_LOGIN_AMAZON: "0", FEATURE_SIGNIN_AMAZON: "1" }), true);
   for (const [name, ua] of Object.entries(UA)) {
     const expected = name === "amazonFire";
     const s = { userAgent: ua };
     assert.equal(amazonBuildOnAmazonDevice(s), expected, name);
-    assert.equal(loginWithAmazonAllowed(ON, s), expected, `lwa ${name}`);
     assert.equal(admRegistrationAllowed(ON, s), expected, `adm ${name}`);
     assert.equal(fireKioskAllowed(ON, s), expected, `kiosk ${name}`);
   }
@@ -57,10 +58,10 @@ test("Amazon features only on Amazon build + Amazon device", () => {
 
 test("Amazon features off on Fire when flags are off", () => {
   const s = { userAgent: UA.amazonFire };
-  assert.equal(loginWithAmazonAllowed({}, s), false);
+  assert.equal(loginWithAmazonAllowed({}), false);
   assert.equal(admRegistrationAllowed({}, s), false);
   assert.equal(fireKioskAllowed({}, s), false);
-  assert.equal(loginWithAmazonAllowed({ FEATURE_LOGIN_AMAZON: "true" }, s), false, "needs LWA keys");
+  assert.equal(loginWithAmazonAllowed({ FEATURE_LOGIN_AMAZON: "true" }), false, "needs LWA keys");
 });
 
 test("Alexa cert URL rules", () => {

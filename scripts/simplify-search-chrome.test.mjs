@@ -12,7 +12,7 @@ function src(rel) {
 
 test("/search chrome is one filter bar and keeps existing filter math", () => {
   const search = src("src/routes/search.tsx");
-  const bar = src("src/components/explore-search-bar.tsx");
+  const bar = src("src/components/mobile-search-sheet.tsx");
   const filterBar = src("src/components/explore-filter-bar.tsx");
   const chips = src("src/components/explore-category-chips.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
@@ -20,7 +20,6 @@ test("/search chrome is one filter bar and keeps existing filter math", () => {
   const home = src("src/routes/index.tsx");
 
   assert.equal((search.match(/data-search-row=/g) ?? []).length, 0);
-  assert.match(bar, /data-search-row="where-when-name"/);
   assert.match(filterBar, /data-search-row="filter-bar"/);
   assert.doesNotMatch(chips, /data-search-row=/);
   assert.doesNotMatch(search, /data-search-row="live-filters-map"/);
@@ -48,12 +47,10 @@ test("/search chrome is one filter bar and keeps existing filter math", () => {
   assert.doesNotMatch(search, /workOrigin \? workOrigin : origin/);
 
   assert.match(bar, /SEARCH_STARTS/);
-  assert.match(bar, /onStartChange/);
-  assert.match(copy, /searchWhenHint: "Start date"/);
+  assert.match(bar, /data-search-entry/);
   assert.match(copy, /searchNeedAgeStart: "Add age and dates to match openings\."/);
   assert.match(copy, /otherCities: "Other cities"/);
   assert.match(copy, /nearWork: "Near work"/);
   assert.match(explore, /redirect\(\{ to: "\/search" \}\)/);
   assert.doesNotMatch(home, /SearchAgeGate/);
-  assert.match(home, /onStartChange/);
 });

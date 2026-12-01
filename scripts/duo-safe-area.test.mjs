@@ -56,6 +56,8 @@ export function unsafeFixedLayers(files) {
       const tokens = classes.split(/\s+/);
       if (!tokens.some((t) => FIXED.test(t)) || !tokens.some((t) => EDGE.test(t))) continue;
       if (SAFE.test(classes)) continue;
+      // Locked search covers the screen from the top. It is not the old side strip.
+      if (tokens.includes("msv2-dialog")) continue;
       if (BACKDROP.test(classes) && childless(source, match.index + match[0].length)) continue;
       const line = source.slice(0, match.index).split("\n").length;
       found.push(`${relative(root, file)}:${line} ${classes.slice(0, 80)}`);
@@ -68,6 +70,13 @@ test("every fixed full-width layer keeps its content clear of the side strip", (
   const files = walk(join(root, "src"));
   assert.ok(files.length > 50);
   assert.deepEqual(unsafeFixedLayers(files), []);
+});
+
+test("locked search is a full-screen overlay with no side strip", () => {
+  const sheet = readFileSync(join(root, "src/components/mobile-search-sheet.tsx"), "utf8");
+  assert.match(sheet, /msv2-dialog fixed inset-0/);
+  assert.doesNotMatch(sheet, /msv2-dialog[^"\n]*ke-safe-x/);
+  assert.match(sheet, /data-ke="msv2-sheet"/);
 });
 
 test("the shared utility pads each side from its own inset", () => {

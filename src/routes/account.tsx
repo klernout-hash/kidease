@@ -38,6 +38,9 @@ import { getMySearchAnchors, saveMySearchAnchors } from "@/lib/server/search-anc
 import type { AnchorPoint } from "@/lib/dual-anchor";
 import { useAppStore } from "@/lib/store";
 import { AppearanceControl } from "@/components/appearance-control";
+import { TimeZoneSetting } from "@/components/time-zone-setting";
+import { HapticsSetting } from "@/components/haptics-setting";
+import { hapticError, hapticSuccess } from "@/lib/native";
 import { useInNativeShell, useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { SignedInDevices } from "@/components/signed-in-devices";
 import { AccountSecurity } from "@/components/account-security";
@@ -51,7 +54,6 @@ import { focusFirstInvalid } from "@/lib/profile-form";
 import { ProfileFacts, ProfileHeroCard, type ProfileFact } from "@/components/profile-hero";
 import { ChildCheckHistory } from "@/components/child-checkin-desk";
 import { ProfileChildren } from "@/components/profile-children";
-import { RoleSwitchPill } from "@/components/role-switch-pill";
 import { ProfileDeskExtras } from "@/components/profile-public";
 import { profileRoleId, showProfileStats, yearsOnKidEase } from "@/lib/profile-hero";
 import { loadMenuProviderCards } from "@/lib/server/menu-summary";
@@ -507,6 +509,7 @@ function ProfilePane() {
       // One toast only (#1014 item 9a): the catalog card says "Saved". A second
       // sonner toast.success here used to stack a "Profile saved" toast on top.
       confirmAction(t, "profileSaved");
+      void hapticSuccess();
       setSaveOk(true);
       try {
         const nextConsent = await saveMyCaslConsents({
@@ -577,6 +580,7 @@ function ProfilePane() {
         });
       }
     } catch (err) {
+      void hapticError();
       toast.error(err instanceof Error ? err.message : t("accountSaveFailed"));
     } finally {
       setSaving(false);
@@ -759,7 +763,7 @@ function ProfilePane() {
 
   return (
     <AccountDeskFrame desk={desk} section={section}>
-      <main className={desk ? "max-w-lg pb-6" : "ke-gutter mx-auto max-w-lg pb-10 pt-6"}>
+      <main className={desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
         <FirstRunMenuLinks />
         {user ? (
           <input
@@ -885,7 +889,6 @@ function ProfilePane() {
             ) : null}
             <nav data-ke="account-sections" aria-label={t("menuAccountSettings")} className="mt-8 border-t border-border">
               <h2 className="px-1 pb-1 pt-4 text-sm font-semibold">{t("menuAccountSettings")}</h2>
-              <RoleSwitchPill />
               {sections
                 .filter((item) => item.id !== "profile")
                 .map((item) => (
@@ -941,9 +944,13 @@ function ProfilePane() {
           </>
         ) : null}
         {section === "appearance" ? (
+          <>
           <section className="mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
             <AppearanceControl />
           </section>
+          {user ? <TimeZoneSetting variant="card" /> : null}
+          <HapticsSetting variant="card" />
+          </>
         ) : null}
         {staffBlockedSection ? (
           <div className="mt-8" data-ke="account-staff-owner-only">
@@ -996,7 +1003,7 @@ function ProfilePane() {
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? t("loading") : t("accountSaveDetails")}
             </Button>
-            <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+            <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
               {saveOk && !saving ? t("accountSavedStatus") : ""}
             </p>
             <p className="text-[12px] text-subtle">
@@ -1166,7 +1173,7 @@ function ProfilePane() {
                 {smsNote}
               </p>
             ) : null}
-            <div className="sticky bottom-0 z-10 mt-8 bg-bg py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mt-8 bg-bg pt-3">
               <button
                 type="submit"
                 data-ke="account-save-details"
@@ -1175,7 +1182,7 @@ function ProfilePane() {
               >
                 {saving ? t("loading") : t("profileDone")}
               </button>
-              <p className="min-h-5 text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+              <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
                 {saveOk && !saving ? t("accountSavedStatus") : ""}
               </p>
             </div>
