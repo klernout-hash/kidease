@@ -801,9 +801,9 @@ export function ProviderPage() {
                 ? t("staffWelcomeName").replace("{name}", staffFirstName(user?.displayName))
                 : t("staffWelcome")}
             </h2>
-            <p className="mt-1.5 inline-flex min-h-7 items-center gap-1 rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
-              {t("staffBadge")}
-              {deskListings[0]?.name ? <span data-ke="staff-centre"> · {deskListings[0].name}</span> : null}
+            <p className="mt-1.5 inline-flex min-h-7 max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
+              <span className="shrink-0">{t("staffBadge")}</span>
+              {deskListings[0]?.name ? <span data-ke="staff-centre" className="min-w-0 truncate"> · {deskListings[0].name}</span> : null}
             </p>
           </div>
           <ChildCheckinDesk />

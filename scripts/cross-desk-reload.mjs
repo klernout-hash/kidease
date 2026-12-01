@@ -184,6 +184,36 @@ try {
   const staffSeen = await staffPage.waitForSelector("[data-ke=staff-centre]", { timeout: 15000 }).then(() => true).catch(() => false);
   const staffText = await textOf(staffPage);
   report("staff invite visible on the staff desk", staffSeen && staffText.includes("E2E Centre"), staffSeen ? "" : "centre name missing");
+  // The staff desk resolves the staff role: the staff tab set (Today, My room,
+  // Messages, Me, never the owner's Calendar or Listings) and Today content, not a skeleton.
+  const staffReady = await staffPage.waitForFunction(
+    () => {
+      const navs = [...document.querySelectorAll("[data-ke='app-tab-bar'] [data-nav]")].map((el) => el.getAttribute("data-nav"));
+      const staffTabs = ["today", "room", "messages", "me"].every((id) => navs.includes(id));
+      const ownerTabs = navs.includes("calendar") || navs.includes("listings");
+      const content = Boolean(document.querySelector("[data-ke='staff-today']"));
+      const label = document.querySelector("[data-ke='desk-work-header'] summary")?.textContent || "";
+      return staffTabs && !ownerTabs && content && !/Daycare desk|Bureau du centre/.test(label);
+    },
+    null,
+    { timeout: 15000 },
+  ).then(() => true).catch(() => false);
+  const staffNavs = await staffPage.locator("[data-ke='app-tab-bar'] [data-nav]").evaluateAll((els) => els.map((el) => el.getAttribute("data-nav")).join(",")).catch(() => "");
+  report("staff desk shows the staff tabs and Today", staffReady, staffReady ? staffNavs : `tabs ${staffNavs}`);
+
+  // The parent family desk paints its home (greeting or home sections), not the skeleton.
+  await parentPage.goto(`${base}/parent`, { waitUntil: "domcontentloaded" });
+  const parentReady = await parentPage.waitForFunction(
+    () => {
+      const home = document.querySelector("[data-ke='parent-home']");
+      const tabs = document.querySelectorAll("[data-ke='app-tab-bar'] [data-nav]").length;
+      return Boolean(home) && home.getAttribute("data-stage") !== "pending" && tabs >= 4;
+    },
+    null,
+    { timeout: 15000 },
+  ).then(() => true).catch(() => false);
+  const parentStage = await parentPage.locator("[data-ke='parent-home']").first().getAttribute("data-stage").catch(() => "");
+  report("parent desk paints its home", parentReady, parentReady ? `stage ${parentStage}` : `stage ${parentStage || "missing"}`);
 
   const adminPage = await admin.newPage();
   adminPage.on("dialog", (dialog) => dialog.accept());

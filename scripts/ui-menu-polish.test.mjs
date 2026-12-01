@@ -262,3 +262,24 @@ test("admin overview tiles keep label contrast in dark", () => {
   assert.match(css, /\[data-resolved-theme="dark"\] \[data-ke="admin-overview-tile"\] \{\s*background: var\(--desk-card\) !important;/);
   assert.match(css, /\[data-resolved-theme="dark"\] \[data-ke="admin-overview-tile"\] p:last-child \{\s*color: var\(--desk-muted\) !important;/);
 });
+
+test("the Staff badge never wraps (390px, 320px, FR Personnel)", () => {
+  const header = read("src/components/header-account.tsx");
+  assert.match(header, /data-ke="header-staff-badge"\s*className="[^"]*whitespace-nowrap[^"]*"/);
+  assert.match(header, /data-ke="header-staff-badge"\s*className="[^"]*max-w-none[^"]*"/);
+  const provider = read("src/routes/provider.tsx");
+  assert.match(provider, /whitespace-nowrap rounded-full bg-\[#DDF4F2\][^"]*" data-ke="staff-badge"/);
+  assert.match(provider, /<span className="shrink-0">\{t\("staffBadge"\)\}<\/span>/);
+  assert.match(provider, /data-ke="staff-centre" className="min-w-0 truncate"/);
+  assert.match(read("src/lib/copy-fr.ts"), /staffBadge: "Personnel"/);
+});
+
+test("daycare Today fits a 320–390px phone", () => {
+  const today = read("src/components/host-style-today.tsx");
+  assert.match(today, /flex flex-wrap gap-x-4 gap-y-2\.5" data-ke="today-room-bars"/);
+  assert.match(today, /<span className="min-w-0 truncate">\{room\.label\}<\/span>/);
+  assert.match(today, /flex flex-wrap gap-2\.5" data-ke="today-hero-actions"/);
+  const css = read("src/styles.css");
+  assert.match(css, /@media \(max-width: 420px\) \{\s*html\[data-desk="1"\] \[data-ke="today-hero-actions"\] \.ke-today-hero-btn \{\s*flex: 1 1 100%;/);
+  assert.match(css, /\[data-ke="today-tiles"\] > article \{\s*min-width: 0;\s*max-width: 100%;/);
+});

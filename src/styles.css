@@ -5252,6 +5252,35 @@ html[dir="rtl"][data-desk="1"] :is([data-ke="home-eyebrow"], [data-ke="home-disc
 html[dir="rtl"][data-desk="1"] :is([data-ke="home-claim-link"], [data-ke="listing-standout-row"], [data-ke="desk-continue"]) svg:last-child {
   transform: scaleX(-1);
 }
+/* Today on a 320–390px phone: the arrivals hero, its room bars and the tiles stay
+   inside the screen. Room bars wrap to their own rows; the two hero buttons stack. */
+html[data-desk="1"] [data-ke="today-grid"],
+html[data-desk="1"] [data-ke="today-grid"] > *,
+html[data-desk="1"] [data-ke="today-arrivals"] > div,
+html[data-desk="1"] [data-ke="today-tiles"] > article {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-desk="1"] [data-ke="today-room-bars"] > div {
+  flex: 1 1 6.5rem;
+  min-width: 6.5rem;
+}
+@media (max-width: 420px) {
+  html[data-desk="1"] [data-ke="today-hero-actions"] .ke-today-hero-btn {
+    flex: 1 1 100%;
+    padding: 0 14px;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] {
+    gap: 8px;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] > article {
+    padding: 12px 10px !important;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] > article svg {
+    width: 16px;
+    height: 16px;
+  }
+}
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;

@@ -224,11 +224,11 @@ export function HostStyleToday({
                 </p>
               ) : null}
               {roomCards.some((room) => room.cap > 0) ? (
-                <div className="mt-3.5 flex gap-4">
+                <div className="mt-3.5 flex flex-wrap gap-x-4 gap-y-2.5" data-ke="today-room-bars">
                   {roomCards.filter((room) => room.cap > 0).map((room) => (
                     <div key={room.label} className="min-w-0 flex-1">
-                      <div className="flex justify-between text-[11.5px] font-bold text-white/90">
-                        <span>{room.label}</span>
+                      <div className="flex justify-between gap-2 text-[11.5px] font-bold text-white/90">
+                        <span className="min-w-0 truncate">{room.label}</span>
                         <span>{room.kids}/{room.cap}</span>
                       </div>
                       <div className="mt-1.5 h-2 overflow-hidden rounded bg-white/20">
@@ -240,7 +240,7 @@ export function HostStyleToday({
               ) : null}
             </div>
           </div>
-          <div className="mt-[18px] flex gap-2.5">
+          <div className="mt-[18px] flex flex-wrap gap-2.5" data-ke="today-hero-actions">
             <a href="#provider-check-in" className="ke-today-hero-btn ke-today-hero-btn-white">
               <UserCheck className="size-[19px]" aria-hidden="true" />
               {fr ? "Faire l'arrivée" : "Check in arrivals"}

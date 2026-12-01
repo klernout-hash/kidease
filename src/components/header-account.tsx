@@ -42,7 +42,7 @@ export function HeaderAccount() {
             // A staff account is never mistaken for the owner desk.
             <span
               data-ke="header-staff-badge"
-              className="pointer-events-none absolute -bottom-0.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#DDF4F2] px-1.5 text-[9.5px] font-bold leading-[14px] text-[#0B6B66] ring-2 ring-white dark:bg-[#1f4a48] dark:text-[#7fe3da] dark:ring-[#161b26]"
+              className="pointer-events-none absolute -bottom-0.5 left-1/2 z-10 max-w-none shrink-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#DDF4F2] px-1.5 text-[9.5px] font-bold leading-[14px] text-[#0B6B66] ring-2 ring-white dark:bg-[#1f4a48] dark:text-[#7fe3da] dark:ring-[#161b26]"
             >
               {t("staffBadge")}
             </span>
