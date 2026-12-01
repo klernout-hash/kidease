@@ -27,6 +27,9 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 | 19 | Security is the top priority after the demo path: sensitive family and child data must be protected | Security PR |
 | 20 | Admin password reset by Kyle (old one was exposed in a screenshot) | Done |
 | 21 | No credentials in chat, spreadsheets or Drive; Claude never types passwords or codes | Standing rule |
+| 22 | Web fixes ship as soon as green + approved (apps load the live site, so Play/Amazon/Huawei users get them instantly); new store builds only for native changes | — |
+| 23 | Store launch/upload goes LAST, after UI, function, cleanliness and notifications are 100% | — |
+| 24 | Nothing left out of this build: existing security PRs, KID-32 queue, payments E2E, onboarding, performance, screen readers, offline, email branding, error alerting, legal/consent all included | — |
 
 ## Work in flight
 
@@ -39,7 +42,10 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 | CI desk screens: every store device × 6 desks × screens × themes × 10 languages + cross-desk + alerts | claude/desk-screens | Building |
 | Notifications routed to the approved blueprint | claude/notification-routing | Building |
 | Admin demo workspace (load/reset demo data on flagged demo accounts) | claude/demo-workspace | Building |
-| Security hardening: XSS, RLS role prep, message encryption at rest, role isolation tests, MFA flag, PII scrubbing, rate limits | claude/security-hardening | Building |
+| Security hardening: XSS, RLS role prep, message encryption at rest, role isolation tests, MFA flag, PII scrubbing, rate limits | #1219 claude/security-hardening | Building |
+| Existing security fix PRs #1205–#1212 + KID-32 queue (#1157, #1148, #1144, #1133, #1137, #1136, #1153, #1142, #1135, #1132): update onto main, get green | existing PRs | In progress |
+| Flows: payments E2E (QA steps 4–9, Stripe mocked), 3% fee check, first-run onboarding (daycare + parent), performance budgets (step 13), offline check-in/notes (flag off) | claude/flows-pay-onboard-perf | Building |
+| Polish: branded emails EN/FR, accessibility (axe all desks + screen-reader script), legal/consent accuracy, Sentry alerting, rollback + restore runbooks | claude/polish-email-a11y-legal | Building |
 
 ## Waiting on Kyle
 
