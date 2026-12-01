@@ -90,7 +90,7 @@ export async function handleNativeAuthStart(request: Request): Promise<Response>
   const hv = nativeHandoffVerifierHash(url.searchParams.get("hv"));
   if (
     !provider ||
-    (provider === "google" && !googleSignInEnabled(process.env)) ||
+    ((provider === "google" || provider === "grok-google") && !googleSignInEnabled(process.env)) ||
     (provider === "huawei" && !huaweiSignInVisible(process.env)) ||
     (provider === "amazon" && !amazonSignInVisible(process.env))
   ) {

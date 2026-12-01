@@ -977,30 +977,107 @@ export const loadGovDeskPage = createServerFn({ method: "GET" })
 
 const SUMMARY: Array<[GovLeaf, string]> = [
   ["change-requests", "to_review"],
-  ["incidents", "overdue"],
-  ["complaints", "open"],
-  ["ratios", "fail"],
-  ["screening", "expired"],
   ["compliance", "past"],
-  ["fee-caps", "flagged"],
-  ["notifications", "unread"],
+  ["inspection-sync", "records"],
+  ["data-requests", "requests"],
+  ["centres", "listed"],
 ];
 
-/** Overview summary: one number per section, each with its page link. */
+/** Reuse the province-scoped page data. Only expose fields used by the overview. */
 export const loadGovSummary = createServerFn({ method: "GET" })
   .middleware([govAuthMiddleware])
   .validator((input: { locale?: string } | undefined) => ({ locale: localeOf(input?.locale) }))
   .handler(async ({ context, data }) => {
     const gov = context.gov as GovActor;
     const pages = await Promise.all(SUMMARY.map(([leaf]) => buildPage(gov, leaf, data.locale).catch(() => null)));
-    const out: Array<{ leaf: GovLeaf; state: GovDeskState; label: string; value: number | null; tone: string | null }> = [];
-    pages.forEach((page, index) => {
-      if (!page) return;
-      const [leaf, key] = SUMMARY[index];
-      const stat = page.stats.find((s) => s.key === key);
-      out.push({ leaf, state: page.state, label: stat?.label ?? "", value: stat?.value ?? null, tone: stat?.tone ?? null });
+    const items = SUMMARY.map(([leaf, key], index) => {
+      const page = pages[index];
+      const stat = page?.stats.find((entry) => entry.key === key);
+      return {
+        leaf,
+        state: page?.state ?? "unavailable",
+        source: page?.source ?? "",
+        label: stat?.label ?? "",
+        value: stat?.value ?? null,
+        tone: stat?.tone ?? null,
+      };
     });
-    return out;
+    const changes = pages[0]?.table?.rows.filter((row) => row.meta?.view === "to_review").slice(0, 3) ?? [];
+    const dates = pages[1]?.table?.rows.filter((row) => row.tone === "bad").slice(0, 3) ?? [];
+    const requests = pages[3]?.table?.rows.slice(0, 3) ?? [];
+    if (changes.length || requests.length) {
+      const sql = await getSql();
+      await Promise.all([
+        changes.length && pages[0] ? auditDesk(sql, gov, pages[0].province, "open:change-requests", true) : undefined,
+        requests.length && pages[3] ? auditDesk(sql, gov, pages[3].province, "open:data-requests", true) : undefined,
+      ]);
+    }
+    return {
+      items,
+      attention: [
+        ...dates.map(({ id, cells }) => ({
+          id, leaf: "compliance" as const, centre: cells[0], city: cells[1], task: cells[2],
+          date: cells[3], status: cells[4], source: cells[5],
+        })),
+        ...changes.map(({ id, cells }) => ({
+          id, leaf: "change-requests" as const, centre: cells[0], city: cells[1], task: cells[2],
+          date: cells[4], status: cells[5], source: pages[0]?.source ?? "",
+        })),
+      ],
+      // The queue already contains only suppressed counts. Never forward case records.
+      requests: requests.map(({ id, cells: [kind, status, count] }) => ({ id, kind, status, count })),
+    };
+  });
+
+/** Province spots and inspection rows for the overview board. Counts only. */
+export const loadGovDeskBoard = createServerFn({ method: "GET" })
+  .middleware([govAuthMiddleware])
+  .handler(async ({ context }) => {
+    const gov = context.gov as GovActor;
+    const province = await provinceFor(gov);
+    const sql = await getSql();
+    const spots = await sql<{ infant: number; toddler: number; preschool: number }>`
+      select coalesce(sum(spots_infant), 0)::int as infant,
+             coalesce(sum(spots_toddler), 0)::int as toddler,
+             coalesce(sum(spots_preschool), 0)::int as preschool
+      from daycares
+      where upper(province) = ${province} and coalesce(is_test, 0) = 0
+    `.catch(() => []);
+    const filledRows = await sql<{ description: string | null }>`
+      select description from daycares
+      where upper(province) = ${province} and coalesce(is_test, 0) = 0 and description like 'filled:%'
+    `.catch(() => []);
+    const inspections = await sql<{ name: string | null; city: string | null; inspected_on: string; outcome: string; summary: string }>`
+      select d.name, d.city, i.inspected_on::text as inspected_on, i.outcome, i.summary
+      from listing_inspections i
+      left join daycares d on d.license_number = i.licence_number and upper(d.province) = upper(i.province)
+      where upper(i.province) = ${province}
+      order by i.inspected_on desc
+      limit 6
+    `.catch(() => []);
+    const spot = spots[0] ?? { infant: 0, toddler: 0, preschool: 0 };
+    const filled = { infant: 0, toddler: 0, preschool: 0 };
+    for (const row of filledRows) {
+      const match = /^filled:(\d+),(\d+),(\d+)/.exec(row.description || "");
+      if (!match) continue;
+      filled.infant += Number(match[1]);
+      filled.toddler += Number(match[2]);
+      filled.preschool += Number(match[3]);
+    }
+    return {
+      open: {
+        infant: Number(spot.infant) || 0,
+        toddler: Number(spot.toddler) || 0,
+        preschool: Number(spot.preschool) || 0,
+      },
+      filled,
+      inspections: inspections.map((row) => ({
+        centre: row.name || "Centre",
+        area: row.summary || row.city || "",
+        date: String(row.inspected_on).slice(0, 10),
+        outcome: row.outcome,
+      })),
+    };
   });
 
 export const exportGovDeskCsv = createServerFn({ method: "POST" })

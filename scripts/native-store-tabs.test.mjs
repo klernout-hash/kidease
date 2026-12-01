@@ -18,10 +18,10 @@ test("the phone tab bar ends in Menu for every role", () => {
   const bar = readFileSync(join(root, "src/components/app-tab-bar.tsx"), "utf8");
   assert.match(bar, /isNative\(\)/);
   assert.match(bar, /nativeStoreTabs/);
-  assert.match(bar, /pb-\[var\(--ke-safe-bottom,env\(safe-area-inset-bottom\)\)\]/);
   assert.match(bar, /t\("messages"\)/);
   assert.match(bar, /t\("navMenu"\)/);
   assert.match(bar, /t\("navCalendar"\)/);
-  assert.match(bar, /t\("inbox"\)/);
+  assert.match(bar, /t\("navMe"\)/);
+  assert.match(bar, /t\("signIn"\)/);
   assert.doesNotMatch(bar, /coming soon/i);
 });

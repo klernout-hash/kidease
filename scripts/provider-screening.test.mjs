@@ -287,7 +287,7 @@ test("public copy and desks stay honest and PIPEDA-tight", () => {
   assert.match(src("src/lib/desk-nav.ts"), /desk === "daycare" && item.id === "screening" && opts\?\.centreOwner === false/);
   assert.match(src("src/routes/verify.tsx"), /verifyScreeningTitle/);
   assert.match(src("src/routes/daycare-requirements.tsx"), /reqPoliceBody/);
-  assert.match(src("src/components/trust-bar.tsx"), /localePath\("\/verify"/);
+  assert.match(src("src/lib/site-footer-nav.ts"), /copyLink\("\/verify", "verifyListings"\)/);
   assert.match(src("src/lib/site-footer-nav.ts"), /\/daycare-requirements/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /does not run police checks/);
   assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /ne fait pas de contrôle policier/);

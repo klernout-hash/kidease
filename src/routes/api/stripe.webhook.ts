@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { claimStripeEventOnce, gateStripeWebhook, releaseStripeEventClaim } from "@/lib/server/stripe-signature";
+import {
+  claimStripeEventOnce,
+  gateStripeWebhook,
+  releaseStripeEventClaim,
+  signedStripeLivemode,
+} from "@/lib/server/stripe-signature";
 import { logSecurityEvent, requestIp } from "@/lib/server/security-events";
 import { applyStripeBillEvent, applyStripePaymentStateEvent } from "@/lib/server/billing";
 import { applyConnectSideEffect, applyMandateEvent, queueMonthlyFeeTax } from "@/lib/server/connect-payments";
@@ -52,6 +57,8 @@ const NO_OP_TYPES = new Set(["payment_method.attached"]);
  * Uses the same HMAC scheme as stripe.webhooks.constructEvent.
  * livemode false verifies with STRIPE_WEBHOOK_SECRET_TEST when that Preview
  * secret is set, and falls back to STRIPE_WEBHOOK_SECRET otherwise.
+ * Every write uses the mode of the secret that verified the event, and only
+ * changes rows charged in that same Stripe mode.
  * Same event id is a no-op.
  * Does not turn SUBSCRIPTIONS_ENABLED on, and does not enable Apple or Google
  * in-app purchases. Existing subscription events stay on their current path.
@@ -72,6 +79,7 @@ async function run(request: Request) {
     return new Response(gated.status === 401 ? "Unauthorized" : "Bad Request", { status: gated.status });
   }
   const event = gated.event;
+  const livemode = signedStripeLivemode({ event, verifiedWith: gated.verifiedWith });
   if (!claimStripeEventOnce(event.id)) {
     return Response.json({ ok: true, duplicate: true, id: event.id ?? null });
   }
@@ -98,7 +106,7 @@ async function run(request: Request) {
       (type === "invoice.paid" && centreBill)
     ) {
       try {
-        bill = await applyStripeBillEvent({ type, object, livemode: (event as { livemode?: boolean }).livemode === true });
+        bill = await applyStripeBillEvent({ type, object, livemode });
       } catch (err) {
         console.error("[kidease-bill] webhook apply failed", err);
         releaseStripeEventClaim(event.id);
@@ -118,7 +126,7 @@ async function run(request: Request) {
     }
     if (type === "account.updated" || type === "payout.paid") {
       try {
-        await applyConnectSideEffect(type, object as Record<string, unknown>);
+        await applyConnectSideEffect(type, object as Record<string, unknown>, null, livemode);
       } catch (err) {
         console.error("[kidease-connect] webhook side effect skipped", err);
       }
@@ -127,7 +135,7 @@ async function run(request: Request) {
 
   if (type === "invoice.paid" && meta.kidease === "fee_tax") {
     try {
-      await applyConnectSideEffect(type, object as Record<string, unknown>);
+      await applyConnectSideEffect(type, object as Record<string, unknown>, null, livemode);
     } catch (err) {
       console.error("[kidease-connect] fee tax status skipped", err);
     }
@@ -138,7 +146,7 @@ async function run(request: Request) {
     typeof (event as { account?: unknown }).account === "string" ? String((event as { account?: string }).account) : null;
   if (CONNECT_NOTICE_TYPES.has(type)) {
     try {
-      await applyConnectSideEffect(type, object as Record<string, unknown>, eventAccount);
+      await applyConnectSideEffect(type, object as Record<string, unknown>, eventAccount, livemode);
     } catch (err) {
       console.error("[kidease-connect] webhook side effect skipped", err);
     }
@@ -147,7 +155,7 @@ async function run(request: Request) {
   // Audit-only notices, plus a won dispute putting the bill back to paid.
   if (STRIPE_NOTICE_TYPES.has(type) || CONNECT_NOTICE_TYPES.has(type)) {
     try {
-      const notice = await applyStripeNoticeEvent({ type, object, account: eventAccount });
+      const notice = await applyStripeNoticeEvent({ type, object, account: eventAccount, livemode });
       if (notice.billId) bill = { billId: notice.billId };
     } catch (err) {
       console.error("[kidease-stripe] notice apply failed", err);
@@ -158,7 +166,7 @@ async function run(request: Request) {
 
   if (type === "charge.dispute.created") {
     try {
-      bill = await applyStripeDisputeEvent({ type, object });
+      bill = await applyStripeDisputeEvent({ type, object, livemode });
     } catch (err) {
       console.error("[kidease-bill] dispute apply failed", err);
       releaseStripeEventClaim(event.id);
@@ -168,7 +176,7 @@ async function run(request: Request) {
 
   if (SUB_TYPES.has(type)) {
     try {
-      const sub = await applyStripeSubscriptionEvent({ type, object });
+      const sub = await applyStripeSubscriptionEvent({ type, object, livemode });
       userId = sub.userId;
     } catch (err) {
       console.error("[kidease-sub] webhook apply failed", err);
@@ -181,7 +189,6 @@ async function run(request: Request) {
   let mandateStatus: string | null = null;
   if (PAYMENT_STATE_TYPES.has(type) || MANDATE_TYPES.has(type)) {
     // Database claim: a Stripe retry can land on another server instance.
-    const livemode = (event as { livemode?: boolean }).livemode === true;
     const eventId = String(event.id || "");
     try {
       const claimed = await runClaimedEvent({
@@ -189,10 +196,10 @@ async function run(request: Request) {
         release: () => (eventId ? releaseStripeWebhookEvent(eventId) : Promise.resolve()),
         run: async () => {
           if (MANDATE_TYPES.has(type)) {
-            const mandate = await applyMandateEvent(object);
+            const mandate = await applyMandateEvent(object, livemode);
             return { billId: null as string | null, paymentState: null as string | null, mandateStatus: mandate.status };
           }
-          const applied = await applyStripePaymentStateEvent({ type, object });
+          const applied = await applyStripePaymentStateEvent({ type, object, livemode });
           return { billId: applied.billId, paymentState: applied.paymentState as string | null, mandateStatus: null as string | null };
         },
       });
@@ -214,7 +221,6 @@ async function run(request: Request) {
   let unlinked: string | null = null;
   if (PARENT_INVOICE_TYPES.has(type)) {
     try {
-      const livemode = (event as { livemode?: boolean }).livemode === true;
       const invoice = await applyParentStripeInvoice({
         eventId: event.id,
         type,

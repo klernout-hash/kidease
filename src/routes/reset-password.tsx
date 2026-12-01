@@ -92,8 +92,8 @@ export function ResetPasswordScreen({ token, fromGov = false }: { token: string;
 
   return (
     <Shell>
-      <main className="ke-auth-viewport mx-auto grid place-items-center px-4 py-10">
-        <div className="w-full max-w-md rounded-xl bg-surface p-8 shadow-card ring-1 ring-border">
+      <main className="mx-auto grid place-items-center px-4 pt-10">
+        <div className="w-full max-w-md rounded-xl bg-surface px-8 pb-5 pt-8 shadow-card ring-1 ring-border">
           <div className="flex justify-center">
             <BrandMark size="md" />
           </div>

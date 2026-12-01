@@ -50,6 +50,51 @@ export function safeListingImageSrc(src?: string | null): string {
   return isListingImageHost(url.hostname) ? p : "";
 }
 
+/**
+ * `<img src>` after the allowlist. Prefixes are returned with HTML meta-characters
+ * removed, so a resized `/img?src=%2F…` URL stays intact and `javascript:` never paints.
+ */
+export function listingImageSrcAttribute(src: string): string {
+  const allowed = paintableListingSrc(src);
+  if (!allowed) return "";
+  // Drop characters that would matter in HTML. Keep apostrophes so a file name
+  // like l'enfant.jpg still loads. Percent-encoding in /img?src=%2F… is untouched.
+  return allowed.replace(/[<>"']/g, (ch) => (ch === "'" ? ch : ""));
+}
+
+function paintableListingSrc(src: string): string {
+  if (!src || src.includes("..")) return "";
+  if (src.startsWith("https://media.kidease.ca/")) return src;
+  if (src.startsWith("https://www.kidease.ca/")) return src;
+  if (src.startsWith("https://kidease.ca/")) return src;
+  if (src.startsWith("https://pub-9e5f137809844fcdb6d6671cd909f312.r2.dev/")) return src;
+  if (src.startsWith("/photos/")) return src;
+  if (src.startsWith("/img?")) return src;
+  if (src.startsWith("/logo")) return src;
+  if (src.startsWith("data:image/jpeg;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/jpg;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/png;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/webp;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/avif;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  if (src.startsWith("data:image/gif;")) return SAFE_DATA_IMAGE.test(src) ? src : "";
+  return paintableR2DevSrc(src);
+}
+
+function paintableR2DevSrc(src: string): string {
+  if (!src.startsWith("https://") || src.includes("..")) return "";
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return "";
+  }
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return "";
+  if (!/^[a-z0-9-]+\.r2\.dev$/.test(host)) return "";
+  const prefix = `https://${host}/`;
+  return src.startsWith(prefix) ? src : "";
+}
+
 /** Default photos for a newly listed centre before a real storefront is uploaded. */
 export const STOCK_CREATE_PHOTOS = "/photos/community.jpg,/photos/playroom.jpg";
 
@@ -344,6 +389,23 @@ export function removeListingPhoto<T>(list: readonly T[], index: number): T[] {
 /** True only when the persisted photo list actually changed. Never invents a date. */
 export function listingPhotosChanged(before: string, after: string): boolean {
   return splitPhotoList(before).join(",") !== splitPhotoList(after).join(",");
+}
+
+/**
+ * The JPEG live cards request. Prefer a buildings path already on the row.
+ * Otherwise the public id path, never a /photos/wpg/ street-view.
+ */
+export function liveBuildingPhoto(id: string | null | undefined, photos: readonly string[] | undefined): string {
+  const listed = (photos || []).find((src) => {
+    const path = src.split("?")[0] || "";
+    return path.startsWith("/photos/buildings/") && !path.includes("placeholder") && !isRejectedStorefrontSrc(path);
+  });
+  if (listed) return listed.split("?")[0] || "";
+  const safe = String(id || "").trim();
+  if (!/^[a-z]{2}-[a-z0-9-]+$/i.test(safe)) return "";
+  const candidate = `/photos/buildings/${safe}.jpg`;
+  if (isRejectedStorefrontSrc(candidate)) return "";
+  return candidate;
 }
 
 export function isOfficialBuildingPhoto(src: string | undefined): boolean {

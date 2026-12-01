@@ -9,7 +9,7 @@
 export const HUAWEI_SIGNIN_FLAG = "FEATURE_SIGNIN_HUAWEI";
 export const LOGIN_HUAWEI_FLAG = "FEATURE_LOGIN_HUAWEI";
 export const AMAZON_SIGNIN_FLAG = "FEATURE_SIGNIN_AMAZON";
-/** FEATURE_LOGIN_AMAZON is the button flag. On an Amazon build the button also needs an Amazon device (lib/amazon/gate.ts). */
+/** FEATURE_LOGIN_AMAZON enables Login with Amazon across channels when configured. */
 export const LOGIN_AMAZON_FLAG = "FEATURE_LOGIN_AMAZON";
 
 type StoreSignInEnv = {
@@ -81,23 +81,4 @@ export function amazonSignInVisible(env: StoreSignInEnv = process.env): boolean 
       amazonClientSecret(env) &&
       (flagOn(env.FEATURE_SIGNIN_AMAZON) || flagOn(env.FEATURE_LOGIN_AMAZON)),
   );
-}
-
-/** Website, iPhone, and Microsoft can offer Login with Amazon. Play, Galaxy, and Huawei cannot. */
-const AMAZON_OPEN_CHANNELS = new Set(["web", "apple", "ios", "microsoft"]);
-
-/**
- * Website, iPhone, and Microsoft: flag plus client id and secret.
- * Amazon Appstore build: those, plus an Amazon device (`deviceAllowed` from loginWithAmazonAllowed).
- * Play, Galaxy Store, and the Huawei build: never.
- */
-export function amazonLoginButtonReady(
-  env: StoreSignInEnv = process.env,
-  channel: string,
-  deviceAllowed: boolean,
-): boolean {
-  if (!amazonSignInVisible(env)) return false;
-  const key = String(channel || "web").trim().toLowerCase() || "web";
-  if (key === "amazon") return deviceAllowed;
-  return AMAZON_OPEN_CHANNELS.has(key);
 }

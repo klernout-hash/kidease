@@ -174,17 +174,17 @@ function CertFields({
   copy: Copy;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <label className="block text-sm">
-        {copy.level}
+    <div className="grid grid-cols-1 gap-2" data-ke="staff-cert-fields">
+      <label className="block min-w-0 text-sm">
+        <span>{copy.level}</span>
         <input
           className="ke-input mt-1 min-h-11 w-full"
           value={form.level}
           onChange={(e) => setForm({ ...form, level: e.target.value })}
         />
       </label>
-      <label className="block text-sm">
-        {copy.number}
+      <label className="block min-w-0 text-sm">
+        <span>{copy.number}</span>
         <input
           className="ke-input mt-1 min-h-11 w-full"
           value={form.certificateNumber}
@@ -192,11 +192,11 @@ function CertFields({
           autoComplete="off"
         />
       </label>
-      <label className="block text-sm">
-        {copy.expires}
+      <label className="block min-w-0 text-sm">
+        <span>{copy.expires}</span>
         <input
           type="date"
-          className="ke-input mt-1 min-h-11 w-full"
+          className="ke-input mt-1 min-h-11 w-full min-w-0 max-w-full"
           value={form.expiresOn}
           onChange={(e) => setForm({ ...form, expiresOn: e.target.value })}
           required
@@ -307,12 +307,12 @@ export function CentreEceCerts() {
             </label>
           </div>
           <CertFields form={form} setForm={setForm} copy={copy} />
-          <label className="block text-sm">
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg">
             {copy.file}
             <input
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="mt-1 block text-sm"
+              className="sr-only"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
@@ -366,14 +366,14 @@ export function MyEceCerts() {
 
   return (
     <section
-      className="mt-4 rounded-xl bg-surface px-5 py-6 ring-1 ring-border"
+      className="w-full min-w-0 self-start rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
       data-ke="my-ece-certs"
     >
       <h2 className="font-display text-xl">{copy.mineTitle}</h2>
       <p className="mt-1 text-sm text-muted">{copy.mineLead}</p>
       <CertList certs={state.certs} copy={copy} onChanged={load} />
       {state.centres.length ? (
-        <form className="mt-4 space-y-3" onSubmit={(e) => void onSave(e)}>
+        <form className="mt-3 space-y-2" onSubmit={(e) => void onSave(e)}>
           {state.centres.length > 1 ? (
             <label className="block text-sm">
               {copy.centre}
@@ -391,18 +391,20 @@ export function MyEceCerts() {
             </label>
           ) : null}
           <CertFields form={form} setForm={setForm} copy={copy} />
-          <label className="block text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg">
             {copy.file}
             <input
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="mt-1 block text-sm"
+              className="sr-only"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
           <Button type="submit" variant="secondary" disabled={busy}>
             {copy.save}
           </Button>
+          </div>
         </form>
       ) : (
         <p className="mt-3 text-sm text-muted">{copy.noCentre}</p>
