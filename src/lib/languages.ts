@@ -2,7 +2,11 @@ import type { Locale } from "./types";
 
 /**
  * Top 10 languages in Canada (Statistics Canada, 2021 — mother tongue), then the
- * Indian languages. Each `native` label is written in the language's own script.
+ * 22 scheduled languages of India (Punjabi is already above). Each `native`
+ * label is written in the language's own script.
+ *
+ * `bcp47` is the page tag (`<html lang>`, which picks the CSS font stack).
+ * `intl`, when set, is the tag used for dates and numbers instead; see intlTag.
  */
 export const LANGUAGES: readonly {
   code: Locale;
@@ -10,6 +14,7 @@ export const LANGUAGES: readonly {
   nameEn: string;
   bcp47: string;
   rtl?: boolean;
+  intl?: string;
 }[] = [
   { code: "en", native: "English", nameEn: "English", bcp47: "en-CA" },
   { code: "fr", native: "Français", nameEn: "French", bcp47: "fr-CA" },
@@ -31,6 +36,20 @@ export const LANGUAGES: readonly {
   { code: "kn", native: "ಕನ್ನಡ", nameEn: "Kannada", bcp47: "kn-CA" },
   { code: "ml", native: "മലയാളം", nameEn: "Malayalam", bcp47: "ml-CA" },
   { code: "or", native: "ଓଡ଼ିଆ", nameEn: "Odia", bcp47: "or-CA" },
+  { code: "as", native: "অসমীয়া", nameEn: "Assamese", bcp47: "as-CA" },
+  // Bodo spells its own name with a tone apostrophe (CLDR: बर’).
+  { code: "brx", native: "बर’", nameEn: "Bodo", bcp47: "brx-CA" },
+  { code: "doi", native: "डोगरी", nameEn: "Dogri", bcp47: "doi-CA" },
+  { code: "ks", native: "کٲشُر", nameEn: "Kashmiri", bcp47: "ks-CA", rtl: true },
+  { code: "kok", native: "कोंकणी", nameEn: "Konkani", bcp47: "kok-CA" },
+  { code: "mai", native: "मैथिली", nameEn: "Maithili", bcp47: "mai-CA" },
+  // UI text is Meetei Mayek. CLDR's only Manipuri data is Bengali-script, so
+  // dates and numbers use Canadian English rather than mixing two scripts.
+  { code: "mni", native: "ꯃꯤꯇꯩꯂꯣꯟ", nameEn: "Manipuri", bcp47: "mni-CA", intl: "en-CA" },
+  { code: "ne", native: "नेपाली", nameEn: "Nepali", bcp47: "ne-CA" },
+  { code: "sa", native: "संस्कृतम्", nameEn: "Sanskrit", bcp47: "sa-CA" },
+  { code: "sat", native: "ᱥᱟᱱᱛᱟᱲᱤ", nameEn: "Santali", bcp47: "sat-CA" },
+  { code: "sd", native: "سنڌي", nameEn: "Sindhi", bcp47: "sd-CA", rtl: true },
 ];
 
 /** Official languages, the other eight mother tongues, and shipped Indian languages offered in the picker. Missing strings stay English. */
@@ -43,7 +62,28 @@ export type ShippedLocale = (typeof SHIPPED_LOCALES)[number];
  * src/lib/i18n/<code>.json covers every English key; until then a saved or
  * linked code stays English, the same as any unknown code.
  */
-export const PENDING_LOCALES = ["bn", "te", "mr", "ta", "ur", "gu", "kn", "ml", "or"] as const;
+export const PENDING_LOCALES = [
+  "bn",
+  "te",
+  "mr",
+  "ta",
+  "ur",
+  "gu",
+  "kn",
+  "ml",
+  "or",
+  "as",
+  "brx",
+  "doi",
+  "ks",
+  "kok",
+  "mai",
+  "mni",
+  "ne",
+  "sa",
+  "sat",
+  "sd",
+] as const;
 export type PendingLocale = (typeof PENDING_LOCALES)[number];
 
 export function isShippedLocale(code: string | null | undefined): code is ShippedLocale {
@@ -68,6 +108,32 @@ export function languageMeta(code: Locale) {
 
 export function localeTag(code: Locale) {
   return languageMeta(code).bcp47;
+}
+
+/** Dates and numbers fall back to Canadian English when a runtime has no data for the tag. */
+const INTL_FALLBACK = "en-CA";
+const intlCache = new Map<Locale, string>();
+
+/**
+ * Tag for Intl date and number formatting. Several of the newer CLDR locales
+ * (Bodo, Dogri, Santali, Kashmiri, Sindhi, ...) are missing from some browser
+ * ICU builds; there Intl would silently use the device language, so check
+ * support and use Canadian English instead. English stays en-CA.
+ */
+export function intlTag(code: Locale) {
+  const cached = intlCache.get(code);
+  if (cached) return cached;
+  const meta = languageMeta(code);
+  let tag = meta.intl ?? meta.bcp47;
+  try {
+    if (!Intl.DateTimeFormat.supportedLocalesOf([tag]).length || !Intl.NumberFormat.supportedLocalesOf([tag]).length) {
+      tag = INTL_FALLBACK;
+    }
+  } catch {
+    tag = INTL_FALLBACK;
+  }
+  intlCache.set(code, tag);
+  return tag;
 }
 
 export function isRtl(code: Locale) {

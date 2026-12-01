@@ -11,6 +11,7 @@ import {
   SHIPPED_LOCALES,
   applyDocumentLocale,
   isRtl,
+  intlTag,
   isShippedLocale,
   languageMeta,
   localeFromPreference,
@@ -19,18 +20,38 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Each Indian language, the script its picker label must be written in, and its CSS font. */
+const DEVANAGARI = /^[\u0900-\u097F]+$/;
+const BENGALI = /^[\u0980-\u09FF]+$/;
+const ARABIC = /^[\u0600-\u06FF]+$/;
+
+/**
+ * Each scheduled language of India (Punjabi, shipped earlier, is checked on its
+ * own below), the script its picker label must be written in, its CSS font,
+ * and whether it reads right to left.
+ */
 const INDIAN = {
-  hi: { script: /^[\u0900-\u097F]+$/, font: "Noto Sans Devanagari" },
-  bn: { script: /^[\u0980-\u09FF]+$/, font: "Noto Sans Bengali" },
+  hi: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  bn: { script: BENGALI, font: "Noto Sans Bengali" },
   te: { script: /^[\u0C00-\u0C7F]+$/, font: "Noto Sans Telugu" },
-  mr: { script: /^[\u0900-\u097F]+$/, font: "Noto Sans Devanagari" },
+  mr: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
   ta: { script: /^[\u0B80-\u0BFF]+$/, font: "Noto Sans Tamil" },
-  ur: { script: /^[\u0600-\u06FF]+$/, font: "Noto Nastaliq Urdu" },
+  ur: { script: ARABIC, font: "Noto Nastaliq Urdu", rtl: true },
   gu: { script: /^[\u0A80-\u0AFF]+$/, font: "Noto Sans Gujarati" },
   kn: { script: /^[\u0C80-\u0CFF]+$/, font: "Noto Sans Kannada" },
   ml: { script: /^[\u0D00-\u0D7F]+$/, font: "Noto Sans Malayalam" },
   or: { script: /^[\u0B00-\u0B7F]+$/, font: "Noto Sans Oriya" },
+  as: { script: BENGALI, font: "Noto Sans Bengali" },
+  // Bodo marks tone with an apostrophe in its own name (CLDR: बर’).
+  brx: { script: /^[\u0900-\u097F\u2019]+$/, font: "Noto Sans Devanagari" },
+  doi: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  ks: { script: ARABIC, font: "Noto Nastaliq Urdu", rtl: true },
+  kok: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  mai: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  mni: { script: /^[\uABC0-\uABFF]+$/, font: "Noto Sans Meetei Mayek" },
+  ne: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  sa: { script: DEVANAGARI, font: "Noto Sans Devanagari" },
+  sat: { script: /^[\u1C50-\u1C7F]+$/, font: "Noto Sans Ol Chiki" },
+  sd: { script: ARABIC, font: "Noto Naskh Arabic", rtl: true },
 };
 
 function fakeDocument() {
@@ -39,7 +60,12 @@ function fakeDocument() {
   return documentElement;
 }
 
-test("all ten Indian languages are registered with a native-script label and a Canadian tag", () => {
+test("all 22 scheduled languages of India are registered with a native-script label and a Canadian tag", () => {
+  assert.equal(Object.keys(INDIAN).length, 21);
+  const pa = LANGUAGES.find((lang) => lang.code === "pa");
+  assert.match(pa.native, /^[\u0A00-\u0A7F]+$/);
+  assert.equal(isShippedLocale("pa"), true);
+  assert.equal(isRtl("pa"), false);
   // Each Indian language is either still pending or shipped with a full pack, never both.
   const shippedIndian = SHIPPED_LOCALES.filter((code) => code in INDIAN);
   assert.deepEqual([...PENDING_LOCALES, ...shippedIndian].sort(), Object.keys(INDIAN).sort());
@@ -54,20 +80,20 @@ test("all ten Indian languages are registered with a native-script label and a C
   assert.equal(new Set(LANGUAGES.map((lang) => lang.code)).size, LANGUAGES.length);
 });
 
-test("Urdu takes the same right-to-left path as Arabic; the other nine stay left-to-right", () => {
+test("Urdu, Kashmiri and Sindhi take the same right-to-left path as Arabic; the rest stay left-to-right", () => {
   const html = fakeDocument();
   try {
     applyDocumentLocale("ar");
     assert.equal(html.dir, "rtl");
-    applyDocumentLocale("ur");
-    assert.equal(html.lang, "ur-CA");
-    assert.equal(html.dir, "rtl");
-    assert.equal(isRtl("ur"), true);
-    for (const code of Object.keys(INDIAN).filter((c) => c !== "ur")) {
+    assert.deepEqual(
+      Object.keys(INDIAN).filter((code) => INDIAN[code].rtl).sort(),
+      ["ks", "sd", "ur"],
+    );
+    for (const [code, { rtl }] of Object.entries(INDIAN)) {
       applyDocumentLocale(code);
       assert.equal(html.lang, `${code}-CA`);
-      assert.equal(html.dir, "ltr", code);
-      assert.equal(isRtl(code), false, code);
+      assert.equal(html.dir, rtl ? "rtl" : "ltr", code);
+      assert.equal(isRtl(code), Boolean(rtl), code);
     }
     applyDocumentLocale("en");
     assert.equal(html.dir, "ltr");
@@ -83,6 +109,27 @@ test("English stays the default; a pending language reads English until its pack
     assert.equal(localeFromPreference(code), "en", code);
     assert.equal(isExtraLocale(code), false, code);
     assert.equal(languageMeta(code).code, code);
+  }
+});
+
+test("the Santali and Manipuri labels use their own letters, not look-alikes", () => {
+  // ᱲ is OL CHIKI LETTER ERR (U+1C72), not Georgian Mtavruli U+1CB2.
+  assert.equal(languageMeta("sat").native, "\u1C65\u1C5F\u1C71\u1C5B\u1C5F\u1C72\u1C64");
+  assert.equal(languageMeta("sat").native, "ᱥᱟᱱᱛᱟᱲᱤ");
+  assert.equal(languageMeta("mni").native, "ꯃꯤꯇꯩꯂꯣꯟ");
+});
+
+test("dates and numbers use a tag the runtime has data for, else Canadian English", () => {
+  assert.equal(intlTag("en"), "en-CA");
+  assert.equal(intlTag("fr"), "fr-CA");
+  // CLDR has Manipuri only in Bengali script; the UI is Meetei Mayek, so no mixing.
+  assert.equal(intlTag("mni"), "en-CA");
+  for (const code of Object.keys(INDIAN)) {
+    const tag = intlTag(code);
+    assert.ok(tag === `${code}-CA` || tag === "en-CA", `${code} -> ${tag}`);
+    assert.ok(Intl.DateTimeFormat.supportedLocalesOf([tag]).length, `${code} -> ${tag} has data`);
+    assert.doesNotThrow(() => new Intl.DateTimeFormat(tag, { month: "long", year: "numeric" }).format(new Date()));
+    assert.doesNotThrow(() => new Intl.NumberFormat(tag, { style: "currency", currency: "CAD" }).format(12.5));
   }
 });
 
@@ -132,6 +179,24 @@ test("every Indian script has a system font stack with a Noto fallback and no ti
     assert.match(css, rule, `${code} font stack names ${font}`);
     assert.match(css, new RegExp(`html:lang\\(${code}\\)[^{]*\\{[^}]*--font-sans:\\s*"Plus Jakarta Sans"`), `${code} keeps Latin in the brand font`);
   }
+  // :lang(mni-Beng) is Manipuri in the Bengali script; Meetei Mayek falls back to it.
+  assert.match(css, /html:lang\(mni-Beng\)[^{]*\{[^}]*"Noto Sans Bengali"/);
+  assert.match(css, /html:lang\(mni\)[^{]*\{[^}]*"Noto Sans Meetei Mayek"[^}]*"Noto Sans Bengali"/);
+  // Kashmiri and Sindhi keep a Naskh and a Nastaliq family so neither falls to boxes.
+  for (const code of ["ks", "sd"]) {
+    assert.match(css, new RegExp(`html:lang\\(${code}\\)[^{]*\\{[^}]*"Noto Naskh Arabic"`), code);
+    assert.match(css, new RegExp(`html:lang\\(${code}\\)[^{]*\\{[^}]*"Noto Nastaliq Urdu"`), code);
+  }
+  // Every Indian language gets normal tracking and wrapping; every LTR one gets taller headings.
+  const wrap = css.match(/:is\(([^)]*(?:\([^)]*\)[^)]*)*)\) :is\(body, h1, h2, h3, h4\)/);
+  assert.ok(wrap, "tracking and wrapping rule");
+  const tall = css.match(/:is\(([^)]*(?:\([^)]*\)[^)]*)*)\) :is\(h1, h2, h3, h4\) \{\s*line-height: 1\.4;/);
+  assert.ok(tall, "heading line-height rule");
+  for (const code of Object.keys(INDIAN)) {
+    assert.ok(wrap[1].includes(`html:lang(${code})`), `${code} tracking and wrapping`);
+    if (code !== "ur" && code !== "ks") assert.ok(tall[1].includes(`html:lang(${code})`), `${code} heading line-height`);
+  }
+  assert.match(css, /:is\(html:lang\(ur\), html:lang\(ks\)\) body \{\s*line-height: 1\.9;/);
   assert.match(css, /letter-spacing: normal;\s*overflow-wrap: anywhere;/);
   assert.doesNotMatch(css, /fonts\.googleapis\.com/);
 });

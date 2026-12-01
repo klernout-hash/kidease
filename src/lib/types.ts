@@ -19,7 +19,19 @@ export type Locale =
   | "gu"
   | "kn"
   | "ml"
-  | "or";
+  | "or"
+  // The rest of the 22 scheduled languages of India (Eighth Schedule), also pending.
+  | "as"
+  | "brx"
+  | "doi"
+  | "ks"
+  | "kok"
+  | "mai"
+  | "mni"
+  | "ne"
+  | "sa"
+  | "sat"
+  | "sd";
 export type AgeGroup = "infant" | "toddler" | "preschool";
 export type Schedule = "full" | "part" | "custom";
 export type BookingStatus =

@@ -7,7 +7,7 @@
 import { feeIsCitedListingFee } from "./cited-fee.ts";
 import { resolveFeeConfidence, type FeeConfidence } from "./fee-confidence.ts";
 import { confirmedStoredFeeProgram, hasListedMonthlyFees } from "./fee-program.ts";
-import { localeTag } from "./languages.ts";
+import { intlTag } from "./languages.ts";
 import { STANDARD_YOUNGER_MAX, standardAgeGroup } from "./standard-age-groups.ts";
 import type { Locale } from "./types.ts";
 import { formatCad } from "./cad-format.ts";
@@ -118,7 +118,7 @@ export function monthlyFeeVisible(
 /** CAD monthly amount with an explicit unit. */
 export function formatMonthlyFee(cad: number, locale: Locale = "en"): string {
   const cents = Math.round(Math.abs(Number(cad)) * 100) % 100 !== 0;
-  const formatted = formatCad(cad, localeTag(locale), {
+  const formatted = formatCad(cad, intlTag(locale), {
     minimumFractionDigits: cents ? 2 : 0,
     maximumFractionDigits: cents ? 2 : 0,
   });

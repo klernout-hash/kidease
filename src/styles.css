@@ -418,8 +418,9 @@
 }
 
 /*
- * Indian scripts. Plus Jakarta Sans only covers Latin (see its unicode-range),
- * so Indic and Urdu letters fall through to the next family. Name the system
+ * Indian scripts (all 22 scheduled languages). Plus Jakarta Sans only covers
+ * Latin (see its unicode-range), so Indic, Ol Chiki, Meetei Mayek and
+ * Perso-Arabic letters fall through to the next family. Name the system
  * fonts that ship with Android (Noto), iOS/macOS and Windows so no script
  * draws as empty boxes; no font files are downloaded. Tight negative tracking
  * breaks conjuncts and Nastaliq joins, so it goes back to normal. Long words
@@ -427,13 +428,36 @@
  * controls instead of overflowing; nothing is truncated.
  */
 @layer base {
+  /* Devanagari: Hindi, Marathi, Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit. */
   html:lang(hi),
-  html:lang(mr) {
+  html:lang(mr),
+  html:lang(brx),
+  html:lang(doi),
+  html:lang(kok),
+  html:lang(mai),
+  html:lang(ne),
+  html:lang(sa) {
     --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", system-ui, sans-serif;
     --font-display: var(--font-sans);
   }
-  html:lang(bn) {
+  /*
+   * Manipuri is written in Meetei Mayek. Few phones ship it outside Android's
+   * Noto set, so the Bengali-script fonts follow (Manipuri's older script).
+   */
+  html:lang(mni) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Meetei Mayek", "Nirmala UI", "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Vrinda", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  /* Bengali-Assamese script: Bengali, Assamese, and Manipuri when tagged mni-Beng. */
+  html:lang(bn),
+  html:lang(as),
+  html:lang(mni-Beng) {
     --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  /* Santali in Ol Chiki: Noto on Android and macOS, Nirmala UI on Windows. */
+  html:lang(sat) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Ol Chiki", "Nirmala UI", system-ui, sans-serif;
     --font-display: var(--font-sans);
   }
   html:lang(te) {
@@ -460,23 +484,29 @@
     --font-sans: "Plus Jakarta Sans", "Noto Sans Oriya", "Oriya Sangam MN", "Nirmala UI", "Kalinga", system-ui, sans-serif;
     --font-display: var(--font-sans);
   }
-  html:lang(ur) {
+  /* Perso-Arabic, right to left. Urdu and Kashmiri read in Nastaliq; Sindhi in Naskh. */
+  html:lang(ur),
+  html:lang(ks) {
     --font-sans: "Plus Jakarta Sans", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", system-ui, sans-serif;
     --font-display: var(--font-sans);
   }
-  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or), html:lang(ur)) :is(body, h1, h2, h3, h4) {
+  html:lang(sd) {
+    --font-sans: "Plus Jakarta Sans", "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", "Noto Nastaliq Urdu", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or), html:lang(ur), html:lang(as), html:lang(brx), html:lang(doi), html:lang(ks), html:lang(kok), html:lang(mai), html:lang(mni), html:lang(ne), html:lang(sa), html:lang(sat), html:lang(sd)) :is(body, h1, h2, h3, h4) {
     letter-spacing: normal;
     overflow-wrap: anywhere;
   }
-  /* Vowel signs sit above and below the line; 1.2 clips them in headings. */
-  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or)) :is(h1, h2, h3, h4) {
+  /* Vowel signs and Naskh dots sit above and below the line; 1.2 clips them in headings. */
+  :is(html:lang(hi), html:lang(mr), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(or), html:lang(as), html:lang(brx), html:lang(doi), html:lang(kok), html:lang(mai), html:lang(mni), html:lang(ne), html:lang(sa), html:lang(sat), html:lang(sd)) :is(h1, h2, h3, h4) {
     line-height: 1.4;
   }
   /* Nastaliq is tall and slanted; it needs the most room of any script here. */
-  html:lang(ur) body {
+  :is(html:lang(ur), html:lang(ks)) body {
     line-height: 1.9;
   }
-  html:lang(ur) :is(h1, h2, h3, h4) {
+  :is(html:lang(ur), html:lang(ks)) :is(h1, h2, h3, h4) {
     line-height: 1.7;
   }
 }

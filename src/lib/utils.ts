@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { decodeHtml } from "./html-text.ts";
 import type { AgeGroup, Locale } from "./types";
-import { localeTag } from "./languages.ts";
+import { intlTag } from "./languages.ts";
 import { formatCad } from "./cad-format.ts";
 import { BASE36, secureRandomString } from "./secure-random.ts";
 
@@ -125,7 +125,7 @@ function titleCaseScrapedName(value: string) {
 
 export function money(cad: number, locale: Locale = "en") {
   const cents = Math.round(Math.abs(Number(cad)) * 100) % 100 !== 0;
-  return formatCad(cad, localeTag(locale), {
+  return formatCad(cad, intlTag(locale), {
     minimumFractionDigits: cents ? 2 : 0,
     maximumFractionDigits: cents ? 2 : 0,
   });
@@ -153,7 +153,7 @@ export function ageGroupFromMonths(months: number): AgeGroup {
 export function formatMonth(ym: string, locale: Locale = "en") {
   const [y, m] = ym.split("-").map(Number);
   const d = new Date(y || 2026, (m || 1) - 1, 1);
-  return new Intl.DateTimeFormat(localeTag(locale), { month: "long", year: "numeric" }).format(d);
+  return new Intl.DateTimeFormat(intlTag(locale), { month: "long", year: "numeric" }).format(d);
 }
 
 export function formatCount(n: number, locale: string): string {

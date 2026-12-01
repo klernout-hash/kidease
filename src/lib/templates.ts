@@ -1,5 +1,5 @@
 import type { Locale, Schedule } from "./types";
-import { localeTag } from "./languages";
+import { intlTag } from "./languages";
 import { monthsBetween } from "./utils";
 
 export function formatAgeLabel(birthdate: string, locale: Locale) {
@@ -22,7 +22,7 @@ export function scheduleLabel(schedule: Schedule, days: string | null | undefine
 export function formatStart(iso: string, locale: Locale) {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(localeTag(locale), {
+  return d.toLocaleDateString(intlTag(locale), {
     year: "numeric",
     month: "long",
     day: "numeric",
