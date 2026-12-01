@@ -142,6 +142,13 @@ async function openDb() {
       immunization_note text,
       home_address text
     );
+    -- Matches migrations/0145_child_profile.sql. Booking reads join it since the child-file gates (#1254).
+    create table child_profile_shares (
+      child_id text not null,
+      daycare_id text not null,
+      shared int not null default 0,
+      primary key (child_id, daycare_id)
+    );
     create table bookings (
       id text primary key,
       user_id text not null,
@@ -310,6 +317,9 @@ async function openDb() {
     ) values
       ('${NORTH_BOOKING}', '${NORTH_PARENT}', '${NORTH}', '${NORTH_CHILD}', 'active', '${NORTH_THREAD}', 'North Parent', '2026-11', 'full-time', 0),
       ('${VICTIM_BOOKING}', '${VICTIM}', '${SOUTH}', '${VICTIM_CHILD}', 'active', '${VICTIM_THREAD}', 'South Parent', '2026-11', 'full-time', 0);
+    insert into child_profile_shares (child_id, daycare_id, shared) values
+      ('${NORTH_CHILD}', '${NORTH}', 1),
+      ('${VICTIM_CHILD}', '${SOUTH}', 1);
     insert into centre_members (user_id, daycare_id, status, role) values
       ('${STAFF}', '${NORTH}', 'active', 'staff'),
       ('${READER}', '${NORTH}', 'active', 'read_only');
