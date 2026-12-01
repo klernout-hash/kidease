@@ -135,6 +135,8 @@ export function renderParentHomeFixture({
     "@/lib/server/daily-care": {},
     "@/lib/server/desk-features": {},
     "@/lib/timeout": {},
+    "@/lib/offline-client": {},
+    "@/components/offline-banner": { OfflineCopyNote: () => null },
   });
   const booking = {
     id: "synthetic-booking",
