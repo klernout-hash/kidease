@@ -211,6 +211,25 @@ export function decideBillsDaycare(input: {
   return decideStaffArea({ ...input, area: "bills" });
 }
 
+/**
+ * Centre money settings, like the withdrawal notice period. The owner may, or a
+ * manager whose grants include bills edit. Staff and read-only never may, even
+ * with a custom bills grant.
+ */
+export function decideCentreMoneySetting(input: {
+  isAdmin?: boolean;
+  ownsTarget: boolean;
+  membership: MemberAccess | null;
+  hasOtherCentre: boolean;
+}): { ok: true } | AreaDenial {
+  if (input.isAdmin || input.ownsTarget) return { ok: true };
+  const role = (input.membership?.role || "").trim();
+  if (input.membership && role !== "owner" && role !== "manager") {
+    return { ok: false, status: 403, reason: "permission" };
+  }
+  return decideStaffArea({ ...input, area: "bills", need: "edit" });
+}
+
 /** Sidebar and phone items that follow a grant. Care check-in stays on the floor, not here. */
 export const NAV_GRANT: Partial<Record<string, StaffArea>> = {
   money: "bills",

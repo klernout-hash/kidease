@@ -16,9 +16,10 @@ export function liveChatAgentPhone(env: Record<string, string | undefined> = pro
   return normalizeChatPhone(env.LIVE_CHAT_AGENT_PHONE || env.ADMIN_SMS || env.SUPPORT_ALERT_PHONE);
 }
 
+/** Return the one distinct ticket code in the text. No code, or two different codes, match nothing. */
 export function ticketCodeFromSms(body: string): string | null {
-  const match = String(body || "").match(/#?\s*KE-(\d{3,6})\b/i);
-  return match ? `KE-${match[1]}` : null;
+  const codes = new Set(Array.from(String(body || "").matchAll(/#?\s*KE-(\d{3,6})\b/gi), (match) => `KE-${match[1]}`));
+  return codes.size === 1 ? codes.values().next().value ?? null : null;
 }
 
 export function agentReplyText(body: string): string {
@@ -46,7 +47,7 @@ export function liveChatSmsBody(input: { code: string; name: string; page: strin
   const name = input.name.replace(/\s+/g, " ").trim().slice(0, 40) || "Guest";
   const page = input.page.replace(/\s+/g, " ").trim().slice(0, 80) || "/";
   const message = input.message.replace(/\s+/g, " ").trim().slice(0, 320) || "(no message)";
-  return `[KidEase Chat #${input.code}] From ${name} (${page}): "${message}" — Reply to this text starting with #${input.code} (or just reply directly) to message them live in chat.`;
+  return `[KidEase Chat #${input.code}] From ${name} (${page}): "${message}" — Start your reply with #${input.code} to message them live in chat. Texts with no code are dropped.`;
 }
 
 export function randomTicketCode(rand: () => number = secureRandom): string {

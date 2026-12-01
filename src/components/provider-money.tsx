@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import { Button } from "@/components/ui/button";
 import { LedgerHonesty } from "@/components/listing-status-badge";
-import { BillStatusBadge, PaymentStateBadge } from "@/components/bill-status";
+import { BillStatusBadge, PaymentStateBadge, RefundNote } from "@/components/bill-status";
 import { EmptyState } from "@/components/empty-state";
 import { FirstRunExample } from "@/components/first-run";
 import { useCopy } from "@/lib/use-copy";
@@ -345,7 +345,7 @@ function BillList({
       <h3 className="font-display text-xl">{title}</h3>
       <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-border">
         {items.map((b) => (
-          <li key={b.id} className="p-4">
+          <li key={b.id} className="p-4" data-ke="provider-bill" data-bill-id={b.id} data-status={b.status}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -366,6 +366,7 @@ function BillList({
                     {t("youReceive")} {money(receiveCents(b.amountCents, b.platformFeeCents) / 100, locale)} {t("afterKidEaseFee")}
                   </p>
                 ) : null}
+                <RefundNote bill={b} className="mt-1" />
               </div>
               <p className="font-display text-2xl tabular-nums">{money(billDollars(b), locale)}</p>
             </div>

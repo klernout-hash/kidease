@@ -148,8 +148,17 @@ export function healthBannerCanHide(input: { prompt: boolean; locked: boolean; d
   return input.prompt && !input.locked && Boolean(input.deadlineDay);
 }
 
-const HEALTH_TEXT = [
+/**
+ * The only child-file fields a locked viewer keeps. Every other field is care
+ * detail, so a field added to the child file later is hidden by default.
+ */
+const CHILD_IDENTITY: ReadonlySet<string> = new Set(["id", "name", "preferredName", "preferred_name", "birthdate"]);
+
+/** Care facts copied onto a request or row next to (or instead of) the child file. */
+const ROW_CARE = [
   "allergies",
+  "epiPen",
+  "epi_pen",
   "medicalNotes",
   "medical_notes",
   "medications",
@@ -162,17 +171,39 @@ const HEALTH_TEXT = [
   "emergencyPhone",
   "emergency_phone",
   "notes",
+  "immunizationStatus",
+  "immunization_status",
   "immunizationNote",
   "immunization_note",
+  // Request notes can carry allergy, EpiPen and medical lines copied from the child file.
+  "parentNote",
+  "parent_note",
 ] as const;
 
-/** Hide note text already loaded for the screen. Names and birthdays stay. */
+function blank(value: unknown): unknown {
+  if (value === undefined) return undefined;
+  if (typeof value === "boolean") return false;
+  if (typeof value === "string" || value === null) return "";
+  return null;
+}
+
+/** A locked child file: name and birthday stay, every care field is cleared. */
+export function hideChildCare<T>(child: T): T {
+  if (!child || typeof child !== "object") return child;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(child as Record<string, unknown>)) {
+    out[key] = CHILD_IDENTITY.has(key) ? value : blank(value);
+  }
+  return out as T;
+}
+
+/** Hide care details already loaded on a request or row, and on its nested child file. */
 export function hideHealthText<T>(value: T): T {
   if (!value || typeof value !== "object") return value;
   const row = { ...(value as Record<string, unknown>) };
-  for (const key of HEALTH_TEXT) {
-    if (key in row && (typeof row[key] === "string" || row[key] == null)) row[key] = "";
+  for (const key of ROW_CARE) {
+    if (key in row) row[key] = blank(row[key]);
   }
-  if (row.child && typeof row.child === "object") row.child = hideHealthText(row.child);
+  if (row.child && typeof row.child === "object") row.child = hideChildCare(row.child);
   return row as T;
 }

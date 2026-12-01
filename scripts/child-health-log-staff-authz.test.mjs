@@ -224,6 +224,7 @@ test.before(async () => {
       user_id text
     );
     create table profiles (user_id text primary key, role text);
+    create table child_profile_shares (child_id text, daycare_id text, shared int, primary key (child_id, daycare_id));
     create table second_factor_prefs (
       user_id text primary key,
       parent_opt_in boolean not null default false,
@@ -279,6 +280,10 @@ test.before(async () => {
       ('book-c-wait', '${CHILD_C_WAIT}', '${DAYCARE_C}', 'waitlist', 'parent-c'),
       ('book-d', '${CHILD_D}', '${DAYCARE_D}', 'accepted', 'parent-d'),
       ('book-e', '${CHILD_E}', '${DAYCARE_E}', 'active', 'parent-e');
+    -- With #1207 the health log also needs the parent's share with that centre. Every
+    -- booking here is shared, so the grant and the email code stay the only variables.
+    insert into child_profile_shares (child_id, daycare_id, shared)
+      select child_id, daycare_id, 1 from bookings;
   `);
 
   const noneGrants = JSON.stringify({
@@ -347,6 +352,9 @@ test.before(async () => {
   };
   modules["@/lib/server/second-factor"] = load("second-factor", modules);
   modules["@/lib/server/centre-access"] = load("centre-access", modules);
+  // Combined with #1207: the health log reuses the shared-enrolment rule from request-health.
+  modules["@/lib/review-gate"] = await import("../src/lib/review-gate.ts");
+  modules["@/lib/server/request-health"] = load("request-health", modules);
   listChildHealthLog = load("child-health-log", modules).listChildHealthLog;
   healthAccessDecision = modules["@/lib/server/second-factor"].healthAccessDecision;
 });

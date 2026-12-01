@@ -22,6 +22,8 @@ import { SupportDeskBar } from "@/components/support-desk-panel";
 import { useCopy } from "@/lib/use-copy";
 import type { CentreInboxThread } from "@/lib/inbox-stages";
 import { cn } from "@/lib/utils";
+import { cachedRead } from "@/lib/offline-client";
+import { OfflineCopyNote } from "@/components/offline-banner";
 
 export function InboxList({ bare = false }: { bare?: boolean }) {
   const { user, isPending } = useCurrentUserState();
@@ -38,14 +40,20 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
   const [query, setQuery] = useState("");
   const [bodyMatchIds, setBodyMatchIds] = useState<string[]>([]);
   const [supportOpen, setSupportOpen] = useState(false);
+  // FEATURE_OFFLINE_QUEUE: when offline, the last saved list and its time.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
     let live = true;
     setItems(null);
     setLoadFailed(false);
-    void retryReadOnce(() => listInbox({ data: { view } }))
-      .then((rows) => { if (live) setItems(rows as CentreInboxThread[]); })
+    void cachedRead(`inbox-${view}`, user.id, () => retryReadOnce(() => listInbox({ data: { view } })))
+      .then(({ data: rows, savedAt: copyAt }) => {
+        if (!live) return;
+        setSavedAt(copyAt);
+        setItems(rows as CentreInboxThread[]);
+      })
       .catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
   }, [user?.id, view, reload]);
@@ -109,6 +117,7 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
       ) : items && items.length ? (
         <p className="mt-1 text-sm text-muted">{t("inboxHasThreads")}</p>
       ) : null}
+      <OfflineCopyNote savedAt={savedAt} />
       <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} />
       {supportOpen ? null : (
       <>

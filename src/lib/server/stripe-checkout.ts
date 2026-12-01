@@ -11,6 +11,7 @@
 
 import { connectFeeBps, parentServiceFeeLabel, stripeAutomaticTaxEnabled } from "../connect-payments.ts";
 import { StripeApiError } from "../stripe-public-error.ts";
+import { stripeApiBase, stripeDoubleRefusesKey } from "../stripe-api-base.ts";
 import { checkoutCurrency, checkoutLocale, checkoutPaymentMethodTypes } from "../stripe-wallets.ts";
 
 export const STRIPE_STATEMENT_SUFFIX = "KIDEASE";
@@ -353,7 +354,9 @@ export async function stripeRequest<T>(
   const key = (opts?.secret || (opts?.qa ? process.env.STRIPE_SECRET_KEY_TEST : process.env.STRIPE_SECRET_KEY) || "").trim();
   if (!key) throw new Error("Stripe is not configured");
   if (opts?.qa && key.startsWith("sk_live_")) throw new Error("QA charges cannot use live Stripe");
-  const url = path.startsWith("http") ? path : `https://api.stripe.com/v1${path}`;
+  // Loopback e2e only: a local Stripe double. Never with a live key.
+  if (stripeDoubleRefusesKey(key)) throw new Error("Stripe test double needs a test key");
+  const url = path.startsWith("http") ? path : `${stripeApiBase()}${path}`;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${key}`,
   };

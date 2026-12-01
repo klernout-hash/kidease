@@ -77,7 +77,15 @@ async function startProviderGrace(userId: string): Promise<number> {
   return Number.isFinite(started) ? started : now.getTime();
 }
 
-export async function healthAccessDecision(userId: string, audience: "parent" | "provider"): Promise<HealthFactorDecision> {
+/**
+ * `known.seesHealth` is for callers that already decided which child files
+ * they return; the lock then follows that decision instead of a fresh read.
+ */
+export async function healthAccessDecision(
+  userId: string,
+  audience: "parent" | "provider",
+  known?: { seesHealth?: boolean },
+): Promise<HealthFactorDecision> {
   const prefs = await readPrefs(userId);
   const optedIn = prefs?.parent_opt_in === true;
   const now = Date.now();
@@ -91,7 +99,7 @@ export async function healthAccessDecision(userId: string, audience: "parent" | 
       graceStartedAt: null,
     });
   }
-  const seesHealth = audience === "provider" ? await seesProviderHealth(userId) : false;
+  const seesHealth = audience === "provider" ? (known?.seesHealth ?? (await seesProviderHealth(userId))) : false;
   if (audience === "provider" && !seesHealth) {
     return healthFactorDecision({
       audience,

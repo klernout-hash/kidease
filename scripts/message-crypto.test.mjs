@@ -115,7 +115,13 @@ test("admin opens a thread only with an open report, the second factor, and an a
   assert.doesNotMatch(access, /resolveAdminAccess\(userId\)\s*\n?\s*\.then\(\(a\) => a\.ok\)\s*\n?\s*\.catch\(\(\) => false\),\s*\n\s*import/);
   const thread = read("src/lib/server/family.ts");
   assert.match(thread, /access\.role === "admin"[\s\S]{0,400}recordAdminThreadOpen/);
-  assert.match(thread, /b\?\.child_id && access\.role !== "admin"/);
+  // Admin moderation of a reported thread never loads the child file: the only two child-file
+  // branches in getThread are the parent's own view and the centre's gated view (#1254).
+  const getThreadSrc = thread.slice(thread.indexOf("export const getThread"), thread.indexOf("export const openConversation"));
+  assert.match(getThreadSrc, /const familyView = access\.role === "parent"/);
+  assert.match(getThreadSrc, /if \(b\?\.child_id && familyView\)/);
+  assert.match(getThreadSrc, /else if \(b\?\.child_id && access\.role === "centre" && childHealth\)/);
+  assert.equal((getThreadSrc.match(/\bchild = /g) ?? []).length, 2);
 
   const seen = [];
   const sql = (strings, ...values) => {

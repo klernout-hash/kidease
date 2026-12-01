@@ -150,6 +150,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_INCLUSIVE_FILTERS` | no | Default **off**. Set `1` to let a centre publish diet and extra-support details. |
 | `FEATURE_ECE_JOBS` | no | Default **off**. Set `1` to let a centre post a role and read applicants. No charge. |
 | `FEATURE_STAFF_JOB_BOARD` | no | Default **off**. Set `1` for the staff job board on `/jobs` and `/jobs/post`. Sends no email or text. |
+| `FEATURE_OFFLINE_QUEUE` | no | Default **off**. Set `1` for the offline queue (see [Offline queue](#offline-queue-feature_offline_queue)). Sends nothing new. |
 | `FEATURE_DIGITAL_ATTENDANCE` | no | Default **off**. Set `1` to replace the check-in camera with arrival and pickup. No photo of a child. |
 | `FEATURE_STAFF_SCHEDULING` | no | Default **off**. Set `1` to open staff shifts. Does not turn on subscriptions or SMS. |
 | `FEATURE_LEARNING_PORTFOLIOS` | no | Default **off**. Set `1` to open private learning stories. No photos. |
@@ -358,4 +359,16 @@ Default **off**. Kyle decides when to turn it on. Auth reads the server env var 
 Who counts as a desk person: a `provider_daycares` owner, an active `centre_members` row, or the admin (`resolveAdminAccess`), cached one minute per server instance. While the flag is off the check is a single env read with no query.
 
 Before turning it on: try it on a Preview deploy with an owner, a staff member, a parent, and the admin; confirm the code email arrives (Resend) and a passkey sign-in also passes. Turn it off by setting `0` (or deleting it) and redeploying.
+
+## Offline queue (`FEATURE_OFFLINE_QUEUE`)
+
+`FEATURE_OFFLINE_QUEUE` is off. It is not turned on in any environment. When on, on the web and in the native shell:
+
+- **Check-in / check-out** taps on the daycare desk and **daily notes** (journal, meal, nap) are saved to a queue on the device when the network is down: IndexedDB on the web, Capacitor Preferences in the native shell. The tap time is kept.
+- The queue syncs on reconnect (`online` event, app resume, and a retry with backoff). Each queued write carries a dedupe key, so a retry never makes a second row: check-in/out already dedupes per booking, day and action; daily notes use the key to make a fixed row id (`dj_q…`), so the same note sent twice is saved once.
+- A plain **offline banner** shows how many changes are waiting, in English and French.
+- The parent's **child's day** and **Messages** keep the last copy they loaded and show it, marked as last saved, while offline.
+- Off: no queue, no banner, no cached copy. Taps behave as before. The older `FEATURE_OFFLINE_CHECKIN` tool on the Tools desk is unchanged.
+
+Nothing is sent to anyone because of this flag. No migration.
 

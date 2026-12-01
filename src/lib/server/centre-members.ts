@@ -6,6 +6,9 @@ import {
   CENTRE_INVITE_HOURLY_MAX,
   CENTRE_INVITE_EMAIL_UNVERIFIED,
   CENTRE_INVITE_NOT_FOUND,
+  CENTRE_INVITE_RATE_LIMITED,
+  CENTRE_INVITE_RESEND_GAP_MS,
+  CENTRE_INVITE_RESEND_WAIT,
   CENTRE_INVITE_TTL_MS,
   decideAcceptInvite,
   invitesToClaim,
@@ -88,6 +91,8 @@ function memberAccess(role: string, preset: string | null, permissions: unknown)
   const stored = preset === "staff" || preset === "lead" || preset === "manager" || preset === "custom" ? preset : null;
   return { preset: role === "read_only" && !stored ? "read_only" : stored, grants };
 }
+
+const CENTRE_INVITE_RESEND_FAILED = "Could not resend that invite.";
 
 function hashInviteToken(token: string) {
   return createHash("sha256").update(token, "utf8").digest("hex");
@@ -424,8 +429,9 @@ export const resendCentreInvite = createServerFn({ method: "POST" })
       role: string;
       status: string;
       created_at: string | Date;
+      token_hash: string;
     }>`
-      select id, daycare_id, email, name, role, status, created_at
+      select id, daycare_id, email, name, role, status, created_at, token_hash
       from centre_invites
       where id = ${data.id} and status = 'pending' and expires_at > now()
       limit 1
@@ -433,30 +439,34 @@ export const resendCentreInvite = createServerFn({ method: "POST" })
     const row = invite[0];
     if (!row) throw new Error(CENTRE_INVITE_NOT_FOUND);
     const actorRole = await loadCentreRole(sql, context.userId, row.daycare_id);
-    const hourlyInvites = await sql<{ n: number }>`
-      select count(*)::int as n from centre_invites
-      where daycare_id = ${row.daycare_id} and created_at > now() - interval '1 hour'
-    `.catch(() => [{ n: 0 }]);
-    const hourlyResends = await sql<{ n: number }>`
-      select count(*)::int as n from security_events
-      where kind = 'employee_invite' and daycare_id = ${row.daycare_id}
-        and detail like 'resent %' and at > now() - interval '1 hour'
-    `.catch(() => [{ n: 0 }]);
-    const dailyInvites = await sql<{ n: number }>`
-      select count(*)::int as n from centre_invites
-      where invited_by = ${context.userId} and created_at > now() - interval '24 hours'
-    `.catch(() => [{ n: 0 }]);
-    const dailyResends = await sql<{ n: number }>`
-      select count(*)::int as n from security_events
-      where kind = 'employee_invite' and actor_user_id = ${context.userId}
-        and detail like 'resent %' and at > now() - interval '24 hours'
-    `.catch(() => [{ n: 0 }]);
-    const last = await sql<{ at: string | Date }>`
-      select at from security_events
-      where kind = 'employee_invite' and detail = ${`resent ${row.id}`}
-      order by at desc
-      limit 1
-    `.catch(() => []);
+    const counts = await Promise.all([
+      sql<{ n: number }>`
+        select count(*)::int as n from centre_invites
+        where daycare_id = ${row.daycare_id} and created_at > now() - interval '1 hour'
+      `,
+      sql<{ n: number }>`
+        select count(*)::int as n from security_events
+        where kind = 'employee_invite' and daycare_id = ${row.daycare_id}
+          and detail like 'resent %' and at > now() - interval '1 hour'
+      `,
+      sql<{ n: number }>`
+        select count(*)::int as n from centre_invites
+        where invited_by = ${context.userId} and created_at > now() - interval '24 hours'
+      `,
+      sql<{ n: number }>`
+        select count(*)::int as n from security_events
+        where kind = 'employee_invite' and actor_user_id = ${context.userId}
+          and detail like 'resent %' and at > now() - interval '24 hours'
+      `,
+      sql<{ at: string | Date }>`
+        select at from security_events
+        where kind = 'employee_invite' and detail = ${`resent ${row.id}`}
+        order by at desc
+        limit 1
+      `,
+    ]).catch(() => null);
+    if (!counts) throw new Error(CENTRE_INVITE_RESEND_FAILED);
+    const [hourlyInvites, hourlyResends, dailyInvites, dailyResends, last] = counts;
     const createdAtMs = new Date(row.created_at).getTime();
     const lastResentAtMs = last[0] ? new Date(last[0].at).getTime() : null;
     const decision = decideResendInvite({
@@ -470,6 +480,30 @@ export const resendCentreInvite = createServerFn({ method: "POST" })
     if (!decision.ok) throw new Error(decision.error);
     const centre = await sql<{ name: string }>`select name from daycares where id = ${row.daycare_id} limit 1`;
     if (!centre[0]) throw new Error("Centre not found");
+    // The audit row is the reservation: it is written before the mail goes
+    // out, under the locks taken by centre_invite_resend_slot.
+    const slot = await sql<{ outcome: string }>`
+      with slot as (
+        select centre_invite_resend_slot(
+          ${context.userId}, ${row.daycare_id}, ${row.id},
+          ${CENTRE_INVITE_HOURLY_MAX}, ${CENTRE_INVITE_DAILY_MAX}, ${CENTRE_INVITE_RESEND_GAP_MS}
+        ) as outcome
+      ),
+      reserved as (
+        insert into security_events (id, kind, actor_user_id, daycare_id, detail)
+        select ${randomBytes(16).toString("hex")}, 'employee_invite', ${context.userId},
+               ${row.daycare_id}, ${`resent ${row.id}`}
+        from slot
+        where outcome = 'ok'
+        returning id
+      )
+      select outcome from slot
+    `.catch(() => null);
+    const outcome = slot?.[0]?.outcome;
+    if (outcome === "wait") throw new Error(CENTRE_INVITE_RESEND_WAIT);
+    if (outcome === "limited") throw new Error(CENTRE_INVITE_RATE_LIMITED);
+    if (outcome === "gone") throw new Error(CENTRE_INVITE_NOT_FOUND);
+    if (outcome !== "ok") throw new Error(CENTRE_INVITE_RESEND_FAILED);
     const token = makeInviteToken();
     const payload = {
       to: row.email,
@@ -479,21 +513,15 @@ export const resendCentreInvite = createServerFn({ method: "POST" })
       invitedName: row.name,
     };
     const sent = await trySendEmployeeInviteEmail(payload);
-    if (!sent.mailed && !sent.suppressed) throw new Error("Could not resend that invite.");
+    if (!sent.mailed && !sent.suppressed) throw new Error(CENTRE_INVITE_RESEND_FAILED);
     if (sent.mailed) {
       await sql`
         update centre_invites
         set token_hash = ${hashInviteToken(token)},
             expires_at = ${new Date(Date.now() + CENTRE_INVITE_TTL_MS).toISOString()}
-        where id = ${row.id} and status = 'pending'
+        where id = ${row.id} and status = 'pending' and token_hash = ${row.token_hash}
       `;
     }
-    await logSecurityEvent({
-      kind: "employee_invite",
-      actorUserId: context.userId,
-      daycareId: row.daycare_id,
-      detail: `resent ${row.id}`,
-    });
     return { ok: true as const, mailed: sent.mailed };
   });
 
