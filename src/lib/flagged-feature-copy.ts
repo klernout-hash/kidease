@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const bn: FeatureCopy = {
+  spotsTitle: "খালি আসন",
+  spotsLead: "একটি বয়সের গ্রুপের জন্য কতগুলো আসন খালি তা পোস্ট করুন। যে পরিবারগুলো এই সেন্টার সংরক্ষণ করেছে বা অপেক্ষা-তালিকায় যোগ দিয়েছে, তারা আগে থেকে চালু থাকা সতর্কবার্তার মাধ্যমে এটি জানতে পারে।",
+  spotsAge: "বয়সের গ্রুপ",
+  spotsCount: "খালি আসন",
+  spotsPost: "খালি আসন পোস্ট করুন",
+  spotsPosted: "খালি আসন সংরক্ষিত হয়েছে।",
+  spotsOffer: "পরবর্তী পরিবারকে প্রস্তাব দিন",
+  spotsOff: "বয়স অনুযায়ী খালি আসন বন্ধ আছে।",
+  infant: "ইনফ্যান্ট",
+  toddler: "টডলার",
+  preschool: "প্রি-স্কুল",
+  centre: "সেন্টার",
+  help: "সাহায্য",
+  checkTitle: "চেক ইন ও চেক আউট",
+  checkLead: "আগমন বা নিয়ে যাওয়ার সময় সংরক্ষণ করুন। অভিভাবক আগেই নিয়ে যাওয়ার লোকদের নাম দিয়ে থাকলে, দরজায় থাকা ব্যক্তিকে ওই তালিকায় থাকতে হবে।",
+  checkIn: "চেক ইন",
+  checkOut: "চেক আউট",
+  pickup: "যিনি নিয়ে যাচ্ছেন",
+  checkSaved: "সংরক্ষিত হয়েছে।",
+  checkEmpty: "এই অ্যাকাউন্টে এখনও কোনো ভর্তি হওয়া শিশু নেই।",
+  checkHistory: "চেক-ইনের ইতিহাস",
+  checkHistoryLead: "এই সেন্টার আপনার সন্তানের জন্য যে সময়গুলো সংরক্ষণ করেছে।",
+  checkNone: "এখনও কোনো চেক-ইন নেই।",
+  arrived: "এসেছে",
+  left: "নিয়ে যাওয়া হয়েছে",
+  inboxNoThread: "এই অনুরোধের এখনও কোনো থ্রেড নেই। অনুরোধগুলো খুলুন।",
+  inboxSeeRequests: "অনুরোধ দেখুন",
+  taxTitle: "করের রসিদ",
+  taxLead: "KidEase এক বছরের পরিশোধিত চিহ্নিত বিলগুলো যোগ করে। এটি কোনো ফি বানায় না।",
+  taxYear: "বছর",
+  taxEmpty: "এই বছরের কোনো পরিশোধিত বিল নেই।",
+  taxUnavailable: "আমরা পরিশোধিত বিলগুলো পড়তে পারিনি। আবার চেষ্টা করুন।",
+  taxTooMany: "এখানে মোট করার জন্য পরিশোধিত বিল অনেক বেশি।",
+  taxAmount: "KidEase-এ পরিশোধিত",
+  taxPeriod: "সময়কাল",
+  taxBills: "পরিশোধিত বিল",
+  taxChild: "শিশু",
+  taxChildMissing: "এই বিলগুলোতে কোনো শিশুর নাম নেই।",
+  taxCentre: "সেন্টার",
+  taxDownloadOntario: "Ontario রসিদ ডাউনলোড করুন",
+  taxDownloadFederal: "ফেডারেল রসিদ ডাউনলোড করুন",
+  taxDownloadRl24: "Quebec RL-24 ডাউনলোড করুন",
+  taxSaved: "রসিদ ডাউনলোড হয়েছে।",
+  taxNone: "ওই রসিদ প্রস্তুত নয়। কোনো পরিশোধিত মোট নেই।",
+  taxNote: "ফাঁকা লাইন মানে ওই তথ্য আমাদের কাছে নেই। KidEase কর ক্রেডিট নির্ধারণ করে না।",
+  taxReceiptFor: "রসিদ যার জন্য",
+  taxDays: "নথিভুক্ত যত্নের দিন",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, bn };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

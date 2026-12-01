@@ -34,7 +34,7 @@ export const LANGUAGES: readonly {
 ];
 
 /** Official languages, the other eight mother tongues, and shipped Indian languages offered in the picker. Missing strings stay English. */
-export const SHIPPED_LOCALES = ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi"] as const;
+export const SHIPPED_LOCALES = ["en", "fr", "zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi", "bn"] as const;
 export type ShippedLocale = (typeof SHIPPED_LOCALES)[number];
 
 /**
@@ -43,7 +43,7 @@ export type ShippedLocale = (typeof SHIPPED_LOCALES)[number];
  * src/lib/i18n/<code>.json covers every English key; until then a saved or
  * linked code stays English, the same as any unknown code.
  */
-export const PENDING_LOCALES = ["bn", "te", "mr", "ta", "ur", "gu", "kn", "ml", "or"] as const;
+export const PENDING_LOCALES = ["te", "mr", "ta", "ur", "gu", "kn", "ml", "or"] as const;
 export type PendingLocale = (typeof PENDING_LOCALES)[number];
 
 export function isShippedLocale(code: string | null | undefined): code is ShippedLocale {
