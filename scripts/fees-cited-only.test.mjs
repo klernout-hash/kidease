@@ -76,6 +76,7 @@ test("KB-55: Ask the centre copy in English and Canadian French; no fee pills on
 async function catalogDb() {
   const pg = new PGlite();
   await pg.exec(`
+    create table listing_suppression (listing_id text primary key, reason text not null, lifted_at timestamptz);
     create table daycares (
       id text primary key, slug text, name text, city text, province text, address text,
       license_number text, merged_into text, import_fault text, listing_active int, is_test int, is_demo int,

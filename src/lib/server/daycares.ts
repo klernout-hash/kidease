@@ -1016,10 +1016,12 @@ export const getDaycare = createServerFn({ method: "GET" })
     );
     const nearby = metroPeers.filter((card) => card.distanceKm <= 15).slice(0, 4);
     const catalogDaycare = toDaycare(found);
-    const stampHidden = <T extends { visibility?: "public" | "admin_only"; isTest?: boolean }>(daycare: T): T => ({
+    const stampHidden = <T extends { visibility?: "public" | "admin_only"; isTest?: boolean; suppressionReason?: string | null }>(daycare: T): T => ({
       ...daycare,
       visibility: found.visibility,
       isTest: found.isTest,
+      // Only an admin reaches this line for a suppressed row (hideListingFromPublicPage above).
+      suppressionReason: found.suppressionReason ?? null,
     });
     try {
       const sql = await Promise.race([getSql(), rejectAfter(6000, "listing-sql-timeout")]);

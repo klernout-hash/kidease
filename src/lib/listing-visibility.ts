@@ -48,7 +48,33 @@ export type ListingVisibilityInput = {
   claimStatus?: string | null;
   province?: string | null;
   factSource?: string | null;
+  /** Active listing_suppression reason (closed, duplicate, non-registry, not child care). */
+  suppressionReason?: string | null;
 };
+
+/**
+ * Hidden by listing_suppression (migration 0239). Never deleted: admin sees the
+ * reason and can un-hide it, which sets lifted_at and keeps the row as the audit trail.
+ */
+export function isSuppressedListing(d: Pick<ListingVisibilityInput, "suppressionReason"> | null | undefined): boolean {
+  return Boolean((d?.suppressionReason || "").trim());
+}
+
+/**
+ * Active suppression reason for the current `daycares` row. listing_suppression has
+ * no `id` column, so the bare `id` is the outer daycares.id (aliased or not).
+ */
+export const LISTING_SUPPRESSION_REASON_SQL = `(
+  select ls.reason from listing_suppression ls
+  where ls.listing_id = id and ls.lifted_at is null
+  limit 1
+)`;
+
+/** True while the current `daycares` row has an active suppression. */
+export const LISTING_SUPPRESSED_SQL = `exists (
+  select 1 from listing_suppression ls
+  where ls.listing_id = id and ls.lifted_at is null
+)`;
 
 import {
   KNOWN_ADMIN_ONLY_IDS, KNOWN_ADMIN_ONLY_SLUGS, KNOWN_ADMIN_ONLY_LICENCES,
@@ -145,6 +171,7 @@ export function isInactiveListing(
 export function isPublicListing(d: ListingVisibilityInput | null | undefined): boolean {
   if (!d) return false;
   if (isRemovedListing(d)) return false;
+  if (isSuppressedListing(d)) return false;
   if (isHiddenDuplicateSlug(d.slug)) return false;
   if (isUsCatalogueRow(d)) return false;
   if (isNonPublicClaimStatus(d.claimStatus)) return false;
@@ -199,6 +226,8 @@ export function hideListingFromPublicPage(
   if (isExactSlugDemoListing(d)) return false;
   const flags = viewerFlags(viewer);
   if (flags.admin) return false;
+  // Closed, duplicate, non-registry or not child care: admin only, never a test account.
+  if (isSuppressedListing(d)) return true;
   if (flags.testAccount && isHiddenTestListing(d)) return false;
   if (isNonPublicClaimStatus(d.claimStatus)) return true;
   if (isInactiveListing(d)) return true;
@@ -364,6 +393,7 @@ export function listingVisibilityInputFromDb(row: {
   merged_into?: string | null;
   import_fault?: string | null;
   listing_active?: boolean | number | string | null;
+  suppression_reason?: string | null;
 }): ListingVisibilityInput {
   return {
     id: row.id,
@@ -380,6 +410,7 @@ export function listingVisibilityInputFromDb(row: {
     mergedInto: row.merged_into,
     importFault: row.import_fault,
     listingActive: row.listing_active,
+    suppressionReason: row.suppression_reason,
   };
 }
 
@@ -426,6 +457,7 @@ export const PUBLIC_LISTING_SQL = `(
   and slug not ilike '%kidease-us%'
   and coalesce(fact_source, '') not ilike '%kidease-us%'
   and ${hiddenDuplicateSlugSql()}
+  and not ${LISTING_SUPPRESSED_SQL}
 )`;
 
 /**
@@ -451,4 +483,5 @@ export const SUPPRESSED_CATALOG_SQL = `(
   or slug ilike '%kidease-us%'
   or coalesce(fact_source, '') ilike '%kidease-us%'
   or not (${hiddenDuplicateSlugSql()})
+  or ${LISTING_SUPPRESSED_SQL}
 )`;

@@ -22,7 +22,7 @@ async function moduleUnderTest(file, overrides = {}) {
     catalogSourceFromEnv: () => "neon", neonCatalogMinCount: () => 1,
     preferNeonCatalog: ({ publicCount }) => publicCount > 0,
     CITY_SEARCH_KEY_EXPR: "city", cityDirectoryMatchSql: () => "city", citySearchKeyEnabled: () => false,
-    PUBLIC_LISTING_SQL: "public", SUPPRESSED_CATALOG_SQL: "suppressed",
+    PUBLIC_LISTING_SQL: "public", SUPPRESSED_CATALOG_SQL: "suppressed", LISTING_SUPPRESSION_REASON_SQL: "null",
     LISTING_DISTANCE_KM_SQL: "distance", LISTING_WITHIN_RADIUS_SQL: "radius", LISTING_WITHIN_RADIUS_B_SQL: "radius_b",
     splitPhotoList: () => [], normalizeListingSlug: (v) => v, correctCentreNameTypos: (v) => v, displayCityName: (v) => v || "",
     listingVisibilityOf: (v) => v.visibility || "public", agesKnownFromConfirmedFlag: () => true,

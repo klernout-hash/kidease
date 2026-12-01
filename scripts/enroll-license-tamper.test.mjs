@@ -158,6 +158,7 @@ const OFFICIAL_KEY = "licenses/mb-harbour-kids/official-lic.pdf";
 
 const pg = new PGlite();
 await pg.exec(`
+  create table listing_suppression (listing_id text primary key, reason text not null, lifted_at timestamptz);
   create table daycares (
     id text primary key,
     slug text,

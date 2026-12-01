@@ -135,6 +135,8 @@ test("the actual city and fee SQL count unmapped public listings without moving 
   const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite();
   try {
+    // Public listing SQL also reads listing_suppression (migration 0239).
+    await db.exec("create table listing_suppression (listing_id text primary key, reason text not null, lifted_at timestamptz)");
     await db.exec(`create table daycares (
       id text, slug text, name text, province text, city text, license_number text, license_status text,
       licensed_capacity int, last_vacancy_updated_at timestamp, spots_updated_at timestamp,
