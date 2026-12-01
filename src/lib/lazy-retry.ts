@@ -9,5 +9,6 @@ export { ChunkLoadError, loadExport } from "./lazy-load.ts";
 
 /** `lazy()` for a named export, with one retry and a stale-chunk reload. */
 export function lazyNamed<M extends object, K extends keyof M & string>(loader: Loader<M>, name: K): M[K] {
-  return lazy(async () => ({ default: (await loadExport(loader, name)) as unknown as ComponentType<never> })) as unknown as M[K];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- React.lazy needs ComponentType<any>; the result is cast back to the real export type.
+  return lazy(async () => ({ default: (await loadExport(loader, name)) as unknown as ComponentType<any> })) as unknown as M[K];
 }

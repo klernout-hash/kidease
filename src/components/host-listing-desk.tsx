@@ -552,12 +552,12 @@ function CentreRow({
           >
             <span className="sr-only">{noPhoto}</span>
             {layout === "cards" ? (
-              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#8A93AD]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
+              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#626C88]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
             ) : null}
           </span>
         )}
         {layout === "cards" ? (
-          <span className={`absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${published ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#D98A00]"}`}>
+          <span className={`absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${published ? "bg-[#E2F7EE] text-[#047857]" : "bg-[#FFF3D6] text-[#945A00]"}`}>
             {status}
           </span>
         ) : null}
@@ -583,7 +583,7 @@ function CentreRow({
             {spotChips.length ? spotChips.map((chip) => {
               const full = /full|complet/i.test(chip);
               const sun = /preschool|préscolaire/i.test(chip) && !full;
-              const tone = full ? "bg-[#EEF1F7] text-[#4B5675]" : sun ? "bg-[#FFF3D6] text-[#D98A00]" : "bg-[#E2F7EE] text-[#0E9F6E]";
+              const tone = full ? "bg-[#EEF1F7] text-[#4B5675]" : sun ? "bg-[#FFF3D6] text-[#945A00]" : "bg-[#E2F7EE] text-[#047857]";
               return <span key={chip} className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tone}`}>{chip}</span>;
             }) : (
               <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">{fr ? "Aucune place indiquée" : "No spots set"}</span>

@@ -58,7 +58,7 @@ export function ParentNextTour() {
       data-ke="parent-next-tour"
       className="mt-3.5 flex min-h-11 items-center gap-3 rounded-[20px] bg-[#EFEAFF] px-3.5 py-3 touch-manipulation"
     >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white leading-none text-[#6E4FF0]">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white leading-none text-[#6141E8]">
         <span className="text-[10px] font-extrabold">{weekday}</span>
         <span className="text-[17px] font-extrabold">{when.getDate()}</span>
       </span>

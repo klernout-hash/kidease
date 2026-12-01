@@ -1547,10 +1547,10 @@ function queueKind(note: string): QueueKind {
 
 const QUEUE_TAG: Record<QueueKind, { label: string; chip: string; icon: string }> = {
   claim: { label: "Claim", chip: "bg-[#EBF0FF] text-[#2B4FD8]", icon: "bg-[#EBF0FF] text-[#2B4FD8]" },
-  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0F86C9]", icon: "bg-[#E1F3FC] text-[#0F86C9]" },
-  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#E5553B]", icon: "bg-[#FFEBE5] text-[#E5553B]" },
-  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6E4FF0]", icon: "bg-[#EFEAFF] text-[#6E4FF0]" },
-  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#D98A00]", icon: "bg-[#FFF3D6] text-[#D98A00]" },
+  support: { label: "Support", chip: "bg-[#E1F3FC] text-[#0A6A9F]", icon: "bg-[#E1F3FC] text-[#0A6A9F]" },
+  flag: { label: "Flag", chip: "bg-[#FFEBE5] text-[#C0391F]", icon: "bg-[#FFEBE5] text-[#C0391F]" },
+  data: { label: "Data request", chip: "bg-[#EFEAFF] text-[#6141E8]", icon: "bg-[#EFEAFF] text-[#6141E8]" },
+  escalation: { label: "Escalation", chip: "bg-[#FFF3D6] text-[#945A00]", icon: "bg-[#FFF3D6] text-[#945A00]" },
 };
 
 function QueueGlyph({ kind }: { kind: QueueKind }) {
@@ -1617,10 +1617,10 @@ function AdminOverview({
   }).slice(0, 6);
   const inQueue = fixture ? tagged.length : waiting;
   const tiles = [
-    { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#0E9F6E" },
-    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0F86C9" },
-    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
-    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
+    { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#047857" },
+    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0A6A9F" },
+    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#945A00" },
+    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6141E8" },
   ];
   return (
     <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3.5">
@@ -1629,7 +1629,7 @@ function AdminOverview({
           <p className="text-[13px] font-semibold text-[#4B5675]">{new Date().toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
           <h2 className="ke-desk-title">Overview</h2>
         </div>
-        {fixture ? <span className="inline-flex h-6 items-center rounded-full bg-[#FFF3D6] px-2 text-[11.5px] font-semibold text-[#D98A00]">Sample data · not real figures</span> : null}
+        {fixture ? <span className="inline-flex h-6 items-center rounded-full bg-[#FFF3D6] px-2 text-[11.5px] font-semibold text-[#945A00]">Sample data · not real figures</span> : null}
       </div>
       <div data-ke="admin-overview-grid">
         <article className="ke-lock-hero" data-ke="admin-hero">
@@ -1677,13 +1677,13 @@ function AdminOverview({
           {fixture ? (
             <ul>
               {[
-                ["Email delivery", "Healthy", "text-[#0E9F6E]"],
-                ["Payments and payouts", "Healthy", "text-[#0E9F6E]"],
-                ["Inspection sync", "1 centre failed", "text-[#D98A00]"],
+                ["Email delivery", "Healthy", "text-[#047857]"],
+                ["Payments and payouts", "Healthy", "text-[#047857]"],
+                ["Inspection sync", "1 centre failed", "text-[#945A00]"],
               ].map(([label, status, tone]) => (
                 <li key={label} className="flex items-center gap-2.5 border-t border-[#E7EBF4] py-2.5 first:border-t-0">
                   <span className="min-w-0 flex-1 text-sm font-bold">{label}</span>
-                  <span className={`inline-flex h-6 items-center rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold ${tone === "text-[#D98A00]" ? "bg-[#FFF3D6] text-[#D98A00]" : "text-[#0E9F6E]"}`}>{status}</span>
+                  <span className={`inline-flex h-6 items-center rounded-full bg-[#E2F7EE] px-2 text-[11.5px] font-semibold ${tone === "text-[#945A00]" ? "bg-[#FFF3D6] text-[#945A00]" : "text-[#047857]"}`}>{status}</span>
                 </li>
               ))}
             </ul>
@@ -1731,7 +1731,7 @@ function AdminOverview({
                     <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
                     <p className="mt-1 flex items-center gap-1.5">
                       <span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tag.chip}`}>{tag.label}</span>
-                      <span className="truncate text-[11.5px] font-semibold text-[#8A93AD]">{item.detail || waited}</span>
+                      <span className="truncate text-[11.5px] font-semibold text-[#626C88]">{item.detail || waited}</span>
                     </p>
                   </div>
                   <button type="button" className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold touch-manipulation ${primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`} onClick={onOpenQueue}>

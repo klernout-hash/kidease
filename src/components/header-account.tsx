@@ -34,17 +34,20 @@ export function HeaderAccount() {
           to={accountDeskPath(pathname)}
           search={accountSearch(sticky, session?.centreRole)}
           data-ke="header-avatar"
-          aria-label={t("menuAccountSettings")}
           className="grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full touch-manipulation"
         >
+          {/* The name comes from this text alone. The photo or initials are decoration,
+              so the spoken name and the visible content never disagree (WCAG 2.5.3). */}
           <span className="sr-only">{t("menuAccountSettings")}</span>
           {headerUser ? (
-            <ProfileAvatar
-              userId={headerUser.id}
-              fallback={headerUser.profileImageUrl}
-              name={headerUser.displayName}
-              size="sm"
-            />
+            <span aria-hidden="true" className="contents">
+              <ProfileAvatar
+                userId={headerUser.id}
+                fallback={headerUser.profileImageUrl}
+                name={headerUser.displayName}
+                size="sm"
+              />
+            </span>
           ) : null}
         </Link>
       ) : (
