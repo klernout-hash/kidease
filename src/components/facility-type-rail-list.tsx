@@ -202,7 +202,11 @@ export function DaycareTypeRails({
       <div data-ke="daycare-type-browse" data-ke-layout="guest-stack">
         {menu ? <DaycareTypeMenu selected={active} onSelect={pick} /> : null}
         {stackItems.length ? (
-          <div className="ke-result-stack mt-4" data-ke="guest-search-stack">
+          // Perf (search TBT): cards below the first screen skip layout and paint
+          // until they come near the viewport (content-visibility), so every
+          // layout the page forces at start-up stays small. Same DOM, same HTML.
+          // The clip margin keeps focus rings and the card shadow in view.
+          <div className="ke-result-stack mt-4 [&>*:nth-child(n+7)]:[content-visibility:auto] [&>*:nth-child(n+7)]:[contain-intrinsic-size:auto_26rem] [&>*:nth-child(n+7)]:[overflow-clip-margin:0.5rem]" data-ke="guest-search-stack">
             <StackResults items={stackItems} labelFar={labelFar} ratingFloor={ratingFloor} showFees={showFees} />
           </div>
         ) : (

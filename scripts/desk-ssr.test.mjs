@@ -91,7 +91,7 @@ test("review fixes: complete Today seed only, folded banner in the first HTML, s
   assert.match(first, /hiddenFor: parseBannerHiddenDay\(getCookie\(HEALTH_BANNER_HIDDEN_COOKIE\)\)/);
   const banner = read("src/components/email-code-setting.tsx");
   assert.match(banner, /hiddenFor: initial\.hiddenFor \?\? null/);
-  assert.match(banner, /function writeBannerHidden\(day: string \| null\): void \{\n  writeBannerCookie\(day\);/);
+  assert.match(banner, /function writeBannerHidden\(day: string \| null\): void \{\n {2}writeBannerCookie\(day\);/);
   const policy = await import("../src/lib/second-factor-policy.ts");
   assert.equal(policy.parseBannerHiddenDay("2026-12-15"), "2026-12-15");
   assert.equal(policy.parseBannerHiddenDay("<script>"), null);
@@ -99,5 +99,19 @@ test("review fixes: complete Today seed only, folded banner in the first HTML, s
   const scoped = await import("../src/lib/account-scoped-storage.ts");
   assert.deepEqual([...scoped.ACCOUNT_SCOPED_COOKIES], [policy.HEALTH_BANNER_HIDDEN_COOKIE]);
   const desk = read("src/components/parent-desk.tsx");
-  assert.match(desk, /if \(seededFor\.current === viewer\) return;\n    seededFor\.current = viewer;/);
+  assert.match(desk, /if \(seededFor\.current === viewer\) return;\n {4}seededFor\.current = viewer;/);
+});
+
+test("search start-up: copy is read once at the root; cards skip store watches and off-screen layout", () => {
+  const copy = read("src/lib/use-copy.ts");
+  assert.match(copy, /return shared \?\? useOwnCopy\(\);/);
+  assert.match(copy, /return useMemo\(\(\) => \(\{ locale, t \}\), \[locale, t\]\);/);
+  const root = read("src/routes/__root.tsx");
+  assert.match(root, /<CopyProvider value=\{copy\}>\s*<SsrSessionUserProvider/);
+  const card = read("src/components/daycare-card.tsx");
+  assert.match(card, /useAppStore\(\(s\) => \(searchCardOrigin \? null : s\.origin\)\)/);
+  assert.doesNotMatch(card, /useAppStore\(\(s\) => s\.sort\)/);
+  const rails = read("src/components/facility-type-rail-list.tsx");
+  assert.match(rails, /\[&>\*:nth-child\(n\+7\)\]:\[content-visibility:auto\]/);
+  assert.match(rails, /export const STACK_FIRST_SCREEN = 6;/);
 });

@@ -15,7 +15,7 @@ import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channe
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
 import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
-import { useCopy } from "@/lib/use-copy";
+import { CopyProvider, useCopy } from "@/lib/use-copy";
 import { AuthProvider } from "@/lib/auth/provider";
 import { SsrSessionUserProvider } from "@/lib/auth/use-current-user";
 import { ViewAsProvider } from "@/components/view-as-banner";
@@ -337,7 +337,8 @@ function RootDocument() {
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
   // The signed-in account the server saw for this request: desks paint on the first render.
   const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
-  const { locale } = useCopy();
+  const copy = useCopy();
+  const { locale } = copy;
   const deskShell = isDeskShellPath(pathname);
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
@@ -397,6 +398,7 @@ function RootDocument() {
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
+        <CopyProvider value={copy}>
         <SsrSessionUserProvider user={sessionUser}>
         <AuthProvider>
           <ViewAsProvider>
@@ -431,6 +433,7 @@ function RootDocument() {
           </Suspense>
         </AuthProvider>
         </SsrSessionUserProvider>
+        </CopyProvider>
         <Scripts />
       </body>
     </html>
