@@ -13,7 +13,7 @@ import { resolveActorUserId } from "@/lib/server/actor-user";
 import { saveParentInAppNotice } from "@/lib/server/parent-notice";
 import { centreCanAcceptInquiry } from "@/lib/server/provider-entitlements";
 import { lookupUser, notifyPlatform, notifyThreadParty } from "@/lib/server/notify";
-import { isCentreOwner, listCentreOwnerEmails } from "@/lib/server/thread-access";
+import { isCentreOwner, listCentreRecipients } from "@/lib/server/thread-access";
 import { serializePreferredTimes, tourSystemBody, type PreferredTime } from "@/lib/threads";
 import { holdExpiresAtIso } from "@/lib/tour-hold";
 import {
@@ -560,25 +560,50 @@ export const bookTourSlot = createServerFn({ method: "POST" })
       console.error("[kidease-mail] tour slot notify failed", err);
     }
 
-    const owners = await listCentreOwnerEmails(sql, data.daycareId);
+    // Owner AND staff/managers with the requests grant, in their own language; never the booker.
+    const owners = await listCentreRecipients(sql, data.daycareId, {
+      area: "requests",
+      actorUserId: userId,
+      actorEmail: email || null,
+    });
     const extras = (d.contact_email || "").trim();
-    const recipients = [...owners];
+    const recipients: Array<{ email: string; name: string | null; userId?: string | null; locale: "en" | "fr" }> = [
+      ...owners,
+    ];
     if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
-      recipients.push({ email: extras, name: d.name });
+      recipients.push({ email: extras, name: d.name, locale: (d.province || "").toUpperCase() === "QC" ? "fr" : "en" });
     }
     const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
     const threadUrl = `${origin}/inbox/${cid}`;
+    const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
     await Promise.all(
-      recipients.map((r) =>
-        notifyThreadParty({
+      recipients.map(async (r) => {
+        const theirSlots = formatTourSlotRange(slot, r.locale);
+        await notifyThreadParty({
           to: r.email,
           name: r.name,
-          subject: `Tour request for ${d.name}`,
-          preview: `${parentName} asked to tour ${d.name}. ${slots}`,
+          subject: r.locale === "fr" ? `Demande de visite pour ${d.name}` : `Tour request for ${d.name}`,
+          preview:
+            r.locale === "fr"
+              ? `${parentName} veut visiter ${d.name}. ${theirSlots}`
+              : `${parentName} asked to tour ${d.name}. ${theirSlots}`,
           threadUrl,
           daycareName: d.name,
-        }).catch(() => undefined),
-      ),
+        }).catch(() => undefined);
+        if (r.userId) {
+          await dispatchCustomerAlert({
+            userId: r.userId,
+            category: "enquiry",
+            tier: 2,
+            actorUserId: userId,
+            locale: r.locale,
+            vars: { name: d.name },
+            href: `/inbox/${cid}?view=centre&detail=1`,
+            dedupeKey: `enquiry:tour:${tourId}:${r.userId}`,
+            emailFallback: false,
+          }).catch(() => undefined);
+        }
+      }),
     );
 
     try {

@@ -23,7 +23,7 @@ import { nid } from "@/lib/utils";
 import { ClientInputError } from "@/lib/observe";
 import { lookupUser, notifyPlatform, notifyThreadParty } from "./notify";
 import {
-  listCentreOwnerEmails,
+  listCentreRecipients,
   markConversationRead,
   requireConversationWrite,
 } from "./thread-access";
@@ -453,27 +453,38 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
         }),
       )
       .catch(() => undefined);
+    // SMS is a heads-up only (no message text, no SMS bridge), in the recipient's
+    // own language, and never during quiet hours.
     if (sender === "parent") {
       void import("@/lib/server/sms-notify")
         .then((mod) =>
-          mod.notifyCentreSms({ daycareId: row.daycare_id, body: parentMessageSms(row.name) }),
+          mod.notifyCentreSms({
+            daycareId: row.daycare_id,
+            area: "messages",
+            actorUserId: context.userId,
+            body: (locale) => parentMessageSms(row.name, locale),
+          }),
         )
         .catch(() => undefined);
     } else {
       void import("@/lib/server/sms-notify")
         .then((mod) =>
-          mod.notifyConsentedUserSms({ userId: row.user_id, body: daycareReplySms(row.name) }),
+          mod.notifyConsentedUserSms({
+            userId: row.user_id,
+            actorUserId: context.userId,
+            body: (locale) => daycareReplySms(row.name, locale),
+          }),
         )
         .catch(() => undefined);
     }
 
+    // Admin is not notified per message (blueprint). The event is kept for the daily digest only.
     void notifyPlatform({
       kind: "chat",
+      delivery: "digest",
       title: sender === "parent" ? `Parent message: ${row.name}` : `Daycare message: ${row.name}`,
       daycareName: row.name,
       slug: row.slug,
-      actorName: actor.name,
-      actorEmail: actor.email,
       detail: "A message was sent. The note stays in the thread.",
     }).catch(() => undefined);
 
@@ -481,15 +492,22 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     const threadUrl = `${origin}/inbox/${row.id}`;
     const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
     if (sender === "parent") {
-      const owners = await listCentreOwnerEmails(sql, row.daycare_id);
+      // Owner AND staff with the messages grant: bell, email and push, same list.
+      const owners = await listCentreRecipients(sql, row.daycare_id, {
+        area: "messages",
+        actorUserId: context.userId,
+        actorEmail: actor.email,
+      });
       const extras = (row.contact_email || "").trim();
-      const recipients = [...owners];
+      const recipients: Array<{ email: string; name: string | null; userId?: string | null; locale?: "en" | "fr" }> = [
+        ...owners,
+      ];
       if (extras && !recipients.some((r) => r.email.toLowerCase() === extras.toLowerCase())) {
         recipients.push({ email: extras, name: row.name });
       }
       for (const r of recipients) {
         if (sameMailbox(actor.email, r.email)) continue;
-        const centreLocale = r.userId ? await savedMessageLocale(sql, r.userId) : "en";
+        const centreLocale = r.locale ?? (r.userId ? await savedMessageLocale(sql, r.userId) : "en");
         const centreMail = customerAlertSummary({
           kind: "message",
           centreName: row.name,
@@ -519,6 +537,9 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
           void dispatchCustomerAlert({
             userId: r.userId,
             category: "message",
+            tier: 2,
+            actorUserId: context.userId,
+            locale: centreLocale === "fr" ? "fr" : "en",
             vars: { name: row.name },
             href: `/inbox/${row.id}?view=centre&detail=1`,
             dedupeKey: `message:${messageId}:${r.userId}`,
@@ -559,6 +580,8 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
       void dispatchCustomerAlert({
         userId: row.user_id,
         category: "message",
+        tier: 2,
+        actorUserId: context.userId,
         vars: { name: row.name },
         href: `/inbox/${row.id}`,
         dedupeKey: `message:${messageId}:${row.user_id}`,

@@ -70,6 +70,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/automations?job=reply-sla",
+      "schedule": "40 * * * *"
+    },
+    {
       "path": "/api/compliance/calendar",
       "schedule": "20 13 * * *"
     },

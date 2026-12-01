@@ -109,7 +109,8 @@ export async function projectFromPipeline(
   for (const row of answered) {
     out.push(
       item(
-        "notifSpotOfferAnswered",
+        // A lapsed offer is not an answer: tell the centre it ended so they can offer the next family.
+        row.status === "expired" ? "notifSpotOfferEnded" : "notifSpotOfferAnswered",
         row.id,
         `centre:${row.status}`,
         "/provider?desk=listings",

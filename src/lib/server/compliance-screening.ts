@@ -149,28 +149,38 @@ export async function runScreeningJob() {
     logPractice("FEATURE_STAFF_SCREENING", { action: "remind", id: row.id, kind: row.kind, status, sms: sms.delivery, mode });
     if (mode === "live") {
       const centre = await centreRow(sql, row.daycare_id);
-      if (centre?.contact_email) {
-        await sendComplianceEmail({
-          to: centre.contact_email,
-          subject: "KidEase: a staff record is due",
-          text: "A staff screening date is due or expired. Open your daycare desk to update it.",
-          heading: "A staff record needs an update",
-          cta: { label: "Review staff records", href: "https://www.kidease.ca/centre-screening" },
-          reason: "You get this because your centre has a staff screening record on KidEase.",
-          aboutTestListing: isAdminOnlyListing({
-            name: centre.name,
-            slug: centre.slug,
-            visibility: centre.visibility,
-            isTest: centre.is_test,
-          }),
-        });
+      if (centre) {
+        const { screeningDueMail } = await import("@/lib/compliance-mail-copy");
+        const { complianceRecipients } = await import("@/lib/server/compliance-common");
+        for (const person of await complianceRecipients(sql, centre)) {
+          const copy = screeningDueMail(person.locale);
+          await sendComplianceEmail({
+            to: person.email,
+            subject: copy.subject,
+            text: copy.text,
+            heading: copy.heading,
+            cta: { label: copy.cta, href: "https://www.kidease.ca/centre-screening" },
+            reason: copy.reason,
+            locale: person.locale,
+            aboutTestListing: isAdminOnlyListing({
+              name: centre.name,
+              slug: centre.slug,
+              visibility: centre.visibility,
+              isTest: centre.is_test,
+            }),
+          });
+        }
       }
       if (sms.delivery === "send") {
         const phone = await sql<{ phone: string | null }>`select phone from profiles where user_id = ${row.created_by} limit 1`.catch(() => []);
         if (phone[0]?.phone) {
           await sendComplianceSms({
             to: phone[0].phone,
-            body: "KidEase: a staff record is due. Open your daycare desk. Reply STOP to opt out.",
+            body: await (async () => {
+              const { recipientLocaleFor } = await import("@/lib/server/thread-access");
+              const { screeningDueMail } = await import("@/lib/compliance-mail-copy");
+              return screeningDueMail(await recipientLocaleFor(sql, row.created_by)).sms;
+            })(),
             consentGranted: true,
           });
         }
