@@ -123,6 +123,20 @@ try {
   const todayText = await today;
   report("parent request on daycare today", todayText.includes("Leo") || todayText.includes("Chen family"), todayText.includes("Leo") ? "Leo" : todayText.includes("Chen family") ? "Chen waitlist" : "neither");
   report("waitlist request on daycare today", todayText.includes("Chen family"), todayText.includes("Chen family") ? "" : "Chen family missing");
+  // The desk resolves the active centre: the header switcher names it (not the
+  // "Daycare desk" fallback), Today's tiles are painted, and the photo is signed in.
+  const deskReady = await providerPage.waitForFunction(
+    () => {
+      const label = document.querySelector("[data-ke='desk-work-header'] summary")?.textContent || "";
+      const tiles = document.querySelector("[data-ke='today-tiles']");
+      const avatar = document.querySelector("header [data-ke='header-avatar']");
+      return label.trim().length > 0 && !/Daycare desk|Bureau du centre/.test(label) && Boolean(tiles) && Boolean(avatar);
+    },
+    null,
+    { timeout: 15000 },
+  ).then(() => true).catch(() => false);
+  const switcherLabel = await providerPage.locator("[data-ke='desk-work-header'] summary").first().innerText().catch(() => "");
+  report("daycare desk names the centre and paints Today", deskReady, deskReady ? switcherLabel.trim() : `switcher "${switcherLabel.trim()}"`);
 
   await providerPage.goto(`${base}/inbox?view=centre`, { waitUntil: "domcontentloaded" });
   // Wait for the thread list itself (same check as Today above), not a fixed 1.5s:
