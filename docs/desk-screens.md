@@ -6,7 +6,7 @@ Automated screenshots of every main screen of the six desks (guest, parent, dayc
 
 - Runs only against a local `vite preview` (127.0.0.1). `scripts/desk-screens.mjs` refuses any other host before it seeds, launches a browser or starts a server. `seedUrl()` throws for a non-loopback base.
 - Signs in with the loopback role fixture (`POST /api/e2e-seed`, `E2E_ROLE_FIXTURE=1`), the same one `scripts/e2e-smoke.mjs` and `scripts/cross-desk-reload.mjs` use. No real credentials, no `DATABASE_URL` (PGLite in memory).
-- Every browser request that leaves 127.0.0.1 is aborted (counted as `blockedExternal`, not as a failure).
+- Every browser request that leaves 127.0.0.1 is aborted (counted as `blockedExternal`, not as a failure). That includes listing photos on media.kidease.ca, so photos show as the branded placeholder.
 - Mail, SMS and push are never sent: the preview gets no Resend/SendGrid/Twilio/push keys and `FEATURE_SMS` / `FEATURE_PUSH` stay off. The server then only logs `[kidease-mail] <to> <subject>` and `[kidease-outbound] blocked …`; the flows read those log lines.
 
 ## Run locally
@@ -30,7 +30,7 @@ node --experimental-strip-types scripts/desk-screens-report.mjs --dir=artifacts/
 node --experimental-strip-types scripts/desk-screens.mjs --plan
 ```
 
-Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (ids, families, or `reduced`), `--screens`, `--concurrency` (default 4), `--out` (default `artifacts/desk-screens`). `DESK_SCREENS_JPEG_QUALITY` (70), `DESK_SCREENS_MAX_HEIGHT` (3000 CSS px; taller pages are cut there and marked `capped`). The reduced set is for local runs only; CI captures every device.
+Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (ids, families, or `reduced`), `--screens`, `--concurrency` (default 6), `--out` (default `artifacts/desk-screens`). `DESK_SCREENS_JPEG_QUALITY` (70), `DESK_SCREENS_MAX_HEIGHT` (3000 CSS px; taller pages are cut there and marked `capped`). The reduced set is for local runs only; CI captures every device.
 
 ## Matrix
 

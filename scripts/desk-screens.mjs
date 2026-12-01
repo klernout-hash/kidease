@@ -57,7 +57,7 @@ export function parseArgs(argv, env = process.env) {
     screens: get("screens") || env.DESK_SCREENS_SCREENS || "",
     shard: get("shard") || env.DESK_SCREENS_SHARD || "",
     out: get("out") || env.DESK_SCREENS_OUT || join(root, "artifacts", "desk-screens"),
-    concurrency: Number(get("concurrency") || env.DESK_SCREENS_CONCURRENCY || 4),
+    concurrency: Number(get("concurrency") || env.DESK_SCREENS_CONCURRENCY || 6),
     quality: Number(env.DESK_SCREENS_JPEG_QUALITY || 70),
     maxHeight: Number(env.DESK_SCREENS_MAX_HEIGHT || 3000),
   };
@@ -251,16 +251,14 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
 async function settle(page, url) {
   let res = null;
   try {
-    res = await page.goto(url, { waitUntil: "networkidle", timeout: 15000 });
-  } catch {
-    try {
-      res = await page.goto(url, { waitUntil: "load", timeout: 20000 });
-    } catch (err) {
-      if (!page.url().startsWith(base)) throw err;
-    }
+    res = await page.goto(url, { waitUntil: "load", timeout: 25000 });
+  } catch (err) {
+    if (!page.url().startsWith(base)) throw err;
   }
+  // Desks keep a poll or socket open, so full network idle may never come. Give it a short window.
+  await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
   await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true)).catch(() => undefined);
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(300);
   return res;
 }
 
