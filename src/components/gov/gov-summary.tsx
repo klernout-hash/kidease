@@ -82,7 +82,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
               <span className="mt-1 font-display text-[28px] font-extrabold tabular-nums tracking-[-0.6px]">
                 {tileValue(metric.key)}
               </span>
-              <span className={`mt-1.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tileValue(metric.key) === "—" ? "text-muted" : metric.key === "inspections" ? "bg-[#FFF3D6] text-[#D98A00]" : metric.key === "followups" ? "bg-[#FFEBE5] text-[#E5553B]" : metric.key === "spaces" ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#E2F7EE] text-[#0E9F6E]"}`}>{tileNote(metric.key)}</span>
+              <span className={`mt-1.5 inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tileValue(metric.key) === "—" ? "text-muted" : metric.key === "inspections" ? "bg-[#FFF3D6] text-[#8A5A00]" : metric.key === "followups" ? "bg-[#FFEBE5] text-[#B33A22]" : metric.key === "spaces" ? "bg-[#EBF0FF] text-[#2B4FD8]" : "bg-[#E2F7EE] text-[#0B6E4D]"}`}>{tileNote(metric.key)}</span>
             </article>
           </li>
         ))}
@@ -144,12 +144,12 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
                 const when = new Date(`${row.date}T12:00:00`);
                 const label = when.toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "short", day: "numeric", year: "numeric" });
                 const pill = row.outcome === "passed"
-                  ? "bg-[#E2F7EE] text-[#0E9F6E]"
+                  ? "bg-[#E2F7EE] text-[#0B6E4D]"
                   : row.outcome === "follow-up"
-                    ? "bg-[#FFEBE5] text-[#E5553B]"
+                    ? "bg-[#FFEBE5] text-[#B33A22]"
                     : row.outcome === "scheduled"
                       ? "bg-[#EBF0FF] text-[#2B4FD8]"
-                      : "bg-[#FFF3D6] text-[#D98A00]";
+                      : "bg-[#FFF3D6] text-[#8A5A00]";
                 const status = row.outcome === "passed"
                   ? (fr ? "Réussie" : "Passed")
                   : row.outcome === "follow-up"
