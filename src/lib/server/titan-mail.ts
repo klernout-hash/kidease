@@ -487,26 +487,47 @@ export function parseRfc822(raw: string): { headers: Record<string, string>; bod
 
 /** Returns display text for escaped React text nodes and plain-text mail. */
 export function htmlToText(html: string): string {
-  // Plain text out, never HTML. Tags are dropped until none are left, so a
-  // nested or split `<scr<script>ipt>` cannot survive, and entities are decoded
-  // once at the end in a single pass (no double unescaping).
-  let text = String(html ?? "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p\s*>/gi, "\n\n");
-  let previous: string;
-  do {
-    previous = text;
-    text = text
-      .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, "")
-      .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, "")
-      .replace(/<[^>]*>/g, "");
-  } while (text !== previous);
-  // A lone "<" left by broken markup is dropped too, so no tag can be rebuilt from the leftovers.
-  text = text.replace(/</g, "");
-  return decodeMailEntities(text)
+  // Plain text out, never HTML. A small scanner (no tag regexes) drops every tag,
+  // skips the whole body of <script> and <style>, and drops a "<" with no ">".
+  // Entities are decoded once at the end in a single pass (no double unescaping).
+  return decodeMailEntities(stripMailTags(String(html ?? "")))
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function stripMailTags(source: string): string {
+  const lower = source.toLowerCase();
+  let out = "";
+  let i = 0;
+  while (i < source.length) {
+    const open = source.indexOf("<", i);
+    if (open < 0) {
+      out += source.slice(i);
+      break;
+    }
+    out += source.slice(i, open);
+    const close = source.indexOf(">", open + 1);
+    if (close < 0) {
+      // No ">" after this point, so no tag follows: keep the words, drop the bare "<".
+      out += source.slice(open + 1).split("<").join("");
+      break;
+    }
+    const tag = lower.slice(open + 1, close).trim();
+    const name = /^\/?([a-z0-9]+)/.exec(tag)?.[1] ?? "";
+    i = close + 1;
+    if ((name === "script" || name === "style") && !tag.startsWith("/")) {
+      const end = lower.indexOf(`</${name}`, i);
+      if (end < 0) break;
+      const endClose = source.indexOf(">", end);
+      if (endClose < 0) break;
+      i = endClose + 1;
+      continue;
+    }
+    if (name === "br" && !tag.startsWith("/")) out += "\n";
+    else if (name === "p" && tag.startsWith("/")) out += "\n\n";
+  }
+  return out;
 }
 
 const MAIL_ENTITIES: Record<string, string> = {
