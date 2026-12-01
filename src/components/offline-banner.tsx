@@ -6,7 +6,10 @@ import {
   pendingOfflineWrites,
   subscribeOfflineQueue,
 } from "@/lib/offline-client";
-import { useCopy, intlLocale } from "@/lib/use-copy";
+import { useCopy } from "@/lib/use-copy";
+// From its own module, not the use-copy re-export: the parent-navigation
+// fixture stubs use-copy with useCopy alone.
+import { intlLocale } from "@/lib/languages";
 
 function subscribeOnline(fn: () => void) {
   window.addEventListener("online", fn);
