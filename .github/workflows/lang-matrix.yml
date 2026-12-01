@@ -1,0 +1,239 @@
+name: Language matrix
+
+# Every shipped locale (SHIPPED_LOCALES in src/lib/languages.ts) × every desk
+# route in e2e/lang-matrix.routes.json, at 390 and 1280 px, on a local
+# `vite preview` with the loopback role fixture. See docs/qa/feature-language-matrix.md.
+#
+# Report-only: no branch protection check depends on it. To make it blocking,
+# set the repository variable LANG_MATRIX_BLOCKING=1 (or dispatch with blocking=true);
+# then the `verdict` job fails when any locale × desk cell has an issue.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/lib/i18n/**"
+      - "src/lib/copy.ts"
+      - "src/lib/copy-en.ts"
+      - "src/lib/copy-fr.ts"
+      - "src/lib/copy-*.ts"
+      - "src/lib/*-copy.ts"
+      - "src/lib/extra-copy.ts"
+      - "src/lib/languages.ts"
+      - "src/lib/locale-*.ts"
+      - "src/lib/curriculum/i18n/**"
+      - "src/lib/desk-nav.ts"
+      - "src/components/**"
+      - "src/routes/**"
+      - "src/styles.css"
+      - "e2e/lang-matrix.routes.json"
+      - "scripts/lang-matrix*.mjs"
+      - "scripts/i18n-allowlist/**"
+      - ".github/workflows/lang-matrix.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/lib/i18n/**"
+      - "src/lib/copy-en.ts"
+      - "src/lib/copy-fr.ts"
+      - "src/lib/languages.ts"
+      - "src/components/**"
+      - "src/routes/**"
+      - "src/styles.css"
+      - "e2e/lang-matrix.routes.json"
+  workflow_dispatch:
+    inputs:
+      locales:
+        description: Comma list of shipped locales, or empty for every shipped locale
+        required: false
+        default: ""
+        type: string
+      routes:
+        description: Route ids or desks (comma list), or empty for every route
+        required: false
+        default: ""
+        type: string
+      blocking:
+        description: Fail the run when any cell has an issue
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lang-matrix-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  LANG_MATRIX_BLOCKING: ${{ (github.event.inputs.blocking == 'true' || vars.LANG_MATRIX_BLOCKING == '1') && '1' || '0' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      sha: ${{ steps.plan.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Shard plan (one shard per locale, packed past 12 shards)
+        id: plan
+        env:
+          LOCALES: ${{ github.event.inputs.locales || '' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          matrix="$(node --experimental-strip-types --no-warnings scripts/lang-matrix.mjs --plan --locales="${LOCALES}")"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+
+  # Same build and cache key as ci.yml, so a PR that already built in CI restores it.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore Vite build output
+        id: vite-build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/ci-build
+          key: vite-build-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'vite.config.ts', 'src/**', 'server/**', 'public/**', 'migrations/**', 'scripts/startup-chunks.mjs', 'scripts/migrate.mjs', 'scripts/check-migrations.mjs', 'scripts/check-ssr-bundle.mjs', 'scripts/check-locale-chunks.mjs', 'scripts/check-client-db.mjs') }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Build
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: npm run build
+      - name: Stage Vite build
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: sh scripts/stage-ci-build.sh
+      - name: Upload Vite build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lm-preview-build
+          path: artifacts/ci-build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  shard:
+    name: langs ${{ matrix.id }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: ${{ github.event.inputs.blocking != 'true' && vars.LANG_MATRIX_BLOCKING != '1' }}
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-jammy
+      options: --user root
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      # The Noto set Android ships, so the tofu check sees what a phone sees.
+      # A failed apt step only weakens the tofu check; the run goes on.
+      - name: Fonts for every script
+        run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-noto-core fonts-noto-cjk >/dev/null || echo "::warning::Noto fonts not installed; tofu results may over-report"
+          fc-cache -f >/dev/null 2>&1 || true
+      - name: Download Vite build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lm-preview-build
+          path: artifacts/ci-build
+      - name: Restore Vite build
+        run: sh scripts/restore-ci-build.sh
+      - name: Every desk route in ${{ matrix.locales }}
+        timeout-minutes: 25
+        env:
+          LOCALES: ${{ matrix.locales }}
+          ROUTES: ${{ github.event.inputs.routes || '' }}
+          SHARD: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --no-warnings scripts/lang-matrix.mjs --start-preview \
+            --locales="${LOCALES}" --routes="${ROUTES}" --shard="${SHARD}" --out=artifacts/lang-matrix
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lang-matrix-${{ matrix.id }}
+          path: artifacts/lang-matrix/
+          if-no-files-found: ignore
+          retention-days: 7
+          compression-level: 0
+
+  verdict:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Write access only to push screenshots and the index to the desk-screens branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lang-matrix-*
+          path: artifacts/lang-matrix
+          merge-multiple: true
+      - name: Index (locale × desk)
+        id: report
+        env:
+          SHA: ${{ needs.plan.outputs.sha }}
+          LOCALES: ${{ github.event.inputs.locales || '' }}
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/lang-matrix
+          node --experimental-strip-types --no-warnings scripts/lang-matrix-report.mjs --dir=artifacts/lang-matrix --sha="${SHA}" --locales="${LOCALES}" --blocking="${LANG_MATRIX_BLOCKING}"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lang-matrix-index
+          path: |
+            artifacts/lang-matrix/index.json
+            artifacts/lang-matrix/index.md
+          retention-days: 14
+      - name: Publish to desk-screens/langs/${{ needs.plan.outputs.sha }}
+        # Forks get a read-only token: skip rather than fail.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.plan.outputs.sha }}
+        run: node scripts/lang-matrix-publish.mjs --dir=artifacts/lang-matrix --sha="${SHA}"
+      - name: Verdict
+        env:
+          CODE: ${{ steps.report.outputs.code }}
+        run: |
+          if [ "${LANG_MATRIX_BLOCKING}" = "1" ] && [ "${CODE}" != "0" ]; then
+            echo "::error::Language matrix has issues (blocking). See the job summary or desk-screens/langs/${{ needs.plan.outputs.sha }}/index.md."
+            exit 1
+          fi
+          echo "Language matrix verdict code ${CODE} (blocking=${LANG_MATRIX_BLOCKING})."

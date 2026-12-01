@@ -1,0 +1,7 @@
+{
+  "$comment": "Keys the hi pack keeps identical to English. same = reviewed, correct in hi. todo = not translated yet (shown as \"untranslated\" by the language matrix). Regenerate with: node --experimental-strip-types scripts/i18n-allowlist.mjs --write hi",
+  "same": {},
+  "todo": {
+    "planNetwork": "Network"
+  }
+}

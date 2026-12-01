@@ -1,0 +1,15 @@
+{
+  "$comment": "Every desk route the language matrix loads in every shipped locale at 390 and 1280 px. A new feature adds its route here (docs/qa/feature-language-matrix.md). Fields: id (kebab-case, unique), desk (guest|parent|daycare|staff|admin|government), path (no lang=; the matrix adds ?lang=<code>), feature, optional ready (CSS selector that means real content), optional allowEnglish (regex sources for stored data that stays English, e.g. a daycare name).",
+  "routes": [
+    { "id": "guest-home", "desk": "guest", "path": "/", "feature": "Home" },
+    { "id": "guest-search", "desk": "guest", "path": "/search?q=Winnipeg", "feature": "Search" },
+    { "id": "guest-listing", "desk": "guest", "path": "/daycare/e2e-qa-centre", "feature": "Listing page", "allowEnglish": ["^E2E QA Centre$"] },
+    { "id": "parent-home", "desk": "parent", "path": "/parent", "feature": "Parent home" },
+    { "id": "parent-messages", "desk": "parent", "path": "/inbox?view=family", "feature": "Parent messages" },
+    { "id": "daycare-today", "desk": "daycare", "path": "/provider?desk=today", "feature": "Daycare Today" },
+    { "id": "daycare-menu", "desk": "daycare", "path": "/menu", "feature": "Daycare menu" },
+    { "id": "staff-today", "desk": "staff", "path": "/provider?desk=today", "feature": "Staff Today" },
+    { "id": "admin-overview", "desk": "admin", "path": "/admin?tab=queue", "feature": "Admin overview" },
+    { "id": "gov-overview", "desk": "government", "path": "/gov", "feature": "Government overview" }
+  ]
+}

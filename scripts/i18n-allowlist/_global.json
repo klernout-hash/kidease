@@ -1,0 +1,37 @@
+{
+  "$comment": "Brand, product, unit and format terms that stay as written in every language. They never count as untranslated (scripts/i18n-packs.test.mjs) or as English on screen (scripts/lang-matrix.mjs). Add a term only if it is a name or symbol, never an English word. Per-language exceptions go in <code>.json.",
+  "values": [
+    "KidEase",
+    "KidEase fee",
+    "Parent Plus",
+    "Pro",
+    "Apple Pay",
+    "Google Pay",
+    "PayPal",
+    "Interac e-Transfer",
+    "Stripe",
+    "Stripe Checkout",
+    "QuickBooks",
+    "App Store",
+    "Google Play",
+    "Amazon Appstore",
+    "Samsung Galaxy Store",
+    "Microsoft Store",
+    "Huawei AppGallery",
+    "EpiPen",
+    "UNICEF Canada",
+    "SickKids Foundation",
+    "Canada’s Children’s Hospital Foundations (CCHF)",
+    "KE-0000-0000",
+    "5 ml",
+    "km",
+    "mi"
+  ],
+  "patterns": [
+    "^\\{[a-zA-Z_][a-zA-Z0-9_]*\\}$",
+    "^\\{[a-zA-Z_][a-zA-Z0-9_]*\\} (?:km|mi)$",
+    "^[A-Z][A-Z0-9]{1,6}$",
+    "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}$",
+    "^https?://\\S+$"
+  ]
+}
