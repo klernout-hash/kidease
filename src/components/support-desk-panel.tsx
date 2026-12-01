@@ -16,6 +16,7 @@ function pack(locale: string) {
 function useSupportDeskStatus() {
   const [enabled, setEnabled] = useState(false);
   const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     let stop = false;
     void Promise.all([
@@ -25,12 +26,13 @@ function useSupportDeskStatus() {
       if (stop) return;
       setEnabled(Boolean(legacy.enabled));
       setLive(Boolean(next.enabled));
+      setReady(true);
     });
     return () => {
       stop = true;
     };
   }, []);
-  return { enabled, live };
+  return { enabled, live, ready };
 }
 
 /**
@@ -64,13 +66,28 @@ export function SupportDeskBar({
 }) {
   const { locale } = useCopy();
   const copy = pack(locale as SupportLocale);
-  const { enabled, live } = useSupportDeskStatus();
+  const { enabled, live, ready } = useSupportDeskStatus();
   const [picked, setChip] = useState<"all" | "daycares" | "support">("all");
   // Opening a parent thread closes support; the chips follow `open`.
   const chip = open ? "support" : picked === "support" ? "all" : picked;
 
   if (supportChipOnly) {
-    if (!live && !enabled) return null;
+    // Support messaging off: the chip still gives a visible way to reach KidEase.
+    if (!live && !enabled) {
+      // Not known yet: no chip, so "Contact" never flashes before "Support".
+      if (!ready) return null;
+      return (
+        <Link
+          to={localePath("/contact", locale)}
+          data-ke="support-desk-chip"
+          data-open="no"
+          aria-label={copy.contact}
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-fg ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          {copy.support}
+        </Link>
+      );
+    }
     return (
       <button
         type="button"
