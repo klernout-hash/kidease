@@ -1,0 +1,492 @@
+/**
+ * Desk screens: every main screen of the six desks on the store device matrix,
+ * in light and dark, in all ten languages (see docs/desk-screens.md).
+ *
+ * Signs in through the loopback role fixture (/api/e2e-seed, E2E_ROLE_FIXTURE=1)
+ * on a local `vite preview`. It refuses any non-loopback base, blocks every
+ * request that leaves this machine, and never uses real credentials.
+ *
+ *   node --experimental-strip-types scripts/desk-screens.mjs --start-preview --role=parent --langs=en --devices=reduced
+ *   node --experimental-strip-types scripts/desk-screens.mjs --start-preview --role=cross
+ *   node --experimental-strip-types scripts/desk-screens.mjs --plan            # CI shard matrix (JSON)
+ *
+ * Writes <out>/<role>/<lang>/<device>/<theme>/<slug>.jpg and <out>/shards/<id>.json.
+ */
+import { spawn } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  ALL_LANGS,
+  DEVICES,
+  ERROR_TEXT,
+  LANG_META,
+  LISTING_SLUG,
+  LOCALE_COOKIE,
+  REDUCED_DEVICES,
+  ROLES,
+  SCREENS,
+  SEED_ROLE,
+  THEME_KEY,
+  assertLoopbackBase,
+  auditInPage,
+  baselineInPage,
+  buildPlan,
+  localisedPath,
+  runsForLang,
+  screenProblems,
+  seedUrl,
+} from "./desk-screens-lib.mjs";
+import { runFlows } from "./desk-flows.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export function parseArgs(argv, env = process.env) {
+  const get = (name) => {
+    const hit = argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
+    if (!hit) return undefined;
+    return hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : "1";
+  };
+  return {
+    plan: Boolean(get("plan")),
+    startPreview: Boolean(get("start-preview")) || env.DESK_SCREENS_START_PREVIEW === "1",
+    base: get("base") || env.DESK_SCREENS_BASE || "http://127.0.0.1:8081",
+    role: get("role") || env.DESK_SCREENS_ROLE || "all",
+    langs: get("langs") || env.DESK_SCREENS_LANGS || "",
+    devices: get("devices") || env.DESK_SCREENS_DEVICES || "",
+    screens: get("screens") || env.DESK_SCREENS_SCREENS || "",
+    shard: get("shard") || env.DESK_SCREENS_SHARD || "",
+    out: get("out") || env.DESK_SCREENS_OUT || join(root, "artifacts", "desk-screens"),
+    concurrency: Number(get("concurrency") || env.DESK_SCREENS_CONCURRENCY || 4),
+    quality: Number(env.DESK_SCREENS_JPEG_QUALITY || 70),
+    maxHeight: Number(env.DESK_SCREENS_MAX_HEIGHT || 4000),
+  };
+}
+
+export function pickDevices(raw) {
+  if (!raw || raw === "all") return DEVICES;
+  const ids = raw === "reduced" ? REDUCED_DEVICES : raw.split(",").map((s) => s.trim());
+  return DEVICES.filter((d) => ids.includes(d.id) || ids.includes(d.family));
+}
+
+const args = parseArgs(process.argv.slice(2));
+
+if (args.plan) {
+  const roles = args.role === "all" ? ROLES : args.role.split(",");
+  const langs = args.langs ? args.langs.split(",") : ALL_LANGS;
+  const shards = buildPlan({ roles, langs, devices: pickDevices(args.devices) });
+  process.stdout.write(`${JSON.stringify({ include: shards })}\n`);
+  process.exit(0);
+}
+
+// Refuse before anything else: no seed, no browser, no preview for a remote host.
+const baseUrl = assertLoopbackBase(args.base);
+const base = baseUrl.origin;
+
+let previewChild = null;
+const outboxLines = [];
+
+function stagePgliteArtifacts() {
+  // Same staging as scripts/e2e-smoke.mjs: Nitro inlines PGLite into the server function.
+  const dest = join(root, ".vercel/output/functions/__server.func");
+  const srcDir = join(root, "node_modules/@electric-sql/pglite/dist");
+  if (!existsSync(dest)) return;
+  for (const name of ["pglite.data", "pglite.wasm", "initdb.wasm"]) {
+    if (existsSync(join(srcDir, name))) copyFileSync(join(srcDir, name), join(dest, name));
+  }
+}
+
+function startPreview() {
+  const env = { ...process.env };
+  if (!String(env.DATABASE_URL || "").trim()) {
+    delete env.VERCEL;
+    stagePgliteArtifacts();
+  }
+  // Never a real database from this script: PGLite in memory only.
+  delete env.DATABASE_URL;
+  env.E2E_ROLE_FIXTURE = "1";
+  env.FEATURE_GOV_PORTAL = "1";
+  env.FEATURE_TOUR_BOOKING = "1";
+  env.SHOW_PAY_CTAS = "1";
+  env.SUBSCRIPTIONS_ENABLED = "1";
+  env.BETTER_AUTH_SECRET = "loopback-e2e-not-a-production-secret";
+  // Never send for real. No provider keys reach the preview; SMS and push flags stay off.
+  for (const key of ["RESEND_API_KEY", "SENDGRID_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "FEATURE_SMS", "FEATURE_PUSH", "VAPID_PRIVATE_KEY", "FCM_SERVER_KEY"]) delete env[key];
+  previewChild = spawn("npm", ["run", "preview"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], env, detached: true });
+  const keep = (buf) => {
+    for (const line of String(buf).split("\n")) {
+      if (!line.trim()) continue;
+      // Outbound capture for desk-flows: mail/SMS/push are logged, never sent (no provider keys here).
+      if (/\[kidease-(mail|sms|push|outbound|thread)\]/.test(line)) outboxLines.push(line);
+      if (outboxLines.length > 20000) outboxLines.splice(0, 5000);
+    }
+  };
+  previewChild.stdout.on("data", keep);
+  previewChild.stderr.on("data", (buf) => {
+    keep(buf);
+    const line = String(buf);
+    if (/error/i.test(line) && !/\[kidease-/.test(line)) process.stderr.write(`[preview] ${line.slice(0, 400)}`);
+  });
+}
+
+function stopPreview() {
+  if (!previewChild?.pid) return;
+  try {
+    process.kill(-previewChild.pid, "SIGTERM");
+  } catch {
+    /* gone */
+  }
+}
+
+async function waitForBase(ms = 120000) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(base, { redirect: "manual" });
+      if (res.status > 0 && res.status < 500) return;
+    } catch {
+      /* booting */
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`preview did not answer ${base}`);
+}
+
+function isLoopbackUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.protocol === "data:" || u.protocol === "blob:" || u.protocol === "about:") return true;
+    return u.hostname === "127.0.0.1" || u.hostname === "localhost" || u.hostname === "[::1]" || u.hostname === "::1";
+  } catch {
+    return false;
+  }
+}
+
+async function seed(request, body) {
+  const res = await request.post(seedUrl(base), {
+    headers: { origin: base, "content-type": "application/json" },
+    data: body,
+    timeout: 60000,
+  });
+  if (!res.ok()) throw new Error(`seed ${body.role} HTTP ${res.status()} ${(await res.text()).slice(0, 160)}`);
+}
+
+const SEED_BODY = {
+  parent: { role: "parent", showcase: true, unlockHome: true, activity: true },
+  provider: { role: "provider", showcase: true, activity: true, unlockHome: true },
+  staff: { role: "staff", showcase: true },
+  admin: { role: "admin", showcase: true },
+  government: { role: "government", showcase: true },
+};
+
+/** Seed shared data, then return storage state for the desk (null for guest). */
+async function signedInState(browser, role) {
+  const prep = await browser.newContext();
+  await seed(prep.request, SEED_BODY.provider);
+  if (role === "parent" || role === "staff") await seed(prep.request, SEED_BODY.parent);
+  await prep.close();
+  const seedRole = SEED_ROLE[role];
+  if (!seedRole) return null;
+  const ctx = await browser.newContext();
+  await seed(ctx.request, SEED_BODY[seedRole]);
+  const state = await ctx.storageState();
+  await ctx.close();
+  return state;
+}
+
+async function newDeskContext(browser, { device, theme, lang, state }) {
+  const meta = LANG_META[lang] || LANG_META.en;
+  const ctx = await browser.newContext({
+    viewport: { width: device.width, height: device.height },
+    deviceScaleFactor: device.dpr,
+    isMobile: device.mobile,
+    hasTouch: device.touch,
+    userAgent: device.ua,
+    colorScheme: theme,
+    locale: meta.tag,
+    reducedMotion: "reduce",
+    storageState: state ?? undefined,
+  });
+  await ctx.addCookies([{ name: LOCALE_COOKIE, value: lang, url: base, sameSite: "Lax" }]);
+  await ctx.addInitScript(
+    ({ themeKey, theme: t, localeKey, lang: l, textScale, safe }) => {
+      try {
+        localStorage.setItem(themeKey, t);
+        localStorage.setItem(localeKey, l);
+      } catch {
+        /* storage blocked */
+      }
+      const apply = () => {
+        const r = document.documentElement;
+        if (textScale && textScale !== 1) r.style.fontSize = `${textScale * 100}%`;
+        if (safe) {
+          r.style.setProperty("--ke-safe-top", `${safe.top}px`);
+          r.style.setProperty("--ke-safe-right", `${safe.right}px`);
+          r.style.setProperty("--ke-safe-bottom", `${safe.bottom}px`);
+          r.style.setProperty("--ke-safe-left", `${safe.left}px`);
+        }
+      };
+      if (document.documentElement) apply();
+      document.addEventListener("DOMContentLoaded", apply);
+    },
+    { themeKey: THEME_KEY, theme, localeKey: LOCALE_COOKIE, lang, textScale: device.textScale || 1, safe: device.safe || null },
+  );
+  const blocked = { count: 0 };
+  // Nothing leaves this machine: no production, no analytics, no third parties.
+  await ctx.route("**/*", (route) => {
+    if (isLoopbackUrl(route.request().url())) return route.continue();
+    blocked.count += 1;
+    return route.abort("blockedbyclient");
+  });
+  return { ctx, blocked };
+}
+
+async function settle(page, url) {
+  let res = null;
+  try {
+    res = await page.goto(url, { waitUntil: "networkidle", timeout: 15000 });
+  } catch {
+    try {
+      res = await page.goto(url, { waitUntil: "load", timeout: 20000 });
+    } catch (err) {
+      if (!page.url().startsWith(base)) throw err;
+    }
+  }
+  await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true)).catch(() => undefined);
+  await page.waitForTimeout(350);
+  return res;
+}
+
+function attachCollectors(page) {
+  const box = { consoleErrors: [], failedRequests: [] };
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && box.consoleErrors.length < 10) box.consoleErrors.push(msg.text().slice(0, 200));
+  });
+  page.on("pageerror", (err) => {
+    if (box.consoleErrors.length < 10) box.consoleErrors.push(`pageerror: ${String(err?.message || err).slice(0, 200)}`);
+  });
+  page.on("requestfailed", (req) => {
+    if (!isLoopbackUrl(req.url())) return; // blocked on purpose
+    const reason = req.failure()?.errorText || "";
+    if (/ERR_ABORTED/.test(reason)) return; // navigation cancelled an older fetch
+    if (box.failedRequests.length < 10) box.failedRequests.push(`${req.method()} ${new URL(req.url()).pathname} ${reason}`);
+  });
+  page.on("response", (res) => {
+    if (res.status() < 400 || !isLoopbackUrl(res.url())) return;
+    if (box.failedRequests.length < 10) box.failedRequests.push(`${res.request().method()} ${new URL(res.url()).pathname} HTTP ${res.status()}`);
+  });
+  return box;
+}
+
+async function capture(page, device, audit, file) {
+  mkdirSync(dirname(file), { recursive: true });
+  const vh = device.height;
+  const opts = { path: file, type: "jpeg", quality: args.quality, scale: "css", animations: "disabled", timeout: 30000 };
+  if (audit.docHeight > vh + 4) {
+    const height = Math.min(audit.docHeight, args.maxHeight);
+    await page.screenshot({ ...opts, fullPage: true, clip: { x: 0, y: 0, width: device.width, height } });
+    return { mode: "full-page", height, capped: audit.docHeight > args.maxHeight };
+  }
+  if (audit.innerScroll) {
+    // Desk shells scroll an inner container. Grow the window to its full height for one frame.
+    const height = Math.min(vh + audit.innerScroll.extra, args.maxHeight);
+    await page.setViewportSize({ width: device.width, height });
+    await page.waitForTimeout(300);
+    await page.screenshot(opts);
+    await page.setViewportSize({ width: device.width, height: vh });
+    return { mode: "inner-scroll", height, container: audit.innerScroll.name, capped: vh + audit.innerScroll.extra > args.maxHeight };
+  }
+  await page.screenshot(opts);
+  return { mode: "viewport", height: vh, capped: false };
+}
+
+async function storeProbe(page, device) {
+  const googleVisible = await page
+    .evaluate(() => {
+      const box = document.querySelector("[data-ke='social-sign-in']");
+      if (!box) return false;
+      return [...box.querySelectorAll("button,a")].some((el) => /google/i.test(el.textContent || "") && el.getBoundingClientRect().height > 0);
+    })
+    .catch(() => false);
+  const noGms = device.store === "huawei" || device.store === "amazon";
+  return {
+    store: device.store,
+    googleVisible,
+    expectedHidden: noGms,
+    ok: !(noGms && googleVisible),
+    note: noGms ? "Huawei and Amazon have no Google Play services; the native shell hides Google sign-in. In this web emulation the store is set by the user agent token only." : "",
+  };
+}
+
+/** English text + marker positions for the same screen and device, the baseline for other languages. */
+function baselineCache(browser, state) {
+  const cache = new Map();
+  const pages = new Map();
+  const chains = new Map();
+  return async function baseline(device, screen) {
+    const key = `${device.id}|${screen.slug}`;
+    if (cache.has(key)) return cache.get(key);
+    const job = (async () => {
+      if (!pages.has(device.id)) {
+        pages.set(device.id, (async () => {
+          const { ctx } = await newDeskContext(browser, { device, theme: "light", lang: "en", state });
+          return ctx.newPage();
+        })());
+      }
+      const page = await pages.get(device.id);
+      const prev = chains.get(device.id) || Promise.resolve();
+      const run = prev.then(async () => {
+        await settle(page, base + screen.path);
+        return page.evaluate(baselineInPage).catch(() => null);
+      });
+      chains.set(device.id, run.catch(() => undefined));
+      return run;
+    })();
+    cache.set(key, job);
+    return job;
+  };
+}
+
+async function runShard(browser, role) {
+  const langs = args.langs ? args.langs.split(",") : ["en", "fr"];
+  const devices = pickDevices(args.devices);
+  const screens = SCREENS[role].filter((s) => !args.screens || args.screens.split(",").some((needle) => s.path.includes(needle) || s.slug.includes(needle)));
+  const state = await signedInState(browser, role);
+  const baseline = baselineCache(browser, state);
+  const runs = langs.flatMap((lang) => runsForLang(lang, devices).map((run) => ({ ...run, lang })));
+  const records = [];
+  let done = 0;
+  const total = runs.length * screens.length;
+  const started = Date.now();
+
+  async function doRun(run) {
+    const { device, theme, lang } = run;
+    const meta = LANG_META[lang] || LANG_META.en;
+    const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang, state });
+    const page = await ctx.newPage();
+    page.on("dialog", (d) => d.dismiss().catch(() => undefined));
+    const box = attachCollectors(page);
+    for (const screen of screens) {
+      box.consoleErrors.length = 0;
+      box.failedRequests.length = 0;
+      const blockedBefore = blocked.count;
+      const path = localisedPath(screen.path, lang);
+      const file = join(args.out, role, lang, device.id, theme, `${screen.slug}.jpg`);
+      const rec = { role, lang, device: device.id, family: device.family, store: device.store, theme, slug: screen.slug, path, source: screen.source, file: relative(args.out, file) };
+      const t0 = Date.now();
+      try {
+        if (page.viewportSize()?.height !== device.height) await page.setViewportSize({ width: device.width, height: device.height });
+        const res = await settle(page, base + path);
+        rec.status = res?.status() ?? 0;
+        rec.finalUrl = page.url().replace(base, "");
+        let enBase = null;
+        if (lang !== "en") enBase = await baseline(device, screen).catch(() => null);
+        const audit = await page.evaluate(auditInPage, {
+          minTap: 44,
+          errorText: ERROR_TEXT.source,
+          lang,
+          tag: meta.tag,
+          rtl: meta.rtl,
+          enLines: enBase?.lines ?? null,
+          enMarks: meta.rtl ? (enBase?.marks ?? null) : null,
+        });
+        rec.title = audit.title;
+        rec.checks = audit.checks;
+        rec.langChecks = audit.lang;
+        rec.rtl = audit.rtl;
+        rec.themeSeen = audit.theme;
+        rec.themeMismatch = Boolean(audit.theme && audit.theme !== theme);
+        rec.docHeight = audit.docHeight;
+        rec.innerScroll = audit.innerScroll;
+        if (screen.path.startsWith("/login") && role === "guest") rec.storeIsolation = await storeProbe(page, device);
+        rec.capture = await capture(page, device, audit, file);
+      } catch (err) {
+        rec.error = String(err?.message || err).split("\n")[0].slice(0, 240);
+      }
+      rec.consoleErrors = [...box.consoleErrors];
+      rec.failedRequests = [...box.failedRequests];
+      rec.blockedExternal = blocked.count - blockedBefore;
+      rec.ms = Date.now() - t0;
+      rec.problems = screenProblems(rec);
+      if (rec.storeIsolation && !rec.storeIsolation.ok) rec.problems.push("store-isolation");
+      records.push(rec);
+      done += 1;
+      if (done % 25 === 0 || done === total) {
+        const rate = (Date.now() - started) / done;
+        console.log(`[desk-screens] ${role} ${done}/${total} (${Math.round(((total - done) * rate) / 1000)}s left)`);
+      }
+    }
+    await ctx.close();
+  }
+
+  const queue = [...runs];
+  const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
+    while (queue.length) {
+      const run = queue.shift();
+      try {
+        await doRun(run);
+      } catch (err) {
+        console.error(`[desk-screens] run ${run.device.id}/${run.theme}/${run.lang} failed: ${err?.message || err}`);
+      }
+    }
+  });
+  await Promise.all(workers);
+  return { langs, devices: devices.map((d) => d.id), screens: screens.map((s) => s.slug), records };
+}
+
+/** Cross-desk flows from scripts/desk-flows.json, on the same seeded data. */
+async function runCross(browser) {
+  const desktop = { width: 1280, height: 800 };
+  const viewports = { parent: { width: 393, height: 852 }, guest: { width: 393, height: 852 }, staff: { width: 820, height: 1180 } };
+  return runFlows(browser, {
+    base,
+    seed,
+    seedBodies: { daycare: SEED_BODY.provider, parent: SEED_BODY.parent, staff: SEED_BODY.staff, admin: SEED_BODY.admin, government: SEED_BODY.government },
+    outboxLines,
+    outboxActive: Boolean(previewChild),
+    settle,
+    newContext: async ({ desk, locale }) => {
+      const meta = LANG_META[locale] || LANG_META.en;
+      const ctx = await browser.newContext({ viewport: viewports[desk] || desktop, locale: meta.tag, timezoneId: "America/Winnipeg" });
+      await ctx.addCookies([{ name: LOCALE_COOKIE, value: locale, url: base, sameSite: "Lax" }]);
+      await ctx.route("**/*", (route) => (isLoopbackUrl(route.request().url()) ? route.continue() : route.abort("blockedbyclient")));
+      return ctx;
+    },
+  });
+}
+
+async function main() {
+  mkdirSync(join(args.out, "shards"), { recursive: true });
+  if (args.startPreview) {
+    startPreview();
+  }
+  await waitForBase(args.startPreview ? 120000 : 10000);
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const roles = args.role === "all" ? [...ROLES, "cross"] : args.role.split(",");
+    for (const role of roles) {
+      const startedAt = new Date().toISOString();
+      if (role === "cross") {
+        const results = await runCross(browser);
+        writeFileSync(join(args.out, "cross.json"), JSON.stringify({ startedAt, finishedAt: new Date().toISOString(), base: "loopback", ...results }, null, 2));
+        continue;
+      }
+      if (!SCREENS[role]) throw new Error(`unknown role ${role}`);
+      const out = await runShard(browser, role);
+      const id = args.shard || `${role}-${out.langs.join("")}-${out.devices.length}d`;
+      writeFileSync(join(args.out, "shards", `${id}.json`), JSON.stringify({ shard: id, role, startedAt, finishedAt: new Date().toISOString(), base: "loopback", listing: LISTING_SLUG, ...out }));
+      const bad = out.records.filter((r) => r.error).length;
+      console.log(`[desk-screens] ${role}: ${out.records.length} screenshots, ${bad} capture errors`);
+    }
+  } finally {
+    await browser.close();
+    stopPreview();
+  }
+}
+
+await main().catch((err) => {
+  console.error(err);
+  stopPreview();
+  process.exit(1);
+});
