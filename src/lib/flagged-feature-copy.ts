@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const kn: FeatureCopy = {
+  spotsTitle: "ಖಾಲಿ ಸ್ಥಾನಗಳು",
+  spotsLead: "ಒಂದು ವಯೋಗುಂಪಿಗೆ ಎಷ್ಟು ಸ್ಥಾನಗಳು ಖಾಲಿ ಇವೆ ಎಂದು ಪ್ರಕಟಿಸಿ. ಈ ಕೇಂದ್ರವನ್ನು ಉಳಿಸಿದ ಅಥವಾ ಕಾಯುವ ಪಟ್ಟಿಗೆ ಸೇರಿದ ಕುಟುಂಬಗಳು ಈಗಾಗಲೇ ಆನ್ ಮಾಡಿರುವ ಎಚ್ಚರಿಕೆಗಳ ಮೂಲಕ ಇದನ್ನು ತಿಳಿಯಬಹುದು.",
+  spotsAge: "ವಯೋಗುಂಪು",
+  spotsCount: "ಖಾಲಿ ಸ್ಥಾನಗಳು",
+  spotsPost: "ಖಾಲಿ ಸ್ಥಾನಗಳನ್ನು ಪ್ರಕಟಿಸಿ",
+  spotsPosted: "ಖಾಲಿ ಸ್ಥಾನಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+  spotsOffer: "ಮುಂದಿನ ಕುಟುಂಬಕ್ಕೆ ನೀಡಿ",
+  spotsOff: "ವಯಸ್ಸುವಾರು ಖಾಲಿ ಸ್ಥಾನಗಳು ಆಫ್ ಆಗಿವೆ.",
+  infant: "ಶಿಶು",
+  toddler: "ಅಂಬೆಗಾಲು ಮಗು",
+  preschool: "ಪ್ರಿಸ್ಕೂಲ್",
+  centre: "ಕೇಂದ್ರ",
+  help: "ಸಹಾಯ",
+  checkTitle: "ಚೆಕ್ ಇನ್ ಮತ್ತು ಚೆಕ್ ಔಟ್",
+  checkLead: "ಆಗಮನ ಅಥವಾ ಕರೆದೊಯ್ಯುವ ಸಮಯವನ್ನು ಉಳಿಸಿ. ಪೋಷಕರು ಈಗಾಗಲೇ ಕರೆದೊಯ್ಯುವವರ ಹೆಸರು ನೀಡಿದ್ದರೆ, ಬಾಗಿಲಲ್ಲಿರುವ ವ್ಯಕ್ತಿ ಆ ಪಟ್ಟಿಯಲ್ಲಿರಬೇಕು.",
+  checkIn: "ಚೆಕ್ ಇನ್",
+  checkOut: "ಚೆಕ್ ಔಟ್",
+  pickup: "ಕರೆದೊಯ್ಯುವವರು",
+  checkSaved: "ಉಳಿಸಲಾಗಿದೆ.",
+  checkEmpty: "ಈ ಖಾತೆಯಲ್ಲಿ ಇನ್ನೂ ದಾಖಲಾದ ಮಗು ಇಲ್ಲ.",
+  checkHistory: "ಚೆಕ್-ಇನ್ ಇತಿಹಾಸ",
+  checkHistoryLead: "ನಿಮ್ಮ ಮಗುವಿಗಾಗಿ ಈ ಕೇಂದ್ರ ಉಳಿಸಿದ ಸಮಯಗಳು.",
+  checkNone: "ಇನ್ನೂ ಚೆಕ್-ಇನ್ ಇಲ್ಲ.",
+  arrived: "ಬಂದಿದೆ",
+  left: "ಕರೆದೊಯ್ಯಲಾಗಿದೆ",
+  inboxNoThread: "ಈ ವಿನಂತಿಗೆ ಇನ್ನೂ ಸಂಭಾಷಣೆ ಇಲ್ಲ. ವಿನಂತಿಗಳನ್ನು ತೆರೆಯಿರಿ.",
+  inboxSeeRequests: "ವಿನಂತಿಗಳನ್ನು ನೋಡಿ",
+  taxTitle: "ತೆರಿಗೆ ರಸೀದಿಗಳು",
+  taxLead: "KidEase ಒಂದು ವರ್ಷದ ಪಾವತಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿದ ಬಿಲ್‌ಗಳನ್ನು ಕೂಡಿಸುತ್ತದೆ. ಅದು ಯಾವುದೇ ಶುಲ್ಕವನ್ನು ಕಲ್ಪಿಸುವುದಿಲ್ಲ.",
+  taxYear: "ವರ್ಷ",
+  taxEmpty: "ಈ ವರ್ಷ ಪಾವತಿಸಿದ ಬಿಲ್‌ಗಳಿಲ್ಲ.",
+  taxUnavailable: "ಪಾವತಿಸಿದ ಬಿಲ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  taxTooMany: "ಇಲ್ಲಿ ಕೂಡಿಸಲು ಪಾವತಿಸಿದ ಬಿಲ್‌ಗಳು ತುಂಬಾ ಹೆಚ್ಚಿವೆ.",
+  taxAmount: "KidEase ನಲ್ಲಿ ಪಾವತಿಸಲಾಗಿದೆ",
+  taxPeriod: "ಅವಧಿ",
+  taxBills: "ಪಾವತಿಸಿದ ಬಿಲ್‌ಗಳು",
+  taxChild: "ಮಗು",
+  taxChildMissing: "ಈ ಬಿಲ್‌ಗಳಲ್ಲಿ ಮಗುವಿನ ಹೆಸರಿಲ್ಲ.",
+  taxCentre: "ಕೇಂದ್ರ",
+  taxDownloadOntario: "ಒಂಟಾರಿಯೊ ರಸೀದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  taxDownloadFederal: "ಫೆಡರಲ್ ರಸೀದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  taxDownloadRl24: "ಕ್ವಿಬೆಕ್ RL-24 ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  taxSaved: "ರಸೀದಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ.",
+  taxNone: "ಆ ರಸೀದಿ ಸಿದ್ಧವಿಲ್ಲ. ಪಾವತಿಸಿದ ಒಟ್ಟು ಮೊತ್ತವಿಲ್ಲ.",
+  taxNote: "ಖಾಲಿ ಸಾಲುಗಳು ನಮ್ಮಲ್ಲಿ ಇಲ್ಲದ ಮಾಹಿತಿ. KidEase ತೆರಿಗೆ ಕ್ರೆಡಿಟ್ ನಿರ್ಧರಿಸುವುದಿಲ್ಲ.",
+  taxReceiptFor: "ಈ ಮಗುವಿನ ರಸೀದಿ:",
+  taxDays: "ದಾಖಲಾದ ಆರೈಕೆ ದಿನಗಳು",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, kn };
 
 export const FEATURE_COPY_KEYS = KEYS;
 
