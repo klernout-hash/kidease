@@ -277,6 +277,10 @@ test("bill alerts: Paid, failed and confirm-payment reach the bell", async () =>
   const server = readFileSync(new URL("../src/lib/server/notifications.ts", import.meta.url), "utf8");
   assert.match(server, /projectFromBills\(sql, userId\)/);
   assert.match(server, /if \(state === "requires_action" && !parent\) continue;/);
+  // One row per bill and state when the billing alert path already sent it.
+  assert.match(server, /String\(hit\.dedupe_key\)\.startsWith\(`bill:\$\{row\.id\}:\$\{state\}`\)/);
+  // The bell stores ISO times, so a driver Date can never fail the whole insert.
+  assert.match(server, /created_at: iso\(row\.createdAt\) \?\? new Date\(\)\.toISOString\(\),/);
 });
 
 test("CSP lets Stripe Connect embedded payouts load (connect.js and its frames)", async () => {

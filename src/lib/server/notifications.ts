@@ -468,11 +468,20 @@ async function projectFromBills(sql: Sql, userId: string): Promise<ProjectedNoti
     order by i.updated_at desc
     limit 40
   `.catch(() => []);
+  // The billing alert path (#1220) already puts some of these in the bell
+  // (dedupe key bill:<id>:<state>...). Keep one row per bill and state.
+  const sent = rows.length
+    ? await sql<{ dedupe_key: string }>`
+        select dedupe_key from notification_outbox
+        where user_id = ${userId} and category = 'billing' and dedupe_key like 'bill:%'
+      `.catch(() => [] as { dedupe_key: string }[])
+    : [];
   const out: ProjectedNotification[] = [];
   for (const row of rows) {
     const parent = row.parent_user_id === userId;
     const state = row.status === "paid" ? "paid" : row.payment_state === "failed" ? "failed" : "requires_action";
     if (state === "requires_action" && !parent) continue;
+    if (sent.some((hit) => String(hit.dedupe_key).startsWith(`bill:${row.id}:${state}`))) continue;
     out.push({
       kind: "bill",
       titleKey: state === "paid" ? "notifBillPaid" : state === "failed" ? "notifBillFailed" : "notifBillAction",
@@ -510,6 +519,14 @@ export async function projectUserNotifications(sql: Sql, userId: string): Promis
 async function persistProjected(sql: Sql, userId: string, rows: ProjectedNotification[]) {
   if (!rows.length) return;
   const unique = new Map(rows.map((row) => [row.sourceKey, row]));
+  // Projectors hand back driver dates as String(Date) ("Tue Dec 01 2026 … (UTC)"),
+  // which Postgres cannot read; one such row failed the whole insert and left the
+  // bell empty. Store ISO times.
+  const iso = (value: string | null | undefined) => {
+    if (value == null) return null;
+    const time = new Date(value);
+    return Number.isNaN(time.getTime()) ? null : time.toISOString();
+  };
   const batch = [...unique.values()].map((row) => ({
     id: nid("nt"),
     kind: row.kind,
@@ -518,8 +535,8 @@ async function persistProjected(sql: Sql, userId: string, rows: ProjectedNotific
     source_key: row.sourceKey,
     daycare_name: row.daycareName ?? null,
     status: row.status ?? null,
-    created_at: row.createdAt,
-    read_at: row.readAt ?? null,
+    created_at: iso(row.createdAt) ?? new Date().toISOString(),
+    read_at: iso(row.readAt),
   }));
   await sql`
     insert into user_notifications (

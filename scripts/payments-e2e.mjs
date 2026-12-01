@@ -290,7 +290,8 @@ try {
   await parent.goto(`${base}/notifications`, { waitUntil: "domcontentloaded" });
   const parentAlert = await waitForText(parent, /Bill paid/, 25000);
   r.check("alerts: parent gets a Bill paid alert", parentAlert.ok, parentAlert.text.slice(0, 200));
-  const parentFailAlert = /didn.t go through/i.test(parentAlert.text);
+  // "Didn't go through" (bell row) or "did not go through" (the billing alert path).
+  const parentFailAlert = /did(?:n.t| not) go through/i.test(parentAlert.text);
   r.check("alerts: parent gets the failed-payment alert", parentFailAlert, parentAlert.text.slice(0, 200));
   await provider.goto(`${base}/notifications`, { waitUntil: "domcontentloaded" });
   const providerAlert = await waitForText(provider, /Bill paid/, 25000);
