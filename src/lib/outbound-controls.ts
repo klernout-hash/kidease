@@ -189,7 +189,13 @@ export function forcedOffFlags(controls: OutboundControls): Set<string> {
   return out;
 }
 
-export type OutboundBlockReason = "switch_off" | "daily_cap" | "no_test_recipient" | "controls_unavailable";
+export type OutboundBlockReason =
+  | "switch_off"
+  | "daily_cap"
+  | "no_test_recipient"
+  | "controls_unavailable"
+  /** Admin > Demo workspace account. Only in-app bell rows reach it. */
+  | "demo_recipient";
 
 /**
  * Before counting: is this send blocked by a switch or by test mode having

@@ -17,6 +17,9 @@ export async function captureServerProductEvent(
   const host = String(process.env.POSTHOG_HOST || "https://us.i.posthog.com").replace(/\/$/, "");
   const id = String(distinctId || "kidease-server").trim().slice(0, 80) || "kidease-server";
   if (id.includes("@")) return;
+  // Admin > Demo workspace accounts stay out of analytics.
+  const { isDemoUserId } = await import("./demo-recipients");
+  if (await isDemoUserId(id).catch(() => false)) return;
   try {
     await fetch(`${host}/capture/`, {
       method: "POST",
