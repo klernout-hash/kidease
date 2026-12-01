@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Baby, CalendarCheck, Check, CheckCircle2, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
-import { requestsWaiting, todayKey, toursBookedOn, type TodayLead, type TodayTour } from "@/lib/host-style-today";
+import { confirmedOpenSpots, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
 
@@ -74,10 +74,11 @@ export function HostStyleToday({
   now,
   settled = false,
   attention,
+  headerAction,
   children,
 }: {
   locale: "en" | "fr";
-  leads: readonly (TodayLead & { kind?: string; message?: string | null })[];
+  leads: readonly (TodayLead & { kind?: string; message?: string | null; createdAt?: string | null })[];
   tours: readonly TodayTour[];
   listings: readonly Daycare[];
   /** Named rooms saved for this centre. Empty means no room is confirmed. */
@@ -86,6 +87,8 @@ export function HostStyleToday({
   now?: Date;
   settled?: boolean;
   attention?: ReactNode;
+  /** A small link beside the title (View your centre page), not a line above the date. */
+  headerAction?: ReactNode;
   children?: ReactNode;
 }) {
   const fr = locale === "fr";
@@ -108,16 +111,10 @@ export function HostStyleToday({
   const allRatio = roomCards.length > 0 && roomCards.every((room) => room.inRatio);
   const ring = roster && roster.capacity > 0 ? Math.round((roster.here / roster.capacity) * 100) : 0;
   const [showDoor, setShowDoor] = useState(false);
-  // A centre counts when it confirmed availability, or saved a real open-spot number.
-  const confirmed = listings.filter(
-    (listing) =>
-      listing.availabilityKnown === true ||
-      [listing.spotsInfant, listing.spotsToddler, listing.spotsPreschool].some((value) => typeof value === "number" && value > 0),
-  );
-  const openSpots = confirmed.reduce(
-    (sum, listing) => sum + (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0),
-    0,
-  );
+  // Same source as the Listings checklist ("Set open spots by age"): the centre on
+  // screen, counted only when it confirmed its availability.
+  const focusListing = listings[0];
+  const openSpotCount = confirmedOpenSpots(focusListing);
   const nextItems = [
     ...booked.map((tour) => {
       const slot = tour.preferredTimes?.find((item) => item.time || item.date);
@@ -141,13 +138,22 @@ export function HostStyleToday({
       const request = lead.kind === "waitlist";
       // A licence or document task is an upload: the one act-now step in the list.
       const upload = !request && !message && /licen|document|certif|permis|renouvel/i.test(String(title || ""));
+      const overdue = upNextLeadState(lead, day) === "overdue";
+      const createdLabel = overdue && lead.createdAt
+        ? new Date(lead.createdAt).toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "short", day: "numeric" })
+        : "";
       return {
         key: `${lead.message}-${index}`,
-        time: stamp,
-        minutes: minutesOf(stamp),
+        time: overdue ? createdLabel : stamp,
+        // Overdue rows lead the list; then today's rows by time.
+        minutes: overdue ? -1 : minutesOf(stamp),
         title: title || "",
-        tag: request ? (fr ? "Demande" : "Request") : message ? "Message" : (fr ? "Action" : "Action"),
-        tone: request ? "bg-[#FFF3D6] text-[#D98A00]" : message ? "bg-[#E1F3FC] text-[#0F86C9]" : "bg-[#FFEBE5] text-[#E5553B]",
+        tag: overdue
+          ? (fr ? "En retard" : "Overdue")
+          : request ? (fr ? "Demande" : "Request") : message ? "Message" : (fr ? "Action" : "Action"),
+        tone: overdue
+          ? "bg-[#FFEBE5] text-[#E5553B]"
+          : request ? "bg-[#FFF3D6] text-[#D98A00]" : message ? "bg-[#E1F3FC] text-[#0F86C9]" : "bg-[#FFEBE5] text-[#E5553B]",
         desk: upload ? ("documents" as const) : ("requests" as const),
         action: request
           ? (fr ? "Voir" : "Review")
@@ -167,14 +173,17 @@ export function HostStyleToday({
           <p className="ke-desk-eyebrow">{dateLabel}</p>
           <h2 className="ke-desk-title">{fr ? "Aujourd'hui" : "Today"}</h2>
         </div>
-        {hours ? (
-          <p className="inline-flex min-h-11 items-center rounded-full bg-[#e5f6ea] px-3 text-sm font-semibold text-[#146c36]">
-            {fr ? "Ouvert" : "Open"} · {hours}
-          </p>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2" data-ke="today-header-actions">
+          {headerAction}
+          {hours ? (
+            <p className="inline-flex min-h-11 items-center rounded-full bg-[#e5f6ea] px-3 text-sm font-semibold text-[#146c36]">
+              {fr ? "Ouvert" : "Open"} · {hours}
+            </p>
+          ) : null}
+        </div>
       </div>
       {attention ? (
-        <div data-ke="today-attention" className="rounded-[18px] bg-white px-3 py-2 shadow-[var(--desk-shadow)]">
+        <div data-ke="today-attention" className="rounded-[18px] bg-white px-3 py-2 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]">
           {attention}
         </div>
       ) : null}
@@ -193,22 +202,27 @@ export function HostStyleToday({
                     <div className="text-[27px] font-extrabold leading-none">{roster.here}</div>
                     <div className="text-[11px] font-semibold opacity-80">{fr ? `sur ${roster.capacity}` : `of ${roster.capacity} here`}</div>
                   </>
-                ) : null}
+                ) : (
+                  <>
+                    <div className="text-[27px] font-extrabold leading-none" data-ke="today-ring-zero">0</div>
+                    <div className="text-[11px] font-semibold opacity-80">{fr ? "présents" : "here"}</div>
+                  </>
+                )}
               </div>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[20px] font-extrabold leading-tight">
                 {roster
                   ? (fr ? `${roster.arriving} arrivent avant 9 h 30` : `${roster.arriving} arriving by 9:30`)
-                  : (fr ? "Aucune arrivée enregistrée" : "No arrivals recorded")}
+                  : (fr ? "Aucune arrivée pour l’instant" : "No arrivals yet")}
               </p>
-              <p className="mt-1 text-[13px] font-medium text-white/80">
-                {roster
-                  ? (allRatio && staffOn
+              {roster ? (
+                <p className="mt-1 text-[13px] font-medium text-white/80">
+                  {allRatio && staffOn
                     ? (fr ? `Toutes les salles en ratio · ${staffOn} au travail` : `All rooms in ratio · ${staffOn} staff on shift`)
-                    : (fr ? "Personne n'est en route." : "No one is arriving."))
-                  : (fr ? "Personne n'est en route." : "No one is arriving.")}
-              </p>
+                    : (fr ? "Personne n'est en route." : "No one is arriving.")}
+                </p>
+              ) : null}
               {roomCards.some((room) => room.cap > 0) ? (
                 <div className="mt-3.5 flex gap-4">
                   {roomCards.filter((room) => room.cap > 0).map((room) => (
@@ -255,13 +269,13 @@ export function HostStyleToday({
           </article>
           <article className="ke-today-tile bg-[#E2F7EE]" data-ke="today-spots">
             <div className="flex items-start justify-between">
-              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0E9F6E]">{confirmed.length ? openSpots : "—"}</p>
+              <p className="font-display text-[26px] font-extrabold tabular-nums tracking-[-0.5px] text-[#0E9F6E]">{openSpotCount ?? "—"}</p>
               <Sparkles className="size-5 text-[#0E9F6E]" aria-hidden="true" />
             </div>
             <h3 className="mt-0.5 text-[13px] font-bold text-[#4B5675]">{fr ? "Places ouvertes" : "Open spots"}</h3>
           </article>
         </div>
-        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-up-next">
+        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]" data-ke="today-up-next">
           <div className="flex min-h-11 items-center justify-between gap-2">
             <h3 className="font-display text-base font-extrabold">{fr ? "À suivre" : "Up next"}</h3>
             <Link to="/provider" search={{ desk: "calendar" }} data-ke="today-see-day" className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-[#2B4FD8]">
@@ -291,7 +305,7 @@ export function HostStyleToday({
             ) : null}
           </ul>
         </article>
-        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-rooms">
+        <article className="min-w-0 rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]" data-ke="today-rooms">
           <div className="flex min-h-11 items-center justify-between gap-2">
             <h3 className="font-display text-base font-extrabold">{fr ? "Salles" : "Rooms"}</h3>
             <Link to="/provider" search={{ desk: "staff" }} data-ke="today-staff-rota" className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-[#2B4FD8]">
@@ -309,7 +323,7 @@ export function HostStyleToday({
                       <Icon className="size-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14.5px] font-bold text-[#0D1433]">{room.label}</span>
+                      <span className="block truncate text-[14.5px] font-bold text-[#0D1433] dark:text-[#E6EBF5]">{room.label}</span>
                       {known ? (
                         <span className="block text-[12.5px] font-semibold text-[#4B5675]">
                           {room.kids} {fr ? "enfants" : "kids"} · {room.staff} {fr ? "personnel" : "staff"}
@@ -327,12 +341,16 @@ export function HostStyleToday({
               })}
             </ul>
           ) : (
-            <div data-ke="today-room-card">
-              <p className="mt-1 text-sm text-muted">{fr ? "Aucune salle confirmée." : "No room confirmed."}</p>
+            <div data-ke="today-room-card" className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted">{fr ? "Ajoutez vos salles pour suivre les ratios ici." : "Add your rooms to see ratios here."}</p>
+              <Link to="/provider" search={{ desk: "listings" }} data-ke="today-add-rooms" className="inline-flex min-h-11 items-center rounded-full bg-[#EBF0FF] px-4 text-[13.5px] font-bold text-[#2B4FD8]">
+                {fr ? "Ajouter des salles" : "Add rooms"}
+              </Link>
             </div>
           )}
         </article>
-        <article className="rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)]" data-ke="today-arriving">
+        {roster?.arrivals.length ? (
+        <article className="rounded-[22px] bg-white px-[18px] py-4 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]" data-ke="today-arriving">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-display text-base font-extrabold">{fr ? "Arrivées" : "Arriving now"}</h3>
             {roster?.arriving ? <span className="inline-flex h-6 items-center rounded-full bg-[#E1F3FC] px-2 text-[11.5px] font-semibold text-[#0F86C9]">{roster.arriving} {fr ? "attendues" : "expected"}</span> : null}
@@ -351,9 +369,9 @@ export function HostStyleToday({
                 </a>
               </div>
             ))}
-            {roster?.arrivals.length ? null : <p className="py-3 text-sm text-muted">{fr ? "Personne n'est en route." : "No one is arriving."}</p>}
           </div>
         </article>
+        ) : null}
       </div>
       <div className="mt-3" data-ke="today-timeline">
         <div data-ke="daycare-desk" data-settled={settled ? "1" : "0"}>{children}</div>

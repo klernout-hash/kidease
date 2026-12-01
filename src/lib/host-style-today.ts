@@ -58,3 +58,39 @@ export function finishListingCopy(locale: "en" | "fr", missing: number): { title
     body: missing === 1 ? "One detail is still missing on your listing." : `${missing} details are still missing on your listing.`,
   };
 }
+
+export type OpenSpotsListing = {
+  availabilityKnown?: boolean | null;
+  spotsInfant?: number | null;
+  spotsToddler?: number | null;
+  spotsPreschool?: number | null;
+};
+
+/**
+ * One source for "open spots are set" on Today and on the Listings checklist:
+ * the centre confirmed its availability. Saved numbers alone do not count.
+ */
+export function openSpotsConfirmed(listing: OpenSpotsListing | null | undefined): boolean {
+  return listing?.availabilityKnown === true;
+}
+
+/** Confirmed open spots for one centre, or null when the centre has not confirmed them. */
+export function confirmedOpenSpots(listing: OpenSpotsListing | null | undefined): number | null {
+  if (!listing || !openSpotsConfirmed(listing)) return null;
+  return (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0);
+}
+
+type DatedLead = { message?: string | null; createdAt?: string | null };
+
+/**
+ * Up next is today and later. A row with its own clock time ("10:00|Tour · …") is
+ * today's. A plain enquiry has no time: it is next when it came in today, and
+ * overdue (shown in orange with its date) when it came in on an earlier day.
+ */
+export function upNextLeadState(lead: DatedLead, day: string): "next" | "overdue" {
+  const text = String(lead.message || "");
+  if (text.includes("|") && /^\s*\d{1,2}:\d{2}/.test(text)) return "next";
+  const created = String(lead.createdAt || "").slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(created) && created < day) return "overdue";
+  return "next";
+}

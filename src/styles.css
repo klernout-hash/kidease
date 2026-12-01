@@ -5714,3 +5714,193 @@ html[data-desk="1"] [data-ke="shell-frame"] {
 html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
   min-width: 8rem;
 }
+html[data-desk="1"] [data-ke="today-header-actions"] [data-ke="centre-minisite"] {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------------------
+   Desk dark theme (Kyle, 30 Nov 2026): the mild blue-to-dark fade from 373104cb as
+   the fixed page background, with every desk surface on dark tokens. The tokens
+   come from the resolved theme (Dark, or System with a dark OS), so switching
+   Appearance restyles live. The prefers-color-scheme block carries the same
+   tokens for the no-script path, so both paths paint the same page.
+   ------------------------------------------------------------------------------ */
+html[data-desk="1"][data-resolved-theme="dark"] {
+  --desk-page:
+    radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+    radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
+    linear-gradient(180deg, #1a2233 0%, #141820 100%);
+  --desk-bg: #161b26;
+  --desk-header-bg: color-mix(in srgb, #182031 78%, transparent);
+  --desk-card: rgba(34, 45, 70, 0.78);
+  --desk-card-line: rgba(255, 255, 255, 0.08);
+  --desk-ink: #e6ebf5;
+  --desk-muted: #a9b4c8;
+  --desk-faint: #8f9ab0;
+  --desk-line: rgba(255, 255, 255, 0.08);
+  --desk-primary: #8eabef;
+  --desk-primary-2: #a3bcf4;
+  --desk-tint: rgba(142, 171, 239, 0.16);
+  --desk-brand: #c5d2f4;
+  --desk-tab-bg: rgba(24, 31, 47, 0.86);
+  --desk-tab-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --desk-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-desk="1"]:not([data-theme="light"]):not([data-resolved-theme="light"]) {
+    --desk-page:
+      radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+      radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
+      linear-gradient(180deg, #1a2233 0%, #141820 100%);
+    --desk-bg: #161b26;
+    --desk-header-bg: color-mix(in srgb, #182031 78%, transparent);
+    --desk-card: rgba(34, 45, 70, 0.78);
+    --desk-card-line: rgba(255, 255, 255, 0.08);
+    --desk-ink: #e6ebf5;
+    --desk-muted: #a9b4c8;
+    --desk-faint: #8f9ab0;
+    --desk-line: rgba(255, 255, 255, 0.08);
+    --desk-primary: #8eabef;
+    --desk-primary-2: #a3bcf4;
+    --desk-tint: rgba(142, 171, 239, 0.16);
+    --desk-brand: #c5d2f4;
+    --desk-tab-bg: rgba(24, 31, 47, 0.86);
+    --desk-tab-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --desk-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    color-scheme: dark;
+  }
+}
+/* Header, hero, sticky search and chips sit on the fade: no light band, no dark band. */
+html[data-desk="1"][data-resolved-theme="dark"] header.ke-site-header {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-home"] > div:first-child,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-results"] {
+  background: var(--desk-header-bg) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="page"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="menu-content"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="shell-content"] {
+  color: var(--desk-ink);
+}
+/* Hard-coded light surfaces and ink in the locked desk take the dark tokens. */
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .bg-white,
+  .bg-\[\#fff\],
+  .bg-white\/90,
+  .bg-surface,
+  .bg-bg,
+  .bg-\[\#F6F8FD\],
+  .bg-\[\#f6f8fd\],
+  .bg-\[\#EEF1F7\],
+  .bg-\[\#e7eef8\]
+):not([data-ke="age-tile-open"]):not(.ke-today-hero-btn-white) {
+  background-color: var(--desk-card) !important;
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .bg-\[\#EBF0FF\],
+  .bg-\[\#ebf0ff\],
+  .bg-\[\#EEF2FB\],
+  .bg-\[\#E8F1FD\],
+  .bg-\[\#F1EEFF\],
+  .bg-\[\#E1F3FC\],
+  .bg-sky-tint,
+  .bg-soft
+) {
+  background-color: var(--desk-tint) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .text-\[\#0D1433\],
+  .text-\[\#0d1433\],
+  .text-fg
+) {
+  color: var(--desk-ink) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#4B5675\], .text-\[\#4b5675\], .text-muted, .text-\[\#8A93AD\]) {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .text-\[\#1A3790\],
+  .text-\[\#1a3790\],
+  .text-\[\#2B4FD8\],
+  .text-\[\#2b4fd8\],
+  .text-primary
+) {
+  color: var(--desk-primary) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(.ring-border, .ring-1) {
+  --tw-ring-color: var(--desk-card-line);
+}
+/* Open now stays the one solid chip: brand blue with a white label. */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="age-tile-open"] {
+  background: #2b4fd8 !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="explore-age-tiles"] a span {
+  color: var(--desk-ink);
+}
+/* Search pill, claim strip, wordmark, chips, and inputs. */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-pill"] span,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"] span:not(:last-child) {
+  color: var(--desk-ink) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-pill-hint"] {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"] > span:last-child,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-continue"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-hero-pills"] [data-ke="resume-visit"] {
+  color: var(--desk-primary) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background-color: rgba(20, 27, 42, 0.7);
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-map"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-spot-map"] {
+  background-color: #1b2436 !important;
+}
+/* Search overlay and sheets: dark cards over the blurred fade. */
+html[data-desk="1"][data-resolved-theme="dark"] dialog.msv2-dialog::backdrop {
+  background: rgba(16, 20, 30, 0.55);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] :is(p, h1, h2, h3, span) {
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] .ke-switch-track {
+  background: #3d4556;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] .ke-switch-track.is-on {
+  background: #5b7bff;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="save-signin-sheet"] [role="dialog"] {
+  background: #1c2538;
+  color: var(--desk-ink);
+}
+/* Toasts follow the dark tokens too. */
+html[data-resolved-theme="dark"] [data-sonner-toast] {
+  background: #1c2538;
+  color: #e6ebf5;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+/* Status tints keep their meaning in dark: translucent fills, brightened words. */
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#EFEAFF\] { background-color: rgba(110, 79, 240, 0.22) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#FFF3D6\] { background-color: rgba(217, 138, 0, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.bg-\[\#E2F7EE\], .bg-\[\#e5f6ea\]) { background-color: rgba(14, 159, 110, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#FFEBE5\] { background-color: rgba(229, 85, 59, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#6E4FF0\] { color: #c3b4ff !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#D98A00\], .text-\[\#B26F00\]) { color: #f5c56b !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#0E9F6E\], .text-\[\#146c36\], .text-\[\#0B7A55\]) { color: #6fe0b4 !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#E5553B\] { color: #ff9f8c !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#0F86C9\] { color: #7fcdf5 !important; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="today-tiles"] h3 { color: var(--desk-muted) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="act"] { color: #ff9f8c; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="wait"] { color: #f5c56b; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="good"] { color: #6fe0b4; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="info"] { color: #7fcdf5; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="closed"] { color: #a9b4c8; }

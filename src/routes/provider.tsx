@@ -720,7 +720,7 @@ export function ProviderPage() {
           <p className="mt-2 text-sm text-muted">{t("claimSuccessLead")}</p>
         </section>
       ) : null}
-      {desk === "today" && deskListings.length > 0 ? (
+      {desk === "today" && deskListings.length > 0 && !(hostToday && !staffDesk) ? (
         <Phase5Desk locale={locale === "fr" ? "fr" : "en"} role={staffDesk ? "staff" : "owner"} slug={deskListings[0]?.slug} actionsOnly />
       ) : null}
       {focusedId && (listingState == null || listingState === "ready") ? (
@@ -741,6 +741,7 @@ export function ProviderPage() {
           owner={centreOwner}
           settled={deskSettled}
           attention={<HealthSecondFactorBanner />}
+          headerAction={<Phase5Desk locale={locale === "fr" ? "fr" : "en"} role="owner" slug={deskListings[0]?.slug} actionsOnly />}
         >
           {!hostListing ? (
             <>

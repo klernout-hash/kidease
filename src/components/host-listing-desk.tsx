@@ -25,6 +25,7 @@ import type { TourRequest } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
+import { openSpotsConfirmed } from "@/lib/host-style-today";
 import type { Daycare } from "@/lib/types";
 
 const VIEW_KEY = "ke-host-listing-view";
@@ -470,7 +471,7 @@ function ListingStandout({ row, fr }: { row: Daycare; fr: boolean }) {
       label: fr ? "Nom, adresse et permis" : "Name, address and licence",
     },
     { on: complete.hasPhoto, label: fr ? "Ajouter des photos" : "Add photos" },
-    { on: row.availabilityKnown === true, label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
+    { on: openSpotsConfirmed(row), label: fr ? "Places ouvertes par âge" : "Set open spots by age" },
   ];
   return (
     <section className="rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="listing-standout">

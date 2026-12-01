@@ -16,13 +16,13 @@ export function HeroClaimStrip({ lower = false }: { lower?: boolean } = {}) {
         <Link
           to={localePath("/claim", locale)}
           data-ke="home-claim-link"
-          className="mt-3 flex min-h-11 items-center gap-2 rounded-[18px] bg-[#E8F1FD] px-3 py-2.5 text-sm font-bold text-[#0D1433] no-underline touch-manipulation"
+          className="mt-3 flex min-h-11 items-center gap-2 rounded-[18px] bg-[#E8F1FD] px-3 py-2.5 text-sm font-bold text-[#0D1433] no-underline touch-manipulation dark:text-[#E6EBF5]"
         >
           <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-[#1a3790]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
             <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4" />
           </svg>
-          <span className="min-w-0 flex-1 text-balance text-[#0D1433]">{t("heroDaycareLead")}</span>
+          <span className="min-w-0 flex-1 text-balance text-[#0D1433] dark:text-[#E6EBF5]">{t("heroDaycareLead")}</span>
           <span className="inline-flex shrink-0 items-center gap-0.5 text-[#1a3790]">
             {t("heroClaimListing")}
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

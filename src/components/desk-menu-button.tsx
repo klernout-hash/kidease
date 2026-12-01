@@ -21,7 +21,7 @@ export function DeskMenuButton() {
       aria-label={t("menu")}
       aria-current={onMenu ? "page" : undefined}
       title={t("menu")}
-      className="relative grid size-11 min-h-11 min-w-11 shrink-0 touch-manipulation place-items-center rounded-full bg-white text-[#0D1433] shadow-[0_2px_8px_rgba(13,20,51,0.08)] ring-1 ring-border transition-colors duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="relative grid size-11 min-h-11 min-w-11 shrink-0 touch-manipulation place-items-center rounded-full bg-white text-[#0D1433] shadow-[0_2px_8px_rgba(13,20,51,0.08)] ring-1 ring-border transition-colors duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-[#1c2538] dark:text-[#E6EBF5]"
     >
       <Menu className="size-5" strokeWidth={2} aria-hidden="true" />
     </Link>

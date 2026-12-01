@@ -82,19 +82,8 @@ export function persistThemePreference(theme: ThemePreference) {
   themePersister?.(theme);
 }
 
-/**
- * Desks (home, search, and every signed-in desk) ship the approved light look
- * only. System resolves to light there until a reviewed dark desk theme exists,
- * so an OS in dark mode no longer paints a half-dark page. Explicit Dark still
- * resolves dark. Keep public/theme-boot.js in step.
- */
-export function resolveThemeFor(preference: ThemePreference, onDesk: boolean, prefersDark = prefersDarkScheme()): ResolvedTheme {
-  if (preference === "system" && onDesk) return "light";
-  return resolveTheme(preference, prefersDark);
-}
-
 export function applyTheme(preference: ThemePreference, root = typeof document === "undefined" ? null : document.documentElement): ResolvedTheme {
-  const resolved = resolveThemeFor(preference, root?.dataset?.desk === "1");
+  const resolved = resolveTheme(preference);
   if (!root) return resolved;
   root.dataset.theme = preference;
   root.dataset.resolvedTheme = resolved;

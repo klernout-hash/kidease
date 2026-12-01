@@ -29,7 +29,8 @@ html[data-desk="1"] {
   --desk-pill: 36px;
   --desk-bottom: 6.5rem;
   --desk-max: none;
-  background: var(--desk-bg);
+  background: var(--desk-page, var(--desk-bg));
+  background-attachment: fixed;
 }
 
 @media (min-width: 744px) {
@@ -40,7 +41,8 @@ html[data-desk="1"] {
 
 html[data-desk="1"] body,
 html[data-desk="1"] [data-ke="shell-frame"] {
-  background: var(--desk-bg);
+  background: var(--desk-page, var(--desk-bg));
+  background-attachment: fixed;
 }
 
 html[data-desk="1"] .ke-gutter {
@@ -67,7 +69,7 @@ html[data-desk="1"] [data-ke="gov-subnav"] {
 }
 
 html[data-desk="1"] header.ke-site-header {
-  background: var(--desk-bg);
+  background: var(--desk-header-bg, var(--desk-bg));
   border-bottom: 0;
   box-shadow: none;
   backdrop-filter: none;
@@ -143,7 +145,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] span {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.4px;
-  color: #1a3790;
+  color: var(--desk-brand, #1a3790);
 }
 html[data-desk="1"] [data-ke="desk-guest-header"] [data-ke-mark] {
   gap: 8px;
@@ -174,9 +176,9 @@ html[data-desk="1"] [data-ke="desk-continue"] {
 html[data-desk="1"] [data-ke="app-tab-bar"] > div {
   height: 68px;
   border-radius: 26px;
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--desk-tab-bg, rgba(255, 255, 255, 0.86));
   backdrop-filter: blur(18px);
-  box-shadow: 0 10px 30px rgba(13, 20, 51, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  box-shadow: var(--desk-tab-shadow, 0 10px 30px rgba(13, 20, 51, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.7));
 }
 html[data-desk="1"] [data-ke="app-tab"] {
   width: 64px;
@@ -196,7 +198,8 @@ html[data-desk="1"] [data-ke="desk-work-header"] .switcher,
 html[data-desk="1"] [data-ke="desk-work-header"] .search {
   height: 46px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--desk-card, #fff);
+  color: var(--desk-ink);
   box-shadow: var(--desk-shadow);
   font-size: 14.5px;
 }
@@ -270,7 +273,7 @@ html[data-desk="1"] :is(
 ) {
   border: 0 !important;
   border-radius: var(--desk-radius) !important;
-  background: #fff;
+  background: var(--desk-card, #fff);
   box-shadow: var(--desk-shadow) !important;
 }
 
@@ -351,7 +354,7 @@ html[data-desk="1"] [data-ke="explore-age-tiles"] a:not([data-ke="age-tile-open"
   padding: 0 14px;
   font-size: 14px;
   font-weight: 600;
-  background: #fff;
+  background: var(--desk-card, #fff);
   box-shadow: var(--desk-shadow);
 }
 html[data-desk="1"] [data-ke="age-tile-open"] {

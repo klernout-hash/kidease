@@ -40,7 +40,7 @@ export function DeskHeaderChrome({
           <Link
             to={localePath("/login", locale)}
             data-ke="header-login"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-[#1A3790] touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#1A3790] ring-1 ring-[#1A3790] touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-[#1c2538]"
           >
             <LogIn className="size-4" aria-hidden="true" />
             {t("signIn")}

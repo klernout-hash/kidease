@@ -177,7 +177,7 @@ export function SaveListingButton({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="save-signin-title"
-                className="w-full max-w-md rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#0D1433] shadow-[0_-8px_30px_rgba(13,20,51,0.18)] min-[700px]:rounded-[24px] min-[700px]:pb-5 min-[700px]:shadow-[0_14px_36px_rgba(13,20,51,0.18)]"
+                className="w-full max-w-md rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#0D1433] shadow-[0_-8px_30px_rgba(13,20,51,0.18)] min-[700px]:rounded-[24px] min-[700px]:pb-5 min-[700px]:shadow-[0_14px_36px_rgba(13,20,51,0.18)] dark:bg-[#1c2538] dark:text-[#E6EBF5]"
               >
                 <h2 id="save-signin-title" className="font-display text-xl">{t("signIn")}</h2>
                 <p className="mt-2 text-sm text-muted">{t("signupWhySave")}</p>

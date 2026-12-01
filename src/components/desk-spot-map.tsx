@@ -64,10 +64,10 @@ function pillsFor(items: DaycareCard[], openWord: string, waitWord: string): Pil
 }
 
 const PILL_CLASS: Record<PillKind, string> = {
-  open: "bg-white text-[#0D1433]",
-  few: "bg-white text-[#0D1433]",
-  wait: "bg-white text-[#0D1433]",
-  name: "bg-white text-[#0D1433]",
+  open: "bg-white text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]",
+  few: "bg-white text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]",
+  wait: "bg-white text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]",
+  name: "bg-white text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]",
   sel: "bg-[#1A3790] text-white",
 };
 
@@ -76,7 +76,7 @@ const DOT_CLASS: Record<PillKind, string> = {
   few: "bg-[#D98A00]",
   wait: "bg-[#8A93AD]",
   name: "bg-[#1A3790]",
-  sel: "bg-white",
+  sel: "bg-white/95",
 };
 
 /** Rounded spot map. Counts come from the listing. No invented open numbers. */
@@ -109,7 +109,7 @@ export function DeskSpotMap({ items }: { items: DaycareCard[] }) {
         <span
           key={pill.id}
           className={`absolute inline-flex max-w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-[0_4px_12px_rgba(13,20,51,0.18)] ${PILL_CLASS[pill.kind]}`}
-          style={{ left: `${pill.x}%`, top: `${pill.y}%`, color: pill.kind === "sel" ? "#fff" : "#0D1433" }}
+          style={{ left: `${pill.x}%`, top: `${pill.y}%`, color: pill.kind === "sel" ? "#fff" : "var(--desk-ink, #0D1433)" }}
           data-ke={`desk-map-pill-${pill.kind}`}
         >
           <span className={`size-2 shrink-0 rounded-full ${DOT_CLASS[pill.kind]}`} />

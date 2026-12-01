@@ -30,12 +30,12 @@ export function DeskWorkHeader() {
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
       <details className="relative shrink-0">
-        <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433]">
+        <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]">
           <span className="max-w-[12rem] truncate">{label}</span>
           <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
         {work.options.length ? (
-          <div className="absolute left-0 z-30 mt-1 min-w-52 rounded-2xl bg-white p-2 shadow-card ring-1 ring-border">
+          <div className="absolute left-0 z-30 mt-1 min-w-52 rounded-2xl bg-white p-2 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
             {work.options.map((option) => (
               <a key={option.id} href={option.href} className="flex min-h-11 items-center rounded-xl px-2 text-sm font-medium hover:bg-surface-2">
                 {option.label}
@@ -51,7 +51,7 @@ export function DeskWorkHeader() {
           type="search"
           data-ke="desk-work-search"
           placeholder={placeholderFor(role, path, fr)}
-          className="h-11 w-full rounded-full bg-white pl-9 pr-3 text-sm ring-1 ring-border"
+          className="h-11 w-full rounded-full bg-white pl-9 pr-3 text-sm ring-1 ring-border dark:bg-[#1c2538]"
           onChange={(event) => publishDeskSearch(event.target.value)}
           onFocus={(event) => event.currentTarget.scrollIntoView({ block: "center" })}
         />

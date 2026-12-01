@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { runInNewContext } from "node:vm";
 import { isDeskShellPath } from "../src/lib/desk-shell-path.ts";
 import { decideVisitorLocale, localeRedirectTarget } from "../src/lib/locale-geo.ts";
 
@@ -67,24 +66,54 @@ test("English is the default unless the visitor chose French", () => {
   assert.doesNotMatch(read("src/components/fr-ca-boot.tsx"), /location\.replace|navigator\.language/);
 });
 
-test("System appearance stays light on a desk; an explicit Dark choice still works", () => {
-  const boot = read("public/theme-boot.js");
-  for (const [stored, osDark, desk, resolved] of [
-    ["system", true, "1", "light"],
-    ["system", false, "1", "light"],
-    ["dark", false, "1", "dark"],
-    ["light", true, "1", "light"],
-    ["system", true, "0", "dark"],
-    [null, true, "1", "light"],
-  ]) {
-    const rootEl = { dataset: { desk }, style: {} };
-    runInNewContext(boot, {
-      window: { matchMedia: () => ({ matches: osDark }), localStorage: { getItem: () => stored } },
-      document: { documentElement: rootEl },
-    });
-    assert.equal(rootEl.dataset.resolvedTheme, resolved, `stored=${stored} osDark=${osDark} desk=${desk}`);
+test("desk dark theme: the fade background, dark tokens on both paths, live switch", () => {
+  const css = read("src/styles.css");
+  const kit = read("src/desk-kit.css");
+  const fade = /radial-gradient\(68% 52% at 100% 0%, color-mix\(in oklab, var\(--color-primary\) 48%, transparent\), transparent 68%\),\s*radial-gradient\(48% 40% at 0% 100%, color-mix\(in oklab, #31456f 80%, transparent\), transparent 72%\),\s*linear-gradient\(180deg, #1a2233 0%, #141820 100%\)/;
+  const resolved = css.slice(css.indexOf('html[data-desk="1"][data-resolved-theme="dark"] {'));
+  assert.match(resolved, fade);
+  const media = css.slice(css.indexOf('html[data-desk="1"]:not([data-theme="light"]):not([data-resolved-theme="light"]) {'));
+  assert.match(media, fade);
+  // Same token names on both paths, so System and Dark paint the same page.
+  const tokens = (block) => [...block.slice(0, block.indexOf("color-scheme: dark")).matchAll(/(--desk-[a-z0-9-]+):/g)].map((m) => m[1]).join(",");
+  assert.equal(tokens(resolved), tokens(media));
+  // The page, header, cards, chips, and tab bar read the tokens.
+  assert.match(kit, /\[data-ke="shell-frame"\] \{\s*background: var\(--desk-page, var\(--desk-bg\)\);\s*background-attachment: fixed;/);
+  assert.match(kit, /header\.ke-site-header \{\s*background: var\(--desk-header-bg, var\(--desk-bg\)\);/);
+  assert.match(kit, /background: var\(--desk-tab-bg, rgba\(255, 255, 255, 0\.86\)\);/);
+  assert.match(kit, /color: var\(--desk-brand, #1a3790\);/);
+  assert.doesNotMatch(kit, /\.switcher,[\s\S]{0,120}background: #fff;/);
+  // Appearance is not forced light: System still follows the OS, and switching restyles live.
+  assert.match(read("public/theme-boot.js"), /pref === "system" && !!window\.matchMedia/);
+  assert.match(read("src/components/theme-boot.tsx"), /subscribeSystemTheme/);
+});
+
+test("shell, home, and search components pair every white surface with a dark one", () => {
+  const files = [
+    "src/components/shell.tsx",
+    "src/components/shell-lite.tsx",
+    "src/components/desk-header.tsx",
+    "src/components/desk-work-header.tsx",
+    "src/components/desk-menu-button.tsx",
+    "src/components/header-account.tsx",
+    "src/components/notification-bell.tsx",
+    "src/components/app-tab-bar.tsx",
+    "src/components/mobile-search-sheet.tsx",
+    "src/components/explore-age-tiles.tsx",
+    "src/components/hero-claim-strip.tsx",
+    "src/components/desk-open-spots.tsx",
+    "src/components/desk-spot-map.tsx",
+    "src/routes/index.tsx",
+    "src/routes/search.tsx",
+  ];
+  for (const file of files) {
+    const text = read(file);
+    for (const match of text.matchAll(/"[^"\n]*"|`[^`\n]*`/g)) {
+      const value = match[0];
+      if (!/(?<![\w:-])(bg-white|bg-\[#fff\]|bg-\[#FFF\])(?![\w/-])/.test(value)) continue;
+      assert.match(value, /dark:bg-/, `${file}: ${value.slice(0, 80)}`);
+    }
   }
-  assert.match(read("src/lib/theme.ts"), /export function resolveThemeFor\(preference: ThemePreference, onDesk: boolean/);
 });
 
 test("desktop home bugs stay fixed", () => {
