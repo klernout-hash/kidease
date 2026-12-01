@@ -26,3 +26,37 @@ jobs:
         with:
           languages: javascript-typescript
       - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+        with:
+          output: codeql-sarif
+      # The code-scanning API is not readable by the coding bot's token, so the
+      # SARIF is also kept as a run artifact for alert triage (7 days).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: codeql-sarif
+          path: codeql-sarif
+          retention-days: 7
+          if-no-files-found: ignore
+      # One line per result (rule, severity, file:line) so triage can read the job log.
+      - name: List results
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const dir = "codeql-sarif";
+            if (!fs.existsSync(dir)) process.exit(0);
+            for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".sarif"))) {
+              const sarif = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+              for (const run of sarif.runs || []) {
+                const rules = new Map();
+                for (const r of run.tool?.driver?.rules || []) rules.set(r.id, r);
+                for (const ext of run.tool?.extensions || []) for (const r of ext.rules || []) rules.set(r.id, r);
+                for (const res of run.results || []) {
+                  const loc = res.locations?.[0]?.physicalLocation;
+                  const sev = rules.get(res.ruleId)?.properties?.["security-severity"] ?? "";
+                  const msg = String(res.message?.text || "").replace(/\s+/g, " ").slice(0, 160);
+                  console.log(`CODEQL ${res.ruleId} sev=${sev} ${loc?.artifactLocation?.uri}:${loc?.region?.startLine} ${msg}`);
+                }
+              }
+            }
+          '

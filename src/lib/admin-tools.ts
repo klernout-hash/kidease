@@ -245,10 +245,17 @@ export function safeWebsiteUrl(raw: string | null | undefined): string | null {
 }
 
 export function websitePlainText(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  // Repeat until nothing changes, so a split or nested tag cannot survive one pass.
+  let text = String(html ?? "");
+  let previous = "";
+  for (let i = 0; i < 8 && text !== previous; i += 1) {
+    previous = text;
+    text = text
+      .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, " ")
+      .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, " ")
+      .replace(/<[^>]+>/g, " ");
+  }
+  return text
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/\s+/g, " ")

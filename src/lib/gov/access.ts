@@ -4,7 +4,7 @@
  * Those roles do not open government APIs.
  */
 
-export type GovApiZone = "public" | "parent" | "provider" | "admin" | "government";
+export type GovApiZone = "public" | "parent" | "provider" | "admin" | "government" | "signed_in";
 
 const PARENT_API = [
   "/api/family-documents",
@@ -12,6 +12,18 @@ const PARENT_API = [
   "/api/search-alerts",
   "/api/spot-offers",
   "/api/referrals",
+];
+
+/**
+ * Signed-in endpoints whose own checks decide parent, owner or staff access
+ * (centre documents, background-check files, staff resumes, push devices).
+ * Any non-government role may reach the handler; a government session never does.
+ */
+const SIGNED_IN_API = [
+  "/api/background-check-files",
+  "/api/centre-documents",
+  "/api/staff-resume",
+  "/api/push",
 ];
 
 const PROVIDER_API = [
@@ -83,12 +95,17 @@ export function apiZoneForPath(raw: string | null | undefined): GovApiZone {
   // stored pack kind and its record-specific permissions before loading bytes.
   if (/^\/api\/contracts\/[^/]+\/pdf$/.test(path)) return "parent";
   if (path.startsWith("/api/contracts")) return "provider";
+  if (SIGNED_IN_API.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}.`))) {
+    return "signed_in";
+  }
   return "public";
 }
 
-export function privateHttpZoneForPath(raw: string | null | undefined): "parent" | "provider" | "admin" | null {
+export function privateHttpZoneForPath(
+  raw: string | null | undefined,
+): "parent" | "provider" | "admin" | "signed_in" | null {
   const zone = apiZoneForPath(raw);
-  return zone === "parent" || zone === "provider" || zone === "admin" ? zone : null;
+  return zone === "parent" || zone === "provider" || zone === "admin" || zone === "signed_in" ? zone : null;
 }
 
 export function roleMayEnterZone(role: string | null | undefined, zone: GovApiZone): boolean {
@@ -98,6 +115,7 @@ export function roleMayEnterZone(role: string | null | undefined, zone: GovApiZo
   if (zone === "public") return true;
   if (zone === "government") return value === "government";
   if (value === "government") return false;
+  if (zone === "signed_in") return true;
   if (zone === "admin") return value === "admin";
   if (zone === "provider") return value === "provider" || value === "admin";
   if (zone === "parent") return value === "parent" || value === "provider" || value === "admin";

@@ -3903,6 +3903,8 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
+  "adminOpenReportedThread": "Abrir la conversación reportada (registrado)",
+  "actionRateLimited": "Estás haciendo esto muy seguido. Espera unos minutos y vuelve a intentarlo.",
   "billNotAvailable": "Esta factura no está disponible. Los borradores son privados hasta que el centro los envía.",
   "billWasVoided": "Esta factura fue anulada.",
   "billWasRefunded": "Esta factura fue reembolsada.",

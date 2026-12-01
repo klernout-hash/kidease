@@ -3903,6 +3903,8 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
+  "adminOpenReportedThread": "افتح المحادثة المُبلَّغ عنها (مُسجَّل)",
+  "actionRateLimited": "أنت تكرر هذا كثيرًا الآن. انتظر بضع دقائق ثم حاول مرة أخرى.",
   "billNotAvailable": "هذه الفاتورة غير متاحة. تبقى مسودات الفواتير خاصة حتى يرسلها المركز.",
   "billWasVoided": "تم إلغاء هذه الفاتورة.",
   "billWasRefunded": "تم رد مبلغ هذه الفاتورة.",

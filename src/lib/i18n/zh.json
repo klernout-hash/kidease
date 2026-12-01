@@ -3903,6 +3903,8 @@
   "navTours": "Tours",
   "exploreHeadline": "Find licensed daycares near you.",
   "exploreEyebrow": "Free for families",
+  "adminOpenReportedThread": "打开被举报的对话（已记录）",
+  "actionRateLimited": "你现在操作太频繁了。请等几分钟再试。",
   "billNotAvailable": "此账单不可用。草稿账单在中心发送前保持私密。",
   "billWasVoided": "此账单已作废。",
   "billWasRefunded": "此账单已退款。",

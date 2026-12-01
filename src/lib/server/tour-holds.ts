@@ -4,6 +4,7 @@ import { holdExpiresAtIso } from "@/lib/tour-hold";
 import { tourStatusBody } from "@/lib/threads";
 import { notifyTourParties, syncLeadFromTour } from "@/lib/server/tour-hold-notify";
 import type { TourReminderPhaseResult } from "@/lib/server/tour-reminders";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 export type TourExpiryPhaseResult = {
   status: "complete" | "dry_run" | "failed";
@@ -135,7 +136,7 @@ export async function expireDueTourHolds(input?: {
     try {
       const written = await sql<{ id: string }>`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${body}, ${"status"})
+        values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
         returning id
       `;
       if (!written[0]) throw new Error("Message was not confirmed");

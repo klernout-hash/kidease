@@ -4142,6 +4142,8 @@ export const fr = {
     msv2SubsidyChip: "Subvention acceptée",
     leadTrackerNav: "Familles",
     leadTrackerNavHint: "L’étape de chaque famille",
+    adminOpenReportedThread: "Ouvrir la conversation signalée (consigné)",
+    actionRateLimited: "Vous faites cette action très souvent. Attendez quelques minutes, puis réessayez.",
     billNotAvailable: "Cette facture n’est pas disponible. Les brouillons restent privés jusqu’à ce que le centre les envoie.",
     billWasVoided: "Cette facture a été annulée.",
     billWasRefunded: "Cette facture a été remboursée.",

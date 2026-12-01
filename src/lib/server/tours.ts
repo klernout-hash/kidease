@@ -37,6 +37,7 @@ import { leadStatusForTour } from "@/lib/lead-requests";
 import { nextTourPipeline, tourStatusStampedByBooking } from "@/lib/tour-pipeline";
 import { isTourWindowBookable, remainingTourSeats, toPublicTourSlot } from "@/lib/tour-calendar";
 import type { BookingStatus, TourRequest, TourStatus } from "@/lib/types";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type TourRow = {
   id: string;
@@ -144,6 +145,8 @@ export const createTourRequest = createServerFn({ method: "POST" })
     assertRuntimeSwitch("FEATURE_TOUR_BOOKING");
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("tour_request", { userId: context.userId });
     const { assertFamilyWrite } = await import("@/lib/server/coparent");
     const homeId = (await assertFamilyWrite(context.userId)).dataUserId;
     const sql = await getSql();
@@ -242,7 +245,7 @@ export const createTourRequest = createServerFn({ method: "POST" })
     });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${systemBody}, ${"system"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(systemBody)}, ${"system"})
     `;
     await sql`update conversations set last_at = now() where id = ${cid}`;
 
@@ -504,7 +507,7 @@ export const respondTourRequest = createServerFn({ method: "POST" })
     });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${body}, ${"status"})
+      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
     `;
     await sql`update conversations set last_at = now() where id = ${tour.conversation_id}`;
     await markConversationRead(sql, tour.conversation_id, context.userId);
@@ -660,7 +663,7 @@ export const proposeTourTime = createServerFn({ method: "POST" })
     const body = tourRescheduleBody({ daycareName: tour.daycare_name, times, note });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${body}, ${"status"})
+      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
     `;
     await sql`update conversations set last_at = now() where id = ${tour.conversation_id}`;
     await markConversationRead(sql, tour.conversation_id, context.userId);
@@ -743,7 +746,7 @@ export const cancelTourRequest = createServerFn({ method: "POST" })
     const body = tourStatusBody({ status: next, daycareName: tour.daycare_name, note });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${body}, ${"status"})
+      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
     `;
     await sql`update conversations set last_at = now() where id = ${tour.conversation_id}`;
     await markConversationRead(sql, tour.conversation_id, context.userId);
@@ -868,7 +871,7 @@ export const advanceTourRequest = createServerFn({ method: "POST" })
     });
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${body}, ${"status"})
+      values (${nid("msg")}, ${tour.conversation_id}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
     `;
     await sql`update conversations set last_at = now() where id = ${tour.conversation_id}`;
     await markConversationRead(sql, tour.conversation_id, context.userId);

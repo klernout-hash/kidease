@@ -5,7 +5,11 @@ import { canAssignThread, holdAttachment, planEngagementEvent, searchAllowed, st
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
 import { nid } from "@/lib/utils";
 import { getSql } from "@/lib/db";
+import { messageBodyMatches } from "@/lib/message-crypto";
 import type { CentreMemberRole } from "@/lib/centre-roles";
+
+/** Sealed bodies start with km1:. SQL cannot read them, so they are matched after opening. */
+const SEALED_LIKE = "km1:%";
 
 function environment(): "production" | "preview" | "test" {
   if (isVercelProduction()) return "production";
@@ -213,13 +217,15 @@ export async function searchMyMessages(input: {
   const ids = allowed.map((row) => row.id);
   if (!searchAllowed(input.conversationId, ids)) return { ok: false, reason: "denied" };
   const like = `%${needle.replace(/[%_]/g, "")}%`;
-  const hits = await sql<{ id: string }>`
-    select id from messages
+  // Plaintext rows match in SQL. Sealed rows (MESSAGE_BODY_KEY) are opened here, never in SQL.
+  const rows = await sql<{ id: string; body: string }>`
+    select id, body from messages
     where conversation_id = ${input.conversationId}
-      and body ilike ${like}
+      and (body ilike ${like} or body like ${SEALED_LIKE})
     order by created_at desc
-    limit 20
+    limit 2000
   `;
+  const hits = rows.filter((row) => messageBodyMatches(row.body, needle.replace(/[%_]/g, ""))).slice(0, 20);
   return { ok: true, hits: hits.map((row) => ({ id: row.id })) };
 }
 
@@ -249,9 +255,13 @@ export async function searchVisibleThreads(input: { userId: string; query: strin
   if (needle.length < 2) return { ok: true, ids: [] };
   const like = `%${needle.replace(/[%_]/g, "")}%`;
   const sql = await getSql();
-  const rows = await sql<{ id: string }>`
-    select c.id
+  const rows = await sql<{ id: string; body: string }>`
+    select c.id, msg.body
     from conversations c
+    join messages msg on msg.conversation_id = c.id
+      and msg.sender <> 'system'
+      and coalesce(msg.kind, 'chat') = 'chat'
+      and (msg.body ilike ${like} or msg.body like ${SEALED_LIKE})
     where (
       c.user_id = ${input.userId}
       or exists (
@@ -263,17 +273,16 @@ export async function searchVisibleThreads(input: { userId: string; query: strin
         where p.user_id = ${input.userId} and p.daycare_id = c.daycare_id
       )
     )
-    and exists (
-      select 1 from messages m
-      where m.conversation_id = c.id
-        and m.sender <> 'system'
-        and coalesce(m.kind, 'chat') = 'chat'
-        and m.body ilike ${like}
-    )
     order by c.last_at desc
-    limit 50
+    limit 5000
   `;
-  return { ok: true, ids: rows.map((row) => row.id) };
+  const ids: string[] = [];
+  for (const row of rows) {
+    if (ids.length >= 50) break;
+    if (ids.includes(row.id) || !messageBodyMatches(row.body, needle.replace(/[%_]/g, ""))) continue;
+    ids.push(row.id);
+  }
+  return { ok: true, ids };
 }
 
 export const searchInboxList = createServerFn({ method: "POST" })

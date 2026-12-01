@@ -80,6 +80,8 @@ import {
   DUPLICATE_LISTING_MESSAGE,
   resolveCreateListingDuplicate,
 } from "@/lib/listing-identity";
+import { messageRowsToSeal, openMessageBody, sealMessageBody } from "@/lib/message-crypto";
+import { viewAsActive } from "@/lib/view-as-active";
 
 async function ensureProfile(sql: Awaited<ReturnType<typeof getSql>>, userId: string) {
   const inserted = await sql<{ user_id: string }>`
@@ -699,6 +701,8 @@ export const createBooking = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { assertFacebookContactEmail } = await import("@/lib/server/facebook-contact");
     await assertFacebookContactEmail(context.userId);
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const home = await familyWrite(context.userId);
     const homeId = home.dataUserId;
     const sql = await getSql();
@@ -785,7 +789,7 @@ export const createBooking = createServerFn({ method: "POST" })
           : `We've added you to the waitlist for ${data.startMonth}. We'll message you when a spot opens.`;
     await sql`
       insert into messages (id, conversation_id, sender, body)
-      values (${nid("msg")}, ${cid}, 'provider', ${body})
+      values (${nid("msg")}, ${cid}, 'provider', ${sealMessageBody(body)})
     `;
     const { rememberCentreLead } = await import("@/lib/server/lead-intake-write");
     await rememberCentreLead(sql, {
@@ -850,6 +854,8 @@ export const createSpotRequest = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ context, data }) => {
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const home = await familyWrite(context.userId);
     const homeId = home.dataUserId;
     const sql = await getSql();
@@ -976,15 +982,15 @@ export const createSpotRequest = createServerFn({ method: "POST" })
     const emailBody = `${emailSubjectNewRequest(copy, locale)}\n\n${emailBodyNewRequest(copy, locale)}`;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${systemBody}, ${"system"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(systemBody)}, ${"system"})
     `;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"system"}, ${`${notify.title}\n${notify.body}`}, ${"notify"})
+      values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(`${notify.title}\n${notify.body}`)}, ${"notify"})
     `;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${nid("msg")}, ${cid}, ${"provider"}, ${centreAckMessage(copy, locale)}, ${"chat"})
+      values (${nid("msg")}, ${cid}, ${"provider"}, ${sealMessageBody(centreAckMessage(copy, locale))}, ${"chat"})
     `;
     await sql`update conversations set last_at = now() where id = ${cid}`;
 
@@ -1113,6 +1119,7 @@ export const listInbox = createServerFn({ method: "GET" })
       where c.user_id = ${home.dataUserId}
       order by c.last_at desc
     `;
+    const viewAsHidden = viewAsActive();
     const out: Conversation[] = [];
     for (const r of rows) {
       const last = await sql<{ body: string }>`
@@ -1125,7 +1132,7 @@ export const listInbox = createServerFn({ method: "GET" })
         daycareSlug: r.slug,
         photo: splitPhotoList(r.photos)[0] ?? "/photos/cottage.jpg",
         lastAt: String(r.last_at),
-        lastBody: last[0]?.body ?? "",
+        lastBody: viewAsHidden ? "" : openMessageBody(last[0]?.body ?? ""),
         status: r.status,
         phone: r.phone,
       });
@@ -1170,6 +1177,33 @@ export const getThread = createServerFn({ method: "GET" })
       select id, sender, body, created_at, kind from messages
       where conversation_id = ${conversationId} order by created_at
     `;
+    // Admin "view as" is read-only and never shows message text. Admin reads a thread only
+    // through the reported-thread path below, which is audit-logged.
+    const viewAsHidden = viewAsActive();
+    if (viewAsHidden) {
+      /* No lazy seal and no bodies while viewing as someone. */
+    } else if (access.role === "admin") {
+      // Reported-thread path only (thread-access). Every opening leaves an audit row.
+      const { recordAdminThreadOpen } = await import("@/lib/server/admin-thread-audit");
+      try {
+        await recordAdminThreadOpen(sql, {
+          adminUserId: context.userId,
+          conversationId,
+          reportId: access.reportId ?? null,
+          messageCount: messages.length,
+        });
+      } catch {
+        return null;
+      }
+    } else if (access.role === "parent" || access.role === "centre") {
+      // Lazy migration: rows written before MESSAGE_BODY_KEY was set are sealed on a participant read.
+      for (const row of messageRowsToSeal(messages)) {
+        await sql`
+          update messages set body = ${row.sealed}
+          where id = ${row.id} and conversation_id = ${conversationId} and body = ${row.plain}
+        `.catch(() => undefined);
+      }
+    }
     // #1207: health on the booking (birth date, child file) only for a shared, enrolled child at a
     // centre where this login has the children view grant. The thread's own booking is preferred.
     const familyView = access.role === "parent";
@@ -1237,7 +1271,7 @@ export const getThread = createServerFn({ method: "GET" })
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
       sender: m.sender,
-      body: m.body,
+      body: viewAsHidden ? "" : openMessageBody(m.body),
       createdAt: String(m.created_at),
       kind: m.kind ?? "chat",
     }));
@@ -1472,7 +1506,7 @@ export const updateRequestStatus = createServerFn({ method: "POST" })
       );
       await sql`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${cid}, ${"system"}, ${body}, ${"status"})
+        values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(body)}, ${"status"})
       `;
       await sql`update conversations set last_at = now() where id = ${cid}`;
     }

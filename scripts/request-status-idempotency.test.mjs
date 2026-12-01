@@ -5,6 +5,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import { PGlite } from "@electric-sql/pglite";
 import { claimRequestStatusTransition } from "../src/lib/server/request-status-transition.ts";
+import * as messageCrypto from "../src/lib/message-crypto.ts";
 
 // Exercise the actual enrollment handler against disposable Postgres/WASM.
 // Only this handler is compiled: no auth signup, payment or provider modules load.
@@ -115,6 +116,7 @@ async function fixture({ status = "requested", concurrentReads = 0, approvalErro
     scheduleLabel: () => "Synthetic schedule",
     statusUpdateMessage: (next) => `Synthetic status: ${next}`,
     nid: () => `synthetic-message-${++nextId}`,
+    sealMessageBody: messageCrypto.sealMessageBody,
     require: (name) => {
       assert.ok(
         Object.hasOwn(modules, name),

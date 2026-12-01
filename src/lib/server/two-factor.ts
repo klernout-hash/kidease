@@ -107,14 +107,19 @@ export const getTwoFactorStatus = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { isCurrentUserTwoFactorVerified } = await import("./two-factor.server");
     const verified = isCurrentUserTwoFactorVerified(context.userId);
-    if (!verified) return { verified: false };
+    // FEATURE_MFA_ALL_DESKS: owners and staff may not skip the code either. False while the flag is off.
+    const { mfaAllDesksEnabled } = await import("@/lib/desk-mfa");
+    const required = mfaAllDesksEnabled()
+      ? await (await import("./desk-mfa.server")).isDeskUser(context.userId).catch(() => true)
+      : false;
+    if (!verified) return { verified: false, required };
     try {
       const { assertTrustedDeviceActive } = await import("./two-factor.server");
       await assertTrustedDeviceActive(context.userId);
     } catch {
-      return { verified: false };
+      return { verified: false, required };
     }
-    return { verified: true };
+    return { verified: true, required };
   });
 
 export const startTwoFactor = createServerFn({ method: "POST" })

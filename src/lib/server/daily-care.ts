@@ -25,6 +25,7 @@ import { nid } from "@/lib/utils";
 import { journalIdForKey, validDedupeKey } from "@/lib/offline-queue";
 import { lookupUser, notifyThreadParty } from "./notify";
 import { markConversationRead } from "./thread-access";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 export type DailyJournalRow = {
   id: string;
@@ -65,7 +66,7 @@ async function postCareThreadNotice(input: {
   // The thread must be this family's thread with this centre, checked in the same statement as the write.
   const saved = await input.sql<{ id: string }>`
     insert into messages (id, conversation_id, sender, body, kind)
-    select ${nid("msg")}, c.id, ${"system"}, ${input.body}, ${"status"}
+    select ${nid("msg")}, c.id, ${"system"}, ${sealMessageBody(input.body)}, ${"status"}
     from conversations c
     where c.id = ${conversationId}
       and c.daycare_id = ${input.daycareId}

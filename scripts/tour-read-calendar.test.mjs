@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import * as calendar from "../src/lib/tour-calendar.ts";
 import * as holds from "../src/lib/tour-hold.ts";
 import * as threads from "../src/lib/threads.ts";
+import * as messageCrypto from "../src/lib/message-crypto.ts";
 
 const source = readFileSync(new URL("../src/lib/server/tour-calendar.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
@@ -86,6 +87,8 @@ async function fixture() {
     "@/lib/auth/middleware": { authMiddleware: {} },
     "@/lib/features": { tourCalendarEnabled: () => true },
     "@/lib/utils": { nid: (prefix) => `${prefix}-test-${++counter}` },
+    "@/lib/message-crypto": messageCrypto,
+    "@/lib/server/abuse-limit": { assertActionAllowed: async () => {} },
     "@/lib/catalog": { catalogByIdGet: async () => null },
     "@/lib/listing-visibility": { isAdminOnlyListing: () => false },
     "@/lib/parent-listing": {

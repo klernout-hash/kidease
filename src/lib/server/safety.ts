@@ -427,6 +427,8 @@ export type SafetyQueueRow = {
   province: string | null;
   reporterEmail: string | null;
   reviewId: string | null;
+  /** Thread reports only. Admin opens it through the reported-thread path, which is audit-logged. */
+  conversationId: string | null;
   createdAt: string;
 };
 
@@ -446,10 +448,11 @@ export const listSafetyQueue = createServerFn({ method: "GET" })
       province: string | null;
       reporter_email: string | null;
       review_id: string | null;
+      conversation_id: string | null;
       created_at: string;
     }>`
       select r.id, r.target_kind, r.reason, r.detail, r.status,
-             d.name, d.city, d.province, r.reporter_email, r.review_id, r.created_at
+             d.name, d.city, d.province, r.reporter_email, r.review_id, r.conversation_id, r.created_at
       from safety_reports r
       left join daycares d on d.id = r.daycare_id
       where r.status = 'open'
@@ -468,6 +471,7 @@ export const listSafetyQueue = createServerFn({ method: "GET" })
         province: row.province,
         reporterEmail: row.reporter_email,
         reviewId: row.review_id,
+        conversationId: row.target_kind === "thread" ? row.conversation_id : null,
         createdAt: row.created_at,
       }),
     );

@@ -65,6 +65,7 @@ import { sendSms } from "@/lib/server/sms";
 import { isValidTimeZone } from "@/lib/family-time";
 import { readFamilyTimeZone } from "@/lib/server/alert-dispatch";
 import { gateOutboundEmail } from "@/lib/server/outbound-gate";
+import { mailStubLogArgs } from "@/lib/log-redact";
 
 type SavedSearchJobRow = {
   id: string;
@@ -1133,6 +1134,6 @@ export async function sendSearchAlertEmail(payload: {
   }
 
 
-  console.info("[kidease-search-alerts] email stub — no RESEND_API_KEY / SENDGRID_API_KEY", to, subject, "\n", text);
+  console.info("[kidease-search-alerts] email stub — no RESEND_API_KEY / SENDGRID_API_KEY", ...mailStubLogArgs({ to, subject, text }));
   return { ok: true as const, via: "stub" as const };
 }

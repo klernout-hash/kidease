@@ -126,9 +126,29 @@ async function unlockedDaycareIds(sql: Sql, ids: string[]): Promise<string[]> {
       and m.body not ilike '%Nous avons bien reçu la demande%'
       and m.body not ilike 'Enrolment request received%'
       and m.body not ilike '%added you to the waitlist%'
+      and m.body not like 'km1:%'
   `.catch(() => [] as { daycare_id: string }[]);
-  return rows.map((row) => row.daycare_id);
+  // Sealed bodies (MESSAGE_BODY_KEY) cannot be matched in SQL. Open them here with the same rules.
+  const sealed = await sql<{ daycare_id: string; body: string }>`
+    select c.daycare_id, m.body
+    from conversations c
+    join messages m on m.conversation_id = c.id
+    where (c.user_id = ${a} or c.user_id = ${b})
+      and m.sender = 'provider'
+      and coalesce(m.kind, 'chat') = 'chat'
+      and m.body like 'km1:%'
+  `.catch(() => [] as { daycare_id: string; body: string }[]);
+  const found = new Set(rows.map((row) => row.daycare_id));
+  if (sealed.length) {
+    const { openMessageBody } = await import("@/lib/message-crypto");
+    for (const row of sealed) {
+      if (found.has(row.daycare_id)) continue;
+      if (providerReplyUnlocksAddress(openMessageBody(row.body))) found.add(row.daycare_id);
+    }
+  }
+  return [...found];
 }
+
 
 export async function sealPublicHomes<T>(value: T): Promise<T> {
   const viewer = await loadHomeViewer();

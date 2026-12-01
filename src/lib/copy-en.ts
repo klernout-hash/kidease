@@ -4127,6 +4127,8 @@ export const en = {
     msv2SubsidyChip: "Subsidy accepted",
     leadTrackerNav: "Families",
     leadTrackerNavHint: "Which step each family is on",
+    adminOpenReportedThread: "Open reported thread (logged)",
+    actionRateLimited: "You are doing that a lot right now. Wait a few minutes, then try again.",
     billNotAvailable: "This bill isn’t available. A centre’s draft bills stay private until the centre sends them.",
     billWasVoided: "This bill was voided.",
     billWasRefunded: "This bill was refunded.",
