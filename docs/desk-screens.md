@@ -90,7 +90,7 @@ Each check is PASS/FAIL in `cross.json` and in the summary table.
 
 ## Before / after
 
-Dispatch the workflow with `compare_spec` (a file in `scripts/desk-screens-compare/`, e.g. `ui-1215`), `before_ref` and `after_ref`. Each ref is built and captured with this branch's harness at the spec's widths in light and dark; the publish job writes one JPEG per screen × width × theme (BEFORE left, AFTER right) and `index.md` to `compare/<spec>/<after-sha>/` on the `desk-screens` branch.
+Dispatch the workflow with `compare_spec` (a file in `scripts/desk-screens-compare/`, e.g. `ui-1215`), `before_ref` and `after_ref`. Each ref is built and captured with this branch's harness at the spec's widths in light and dark; the publish job writes one JPEG per screen × width × theme (BEFORE left, AFTER right) and `index.md` to `compare/<spec>/<after-sha>/` on the `desk-screens` branch. `index.md` also has time to content per page (navigation until the last loading skeleton clears; up to 12 s on /provider and /parent, 6 s elsewhere), skeletons still on screen at capture, the visible tab bar, and each side's console errors and failed requests; `before.json` / `after.json` hold the raw records.
 
 ```sh
 gh workflow run desk-screens.yml --ref claude/desk-screens -f compare_spec=ui-1215 -f before_ref=main -f after_ref=claude/ui-menu-polish

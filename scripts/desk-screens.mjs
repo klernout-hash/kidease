@@ -250,21 +250,40 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
   return { ctx, blocked };
 }
 
+/** Per page: how long the last settle took to show content, and whether skeletons cleared. */
+export const lastSettle = new WeakMap();
+
+/** Desk routes load their data after the shell: give them longer before calling it stuck. */
+export function skeletonBudgetMs(url) {
+  let path = "/";
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    path = String(url);
+  }
+  return /^\/(?:fr\/)?(?:provider|parent)(?:\/|$)/.test(path) ? 12000 : 6000;
+}
+
 async function settle(page, url) {
+  const t0 = Date.now();
   let res = null;
   try {
     res = await page.goto(url, { waitUntil: "load", timeout: 25000 });
   } catch (err) {
     if (!page.url().startsWith(base)) throw err;
   }
+  const loadMs = Date.now() - t0;
   // Desks keep a poll or socket open, so full network idle may never come. Give it a short window.
   await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
-  // Wait (up to 6 s) for loading skeletons to give way to content, so a slow desk is not captured mid-load.
-  await page
-    .waitForFunction(() => ![...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].some((el) => el.getBoundingClientRect().height > 0), null, { timeout: 6000 })
-    .catch(() => undefined);
+  // Wait for loading skeletons to give way to content, so a slow desk is not captured mid-load.
+  const cleared = await page
+    .waitForFunction(() => ![...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].some((el) => el.getBoundingClientRect().height > 0), null, { timeout: skeletonBudgetMs(url), polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  const ttcMs = Date.now() - t0;
   await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true)).catch(() => undefined);
   await page.waitForTimeout(300);
+  lastSettle.set(page, { loadMs, ttcMs, skeletonCleared: cleared });
   return res;
 }
 
@@ -389,6 +408,8 @@ async function runShard(browser, role) {
       try {
         if (page.viewportSize()?.height !== device.height) await page.setViewportSize({ width: device.width, height: device.height });
         const res = await settle(page, base + path);
+        rec.ttcMs = lastSettle.get(page)?.ttcMs;
+        rec.skeletonCleared = lastSettle.get(page)?.skeletonCleared;
         rec.status = res?.status() ?? 0;
         rec.finalUrl = page.url().replace(base, "");
         let enBase = null;
@@ -524,15 +545,35 @@ async function runCompare(browser, specFile) {
       const file = join(args.out, screen.role, id, `${width}-${theme}.jpg`);
       const rec = { role: screen.role, id, path: screen.path, width, height: device.height, theme, file: relative(args.out, file) };
       const { ctx } = await newDeskContext(browser, { device, theme, lang: "en", state: states[screen.role] });
+      let box = null;
       try {
         const page = await ctx.newPage();
+        box = attachCollectors(page);
         const res = await settle(page, base + screen.path);
+        Object.assign(rec, lastSettle.get(page) || {});
         rec.status = res?.status() ?? 0;
         rec.finalUrl = page.url().replace(base, "");
         rec.stepErrors = await runCompareSteps(page, screen.steps);
         await page.waitForTimeout(300);
         const audit = await page.evaluate(auditInPage, { minTap: 44, errorText: ERROR_TEXT.source, lang: "en", tag: null, rtl: false });
         rec.problems = screenProblems({ ...rec, checks: audit.checks });
+        // What is on screen at capture: skeletons still up, the tab bar, and whether the desk has content.
+        Object.assign(
+          rec,
+          await page.evaluate(() => {
+            const vis = (el) => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== "hidden";
+            const main = document.querySelector("main") || document.body;
+            return {
+              skeletonAtCapture: [...document.querySelectorAll(".animate-pulse,[data-ke*='skeleton'],[aria-busy='true']")].filter(vis).length,
+              tabs: [...document.querySelectorAll("[data-ke='app-tab']")].filter(vis).map((el) => (el.textContent || "").trim()),
+              mainTextLength: (main.innerText || "").trim().length,
+              markers: ["today-tiles", "staff-centre", "centre-switcher", "app-menu", "attention-list"].filter((ke) => {
+                const el = document.querySelector(`[data-ke='${ke}']`);
+                return Boolean(el && vis(el));
+              }),
+            };
+          }),
+        );
         if (screen.viewportOnly) {
           // Overlays and maps: what the viewport shows, not the page behind them.
           mkdirSync(dirname(file), { recursive: true });
@@ -544,6 +585,8 @@ async function runCompare(browser, specFile) {
       } catch (err) {
         rec.error = String(err?.message || err).split("\n")[0].slice(0, 200);
       }
+      rec.consoleErrors = box ? [...box.consoleErrors] : [];
+      rec.failedRequests = box ? [...box.failedRequests] : [];
       await ctx.close();
       records.push(rec);
       console.log(`[desk-screens] compare ${records.length}/${tasks.length} ${rec.role} ${rec.id} ${width} ${theme}${rec.error ? ` ERROR ${rec.error}` : ""}`);

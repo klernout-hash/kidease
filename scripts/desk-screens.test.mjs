@@ -297,6 +297,10 @@ test("compare spec for PR #1215 lists every requested screen and width", async (
   const pairs = pairRecords([{ role: "guest", id: "home", width: 390, theme: "light" }], [{ role: "guest", id: "home", width: 390, theme: "light" }, { role: "guest", id: "fr", width: 390, theme: "dark" }]);
   assert.equal(pairs.length, 2);
   assert.equal(pairs.find((p) => p.key === "guest/fr/390-dark").before, null);
+  const { compareSummary } = await import("./desk-screens-compare.mjs");
+  const sum = compareSummary([{ key: "k", before: { role: "daycare", ttcMs: 1000 }, after: { role: "daycare", ttcMs: 4000, skeletonAtCapture: 1 } }]);
+  assert.equal(sum.slower.length, 1);
+  assert.equal(sum.stuckAfter.length, 1);
   const { validPrefix, KEEP_ALWAYS } = await import("./desk-screens-publish.mjs");
   assert.equal(validPrefix("compare/ui-1215/2865dfc"), "compare/ui-1215/2865dfc");
   assert.throws(() => validPrefix("compare/../main"));

@@ -7,7 +7,7 @@
  * Writes one JPEG per screen × width × theme (BEFORE left, AFTER right, labelled)
  * and index.md listing them with status and any step errors.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 function arg(name, fallback = "") {
@@ -63,17 +63,71 @@ async function sideBySide(sharp, pair, file, { beforeLabel, afterLabel }) {
     .toFile(file);
 }
 
+const median = (xs) => {
+  const v = xs.filter((x) => Number.isFinite(x)).sort((m, n) => m - n);
+  return v.length ? v[Math.floor(v.length / 2)] : null;
+};
+
+/** Settle-time and render summary for the top of index.md. */
+export function compareSummary(pairs) {
+  const roles = [...new Set(pairs.map((p) => (p.after ?? p.before).role))];
+  const perRole = roles.map((role) => {
+    const rows = pairs.filter((p) => (p.after ?? p.before).role === role);
+    return { role, before: median(rows.map((p) => p.before?.ttcMs)), after: median(rows.map((p) => p.after?.ttcMs)), n: rows.length };
+  });
+  const slower = pairs.filter((p) => p.before?.ttcMs != null && p.after?.ttcMs != null && p.after.ttcMs - p.before.ttcMs > 1000);
+  const stuck = (side) => pairs.filter((p) => p[side] && (p[side].skeletonAtCapture > 0 || p[side].skeletonCleared === false));
+  return {
+    overall: { before: median(pairs.map((p) => p.before?.ttcMs)), after: median(pairs.map((p) => p.after?.ttcMs)) },
+    perRole,
+    slower,
+    stuckBefore: stuck("before"),
+    stuckAfter: stuck("after"),
+  };
+}
+
 export function indexMarkdown({ title, beforeLabel, afterLabel, pairs }) {
   const lines = [`# ${title}`, "", `BEFORE (left): ${beforeLabel}  `, `AFTER (right): ${afterLabel}`, "", "Loopback preview builds with the e2e role fixture. No production host.", ""];
-  lines.push("| Desk | Screen | Width | Theme | Side-by-side | BEFORE | AFTER | Notes |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
+  const sum = compareSummary(pairs);
+  const ms = (x) => (x == null ? "–" : `${(x / 1000).toFixed(1)} s`);
+  const label = (p) => {
+    const r = p.after ?? p.before;
+    return `${r.role} \`${r.path}\`${r.id && r.id !== r.path ? ` (${r.id})` : ""} ${r.width} ${r.theme}`;
+  };
+  lines.push("## Time to content", "", "Time from navigation to the last loading skeleton clearing (cap 12 s on /provider and /parent, 6 s elsewhere). Median per desk.", "");
+  lines.push("| Desk | Screens | BEFORE | AFTER |", "| --- | --- | --- | --- |");
+  lines.push(`| all | ${pairs.length} | ${ms(sum.overall.before)} | ${ms(sum.overall.after)} |`);
+  for (const r of sum.perRole) lines.push(`| ${r.role} | ${r.n} | ${ms(r.before)} | ${ms(r.after)} |`);
+  lines.push("", `AFTER more than 1 s slower than BEFORE: ${sum.slower.length}`, "");
+  for (const p of sum.slower) lines.push(`- ${label(p)}: ${ms(p.before.ttcMs)} → ${ms(p.after.ttcMs)}`);
+  lines.push("", `Skeleton still on screen at capture: BEFORE ${sum.stuckBefore.length}, AFTER ${sum.stuckAfter.length}`, "");
+  for (const p of sum.stuckBefore) lines.push(`- BEFORE ${label(p)} (${p.before.skeletonAtCapture} skeletons)`);
+  for (const p of sum.stuckAfter) lines.push(`- AFTER ${label(p)} (${p.after.skeletonAtCapture} skeletons)`);
+  lines.push("");
+  lines.push("## Screens", "");
+  lines.push("| Desk | Screen | Width | Theme | Side-by-side | Status B / A | Time to content B / A | Skeletons B / A | Console errors B / A | Failed requests B / A | Tabs (AFTER) | Notes |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const p of pairs) {
     const r = p.after ?? p.before;
     const st = (x) => (x ? `${x.status ?? "?"}${x.finalUrl && x.finalUrl !== x.path ? ` → ${x.finalUrl}` : ""}${x.error ? " error" : ""}` : "missing");
+    const n = (x, k) => (x ? (Array.isArray(x[k]) ? x[k].length : (x[k] ?? "–")) : "–");
     const notes = [...(p.before?.stepErrors ?? []).map((e) => `before: ${e}`), ...(p.after?.stepErrors ?? []).map((e) => `after: ${e}`), p.before?.error && `before: ${p.before.error}`, p.after?.error && `after: ${p.after.error}`]
       .filter(Boolean)
       .join("; ")
       .replace(/\|/g, "/");
-    lines.push(`| ${r.role} | \`${r.path}\`${r.id !== r.path ? ` (${r.id})` : ""} | ${r.width} | ${r.theme} | [view](${p.file}) | ${st(p.before)} | ${st(p.after)} | ${notes} |`);
+    lines.push(
+      `| ${r.role} | \`${r.path}\`${r.id !== r.path ? ` (${r.id})` : ""} | ${r.width} | ${r.theme} | [view](${p.file}) | ${st(p.before)} / ${st(p.after)} | ${ms(p.before?.ttcMs)} / ${ms(p.after?.ttcMs)} | ${n(p.before, "skeletonAtCapture")} / ${n(p.after, "skeletonAtCapture")} | ${n(p.before, "consoleErrors")} / ${n(p.after, "consoleErrors")} | ${n(p.before, "failedRequests")} / ${n(p.after, "failedRequests")} | ${(p.after?.tabs ?? []).join(" · ")} | ${notes} |`,
+    );
+  }
+  lines.push("", "## Console errors and failed requests", "");
+  for (const p of pairs) {
+    const items = [];
+    for (const side of ["before", "after"]) {
+      for (const e of p[side]?.consoleErrors ?? []) items.push(`${side.toUpperCase()} console: ${e}`);
+      for (const e of p[side]?.failedRequests ?? []) items.push(`${side.toUpperCase()} request: ${e}`);
+    }
+    if (!items.length) continue;
+    lines.push(`- **${label(p)}**`);
+    for (const i of [...new Set(items)]) lines.push(`  - ${i.replace(/\|/g, "/")}`);
   }
   return `${lines.join("\n")}\n`;
 }
@@ -93,6 +147,9 @@ async function main() {
     await sideBySide(sharp, p, join(out, p.file), { beforeLabel, afterLabel });
   }
   writeFileSync(join(out, "index.md"), indexMarkdown({ title, beforeLabel, afterLabel, pairs }));
+  // Raw per-side records (timings, console errors, failed requests) next to the images.
+  copyFileSync(join(beforeDir, "compare.json"), join(out, "before.json"));
+  copyFileSync(join(afterDir, "compare.json"), join(out, "after.json"));
   console.log(`[desk-screens-compare] ${pairs.length} side-by-sides in ${out}`);
 }
 
