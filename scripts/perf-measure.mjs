@@ -46,7 +46,7 @@ const OBSERVERS = `
     if (prev && e.startTime - prev < 1000 && e.startTime - first < 5000) win += e.value; else { win = e.value; first = e.startTime; }
     prev = e.startTime;
     m.cls = Math.max(m.cls, win);
-    m.shifts.push({ at: Math.round(e.startTime), value: Math.round(e.value * 1000) / 1000, sources: (e.sources || []).map((s) => describe(s.node)).filter(Boolean).slice(0, 3) });
+    m.shifts.push({ at: Math.round(e.startTime), value: Math.round(e.value * 1000) / 1000, sources: (e.sources || []).map((s) => describe(s.node) + (s.previousRect && s.currentRect ? ' y ' + Math.round(s.previousRect.y) + '->' + Math.round(s.currentRect.y) + ' h ' + Math.round(s.previousRect.height) + '->' + Math.round(s.currentRect.height) : '')).filter(Boolean).slice(0, 3) });
   });
   on('paint', (e) => { if (e.name === 'first-contentful-paint') m.fcp = e.startTime; });
   on('longtask', (e) => { m.long.push([e.startTime, e.duration]); m.lastLong = e.startTime + e.duration; });
@@ -210,7 +210,9 @@ async function measure(browser, base, page, storage, profile) {
   const raw = await tab.evaluate(() => {
     const m = window.__kePerf || { long: [], shifts: [] };
     const tbt = (m.long || []).filter(([start]) => start >= (m.fcp || 0)).reduce((sum, [, d]) => sum + Math.max(0, d - 50), 0);
-    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, longest: (m.long || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 5).map(([at, d]) => `${Math.round(d)}ms@${Math.round(at)}`), shifts: m.shifts || [] };
+    const matches = document.querySelector('[data-ke=parent-home-matches]');
+    const probe = matches ? `matches h=${Math.round(matches.getBoundingClientRect().height)} ${(matches.textContent || '').trim().slice(0, 80)}` : '';
+    return { probe, lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, longest: (m.long || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 5).map(([at, d]) => `${Math.round(d)}ms@${Math.round(at)}`), shifts: m.shifts || [] };
   });
   await context.close();
   return { status: res?.status() || 0, ...raw, cpu, hydration };
@@ -277,10 +279,12 @@ try {
       cpu: samples[0].cpu,
       longest: samples[0].longest,
       hydration: samples.flatMap((x) => x.hydration || []).slice(0, 5),
+      probes: samples.map((x) => x.probe).filter(Boolean),
       runs: samples.length,
     };
     results.push(row);
     console.log(`[perf:${label}] ${row.id} LCP ${row.lcp} · INP ${row.inp} · CLS ${row.cls} · TBT ${row.tbt} · FCP ${row.fcp} (LCP: ${row.lcpElement}) runs=${JSON.stringify(row.samples)}`);
+    for (const p of row.probes || []) console.log(`[perf:${label}]   probe: ${p}`);
     for (const h of row.hydration || []) console.log(`[perf:${label}]   hydration error: ${h}`);
     if (row.cpu?.original) {
       console.log(`[perf:${label}]   by original file (ms): ${row.cpu.original.files.map(([k, v]) => `${k}=${v}`).join(", ")}`);
