@@ -121,6 +121,9 @@ export function renderParentHomeFixture({
     "@/components/status-badge": {
       StatusBadge: ({ status }) => createElement("span", null, status),
     },
+    "@/components/explore-age-tiles": {
+      ExploreAgeTiles: () => createElement("div", { "data-ke": "explore-age-tiles" }),
+    },
   });
   const { ParentHomeCareContent } = component("src/components/parent-home-care.tsx", {
     ...common,

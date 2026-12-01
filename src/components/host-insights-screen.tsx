@@ -48,7 +48,7 @@ export function HostInsightsScreen({ initial }: { initial?: HostInsights | null 
   const noReviews = data?.ok && !headline && !hasWritten;
 
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-10 pt-4" data-ke="host-insights">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="host-insights">
       <div className="flex items-center gap-2">
         <HistoryBack fallbackHref="/menu" fallbackLabel={t("navMenu")} fallbackAria={t("backToMenu")} marker="insights-back" />
         <h1 className="font-display text-2xl">{t("insightsTitle")}</h1>

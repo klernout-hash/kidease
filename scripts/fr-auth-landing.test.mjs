@@ -11,7 +11,7 @@ const read = (path) => readFileSync(join(root, path), "utf8");
 
 test("French sign-in lands on the French desk, even when next is the English default", () => {
   assert.equal(destinationAfterSignIn({ role: "parent", next: "/parent", locale: "fr" }), "/fr/parent");
-  assert.equal(destinationAfterSignIn({ role: "parent", locale: "fr" }), "/fr/parent");
+  assert.equal(destinationAfterSignIn({ role: "parent", locale: "fr" }), "/fr");
   assert.equal(destinationAfterSignIn({ role: "provider", next: "/provider", locale: "fr" }), "/fr/provider");
   assert.equal(destinationAfterSignIn({ role: "parent", next: "/fr/parent", locale: "fr" }), "/fr/parent");
   assert.equal(

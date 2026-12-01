@@ -19,8 +19,10 @@ import {
 } from "@/lib/daily-care";
 import { dailyLogsEnabled } from "@/lib/features";
 import { nid } from "@/lib/utils";
+import { INVOICE_READ_MODEL_SQL } from "@/lib/invoice-read-model";
+import { careMonthBill, type CareMonthBill, type CareMonthBillRow } from "@/lib/care-month-bill";
 import { listAccessibleDaycareIds, loadCentreRole } from "./centre-access";
-import { insertCareStatusMessage, loadEnrolledBooking } from "./daily-care";
+import { insertCareStatusMessage, loadEnrolledBooking, requireEnrolledBooking } from "./daily-care";
 import {
   canWriteDayNote,
   dayNoteReady,
@@ -420,11 +422,17 @@ export const listCareOps = createServerFn({ method: "POST" })
                select id from bookings
                where user_id = $2 and status in ('accepted', 'active')
              )
-             or child_name in (
-               select coalesce(ch.name, b.parent_name, 'Child')
-               from bookings b
-               left join children ch on ch.id = b.child_id
-               where b.user_id = $2 and b.status in ('accepted', 'active')
+             or (
+               (daycare_id, child_name) in (
+                 select b.daycare_id, coalesce(ch.name, b.parent_name, 'Child')
+                 from bookings b
+                 left join children ch on ch.id = b.child_id
+                 where b.user_id = $2 and b.status in ('accepted', 'active')
+               )
+               and (
+                 booking_id is null
+                 or booking_id in (select id from bookings where user_id = $2)
+               )
              )
            )
            ${data.daycareId ? "and daycare_id = $3" : ""}`,
@@ -770,6 +778,8 @@ export type LicensedMonthChild = {
   parentUserId: string | null;
   days: Array<{ day: string; status: string }>;
   split: CareSplitRow | null;
+  /** The sent bill for this child and month, from the same invoices rows as Pay (P1-6). */
+  bill: CareMonthBill | null;
 };
 
 export const getLicensedMonth = createServerFn({ method: "POST" })
@@ -871,6 +881,19 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
           )
         )
     `.catch(() => []);
+    const { familyScopeFor } = await import("./coparent");
+    const { daycareIdsForArea } = await import("./centre-access");
+    const homeId = (await familyScopeFor(context.userId)).dataUserId;
+    const billingCentres = await daycareIdsForArea(sql, context.userId, "bills", "view");
+    const billRows = kids.length
+      ? await sql.query<CareMonthBillRow>(
+          `select id, booking_id, period, status, settlement_status, read_amount_cents as amount_cents, total, currency, created_at
+           from ${INVOICE_READ_MODEL_SQL} i
+           where booking_id = any($1::text[]) and period = $2 and status <> 'draft'
+             and (parent_user_id = $3 or daycare_id = any($4::text[]))`,
+          [kids.map((kid) => kid.booking_id), month, homeId, billingCentres],
+        ).catch(() => [] as CareMonthBillRow[])
+      : [];
     const children: LicensedMonthChild[] = kids.map((kid) => {
       const splitHit = splitRows.find((s) => s.booking_id === kid.booking_id);
       const kind = splitHit && isProgramKind(splitHit.program_kind) ? splitHit.program_kind : null;
@@ -898,6 +921,7 @@ export const getLicensedMonth = createServerFn({ method: "POST" })
                 programLabel: splitHit.program_label || "",
               }
             : null,
+        bill: careMonthBill(billRows, kid.booking_id, month),
       };
     });
     return { month, children };
@@ -927,19 +951,20 @@ export const assignChildRoom = createServerFn({ method: "POST" })
       limit 1
     `;
     if (!room[0]) throw new Error("Unknown room");
-    await loadEnrolledBooking(sql, {
+    const booking = await loadEnrolledBooking(sql, {
       daycareId,
       bookingId: data.bookingId,
       parentUserId: null,
-    }).catch(() => null);
+    });
     const id = nid("cra");
     await sql`
       insert into care_child_room_assignments (
         id, daycare_id, room_id, booking_id, child_name, parent_user_id, assigned_by
       )
       values (
-        ${id}, ${daycareId}, ${roomId}, ${data.bookingId ?? null}, ${childName},
-        ${data.parentUserId ?? null}, ${context.userId}
+        ${id}, ${daycareId}, ${roomId}, ${booking ? booking.id : null},
+        ${booking ? booking.child_name : childName},
+        ${booking ? booking.user_id : null}, ${context.userId}
       )
       on conflict (daycare_id, child_name)
       do update set
@@ -1034,7 +1059,7 @@ export const saveCareMedication = createServerFn({ method: "POST" })
       bookingId: data.bookingId,
       parentUserId: staffOk ? null : context.userId,
     });
-    if (!staffOk && !booking) throw new Error("Not allowed");
+    if (!booking) throw new Error(staffOk ? "Daily care is for enrolled children" : "Not allowed");
     const day = data.startDay && /^\d{4}-\d{2}-\d{2}$/.test(data.startDay) ? data.startDay : todayYmd();
     const endDay = data.endDay && /^\d{4}-\d{2}-\d{2}$/.test(data.endDay) ? data.endDay : null;
     const id = nid("md");
@@ -1044,10 +1069,8 @@ export const saveCareMedication = createServerFn({ method: "POST" })
         name, dosage, instructions, schedule_times, start_day, end_day, created_by
       )
       values (
-        ${id}, ${daycareId}, ${booking ? booking.id : null},
-        ${booking ? booking.conversation_id : (data.conversationId ?? null)},
-        ${booking ? booking.child_name : childName},
-        ${booking ? booking.user_id : (data.parentUserId ?? null)},
+        ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id},
+        ${booking.child_name}, ${booking.user_id},
         ${name}, ${dosage}, ${String(data.instructions || "").trim().slice(0, 1000)},
         ${serializeScheduleTimes(times)}::jsonb, ${day}, ${endDay}, ${context.userId}
       )
@@ -1119,7 +1142,7 @@ export const logCareMedicationDose = createServerFn({ method: "POST" })
     const centre = await sql<{ name: string }>`select name from daycares where id = ${med[0].daycare_id} limit 1`;
     const daycareName = centre[0]?.name || "the centre";
     await insertCareStatusMessage({
-      conversationId: med[0].conversation_id,
+      conversationId: med[0].booking_id ? med[0].conversation_id : null,
       daycareId: med[0].daycare_id,
       daycareName,
       parentUserId: med[0].parent_user_id,
@@ -1155,17 +1178,16 @@ export const submitCareIncident = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const daycareId = String(data.daycareId || "").trim();
-    const childName = String(data.childName || "").trim();
     const description = String(data.description || "").replace(/\s+/g, " ").trim().slice(0, 4000);
-    if (!daycareId || !childName) throw new Error("Pick a child");
+    if (!daycareId) throw new Error("Pick a child");
     if (!incidentPostReady({ kind: data.kind, description })) throw new Error("Add what happened");
     const sql = await requireStaffWrite(context.userId, daycareId);
     await ensureCareOpsTables(sql);
-    await loadEnrolledBooking(sql, {
+    const booking = await requireEnrolledBooking(sql, {
       daycareId,
       bookingId: data.bookingId,
       parentUserId: null,
-    }).catch(() => null);
+    });
     const day = data.day && /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : todayYmd();
     const occurredAt = data.occurredAt && !Number.isNaN(Date.parse(data.occurredAt)) ? data.occurredAt : new Date().toISOString();
     const authorName = await actorName(context.userId);
@@ -1177,8 +1199,8 @@ export const submitCareIncident = createServerFn({ method: "POST" })
         author_user_id, author_name, parent_notified_at
       )
       values (
-        ${id}, ${daycareId}, ${data.bookingId ?? null}, ${data.conversationId ?? null},
-        ${childName}, ${data.parentUserId ?? null}, ${day}, ${occurredAt},
+        ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id},
+        ${booking.child_name}, ${booking.user_id}, ${day}, ${occurredAt},
         ${String(data.location || "").trim().slice(0, 120)}, ${data.kind}, ${description},
         ${String(data.actionTaken || "").trim().slice(0, 2000)}, ${Boolean(data.firstAid)},
         ${context.userId}, ${authorName}, ${null}
@@ -1187,13 +1209,13 @@ export const submitCareIncident = createServerFn({ method: "POST" })
     const centre = await sql<{ name: string }>`select name from daycares where id = ${daycareId} limit 1`;
     const daycareName = centre[0]?.name || "the centre";
     const noted = await insertCareStatusMessage({
-      conversationId: data.conversationId ?? null,
+      conversationId: booking.conversation_id,
       daycareId,
       daycareName,
-      parentUserId: data.parentUserId ?? null,
+      parentUserId: booking.user_id,
       body: careStatusBody({
         kind: "incident",
-        childName,
+        childName: booking.child_name,
         daycareName,
         incidentKind: data.kind,
       }),

@@ -16,6 +16,7 @@ import {
   isCloudflareAccessPath,
   parseDeskQuery,
   readRememberedRole,
+  pathnameOfDest,
   postLoginDestKind,
   resolvePostLoginPath,
   sanitizePostLoginNext,
@@ -176,7 +177,8 @@ export async function shouldOpenTwoFactorPage(
 
 export function assignPostAuthDest(dest: string): void {
   if (typeof window === "undefined") return;
-  let url = sanitizePostLoginNext(dest) ?? resolvePostLoginPath({ next: dest });
+  const opened = pathnameOfDest(dest);
+  let url = sanitizePostLoginNext(dest) ?? (opened === "/" || opened === "/fr" ? opened : resolvePostLoginPath({ next: dest }));
   if (nativeShellHidesAdminNow() && isAccessProtectedPath(url)) {
     const params = new URLSearchParams(window.location.search);
     const role = params.get("role");

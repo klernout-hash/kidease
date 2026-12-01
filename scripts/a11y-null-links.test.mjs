@@ -11,8 +11,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 test("subtle text clears 4.5 to 1 on the light page", () => {
   const css = readFileSync(join(root, "src/styles.css"), "utf8");
-  assert.match(css, /--color-subtle: #514c46;/);
-  assert.ok(contrastRatio("#514c46", "#f7f7f8") >= 4.5);
+  assert.match(css, /--color-subtle: #5c6784;/);
+  assert.ok(contrastRatio("#5c6784", "#f6f8fd") >= 4.5);
   assert.doesNotMatch(css.split("data-theme")[0], /--color-subtle: #8a847a/);
 });
 

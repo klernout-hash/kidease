@@ -32,7 +32,8 @@ test("website rails share the Recently Viewed footprint while search stays respo
 
 test("app search stays full width while tablet rails keep the shared card track", () => {
   const css = src("src/styles.css");
-  assert.match(css, /html\[data-channel="app"\] \.ke-rail--visual \{[^}]*grid-template-columns: repeat\(auto-fill, var\(--ke-card-w\)\);/);
+  assert.match(css, /html\[data-channel="app"\] \.ke-rail--visual \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /html\[data-channel="app"\] \.ke-rail--visual \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(css, /html\[data-channel="app"\] \.ke-app-search \.ke-listings-narrow \{[\s\S]*grid-template-columns: 1fr;/);
 });
 

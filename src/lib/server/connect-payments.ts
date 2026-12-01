@@ -54,6 +54,7 @@ import {
   type BillPaymentState,
 } from "@/lib/payment-state";
 import { runConnectOnboarding } from "@/lib/connect-onboarding";
+import { stripeEventMayChangeCentre, stripeEventMayChangePlatform } from "@/lib/server/stripe-event-mode";
 import {
   listAllStripePages,
   planBillRetry,
@@ -1005,50 +1006,77 @@ export async function queueMonthlyFeeTax(billId: string): Promise<{ ok: boolean;
   return { ok: true };
 }
 
+/** Centres whose rows this verified event may change, by the Stripe mode each centre is charged in. */
+async function centresInEventMode(
+  sql: Sql,
+  rows: Array<{ daycare_id: string | null }>,
+  livemode: boolean | null,
+): Promise<string[]> {
+  const allowed: string[] = [];
+  for (const id of new Set(rows.map((row) => row.daycare_id).filter((id): id is string => Boolean(id)))) {
+    if (await stripeEventMayChangeCentre(sql, id, livemode)) allowed.push(id);
+  }
+  return allowed;
+}
+
 export async function applyConnectSideEffect(
   type: string,
   object: Record<string, unknown> | null,
-  eventAccount?: string | null,
+  eventAccount: string | null,
+  /** The verified webhook mode. Null changes nothing. */
+  livemode: boolean | null,
 ): Promise<ConnectEventAction> {
   const action = classifyConnectEvent(type, object, eventAccount);
   if (action.kind === "ignore" || action.kind === "bill") return action;
   const sql = await getSql();
-  if (action.kind === "account") {
-    await sql`
-      update stripe_accounts set
-        charges_enabled = ${action.chargesEnabled ? 1 : 0},
-        payouts_enabled = ${action.payoutsEnabled ? 1 : 0},
-        details_submitted = ${action.detailsSubmitted ? 1 : 0},
-        updated_at = now()
-      where stripe_account_id = ${action.accountId}
-    `.catch(() => undefined);
+  if (action.kind === "account" || action.kind === "deauthorized") {
+    const linked = await sql<{ daycare_id: string | null }>`
+      select daycare_id from stripe_accounts where stripe_account_id = ${action.accountId}
+    `.catch(() => [] as { daycare_id: string | null }[]);
+    const centres = await centresInEventMode(sql, linked, livemode);
+    if (centres.length && action.kind === "account") {
+      await sql`
+        update stripe_accounts set
+          charges_enabled = ${action.chargesEnabled ? 1 : 0},
+          payouts_enabled = ${action.payoutsEnabled ? 1 : 0},
+          details_submitted = ${action.detailsSubmitted ? 1 : 0},
+          updated_at = now()
+        where stripe_account_id = ${action.accountId} and daycare_id = any(${centres}::text[])
+      `.catch(() => undefined);
+    }
+    if (centres.length && action.kind === "deauthorized") {
+      // The daycare disconnected KidEase. Stop routing charges to that account.
+      await sql`
+        update stripe_accounts set
+          charges_enabled = 0,
+          payouts_enabled = 0,
+          updated_at = now()
+        where stripe_account_id = ${action.accountId} and daycare_id = any(${centres}::text[])
+      `.catch(() => undefined);
+    }
   }
-  if (action.kind === "payout") {
-    await sql`
-      update payouts set
-        status = 'paid',
-        stripe_payout_id = ${action.payoutId},
-        paid_at = coalesce(paid_at, now())
-      where stripe_payout_id = ${action.payoutId}
-    `.catch(() => undefined);
+  if (action.kind === "payout" || action.kind === "payout_failed") {
+    const linked = await sql<{ daycare_id: string | null }>`
+      select daycare_id from payouts where stripe_payout_id = ${action.payoutId}
+    `.catch(() => [] as { daycare_id: string | null }[]);
+    const centres = await centresInEventMode(sql, linked, livemode);
+    if (centres.length && action.kind === "payout") {
+      await sql`
+        update payouts set
+          status = 'paid',
+          stripe_payout_id = ${action.payoutId},
+          paid_at = coalesce(paid_at, now())
+        where stripe_payout_id = ${action.payoutId} and daycare_id = any(${centres}::text[])
+      `.catch(() => undefined);
+    }
+    if (centres.length && action.kind === "payout_failed") {
+      await sql`
+        update payouts set status = 'failed'
+        where stripe_payout_id = ${action.payoutId} and status <> 'paid' and daycare_id = any(${centres}::text[])
+      `.catch(() => undefined);
+    }
   }
-  if (action.kind === "payout_failed") {
-    await sql`
-      update payouts set status = 'failed'
-      where stripe_payout_id = ${action.payoutId} and status <> 'paid'
-    `.catch(() => undefined);
-  }
-  if (action.kind === "deauthorized") {
-    // The daycare disconnected KidEase. Stop routing charges to that account.
-    await sql`
-      update stripe_accounts set
-        charges_enabled = 0,
-        payouts_enabled = 0,
-        updated_at = now()
-      where stripe_account_id = ${action.accountId}
-    `.catch(() => undefined);
-  }
-  if (action.kind === "fee_tax") {
+  if (action.kind === "fee_tax" && stripeEventMayChangePlatform(livemode)) {
     await sql`
       update daycare_fee_invoices set status = ${action.status}
       where stripe_invoice_id = ${action.invoiceId}
@@ -1060,12 +1088,18 @@ export async function applyConnectSideEffect(
 /**
  * mandate.updated (bank debit (PAD) mandates). Upserts payment_mandates and,
  * when the mandate on the parent's default method goes inactive, turns
- * automatic pay off and tells the parent. The secret follows the event's
- * livemode; live reads still need KIDEASE_CONNECT_LIVE=1.
+ * automatic pay off and tells the parent. The secret follows the verified
+ * webhook mode; live reads still need KIDEASE_CONNECT_LIVE=1.
  */
-export async function applyMandateEvent(object: unknown): Promise<{ ok: true; mandateId: string | null; status: string | null; clearedAutopay: boolean }> {
-  const row = shapeMandateRow(object);
-  if (!row) return { ok: true, mandateId: null, status: null, clearedAutopay: false };
+export async function applyMandateEvent(
+  object: unknown,
+  livemode: boolean | null,
+): Promise<{ ok: true; mandateId: string | null; status: string | null; clearedAutopay: boolean }> {
+  const shaped = shapeMandateRow(object);
+  if (!shaped || typeof livemode !== "boolean" || shaped.livemode !== livemode) {
+    return { ok: true, mandateId: null, status: null, clearedAutopay: false };
+  }
+  const row = { ...shaped, livemode };
   const sql = await getSql();
   const mode: PaymentStripeMode = row.livemode ? "live" : "test";
   const creds = mode === "live" && !connectLiveEnabled() ? null : stripeCredentialsForMode(mode, process.env);
@@ -1102,6 +1136,7 @@ export async function applyMandateEvent(object: unknown): Promise<{ ok: true; ma
       type = excluded.type,
       livemode = excluded.livemode,
       updated_at = now()
+    where payment_mandates.livemode = excluded.livemode
   `;
   const plan = planMandateEvent(object, { defaultPaymentMethodId });
   if (!plan?.clearAutopay || !userId) return { ok: true, mandateId: row.mandateId, status: row.status, clearedAutopay: false };

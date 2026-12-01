@@ -28,7 +28,7 @@ export function EarningsDetailsScreen({ desk }: { desk: EarningsResult | null })
 
   if (!desk?.ok) {
     return (
-      <main className="ke-gutter mx-auto w-full max-w-lg pb-10 pt-4" data-ke="earnings-details">
+      <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-details">
         <EarningsHeader title={t("earningsTitle")} back={{ screen: "earnings" }} />
         <div className="mt-6">
           <EmptyState title={t("actionFailed")} action={t("back")} actionTo="/menu" />
@@ -41,7 +41,7 @@ export function EarningsDetailsScreen({ desk }: { desk: EarningsResult | null })
   const lastYear = yearBuckets(desk.byMonth, now.getFullYear() - 1);
 
   return (
-    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-10 pt-4" data-ke="earnings-details">
+    <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-details">
       <EarningsHeader title={t("earningsTitle")} back={{ screen: "earnings" }} />
       <label className="mt-5 block text-sm text-muted" htmlFor="earnings-year">
         {t("earningsMonthlyView")}

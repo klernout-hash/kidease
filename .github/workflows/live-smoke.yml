@@ -1,9 +1,11 @@
 name: Live smoke
 
 # Public production check after a Vercel production deployment succeeds.
-# On failure, rolls production back when VERCEL_TOKEN and VERCEL_PROJECT_ID
-# are set as GitHub Actions secrets. Missing secrets skip the rollback and
-# fail the job. This workflow does not change GitHub or Vercel settings.
+# A Cloudflare bot challenge on the runner is reported as a warning, not a
+# site failure, and never rolls production back. Automatic rollback is OFF:
+# it needs LIVE_SMOKE_AUTO_ROLLBACK=1 (repo variable) plus the VERCEL_TOKEN
+# and VERCEL_PROJECT_ID secrets, and still never runs on a challenge.
+# This workflow does not change GitHub, Vercel or Cloudflare settings.
 on:
   deployment_status:
   workflow_dispatch:
@@ -25,9 +27,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-      - name: Probe www.kidease.ca and roll back on failure
+      - name: Probe www.kidease.ca (challenge-aware; rollback off by default)
         env:
           SMOKE_BASE_URL: https://www.kidease.ca
+          LIVE_SMOKE_AUTO_ROLLBACK: ${{ vars.LIVE_SMOKE_AUTO_ROLLBACK }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
