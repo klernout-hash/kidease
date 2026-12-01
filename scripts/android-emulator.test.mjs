@@ -50,7 +50,8 @@ test("emulator matrix covers sizes, API levels, dark, font, French and RTL", () 
   assert.ok(DEVICES.length >= 18 && DEVICES.length <= 24);
   for (const f of FLAVORS) assert.ok(DEVICES.some((d) => d.flavor === f), `flavour ${f}`);
   for (const d of DEVICES) assert.ok(FLAVORS.includes(d.flavor) && ["google_apis", "default"].includes(d.target), d.id);
-  assert.ok(DEVICES.filter((d) => d.flavor === "amazon" || d.flavor === "huawei").every((d) => d.target === "default" && d.gms === false), "Fire and Huawei profiles run without Google services");
+  assert.ok(DEVICES.filter((d) => d.flavor === "amazon" || d.flavor === "huawei").every((d) => d.gms === false && (d.target === "default" || d.disableGms)), "Fire and Huawei profiles run without Google services");
+  assert.ok(DEVICES.some((d) => d.flavor === "amazon" && d.target === "default") && DEVICES.some((d) => d.flavor === "huawei" && d.target === "default"), "one pure AOSP image per no-GMS store");
   assert.ok(DEVICES.filter((d) => d.flavor === "amazon").some((d) => d.wm?.density === 189), "Fire HD 8 density");
   assert.equal(new Set(DEVICES.map((d) => d.id)).size, DEVICES.length);
   for (const api of [28, 31, 34, 35]) assert.ok(DEVICES.some((d) => d.api === api), `api ${api}`);

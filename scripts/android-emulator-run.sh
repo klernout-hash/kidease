@@ -8,9 +8,9 @@ cfg="$(node -e '
   import("./scripts/android-emulator-lib.mjs").then(({ DEVICES }) => {
     const d = DEVICES.find((x) => x.id === process.env.DEVICE_ID);
     if (!d) { console.error("unknown device " + process.env.DEVICE_ID); process.exit(1); }
-    console.log([d.wm?.size || "", d.wm?.density || "", d.dark ? 1 : 0, d.fontScale || "", d.locale || "", d.api].join("|"));
+    console.log([d.wm?.size || "", d.wm?.density || "", d.dark ? 1 : 0, d.fontScale || "", d.locale || "", d.api, d.disableGms ? 1 : 0].join("|"));
   });')" || exit 0
-IFS='|' read -r WM_SIZE WM_DENSITY DARK FONT LOCALE API <<<"$cfg"
+IFS='|' read -r WM_SIZE WM_DENSITY DARK FONT LOCALE API NO_GMS <<<"$cfg"
 echo "profile ${DEVICE_ID}: size=${WM_SIZE:-stock} density=${WM_DENSITY:-stock} dark=${DARK} font=${FONT:-1} locale=${LOCALE:-en-US} api=${API}"
 
 wait_boot() {
@@ -37,6 +37,12 @@ if [ -n "${LOCALE}" ]; then
   else
     echo "adb root unavailable; per-app locale after install"
   fi
+fi
+if [ "${NO_GMS}" = "1" ]; then
+  # Fire OS / HarmonyOS stand-in: switch Google Play services off on the Google APIs image.
+  adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device
+  adb shell pm disable-user --user 0 com.google.android.gms || adb shell pm disable com.google.android.gms || true
+  echo "gms: $(adb shell pm list packages -d | grep -c com.google.android.gms) disabled"
 fi
 if [ -n "${WM_SIZE}" ]; then adb shell wm size "${WM_SIZE}"; fi
 if [ -n "${WM_DENSITY}" ]; then adb shell wm density "${WM_DENSITY}"; fi

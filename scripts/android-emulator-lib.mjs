@@ -39,18 +39,20 @@ const PLAY = [
 ].map((d) => ({ flavor: "play", target: "google_apis", gms: true, ...d }));
 
 const OTHER_STORES = [
-  // Amazon: Fire OS 8 is Android 11 (API 30) with no Google services.
-  { flavor: "amazon", id: "amazon-fire-hd8-api30", label: "Fire HD 8 size 800x1280 @189dpi, no GMS", api: 30, profile: "medium_tablet", target: "default", wm: { size: "800x1280", density: 189 } },
-  { flavor: "amazon", id: "amazon-fire-hd10-api30", label: "Fire HD 10 size 1200x1920 @224dpi, no GMS", api: 30, profile: "medium_tablet", target: "default", wm: { size: "1200x1920", density: 224 } },
-  { flavor: "amazon", id: "amazon-fire-phone-api30", label: "Fire-like phone 1080x1920 @420dpi, no GMS", api: 30, profile: "pixel_4a", target: "default", wm: { size: "1080x1920", density: 420 } },
+  // Amazon: Fire OS 8 is Android 11 with no Google services and an Amazon-updated WebView.
+  // Fire HD 8 / HD 10: Google APIs image with Play services disabled (modern WebView, no GMS).
+  // Fire-like phone: pure AOSP Android 11 image (no GMS, but its stock WebView is only 83).
+  { flavor: "amazon", id: "amazon-fire-hd8-api34", label: "Fire HD 8 size 800x1280 @189dpi, GMS disabled", api: 34, profile: "medium_tablet", target: "google_apis", disableGms: true, wm: { size: "800x1280", density: 189 } },
+  { flavor: "amazon", id: "amazon-fire-hd10-api34", label: "Fire HD 10 size 1200x1920 @224dpi, GMS disabled", api: 34, profile: "medium_tablet", target: "google_apis", disableGms: true, wm: { size: "1200x1920", density: 224 } },
+  { flavor: "amazon", id: "amazon-fire-phone-aosp30", label: "Fire-like phone 1080x1920, AOSP Android 11 (no GMS, WebView 83)", api: 30, profile: "pixel_4a", target: "default", wm: { size: "1080x1920", density: 420 } },
   // Huawei: AppGallery phones and MatePads ship without Google services.
-  { flavor: "huawei", id: "huawei-phone-api31", label: "Huawei-size phone 1080x2340 @480dpi, no GMS", api: 31, profile: "pixel_4a", target: "default", wm: { size: "1080x2340", density: 480 } },
-  { flavor: "huawei", id: "huawei-matepad-api31", label: "MatePad-size tablet 1600x2560 @320dpi, no GMS", api: 31, profile: "medium_tablet", target: "default", wm: { size: "1600x2560", density: 320 } },
+  { flavor: "huawei", id: "huawei-phone-api34", label: "Huawei-size phone 1080x2340 @480dpi, GMS disabled", api: 34, profile: "pixel_4a", target: "google_apis", disableGms: true, wm: { size: "1080x2340", density: 480 } },
+  { flavor: "huawei", id: "huawei-matepad-aosp31", label: "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)", api: 31, profile: "medium_tablet", target: "default", wm: { size: "1600x2560", density: 320 } },
   // Samsung: Galaxy devices have Google services.
   { flavor: "samsung", id: "samsung-galaxy-s-api34", label: "Galaxy S size 1080x2340 @420dpi", api: 34, profile: "pixel_7", target: "google_apis", wm: { size: "1080x2340", density: 420 } },
   { flavor: "samsung", id: "samsung-z-fold-api34", label: "Galaxy Z Fold unfolded 1812x2176 @420dpi", api: 34, profile: "pixel_fold", target: "google_apis", wm: { size: "1812x2176", density: 420 } },
   { flavor: "samsung", id: "samsung-galaxy-tab-api34", label: "Galaxy Tab size 1600x2560 @320dpi", api: 34, profile: "medium_tablet", target: "google_apis", wm: { size: "1600x2560", density: 320 } },
-].map((d) => ({ gms: d.target !== "default", ...d }));
+].map((d) => ({ gms: d.target !== "default" && !d.disableGms, ...d }));
 
 export const DEVICES = [...PLAY, ...OTHER_STORES];
 
