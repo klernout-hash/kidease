@@ -33,6 +33,8 @@ import {
   isLoopbackUrl,
   keyboardIssues,
   parseBars,
+  statusBarContrast,
+  systemDialogIn,
   parseWebViewBounds,
   parseWebViewVersion,
   parseWmDensity,
@@ -302,6 +304,42 @@ async function screenshot(file) {
   const at = raw.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
   const png = at > 0 ? raw.subarray(at) : raw;
   await sharp(png).resize({ width: 1080, withoutEnlargement: true }).jpeg({ quality: 68, mozjpeg: true }).toFile(file);
+  return png;
+}
+
+/** Contrast of the status bar icons on the captured frame (device px rows 0..statusBottom). */
+async function statusBarOf(png, statusBottom) {
+  if (!png || !statusBottom) return null;
+  try {
+    const img = sharp(png);
+    const meta = await img.metadata();
+    const height = Math.min(statusBottom, meta.height || statusBottom);
+    const { data, info } = await sharp(png).extract({ left: 0, top: 0, width: meta.width, height }).raw().toBuffer({ resolveWithObject: true });
+    return statusBarContrast(data, info);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Close a system "isn't responding" dialog (slow emulators ANR the launcher) so it does not
+ * cover the app. Returns what was dismissed, or "".
+ */
+async function dismissSystemDialogs() {
+  const found = systemDialogIn(sh("dumpsys window | grep -E 'mCurrentFocus'"));
+  if (!found) return "";
+  sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
+  await sleep(800);
+  if (systemDialogIn(sh("dumpsys window | grep -E 'mCurrentFocus'"))) {
+    // "Wait" keeps the stuck process; Back closes the dialog the same way.
+    const xml = sh("uiautomator dump /sdcard/ke-anr.xml >/dev/null 2>&1; cat /sdcard/ke-anr.xml", { timeout: 20000 });
+    const m = xml.match(/text="(?:Wait|Attendre|انتظار)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+    if (m) sh(`input tap ${Math.round((Number(m[1]) + Number(m[3])) / 2)} ${Math.round((Number(m[2]) + Number(m[4])) / 2)}`);
+    else sh("input keyevent 4");
+    await sleep(800);
+  }
+  log(`dismissed system dialog: ${found}`);
+  return found;
 }
 
 // ---------- desks ----------
@@ -418,6 +456,7 @@ async function findField() {
 }
 
 async function keyboardCheck(desk, view, dpr) {
+  await dismissSystemDialogs();
   // The desk's form first, then its tabs, until one has a text field.
   const tried = [];
   let target = null;
@@ -434,6 +473,7 @@ async function keyboardCheck(desk, view, dpr) {
   await sleep(400);
   const x = Math.round(view.left + target.cx * dpr);
   const y = Math.round(view.top + target.cy * dpr);
+  await dismissSystemDialogs();
   sh(`input tap ${x} ${y}`);
   await sleep(2200);
   const ime = sh("dumpsys input_method");
@@ -504,7 +544,9 @@ async function runDesk(desk, ctx) {
     try {
       await navigate(path);
       screen.audit = await evaluate(auditInPage, insetsCss(ctx.view, ctx.bars, ctx.dpr));
-      await screenshot(join(outRoot, desk, `${slug}.jpg`));
+      screen.systemDialog = (await dismissSystemDialogs()) || undefined;
+      const png = await screenshot(join(outRoot, desk, `${slug}.jpg`));
+      screen.statusBar = await statusBarOf(png, ctx.bars.statusBottom);
     } catch (err) {
       screen.error = String(err?.message || err).slice(0, 200);
       try {

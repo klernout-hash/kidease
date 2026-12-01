@@ -134,6 +134,48 @@ export function parseBars(text, screen) {
   return { statusBottom, navTop: navTop === Infinity ? null : navTop, imeTop: imeTop === Infinity ? null : imeTop };
 }
 
+const lum = (r, g, b) => {
+  const f = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * Status bar icon contrast from raw RGB(A) pixels of the status bar strip. Background is the
+ * median colour; the icons are the 2% of pixels furthest from it. WCAG ratio, needs 3:1 (UI).
+ */
+export function statusBarContrast(data, { width, height, channels }) {
+  const rows = [];
+  for (let y = Math.floor(height * 0.15); y < Math.ceil(height * 0.85); y += 1) rows.push(y);
+  const px = [];
+  for (const y of rows) {
+    for (let x = 0; x < width; x += 2) {
+      const i = (y * width + x) * channels;
+      px.push([data[i], data[i + 1], data[i + 2]]);
+    }
+  }
+  if (!px.length) return null;
+  const ls = px.map((p) => lum(...p));
+  const order = ls.map((l, i) => [l, i]).sort((a, b) => a[0] - b[0]);
+  const bgIdx = order[Math.floor(order.length / 2)][1];
+  const bg = px[bgIdx];
+  const bgL = ls[bgIdx];
+  const far = ls.map((l, i) => [Math.abs(l - bgL), i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(1, Math.floor(px.length * 0.02)));
+  const fg = [0, 1, 2].map((k) => far.reduce((n, [, i]) => n + px[i][k], 0) / far.length);
+  const fgL = lum(...fg);
+  const ratio = (Math.max(bgL, fgL) + 0.05) / (Math.min(bgL, fgL) + 0.05);
+  return { bg: hex(bg), fg: hex(fg), ratio: Math.round(ratio * 100) / 100 };
+}
+
+/** "Application Not Responding" / "isn't responding" system dialog in `dumpsys window` focus lines. */
+export function systemDialogIn(text) {
+  const m = String(text || "").match(/mCurrentFocus=Window\{[^}]*?(Application Not Responding|Application Error|isn.t responding)[^}]*\}/i);
+  return m ? m[0].replace(/^mCurrentFocus=/, "").slice(0, 160) : "";
+}
+
 /** Bounds of the first android.webkit.WebView in a `uiautomator dump` (device px). */
 export function parseWebViewBounds(xml) {
   const m = String(xml || "").match(/class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
@@ -206,6 +248,11 @@ export function screenIssues(screen, { desk, device }) {
   if (a.overflowPx > 1) out.push({ kind: "h-overflow", detail: `page is ${a.overflowPx}px wider than the screen: ${a.overflowers.join(", ")}` });
   if (a.statusOverlap?.length) out.push({ kind: "status-bar-overlap", detail: a.statusOverlap.join(", ") });
   if (a.navOverlap?.length) out.push({ kind: "nav-bar-overlap", detail: a.navOverlap.join(", ") });
+  if (a.clippedText?.length) out.push({ kind: "clipped-text", detail: a.clippedText.join(", ") });
+  if (a.truncatedText?.length) out.push({ kind: "truncated-label", detail: a.truncatedText.join(", ") });
+  if (screen.statusBar && screen.statusBar.ratio != null && screen.statusBar.ratio < 3) {
+    out.push({ kind: "status-bar-contrast", detail: `status bar icons ${screen.statusBar.fg} on ${screen.statusBar.bg}, contrast ${screen.statusBar.ratio}:1 (needs 3:1)` });
+  }
   if (device?.expectLang && a.lang && !String(a.lang).toLowerCase().startsWith(device.expectLang)) {
     out.push({ kind: "locale", detail: `language set to ${device.expectLang} (device ${device.locale}), page lang="${a.lang}"` });
   }
@@ -294,6 +341,48 @@ export function auditInPage(insets) {
       }
     }
   }
+  // Text cut off without the user being able to see it: clipped by an overflow:hidden/clip
+  // ancestor (not a scroll container), or an ellipsis on a short UI label (button, link, tab, heading).
+  const clippedText = [];
+  const truncatedText = [];
+  const ownText = (el) => {
+    let t = "";
+    for (const n of el.childNodes) if (n.nodeType === 3) t += n.textContent;
+    return t.trim();
+  };
+  const clipAncestor = (el) => {
+    for (let p = el.parentElement; p && p !== doc && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      const ox = cs.overflowX;
+      if (ox === "auto" || ox === "scroll") return null;
+      if (ox === "hidden" || ox === "clip") return p;
+    }
+    return null;
+  };
+  for (const el of all) {
+    if (clippedText.length >= 4 && truncatedText.length >= 4) break;
+    const text = ownText(el);
+    if (text.length < 2) continue;
+    const r = el.getBoundingClientRect();
+    if (!visible(el, r) || r.bottom < 0 || r.top > vh || r.width < 4) continue;
+    const cs = getComputedStyle(el);
+    const label = el.matches("button,a,[role=button],[role=tab],h1,h2,h3,h4,label") || el.closest("button,a,[role=button],[role=tab]");
+    if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) {
+      if (label && !el.getAttribute("title") && truncatedText.length < 4) truncatedText.push(`${describe(el)} shows ${el.clientWidth}/${el.scrollWidth}px`);
+      continue;
+    }
+    if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 2 && cs.whiteSpace !== "normal") {
+      if (clippedText.length < 4) clippedText.push(`${describe(el)} text ${el.scrollWidth}px in ${el.clientWidth}px`);
+      continue;
+    }
+    const anc = clipAncestor(el);
+    if (anc) {
+      const ar = anc.getBoundingClientRect();
+      if ((r.right > ar.right + 2 || r.left < ar.left - 2) && r.left < ar.right && r.right > ar.left && clippedText.length < 4) {
+        clippedText.push(`${describe(el)} runs ${Math.round(Math.max(r.right - ar.right, ar.left - r.left))}px past ${describe(anc).slice(0, 40)}`);
+      }
+    }
+  }
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
   if (document.body) document.body.appendChild(probe);
@@ -329,6 +418,8 @@ export function auditInPage(insets) {
     safeBottom,
     statusOverlap,
     navOverlap,
+    clippedText,
+    truncatedText,
     textLength: text.length,
     errorText: errHit ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ") : "",
     native: Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),

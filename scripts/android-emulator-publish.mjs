@@ -137,7 +137,7 @@ export function buildReport(results, { run, sha, repo, prefix = `${PREFIX}/${run
                   keyboard: dr.keyboard || null,
                   logcatErrors: dr.logcatErrors || 0,
                   logcat: `${r.id}/logcat-${desk}.txt`,
-                  screens: (dr.screens || []).map((s) => ({ path: s.path, screenshot: `${r.id}/${s.screenshot}`, url: s.audit?.url, lang: s.audit?.lang, issues: s.issues, consoleErrors: s.consoleErrors, error: s.error })),
+                  screens: (dr.screens || []).map((s) => ({ path: s.path, screenshot: `${r.id}/${s.screenshot}`, url: s.audit?.url, lang: s.audit?.lang, issues: s.issues, consoleErrors: s.consoleErrors, error: s.error, statusBar: s.statusBar || null, systemDialog: s.systemDialog || null })),
                 }
               : null,
           ];

@@ -46,6 +46,8 @@ if [ -n "${FONT}" ]; then adb shell settings put system font_scale "${FONT}"; fi
 adb shell svc power stayon true || true
 adb shell input keyevent 82 || true
 adb shell settings put secure show_ime_with_hard_keyboard 1 || true
+# Slow CI emulators ANR the launcher; do not let crash/ANR dialogs cover the app.
+adb shell settings put global hide_error_dialogs 1 || true
 sleep 3
 
 if [ -n "${LOCALE}" ] && [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != "${LOCALE}" ] && [ "${API}" -ge 33 ]; then

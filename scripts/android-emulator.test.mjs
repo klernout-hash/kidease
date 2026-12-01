@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { assertCertificatePem, assertLoopbackServerUrl, debugConfig, debugNetworkConfig, sourceConfigPath, targetConfigPath } from "./android-debug-server.mjs";
 import { loopbackTarget, rewriteRequestHeaders, rewriteResponseHeaders } from "./android-loopback-tls.mjs";
-import { DESKS, DEVICES, FORMS, PRODUCTION_HOST, SEED, TABS, assertLoopbackBase, inferWebViewBounds, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
+import { DESKS, DEVICES, FORMS, PRODUCTION_HOST, SEED, TABS, statusBarContrast, systemDialogIn, assertLoopbackBase, inferWebViewBounds, deskCell, matrix, parseBars, parseWebViewBounds, parseWebViewVersion, parseWmSize, screenIssues, slugOf } from "./android-emulator-lib.mjs";
 import { buildReport, keptRuns, validRun } from "./android-emulator-publish.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,7 +79,10 @@ test("the runner never targets a non-loopback base and never taps check-in", () 
   assert.throws(() => assertLoopbackBase("http://kidease.vercel.app"));
   const runner = src("scripts/android-emulator-desks.mjs");
   assert.doesNotMatch(runner, /\.click\(|\.submit\(|requestSubmit|keyevent 66/);
-  assert.equal((runner.match(/input tap/g) || []).length, 1, "only the keyboard field tap");
+  assert.equal((runner.match(/input tap/g) || []).length, 2, "the keyboard field tap and the system dialog's Wait button only");
+  const anr = runner.slice(runner.indexOf("async function dismissSystemDialogs"), runner.indexOf("// ---------- desks ----------"));
+  assert.match(anr, /input tap/);
+  assert.match(anr, /Wait/);
 });
 
 test("dumpsys parsing: API 34 InsetsSource and API 28 mStable", () => {
@@ -169,4 +172,23 @@ test("WebView bounds when uiautomator cannot dump", () => {
 test("in-page code runs on Android 9's WebView 69 (no optional chaining or ??)", () => {
   const lib = src("scripts/android-emulator-lib.mjs");
   assert.doesNotMatch(lib.slice(lib.indexOf("export function auditInPage")), /\?\.|\?\?/);
+});
+
+test("status bar contrast, ANR dialogs, clipped and truncated text", () => {
+  const strip = (fg) => {
+    const w = 40;
+    const h = 10;
+    const d = Buffer.alloc(w * h * 3);
+    for (let i = 0; i < w * h; i += 1) d.set([246, 243, 238], i * 3);
+    for (let y = 3; y < 7; y += 1) for (let x = 2; x < 8; x += 1) d.set(fg, (y * w + x) * 3);
+    return statusBarContrast(d, { width: w, height: h, channels: 3 });
+  };
+  assert.ok(strip([255, 255, 255]).ratio < 3, "white icons on the light app background");
+  assert.ok(strip([30, 30, 30]).ratio > 10, "dark icons");
+  assert.match(systemDialogIn("  mCurrentFocus=Window{1a u0 Application Not Responding: com.google.android.apps.nexuslauncher}"), /Not Responding/);
+  assert.equal(systemDialogIn("  mCurrentFocus=Window{1a u0 ca.kidease.app/ca.kidease.app.MainActivity}"), "");
+  const audit = { url: "https://127.0.0.1:8443/provider?desk=today", lang: "en", dir: "ltr", textLength: 500, overflowPx: 0, overflowers: [], statusOverlap: [], navOverlap: [], clippedText: ["div \"5 staff on shift\" runs 40px past div.card"], truncatedText: ["button \"Show door code\""] };
+  const kinds = screenIssues({ audit, statusBar: { fg: "#ffffff", bg: "#f6f3ee", ratio: 1.1 }, systemDialog: "ANR" }, { desk: "daycare", device: DEVICES[0] }).map((i) => i.kind);
+  assert.deepEqual(kinds, ["clipped-text", "truncated-label", "status-bar-contrast"], "a dismissed emulator dialog is a note, not an app issue");
+  assert.match(src("scripts/android-emulator-run.sh"), /hide_error_dialogs 1/);
 });
