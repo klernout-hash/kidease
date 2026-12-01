@@ -20,6 +20,8 @@ import {
 } from "@/lib/listing-incomplete";
 import { HIDDEN_REVIEW_POSSIBLE_SECOND_SITE, isAdminOnlyListing } from "@/lib/listing-visibility";
 import { gateOutboundEmail } from "@/lib/server/outbound-gate";
+import { testListingMailAllowed } from "@/lib/test-listing-mail";
+import { decisionCopy } from "@/lib/claim-decision-mail";
 
 export type AdminCentreRow = {
   daycareId: string;
@@ -115,7 +117,8 @@ async function requireAdminDecision(contextUserId: string) {
 }
 
 async function deliverToProvider(to: string, subject: string, text: string, aboutTestListing = false) {
-  if (aboutTestListing) {
+  // Same rule as every other notice mail: a test listing only mails addresses on QA_SEND_ALLOWLIST.
+  if (aboutTestListing && !testListingMailAllowed(to, process.env.QA_SEND_ALLOWLIST)) {
     console.info("[kidease-mail] provider-decision skipped test listing", subject);
     return "logged";
   }
@@ -198,31 +201,6 @@ async function deliverToProvider(to: string, subject: string, text: string, abou
   }
   console.info("[kidease-mail] provider-decision", to, subject, "\n", text);
   return "logged";
-}
-
-function decisionCopy(decision: Decision, name: string) {
-  if (decision === "needs_docs") {
-    return {
-      subject: `${name} needs a document before KidEase can approve it`,
-      text: `Hi,\n\nWe reviewed the claim for ${name}. It is not live yet.\nPlease reply with the missing document (licence, screening, or first aid) and we will take another look.\n\nYou can still open the provider dashboard: https://kidease.ca/provider`,
-    };
-  }
-  if (decision === "approve") {
-    return {
-      subject: `${name} is live on KidEase`,
-      text: `Hi,\n\nYour listing for ${name} has been approved and is now live on KidEase.\nParents can find you in search, request a spot, and message you in-app.\n\nOpen your dashboard: https://kidease.ca/provider\n\nIf anything on the listing needs a correction, reply to this email or update it from the provider dashboard.`,
-    };
-  }
-  if (decision === "decline") {
-    return {
-      subject: `Update on ${name}: KidEase listing`,
-      text: `Hi,\n\nWe reviewed the claim for ${name} and are not able to publish it on KidEase at this time.\nThe listing is not live for parent requests.\n\nIf you think this is a mistake, or you have a licence document to send, reply to this email and we will take another look.`,
-    };
-  }
-  return {
-    subject: `${name} is in review at KidEase`,
-    text: `Hi,\n\nYour listing for ${name} is on the KidEase review list.\nIt is not live for parent requests yet. We will email you as soon as it is approved or if we need anything else.\n\nYou can still open the provider dashboard: https://kidease.ca/provider`,
-  };
 }
 
 async function loadAdminAddonLines(sql: Awaited<ReturnType<typeof getSql>>, daycareIds: string[]) {
@@ -386,10 +364,24 @@ export const decideCentre = createServerFn({ method: "POST" })
       ? await lookupUser(latest[0].user_id)
       : { email: centre.contact_email, name: null };
     const to = (owner.email || centre.contact_email || "").trim();
-    const copy = decisionCopy(decision, centre.name);
+    // The claimant reads it in their saved language and can turn claim alerts off.
+    const claimantId = latest[0]?.user_id || null;
+    const { emailAllowed, mailBaseLocale, packLine, savedLocale } = await import("@/lib/server/recipient-mail");
+    const readerLocale = await savedLocale(sql, claimantId);
+    const base = decisionCopy(decision, centre.name, mailBaseLocale(readerLocale));
+    const packSubject = await packLine(
+      readerLocale,
+      decision === "approve" ? "notifClaimApproved" : decision === "decline" ? "notifClaimDeclined" : "notifClaimWaiting",
+      { name: centre.name },
+    );
+    const copy = packSubject ? { subject: packSubject, text: `${packSubject}\n\n${base.text}` } : base;
     let mail = "skip";
     try {
-      mail = await deliverToProvider(to, copy.subject, copy.text, isAdminOnlyListing({ name: centre.name, slug: centre.slug, visibility: centre.visibility, isTest: centre.is_test }));
+      if (await emailAllowed(claimantId, "claim")) {
+        mail = await deliverToProvider(to, copy.subject, copy.text, isAdminOnlyListing({ name: centre.name, slug: centre.slug, visibility: centre.visibility, isTest: centre.is_test }));
+      } else {
+        mail = "opt_out";
+      }
     } catch (err) {
       mail = "failed";
       console.error("[kidease-mail] decision notify failed", err);

@@ -746,23 +746,30 @@ export async function notifyThreadParty(p: {
   threadUrl: string;
   daycareName: string;
   aboutTestListing?: boolean;
+  /** Recipient's language for the greeting and button. French has its own; others use English. */
+  locale?: string | null;
 }) {
   const to = (p.to || "").trim();
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
     console.info("[kidease-thread] no recipient email — in-app notice only", p.daycareName, p.subject);
     return { status: "skipped" as const };
   }
-  const who = (p.name || "there").split(" ")[0] || "there";
+  const fr = String(p.locale || "").toLowerCase().startsWith("fr");
+  const chrome = fr
+    ? { hi: "Bonjour", there: "", open: "Ouvrir la conversation", bye: "À bientôt," }
+    : { hi: "Hi", there: "there", open: "Open thread", bye: "Talk soon," };
+  const who = (p.name || chrome.there).split(" ")[0] || chrome.there;
+  const greet = who ? `${chrome.hi} ${who},` : `${chrome.hi},`;
   const french = (p.previewFr || "").trim();
   const text = [
-    `Hi ${who},`,
+    greet,
     "",
     p.preview,
-    ...(french ? ["", french] : []),
+    ...(french && !fr ? ["", french] : []),
     "",
-    `Open the thread: ${p.threadUrl}`,
+    `${chrome.open}: ${p.threadUrl}`,
     "",
-    "Talk soon,",
+    chrome.bye,
     "KidEase",
   ].join("\n");
   const html = `<!doctype html>
@@ -772,11 +779,11 @@ export async function notifyThreadParty(p: {
     <tr><td style="padding:28px;">
       <p style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5c6578;">KidEase</p>
       <h1 style="margin:12px 0 0;font-size:24px;line-height:1.2;">${esc(p.subject)}</h1>
-      <p style="margin:16px 0 0;">Hi ${esc(who)},</p>
+      <p style="margin:16px 0 0;">${esc(greet)}</p>
       <p style="margin:16px 0 0;">${esc(p.preview)}</p>
-      ${french ? `<p style="margin:12px 0 0;">${esc(french)}</p>` : ""}
+      ${french && !fr ? `<p style="margin:12px 0 0;">${esc(french)}</p>` : ""}
       <p style="margin:24px 0 0;">
-        <a href="${esc(p.threadUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">Open thread</a>
+        <a href="${esc(p.threadUrl)}" style="display:inline-block;background:#1a3790;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;">${esc(chrome.open)}</a>
       </p>
     </td></tr>
   </table>
@@ -787,7 +794,7 @@ export async function notifyThreadParty(p: {
       branded: brandedNotice({
         heading: p.subject,
         text,
-        cta: /^https:\/\//i.test(p.threadUrl) ? { label: "Open thread", href: p.threadUrl } : undefined,
+        cta: /^https:\/\//i.test(p.threadUrl) ? { label: chrome.open, href: p.threadUrl } : undefined,
       }),
     });
     return { status };

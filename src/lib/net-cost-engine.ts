@@ -147,19 +147,19 @@ export function estimateNetCost(input: NetCostInput): NetCostResult {
     parent = Math.min(gross, TEN_A_DAY_MONTHLY);
     programEn =
       province === "BC"
-        ? "British Columbia CCFRI $10-a-day estimate at a participating centre."
+        ? "British Columbia $10 a Day ChildCareBC estimate at a centre on the official list."
         : "$10-a-day estimate at a participating centre.";
     programFr =
       province === "BC"
-        ? "Estimation à 10 $ par jour (CCFRI) dans un centre participant en Colombie-Britannique."
+        ? "Estimation 10 $ par jour ChildCareBC dans un centre de la liste officielle en Colombie-Britannique."
         : "Estimation à 10 $ par jour dans un centre participant.";
   }
 
   if (province === "BC" && participating && !school) {
     const accb = income >= 111_000 ? 0 : income <= 45_000 ? parent * 0.4 : parent * 0.4 * (1 - (income - 45_000) / 66_000);
     parent = Math.max(0, parent - accb);
-    programEn = "British Columbia CCFRI plus an Affordable Child Care Benefit estimate.";
-    programFr = "CCFRI de la Colombie-Britannique plus une estimation de l'Allocation pour la garde d'enfants abordable.";
+    programEn = "British Columbia $10 a Day ChildCareBC plus an Affordable Child Care Benefit estimate.";
+    programFr = "10 $ par jour ChildCareBC de la Colombie-Britannique plus une estimation de l'Allocation pour la garde d'enfants abordable.";
   }
 
   parent = money(Math.min(gross, Math.max(0, parent)));

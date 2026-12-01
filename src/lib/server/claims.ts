@@ -723,9 +723,10 @@ export const updateListing = createServerFn({ method: "POST" })
       address?: string | null;
       visibility?: string | null;
       is_test?: number | boolean | null;
+      is_demo?: number | boolean | null;
       claim_status?: string | null;
     }>`
-      select photos, amenities, id, slug, name, license_number, address, visibility, is_test, claim_status
+      select photos, amenities, id, slug, name, license_number, address, visibility, is_test, is_demo, claim_status
       from daycares where id = ${data.daycareId}
     `.catch(
       () =>
@@ -739,6 +740,7 @@ export const updateListing = createServerFn({ method: "POST" })
           address?: string | null;
           visibility?: string | null;
           is_test?: number | boolean | null;
+          is_demo?: number | boolean | null;
           claim_status?: string | null;
         }>`
           select photos, amenities from daycares where id = ${data.daycareId}
@@ -749,6 +751,10 @@ export const updateListing = createServerFn({ method: "POST" })
     const beforeWatch = await import("@/lib/server/alert-fanout")
       .then((mod) => mod.readListingWatch(sql, data.daycareId))
       .catch(() => null);
+    // Open spots before this save, so parents who follow the centre hear when spots open.
+    const spotsBefore = await sql<{ spots_infant: number | null; spots_toddler: number | null; spots_preschool: number | null }>`
+      select spots_infant, spots_toddler, spots_preschool from daycares where id = ${data.daycareId} limit 1
+    `.catch(() => [] as { spots_infant: number | null; spots_toddler: number | null; spots_preschool: number | null }[]);
     if (
       row.name !== undefined ||
       row.visibility !== undefined ||
@@ -765,6 +771,7 @@ export const updateListing = createServerFn({ method: "POST" })
           address: row.address,
           visibility: row.visibility,
           isTest: row.is_test,
+          isDemo: row.is_demo,
           claimStatus: row.claim_status,
         },
         { ownedByViewer: true, viewerEmail: actor.email },
@@ -979,6 +986,17 @@ export const updateListing = createServerFn({ method: "POST" })
       before: beforeWatch,
       after: written,
     }).catch(() => undefined);
+    const openBefore = {
+      infant: Number(spotsBefore[0]?.spots_infant) || 0,
+      toddler: Number(spotsBefore[0]?.spots_toddler) || 0,
+      preschool: Number(spotsBefore[0]?.spots_preschool) || 0,
+    };
+    const openAfter = { infant: spotsInfant, toddler: spotsToddler, preschool: spotsPreschool };
+    if (spotsBefore[0] && openAfter.infant + openAfter.toddler + openAfter.preschool > openBefore.infant + openBefore.toddler + openBefore.preschool) {
+      // Same alert the capacity editor sends: followers' bell, push when armed, prefs and quiet hours in dispatch.
+      const { notifySavedSpotOpened } = await import("@/lib/server/alert-fanout");
+      void notifySavedSpotOpened({ daycareId: data.daycareId, before: openBefore, after: openAfter }).catch(() => undefined);
+    }
     const { noteMonthlyUnchecked } = await import("@/lib/server/compliance-fees");
     const provinceRows = await sql<{
       province: string;

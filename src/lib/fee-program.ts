@@ -7,28 +7,32 @@
  * confirmed stored fee-program code for its province:
  *   Saskatchewan — stored sk-10-day plus known under-six ages
  *   Nunavut — stored nu-10-day plus known preschool ages and facility type
- *   British Columbia — official $10 a Day ChildCareBC list (name + city).
- *     CCFRI is a fee reduction, not $10 a day, and gets no pill until confirmed.
+ *   British Columbia — a dedicated flag only: stored bc-10-day, or this listing id on
+ *     the official $10 a Day ChildCareBC list (registry flags file). A name or city match
+ *     is not enough. CCFRI is a fee reduction, not $10 a day: a CCFRI flag (stored
+ *     bc-ccfri, or the id on the official CCFRI list) shows "Reduced fees" only.
  *   Prince Edward Island — stored pe-10-day (designated Early Years Centre)
  *   Newfoundland and Labrador — stored nl-10-day after that centre is confirmed
  *   Manitoba — stored mb-10-day (funded). The note explains the eligible
  *     schedule's maximum fee; the pill is a program label, not a fee quote.
- * Show "$9.65/day subsidized" only for Quebec services marked contribution réduite (subv=CR).
- * Show "Reduced fees" only where the NWT directory says subsidy=Yes or free,
- *   or a stored yt-reduced / nt-reduced code. Never show "$10/day" for NT or YT.
+ * Show "$9.65/day subsidized" only for Quebec listing ids the registry marks contribution
+ *   réduite (subv=CR: CPE and subsidized garderies). A garderie the registry marks
+ *   non-subsidized never shows it, whatever else is stored.
+ * Show "Reduced fees" only where the NWT directory says subsidy=Yes or free for this
+ *   listing id, or a stored yt-reduced / nt-reduced code. Never show "$10/day" for NT or YT.
  * Never show a $10, $15, or $22 pill for Ontario, Alberta, New Brunswick,
  * or Nova Scotia until a high-confidence flag exists.
  */
 
-import { catalogueNameKey, cataloguePlaceKey } from "./catalog-match.ts";
 import { classifyFacilityType } from "./facility-type.ts";
-import subsidyYes from "./data/subsidy-yes.json" with { type: "json" };
+import registryFlags from "./data/subsidy-yes.json" with { type: "json" };
 
 export const MB_FUNDED_10_DAY = "mb-10-day" as const;
 
 export const FEE_PROGRAMS = {
   [MB_FUNDED_10_DAY]: { province: "MB", badge: "badgeTen" },
   "bc-10-day": { province: "BC", badge: "badgeTen" },
+  "bc-ccfri": { province: "BC", badge: "badgeReduced" },
   "pe-10-day": { province: "PE", badge: "badgeTen" },
   "nl-10-day": { province: "NL", badge: "badgeTen" },
   "sk-10-day": { province: "SK", badge: "badgeTen" },
@@ -53,6 +57,7 @@ const ALIASES: Record<string, FeeProgramCode> = {
   "manitoba funded / max regulated daily $10/day": MB_FUNDED_10_DAY,
   "max regulated daily $10/day": MB_FUNDED_10_DAY,
   "bc-10-day": "bc-10-day",
+  "bc-ccfri": "bc-ccfri",
   "pe-10-day": "pe-10-day",
   "nl-10-day": "nl-10-day",
   "sk-10-day": "sk-10-day",
@@ -65,9 +70,25 @@ const ALIASES: Record<string, FeeProgramCode> = {
 
 const NO_PILL = new Set(["ON", "AB", "NB", "NS"]);
 
-const bcYes = new Set(subsidyYes.bc);
-const qcYes = new Set(subsidyYes.qc);
-const ntYes = new Set(subsidyYes.nt);
+/** Registry flags keyed by the stable listing id. Built from the official files, never by name. */
+const QC_SUBSIDIZED: ReadonlySet<string> = new Set([
+  ...(registryFlags.qcCpe as string[]),
+  ...(registryFlags.qcSubsidizedGarderie as string[]),
+]);
+const QC_NON_SUBSIDIZED: ReadonlySet<string> = new Set(registryFlags.qcNonSubsidizedGarderie as string[]);
+const NT_REDUCED: ReadonlySet<string> = new Set(registryFlags.ntReduced as string[]);
+const BC_TEN_A_DAY: ReadonlySet<string> = new Set(registryFlags.bcTenADay as string[]);
+const BC_CCFRI: ReadonlySet<string> = new Set(registryFlags.bcCcfri as string[]);
+
+function listingIdKey(id: string | null | undefined): string {
+  return String(id ?? "").trim();
+}
+
+/** The registry marks this Quebec garderie non-subsidized. */
+export function isQcNonSubsidizedGarderie(id: string | null | undefined): boolean {
+  const key = listingIdKey(id);
+  return Boolean(key) && QC_NON_SUBSIDIZED.has(key);
+}
 
 export const SUBSIDY_VERIFIED_AT = "2026-09-30" as const;
 
@@ -108,6 +129,8 @@ function subsidyFact(
 }
 
 type SubsidyInput = {
+  /** Stable listing id. Registry flags are matched on this, never on the name. */
+  id?: string | null;
   province?: string | null;
   city?: string | null;
   name?: string | null;
@@ -201,6 +224,10 @@ export function hasConfirmedFeeLine(d: {
  * New Brunswick, and Nova Scotia stay blank until a high-confidence flag exists.
  */
 export function listingSubsidy(d: SubsidyInput): ListingSubsidy | null {
+  const id = listingIdKey(d.id);
+  const province = (d.province || "").trim().toUpperCase();
+  // The registry says non-subsidized: no $9.65 pill, even if a code was stored by mistake.
+  if (province === "QC" && isQcNonSubsidizedGarderie(id)) return null;
   const stored = confirmedStoredFeeProgram(d);
   if (stored === "mb-10-day") {
     return subsidyFact(
@@ -228,6 +255,7 @@ export function listingSubsidy(d: SubsidyInput): ListingSubsidy | null {
     );
   }
   if (stored === "bc-10-day") return bcTen();
+  if (stored === "bc-ccfri") return bcCcfri();
   if (stored === "qc-9-65") return qcSubsidized();
   if (stored === "nt-reduced") return ntReduced();
   if (stored === "yt-reduced") return ytReduced();
@@ -252,19 +280,47 @@ export function listingSubsidy(d: SubsidyInput): ListingSubsidy | null {
       : null;
   }
 
-  const province = (d.province || "").trim().toUpperCase();
-  if (!province || NO_PILL.has(province)) return null;
-  if (province === "BC") return listedIn(bcYes, d) ? bcTen() : null;
-  if (province === "QC") return listedIn(qcYes, d) ? qcSubsidized() : null;
-  if (province === "NT") return listedIn(ntYes, d) ? ntReduced() : null;
+  if (!province || NO_PILL.has(province) || !id) return null;
+  if (province === "BC") {
+    if (BC_TEN_A_DAY.has(id)) return bcTen();
+    if (BC_CCFRI.has(id)) return bcCcfri();
+    return null;
+  }
+  if (province === "QC") return QC_SUBSIDIZED.has(id) ? qcSubsidized() : null;
+  if (province === "NT") return NT_REDUCED.has(id) ? ntReduced() : null;
   return null;
+}
+
+/**
+ * A pill that caps the parent fee near CA$10 a day (or Quebec's CA$9.65) for the
+ * net-cost estimate. BC CCFRI is a reduction with no fixed daily rate, so it does not.
+ */
+export function subsidyCapsDailyFee(subsidy: ListingSubsidy | null | undefined): boolean {
+  if (!subsidy) return false;
+  if (subsidy.subsidy_type === "reduced" && subsidy.subsidy_source === BC_CCFRI_SOURCE) return false;
+  return true;
 }
 
 function bcTen() {
   return tenDay(
     "On the British Columbia CA$10 a Day list published by the province. CCFRI is a separate fee reduction, not CA$10 a day.",
     "Sur la liste 10\u00a0$\u00a0CA par jour publiée par la Colombie-Britannique. Le CCFRI est une réduction distincte, pas un tarif de 10\u00a0$\u00a0CA par jour.",
-    subsidyYes.bcSource,
+    registryFlags.bcSource,
+  );
+}
+
+const BC_CCFRI_SOURCE =
+  "https://www2.gov.bc.ca/gov/content/family-social-supports/caring-for-young-children/childcarebc-programs/child-care-fee-reduction-initiative-provider-opt-in-status/information-for-families";
+
+function bcCcfri() {
+  return subsidyFact(
+    "reduced",
+    "Reduced fees",
+    "Frais réduits",
+    "This centre takes part in British Columbia’s Child Care Fee Reduction Initiative (CCFRI). It lowers the parent fee. It is not CA$10 a day. Confirm your child’s fee with the centre.",
+    "Ce centre participe à l’Initiative de réduction des frais de garde (CCFRI) de la Colombie-Britannique. Elle réduit le tarif parental. Ce n’est pas 10\u00a0$\u00a0CA par jour. Confirmez le tarif de votre enfant avec le centre.",
+    BC_CCFRI_SOURCE,
+    "2026-11-30",
   );
 }
 
@@ -341,14 +397,6 @@ export function subsidyNoteKey(d: {
   if ((d.province || "").trim().toUpperCase() === "QC") return "subsidyNoteQcNo";
   return "cwelccAskNote";
 }
-
-function listedIn(yes: Set<string>, d: { city?: string | null; name?: string | null }) {
-  const city = cataloguePlaceKey(d.city);
-  const name = catalogueNameKey(d.name);
-  if (!city || !name) return false;
-  return yes.has(`${city}|${name}`);
-}
-
 function skCoversUnderSix(d: {
   amenities?: string | null;
   facilityType?: string | null;

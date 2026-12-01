@@ -90,6 +90,8 @@ export type CatalogDaycare = {
   mergedInto?: string | null;
   /** Import fault code. `pei_name_unrecoverable` hides a Prince Edward Island row. */
   importFault?: string | null;
+  /** Active listing_suppression reason. Hidden from the public; admin can see it and un-hide. */
+  suppressionReason?: string | null;
 };
 
 export type RawCentre = {
