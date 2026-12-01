@@ -12,6 +12,7 @@ import { isKidEaseOperatorEmail } from "@/lib/admin-email";
 import { lookupUser } from "@/lib/server/notify";
 import { isLeadKind } from "@/lib/lead-requests";
 import { isAlertCategory, outboxRowInBell, safeAlertHref } from "@/lib/alert-push";
+import { allows, grantsForMember } from "@/lib/staff-permissions";
 import {
   claimNotificationHref,
   claimTitleKey,
@@ -37,8 +38,19 @@ type Sql = Awaited<ReturnType<typeof getSql>>;
  * managers only with that grant (blueprint: owner AND named staff).
  */
 async function centresForBell(sql: Sql, userId: string, area: "requests" | "messages"): Promise<Set<string>> {
-  const { daycareIdsForArea } = await import("./centre-access");
-  return new Set(await daycareIdsForArea(sql, userId, area, "view").catch(() => [] as string[]));
+  const owned = await sql<{ daycare_id: string }>`
+    select daycare_id from provider_daycares where user_id = ${userId}
+  `.catch(() => [] as { daycare_id: string }[]);
+  const members = await sql<{ daycare_id: string; role: string; permission_preset: string | null; permissions: unknown }>`
+    select daycare_id, role, permission_preset, permissions
+    from centre_members where user_id = ${userId} and status = 'active'
+  `.catch(() => [] as { daycare_id: string; role: string; permission_preset: string | null; permissions: unknown }[]);
+  const ids = new Set(owned.map((row) => row.daycare_id));
+  for (const row of members) {
+    const grants = grantsForMember({ role: row.role, preset: row.permission_preset, permissions: row.permissions });
+    if (allows(grants, area, "view")) ids.add(row.daycare_id);
+  }
+  return ids;
 }
 
 async function ensureNotificationsTable(sql: Sql) {
