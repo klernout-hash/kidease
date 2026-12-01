@@ -17,6 +17,7 @@ import {
   outboundDay,
   type OutboundControls,
 } from "@/lib/outbound-controls";
+import { isDemoRecipient } from "@/lib/server/demo-recipients";
 import { blockedMessage, createOutboundGate, registerOutboundGates, type OutboundStore } from "@/lib/outbound-gate-core";
 
 const CONTROLS_TTL_MS = 15_000;
@@ -120,6 +121,7 @@ export const outboundGate = createOutboundGate({
   store: sqlOutboundStore,
   alertCapHit,
   onError: (err) => reportError(err, { route: "outbound-gate" }),
+  isDemoRecipient,
 });
 
 export const gateOutbound = outboundGate.gate;

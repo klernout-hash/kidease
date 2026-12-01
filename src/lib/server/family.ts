@@ -1579,12 +1579,15 @@ export const getProvider = createServerFn({ method: "GET" })
     const since = analyticsSinceDate(entitlements.analyticsDays);
     const weekSince = analyticsSinceDate(7);
     const viewer = await lookupUser(context.userId);
+    const demoIds = new Set(
+      owned.filter((row) => Number((row as DaycareRow & { is_demo?: number | null }).is_demo) === 1).map((row) => row.id),
+    );
     const listings = (
       await overlayDemandSnapshots(
         await overlayFeaturedCity(await overlayQuality(owned.map(mapDaycare))),
       )
     ).filter((d) =>
-      providerDeskListingVisible(d, {
+      providerDeskListingVisible({ ...d, isDemo: demoIds.has(d.id) }, {
         ownedByViewer: true,
         viewerEmail: viewer.email,
       }),

@@ -20,6 +20,7 @@ import {
   type GhlIntakeAudience,
   type GhlIntakeTrigger,
 } from "./ghl-intake.ts";
+import { isDemoWorkspaceEmail } from "./demo-account.ts";
 import { isStoreReviewerEmail, logStoreReviewerSignupSkip } from "./reviewer-accounts.ts";
 import { runtimeProcessEnv, type EnvMap } from "./runtime-env.ts";
 
@@ -52,7 +53,7 @@ export const GHL_DEFAULT_PARENT_SIGNED_UP_STAGE_ID = "b219bee7-1593-4003-8798-d5
  */
 export const GHL_FORBIDDEN_APPROVED_STAGE_ID = "fd5410ec-da7b-48a7-8f34-32f3f58045c7";
 
-export type GhlApiSkipReason = "flag-off" | "no-api-token" | "no-email" | "reviewer-account";
+export type GhlApiSkipReason = "flag-off" | "no-api-token" | "no-email" | "reviewer-account" | "demo-account";
 
 export type GhlApiResult =
   | { ok: true; skipped: true; reason: GhlApiSkipReason }
@@ -311,6 +312,10 @@ export async function postGhlCrmSignup(input: {
     if (isStoreReviewerEmail(email) && !input.allowReviewer) {
       logStoreReviewerSignupSkip(ghlAudienceForTrigger(input.trigger), email);
       return { ok: true, skipped: true, reason: "reviewer-account" };
+    }
+    if (isDemoWorkspaceEmail(email)) {
+      input.onSkip?.("demo-account");
+      return { ok: true, skipped: true, reason: "demo-account" };
     }
     const fetchImpl = input.fetchImpl ?? fetch;
     const trigger = input.trigger;
