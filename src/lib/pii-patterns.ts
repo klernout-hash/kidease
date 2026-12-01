@@ -11,14 +11,15 @@ export const FORBIDDEN_ANALYTICS_KEY =
 
 const EMAIL = /[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 // North American numbers with optional +1, separators, or parentheses. Ten digits in a row too.
-const PHONE = /(?<![\w/])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?![\w])/g;
+// No lookbehind: older iOS Safari cannot parse it, and this file ships to the browser.
+const PHONE = /(^|[^\w/])((?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4})(?!\w)/g;
 const SEALED = /\b(?:km1|ke1):[A-Za-z0-9_-]{16,}/g;
 
 /** Replace emails, phone numbers, and sealed ciphertext inside free text. */
 export function scrubPersonalText(value: string): string {
   return String(value)
     .replace(EMAIL, "[email]")
-    .replace(PHONE, "[phone]")
+    .replace(PHONE, "$1[phone]")
     .replace(SEALED, "[sealed]");
 }
 

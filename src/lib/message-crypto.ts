@@ -18,7 +18,9 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
  *   never sent to a screen, an email, or a log.
  */
 const PREFIX = "km1:";
-const AAD = Buffer.from("kidease:messages:v1", "utf8");
+// A string, not a Buffer: this module is reachable from client bundles in dev,
+// where `Buffer` does not exist. Buffers are only built inside the functions.
+const AAD_TEXT = "kidease:messages:v1";
 
 export const MESSAGE_BODY_KEY_ENV = "MESSAGE_BODY_KEY";
 
@@ -42,7 +44,7 @@ export function sealMessageBody(value: string | null | undefined, env: NodeJS.Pr
   if (!key) return text;
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
-  cipher.setAAD(AAD);
+  cipher.setAAD(Buffer.from(AAD_TEXT, "utf8"));
   const enc = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
   return PREFIX + Buffer.concat([iv, tag, enc]).toString("base64url");
@@ -61,7 +63,7 @@ export function openMessageBody(value: string | null | undefined, env: NodeJS.Pr
     const tag = raw.subarray(12, 28);
     const enc = raw.subarray(28);
     const decipher = createDecipheriv("aes-256-gcm", key, iv);
-    decipher.setAAD(AAD);
+    decipher.setAAD(Buffer.from(AAD_TEXT, "utf8"));
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
   } catch {
