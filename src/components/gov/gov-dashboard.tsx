@@ -7,6 +7,7 @@ import { feeBucketLabel, govCopy } from "@/lib/gov/copy";
 import { provinceName, regionForCity } from "@/lib/gov/places";
 import { formatGovAsOf } from "@/lib/gov/as-of";
 import { GovFrame } from "@/components/gov/gov-frame";
+import { StatusChip } from "@/components/desk-kit";
 import { OVERSIGHT_ITEMS, facilityRisk, govOversightEnabled } from "@/lib/gov/oversight";
 import { GovJobShortage } from "@/components/ece-job-desk";
 import { CurriculumGovStrip } from "@/components/curriculum-pack";
@@ -107,23 +108,18 @@ function GovReports({ locale, exportBase }: { locale: "en" | "fr"; exportBase: s
   const labels: Record<(typeof REPORT_TABS)[number], string> = fr
     ? { screening: "Vérifications du personnel", ratios: "Ratios", complaints: "Plaintes", incidents: "Événements graves", funding: "Financement" }
     : { screening: "Staff screening", ratios: "Ratios", complaints: "Complaints", incidents: "Serious occurrences", funding: "Funding" };
-  const [tab, setTab] = useState<(typeof REPORT_TABS)[number]>("screening");
-  useEffect(() => {
-    const found = new URLSearchParams(window.location.search).get("tab");
-    if (found && (REPORT_TABS as readonly string[]).includes(found)) setTab(found as (typeof REPORT_TABS)[number]);
-  }, []);
+  // These report areas are not connected yet: grey status chips, not buttons that do nothing.
   return (
     <section className="mt-6" data-ke="gov-reports">
-      <div className="flex gap-2 overflow-x-auto" role="tablist">
+      <ul className="flex flex-wrap gap-2" data-ke="gov-report-status">
         {REPORT_TABS.map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium ring-1 ring-border touch-manipulation" onClick={() => setTab(id)}>
-            {labels[id]}
-          </button>
+          <li key={id}>
+            <StatusChip tone="closed">
+              {labels[id]} · {fr ? "Pas encore relié" : "Not connected"}
+            </StatusChip>
+          </li>
         ))}
-      </div>
-      <p className="mt-4 max-w-2xl text-base leading-6" data-ke="gov-report-empty">
-        {fr ? "Pas encore relié. Aucun dossier n’est affiché. Rien n’est envoyé." : "Not connected yet. No case file is shown. Nothing is sent."}
-      </p>
+      </ul>
       <a className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary" href={`${exportBase}&format=csv&locale=${locale}`} data-ke="gov-table-download">
         {fr ? "Télécharger le sommaire du répertoire (CSV)" : "Download the directory summary (CSV)"}
       </a>

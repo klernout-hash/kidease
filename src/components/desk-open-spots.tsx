@@ -2,6 +2,7 @@ import { Map } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { DaycareCard } from "@/components/daycare-card";
 import { DeskSpotMap } from "@/components/desk-spot-map";
+import { DeskHeader } from "@/components/desk-kit";
 import { useCopy } from "@/lib/use-copy";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { honestVacancy } from "@/lib/now-loops";
@@ -67,10 +68,12 @@ export function DeskOpenSpots({
         </a>
         </div>
       </div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">
-          {heading ? (anyOpen ? heading : t("deskSpotsLicensedNear")) : cityHeading}
-        </h2>
+      <DeskHeader
+        as="h2"
+        size="section"
+        className="mb-2 items-center"
+        title={heading ? (anyOpen ? heading : t("deskSpotsLicensedNear")) : cityHeading}
+        action={
         <a
           href={searchHref}
           data-ke="desk-map-link"
@@ -79,7 +82,8 @@ export function DeskOpenSpots({
           <Map className="size-4" aria-hidden="true" />
           {t("map")}
         </a>
-      </div>
+        }
+      />
       <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">
         {rows.map((item, index) => (
           <DaycareCard

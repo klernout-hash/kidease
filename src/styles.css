@@ -5281,6 +5281,16 @@ html[data-desk="1"] [data-ke="today-room-bars"] > div {
     height: 16px;
   }
 }
+/* "For daycares" shows in one place per width: the guest tab bar carries it on
+   every desk width, so the header copy hides when that tab is on screen. */
+html[data-desk="1"]:has([data-ke="app-tab-bar"] [data-nav="for-daycares"]) header [data-ke="list-your-daycare"] {
+  display: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-desk="1"] [data-ke="app-tab"]:not([aria-current="page"]):hover {
+    color: var(--desk-ink);
+  }
+}
 /* No sideways scroll on any desk width. */
 html[data-desk="1"] [data-ke="shell-frame"] {
   overflow-x: clip;
@@ -5527,7 +5537,8 @@ html[data-desk="1"][data-resolved-theme="dark"] [data-status="good"] { color: #6
 html[data-desk="1"][data-resolved-theme="dark"] [data-status="info"] { color: #7fcdf5; }
 html[data-desk="1"][data-resolved-theme="dark"] [data-status="closed"] { color: #a9b4c8; }
 /* One source of truth for the centre: the header switcher. The calendar's own picker hides. */
-html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="host-calendar"] > label:first-child {
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="host-calendar"] > label:first-child,
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-picker"] {
   display: none;
 }
 

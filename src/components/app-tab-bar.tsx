@@ -399,6 +399,8 @@ function Tab({
       to={to}
       search={search}
       onClick={onClick}
+      // Start loading the destination's code on touch or hover, so a tab tap switches at once.
+      preload="intent"
       activeOptions={includeSearch ? { includeSearch: true, exact: false } : undefined}
       data-ke="app-tab"
       data-nav={marker}

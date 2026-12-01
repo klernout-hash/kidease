@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import { Building2, Check, ChevronLeft, ChevronRight, Circle, LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { localePath } from "@/lib/locale-path";
 import { BuildingPhoto } from "@/components/building-photo";
 import { CapacityForm } from "@/components/provider-listing-forms";
@@ -561,9 +561,13 @@ function CentreRow({
             data-ke="host-card-no-photo"
           >
             <span className="sr-only">{noPhoto}</span>
-            {layout === "cards" ? (
-              <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#8A93AD]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
-            ) : null}
+            {/* Branded placeholder: the building mark and one plain next step, never a blank box. */}
+            <span className="flex flex-col items-center gap-1.5" aria-hidden={layout === "cards" ? undefined : true}>
+              <Building2 className={layout === "rows" ? "size-6 text-[#1A3790]/60" : "size-9 text-[#1A3790]/55"} strokeWidth={1.6} aria-hidden="true" />
+              {layout === "cards" ? (
+                <span className="ke-draft-photo-label text-[11.5px] font-bold text-[#8A93AD]">{fr ? "Ajouter 3 photos" : "Add 3 photos"}</span>
+              ) : null}
+            </span>
           </span>
         )}
         {layout === "cards" ? (

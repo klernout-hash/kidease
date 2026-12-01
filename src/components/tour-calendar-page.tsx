@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
+import { StatusChip } from "@/components/desk-kit";
 import { FirstRunExample } from "@/components/first-run";
 import { TourCountSummary } from "@/components/tour-count-summary";
 import {
@@ -189,13 +190,9 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
                       <span className="block truncate text-[14.5px] font-bold">{event.title}</span>
                       <span className="block text-[13px] text-muted">{upcomingWhen(event.startAt, fr)}</span>
                     </span>
-                    <span
-                      data-status={confirmed ? "good" : "wait"}
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${confirmed ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#B26F00]"}`}
-                    >
-                      <span aria-hidden="true">{confirmed ? "✓" : "•"}</span>
+                    <StatusChip tone={confirmed ? "good" : "wait"}>
                       {confirmed ? (fr ? "Confirmée" : "Confirmed") : fr ? "En attente de réponse" : "Waiting for reply"}
-                    </span>
+                    </StatusChip>
                     {audience === "provider" ? (
                       <Link
                         to="/provider"

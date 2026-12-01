@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useInNativeShell } from "@/lib/use-native-shell";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -154,6 +155,12 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   const { t, locale } = useCopy();
   const chrome = useRoleChrome();
   const navigate = useNavigate();
+  const nativeShell = useInNativeShell();
+  // In the phone app a signed-in daycare owner opens on their Today, not the guest home.
+  useEffect(() => {
+    if (!nativeShell || chrome.role !== "provider" || chrome.guestView || chrome.pending) return;
+    void navigate({ to: "/provider", search: { desk: "today" }, replace: true });
+  }, [nativeShell, chrome.role, chrome.guestView, chrome.pending, navigate]);
   const origin = useAppStore((s) => s.origin);
   const originSource = useAppStore((s) => s.originSource);
   const setOrigin = useAppStore((s) => s.setOrigin);
@@ -287,7 +294,8 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </a>
       </div>
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
-      {chrome.role === "parent" ? null : <HeroClaimStrip />}
+      {/* No "Claim it free" for an account that already runs a centre. */}
+      {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : <HeroClaimStrip />}
 
       {featuredReady && strip.liveCount > 0 ? (
         <div className="mt-4 flex min-h-11 flex-wrap gap-2" data-ke="home-live-strip">

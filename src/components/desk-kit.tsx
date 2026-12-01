@@ -24,12 +24,15 @@ export function DeskHeader({
   title,
   action,
   as = "h1",
+  size = "page",
   className,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2";
+  /** "section" is the smaller card-title size for a heading inside a page. */
+  size?: "page" | "section";
   className?: string;
 }) {
   const Title = as;
@@ -37,7 +40,7 @@ export function DeskHeader({
     <header className={cn("ke-desk-header", className)} data-ke="desk-kit-header">
       <div className="min-w-0">
         {eyebrow ? <p className="ke-desk-eyebrow">{eyebrow}</p> : null}
-        <Title className="ke-desk-title">{title}</Title>
+        <Title className={size === "section" ? "ke-desk-card-title" : "ke-desk-title"}>{title}</Title>
       </div>
       {action ? <div className="ke-desk-header-action">{action}</div> : null}
     </header>
@@ -159,5 +162,47 @@ export function NoticeCard({
       </p>
       {action ? <div className="ke-desk-notice-actions">{action}</div> : null}
     </section>
+  );
+}
+
+export type StatusTone = "act" | "wait" | "good" | "info" | "closed";
+
+const STATUS_CLASS: Record<StatusTone, string> = {
+  act: "bg-[#FFEBE5] text-[#E5553B]",
+  wait: "bg-[#FFF3D6] text-[#B26F00]",
+  good: "bg-[#E2F7EE] text-[#0E9F6E]",
+  info: "bg-[#E1F3FC] text-[#0F86C9]",
+  closed: "bg-[#EEF1F7] text-[#6B7591]",
+};
+const STATUS_MARK: Record<StatusTone, string> = { act: "!", wait: "•", good: "✓", info: "i", closed: "–" };
+
+/**
+ * One status colour code on every desk, always a word plus a mark, never colour
+ * alone: orange act now, amber due soon or waiting, green good, blue info, grey closed.
+ */
+export function StatusChip({
+  tone,
+  children,
+  marker,
+  className,
+}: {
+  tone: StatusTone;
+  children: ReactNode;
+  marker?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      data-ke={marker}
+      data-status={tone}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold",
+        STATUS_CLASS[tone],
+        className,
+      )}
+    >
+      <span aria-hidden="true">{STATUS_MARK[tone]}</span>
+      {children}
+    </span>
   );
 }

@@ -6,6 +6,7 @@ import { AreaWaitlistForm } from "@/components/area-waitlist-form";
 import { useRoleChrome } from "@/components/role-chrome";
 import { RoleUpgradeCard } from "@/components/role-upgrade-card";
 import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/desk-kit";
 import { parentHomeCardEligible, showHomeUpgradeCard } from "@/lib/upgrade-prompt";
 import { showsParentBrowseActions } from "@/lib/role-access";
 import type { LeadRequest } from "@/lib/lead-requests";
@@ -390,12 +391,9 @@ export function ParentHome({
               <span className="block text-[15px] font-extrabold text-[#0D1433]">{t("parentNextTour")}</span>
               <span className="block truncate text-sm text-[#4B5675]">{nextTour.daycareName}</span>
             </span>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${nextTourConfirmed ? "bg-[#E2F7EE] text-[#0E9F6E]" : "bg-[#FFF3D6] text-[#B26F00]"}`}
-            >
-              <span aria-hidden="true">{nextTourConfirmed ? "✓" : "•"}</span>
+            <StatusChip tone={nextTourConfirmed ? "good" : "wait"}>
               {nextTourConfirmed ? t("parentTourConfirmed") : t("parentTourWaiting")}
-            </span>
+            </StatusChip>
           </Link>
         ) : null}
         {stage !== "pending" && !loadError && !explore ? (

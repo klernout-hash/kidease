@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Baby, CalendarCheck, Check, CheckCircle2, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
+import { Baby, CalendarCheck, Check, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
+import { DeskHeader, StatusChip } from "@/components/desk-kit";
 import { confirmedOpenSpots, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
@@ -75,6 +76,7 @@ export function HostStyleToday({
   settled = false,
   attention,
   headerAction,
+  greetingName,
   children,
 }: {
   locale: "en" | "fr";
@@ -89,6 +91,8 @@ export function HostStyleToday({
   attention?: ReactNode;
   /** A small link beside the title (View your centre page), not a line above the date. */
   headerAction?: ReactNode;
+  /** The owner's first name from the account, for "Good morning, {name}". Empty: date only. */
+  greetingName?: string;
   children?: ReactNode;
 }) {
   const fr = locale === "fr";
@@ -111,6 +115,18 @@ export function HostStyleToday({
   const allRatio = roomCards.length > 0 && roomCards.every((room) => room.inRatio);
   const ring = roster && roster.capacity > 0 ? Math.round((roster.here / roster.capacity) * 100) : 0;
   const [showDoor, setShowDoor] = useState(false);
+  // Time of day comes from this device's clock after mount, so the server's UTC
+  // hour never paints the wrong greeting.
+  const [dayPart, setDayPart] = useState<"" | "morning" | "afternoon" | "evening">("");
+  useEffect(() => {
+    const hour = new Date().getHours();
+    setDayPart(hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening");
+  }, []);
+  const greeting = greetingName && dayPart
+    ? (fr
+      ? `${dayPart === "evening" ? "Bonsoir" : "Bonjour"}, ${greetingName}`
+      : `Good ${dayPart}, ${greetingName}`)
+    : "";
   // Same source as the Listings checklist ("Set open spots by age"): the centre on
   // screen, counted only when it confirmed its availability.
   const focusListing = listings[0];
@@ -168,11 +184,12 @@ export function HostStyleToday({
   ].sort((a, b) => a.minutes - b.minutes).slice(0, 6);
   return (
     <section className="w-full min-w-0 space-y-3" data-ke="host-style-today">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="ke-desk-eyebrow">{dateLabel}</p>
-          <h2 className="ke-desk-title">{fr ? "Aujourd'hui" : "Today"}</h2>
-        </div>
+      <DeskHeader
+        as="h2"
+        className="flex-wrap"
+        eyebrow={greeting ? <><span data-ke="today-greeting">{greeting}</span> · {dateLabel}</> : dateLabel}
+        title={fr ? "Aujourd'hui" : "Today"}
+        action={
         <div className="flex flex-wrap items-center gap-2" data-ke="today-header-actions">
           {headerAction}
           {hours ? (
@@ -181,7 +198,8 @@ export function HostStyleToday({
             </p>
           ) : null}
         </div>
-      </div>
+        }
+      />
       {attention ? (
         <div data-ke="today-attention" className="rounded-[18px] bg-white px-3 py-2 shadow-[var(--desk-shadow)] dark:bg-[#1c2538]">
           {attention}
@@ -331,10 +349,7 @@ export function HostStyleToday({
                       ) : null}
                     </span>
                     {room.inRatio ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-[#0E9F6E]" data-ke="today-room-ratio" data-status="good">
-                        <CheckCircle2 className="size-4" aria-hidden="true" />
-                        {fr ? "En ratio" : "In ratio"}
-                      </span>
+                      <StatusChip tone="good" marker="today-room-ratio">{fr ? "En ratio" : "In ratio"}</StatusChip>
                     ) : null}
                   </li>
                 );

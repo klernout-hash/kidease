@@ -62,8 +62,14 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
     if (key === "spaces") return fr ? "Places publiées" : "Live from listings";
     if (key === "inspections") return fr ? "À venir" : "Next 30 days";
     if (key === "followups") return fr ? "Dossier ouvert" : "Follow-up open";
-    return fr ? "Chiffre du bureau." : "From this desk.";
+    // The source line the page itself reports, instead of a vague desk label.
+    const source = data?.items.find((row) => row.leaf === key)?.source || data?.items.find((row) => row.source)?.source || "";
+    return source || (fr ? "Registre des permis" : "Licence registry");
   };
+  // Tiles with a real number show; the unknown ones fold into one calm note.
+  const knownMetrics = METRICS.filter((metric) => tileValue(metric.key) !== "—");
+  const unknownMetrics = METRICS.filter((metric) => tileValue(metric.key) === "—");
+  const agesKnown = Boolean(board && (openSpots > 0 || board.filled.infant + board.filled.toddler + board.filled.preschool > 0));
   const ageBars = [
     { en: "Infant", fr: "Nourrisson", open: board?.open.infant ?? 0, filled: board?.filled.infant ?? 0 },
     { en: "Toddler", fr: "Tout-petit", open: board?.open.toddler ?? 0, filled: board?.filled.toddler ?? 0 },
@@ -75,7 +81,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
     <section className="mt-4" data-ke="gov-summary" aria-labelledby="gov-summary-heading">
       <h2 id="gov-summary-heading" className="sr-only">{fr ? "Aujourd’hui en bref" : "Today at a glance"}</h2>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-ke="gov-summary-tiles">
-        {METRICS.map((metric) => (
+        {knownMetrics.map((metric) => (
           <li key={metric.key}>
             <article className="flex h-full flex-col rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="gov-summary-tile">
               <span className="text-[13px] font-bold text-[#4B5675]">{fr ? metric.fr : metric.en}</span>
@@ -88,8 +94,18 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
         ))}
       </ul>
 
+      {unknownMetrics.length ? (
+        <p className="mt-3 flex min-h-11 items-center gap-2 rounded-[18px] bg-[#E1F3FC] px-4 py-2 text-sm font-semibold text-[#0F6A9E]" data-ke="gov-summary-pending" data-status="info">
+          <span aria-hidden="true">i</span>
+          {fr
+            ? `${unknownMetrics.map((metric) => metric.fr).join(", ")} : s’affichent ici quand les données de la province seront reliées.`
+            : `${unknownMetrics.map((metric) => metric.en).join(", ")} show here once your province’s data is connected.`}
+        </p>
+      ) : null}
+
       <div className="mt-4 grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="space-y-3">
+          {agesKnown ? (
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-spaces">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-display text-lg font-extrabold">{fr ? "Places par âge" : "Spaces by age"}</h3>
@@ -117,6 +133,7 @@ export function GovSummary({ locale, data }: { locale: "en" | "fr"; data?: GovSu
             </ul>
             {openSpots > 0 ? null : <p className="mt-3 text-sm text-muted">{fr ? "Aucune disponibilité confirmée." : "No confirmed availability."}</p>}
           </section>
+          ) : null}
           <section className="rounded-[1.5rem] bg-surface p-4 ring-1 ring-border" data-ke="gov-reports">
             <h3 className="font-display text-lg font-extrabold">{fr ? "Rapports prêts" : "Reports ready"}</h3>
             {board?.inspections.length ? (

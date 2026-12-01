@@ -25,6 +25,7 @@ import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user
 import { createListing, getProvider } from "@/lib/server/family";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
+import { DeskHeader } from "@/components/desk-kit";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import {
   DUPLICATE_LISTING_MESSAGE,
@@ -743,6 +744,7 @@ export function ProviderPage() {
           owner={centreOwner}
           settled={deskSettled}
           attention={<HealthSecondFactorBanner />}
+          greetingName={staffFirstName(user?.displayName)}
           headerAction={<Phase5Desk locale={locale === "fr" ? "fr" : "en"} role="owner" slug={deskListings[0]?.slug} actionsOnly />}
         >
           {!hostListing ? (
@@ -793,19 +795,25 @@ export function ProviderPage() {
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
         <div data-ke="staff-today" className="w-full min-w-0 space-y-3 pb-4">
-          <div>
-            <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-            {/* A staff account always says so: welcome by first name and a Staff badge. */}
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]" data-ke="staff-welcome">
-              {staffFirstName(user?.displayName)
-                ? t("staffWelcomeName").replace("{name}", staffFirstName(user?.displayName))
-                : t("staffWelcome")}
-            </h2>
-            <p className="mt-1.5 inline-flex min-h-7 max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
+          {/* A staff account always says so: welcome by first name and a Staff badge. */}
+          <DeskHeader
+            as="h2"
+            className="flex-wrap"
+            eyebrow={new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}
+            title={
+              <span data-ke="staff-welcome">
+                {staffFirstName(user?.displayName)
+                  ? t("staffWelcomeName").replace("{name}", staffFirstName(user?.displayName))
+                  : t("staffWelcome")}
+              </span>
+            }
+            action={
+            <p className="inline-flex min-h-7 max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
               <span className="shrink-0">{t("staffBadge")}</span>
               {deskListings[0]?.name ? <span data-ke="staff-centre" className="min-w-0 truncate"> · {deskListings[0].name}</span> : null}
             </p>
-          </div>
+            }
+          />
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
           <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">

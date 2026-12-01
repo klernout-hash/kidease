@@ -69,13 +69,17 @@ export function GovDeskPage({ data }: { data: GovDeskPageData }) {
   return (
     <GovFrame locale={locale} section="overview" page={data.leaf} province={data.province} asOf={asOf} orgName={data.orgName}>
       <p className="mt-3 max-w-3xl text-base leading-6" data-ke="gov-desk-lead">{lead}</p>
-      {data.readOnly ? (
-        <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-sm ring-1 ring-border" data-ke="gov-desk-readonly">
-          {tx(locale, "Read-only account: you can look and export, not change or send.", "Compte en lecture seule : vous pouvez consulter et exporter, mais pas modifier ni envoyer.")}
-        </p>
-      ) : null}
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-muted" data-ke="gov-desk-source" suppressHydrationWarning>
-        {tx(locale, "Source", "Source")}: {data.source} {tx(locale, "Checked", "Vérifié")} {asOf}.
+      {/* One slim blue info banner: read-only status, source and as-of together. */}
+      <p className="mt-3 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-[18px] bg-[#E1F3FC] px-4 py-2.5 text-sm text-[#0F6A9E]" data-ke="gov-desk-source" data-status="info" suppressHydrationWarning>
+        <span aria-hidden="true" className="font-bold">i</span>
+        {data.readOnly ? (
+          <span className="font-semibold" data-ke="gov-desk-readonly">
+            {tx(locale, "Read-only: look and export.", "Lecture seule : consulter et exporter.")}
+          </span>
+        ) : null}
+        <span>
+          {tx(locale, "Source", "Source")}: {data.source} · {tx(locale, "Checked", "Vérifié")} {asOf}
+        </span>
       </p>
       {data.state !== "live" ? <EmptyNote data={data} asOf={asOf} /> : null}
       {data.notes.length ? (
@@ -95,11 +99,7 @@ export function GovDeskPage({ data }: { data: GovDeskPageData }) {
       {data.leaf === "broadcasts" && data.state !== "off" ? <BroadcastComposer data={data} /> : null}
       {data.leaf === "notifications" && data.table?.rows.some((row) => !row.meta?.read) ? <MarkAllRead locale={locale} /> : null}
       {data.table && data.table.rows.length ? <DeskTable data={data} /> : null}
-      <p className="mt-10">
-        <a className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline" href={govPageHref(locale, "")}>
-          {tx(locale, "Back to the overview", "Retour à l’aperçu")}
-        </a>
-      </p>
+      {/* The bottom bar already has Overview, so this page adds no second link to it. */}
     </GovFrame>
   );
 }
