@@ -29,6 +29,9 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 | 21 | No credentials in chat, spreadsheets or Drive; Claude never types passwords or codes | Standing rule |
 | 22 | Web fixes ship as soon as green + approved (apps load the live site, so Play/Amazon/Huawei users get them instantly); new store builds only for native changes | — |
 | 23 | Store launch/upload goes LAST, after UI, function, cleanliness and notifications are 100% | — |
+| 25 | Languages: perfect the current 10 first; after launch add Hindi, Urdu (RTL) and Korean, then Persian; professional + native-speaker review; long-term goal: every language | Queued |
+| 26 | Before adding or cutting any feature/flow, Claude sends Kyle a recommendation first; bug fixes proceed | Standing rule |
+| 27 | Babysitters: not licensed in Canada — not added for now (keeps "licensed only" promise); any future unlicensed section needs Kyle + legal review | — |
 | 24 | Nothing left out of this build: existing security PRs, KID-32 queue, payments E2E, onboarding, performance, screen readers, offline, email branding, error alerting, legal/consent all included | — |
 
 ## Work in flight
@@ -55,6 +58,7 @@ Running log so we can come back to it. Newest entries at the bottom of each sect
 - Security settings (with the security PR): enforce_admins on main, delete 37 preview env vars, firewall log→block, repo private (cost), data residency + Law 25 assessment, DMARC ~Dec 4, HSTS preload, switch app to least-privilege DB role, turn on MFA for all desks, 2FA on every provider account, pen test before provincial roll-outs.
 - Real-device checks: push, Google/Apple sign-in, store builds; Android via Android Studio or Grok bot.
 - Later: GA4 property → measurement ID.
+- Approve the parent category/filter taxonomy from the coverage study.
 
 ## Reference docs (30 Nov)
 
