@@ -39,6 +39,7 @@ Options (flag or env): `--role` (`DESK_SCREENS_ROLE`), `--langs`, `--devices` (i
 - Large text is emulated by scaling the root font size to 130% (the app uses rem), which is close to Android font scale and iOS Dynamic Type in a WebView.
 - Languages: English and French on every device in light and dark. The other eight packs (`src/lib/i18n/*.json`: ar, de, es, it, pa, tl, yue, zh) in light on iPhone SE, Galaxy S24, Z Fold folded, iPad mini, Fire HD 8 and 1280 desktop, plus dark on iPhone SE. The locale is set the way the app reads it: the `kidease-locale` cookie and storage key, plus the `/fr` routes for French where they exist.
 - The cookie banner is answered (analytics off) before each page loads, so it does not cover the screens. The first-visit banner itself is covered by the e2e smoke.
+- Light and dark contexts share one fixture account per desk. The app saves the first theme it sees to the account and then renders that theme everywhere, so the script drops the theme-save server call; each context keeps the theme it asked for (`themeSavesBlocked` in the record).
 - Checks run at the device's real pixel ratio. Screenshots are saved as JPEG (quality 70) at one image pixel per CSS pixel.
 
 ## Where screens land

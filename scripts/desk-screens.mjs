@@ -238,6 +238,14 @@ async function newDeskContext(browser, { device, theme, lang, state }) {
   const blocked = { count: 0, hosts: new Set() };
   // Nothing leaves this machine: no production, no analytics, no third parties.
   await ctx.route("**/*", (route) => {
+    const req = route.request();
+    // Light and dark contexts share one fixture account. The app saves the first theme it sees to
+    // the account (signInThemePlan) and then every later context renders that theme. Drop that save
+    // so each context keeps the theme it asked for.
+    if (req.method() === "POST" && req.url().includes("/_serverFn/") && /"theme"\s*:\s*"(?:light|dark|system)"/.test(req.postData() || "")) {
+      blocked.themeSaves = (blocked.themeSaves || 0) + 1;
+      return route.abort("blockedbyclient");
+    }
     if (isLoopbackUrl(route.request().url())) return route.continue();
     blocked.count += 1;
     try {
@@ -311,7 +319,7 @@ function attachCollectors(page) {
   page.on("requestfailed", (req) => {
     if (!isLoopbackUrl(req.url())) return; // blocked on purpose
     const reason = req.failure()?.errorText || "";
-    if (/ERR_ABORTED/.test(reason)) return; // navigation cancelled an older fetch
+    if (/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(reason)) return; // navigation cancelled an older fetch, or this script blocked it
     if (box.failedRequests.length < 10) box.failedRequests.push(`${req.method()} ${new URL(req.url()).pathname} ${reason}`);
   });
   page.on("response", (res) => {
@@ -513,7 +521,7 @@ async function runCross(browser) {
 }
 
 /** Viewport heights and shells for the fixed widths a compare spec names. */
-const COMPARE_HEIGHTS = { 390: 844, 393: 852, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
+const COMPARE_HEIGHTS = { 320: 640, 360: 740, 390: 844, 393: 852, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
 export function compareDevice(width) {
   const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
   const height = COMPARE_HEIGHTS[width] || Math.round(width * (width < 960 ? 1.43 : 0.625));
@@ -558,7 +566,7 @@ async function runCompare(browser, specFile) {
       const id = screen.id || screenSlug(screen.path);
       const file = join(args.out, screen.role, id, `${width}-${theme}.jpg`);
       const rec = { role: screen.role, id, path: screen.path, width, height: device.height, theme, file: relative(args.out, file) };
-      const { ctx } = await newDeskContext(browser, { device, theme, lang: "en", state: states[screen.role] });
+      const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang: "en", state: states[screen.role] });
       let box = null;
       try {
         const page = await ctx.newPage();
@@ -571,6 +579,12 @@ async function runCompare(browser, specFile) {
         await page.waitForTimeout(300);
         const audit = await page.evaluate(auditInPage, { minTap: 44, errorText: ERROR_TEXT.source, lang: "en", tag: null, rtl: false });
         rec.problems = screenProblems({ ...rec, checks: audit.checks });
+        rec.themeSeen = audit.theme;
+        rec.overflow = {
+          horizontal: audit.checks.horizontalOverflow,
+          outsideViewport: audit.checks.outsideViewport,
+          clippedText: audit.checks.clippedText,
+        };
         // What is on screen at capture: skeletons still up, the tab bar, and whether the desk has content.
         Object.assign(
           rec,
@@ -600,6 +614,7 @@ async function runCompare(browser, specFile) {
         rec.error = String(err?.message || err).split("\n")[0].slice(0, 200);
       }
       rec.consoleErrors = box ? [...box.consoleErrors] : [];
+      rec.themeSavesBlocked = blocked.themeSaves || 0;
       rec.failedRequests = box ? [...box.failedRequests] : [];
       await ctx.close();
       records.push(rec);

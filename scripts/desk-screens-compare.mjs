@@ -105,18 +105,40 @@ export function indexMarkdown({ title, beforeLabel, afterLabel, pairs }) {
   for (const p of sum.stuckAfter) lines.push(`- AFTER ${label(p)} (${p.after.skeletonAtCapture} skeletons)`);
   lines.push("");
   lines.push("## Screens", "");
-  lines.push("| Desk | Screen | Width | Theme | Side-by-side | Status B / A | Time to content B / A | Skeletons B / A | Console errors B / A | Failed requests B / A | Tabs (AFTER) | Notes |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  lines.push("| Desk | Screen | Width | Theme | Side-by-side | Status B / A | Time to content B / A | Skeletons B / A | Console errors B / A | Failed requests B / A | Overflow B / A | Theme seen B / A | Tabs (AFTER) | Notes |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const p of pairs) {
     const r = p.after ?? p.before;
     const st = (x) => (x ? `${x.status ?? "?"}${x.finalUrl && x.finalUrl !== x.path ? ` → ${x.finalUrl}` : ""}${x.error ? " error" : ""}` : "missing");
+    const ov = (x) => {
+      if (!x?.overflow) return "–";
+      const h = x.overflow.horizontal;
+      const parts = [h ? `page ${h.scrollWidth}px > ${h.viewport}px` : "none"];
+      if (x.overflow.outsideViewport?.length) parts.push(`${x.overflow.outsideViewport.length} off-screen`);
+      if (x.overflow.clippedText?.length) parts.push(`${x.overflow.clippedText.length} clipped`);
+      return parts.join(", ");
+    };
     const n = (x, k) => (x ? (Array.isArray(x[k]) ? x[k].length : (x[k] ?? "–")) : "–");
     const notes = [...(p.before?.stepErrors ?? []).map((e) => `before: ${e}`), ...(p.after?.stepErrors ?? []).map((e) => `after: ${e}`), p.before?.error && `before: ${p.before.error}`, p.after?.error && `after: ${p.after.error}`]
       .filter(Boolean)
       .join("; ")
       .replace(/\|/g, "/");
     lines.push(
-      `| ${r.role} | \`${r.path}\`${r.id !== r.path ? ` (${r.id})` : ""} | ${r.width} | ${r.theme} | [view](${p.file}) | ${st(p.before)} / ${st(p.after)} | ${ms(p.before?.ttcMs)} / ${ms(p.after?.ttcMs)} | ${n(p.before, "skeletonAtCapture")} / ${n(p.after, "skeletonAtCapture")} | ${n(p.before, "consoleErrors")} / ${n(p.after, "consoleErrors")} | ${n(p.before, "failedRequests")} / ${n(p.after, "failedRequests")} | ${(p.after?.tabs ?? []).join(" · ")} | ${notes} |`,
+      `| ${r.role} | \`${r.path}\`${r.id !== r.path ? ` (${r.id})` : ""} | ${r.width} | ${r.theme} | [view](${p.file}) | ${st(p.before)} / ${st(p.after)} | ${ms(p.before?.ttcMs)} / ${ms(p.after?.ttcMs)} | ${n(p.before, "skeletonAtCapture")} / ${n(p.after, "skeletonAtCapture")} | ${n(p.before, "consoleErrors")} / ${n(p.after, "consoleErrors")} | ${n(p.before, "failedRequests")} / ${n(p.after, "failedRequests")} | ${ov(p.before)} / ${ov(p.after)} | ${p.before?.themeSeen ?? "–"} / ${p.after?.themeSeen ?? "–"} | ${(p.after?.tabs ?? []).join(" · ")} | ${notes} |`,
     );
+  }
+  lines.push("", "## Overflow detail", "");
+  for (const p of pairs) {
+    const items = [];
+    for (const side of ["before", "after"]) {
+      const o = p[side]?.overflow;
+      if (!o) continue;
+      if (o.horizontal) items.push(`${side.toUpperCase()} page scrollWidth ${o.horizontal.scrollWidth}px > ${o.horizontal.viewport}px`);
+      for (const e of o.outsideViewport ?? []) items.push(`${side.toUpperCase()} off-screen: ${e}`);
+      for (const e of o.clippedText ?? []) items.push(`${side.toUpperCase()} clipped: ${e}`);
+    }
+    if (!items.length) continue;
+    lines.push(`- **${label(p)}**`);
+    for (const i of items) lines.push(`  - ${i.replace(/\|/g, "/")}`);
   }
   lines.push("", "## Console errors and failed requests", "");
   for (const p of pairs) {
