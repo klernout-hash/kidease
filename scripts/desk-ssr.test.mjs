@@ -62,11 +62,23 @@ test("desk loaders read only through auth-checked server functions and are used 
 test("search keeps unchanged result rows and builds only the rail it shows", () => {
   const rails = read("src/components/facility-type-rail-list.tsx");
   const search = read("src/routes/search.tsx");
-  assert.match(rails, /\{stackItems\.map\(\(item, index\) => \(/);
+  assert.match(rails, /<StackResults items=\{stackItems\}/);
+  assert.match(rails, /const StackCards = memo\(function StackCards/);
+  assert.match(rails, /<Suspense fallback=\{null\}>\s*<StackCards \{\.\.\.props\} start=\{STACK_FIRST_SCREEN\} \/>/);
   assert.match(rails, /const needed = layout === "stack" \? \(active \? \[active\] : \[\]\) : kinds;/);
   assert.match(search, /setItems\(\(rows\) => keepUnchangedRows\(rows, result\.items\)\)/);
   assert.match(search, /const visualItems = useMemo\(/);
   assert.match(read("src/components/daycare-card.tsx"), /export const DaycareCard = memo\(function DaycareCard/);
   // Every card is still server-rendered: nothing is dropped from the HTML.
   assert.doesNotMatch(rails, /stackItems\.slice\(0, \d+\)\.map/);
+});
+
+test("off-screen card photos do not turn; parent home holds room for open spots", () => {
+  const carousel = read("src/components/photo-carousel.tsx");
+  assert.match(carousel, /const onScreen = useOnScreen\(frame, list\.length > 1\);/);
+  assert.match(carousel, /if \(list\.length < 2 \|\| !onScreen\) return;/);
+  assert.match(carousel, /<div ref=\{frame\} className=\{cn\("ke-photo-frame/);
+  const desk = read("src/components/parent-desk.tsx");
+  assert.match(desk, /\{explore\.length \? null : <OpenSpotsPlaceholder \/>\}/);
+  assert.match(desk, /data-ke="parent-home-matches-placeholder" aria-hidden="true"/);
 });

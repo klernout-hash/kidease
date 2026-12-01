@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, Suspense, useMemo, useState } from "react";
 import { DaycareCard } from "@/components/daycare-card";
 import { ListingRail } from "@/components/listing-rail";
 import { ChipButton } from "@/components/chip";
@@ -84,6 +84,61 @@ function DaycareTypeMenu({
   );
 }
 
+/** Cards on the first phone screen hydrate with the page. */
+export const STACK_FIRST_SCREEN = 6;
+
+type StackCardsProps = {
+  items: readonly Card[];
+  start: number;
+  end?: number;
+  labelFar: boolean;
+  ratingFloor?: number;
+  showFees?: boolean;
+};
+
+const StackCards = memo(function StackCards({ items, start, end, labelFar, ratingFloor, showFees }: StackCardsProps) {
+  return (
+    <>
+      {items.slice(start, end).map((item, offset) => {
+        const index = start + offset;
+        return (
+          <DaycareCard
+            key={item.id}
+            item={item}
+            presentation="visual"
+            eager={index < 2}
+            priority={index === 0}
+            labelFar={labelFar}
+            ratingFloor={ratingFloor}
+            showFees={showFees}
+          />
+        );
+      })}
+    </>
+  );
+});
+
+/**
+ * Perf (search TBT): a page holds up to 96 cards. The server renders all of
+ * them (works before JavaScript, same HTML for Google). Cards below the first
+ * screen sit in one Suspense boundary, so React hydrates them after the page,
+ * in small slices that let taps through. Suspense adds no DOM, so the grid is
+ * unchanged. StackCards is memoized and gets only stable props: an update to
+ * the page never forces that boundary to hydrate in one blocking pass.
+ */
+function StackResults(props: Omit<StackCardsProps, "start" | "end">) {
+  return (
+    <>
+      <StackCards {...props} start={0} end={STACK_FIRST_SCREEN} />
+      {props.items.length > STACK_FIRST_SCREEN ? (
+        <Suspense fallback={null}>
+          <StackCards {...props} start={STACK_FIRST_SCREEN} />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
 /** Canada daycare-type rows. Same six-type menu on Explore and Search. */
 export function DaycareTypeRails({
   items,
@@ -148,18 +203,7 @@ export function DaycareTypeRails({
         {menu ? <DaycareTypeMenu selected={active} onSelect={pick} /> : null}
         {stackItems.length ? (
           <div className="ke-result-stack mt-4" data-ke="guest-search-stack">
-            {stackItems.map((item, index) => (
-              <DaycareCard
-                key={item.id}
-                item={item}
-                presentation="visual"
-                eager={index < 2}
-                priority={index === 0}
-                labelFar={labelFar}
-                ratingFloor={ratingFloor}
-                showFees={showFees}
-              />
-            ))}
+            <StackResults items={stackItems} labelFar={labelFar} ratingFloor={ratingFloor} showFees={showFees} />
           </div>
         ) : (
           <p className="mt-6 text-sm text-muted">{t("noFacilityTypeResultsLead").replace("{type}", active ? t(BROWSE_RAIL_COPY[active]).toLowerCase() : t("catAll").toLowerCase())}</p>

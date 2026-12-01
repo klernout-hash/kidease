@@ -125,6 +125,27 @@ function SavedTabFallback() {
   );
 }
 
+/** Same boxes as DeskOpenSpots (map, heading, first cards) while spots load. */
+function OpenSpotsPlaceholder() {
+  return (
+    <div data-ke="parent-home-matches-placeholder" aria-hidden="true" className="pb-2 pt-3">
+      <div className="ke-skel mb-3 h-[9.5rem] rounded-[1.6rem] min-[700px]:h-[11rem]" />
+      <div className="mb-2 flex min-h-11 items-center">
+        <div className="ke-skel h-5 w-1/2" />
+      </div>
+      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">
+        {[0, 1, 2, 3].map((n) => (
+          <div key={n} className={n > 1 ? "hidden space-y-2 min-[700px]:block" : "space-y-2"}>
+            <div className="ke-skel ke-card-photo w-full rounded-2xl" />
+            <div className="ke-skel h-4 w-3/5" />
+            <div className="ke-skel h-3 w-2/5" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ParentDesk({
   initialTab,
   plusReturn = null,
@@ -677,7 +698,13 @@ export function ParentDesk({
               {explore.length ? (
                 <DeskOpenSpots items={explore} origin={origin} radiusKm={25} placeLabel={origin.label} heading={locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you"} />
               ) : null}
-              {!exploreReady ? <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p> : exploreError ? (
+              {!exploreReady ? (
+                <>
+                  <p role="status" className="text-sm text-muted">{locale === "fr" ? "Recherche de garderies près de chez vous…" : "Finding care near you…"}</p>
+                  {/* CLS: hold the room the map and cards will take, so the sections below do not jump. */}
+                  {explore.length ? null : <OpenSpotsPlaceholder />}
+                </>
+              ) : exploreError ? (
                 <div role="alert">
                   <p className="text-sm text-muted">{locale === "fr" ? "Les garderies n’ont pas pu être chargées." : "Daycares could not load."}</p>
                   <Button variant="secondary" className="mt-3" onClick={() => { setExploreReady(false); void loadExplore(bookings, true); }}>{locale === "fr" ? "Réessayer" : "Try again"}</Button>

@@ -82,11 +82,15 @@ try {
   // The daycare is sent to its own desk. Its own requests can name the
   // parent who asked (that is the daycare's data); the parent's desk and
   // account must not be there.
+  // Anything that names the parent must already be in the daycare's own desk
+  // (requests it received), never something only the parent's desk has.
+  const parentMarks = [/data-ke="parent-identity"/, /data-ke="parent-home-title"/, /e2e-parent@kidease\.test/, ...(parentId ? [new RegExp(parentId)] : [])];
+  const crossHits = parentMarks.filter((re) => re.test(crossParent.body));
+  const notOwn = crossHits.filter((re) => !re.test(today.body));
   check(
     "daycare visiting /parent gets no parent desk and not the parent's account",
-    !/data-ke="parent-identity"|data-ke="parent-home-title"|e2e-parent@kidease\.test/.test(crossParent.body) &&
-      !(parentId && crossParent.body.includes(parentId)),
-    `status=${crossParent.status} location=${crossParent.location}`,
+    !/data-ke="parent-identity"|data-ke="parent-home-title"/.test(crossParent.body) && notOwn.length === 0,
+    `status=${crossParent.status} location=${crossParent.location} parent marks seen=${crossHits.map(String).join(" ") || "none"} not in own desk=${notOwn.map(String).join(" ") || "none"}`,
   );
   const crossProvider = await html(browser, parentState, base, "/provider?desk=today");
   const providerId = (today.body.match(/"sessionUser":\{"id":"([^"]+)"|sessionUser:\{id:"([^"]+)"/) || []).slice(1).find(Boolean) || "";
