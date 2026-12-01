@@ -56,8 +56,12 @@ async function signUp(page) {
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
     if (!/\/login\/?$/.test(new URL(page.url()).pathname)) return true;
-    const offer = page.locator("[data-ke=passkey-offer]");
-    if (await offer.isVisible().catch(() => false)) await offer.getByRole("button", { name: /not now|pas maintenant/i }).click().catch(() => undefined);
+    // Optional Face ID / fingerprint offer after sign up: "Not now" continues.
+    const later = page.getByRole("button", { name: /^(not now|pas maintenant)$/i });
+    if (await later.first().isVisible().catch(() => false)) {
+      await waitHydrated(later);
+      await later.first().click().catch(() => undefined);
+    }
     const err = (await page.locator("[data-ke=auth-error]").innerText().catch(() => "")).trim();
     if (err) throw new Error(err);
     await page.waitForTimeout(300);
@@ -193,8 +197,9 @@ try {
 
   /* ================= First parent request and first reply ================= */
   await parent.goto(`${base}/daycare/${centreSlug}`, { waitUntil: "domcontentloaded" });
-  const cta = parent.locator("[data-ke=listing-sticky-cta], [data-ke=listing-primary-cta]").first();
-  await cta.waitFor({ timeout: 25000 }).catch(() => undefined);
+  const cta = parent.locator("[data-ke=listing-sticky-cta]").first();
+  await waitHydrated(cta).catch(() => undefined);
+  const ctaLabel = (await cta.innerText().catch(() => "")).trim();
   await cta.click().catch(() => undefined);
   const requestNote = `First visit question ${run}`;
   // Claimed, no tour times yet: the tour sheet offers Request info.
@@ -211,7 +216,7 @@ try {
   if (await askInfo.count()) await askInfo.first().click();
   await fillInfoRequest(parent, requestNote).catch(async (err) => {
     await shot(parent, "first-request");
-    r.check("parent: request form", false, `${String(err).slice(0, 120)} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(0, 300)}`);
+    r.check("parent: request form", false, `cta=${ctaLabel} dialogs=${await parent.locator("[role=dialog]").count()} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(0, 500)} :: ${String(err).slice(0, 80)}`);
   });
   const sent = await parent.locator("[data-ke=request-info-success]").waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
   r.check("parent: first request sends and says what happens next", sent);
@@ -278,7 +283,8 @@ try {
     .then(() => true)
     .catch(() => false);
   if (!tourSent) await shot(parent, "tour-request");
-  r.check("parent: tour request (or the info request it falls back to) sends", tourSent, `${tourLabel} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(0, 300)}`);
+  const toasts = await parent.locator("[data-sonner-toast]").allInnerTexts().catch(() => []);
+  r.check("parent: tour request (or the info request it falls back to) sends", tourSent, `toasts=${toasts.join(" | ")} slots=${slotCount} ${tourLabel} ${(await parent.locator("[role=dialog]").last().innerText().catch(() => "")).slice(-400)}`);
 
   /* ================= French first visit ================= */
   const frCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fr-CA" });
@@ -297,7 +303,8 @@ try {
   }
   await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 10000 }).catch(() => undefined);
   const frSheet = await fr.locator("[data-ke=save-signin-sheet]").innerText().catch(() => "");
-  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `${fr.url()} ${frSheet.slice(0, 200)}`);
+  const frSaves = await fr.locator("[data-ke=save-listing]").count();
+  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `saves=${frSaves} ${fr.url()} ${frSheet.slice(0, 200)}`);
 } catch (err) {
   r.check("onboarding e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {
