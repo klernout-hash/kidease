@@ -74,10 +74,10 @@ test("flag on is dry-run until _LIVE", () => {
   assert.equal(automationMode(true, "1", true), "dry_run");
 });
 
-test("quiet hours are 9pm to 8am Winnipeg when the zone is missing", () => {
+test("quiet hours are 9pm to 7am Winnipeg when the zone is missing", () => {
   const quiet = new Date("2026-11-01T02:30:00.000Z");
   const morning = new Date("2026-10-31T13:00:00.000Z");
-  const seven = new Date("2026-10-31T12:00:00.000Z");
+  const seven = new Date("2026-10-31T11:00:00.000Z");
   const evening = new Date("2026-11-01T01:00:00.000Z");
   assert.equal(automationQuietNow(quiet, null), true);
   assert.equal(automationQuietNow(morning, null), false);

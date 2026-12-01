@@ -126,15 +126,56 @@ export const recordChildCheck = createServerFn({ method: "POST" })
     }
     const offlineAt =
       data.at && ((centreToolIds() as string[]).includes("offline") || offlineQueueEnabled()) ? clampTapTime(data.at, Date.now()) : null;
-    return commitHandoff(sql, {
+    const at = offlineAt ? new Date(offlineAt) : new Date();
+    const result = await commitHandoff(sql, {
       actorId: context.userId,
       role,
       bookingId: data.bookingId,
       action: data.action,
       pickupName: data.pickupName,
-      now: offlineAt ? new Date(offlineAt) : new Date(),
+      now: at,
     });
+    if (result.ok && !result.duplicate) {
+      await notifyParentOfHandoff(sql, {
+        bookingId: data.bookingId,
+        action: data.action,
+        actorId: context.userId,
+        at,
+      }).catch(() => undefined);
+    }
+    return result;
   });
+
+/**
+ * E45 (tier 3, every day): the parent is told when their child checks in or is
+ * picked up. Bell row + push through the alert path (prefs, quiet hours,
+ * unsubscribe). The push names the centre only, never the child.
+ */
+async function notifyParentOfHandoff(
+  sql: Sql,
+  input: { bookingId: string; action: "check_in" | "check_out"; actorId: string; at: Date },
+) {
+  const rows = await sql<{ user_id: string; daycare_id: string; name: string }>`
+    select b.user_id, b.daycare_id, d.name
+    from bookings b join daycares d on d.id = b.daycare_id
+    where b.id = ${input.bookingId}
+    limit 1
+  `.catch(() => [] as { user_id: string; daycare_id: string; name: string }[]);
+  const row = rows[0];
+  if (!row?.user_id || row.user_id.startsWith("guest:")) return;
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  const day = input.at.toISOString().slice(0, 10);
+  await dispatchCustomerAlert({
+    userId: row.user_id,
+    category: "checkin",
+    tier: 3,
+    actorUserId: input.actorId,
+    vars: { name: row.name, status: input.action === "check_out" ? "pickup" : "checkin" },
+    href: "/parent",
+    dedupeKey: `checkin:${input.bookingId}:${input.action}:${day}`,
+    emailFallback: false,
+  });
+}
 
 export const correctChildCheck = createServerFn({ method: "POST" })
   .middleware([authMiddleware])

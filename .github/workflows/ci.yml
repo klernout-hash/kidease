@@ -197,6 +197,23 @@ jobs:
           FEATURE_TOUR_BOOKING: "1"
           BETTER_AUTH_SECRET: loopback-e2e-not-a-production-secret
         run: node scripts/cross-desk-reload.mjs
+      - name: Dark-mode audit (six desks, 375 and 430, contrast and black boxes)
+        if: matrix.shard == '7/8'
+        timeout-minutes: 20
+        env:
+          E2E_ROLE_FIXTURE: "1"
+          FEATURE_GOV_PORTAL: "1"
+          FEATURE_TOUR_BOOKING: "1"
+          BETTER_AUTH_SECRET: loopback-e2e-not-a-production-secret
+        run: node scripts/dark-mode-audit.mjs
+      - name: Keep dark-mode screenshots
+        if: always() && matrix.shard == '7/8'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dark-mode-audit
+          path: artifacts/dark-mode/
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -31,7 +31,7 @@ const PAY_BILLS = [
 
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; payments?: boolean; fresh?: string; enrolled?: boolean } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; payments?: boolean; fresh?: string; enrolled?: boolean } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -95,6 +95,10 @@ async function seed(request: Request) {
     insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role === "staff" ? "provider" : role})
     on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role === "staff" ? "provider" : role}
   `;
+  // Dark-mode audit: a saved Appearance choice, like a person picking it in settings.
+  if (body.theme === "light" || body.theme === "dark" || body.theme === "system") {
+    await sql`update profiles set theme = ${body.theme}, theme_chosen_at = now() where user_id = ${userId}`;
+  }
   if (role === "government") {
     await sql`
       insert into government_orgs (id, name, province, demo)

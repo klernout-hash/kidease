@@ -6,6 +6,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+// Dark mode is switched off until it is finished (src/lib/theme.ts): a saved
+// Dark choice still paints Light, so the dark captures expect Light then.
+const DARK_READY = /export const DARK_MODE_READY: boolean = true;/.test(readFileSync(new URL("../src/lib/theme.ts", import.meta.url), "utf8"));
+const painted = (theme) => (theme === "dark" && !DARK_READY ? "light" : theme);
 
 export async function captureAppStoreAvailability(browser, base, outDir) {
   const origin = new URL(base);
@@ -57,7 +61,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
           assert.equal(new URL(page.url()).pathname, path);
           await page.locator("main [data-ke='app-store-status']").waitFor({ state: "visible" });
           await page.locator("#stores").waitFor({ state: "visible" });
-          await page.waitForFunction(({ theme, look }) => document.documentElement.dataset.resolvedTheme === theme && (document.documentElement.dataset.look || "classic") === look, { theme, look });
+          await page.waitForFunction(({ theme, look }) => document.documentElement.dataset.resolvedTheme === theme && (document.documentElement.dataset.look || "classic") === look, { theme: painted(theme), look });
           await page.evaluate(() => document.fonts.ready);
           await page.locator("#stores").scrollIntoViewIfNeeded();
           await page.waitForFunction(() => [...document.querySelectorAll("#stores img")].every((img) => img.complete && img.naturalWidth > 0));
@@ -86,7 +90,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
           assert.equal(observed.clientWidth, width);
           assert.ok(observed.scrollWidth <= width + 1, `${file}: horizontal overflow`);
           assert.equal(observed.dpr, 1);
-          assert.equal(observed.theme, theme);
+          assert.equal(observed.theme, painted(theme));
           assert.equal(observed.look, look);
           for (const panel of observed.panels) {
             assert.equal(panel.available, true, `${file}: Huawei availability`);

@@ -316,16 +316,80 @@ async function emailOffer(sql: Sql, offer: SpotOffer) {
   return true;
 }
 
+/**
+ * Tier 2 (action needed): a 48-hour spot offer always gets a push with the
+ * reply-by time in the parent's own zone and language. When the rich offer
+ * email is off (FEATURE_SPOT_OFFER_MAIL), the alert email goes out instead if
+ * the push does not land, so email is on by default without flipping the flag.
+ */
+async function alertOffer(sql: Sql, offer: SpotOffer, mailed: boolean) {
+  const rows = await sql<{ name: string; province: string | null; time_zone: string | null; locale: string | null; locale_chosen: unknown }>`
+    select d.name, d.province, p.time_zone, p.locale, p.locale_chosen
+    from daycares d
+    left join profiles p on p.user_id = ${offer.userId}
+    where d.id = ${offer.daycareId}
+    limit 1
+  `.catch(() => [] as { name: string; province: string | null; time_zone: string | null; locale: string | null; locale_chosen: unknown }[]);
+  const { formatLocalWhen, provinceTimeZone, recipientLocale } = await import("@/lib/notification-routing");
+  const locale = recipientLocale(rows[0] ? { locale: rows[0].locale, localeChosen: rows[0].locale_chosen } : null);
+  const zone = (rows[0]?.time_zone || "").trim() || provinceTimeZone(rows[0]?.province);
+  const until = formatLocalWhen(offer.expiresAt, zone, locale);
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  await dispatchCustomerAlert({
+    userId: offer.userId,
+    category: "waitlist",
+    tier: 2,
+    locale,
+    vars: { name: rows[0]?.name || "KidEase", status: `offer:${until}` },
+    href: "/parent/spot-offers",
+    dedupeKey: `spot-offer:${offer.id}`,
+    emailFallback: !mailed,
+  });
+}
+
 async function notifyCreated(sql: Sql, offers: SpotOffer[]) {
   let sent = 0;
   for (const offer of offers) {
+    let mailed = false;
     try {
-      if (await emailOffer(sql, offer)) sent += 1;
+      mailed = await emailOffer(sql, offer);
+      if (mailed) sent += 1;
     } catch (err) {
       console.error("[kidease-spot-offer] mail skipped", err instanceof Error ? err.message : "error");
     }
+    try {
+      await alertOffer(sql, offer, mailed);
+    } catch (err) {
+      console.error("[kidease-spot-offer] alert skipped", err instanceof Error ? err.message : "error");
+    }
   }
   return sent;
+}
+
+/** E15: tell the centre (owner + requests grant) that an offer lapsed, so they can offer the next family. */
+async function notifyLapsed(sql: Sql, daycareId: string, offerIds: string[]) {
+  if (!offerIds.length) return;
+  const { listCentreRecipients } = await import("@/lib/server/thread-access");
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  const centre = await sql<{ name: string }>`select name from daycares where id = ${daycareId} limit 1`.catch(
+    () => [] as { name: string }[],
+  );
+  const people = await listCentreRecipients(sql, daycareId, { area: "requests" });
+  for (const offerId of offerIds) {
+    for (const person of people) {
+      if (!person.userId) continue;
+      await dispatchCustomerAlert({
+        userId: person.userId,
+        category: "enquiry",
+        tier: 3,
+        locale: person.locale,
+        vars: { name: centre[0]?.name || "KidEase", status: "offer_lapsed" },
+        href: "/provider?desk=listings",
+        dedupeKey: `spot-offer-lapsed:${offerId}:${person.userId}`,
+        emailFallback: false,
+      }).catch(() => undefined);
+    }
+  }
 }
 
 export const joinDaycareWaitlist = createServerFn({ method: "POST" })
@@ -716,6 +780,10 @@ export async function runSpotOfferExpiryJob(now = Date.now()) {
     await persistStep(sql, before, step.state, step.createdOffers);
     advanced += step.createdOffers.length;
     emailed += await notifyCreated(sql, step.createdOffers);
+    const lapsed = step.state.offers
+      .filter((offer) => offer.status === "expired" && before.offers.find((prev) => prev.id === offer.id)?.status === "open")
+      .map((offer) => offer.id);
+    await notifyLapsed(sql, row.daycare_id, lapsed).catch(() => undefined);
   }
   return {
     ok: true as const,

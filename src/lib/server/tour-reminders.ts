@@ -251,6 +251,8 @@ export async function sendDueTourReminders(input?: {
         // Keep this reminder due if its notice was not confirmed.
         continue;
       }
+      // Blueprint tier 3: push to the parent, and the centre (owner + calendar grant) is told too.
+      await fanOutTourReminder(sql, row).catch(() => undefined);
     }
     try {
       const marked = await sql<{ id: string }>`
@@ -267,4 +269,63 @@ export async function sendDueTourReminders(input?: {
   result.ok = !Object.values(result.failures).some(Boolean);
   if (!result.ok) result.status = "failed";
   return result;
+}
+
+async function fanOutTourReminder(
+  sql: Awaited<ReturnType<typeof getSql>>,
+  row: { tour_id: string; user_id: string; daycare_name: string },
+) {
+  const tours = await sql<{ daycare_id: string; conversation_id: string | null; start_at: string | null; timezone: string | null }>`
+    select t.daycare_id, t.conversation_id, w.start_at, w.timezone
+    from tour_requests t
+    left join tour_windows w on w.id = t.window_id
+    where t.id = ${row.tour_id}
+    limit 1
+  `.catch(() =>
+    sql<{ daycare_id: string; conversation_id: string | null; start_at: string | null; timezone: string | null }>`
+      select daycare_id, conversation_id, null as start_at, null as timezone
+      from tour_requests where id = ${row.tour_id} limit 1
+    `.catch(() => []),
+  );
+  const tour = tours[0];
+  if (!tour) return;
+  const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+  const { formatLocalWhen } = await import("@/lib/notification-routing");
+  const { recipientLocaleFor, listCentreRecipients } = await import("@/lib/server/thread-access");
+  const parentLocale = await recipientLocaleFor(sql, row.user_id);
+  await dispatchCustomerAlert({
+    userId: row.user_id,
+    category: "tour",
+    tier: 3,
+    locale: parentLocale,
+    vars: { name: row.daycare_name, status: `reminder:${formatLocalWhen(tour.start_at, tour.timezone, parentLocale)}` },
+    href: "/parent?tab=tours",
+    dedupeKey: `tour-reminder:${row.tour_id}:${row.user_id}`,
+    emailFallback: false,
+  }).catch(() => undefined);
+  const { saveParentInAppNotice } = await import("@/lib/server/parent-notice");
+  const people = await listCentreRecipients(sql, tour.daycare_id, { area: "calendar" });
+  const centreHref = tour.conversation_id ? `/inbox/${tour.conversation_id}?view=centre&detail=1` : "/provider";
+  for (const person of people) {
+    if (!person.userId) continue;
+    await saveParentInAppNotice(sql, {
+      userId: person.userId,
+      kind: "tour",
+      titleKey: "notifTourReminder",
+      href: centreHref,
+      sourceKey: `tour-reminder:${row.tour_id}:centre`,
+      daycareName: row.daycare_name,
+      status: "reminder",
+    });
+    await dispatchCustomerAlert({
+      userId: person.userId,
+      category: "tour",
+      tier: 3,
+      locale: person.locale,
+      vars: { name: row.daycare_name, status: `reminder:${formatLocalWhen(tour.start_at, tour.timezone, person.locale)}` },
+      href: centreHref,
+      dedupeKey: `tour-reminder:${row.tour_id}:${person.userId}`,
+      emailFallback: false,
+    }).catch(() => undefined);
+  }
 }

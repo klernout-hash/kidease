@@ -43,6 +43,9 @@ export const NOTIFICATION_TITLE_KEYS = [
   "notifWithdrawal",
   "notifCertExpiring",
   "notifCertExpired",
+  "notifTourReminder",
+  "notifReplyNudge",
+  "notifReplyOverdue",
   "notifBillPaid",
   "notifBillFailed",
   "notifBillAction",
@@ -86,6 +89,7 @@ const ALLOWED_PREFIXES = [
   "/notifications",
   "/daycare",
   "/spots",
+  "/pay",
 ] as const;
 
 export function isNotificationKind(value: string | null | undefined): value is NotificationKind {
