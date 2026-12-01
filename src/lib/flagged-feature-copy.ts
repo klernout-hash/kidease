@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const sd: FeatureCopy = {
+  spotsTitle: "خالي جايون",
+  spotsLead: "هڪ عمر جي گروپ لاءِ ڪيتريون جايون خالي آهن، پوسٽ ڪريو. جن خاندانن هي سينٽر محفوظ ڪيو يا انتظار جي فهرست ۾ شامل ٿيا، اهي اڳ ۾ چالو الرٽ ذريعي ان بابت ٻڌي سگهن ٿا.",
+  spotsAge: "عمر جو گروپ",
+  spotsCount: "خالي جايون",
+  spotsPost: "خالي جايون پوسٽ ڪريو",
+  spotsPosted: "خالي جايون محفوظ ٿي ويون.",
+  spotsOffer: "ايندڙ خاندان کي آڇ ڪريو",
+  spotsOff: "عمر مطابق خالي جايون بند آهن.",
+  infant: "شيرخوار",
+  toddler: "ننڍڙو ٻار",
+  preschool: "پري اسڪول",
+  centre: "سينٽر",
+  help: "مدد",
+  checkTitle: "اچڻ ۽ وڃڻ درج ڪريو",
+  checkLead: "اچڻ يا وٺي وڃڻ جو وقت محفوظ ڪريو. جيڪڏهن والدين اڳ ۾ وٺي ويندڙ ماڻهن جا نالا ڏنا آهن، ته دروازي تي آيل شخص ان فهرست ۾ هجڻ گهرجي.",
+  checkIn: "اچڻ درج ڪريو",
+  checkOut: "وڃڻ درج ڪريو",
+  pickup: "وٺي ويندڙ شخص",
+  checkSaved: "محفوظ ٿي ويو.",
+  checkEmpty: "هن اڪائونٽ تي اڃا ڪو داخل ٿيل ٻار ناهي.",
+  checkHistory: "چيڪ ان جي تاريخ",
+  checkHistoryLead: "اهي وقت جيڪي هن سينٽر توهان جي ٻار لاءِ محفوظ ڪيا.",
+  checkNone: "اڃا ڪو چيڪ ان ناهي.",
+  arrived: "آيو",
+  left: "وٺي ويا",
+  inboxNoThread: "هن درخواست جو اڃا ڪو ٿريڊ ناهي. درخواستون کوليو.",
+  inboxSeeRequests: "درخواستون ڏسو",
+  taxTitle: "ٽيڪس رسيدون",
+  taxLead: "KidEase هڪ سال جا ادا ٿيل بل گڏ ڪري ٿو. اهو ڪا فيس پاڻ کان نٿو ٺاهي.",
+  taxYear: "سال",
+  taxEmpty: "هن سال ڪو ادا ٿيل بل ناهي.",
+  taxUnavailable: "اسان ادا ٿيل بل پڙهي نه سگهياسين. ٻيهر ڪوشش ڪريو.",
+  taxTooMany: "هتي گڏ ڪرڻ لاءِ ادا ٿيل بل تمام گهڻا آهن.",
+  taxAmount: "KidEase ۾ ادا ٿيل",
+  taxPeriod: "مدت",
+  taxBills: "ادا ٿيل بل",
+  taxChild: "ٻار",
+  taxChildMissing: "انهن بلن تي ٻار جو نالو ناهي.",
+  taxCentre: "سينٽر",
+  taxDownloadOntario: "اونٽاريو جي رسيد ڊائونلوڊ ڪريو",
+  taxDownloadFederal: "وفاقي رسيد ڊائونلوڊ ڪريو",
+  taxDownloadRl24: "ڪيوبيڪ RL-24 ڊائونلوڊ ڪريو",
+  taxSaved: "رسيد ڊائونلوڊ ٿي وئي.",
+  taxNone: "اها رسيد تيار ناهي. ادا ٿيل ڪا ڪل رقم ناهي.",
+  taxNote: "خالي قطارون اهي حقيقتون آهن جيڪي اسان وٽ ناهن. KidEase ٽيڪس ڪريڊٽ جو فيصلو نٿو ڪري.",
+  taxReceiptFor: "رسيد هن لاءِ",
+  taxDays: "رڪارڊ تي سنڀال جا ڏينهن",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, sd };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

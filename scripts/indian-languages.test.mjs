@@ -142,6 +142,34 @@ test("Hindi ships: offered, loaded lazily, and no longer pending", () => {
   assert.equal(localeFromPreference(null), "en");
 });
 
+test("Sindhi ships right to left in the Sindhi Perso-Arabic script, like Arabic", () => {
+  assert.equal(isShippedLocale("sd"), true);
+  assert.equal(isExtraLocale("sd"), true);
+  assert.equal(PENDING_LOCALES.includes("sd"), false);
+  assert.equal(localeFromPreference("sd"), "sd");
+  assert.equal(localeTag("sd"), "sd-CA");
+  assert.equal(isRtl("sd"), true);
+  const html = fakeDocument();
+  try {
+    applyDocumentLocale("sd");
+    assert.equal(html.lang, "sd-CA");
+    assert.equal(html.dir, "rtl");
+  } finally {
+    delete globalThis.document;
+  }
+  const pack = JSON.parse(readFileSync(join(root, "src/lib/i18n/sd.json"), "utf8"));
+  assert.deepEqual(Object.keys(pack).sort(), Object.keys(en).sort());
+  assert.equal(pack.app, "KidEase");
+  for (const [key, value] of Object.entries(pack)) {
+    // Sindhi letters (ڪ ٽ ڊ ڙ ي ه), not Arabic kaf/alef maksura (ك ى) or Urdu-only forms (ہ ھ ے ٹ ڈ ڑ ی).
+    assert.doesNotMatch(value, /[\u0643\u0649\u06C1\u06BE\u06D2\u0679\u0688\u0691\u06CC]/, `sd.${key} uses a non-Sindhi letter`);
+    assert.doesNotMatch(value, /[\u0660-\u0669\u06F0-\u06F9]/, `sd.${key} uses non-Latin digits`);
+    assert.doesNotMatch(value, /[\u0900-\u097F]/, `sd.${key} has Devanagari`);
+  }
+  assert.match(pack.forgotPassword, /[ڪڳڱڄڃٻڀٽٺڊڏڌڙڦڻ]/);
+  assert.match(pack.deleteAccountType, /DELETE/);
+});
+
 test("a language is offered only with a complete pack and a chunk marker", () => {
   const markers = readFileSync(join(root, "scripts/check-locale-chunks.mjs"), "utf8");
   const extraCopy = readFileSync(join(root, "src/lib/extra-copy.ts"), "utf8");
