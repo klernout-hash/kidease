@@ -146,3 +146,10 @@ test("provider editor is photo-led with a published preview", () => {
   assert.match(src("src/lib/desks.ts"), /kidease-session-hint/);
   assert.doesNotMatch(src("src/routes/__root.tsx"), /kidease-session-hint/);
 });
+
+test("tablet editor photo previews stay within the stack frame", () => {
+  const editor = src("src/components/host-listing-desk.tsx");
+  const stack = editor.slice(editor.indexOf('data-ke="photo-tour-stack"'), editor.indexOf('data-ke="photo-tour-count"'));
+  assert.match(stack, /top:.*bottom:/);
+  assert.match(stack, /h-full w-full rounded-2xl object-cover/);
+});

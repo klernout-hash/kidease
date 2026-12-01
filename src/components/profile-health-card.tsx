@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, CircleX, ChevronRight } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HEALTHY_PHOTO_COUNT, type HealthCheck, type HealthCheckId, type ProfileHealth } from "@/lib/profile-health";
 
@@ -24,10 +24,10 @@ const COPY = {
     ready: "Ready",
     almost: "Almost there",
     needs: "Needs work",
-    todo: "To do",
+    todo: "Still open",
     done: "Done",
-    fix: "Fix",
-    why: `Complete listings show up in more searches. Parents filter by fees and ages, and Best match ranks listings with ages and up-to-date open spots higher. Aim for every item green and ${HEALTHY_PHOTO_COUNT} or more photos.`,
+    fix: "Open",
+    why: `Parents filter by fees and ages. A complete listing, with ${HEALTHY_PHOTO_COUNT} or more photos, shows up in more searches.`,
     allGreen: "Every item is done. Parents see a complete listing.",
   },
   fr: {
@@ -35,10 +35,10 @@ const COPY = {
     ready: "Prête",
     almost: "Presque",
     needs: "À compléter",
-    todo: "À faire",
+    todo: "Encore ouvert",
     done: "Fait",
-    fix: "Corriger",
-    why: `Une fiche complète apparaît dans plus de recherches. Les parents filtrent par frais et par âge, et le meilleur résultat place plus haut les fiches avec les âges et des places à jour. Visez tout en vert et au moins ${HEALTHY_PHOTO_COUNT} photos.`,
+    fix: "Ouvrir",
+    why: `Les parents filtrent par frais et par âge. Une fiche complète, avec au moins ${HEALTHY_PHOTO_COUNT} photos, apparaît dans plus de recherches.`,
     allGreen: "Tout est fait. Les parents voient une fiche complète.",
   },
 } as const;
@@ -48,7 +48,7 @@ export function bandLabel(health: ProfileHealth, locale: Locale): string {
   return health.band === "ready" ? c.ready : health.band === "almost" ? c.almost : c.needs;
 }
 
-const RING_COLOR = { ready: "var(--color-ok)", almost: "var(--color-warn)", needs_work: "var(--color-danger)" } as const;
+const RING_COLOR = { ready: "var(--color-ok)", almost: "var(--color-warn)", needs_work: "#2B4FD8" } as const;
 
 export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealth; locale: Locale; size?: number }) {
   const r = size / 2 - 4;
@@ -76,7 +76,7 @@ export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealt
       <span
         className={cn(
           "mt-0.5 text-xs font-medium",
-          health.band === "ready" ? "text-ok" : health.band === "almost" ? "text-warn" : "text-danger",
+          health.band === "ready" ? "text-ok" : health.band === "almost" ? "text-warn" : "text-[#1A3790]",
         )}
       >
         {bandLabel(health, locale)}
@@ -87,8 +87,7 @@ export function HealthRing({ health, locale, size = 56 }: { health: ProfileHealt
 
 function CheckIcon({ check }: { check: HealthCheck }) {
   if (check.state === "good") return <CircleCheck className="size-4 shrink-0 text-ok" aria-hidden="true" />;
-  if (check.state === "warn") return <CircleAlert className="size-4 shrink-0 text-warn" aria-hidden="true" />;
-  return <CircleX className="size-4 shrink-0 text-danger" aria-hidden="true" />;
+  return <span className="size-2.5 shrink-0 rounded-full bg-[#d9e2ff]" aria-hidden="true" />;
 }
 
 /** Green / amber / red checklist. Admin reads it at a glance; a daycare gets a Fix link on each red or amber row. */
@@ -125,44 +124,35 @@ export function HealthChecklist({
     );
   }
   return (
-    <div className="space-y-3" data-ke="health-checklist">
+    <div className="space-y-2" data-ke="health-checklist">
       {open.length ? (
-        <div>
-          <p className="text-xs font-medium text-danger">{c.todo}</p>
-          <ul className="mt-1.5 overflow-hidden rounded-xl ring-1 ring-danger/30">
-            {open.map((check) => (
-              <li key={check.id} className="border-t border-danger/20 first:border-t-0" data-ke-health-check={check.id} data-ke-health-state={check.state}>
-                <Link
-                  to="/provider"
-                  search={{ desk: FIX_DESK[check.id] } as never}
-                  className="flex min-h-11 items-center gap-2 bg-danger/5 px-3 text-sm hover:bg-danger/10"
-                >
-                  <CheckIcon check={check} />
-                  <span className={cn("min-w-0 flex-1", check.state === "missing" ? "font-medium text-danger" : "text-warn")}>
-                    {check.label[locale]}
-                  </span>
-                  <span className="text-xs font-medium text-danger">{c.fix}</span>
-                  <ChevronRight className="size-4 text-danger" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-2">
+          {open.map((check) => (
+            <li key={check.id} data-ke-health-check={check.id} data-ke-health-state={check.state}>
+              <Link
+                to="/provider"
+                search={{ desk: FIX_DESK[check.id] } as never}
+                className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm ring-1 ring-border"
+              >
+                <span className="min-w-0 flex-1 font-semibold text-fg">{check.label[locale]}</span>
+                <span className="shrink-0 rounded-full bg-[#eef2ff] px-2 py-1 text-xs font-semibold text-[#1A3790]">{c.todo}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="text-sm text-ok">{c.allGreen}</p>
       )}
       {done.length ? (
-        <div>
-          <p className="text-xs font-medium text-ok">{c.done}</p>
-          <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1 text-sm text-ok sm:grid-cols-2">
-            {done.map((check) => (
-              <li key={check.id} className="flex min-w-0 items-center gap-1.5" data-ke-health-check={check.id} data-ke-health-state="good">
-                <CheckIcon check={check} />
-                <span className="truncate">{check.label[locale]}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {done.map((check) => (
+            <li key={check.id} className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm ring-1 ring-border" data-ke-health-check={check.id} data-ke-health-state="good">
+              <CheckIcon check={check} />
+              <span className="min-w-0 flex-1 truncate font-medium text-fg">{check.label[locale]}</span>
+              <span className="shrink-0 rounded-full bg-[#e5f6ea] px-2 py-1 text-xs font-semibold text-[#146c36]">{c.done}</span>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );

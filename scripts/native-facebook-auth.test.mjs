@@ -136,7 +136,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     const login = read("src/routes/login.tsx");
     assert.match(client, /isNativeSocialProvider/);
     assert.match(client, /signIn\.social/);
-    assert.match(client, /"apple" \| "google" \| "facebook"/);
+    assert.match(client, /if \(Capacitor\.isNativePlatform\(\)\) \{[\s\S]*?prepareNativeHandoff\(\)/);
     assert.match(popup, /isNativeSocialProvider/);
     assert.match(popup, /signInSocial/);
     assert.match(popup, /"apple" \| "google" \| "facebook"/);
@@ -338,6 +338,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     const providers = read("src/lib/server/sign-in-providers.ts");
     assert.match(preview, /providerId === "facebook"/);
     assert.match(server, /brokerOAuthCallbackPath/);
+    assert.match(server, /ctx\.request\?\.headers\.get\("host"\) \?\? ctx\.headers\?\.get\("host"\)/);
     assert.match(providers, /facebookOauthHost/);
     assert.match(read("src/routes/api/auth/$.ts"), /prepareFacebookSignIn/);
     assert.match(read("src/routes/api/auth/$.ts"), /guardFacebookAuthorize/);

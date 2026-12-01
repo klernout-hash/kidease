@@ -4,10 +4,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export type StripeEvent = {
   id?: string;
   type?: string;
+  livemode?: boolean;
   data?: {
     object?: {
       id?: string;
       object?: string;
+      livemode?: boolean | null;
       metadata?: Record<string, string | undefined> | null;
       client_reference_id?: string | null;
       payment_intent?: string | { id?: string } | null;
@@ -96,23 +98,43 @@ export function resetStripeEventClaimsForTests(): void {
 
 /**
  * Missing webhook secret stays 401. A missing or bad stripe-signature is 400.
- * Password-style secrets are never logged.
+ * Password-style secrets are never logged. verifiedWith is the secret that
+ * matched, so the caller can tell a test-endpoint event from a live one.
  */
 export function gateStripeWebhook(
   raw: string,
   signature: string,
   secrets: readonly string[],
-): { ok: true; event: StripeEvent } | { ok: false; status: 400 | 401; body: string } {
+): { ok: true; event: StripeEvent; verifiedWith: string } | { ok: false; status: 400 | 401; body: string } {
   const keys = secrets.map((secret) => secret.trim()).filter(Boolean);
   if (keys.length === 0) return { ok: false, status: 401, body: "Unauthorized" };
   let sawSignatureError = false;
   for (const secret of keys) {
     try {
-      return { ok: true, event: constructStripeEvent(raw, signature, secret) };
+      return { ok: true, event: constructStripeEvent(raw, signature, secret), verifiedWith: secret };
     } catch (err) {
       if (err instanceof StripeSignatureError) sawSignatureError = true;
     }
   }
   if (sawSignatureError || !signature.trim()) return { ok: false, status: 400, body: "Bad Request" };
   return { ok: false, status: 400, body: "Bad Request" };
+}
+
+/**
+ * The livemode a verified event may act in. Stripe's test endpoint only signs
+ * test events, so whatever STRIPE_WEBHOOK_SECRET_TEST verified is test mode,
+ * and its body cannot claim otherwise. An object whose own livemode disagrees
+ * with the event is in no mode (null), so it changes nothing.
+ */
+export function signedStripeLivemode(
+  input: { event: StripeEvent; verifiedWith: string },
+  env: Record<string, string | undefined> = process.env,
+): boolean | null {
+  const test = String(env.STRIPE_WEBHOOK_SECRET_TEST || "").trim();
+  const live = [env.STRIPE_WEBHOOK_SECRET, env.STRIPE_CONNECT_WEBHOOK_SECRET].map((value) => String(value || "").trim());
+  const testSigned = Boolean(test) && input.verifiedWith.trim() === test && !live.includes(test);
+  const eventLive = testSigned ? false : input.event.livemode === true;
+  const objectLive = input.event.data?.object?.livemode;
+  if (typeof objectLive === "boolean" && objectLive !== eventLive) return null;
+  return eventLive;
 }

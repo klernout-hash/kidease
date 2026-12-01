@@ -9,28 +9,38 @@ import { e2eLoopbackFixtureRequest } from "@/lib/server/e2e-fixture.server";
  */
 const PASSWORD = "E2e-role-fixture-pass-1";
 
-function emailFor(role: "parent" | "provider" | "admin" | "government", paid: boolean) {
+function emailFor(role: "parent" | "provider" | "staff" | "admin" | "government", paid: boolean) {
   if (role === "admin") return "kyle@kidease.ca";
   if (role === "government") return "e2e-government@kidease.test";
+  if (role === "staff") return "e2e-staff@kidease.test";
   const side = role === "provider" ? "provider" : "parent";
   return paid ? `e2e-${side}-paid@kidease.test` : `e2e-${side}@kidease.test`;
 }
 
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
     body = {};
   }
   const role =
-    body.role === "provider" ? "provider" : body.role === "admin" ? "admin" : body.role === "government" ? "government" : "parent";
+    body.role === "provider"
+      ? "provider"
+      : body.role === "staff"
+        ? "staff"
+        : body.role === "admin"
+          ? "admin"
+          : body.role === "government"
+            ? "government"
+            : "parent";
   const paid = Boolean(body.paid);
   const paidBills = Boolean(body.paidBills);
   const activity = Boolean(body.activity);
   const attention = Boolean(body.attention);
   const unlockHome = Boolean(body.unlockHome);
+  const showcase = Boolean(body.showcase);
   const engagement = Boolean(body.engagement);
   const ownSlug = String(body.ownSlug || "")
     .trim()
@@ -44,7 +54,7 @@ async function seed(request: Request) {
     body: {
       email,
       password: PASSWORD,
-      name: role === "provider" ? "E2E Daycare" : role === "admin" ? "Kyle" : role === "government" ? "E2E Government" : "E2E Parent",
+      name: role === "provider" ? "E2E Daycare" : role === "staff" ? "E2E Staff" : role === "admin" ? "Kyle" : role === "government" ? "E2E Government" : "E2E Parent",
     },
     headers,
     asResponse: true,
@@ -68,8 +78,8 @@ async function seed(request: Request) {
     await sql`delete from onboarding_progress where user_id = ${userId}`.catch(() => undefined);
   }
   await sql`
-    insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role})
-    on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role}
+    insert into profiles (user_id, role) values (${userId}, ${role === "admin" ? "admin" : role === "staff" ? "provider" : role})
+    on conflict (user_id) do update set role = ${role === "admin" ? "admin" : role === "staff" ? "provider" : role}
   `;
   if (role === "government") {
     await sql`
@@ -174,6 +184,220 @@ async function seed(request: Request) {
           where id = ${id}
         `;
         flushSearchMemo();
+      }
+      if (showcase && id) {
+        const now = new Date();
+        const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const times = JSON.stringify([
+          { date: day, time: "10:00" },
+          { date: day, time: "16:00" },
+        ]);
+        const extras = [
+          { extraId: "e2e-qa-centre", extraSlug: "e2e-qa-centre", extraName: "E2E QA Centre", live: 1 },
+          { extraId: "e2e-north-centre", extraSlug: "e2e-north-centre", extraName: "E2E North Centre", live: 0 },
+        ];
+        for (const extra of extras) {
+          await sql`
+            insert into daycares (
+              id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+              address, city, province, postal_code, lat, lng, hours, hours_fr,
+              age_min_months, age_max_months, photos, listing_active, claim_status, is_test
+            ) values (
+              ${extra.extraId}, ${extra.extraSlug}, ${extra.extraName}, ${extra.extraName},
+              ${"Licensed centre"}, ${"Centre permis"},
+              ${"Seeded centre for the daycare desk."}, ${"Centre créé pour le bureau."},
+              ${"2 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+              ${49.89}, ${-97.14},
+              ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+              ${6}, ${72}, ${""}, ${extra.live}, ${"approved"}, ${0}
+            )
+            on conflict (slug) do update set
+              name = excluded.name,
+              listing_active = excluded.listing_active,
+              claim_status = excluded.claim_status,
+              is_test = 0
+          `.catch(() => undefined);
+          const owned = await sql<{ id: string }>`select id from daycares where slug = ${extra.extraSlug} limit 1`.catch(() => []);
+          const ownedId = owned[0]?.id;
+          if (ownedId) {
+            await sql`insert into provider_daycares (user_id, daycare_id) values (${userId}, ${ownedId}) on conflict do nothing`.catch(() => undefined);
+          }
+        }
+        const rooms = [
+          { roomId: "e2e-room-infants", roomName: "Infants", facts: "kids:5,staff:2,cap:8,in-ratio", roster: "roster:18/24/6,door:2468,arrive:Noah O.|Toddlers|9:15,arrive:Emma S.|Toddlers|2 min away,arrive:Aria R.|Infants|9:20,arrive:Kai D.|Preschool|9:25" },
+          { roomId: "e2e-room-toddlers", roomName: "Toddlers", facts: "kids:6,staff:2,cap:8,in-ratio", roster: "" },
+          { roomId: "e2e-room-preschool", roomName: "Preschool", facts: "kids:7,staff:1,cap:8,in-ratio", roster: "" },
+        ];
+        await sql`
+          update daycares
+          set listing_active = 1,
+              claim_status = 'approved',
+              claimed_at = coalesce(claimed_at, now()),
+              license_number = 'MB-100200',
+              license_status = 'matched',
+              is_test = 0
+          where id = ${id}
+        `.catch(() => undefined);
+        await sql`
+          update daycares
+          set claimed_at = coalesce(claimed_at, now()),
+              license_number = 'MB-100201',
+              license_status = 'matched',
+              is_test = 0
+          where slug = 'e2e-qa-centre'
+        `.catch(() => undefined);
+        const roomCentres = [id, "e2e-qa-centre", "e2e-north-centre"];
+        for (const centreId of roomCentres) {
+          for (const [index, room] of rooms.entries()) {
+            const spaceId = `${room.roomId}-${centreId}`.slice(0, 40);
+            await sql`
+              insert into listing_spaces (id, daycare_id, name, space_type, sort_order, amenities, accessibility)
+              values (${spaceId}, ${centreId}, ${room.roomName}, ${"care"}, ${index}, ${room.facts}, ${room.roster})
+              on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
+            `.catch(() => undefined);
+          }
+          const photo = centreId === "e2e-qa-centre" ? "/photos/buildings/mb-1206.jpg" : centreId === "e2e-north-centre" ? "" : "/photos/buildings/mb-1150.jpg";
+          await sql`update daycares set photos = ${photo} where id = ${centreId}`.catch(() => undefined);
+        }
+        await sql`
+          insert into conversations (id, user_id, daycare_id, last_at)
+          values (${"e2e-desk-convo"}, ${userId}, ${id}, now())
+          on conflict (user_id, daycare_id) do nothing
+        `.catch(() => undefined);
+        const convos = await sql<{ id: string }>`
+          select id from conversations where user_id = ${userId} and daycare_id = ${id} limit 1
+        `.catch(() => [] as { id: string }[]);
+        const convoId = convos[0]?.id;
+        if (convoId) {
+          await sql`
+            insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
+            values (${"e2e-desk-tour-am"}, ${convoId}, ${userId}, ${id}, ${"Patel family"}, ${times}, ${"accepted"}, now())
+            on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', child_name = excluded.child_name
+          `.catch(() => undefined);
+          const afternoon = JSON.stringify([{ date: day, time: "16:00" }]);
+          await sql`
+            insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
+            values (${"e2e-desk-tour-pm"}, ${convoId}, ${userId}, ${id}, ${"Okafor family"}, ${afternoon}, ${"accepted"}, now())
+            on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', child_name = excluded.child_name
+          `.catch(() => undefined);
+          await sql`
+            insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, parent_note)
+            values (${"e2e-desk-tour-wait"}, ${convoId}, ${userId}, ${id}, ${"Chen family"}, ${times}, ${"pending"}, ${"Toddler"})
+            on conflict (id) do update set status = 'pending', child_name = excluded.child_name
+          `.catch(() => undefined);
+          const qa = await sql<{ id: string }>`select id from daycares where slug = 'e2e-qa-centre' limit 1`.catch(() => []);
+          const qaId = qa[0]?.id;
+          if (qaId) {
+            await sql`
+              insert into conversations (id, user_id, daycare_id, last_at)
+              values (${"e2e-list-convo"}, ${userId}, ${qaId}, now())
+              on conflict (user_id, daycare_id) do nothing
+            `.catch(() => undefined);
+            const qaConvos = await sql<{ id: string }>`select id from conversations where user_id = ${userId} and daycare_id = ${qaId} limit 1`.catch(() => [] as { id: string }[]);
+            const qaConvo = qaConvos[0]?.id;
+            if (qaConvo) {
+              const wednesday = JSON.stringify([{ date: day, time: "16:00" }]);
+              await sql`
+                insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, parent_note)
+                values (${"e2e-list-tour-patel"}, ${convoId}, ${userId}, ${id}, ${"Patel family"}, ${times}, ${"pending"}, ${"Toddler"})
+                on conflict (id) do update set status = 'pending', child_name = excluded.child_name, parent_note = 'Toddler'
+              `.catch(() => undefined);
+              await sql`
+                insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, parent_note)
+                values (${"e2e-list-tour-okafor"}, ${qaConvo}, ${userId}, ${qaId}, ${"Okafor family"}, ${wednesday}, ${"pending"}, ${"Infant"})
+                on conflict (id) do update set status = 'pending', child_name = excluded.child_name, parent_note = 'Infant', daycare_id = excluded.daycare_id
+              `.catch(() => undefined);
+            }
+          }
+          await sql`
+            update daycares
+            set spots_toddler = 2, spots_preschool = 1, spots_infant = 0, spots_updated_at = now(), last_vacancy_updated_at = now()
+            where id = ${id}
+          `.catch(() => undefined);
+          await sql`
+            update daycares
+            set spots_infant = 1, spots_toddler = 0, spots_updated_at = now(), last_vacancy_updated_at = now()
+            where slug = 'e2e-qa-centre'
+          `.catch(() => undefined);
+        }
+        const notes = [
+          { leadId: "e2e-desk-licence", kind: "info", message: "11:30|Licence renewal" },
+          { leadId: "e2e-desk-waitlist", kind: "waitlist", message: "1:00|Chen family" },
+          { leadId: "e2e-desk-message", kind: "info", message: "2:30|Jordan R. sent a message" },
+        ];
+        for (const note of notes) {
+          await sql`
+            insert into lead_requests (id, kind, status, user_id, daycare_id, message)
+            values (${note.leadId}, ${note.kind}, ${"requested"}, ${userId}, ${id}, ${note.message})
+            on conflict (id) do update set message = excluded.message, kind = excluded.kind, status = 'requested'
+          `.catch(() => undefined);
+        }
+      }
+    }
+  }
+  if (role === "parent" && showcase) {
+    await sql`
+      insert into children (id, user_id, name, birthdate)
+      values (${`e2e-child-${userId}`.slice(0, 40)}, ${userId}, ${"Leo Parent"}, ${"2023-04-01"})
+      on conflict (id) do update set name = excluded.name, user_id = excluded.user_id
+    `.catch(() => undefined);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tourDay = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    const tourTimes = JSON.stringify([{ date: tourDay, time: "10:00" }]);
+    await sql`
+      insert into daycares (
+        id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+        address, city, province, postal_code, lat, lng, hours, hours_fr,
+        age_min_months, age_max_months, photos, listing_active, claim_status, is_test
+      ) values (
+        ${"e2e-qa-centre"}, ${"e2e-qa-centre"}, ${"E2E QA Centre"}, ${"E2E QA Centre"},
+        ${"Licensed centre"}, ${"Centre permis"},
+        ${"Seeded centre for the parent tour card."}, ${"Centre créé pour la visite."},
+        ${"2 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+        ${49.89}, ${-97.14},
+        ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+        ${6}, ${72}, ${"/photos/buildings/mb-1206.jpg"}, ${1}, ${"approved"}, ${0}
+      )
+      on conflict (slug) do update set photos = excluded.photos, is_test = 0, claim_status = 'approved'
+    `.catch(() => undefined);
+    const tourCentre = await sql<{ id: string }>`select id from daycares where slug = 'e2e-centre' or slug = 'e2e-qa-centre' order by slug limit 1`.catch(() => []);
+    const tourCentreId = tourCentre[0]?.id;
+    if (tourCentreId) {
+      await sql`
+        insert into conversations (id, user_id, daycare_id, last_at)
+        values (${"e2e-parent-tour-convo"}, ${userId}, ${tourCentreId}, now())
+        on conflict (user_id, daycare_id) do nothing
+      `.catch(() => undefined);
+      const parentConvos = await sql<{ id: string }>`
+        select id from conversations where user_id = ${userId} and daycare_id = ${tourCentreId} limit 1
+      `.catch(() => [] as { id: string }[]);
+      const parentConvo = parentConvos[0]?.id;
+      if (parentConvo) {
+        await sql`
+          insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, responded_at)
+          values (${"e2e-parent-tour"}, ${parentConvo}, ${userId}, ${tourCentreId}, ${"Leo Parent"}, ${tourTimes}, ${"accepted"}, now())
+          on conflict (id) do update set preferred_times = excluded.preferred_times, status = 'accepted', user_id = excluded.user_id, daycare_id = excluded.daycare_id
+        `.catch(() => undefined);
+        await sql`
+          insert into tour_requests (id, conversation_id, user_id, daycare_id, child_name, preferred_times, status, parent_note)
+          values (${"e2e-cross-tour"}, ${parentConvo}, ${userId}, ${tourCentreId}, ${"Leo Parent"}, ${tourTimes}, ${"pending"}, ${"Toddler"})
+          on conflict (id) do update set
+            status = case when tour_requests.status = 'accepted' then tour_requests.status else 'pending' end,
+            user_id = excluded.user_id,
+            daycare_id = excluded.daycare_id,
+            child_name = excluded.child_name
+        `;
+        await sql`
+          insert into messages (id, conversation_id, sender, body, kind)
+          values (${"e2e-cross-msg"}, ${parentConvo}, ${"parent"}, ${"Tour request for Leo"}, ${"chat"})
+          on conflict (id) do nothing
+        `.catch(() => undefined);
+        await sql`
+          insert into lead_requests (id, kind, status, user_id, daycare_id, message)
+          values (${"e2e-cross-lead"}, ${"waitlist"}, ${"requested"}, ${userId}, ${tourCentreId}, ${"10:00|Leo Parent tour"})
+          on conflict (id) do update set status = 'requested', message = excluded.message
+        `.catch(() => undefined);
       }
     }
   }
@@ -363,17 +587,155 @@ async function seed(request: Request) {
   if (paidBills && (role === "parent" || role === "provider")) {
     await seedTaxReceiptFixtures(sql, userId, role);
   }
-  if (role !== "admin") return response;
+  if (role === "staff") {
+    const slug = "e2e-centre";
+    const daycareId = "e2e-e2e-centre".slice(0, 40);
+    await sql`
+      insert into daycares (
+        id, slug, name, city, province, postal_code, lat, lng, age_min_months, age_max_months, photos
+      ) values (
+        ${daycareId}, ${slug}, ${"E2E Centre"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+        ${49.8951}, ${-97.1384}, ${6}, ${72}, ${""}
+      )
+      on conflict (slug) do update set name = excluded.name
+    `.catch(() => undefined);
+    const rows = await sql<{ id: string }>`select id from daycares where slug = ${slug} limit 1`.catch(() => []);
+    const id = rows[0]?.id;
+    if (id) {
+      await sql`delete from provider_daycares where user_id = ${userId}`.catch(() => undefined);
+      await sql`
+        insert into centre_members (id, daycare_id, user_id, role, status)
+        values ('e2e-staff-member', ${id}, ${userId}, 'staff', 'active')
+        on conflict (id) do update set role = 'staff', status = 'active', user_id = ${userId}, daycare_id = ${id}
+      `.catch(() => undefined);
+    }
+  }
+  if (role !== "admin" && role !== "government") return response;
+  const { stepUpSecret } = await import("@/lib/server/step-up-secret");
+  const secret = stepUpSecret(process.env);
+  if (!secret) return response;
   const { signTwoFactorCookie, TWO_FACTOR_SESSION_TTL_MS } = await import("@/lib/two-factor-cookie");
   const { TWO_FACTOR_COOKIE } = await import("@/lib/auth/cookies");
   const exp = Date.now() + TWO_FACTOR_SESSION_TTL_MS;
-  const secret = (process.env.BETTER_AUTH_SECRET || process.env.ADMIN_EMAIL || "kidease-preview").trim();
   const token = signTwoFactorCookie(userId, exp, secret);
   const cookieHeaders = new Headers(response.headers);
   cookieHeaders.append(
     "set-cookie",
     `${TWO_FACTOR_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(TWO_FACTOR_SESSION_TTL_MS / 1000)}`,
   );
+  if (role === "admin" && showcase) {
+    const queued = [
+      { qid: "e2e-q-maple", slug: "e2e-q-maple", name: "Little Maple Early Learning", note: "claim|Licence number matches · 2 hr ago" },
+      { qid: "e2e-q-password", slug: "e2e-q-password", name: "Parent can’t reset password", note: "support|Email bounced · 3 hr ago" },
+      { qid: "e2e-q-photo", slug: "e2e-q-photo", name: "Listing photo reported", note: "flag|Northgate Home Daycare · 5 hr ago" },
+      { qid: "e2e-q-prairie", slug: "e2e-q-prairie", name: "Prairie Sun Preschool", note: "claim|Licence mismatch · needs check" },
+      { qid: "e2e-q-export", slug: "e2e-q-export", name: "Export my data · Parent", note: "data|Due in 3 days" },
+      { qid: "e2e-q-fee", slug: "e2e-q-fee", name: "Fee dispute · Riverbend", note: "escalation|Waiting on centre · 1 day" },
+      { qid: "e2e-q-river", slug: "e2e-q-river", name: "Riverbend Children’s Centre", note: "claim|New claim · today" },
+      { qid: "e2e-q-mapleleaf", slug: "e2e-q-mapleleaf", name: "Maple Leaf Nursery School", note: "claim|Documents uploaded" },
+      { qid: "e2e-q-kildonan", slug: "e2e-q-kildonan", name: "Kildonan Kids Co-op", note: "claim|Licence number matches" },
+      { qid: "e2e-q-reminder", slug: "e2e-q-reminder", name: "Tour reminder didn’t send", note: "support|Waiting on parent" },
+      { qid: "e2e-q-invoice", slug: "e2e-q-invoice", name: "Invoice copy requested", note: "support|Parent asked today" },
+      { qid: "e2e-q-login", slug: "e2e-q-login", name: "Staff login locked", note: "support|Centre asked for help" },
+      { qid: "e2e-q-hours", slug: "e2e-q-hours", name: "Listing hours disputed", note: "flag|Parent report" },
+      { qid: "e2e-q-message", slug: "e2e-q-message", name: "Message not delivered", note: "data|Email bounced" },
+    ];
+    for (const row of queued) {
+      await sql`
+        insert into daycares (
+          id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+          address, city, province, postal_code, lat, lng, hours, hours_fr,
+          age_min_months, age_max_months, photos, claim_status, is_test, claimed_at,
+          license_number, license_status, license_expiry
+        ) values (
+          ${row.qid}, ${row.slug}, ${row.name}, ${row.name},
+          ${"Licensed centre"}, ${"Centre permis"},
+          ${row.note}, ${row.note},
+          ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+          ${49.89}, ${-97.14},
+          ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+          ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, now(),
+          ${`MB-Q-${row.qid}`}, ${"matched"}, ${"2028-12-31"}
+        )
+        on conflict (slug) do update set
+          claim_status = 'waiting',
+          name = excluded.name,
+          description = excluded.description,
+          is_test = 0,
+          license_number = excluded.license_number,
+          license_status = 'matched',
+          license_expiry = excluded.license_expiry
+      `.catch(() => undefined);
+      await sql`
+        insert into listing_claims (id, daycare_id, user_id, code, status, review_note, created_at)
+        values (${`${row.qid}-claim`}, ${row.qid}, ${userId}, ${row.qid}, ${"pending"}, ${row.note}, now() - interval '2 hours')
+        on conflict (id) do update set review_note = excluded.review_note, status = 'pending', daycare_id = excluded.daycare_id
+      `.catch(() => undefined);
+    }
+    await sql`
+      update listing_claims set created_at = now() - interval '1 day' where id = 'e2e-q-fee-claim'
+    `.catch(() => undefined);
+    await sql`update daycares set claim_status = 'approved' where slug = 'e2e-q-north'`.catch(() => undefined);
+    await sql`
+      update daycares
+      set claim_status = 'waiting', license_status = 'matched', license_expiry = '2028-12-31'
+      where slug = 'e2e-qa-centre'
+    `.catch(() => undefined);
+  }
+  if (role === "government" && showcase) {
+    const inspections = [
+      { id: "e2e-insp-maple", name: "Little Maple Early Learning", area: "Osborne", day: "2026-10-12", outcome: "passed", licence: "MB-FIX-1" },
+      { id: "e2e-insp-river", name: "Riverbend Children’s Centre", area: "St. Vital", day: "2026-12-04", outcome: "due", licence: "MB-FIX-2" },
+      { id: "e2e-insp-north", name: "Northgate Home Daycare", area: "North End", day: "2026-11-02", outcome: "follow-up", licence: "MB-FIX-3" },
+      { id: "e2e-insp-prairie", name: "Prairie Sun Preschool", area: "Transcona", day: "2026-09-28", outcome: "passed", licence: "MB-FIX-4" },
+      { id: "e2e-insp-leaf", name: "Maple Leaf Nursery School", area: "Fort Garry", day: "2026-12-09", outcome: "scheduled", licence: "MB-FIX-5" },
+      { id: "e2e-insp-kildonan", name: "Kildonan Kids Co-op", area: "Kildonan", day: "2026-08-30", outcome: "passed", licence: "MB-FIX-6" },
+    ];
+    const spotPlan = [
+      { licence: "MB-FIX-1", infant: 8, toddler: 16, preschool: 20 },
+      { licence: "MB-FIX-2", infant: 6, toddler: 16, preschool: 28 },
+      { licence: "MB-FIX-3", infant: 5, toddler: 12, preschool: 18 },
+      { licence: "MB-FIX-4", infant: 4, toddler: 8, preschool: 14 },
+      { licence: "MB-FIX-5", infant: 4, toddler: 6, preschool: 12 },
+      { licence: "MB-FIX-6", infant: 4, toddler: 6, preschool: 10 },
+    ];
+    for (const [index, row] of inspections.entries()) {
+      const spots = spotPlan[index];
+      await sql`
+        insert into daycares (
+          id, slug, name, name_fr, tagline, tagline_fr, description, description_fr,
+          address, city, province, postal_code, lat, lng, hours, hours_fr,
+          age_min_months, age_max_months, photos, license_number, license_status,
+          spots_infant, spots_toddler, spots_preschool, spots_updated_at, last_vacancy_updated_at,
+          is_test, claim_status
+        ) values (
+          ${row.id}, ${row.id}, ${row.name}, ${row.name},
+          ${"Licensed centre"}, ${"Centre permis"},
+          ${index === 0 ? "filled:682,569,539" : row.area}, ${row.area},
+          ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
+          ${49.89}, ${-97.14},
+          ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
+          ${6}, ${72}, ${""}, ${row.licence}, ${"matched"},
+          ${spots.infant}, ${spots.toddler}, ${spots.preschool}, now(), now(),
+          ${0}, ${"approved"}
+        )
+        on conflict (slug) do update set
+          name = excluded.name,
+          license_number = excluded.license_number,
+          spots_infant = excluded.spots_infant,
+          spots_toddler = excluded.spots_toddler,
+          spots_preschool = excluded.spots_preschool,
+          spots_updated_at = now(),
+          last_vacancy_updated_at = now(),
+          is_test = 0
+      `.catch(() => undefined);
+      await sql`
+        insert into listing_inspections (id, province, licence_number, inspected_on, outcome, summary, source_url)
+        values (${row.id}, ${"MB"}, ${row.licence}, ${row.day}, ${row.outcome}, ${row.area}, ${`https://kidease.test/fixture/inspection/${row.id}`})
+        on conflict (id) do update set outcome = excluded.outcome, summary = excluded.summary, inspected_on = excluded.inspected_on
+      `.catch(() => undefined);
+    }
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: cookieHeaders });
 }
 

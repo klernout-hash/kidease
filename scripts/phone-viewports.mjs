@@ -39,9 +39,7 @@ const TEXT_SCALES = [1.35, 1.64, 2.12];
 const NATIVE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 KidEaseNative";
 
 function pageCap(width) {
-  // App look: 720 on a tablet, then the full width up to 1040 from 900 (inner foldable display, iPad landscape).
-  if (width >= 900) return Math.min(width, 1040);
-  if (width >= 768) return 720;
+  // App pages fill the window. The side rail insets tablet content in the shell.
   return width;
 }
 
@@ -250,7 +248,7 @@ export async function runPhoneIssuePass(browser, base) {
         const right = link.getBoundingClientRect().right;
         if (right > window.innerWidth - 8) notes.push(`see-all flush right ${Math.round(right)}`);
       }
-      if (document.querySelector("[data-ke='role-switch-pill']")) notes.push("floating role pill");
+      if (document.querySelector("[data-ke='desk-switcher']")) notes.push("guest desk switcher");
       return notes;
     });
     for (const note of home) problems.push(`home ${note}`);
@@ -258,8 +256,10 @@ export async function runPhoneIssuePass(browser, base) {
     await open("/search");
     const search = await page.evaluate(() => {
       const notes = [];
-      const toggle = document.querySelector("[data-ke='explore-map-toggle']");
-      const chips = document.querySelector(".ke-explore-filter-bar [data-chip-carousel]");
+      const visible = (node) => node.getBoundingClientRect().width > 0;
+      const toggle = [...document.querySelectorAll("[data-ke='explore-map-toggle'],[data-ke='msv2-map-toggle']")].find(visible);
+      const chips = toggle?.closest(".ke-explore-filter-bar,[data-ke='msv2-view-controls']")
+        ?.querySelector("[data-chip-carousel],[data-ke='msv2-result-chips']");
       if (toggle && chips) {
         const t = toggle.getBoundingClientRect();
         const c = chips.getBoundingClientRect();
@@ -284,24 +284,13 @@ export async function runPhoneIssuePass(browser, base) {
     });
     for (const note of privacy) problems.push(`privacy ${note}`);
 
-    /* A coordinate tap can hit a real link and reload the page. A window event
-       starts the same lazy help chunk without leaving this screen. */
-    await page.evaluate(() => {
-      window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    }).catch(() => undefined);
-    const launcher = page.locator("[data-ke='help-launcher']");
-    const deadline = Date.now() + 12000;
-    let seen = false;
-    while (Date.now() < deadline) {
-      seen = await launcher.isVisible().catch(() => false);
-      if (seen) break;
-      await page.waitForTimeout(250).catch(() => undefined);
-    }
-    if (!seen) {
+    const launcher = page.locator("[data-ke='help-launcher'] button");
+    if (!(await launcher.isVisible())) {
       problems.push("help launcher did not show");
     } else {
+      await launcher.scrollIntoViewIfNeeded();
       const overlap = await page.evaluate(() => {
-        const bot = document.querySelector(".ke-help-bot");
+        const bot = document.querySelector("[data-ke='help-launcher'] button");
         const bar = document.querySelector("[data-ke='app-tab-bar']");
         if (!bot || !bar) return "help or tab bar missing";
         const b = bot.getBoundingClientRect();

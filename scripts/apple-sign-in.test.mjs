@@ -45,7 +45,7 @@ test("Apple stays hidden until the keys and FEATURE_APPLE_LOGIN are on", () => {
   assert.doesNotMatch(buttons, /variant=\{p\.idp === "apple" \? "apple"/);
   assert.match(src("src/routes/login.tsx"), /SocialSignInButtons/);
   assert.match(src("src/components/parent-signup-form.tsx"), /SocialSignInButtons/);
-  assert.match(src("src/lib/auth/providers.ts"), /SOCIAL_SIGN_IN_ORDER = \["apple", "google", "facebook"\]/);
+  assert.match(src("src/lib/auth/providers.ts"), /SOCIAL_SIGN_IN_ORDER = \["apple", "google", "facebook", "huawei", "amazon"\]/);
   const server = src("src/lib/auth/server.ts");
   assert.match(server, /appleLoginVisible/);
   assert.match(src("src/lib/server/family.ts"), /revokeStoredAppleSignIn/);

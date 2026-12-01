@@ -73,7 +73,7 @@ export function TourCalendarPage({ audience }: { audience: "parent" | "provider"
       .then((rows) => {
         setTours(rows);
         if (audience === "parent") {
-          // Same selector as parent home and Requests: past visits drop off.
+          // Same selector as parent home: past visits drop off.
           const selection = selectParentTours(rows, new Date());
           setEvents(eventsFromTours([...selection.upcoming, ...selection.needsReply]));
         } else {

@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
         OfflinePage.reset();
         registerPlugin(PasskeyPlugin.class);
         registerPlugin(SecureSessionPlugin.class);
+        registerPlugin(PdfShareFilesPlugin.class);
         StorePlugins.register(this);
         super.load();
         MessageChannel.ensure(this);
@@ -410,8 +411,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * The huawei flavor never reports Play services, so Continue with Google
-     * stays hidden even if a later library adds a stub. Other flavors use the
+     * The Huawei flavor never reports Play services. Other flavors use the
      * real check. A missing library already fails closed.
      */
     static boolean playServicesForFlavor(String flavor, boolean detected) {

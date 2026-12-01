@@ -48,7 +48,7 @@ test("N-30: menu rows ignore taps until the open guard ends", () => {
   assert.equal(typeof DRAWER_TAP_GUARD_MS, "number");
   assert.ok(DRAWER_TAP_GUARD_MS >= 200 && DRAWER_TAP_GUARD_MS <= 400, "short enough to feel instant");
   const drawer = src("src/components/nav-drawer.tsx");
-  assert.match(drawer, /<nav className="flex-1 px-3 py-3" inert=\{!rowsLive\} data-ke="drawer-rows">/);
+  assert.match(drawer, /<nav [^\n]* inert=\{!rowsLive\} data-ke="drawer-rows">/);
   assert.match(drawer, /inert=\{!rowsLive\} data-ke="drawer-rows-head"/);
   assert.match(drawer, /window\.setTimeout\(\(\) => setLiveFor\(openCount\), DRAWER_TAP_GUARD_MS\)/);
   assert.match(drawer, /window\.clearTimeout\(id\)/);

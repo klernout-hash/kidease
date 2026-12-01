@@ -36,7 +36,7 @@ test("the tab bar is one frosted bar and the cookie sheet stays under it", () =>
   const css = read("src/styles.css");
   assert.equal((bar.match(/data-ke="app-tab-bar"/g) ?? []).length, 1);
   assert.match(bar, /data-nav=\{marker\}/);
-  assert.match(bar, /marker="search"/);
+  assert.match(bar, /marker="explore"/);
   assert.match(bar, /marker="saved"/);
   assert.match(bar, /marker="menu"/);
   assert.match(bar, /marker="bookings"/);
@@ -48,11 +48,9 @@ test("the tab bar is one frosted bar and the cookie sheet stays under it", () =>
   assert.doesNotMatch(bar, /pb-\[env\(safe-area-inset-bottom\)\]/);
   const tabAt = css.indexOf('[data-ke="app-tab-bar"] {');
   const tabRule = css.slice(tabAt, css.indexOf("}", tabAt));
-  assert.match(tabRule, /background:\s*color-mix\(in srgb, var\(--color-surface\) 82%, transparent\)/);
-  assert.match(tabRule, /backdrop-filter:\s*blur\(16px\) saturate\(180%\)/);
-  assert.match(tabRule, /border-top:\s*1px solid var\(--ke-hairline\)/);
+  assert.match(tabRule, /background:\s*transparent/);
   assert.match(tabRule, /z-index:\s*50/);
-  assert.doesNotMatch(tabRule, /backdrop-filter:\s*none/);
+  assert.match(css, /\[data-ke="app-tab-bar"\] > div \{[\s\S]*backdrop-filter:\s*blur\(18px\)/);
   assert.match(css, /html\[data-native="1"\] \.ke-site-footer/);
   assert.match(css, /html\[data-runtime="native"\] \.ke-site-footer/);
   assert.doesNotMatch(css, /html\[data-native="1"\] \[data-ke="cookie-consent"\]/);

@@ -54,8 +54,8 @@ try {
         const selectors = {
           needCareFast: 'a.mt-1[href*="need-care-fast"]',
           changeLocation: 'a.inline-flex.shrink-0.max-w-full.text-left[href*="change"]',
-          searchPill: '[data-ke="search-pill"]',
-          searchSubmit: '[data-ke="search-submit"]',
+          searchPill: '[data-search-entry]',
+          searchSubmit: '[data-ke="msv2-search"]',
           filters: '[data-ke="explore-filters-toggle"]',
           map: '[data-ke="explore-map-toggle"]',
         };
