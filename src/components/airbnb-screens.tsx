@@ -23,7 +23,7 @@ import {
 import { airbnbCopy, type AirbnbCopy } from "@/lib/airbnb-ui-copy";
 import { applyDocumentLocale, languageMeta, shippedLanguages } from "@/lib/languages";
 import { localePath, localeSwitchHref } from "@/lib/locale-path";
-import { writeLocaleChoiceCookie } from "@/lib/locale-geo";
+import { queueLocaleSync, writeLocaleChoiceCookie } from "@/lib/locale-geo";
 import { listingSubsidy, subsidyLabel } from "@/lib/fee-program";
 import { photoUrl } from "@/lib/photo";
 import { safeListingImageSrc } from "@/lib/listing-photo";
@@ -513,7 +513,8 @@ export function AirbnbLanguage() {
     const path = typeof window !== "undefined" ? window.location.pathname : pathname;
     const search = typeof window !== "undefined" ? window.location.search : "";
     const dest = localeSwitchHref(path, search, code);
-    if (user) void saveMyLocale({ data: { locale: code } }).catch(() => undefined);
+    if (user && dest) queueLocaleSync();
+    if (user) void saveMyLocale({ data: { locale: code } }).catch(() => queueLocaleSync());
     if (dest) window.location.assign(dest);
   }
 

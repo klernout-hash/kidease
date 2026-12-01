@@ -507,6 +507,7 @@
   "guestSignInReturn": "Nach der Anmeldung kehren Sie zu diesem Eintrag zurück.",
   "needSignInTour": "Melden Sie sich an, um eine Besichtigung zu buchen. Sie kehren zu diesem Eintrag zurück.",
   "needSignInSave": "Melden Sie sich an oder erstellen Sie ein Konto, um diese Einrichtung zu speichern. Danach kehren Sie hierher zurück.",
+  "saveRetry": "Diese Einrichtung konnte nicht gespeichert werden. Bitte versuche es erneut.",
   "needSignInMessage": "Melden Sie sich an, um dieser Einrichtung eine Nachricht zu senden. Danach kehren Sie hierher zurück.",
   "listingMissing": "Eintrag nicht verfügbar",
   "listingMissingLead": "Diese Einrichtung ist nicht bei KidEase, oder der Link ist veraltet.",

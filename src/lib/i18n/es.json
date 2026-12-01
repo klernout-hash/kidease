@@ -507,6 +507,7 @@
   "guestSignInReturn": "Volverás a esta ficha después de iniciar sesión.",
   "needSignInTour": "Inicia sesión para reservar una visita. Volverás a esta ficha.",
   "needSignInSave": "Inicia sesión o crea una cuenta para guardar este centro. Volverás aquí después.",
+  "saveRetry": "No pudimos guardar este centro. Inténtalo de nuevo.",
   "needSignInMessage": "Inicia sesión para enviar un mensaje a este centro. Volverás aquí después.",
   "listingMissing": "Ficha no disponible",
   "listingMissingLead": "Este centro no está en KidEase, o el enlace está desactualizado.",
