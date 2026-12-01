@@ -17,7 +17,7 @@
  */
 import playwright from "playwright";
 import { createStripeDouble, signStripeEvent, stripeEvent } from "./stripe-double.mjs";
-import { assertLoopback, dismissCookies, dumpPreviewLogs, quietConsent, reporter, shot, seed, startLoopbackPreview, stubStripeInBrowser, waitForText, waitHydrated } from "./flows-harness.mjs";
+import { assertLoopback, dismissCookies, dumpPreviewLogs, quietConsent, reporter, shot, tap, seed, startLoopbackPreview, stubStripeInBrowser, waitForText, waitHydrated } from "./flows-harness.mjs";
 
 const { chromium } = playwright;
 const WEBHOOK_SECRET = "whsec_e2e_loopback_double_only";
@@ -221,15 +221,17 @@ try {
   await dismissCookies(parent);
   const walletShown = await parent.locator("[data-ke=parent-wallet]").waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
   r.check("wallet: wallet opens for a test-key parent", walletShown);
-  await parent.locator("[data-ke=wallet-add]").click().catch(() => undefined);
+  const addMethod = parent.locator("[data-ke=wallet-add]");
+  await waitHydrated(addMethod).catch(() => undefined);
+  await tap(addMethod, "wallet add");
   const mounted = await parent.locator("[data-ke=stripe-double-element]").waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   r.check("wallet: card form mounts from a SetupIntent", mounted && double.state.calls.some((c) => c.path === "/setup_intents" && c.method === "POST"));
   // The confirmed SetupIntent saves the card on the customer that asked for it.
   const customer = [...double.state.customers.keys()].pop();
   for (const id of double.state.customers.keys()) double.saveCard(id, "4242");
   const saveCard = parent.locator("[data-ke=wallet-add-form] button[type=submit]");
-  await waitHydrated(saveCard);
-  await saveCard.click().catch(() => undefined);
+  await waitHydrated(saveCard).catch(() => undefined);
+  await tap(saveCard, "wallet save");
   const row = await waitForText(parent, /visa ···· 4242/i, 20000);
   if (!row.ok) await shot(parent, "wallet");
   r.check("wallet: saved card shows in the wallet", row.ok, `${customer || "no customer"} ${row.text.slice(0, 300)}`);

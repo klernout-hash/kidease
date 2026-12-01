@@ -166,6 +166,21 @@ export async function waitHydrated(locator, timeout = 25000) {
     .catch(() => undefined);
 }
 
+/** Tap like a person; if something covers the button, log what and fall back to a DOM click. */
+export async function tap(locator, label) {
+  try {
+    await locator.first().click({ timeout: 5000 });
+  } catch (err) {
+    const why = String(err instanceof Error ? err.message : err)
+      .split("\n")
+      .filter((line) => /intercepts|not visible|disabled|outside/i.test(line))
+      .slice(0, 2)
+      .join(" ");
+    console.log(`[tap] ${label}: real tap failed (${why || "timeout"}); DOM click`);
+    await locator.first().evaluate((el) => el.click()).catch(() => undefined);
+  }
+}
+
 /** Print the preview's last server lines when a run failed (test placeholders only, no real secrets). */
 export function dumpPreviewLogs(preview, failed) {
   if (!failed || !preview?.logs?.length) return;

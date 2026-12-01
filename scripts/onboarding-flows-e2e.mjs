@@ -303,6 +303,11 @@ try {
   const frCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fr-CA" });
   await quietConsent(frCtx);
   const fr = await frCtx.newPage();
+  const frErrors = [];
+  fr.on("pageerror", (err) => frErrors.push(String(err.message || err).slice(0, 160)));
+  fr.on("console", (msg) => {
+    if (msg.type() === "error") frErrors.push(msg.text().slice(0, 160));
+  });
   await fr.goto(`${base}/fr/search?q=Winnipeg`, { waitUntil: "domcontentloaded" });
   await dismissCookies(fr);
   const frSearch = await fr.locator("body").innerText().catch(() => "");
@@ -317,7 +322,7 @@ try {
   await fr.locator("[data-ke=save-signin-sheet]").waitFor({ timeout: 10000 }).catch(() => undefined);
   const frSheet = await fr.locator("[data-ke=save-signin-sheet]").innerText().catch(() => "");
   const frSaves = await fr.locator("[data-ke=save-listing]").count();
-  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `saves=${frSaves} ${fr.url()} ${frSheet.slice(0, 200)}`);
+  r.check("FR: guest Save sheet is French", /Connexion|connecter|Enregistr|compte/i.test(frSheet) && !/\bSign in\b/.test(frSheet), `saves=${frSaves} hydrated=${await frSave.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__react"))).catch(() => "?")} errors=${frErrors.slice(0, 4).join(" | ")} ${fr.url()} ${frSheet.slice(0, 200)}`);
 } catch (err) {
   r.check("onboarding e2e ran to the end", false, err instanceof Error ? err.stack || err.message : String(err));
 } finally {

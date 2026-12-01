@@ -288,3 +288,10 @@ test("CSP lets Stripe Connect embedded payouts load (connect.js and its frames)"
   assert.match(directive("frame-src"), /https:\/\/connect-js\.stripe\.com/);
   assert.match(directive("frame-src"), /https:\/\/js\.stripe\.com/);
 });
+
+test("request sheets sit above the phone tab bar (z-50), so Book a tour can be tapped", () => {
+  for (const file of ["request-tour", "request-spot", "request-info", "request-message"]) {
+    const source = readFileSync(new URL(`../src/components/${file}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /fixed inset-0 z-\[60\]/, file);
+  }
+});

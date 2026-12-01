@@ -350,7 +350,7 @@ export function RequestTourSheet({ daycare, open, unclaimed = false, onClose, on
 
   return (
     <div
-      className="ke-safe-x fixed inset-0 z-50 flex items-end justify-center md:items-center"
+      className="ke-safe-x fixed inset-0 z-[60] flex items-end justify-center md:items-center"
       role="presentation"
     >
       <button
