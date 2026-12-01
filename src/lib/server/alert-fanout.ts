@@ -18,6 +18,7 @@ import {
   type ListingWatchFacts,
 } from "@/lib/alert-rules";
 import { openSpotAlertsEnabled, savedCentreAgeAlertsEnabled } from "@/lib/features";
+import { expiryMilestone } from "@/lib/notification-routing";
 import {
   ageMonthsFromBirthdate,
   bandsThatOpened,
@@ -66,9 +67,18 @@ async function savedParents(sql: Sql, daycareId: string): Promise<string[]> {
   return rows.map((row) => row.user_id).filter((id) => id && !id.startsWith("guest:"));
 }
 
-async function owners(sql: Sql, daycareId: string): Promise<string[]> {
-  const { listCentreOwnerEmails } = await import("@/lib/server/thread-access");
-  const people = await listCentreOwnerEmails(sql, daycareId).catch(() => []);
+/**
+ * Owners, plus managers/staff whose grant covers this work: "listing" edit for
+ * photo/review attention, "documents" edit for licence/screening/first-aid expiry.
+ */
+async function owners(
+  sql: Sql,
+  daycareId: string,
+  area: "listing" | "documents" = "listing",
+  actorUserId?: string | null,
+): Promise<string[]> {
+  const { listCentreRecipients } = await import("@/lib/server/thread-access");
+  const people = await listCentreRecipients(sql, daycareId, { area, need: "edit", actorUserId }).catch(() => []);
   return people.map((person) => person.userId || "").filter((id) => id && !id.startsWith("guest:"));
 }
 
@@ -410,29 +420,31 @@ export async function runDocumentExpiryJob(now = new Date()): Promise<{ notified
   const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
   const week = alertWeekKey(now);
   let notified = 0;
-  const tasks: Array<{ daycareId: string; name: string; kind: string; source: string }> = [];
+  const tasks: Array<{ daycareId: string; name: string; kind: string; source: string; milestone: number | null }> = [];
   for (const centre of centres) {
     if (centre.license_expiry && documentExpiryDue(centre.license_expiry, now)) {
-      tasks.push({ daycareId: centre.id, name: centre.name, kind: "licence", source: centre.id });
+      tasks.push({ daycareId: centre.id, name: centre.name, kind: "licence", source: centre.id, milestone: expiryMilestone(centre.license_expiry, now) });
     }
     if (centre.first_aid_expiry && documentExpiryDue(centre.first_aid_expiry, now)) {
-      tasks.push({ daycareId: centre.id, name: centre.name, kind: "first_aid", source: centre.id });
+      tasks.push({ daycareId: centre.id, name: centre.name, kind: "first_aid", source: centre.id, milestone: expiryMilestone(centre.first_aid_expiry, now) });
     }
   }
   for (const doc of docs) {
     if (doc.expires_on && documentExpiryDue(doc.expires_on, now)) {
-      tasks.push({ daycareId: doc.daycare_id, name: doc.name, kind: "screening", source: doc.id });
+      tasks.push({ daycareId: doc.daycare_id, name: doc.name, kind: "screening", source: doc.id, milestone: expiryMilestone(doc.expires_on, now) });
     }
   }
   for (const task of tasks.slice(0, 40)) {
-    const people = await owners(sql, task.daycareId);
+    const people = await owners(sql, task.daycareId, "documents");
     for (const userId of people) {
       const result = await dispatchCustomerAlert({
         userId,
         category: "document_expiry",
+        tier: 2,
         vars: { name: task.name, status: task.kind },
         href: "/provider",
-        dedupeKey: `doc:${task.kind}:${task.source}:${userId}:${week}`.slice(0, 180),
+        // One alert at each blueprint milestone (30, 7 and 1 days), not every week.
+        dedupeKey: `doc:${task.kind}:${task.source}:${userId}:${task.milestone === null ? week : `m${task.milestone}`}`.slice(0, 180),
         emailFallback: true,
         now,
       }).catch(() => null);

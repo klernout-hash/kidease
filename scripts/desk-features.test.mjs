@@ -206,8 +206,8 @@ test("flags wrap the live surfaces and do not send", () => {
   assert.match(src("src/lib/server/daily-care.ts"), /email: false/);
   assert.match(src("src/components/daily-care-desk.tsx"), /MealNapLog/);
   assert.match(src("src/lib/server/reviews.ts"), /Centre replies are not open yet/);
-  assert.match(src("src/lib/server/reviews.ts"), /saveParentInAppNotice/);
-  assert.doesNotMatch(src("src/lib/server/reviews.ts"), /notifyReviewReply/);
+  // Blueprint: a review reply is one review_reply alert (bell row + push), not a generic inbox notice.
+  assert.match(src("src/lib/server/reviews.ts"), /notifyReviewReply/);
   assert.match(src("src/routes/api/family-documents.ts"), /familyVaultEnabled/);
   assert.match(src("src/routes/api/family-documents.$id.ts"), /familyVaultEnabled/);
   assert.match(src("src/routes/parent.tsx"), /tab === "documents"/);

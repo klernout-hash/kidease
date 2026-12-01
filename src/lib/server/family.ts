@@ -1009,8 +1009,56 @@ export const createSpotRequest = createServerFn({ method: "POST" })
       console.error("[kidease-mail] spot request notify failed", err);
     }
 
+    // Tier 2 (action needed): owner AND staff with the requests grant get the
+    // bell (lead projection), an email and a push, each in their OWN language.
+    try {
+      const { listCentreRecipients } = await import("@/lib/server/thread-access");
+      const { notifyThreadParty } = await import("@/lib/server/notify");
+      const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+      const people = await listCentreRecipients(sql, data.daycareId, {
+        area: "requests",
+        actorUserId: context.userId,
+        actorEmail: actor.email,
+      });
+      const origin = process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
+      await Promise.all(
+        people.map(async (person) => {
+          await notifyThreadParty({
+            to: person.email,
+            name: person.name,
+            subject: emailSubjectNewRequest(copy, person.locale),
+            preview: emailBodyNewRequest(copy, person.locale),
+            threadUrl: `${origin}/inbox/${cid}?view=centre&detail=1`,
+            daycareName: d.name,
+          }).catch(() => undefined);
+          if (person.userId) {
+            await dispatchCustomerAlert({
+              userId: person.userId,
+              category: "enquiry",
+              tier: 2,
+              actorUserId: context.userId,
+              locale: person.locale,
+              vars: { name: d.name },
+              href: `/inbox/${cid}?view=centre&detail=1`,
+              dedupeKey: `enquiry:booking:${bookingId}:${person.userId}`,
+              emailFallback: false,
+            }).catch(() => undefined);
+          }
+        }),
+      );
+    } catch (err) {
+      console.error("[kidease-lead] spot request centre notice skipped", err instanceof Error ? err.message : "failed");
+    }
+
     void import("@/lib/server/sms-notify")
-      .then((mod) => mod.notifyCentreSms({ daycareId: data.daycareId, body: parentRequestSms(d.name, locale) }))
+      .then((mod) =>
+        mod.notifyCentreSms({
+          daycareId: data.daycareId,
+          area: "requests",
+          actorUserId: context.userId,
+          body: (theirs) => parentRequestSms(d.name, theirs),
+        }),
+      )
       .catch(() => undefined);
 
     void import("@/lib/server/product-events")
