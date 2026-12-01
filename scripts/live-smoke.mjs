@@ -6,9 +6,15 @@ import { pathToFileURL } from "node:url";
  *
  *   node scripts/live-smoke.mjs
  *
- * Rollback runs only when the smoke fails and both VERCEL_TOKEN and
- * VERCEL_PROJECT_ID are set. VERCEL_ORG_ID is the team id when the project
- * is on a team. See docs/guardrails.md.
+ * Cloudflare bot challenges (Super Bot Fight Mode managed challenge) are
+ * reported as "challenged", not as a site failure: the runner was blocked,
+ * which says nothing about whether the site is up. A run where every failure
+ * is a challenge passes with a warning. A challenge never triggers rollback.
+ *
+ * Rollback is off by default. It runs only when a real (non-challenge)
+ * failure happens, no probe was challenged, LIVE_SMOKE_AUTO_ROLLBACK=1, and
+ * both VERCEL_TOKEN and VERCEL_PROJECT_ID are set. VERCEL_ORG_ID is the team
+ * id when the project is on a team. See docs/guardrails.md.
  */
 const CHECKS = [
   { name: "home", path: "/", statuses: [200], must: /KidEase/i, forbid: /Something went wrong/i },
@@ -27,8 +33,24 @@ export function smokeConfig(env = process.env) {
     token,
     projectId,
     teamId: String(env.VERCEL_ORG_ID || "").trim(),
-    canRollback: Boolean(token && projectId),
+    autoRollback: String(env.LIVE_SMOKE_AUTO_ROLLBACK || "").trim() === "1",
+    canRollback: Boolean(token && projectId) && String(env.LIVE_SMOKE_AUTO_ROLLBACK || "").trim() === "1",
   };
+}
+
+/**
+ * True when the response is a Cloudflare challenge or bot block page rather
+ * than the app. Cloudflare sets `cf-mitigated: challenge` on challenge
+ * responses; the body check covers older interstitials.
+ */
+export function isCloudflareChallenge(response) {
+  const status = Number(response.status);
+  if (status !== 403 && status !== 503 && status !== 429) return false;
+  const header = (name) => String(response.headers?.[name] ?? "").toLowerCase();
+  if (header("cf-mitigated").includes("challenge")) return true;
+  const fromCloudflare = header("server").includes("cloudflare") || Boolean(header("cf-ray"));
+  const body = String(response.body || "");
+  return fromCloudflare && /challenge-platform|Just a moment|cf-chl-|Attention Required/i.test(body);
 }
 
 export function judgeProbe({ statuses, must, forbid, location }, response) {
@@ -72,14 +94,27 @@ export function rollbackRequest(config, deploymentId) {
 }
 
 async function probe(base, check, fetchImpl) {
-  const response = await fetchImpl(`${base}${check.path}`, { redirect: "manual" });
-  const body = check.must || check.forbid ? await response.text() : "";
+  const response = await fetchImpl(`${base}${check.path}`, {
+    redirect: "manual",
+    headers: { "User-Agent": "KidEase-LiveSmoke/1.0 (+https://github.com/klernout-hash/kidease)" },
+  });
+  const status = response.status;
+  const needBody = check.must || check.forbid || status === 403 || status === 503 || status === 429;
+  const body = needBody ? await response.text() : "";
+  const headers = {
+    "cf-mitigated": response.headers.get("cf-mitigated") || "",
+    server: response.headers.get("server") || "",
+    "cf-ray": response.headers.get("cf-ray") || "",
+  };
+  if (isCloudflareChallenge({ status, body, headers })) {
+    return { name: check.name, ok: false, challenged: true, note: `HTTP ${status} Cloudflare challenge (runner blocked, not a site failure)` };
+  }
   const reason = judgeProbe(check, {
-    status: response.status,
+    status,
     body,
     location: response.headers.get("location") || "",
   });
-  return { name: check.name, ok: !reason, note: reason || `HTTP ${response.status}` };
+  return { name: check.name, ok: !reason, challenged: false, note: reason || `HTTP ${status}` };
 }
 
 async function listProductionDeployments(config, fetchImpl) {
@@ -107,15 +142,31 @@ export async function runLiveSmoke({ env = process.env, fetchImpl = fetch, log =
       results.push({ name: check.name, ok: false, note: err instanceof Error ? err.message : String(err) });
     }
   }
-  const failed = results.filter((row) => !row.ok);
-  for (const row of results) log(`[live-smoke] ${row.ok ? "ok" : "FAIL"}  ${row.name} — ${row.note}`);
-  if (failed.length === 0) return { ok: true, rolledBack: false, results };
+  const challenged = results.filter((row) => row.challenged);
+  const failed = results.filter((row) => !row.ok && !row.challenged);
+  for (const row of results) {
+    log(`[live-smoke] ${row.ok ? "ok" : row.challenged ? "CHALLENGED" : "FAIL"}  ${row.name} — ${row.note}`);
+  }
+  if (failed.length === 0) {
+    if (challenged.length > 0) {
+      log(
+        `::warning title=Live smoke challenged::Cloudflare challenged ${challenged.length} of ${results.length} probes from the GitHub runner. This is the bot-protection posture, not a site failure. No rollback.`,
+      );
+      return { ok: true, challenged: true, rolledBack: false, results };
+    }
+    return { ok: true, challenged: false, rolledBack: false, results };
+  }
+
+  if (challenged.length > 0) {
+    log("[live-smoke] rollback skipped: some probes were challenged by Cloudflare, so the signal is not trustworthy enough to revert production.");
+    return { ok: false, challenged: true, rolledBack: false, results };
+  }
 
   if (!config.canRollback) {
     log(
-      "[live-smoke] rollback skipped. Set GitHub Actions secrets VERCEL_TOKEN and VERCEL_PROJECT_ID (and VERCEL_ORG_ID for a team). This script does not change Vercel or GitHub settings.",
+      "[live-smoke] rollback skipped. Automatic rollback is off unless LIVE_SMOKE_AUTO_ROLLBACK=1 and the VERCEL_TOKEN / VERCEL_PROJECT_ID secrets are set. This script does not change Vercel or GitHub settings.",
     );
-    return { ok: false, rolledBack: false, results };
+    return { ok: false, challenged: false, rolledBack: false, results };
   }
 
   try {
@@ -132,7 +183,7 @@ export async function runLiveSmoke({ env = process.env, fetchImpl = fetch, log =
       return { ok: false, rolledBack: false, results };
     }
     log(`[live-smoke] rolled production back to ${target.previousId}`);
-    return { ok: false, rolledBack: true, results };
+    return { ok: false, challenged: false, rolledBack: true, results };
   } catch (err) {
     log(`[live-smoke] rollback failed: ${err instanceof Error ? err.message : String(err)}`);
     return { ok: false, rolledBack: false, results };
