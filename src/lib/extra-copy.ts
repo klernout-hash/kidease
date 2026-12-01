@@ -7,7 +7,7 @@ export type ExtraLocale = Exclude<Locale, "en" | "fr" | PendingLocale>;
 type Pack = Partial<Record<CopyKey, string>>;
 
 /** Languages besides English and French. Each pack loads only after it is chosen. */
-export const EXTRA_LOCALES = ["zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi"] as const;
+export const EXTRA_LOCALES = ["zh", "yue", "pa", "es", "ar", "tl", "it", "de", "hi", "te"] as const;
 
 const cache: Partial<Record<ExtraLocale, Pack>> = {};
 const inflight = new Map<ExtraLocale, Promise<Pack>>();
@@ -23,6 +23,7 @@ const loaders: Record<ExtraLocale, () => Promise<Pack>> = {
   it: () => import("./i18n/it.json", { with: { type: "json" } }).then(asPack),
   de: () => import("./i18n/de.json", { with: { type: "json" } }).then(asPack),
   hi: () => import("./i18n/hi.json", { with: { type: "json" } }).then(asPack),
+  te: () => import("./i18n/te.json", { with: { type: "json" } }).then(asPack),
 };
 
 function asPack(mod: { default?: Pack } | Pack): Pack {

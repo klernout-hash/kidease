@@ -608,7 +608,57 @@ const hi: FeatureCopy = {
   taxDays: "दर्ज देखभाल के दिन",
 };
 
-const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi };
+const te: FeatureCopy = {
+  spotsTitle: "ఖాళీ స్థానాలు",
+  spotsLead: "ఒక వయసు వర్గానికి ఎన్ని స్థానాలు ఖాళీగా ఉన్నాయో పోస్ట్ చేయండి. ఈ కేంద్రాన్ని సేవ్ చేసిన లేదా వెయిట్‌లిస్ట్‌లో చేరిన కుటుంబాలు ఇప్పటికే ఆన్‌లో ఉన్న అలర్ట్‌ల ద్వారా దీని గురించి తెలుసుకోవచ్చు.",
+  spotsAge: "వయసు వర్గం",
+  spotsCount: "ఖాళీ స్థానాలు",
+  spotsPost: "ఖాళీ స్థానాలు పోస్ట్ చేయండి",
+  spotsPosted: "ఖాళీ స్థానాలు సేవ్ అయ్యాయి.",
+  spotsOffer: "తదుపరి కుటుంబానికి ఆఫర్ చేయండి",
+  spotsOff: "వయసు వారీ ఖాళీ స్థానాలు ఆఫ్‌లో ఉన్నాయి.",
+  infant: "శిశువు",
+  toddler: "చిన్నపిల్ల",
+  preschool: "ప్రీస్కూల్",
+  centre: "కేంద్రం",
+  help: "సహాయం",
+  checkTitle: "చెక్ ఇన్ మరియు అవుట్",
+  checkLead: "రాక లేదా తీసుకెళ్లిన సమయాన్ని సేవ్ చేయండి. తల్లిదండ్రులు ఇప్పటికే తీసుకెళ్లే వ్యక్తుల పేర్లు ఇచ్చి ఉంటే, తలుపు దగ్గర ఉన్న వ్యక్తి ఆ జాబితాలో ఉండాలి.",
+  checkIn: "చెక్ ఇన్",
+  checkOut: "చెక్ అవుట్",
+  pickup: "తీసుకెళ్లే వ్యక్తి",
+  checkSaved: "సేవ్ అయింది.",
+  checkEmpty: "ఈ ఖాతాలో ఇంకా నమోదైన బిడ్డ లేరు.",
+  checkHistory: "చెక్-ఇన్ చరిత్ర",
+  checkHistoryLead: "మీ బిడ్డ కోసం ఈ కేంద్రం సేవ్ చేసిన సమయాలు.",
+  checkNone: "ఇంకా చెక్-ఇన్ లేదు.",
+  arrived: "వచ్చారు",
+  left: "తీసుకెళ్లారు",
+  inboxNoThread: "ఈ అభ్యర్థనకు ఇంకా థ్రెడ్ లేదు. అభ్యర్థనలు తెరవండి.",
+  inboxSeeRequests: "అభ్యర్థనలు చూడండి",
+  taxTitle: "పన్ను రసీదులు",
+  taxLead: "KidEase ఒక సంవత్సరంలో చెల్లించినట్లు గుర్తించిన బిల్లులను కలుపుతుంది. ఇది ఫీజును కల్పించదు.",
+  taxYear: "సంవత్సరం",
+  taxEmpty: "ఈ సంవత్సరానికి చెల్లించిన బిల్లులు లేవు.",
+  taxUnavailable: "చెల్లించిన బిల్లులను చదవలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+  taxTooMany: "ఇక్కడ మొత్తం చేయడానికి చాలా ఎక్కువ చెల్లించిన బిల్లులు ఉన్నాయి.",
+  taxAmount: "KidEaseలో చెల్లించినది",
+  taxPeriod: "కాలం",
+  taxBills: "చెల్లించిన బిల్లులు",
+  taxChild: "బిడ్డ",
+  taxChildMissing: "ఈ బిల్లులపై బిడ్డ పేరు లేదు.",
+  taxCentre: "కేంద్రం",
+  taxDownloadOntario: "Ontario రసీదు డౌన్‌లోడ్ చేయండి",
+  taxDownloadFederal: "ఫెడరల్ రసీదు డౌన్‌లోడ్ చేయండి",
+  taxDownloadRl24: "Quebec RL-24 డౌన్‌లోడ్ చేయండి",
+  taxSaved: "రసీదు డౌన్‌లోడ్ అయింది.",
+  taxNone: "ఆ రసీదు సిద్ధంగా లేదు. చెల్లించిన మొత్తం లేదు.",
+  taxNote: "ఖాళీ వరుసలు మా వద్ద లేని వివరాలు. పన్ను క్రెడిట్‌ను KidEase నిర్ణయించదు.",
+  taxReceiptFor: "రసీదు దీని కోసం",
+  taxDays: "నమోదైన సంరక్షణ రోజులు",
+};
+
+const PACKS: Record<ShippedLocale, FeatureCopy> = { en, fr, zh, yue, pa, es, ar, tl, it, de, hi, te };
 
 export const FEATURE_COPY_KEYS = KEYS;
 

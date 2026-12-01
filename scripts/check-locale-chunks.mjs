@@ -2,7 +2,7 @@
  * Fail the production build if an extra language pack is in the first page load.
  *
  * English and French stay in the main copy module. zh, yue, pa, es, ar, tl, it,
- * and de must be separate chunks that are not modulepreloaded from the shell.
+ * de, and the shipped Indian languages (hi, te) must be separate chunks that are not modulepreloaded from the shell.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -20,6 +20,7 @@ export const EXTRA_LOCALE_MARKERS = Object.freeze({
   it: "Ha dimenticato la password?",
   de: "Passwort vergessen?",
   hi: "पासवर्ड भूल गए?",
+  te: "పాస్‌వర్డ్ మర్చిపోయారా?",
 });
 
 const clientRoots = [join(root, ".output", "public"), join(root, ".vercel", "output", "static")];
