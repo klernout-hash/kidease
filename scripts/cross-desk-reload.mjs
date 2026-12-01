@@ -139,14 +139,15 @@ try {
   report("daycare desk names the centre and paints Today", deskReady, deskReady ? switcherLabel.trim() : `switcher "${switcherLabel.trim()}"`);
 
   await providerPage.goto(`${base}/inbox?view=centre`, { waitUntil: "domcontentloaded" });
-  // Wait for the thread list itself (same check as Today above), not a fixed 1.5s:
-  // on a busy runner the list can land after that, which failed on main ee4e49d too.
-  await providerPage.waitForFunction(
-    () => (document.body.innerText || "").includes("Leo") || (document.body.innerText || "").includes("Tour request"),
+  // The inbox list loads after hydration; wait for it instead of a fixed pause (flaked on slow runners).
+  const messages = await providerPage.waitForFunction(
+    () => {
+      const text = document.body.innerText || "";
+      return text.includes("Leo") || text.includes("Tour request");
+    },
     null,
     { timeout: 20000 },
-  ).catch(() => {});
-  const messages = await textOf(providerPage);
+  ).then(() => textOf(providerPage)).catch(async () => textOf(providerPage));
   report("parent tour in daycare messages", messages.includes("Leo") || messages.includes("Tour request"), messages.includes("Leo") ? "" : "message text missing");
 
   const accept = providerPage.getByRole("button", { name: "Accept" });
