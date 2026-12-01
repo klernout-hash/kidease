@@ -1,4 +1,4 @@
--- Undo 0238_app_role_prep.sql. Drops kidease_app only, exactly like
+-- Undo 0240_app_role_prep.sql. Drops kidease_app only, exactly like
 -- migrations-rls/rollback_003.sql. Policies, the shadow role, table owners,
 -- grants held by the current login, and all rows stay. Safe to run twice.
 -- If DATABASE_URL was ever pointed at kidease_app, point it back at the owner first.

@@ -1,5 +1,5 @@
 /**
- * Migration 0238 prepares kidease_app (no login, no row-security bypass) and
+ * Migration 0240 prepares kidease_app (no login, no row-security bypass) and
  * lets the 13 child and family read policies from #1152 apply to it. PGlite only.
  * These checks run queries AS kidease_app and prove that one family never sees
  * another family's rows, that no context sees nothing, and that writes are
@@ -11,7 +11,7 @@ import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
 const rlsFile = (name) => readFileSync(new URL(`../migrations-rls/${name}`, import.meta.url), "utf8");
-const migration = () => readFileSync(new URL("../migrations/0238_app_role_prep.sql", import.meta.url), "utf8");
+const migration = () => readFileSync(new URL("../migrations/0240_app_role_prep.sql", import.meta.url), "utf8");
 
 const childTables = {
   bookings: "id text, user_id text, daycare_id text, child_id text",
@@ -79,7 +79,7 @@ async function asApp(pg, userId, fn) {
   });
 }
 
-test("0238 text: no login, no password, no bypass, no forced row security, no URL change", () => {
+test("0240 text: no login, no password, no bypass, no forced row security, no URL change", () => {
   const sql = migration().toLowerCase();
   const code = sql.split("\n").filter((line) => !line.trim().startsWith("--")).join("\n");
   assert.match(code, /create role kidease_app/);
@@ -178,7 +178,7 @@ test("as kidease_app, each of the 13 policies shows one family only and never th
   }
 });
 
-test("0238 runs twice, and on a database without the #1152 policies", async (t) => {
+test("0240 runs twice, and on a database without the #1152 policies", async (t) => {
   const pg = await fixture();
   t.after(() => pg.close());
   await pg.exec(migration());
@@ -199,11 +199,11 @@ test("0238 runs twice, and on a database without the #1152 policies", async (t) 
   assert.equal(rows[0].n, 2);
 });
 
-test("the 0238 down script drops only kidease_app and keeps the policies and rows", async (t) => {
+test("the 0240 down script drops only kidease_app and keeps the policies and rows", async (t) => {
   const pg = await fixture();
   t.after(() => pg.close());
   await pg.exec(migration());
-  const down = readFileSync(new URL("../migrations/down/0238_app_role_prep.sql", import.meta.url), "utf8");
+  const down = readFileSync(new URL("../migrations/down/0240_app_role_prep.sql", import.meta.url), "utf8");
   await pg.exec(down);
   await pg.exec(down);
   const gone = await pg.query("select count(*)::int as n from pg_roles where rolname = 'kidease_app'");

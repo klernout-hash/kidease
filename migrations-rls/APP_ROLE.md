@@ -4,16 +4,16 @@ This role is prepared only. Do not point the live site at it, and do not turn ro
 
 `003_app_role.sql` is applied by hand. `scripts/migrate.mjs` does not read `migrations-rls/`, and a production build does not treat this file as a pending migration. Merging the pull request does not connect to a database.
 
-## Migration 0238 (normal ledger)
+## Migration 0240 (normal ledger)
 
-`migrations/0238_app_role_prep.sql` ships the same role and grants through `scripts/migrate.mjs`, so they are recorded in `_migrations` and re-applied grants stay in step with the code. It is idempotent: it is safe when `003_app_role.sql` was already applied by hand, and safe to run again. It still adds no login, no password, no row-security bypass, no `FORCE ROW LEVEL SECURITY`, and no change to `DATABASE_URL`.
+`migrations/0240_app_role_prep.sql` ships the same role and grants through `scripts/migrate.mjs`, so they are recorded in `_migrations` and re-applied grants stay in step with the code. It is idempotent: it is safe when `003_app_role.sql` was already applied by hand, and safe to run again. It still adds no login, no password, no row-security bypass, no `FORCE ROW LEVEL SECURITY`, and no change to `DATABASE_URL`.
 
 Two additions over `003`:
 
 - `kidease_app` gets `kidease_child_family_shadow` **with inherit**, so the 13 read policies from `#1152` apply to it. A transaction that sets `app.user_id` sees only that family's rows on those tables. No context sees none. Writes are still refused (gap 3 below). `scripts/app-role-migration.test.mjs` proves this on PGlite.
 - `update (body)` on `messages`, for the lazy at-rest sealing of message bodies (`MESSAGE_BODY_KEY`).
 
-A login that cannot create or grant roles gets a notice instead of a failed deploy. Undo with `migrations/down/0238_app_role_prep.sql` (drops `kidease_app` only).
+A login that cannot create or grant roles gets a notice instead of a failed deploy. Undo with `migrations/down/0240_app_role_prep.sql` (drops `kidease_app` only).
 
 ## What the file does
 
