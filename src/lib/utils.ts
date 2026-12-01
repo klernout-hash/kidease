@@ -159,7 +159,7 @@ export function formatMonth(ym: string, locale: Locale = "en") {
 
 export function formatCount(n: number, locale: string): string {
   const safe = Number.isFinite(n) ? n : 0;
-  return new Intl.NumberFormatintlLocale(locale).format(safe);
+  return new Intl.NumberFormat(intlLocale(locale)).format(safe);
 }
 
 export function formatAgeRange(min: number, max: number) {

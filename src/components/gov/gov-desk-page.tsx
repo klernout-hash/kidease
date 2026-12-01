@@ -56,7 +56,7 @@ function download(filename: string, text: string) {
 }
 
 function Stat({ label, value, text, tone, locale }: { label: string; value: number | null; text?: string; tone?: string; locale: L }) {
-  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleStringintlLocale(locale));
+  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleString(intlLocale(locale)));
   return (
     <StatTile className={TONE[tone ?? "ok"] ?? TONE.ok} label={label} value={shown} marker="gov-desk-stat" />
   );

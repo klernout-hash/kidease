@@ -262,5 +262,5 @@ export function shownCount(n: number | null | undefined, locale: GovLocale): str
   if (n == null) return locale === "fr" ? "Masqué (moins de 5)" : "Hidden (under 5)";
   const kept = suppressCount(n);
   if (kept == null) return locale === "fr" ? "Masqué (moins de 5)" : "Hidden (under 5)";
-  return kept.toLocaleStringintlLocale(locale);
+  return kept.toLocaleString(intlLocale(locale));
 }

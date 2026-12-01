@@ -18,7 +18,7 @@ import { intlLocale } from "@/lib/languages";
 
 function show(value: number | null, locale: "en" | "fr", hidden: string): string {
   if (value == null) return hidden;
-  return value.toLocaleStringintlLocale(locale);
+  return value.toLocaleString(intlLocale(locale));
 }
 
 function Kpi({ label, value }: { label: string; value: string }) {
@@ -340,7 +340,7 @@ export function GovDashboardView({
     if (current == null || previous == null) return data.locale === "fr" ? "Pas encore relié" : "Not connected yet";
     const delta = current - previous;
     const sign = delta > 0 ? "+" : "";
-    return `${sign}${delta.toLocaleString(data.intlLocale(locale))}`;
+    return `${sign}${delta.toLocaleString(intlLocale(data.locale))}`;
   }
   const trendLast = data.trends.at(-1);
   const trendPrev = data.trends.at(-2);

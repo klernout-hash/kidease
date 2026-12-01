@@ -1927,7 +1927,7 @@ export function SearchScreen({
   // name". When the list on screen is empty, the count is 0 too.
   const centreCount = items !== null && visualItems.length === 0 && showSearchEmpty ? 0 : resultTotal;
   const licensedCount = coverage.incomplete ? coverage.count(centreCount) : centreCount === 1
-    ? t("searchLicensedCountOne") : t("searchLicensedCount").replace("{n}", new Intl.NumberFormatintlLocale(locale).format(centreCount));
+    ? t("searchLicensedCountOne") : t("searchLicensedCount").replace("{n}", new Intl.NumberFormat(intlLocale(locale)).format(centreCount));
   const browseHint = splitLiveBrowseHint(t("exploreBrowseHint").replace("{n}", String(fabric.live)));
   const placeBits = (whereLabel || origin.label).split(",").map((part) => part.trim());
   const browseHub = cityHubDefForPlace(placeBits[0], normalizeProvinceCode(placeBits[1]) || placeBits[1]);

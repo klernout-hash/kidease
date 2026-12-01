@@ -269,11 +269,11 @@ export function GovJobShortage({ province, locale }: { province: string; locale:
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <dt className="text-sm text-muted">{copy.openJobs}</dt>
-          <dd className="mt-1 font-display text-2xl">{row.openJobs === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.openJobs.toLocaleStringintlLocale(locale)}</dd>
+          <dd className="mt-1 font-display text-2xl">{row.openJobs === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.openJobs.toLocaleString(intlLocale(locale))}</dd>
         </div>
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <dt className="text-sm text-muted">{copy.hiringCentres}</dt>
-          <dd className="mt-1 font-display text-2xl">{row.centres === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.centres.toLocaleStringintlLocale(locale)}</dd>
+          <dd className="mt-1 font-display text-2xl">{row.centres === 0 ? (locale === "fr" ? "0 déclaré; couverture inconnue" : "0 reported; coverage unknown") : row.centres.toLocaleString(intlLocale(locale))}</dd>
         </div>
       </dl>
     </section>
