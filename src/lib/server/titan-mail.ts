@@ -493,14 +493,16 @@ export function htmlToText(html: string): string {
   let text = String(html ?? "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p\s*>/gi, "\n\n");
-  let previous = "";
-  for (let i = 0; i < 8 && text !== previous; i += 1) {
+  let previous: string;
+  do {
     previous = text;
     text = text
       .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, "")
       .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, "")
       .replace(/<[^>]*>/g, "");
-  }
+  } while (text !== previous);
+  // A lone "<" left by broken markup is dropped too, so no tag can be rebuilt from the leftovers.
+  text = text.replace(/</g, "");
   return decodeMailEntities(text)
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
