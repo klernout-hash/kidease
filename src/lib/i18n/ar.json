@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "حضانات مرخصة",
   "deskSpotsLicensedNear": "حضانات مرخصة بالقرب منك",
   "attentionAllCaughtUp": "كل شيء محدّث",
-  "menuEarningsNoneThisMonth": "لا توجد فواتير مدفوعة هذا الشهر بعد"
+  "menuEarningsNoneThisMonth": "لا توجد فواتير مدفوعة هذا الشهر بعد",
+  "staffWelcome": "مرحبًا",
+  "staffWelcomeName": "مرحبًا، {name}",
+  "staffBadge": "الموظفون"
 }

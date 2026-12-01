@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "Asili autorizzati",
   "deskSpotsLicensedNear": "Asili autorizzati vicino a te",
   "attentionAllCaughtUp": "Tutto a posto",
-  "menuEarningsNoneThisMonth": "Nessuna fattura pagata questo mese"
+  "menuEarningsNoneThisMonth": "Nessuna fattura pagata questo mese",
+  "staffWelcome": "Benvenuto",
+  "staffWelcomeName": "Benvenuto, {name}",
+  "staffBadge": "Personale"
 }

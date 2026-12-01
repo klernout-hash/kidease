@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "Mga lisensyadong daycare",
   "deskSpotsLicensedNear": "Mga lisensyadong daycare malapit sa iyo",
   "attentionAllCaughtUp": "Tapos na lahat",
-  "menuEarningsNoneThisMonth": "Wala pang bayad na bill ngayong buwan"
+  "menuEarningsNoneThisMonth": "Wala pang bayad na bill ngayong buwan",
+  "staffWelcome": "Maligayang pagdating",
+  "staffWelcomeName": "Maligayang pagdating, {name}",
+  "staffBadge": "Staff"
 }

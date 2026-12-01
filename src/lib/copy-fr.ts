@@ -4071,4 +4071,7 @@ export const fr = {
     deskSpotsLicensedNear: "Garderies agréées près de vous",
     attentionAllCaughtUp: "Tout est à jour",
     menuEarningsNoneThisMonth: "Aucune facture payée ce mois-ci pour l’instant",
+    staffWelcome: "Bienvenue",
+    staffWelcomeName: "Bienvenue, {name}",
+    staffBadge: "Personnel",
 } as const satisfies Record<CopyKey, string>;

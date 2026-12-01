@@ -795,8 +795,16 @@ export function ProviderPage() {
         <div data-ke="staff-today" className="w-full min-w-0 space-y-3 pb-4">
           <div>
             <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
-            {deskListings[0]?.name ? <p className="mt-1 text-sm font-semibold" data-ke="staff-centre">{deskListings[0].name}</p> : null}
+            {/* A staff account always says so: welcome by first name and a Staff badge. */}
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]" data-ke="staff-welcome">
+              {staffFirstName(user?.displayName)
+                ? t("staffWelcomeName").replace("{name}", staffFirstName(user?.displayName))
+                : t("staffWelcome")}
+            </h2>
+            <p className="mt-1.5 inline-flex min-h-7 items-center gap-1 rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
+              {t("staffBadge")}
+              {deskListings[0]?.name ? <span data-ke="staff-centre"> · {deskListings[0].name}</span> : null}
+            </p>
           </div>
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
@@ -1808,4 +1816,11 @@ function MonthFrame({ locale }: { locale: string }) {
       </div>
     </div>
   );
+}
+
+/** First name only, from the account. Empty when there is no usable name. */
+function staffFirstName(value: string | null | undefined): string {
+  const word = (value || "").trim().split(/\s+/)[0] || "";
+  if (!word || word.includes("@")) return "";
+  return word;
 }

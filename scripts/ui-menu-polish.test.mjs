@@ -214,3 +214,27 @@ test("daycare desk: one open-spots source, overdue rows, employees vs screening"
   // The header names the centre on screen.
   assert.match(provider, /const focused = search\.centre \? listings\.find\(\(row\) => row\.id === search\.centre\) : undefined;/);
 });
+
+test("staff Today welcomes by first name with a Staff badge; the owner Today does not", () => {
+  const provider = read("src/routes/provider.tsx");
+  const staff = provider.slice(provider.indexOf('{desk === "today" && deskListings.length > 0 && staffDesk ? ('));
+  const staffBlock = staff.slice(0, staff.indexOf("<ChildCheckinDesk />"));
+  assert.match(staffBlock, /data-ke="staff-welcome"/);
+  assert.match(staffBlock, /t\("staffWelcomeName"\)\.replace\("\{name\}", staffFirstName\(user\?\.displayName\)\)/);
+  assert.match(staffBlock, /: t\("staffWelcome"\)/);
+  assert.match(staffBlock, /data-ke="staff-badge"/);
+  assert.doesNotMatch(read("src/components/host-style-today.tsx"), /staff-badge|staffWelcome/);
+  assert.match(read("src/components/header-account.tsx"), /session\?\.centreRole === "staff" \? \([\s\S]*?data-ke="header-staff-badge"/);
+  assert.match(read("src/components/phase5-desk.tsx"), /role === "staff" \|\| !slug\) return null/);
+  for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) {
+    const json = JSON.parse(read(`src/lib/i18n/${lang}.json`));
+    for (const key of ["staffWelcome", "staffWelcomeName", "staffBadge", "attentionAllCaughtUp", "menuEarningsNoneThisMonth"]) {
+      assert.equal(typeof json[key], "string", `${lang} ${key}`);
+    }
+  }
+  assert.match(read("src/lib/copy-fr.ts"), /staffWelcomeName: "Bienvenue, \{name\}"/);
+  // Admin queue rows all open the review; no one-tap Approve on the overview.
+  const admin = read("src/components/admin-desk-page.tsx");
+  assert.doesNotMatch(admin, /index === 0 && filter === "all" \? "Approve"/);
+  assert.match(admin, /data-ke="admin-queue-age"/);
+});

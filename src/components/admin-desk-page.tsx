@@ -1562,6 +1562,12 @@ function QueueGlyph({ kind }: { kind: QueueKind }) {
   return <BadgeCheck className={className} aria-hidden="true" />;
 }
 
+function queueAgeDays(submittedAt: string | null | undefined, now = Date.now()): number | null {
+  const at = submittedAt ? Date.parse(submittedAt) : Number.NaN;
+  if (!Number.isFinite(at)) return null;
+  return Math.max(0, Math.floor((now - at) / 86_400_000));
+}
+
 function AdminOverview({
   loading,
   waiting,
@@ -1720,8 +1726,14 @@ function AdminOverview({
             ) : shown.map((item, index) => {
               const tag = QUEUE_TAG[item.kind];
               const waited = waitedLabel(item.row.submittedAt);
-              const action = item.kind === "claim" && index === 0 && filter === "all" ? "Approve" : item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
-              const primary = action === "Approve";
+              // Every row opens the review. Approve only lives inside the review screen.
+              const action = item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
+              const primary = false;
+              void index;
+              // Age colour: grey under 3 days, amber 3 to 7, orange after a week.
+              const days = queueAgeDays(item.row.submittedAt);
+              const ageStatus = days == null ? null : days > 7 ? "act" : days >= 3 ? "wait" : "closed";
+              const ageClass = ageStatus === "act" ? "text-[#E5553B]" : ageStatus === "wait" ? "text-[#B26F00]" : "text-[#8A93AD]";
               return (
                 <li key={item.row.daycareId} className="flex items-center gap-3 border-t border-[#E7EBF4] py-[11px]">
                   <span className={`grid size-[38px] shrink-0 place-items-center rounded-xl ${tag.icon}`} aria-hidden="true">
@@ -1731,7 +1743,7 @@ function AdminOverview({
                     <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
                     <p className="mt-1 flex items-center gap-1.5">
                       <span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tag.chip}`}>{tag.label}</span>
-                      <span className="truncate text-[11.5px] font-semibold text-[#8A93AD]">{item.detail || waited}</span>
+                      <span className={`truncate text-[11.5px] font-semibold ${item.detail ? "text-[#8A93AD]" : ageClass}`} data-ke="admin-queue-age" data-status={item.detail ? undefined : ageStatus ?? undefined}>{item.detail || waited}</span>
                     </p>
                   </div>
                   <button type="button" className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold touch-manipulation ${primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`} onClick={onOpenQueue}>

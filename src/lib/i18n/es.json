@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "Guarderías con licencia",
   "deskSpotsLicensedNear": "Guarderías con licencia cerca de ti",
   "attentionAllCaughtUp": "Todo al día",
-  "menuEarningsNoneThisMonth": "Aún no hay facturas pagadas este mes"
+  "menuEarningsNoneThisMonth": "Aún no hay facturas pagadas este mes",
+  "staffWelcome": "Bienvenido",
+  "staffWelcomeName": "Bienvenido, {name}",
+  "staffBadge": "Personal"
 }

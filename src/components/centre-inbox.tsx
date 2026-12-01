@@ -344,7 +344,7 @@ export function CentreInboxDesk({
           </p>
         ) : null}
         {/* One chip row: the message filters, then Support. No "Daycares" chip on a centre. */}
-        <div className="flex flex-nowrap gap-1.5 overflow-x-auto py-0.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
+        <div className="flex flex-wrap gap-1.5 py-0.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
           {MESSAGE_FILTERS.map((id) => (
             <button
               key={id}

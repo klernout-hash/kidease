@@ -35,9 +35,18 @@ export function HeaderAccount() {
           search={accountSearch(sticky, session?.centreRole)}
           data-ke="header-avatar"
           aria-label={t("menuAccountSettings")}
-          className="grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full touch-manipulation"
+          className="relative grid size-12 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full touch-manipulation"
         >
           <span className="sr-only">{t("menuAccountSettings")}</span>
+          {session?.centreRole === "staff" ? (
+            // A staff account is never mistaken for the owner desk.
+            <span
+              data-ke="header-staff-badge"
+              className="pointer-events-none absolute -bottom-0.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#DDF4F2] px-1.5 text-[9.5px] font-bold leading-[14px] text-[#0B6B66] ring-2 ring-white dark:bg-[#1f4a48] dark:text-[#7fe3da] dark:ring-[#161b26]"
+            >
+              {t("staffBadge")}
+            </span>
+          ) : null}
           {headerUser ? (
             <ProfileAvatar
               userId={headerUser.id}

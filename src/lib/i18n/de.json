@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "Lizenzierte Kitas",
   "deskSpotsLicensedNear": "Lizenzierte Kitas in Ihrer Nähe",
   "attentionAllCaughtUp": "Alles erledigt",
-  "menuEarningsNoneThisMonth": "Diesen Monat noch keine bezahlten Rechnungen"
+  "menuEarningsNoneThisMonth": "Diesen Monat noch keine bezahlten Rechnungen",
+  "staffWelcome": "Willkommen",
+  "staffWelcomeName": "Willkommen, {name}",
+  "staffBadge": "Personal"
 }

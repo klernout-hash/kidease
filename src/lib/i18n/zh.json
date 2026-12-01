@@ -3831,5 +3831,8 @@
   "deskSpotsLicensed": "持牌托儿中心",
   "deskSpotsLicensedNear": "您附近的持牌托儿中心",
   "attentionAllCaughtUp": "全部已处理",
-  "menuEarningsNoneThisMonth": "本月暂无已付账单"
+  "menuEarningsNoneThisMonth": "本月暂无已付账单",
+  "staffWelcome": "欢迎",
+  "staffWelcomeName": "欢迎，{name}",
+  "staffBadge": "员工"
 }
