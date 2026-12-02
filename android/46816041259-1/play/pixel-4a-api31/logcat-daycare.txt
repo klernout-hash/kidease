@@ -1,0 +1,6 @@
+12-02 05:26:29.262  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
+12-02 05:26:30.831  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
+12-02 05:26:31.511  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
+12-02 05:26:32.531  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
+12-02 05:26:33.547  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
+12-02 05:26:34.008  3335  3335 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(170)] Invalid first_paint 1.474 s for first_image_paint 1.437 s
