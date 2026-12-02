@@ -28,7 +28,8 @@ async function catalogue() {
     create table daycares (
       id text primary key, slug text, name text, city text, province text, address text,
       license_number text, merged_into text, import_fault text, listing_active int, is_test int, is_demo int,
-      visibility text, claim_status text, claimed_at timestamptz, fact_source text
+      visibility text, claim_status text, claimed_at timestamptz, fact_source text,
+      license_status text, license_expiry date
     );
     insert into daycares (id, slug, name, city, province) values
       ('${DOG}', 'posh-pooch', 'Posh Pooch Hotel and Daycare', 'Edmonton', 'AB'),

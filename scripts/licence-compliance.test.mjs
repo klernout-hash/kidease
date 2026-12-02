@@ -134,7 +134,7 @@ test("the public site drops a lapsed listing: search, counts, sitemap and the li
   }
   // Same rule in Postgres, in both catalogue predicates.
   assert.match(LICENCE_OFF_LIVE_SQL, /in \('expired', 'suspended', 'revoked'\)/);
-  assert.match(LICENCE_OFF_LIVE_SQL, /license_expiry is not null and license_expiry < \(now\(\) at time zone 'America\/Vancouver'\)::date/);
+  assert.match(LICENCE_OFF_LIVE_SQL, /license_expiry is not null\s+and nullif\(btrim\(license_expiry::text\), ''\)::date < \(now\(\) at time zone 'America\/Vancouver'\)::date/);
   assert.ok(PUBLIC_LISTING_SQL.includes(`and not ${LICENCE_OFF_LIVE_SQL}`));
   // A lapsed database row must not be served from the bundled catalogue either.
   assert.ok(SUPPRESSED_CATALOG_SQL.includes(`or ${LICENCE_OFF_LIVE_SQL}`));

@@ -154,10 +154,15 @@ export function licenceOffLive(input: LicenceComplianceInput | null | undefined,
 /**
  * The same rule in Postgres, for a query over `daycares`. True means not live.
  * Kept next to the JS rule so the two change together (a test compares them).
+ * license_expiry is a date column (migration 0023). The cast through text keeps
+ * the predicate valid on a scratch database that created it as text.
  */
 export const LICENCE_OFF_LIVE_SQL = `(
   lower(btrim(coalesce(license_status, ''))) in ('expired', 'suspended', 'revoked')
-  or (license_expiry is not null and license_expiry < (now() at time zone '${LICENCE_TIME_ZONE}')::date)
+  or (
+    license_expiry is not null
+    and nullif(btrim(license_expiry::text), '')::date < (now() at time zone '${LICENCE_TIME_ZONE}')::date
+  )
 )`;
 
 /* ---------- Daycare desk notice ---------- */
