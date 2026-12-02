@@ -37,7 +37,7 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 
 const EN = INDIA_COPY["en-IN"];
 const KN = INDIA_COPY["kn-IN"];
-const KANNADA = /[ಀ-೿]/;
+const KANNADA = /\p{Script=Kannada}/u;
 const placeholders = (line) => [...line.matchAll(/\{([a-z]+)\}/g)].map((m) => m[1]).sort();
 
 function walk(dir, out = []) {
@@ -79,9 +79,9 @@ test("India offers exactly Indian English and Kannada, and each has a full pack"
 test("Kannada lines are in Kannada script and English lines are not", () => {
   for (const key of INDIA_COPY_KEYS) {
     assert.match(KN[key], KANNADA, `kn-IN.${key} has no Kannada letters`);
-    assert.doesNotMatch(EN[key], /[^\u0000-ɏ‘’“”]/, `en-IN.${key}`);
+    assert.doesNotMatch(EN[key], /[^\x20-\x7E]/, `en-IN.${key}`);
     // No other Indian script slipped in (Devanagari, Tamil, Telugu, Malayalam).
-    assert.doesNotMatch(KN[key], /[ऀ-ॿ஀-௿ఀ-౿ഀ-ൿ]/, key);
+    assert.doesNotMatch(KN[key], /\p{Script=Devanagari}|\p{Script=Tamil}|\p{Script=Telugu}|\p{Script=Malayalam}/u, key);
     // A translated line is not the English line copied across.
     assert.notEqual(KN[key], EN[key], key);
   }
@@ -274,7 +274,7 @@ test("blanks are filled, and a missing value is never shown as a raw {name}", ()
   );
   // Kannada never glues an ending onto a name, so any centre or city name reads correctly.
   for (const key of INDIA_COPY_KEYS) {
-    assert.doesNotMatch(KN[key], /\{[a-z]+\}[ಀ-೿]/, `kn-IN.${key}`);
+    assert.doesNotMatch(KN[key], /\{[a-z]+\}\p{Script=Kannada}/u, `kn-IN.${key}`);
   }
 });
 
@@ -289,7 +289,7 @@ test("English dates read day before month, a date never shifts, and Kannada date
   assert.match(kn, /2026/);
   assert.doesNotMatch(kn, /[A-Za-z]/);
   // Digits stay 0-9 in both languages, as on Indian forms and phones.
-  assert.doesNotMatch(kn, /[೦-೯]/);
+  assert.doesNotMatch(kn, /(?![0-9])\p{Nd}/u);
   for (const bad of ["", "10/12/2026", "2026-02-30", null, undefined, 20261210]) {
     assert.equal(formatIndiaDate(bad, "en-IN"), "");
     assert.equal(formatIndiaDate(bad, "kn-IN"), "");
