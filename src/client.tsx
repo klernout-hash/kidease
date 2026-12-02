@@ -30,8 +30,9 @@ function paint() {
         // stack (minified names, but the shape) shows in logcat and the console.
         onRecoverableError(error, info) {
           console.error(error);
-          const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 12).join(" < ");
-          if (stack) console.warn(`[ke-hydration] ${stack}`);
+          const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 24).join(" < ");
+          // console.error, not warn: the device logs and the emulator report keep errors only.
+          console.error(`[ke-hydration] ${window.location.pathname} ${stack || "(no component stack)"}`);
         },
       },
     );
