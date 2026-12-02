@@ -25,6 +25,7 @@ import { nid } from "@/lib/utils";
 
 export type CentreAction = CentreGate;
 export { canWrite, centreActionAllowed, centreActionDenied };
+export { centreAreaGrantSql } from "@/lib/staff-permissions";
 
 export async function listOwnedDaycareIds(sql: Sql, userId: string): Promise<string[]> {
   const rows = await sql<{ daycare_id: string }>`

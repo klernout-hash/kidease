@@ -52,7 +52,7 @@ const virtual = {
   privateAuth: `export const authMiddleware = { run: () => { throw new Error("Wrong auth middleware"); } };`,
   centreAccess: `
     const unused = () => { throw new Error("Private centre lookup is not part of government reads"); };
-    export { unused as listAccessibleDaycareIds, unused as listOwnerOrManagerDaycareIds, unused as daycareIdsForArea };
+    export { unused as listAccessibleDaycareIds, unused as listOwnerOrManagerDaycareIds, unused as daycareIdsForArea, unused as centreAreaGrantSql };
   `,
   roles: `export const requireAdmin = () => { throw new Error("Government reads must not invoke admin access"); };`,
 };
