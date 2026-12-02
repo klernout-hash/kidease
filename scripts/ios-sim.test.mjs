@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -130,4 +130,16 @@ test("native shell: the configured loopback server counts as the live site (no r
   const swift = src("ios/App/App/KidEaseBridgeViewController.swift");
   assert.match(swift, /static func isConfiguredServer\(_ url: URL, _ server: URL\?\) -> Bool/);
   assert.match(swift, /return Self\.isConfiguredServer\(url, bridge\?\.config\.serverURL\)/);
+});
+
+test("every native plugin declares pluginMethods with its type, so the simulator build compiles", () => {
+  // Without the annotation Swift infers [CAPPluginMethod?] from the failable
+  // initialiser and the class no longer conforms to CAPBridgedPlugin (build fails).
+  const dir = join(root, "ios/App/App");
+  const files = readdirSync(dir).filter((name) => name.endsWith(".swift"));
+  assert.ok(files.length > 3);
+  for (const name of files) {
+    const text = readFileSync(join(dir, name), "utf8");
+    assert.doesNotMatch(text, /let pluginMethods\s*=/, name);
+  }
 });
