@@ -50,7 +50,9 @@ const kidsWorld = {
   lat: winnipeg.lat,
   lng: winnipeg.lng,
   licenseNumber: "70051797",
-  licensePhoto: null,
+  // A claim is approved only with the licence document on file and an expiry date a reviewer approved.
+  licensePhoto: "licenses/ab-kh2t/lic.pdf",
+  licenseExpiry: "2099-12-31",
   licenseStatus: "unverified",
   screeningOnFile: false,
   staffScreeningAttested: true,
@@ -133,6 +135,24 @@ test("approval requires licence and screening, then reports Live search and trus
   assert.equal(missingLicence.ok, false);
   assert.ok(missingLicence.health.failed.includes("licence"));
 
+  // Kyle, Dec 2 2026: no licence document, or no approved and current expiry date, means no approval.
+  const noFile = planApproval({ ...kidsWorld, licensePhoto: null }, [{ id: "cl-new", status: "waiting", createdAt: "2026-09-01T00:00:00.000Z" }]);
+  assert.equal(noFile.ok, false);
+  assert.deepEqual(noFile.health.failed, ["licence_file"]);
+  assert.match(noFile.health.checks.find((check) => check.id === "licence_file").detail, /Licence document is missing/);
+  // A file on any claim for the centre counts.
+  assert.equal(planApproval({ ...kidsWorld, licensePhoto: null }, claims).health.failed.includes("licence_file"), false);
+  const noDate = planApproval({ ...kidsWorld, licenseExpiry: null }, claims);
+  assert.equal(noDate.ok, false);
+  assert.deepEqual(noDate.health.failed, ["licence_expiry"]);
+  assert.match(noDate.health.checks.find((check) => check.id === "licence_expiry").detail, /Review the licence document under Trust first/);
+  const lapsed = planApproval({ ...kidsWorld, licenseExpiry: "2026-11-15" }, claims, [], new Date("2026-12-02T15:00:00Z"));
+  assert.equal(lapsed.ok, false);
+  assert.match(lapsed.health.checks.find((check) => check.id === "licence_expiry").detail, /Licence expired on 2026-11-15/);
+  // The expiry day itself still passes; the day after does not.
+  assert.equal(planApproval({ ...kidsWorld, licenseExpiry: "2026-12-02" }, claims, [], new Date("2026-12-02T15:00:00Z")).health.failed.includes("licence_expiry"), false);
+  assert.equal(planApproval({ ...kidsWorld, licenseExpiry: "2026-12-01" }, claims, [], new Date("2026-12-02T15:00:00Z")).health.failed.includes("licence_expiry"), true);
+
   const duplicates = [
     {
       id: "ab-dup",
@@ -153,7 +173,8 @@ test("approval requires licence and screening, then reports Live search and trus
   assert.equal(plan.next.claimStatus, "approved");
   assert.equal(plan.next.licenseNumber, "70051797");
   assert.equal(plan.next.licenseVerificationSource, "admin");
-  assert.equal(plan.next.licensePhoto, null);
+  // The plan carries the stored file reference through unchanged. It adds none.
+  assert.equal(plan.next.licensePhoto, "licenses/ab-kh2t/lic.pdf");
   assert.equal(
     plan.health.checks.find((check) => check.id === "licence")?.detail,
     "Licence number 70051797 is on file",

@@ -165,3 +165,41 @@ test("the capture tool can upload a file, and the sample licence is marked as a 
     assert.equal(spec.prep[0].steps.find((step) => step.upload).file, "scripts/fixtures/licence-sample.jpg", name);
   }
 });
+
+test("a claim needs the licence document and an approved, current expiry date before it can be approved", async () => {
+  const { planApproval, licenceFileFact, licenceExpiryFact, APPROVAL_CHECK_IDS } = await import("../src/lib/approve-live.ts");
+  assert.ok(APPROVAL_CHECK_IDS.includes("licence_file") && APPROVAL_CHECK_IDS.includes("licence_expiry"));
+  const now = new Date("2026-12-02T15:00:00Z");
+  assert.equal(licenceFileFact({ licensePhoto: null }, []), false);
+  assert.equal(licenceFileFact({ licensePhoto: " " }, [{ id: "c1", licensePhoto: "licenses/x.pdf" }]), true);
+  assert.equal(licenceExpiryFact({ licenseExpiry: null }, now).ok, false);
+  assert.equal(licenceExpiryFact({ licenseExpiry: "2026-12-01" }, now).ok, false);
+  assert.equal(licenceExpiryFact({ licenseExpiry: "2026-12-10" }, now).ok, true); // inside the countdown still counts
+  const centre = {
+    id: "ab-kh2t", daycareId: "ab-kh2t", slug: "kids-world-daycare-kh2t", name: "Kids World Daycare", city: "Edmonton", province: "AB",
+    lat: 53.5461, lng: -113.4938, licenseNumber: "70051797", licenseStatus: "unverified", screeningOnFile: false,
+    staffScreeningAttested: true, claimStatus: "waiting", claimedAt: null, listingActive: true, ratingX10: 0, reviewCount: 0,
+  };
+  const claims = [{ id: "cl-1", status: "waiting", createdAt: "2026-09-01T00:00:00.000Z" }];
+  assert.deepEqual(planApproval(centre, claims, [], now).health.failed.filter((id) => id.startsWith("licence")), ["licence_file", "licence_expiry"]);
+  const ready = planApproval({ ...centre, licensePhoto: "licenses/ab-kh2t/lic.pdf", licenseExpiry: "2028-12-31" }, claims, [], now);
+  assert.deepEqual(ready.health.failed.filter((id) => id.startsWith("licence")), []);
+  // The approval query reads the date, and a claim's licence file is queued for the reviewer.
+  const approve = read("src/lib/server/approve-centre.ts");
+  assert.match(approve, /license_photo, license_expiry::text as license_expiry, license_status,/);
+  assert.match(approve, /licenseExpiry: row\.license_expiry \? String\(row\.license_expiry\)\.slice\(0, 10\) : null,/);
+  const claimsFile = read("src/lib/server/claims.ts");
+  const hook = claimsFile.slice(claimsFile.indexOf('if (!moved[0]) throw new Error("No pending claim");'));
+  assert.match(hook.slice(0, 1400), /select id from daycares where id = \$\{data\.daycareId\} and claimed_at is null limit 1[\s\S]{0,200}if \(unclaimed\[0\]\) \{[\s\S]{0,160}await recordLicenceUpload\(\{\s*sql,\s*userId: context\.userId,\s*daycareId: data\.daycareId,\s*storageRef: photo,/);
+  // Claims that were already waiting get a review row from the file they sent. Claimed centres are left alone.
+  const server = read("src/lib/server/licence-document.server.ts");
+  const backfill = server.slice(server.indexOf("export async function queueWaitingClaimLicences"), server.indexOf("export async function listLicenceDocumentsForReview"));
+  assert.match(backfill, /where lc\.status = 'waiting'/);
+  assert.match(backfill, /and d\.license_expiry is null\s+and d\.claimed_at is null\s+and not exists \(/);
+  assert.match(backfill, /limit \$\{CLAIM_LICENCE_BACKFILL_LIMIT\}/);
+  assert.doesNotMatch(backfill, /update daycares|license_expiry =/);
+  assert.match(read("src/lib/server/licence-document.ts"), /await requireAdmin\(context\.userId\);[\s\S]{0,220}listLicenceDocumentsForReview\(sql, context\.userId\)/);
+  // The public enrol form is open to anyone, so its file never enters the listing's review list.
+  const enrol = claimsFile.slice(claimsFile.indexOf("export const submitEnrollLicense"), claimsFile.indexOf("export const updateListing"));
+  assert.doesNotMatch(enrol, /recordLicenceUpload/);
+});

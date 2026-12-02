@@ -71,6 +71,8 @@ test("a real centre is still refused without screening", () => {
   assert.equal(plan.qaGateBypass, false);
   assert.ok(plan.health.failed.includes("screening"));
   assert.ok(plan.health.failed.includes("trust"));
+  assert.ok(plan.health.failed.includes("licence_file"));
+  assert.ok(plan.health.failed.includes("licence_expiry"));
 });
 
 test("a QA fixture can be approved without screening and stays off public surfaces", () => {
@@ -93,6 +95,9 @@ test("a QA fixture can be approved without screening and stays off public surfac
     plan.health.checks.find((check) => check.id === "trust")?.detail || "",
     /trust eligibility was not required/,
   );
+  // A QA fixture is also exempt from the licence document and expiry date. A real centre is not.
+  assert.match(plan.health.checks.find((check) => check.id === "licence_file")?.detail || "", /a licence document was not required/);
+  assert.match(plan.health.checks.find((check) => check.id === "licence_expiry")?.detail || "", /an approved expiry date was not required/);
 
   const approve = src("src/lib/server/approve-centre.ts");
   assert.match(approve, /qa_approve_bypass/);

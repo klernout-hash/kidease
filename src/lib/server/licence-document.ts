@@ -27,7 +27,7 @@ export const listLicenceDocumentsToReview = createServerFn({ method: "GET" })
     await requireAdmin(context.userId);
     const sql = await getSql();
     const { listLicenceDocumentsForReview } = await import("@/lib/server/licence-document.server");
-    return listLicenceDocumentsForReview(sql);
+    return listLicenceDocumentsForReview(sql, context.userId);
   });
 
 export const reviewLicenceDocument = createServerFn({ method: "POST" })

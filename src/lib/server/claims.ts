@@ -435,6 +435,29 @@ export const verifyClaim = createServerFn({ method: "POST" })
       returning id
     `;
     if (!moved[0]) throw new Error("No pending claim");
+    // A claim cannot be approved without an expiry date a reviewer approved from this document,
+    // so the file goes into the same review list as a Licence desk upload. A failure here
+    // never fails the claim: the reviewer can still open the file from the claim.
+    // Only for a centre nobody has claimed yet: a claim on a claimed centre must never
+    // replace the upload its real owner has waiting for review.
+    try {
+      const unclaimed = await sql<{ id: string }>`
+        select id from daycares where id = ${data.daycareId} and claimed_at is null limit 1
+      `;
+      if (unclaimed[0]) {
+        const { recordLicenceUpload } = await import("@/lib/server/licence-document.server");
+        await recordLicenceUpload({
+          sql,
+          userId: context.userId,
+          daycareId: data.daycareId,
+          storageRef: photo,
+          body: upload.body,
+          mime: upload.mime,
+        });
+      }
+    } catch (error) {
+      console.error("[kidease-claims] claim licence review row not recorded", error instanceof Error ? error.message : "unknown");
+    }
     {
       const { getRequest } = await import("@tanstack/react-start/server");
       const { clientIpFromHeaders } = await import("@/lib/server/turnstile-verify");
