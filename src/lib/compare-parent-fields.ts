@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Compare rows a parent can trust.
  * A dollar amount is a centre-confirmed monthly fee, or a published daily
@@ -41,7 +42,7 @@ function confirmedParentMonthly(listing: ListingFeeInput & { fromPrice?: number 
 }
 
 function cad(amount: number, locale: "en" | "fr"): string {
-  return formatCad(amount, locale === "fr" ? "fr-CA" : "en-CA", {
+  return formatCad(amount, intlLocale(locale), {
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   });

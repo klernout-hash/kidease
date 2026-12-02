@@ -117,6 +117,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UseTheWebsiteRouteImport } from './routes/use-the-website'
 import { Route as VacancyIndexRouteImport } from './routes/vacancy-index'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as Verify2faRouteImport } from './routes/verify-2fa'
 import { Route as WaitlistRouteImport } from './routes/waitlist'
 import { Route as AdminFeaturesRouteImport } from './routes/admin.features'
@@ -928,6 +929,11 @@ const VacancyIndexRoute = VacancyIndexRouteImport.update({
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Verify2faRoute = Verify2faRouteImport.update({
@@ -2400,6 +2406,7 @@ export interface FileRoutesByFullPath {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
   '/admin/features': typeof AdminFeaturesRoute
@@ -2779,6 +2786,7 @@ export interface FileRoutesByTo {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
   '/admin/features': typeof AdminFeaturesRoute
@@ -3161,6 +3169,7 @@ export interface FileRoutesById {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
   '/admin/features': typeof AdminFeaturesRoute
@@ -3544,6 +3553,7 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
     | '/admin/features'
@@ -3923,6 +3933,7 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
     | '/admin/features'
@@ -4304,6 +4315,7 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
     | '/admin/features'
@@ -4686,6 +4698,7 @@ export interface RootRouteChildren {
   UseTheWebsiteRoute: typeof UseTheWebsiteRoute
   VacancyIndexRoute: typeof VacancyIndexRoute
   VerifyRoute: typeof VerifyRoute
+  StaffRoute: typeof StaffRoute
   Verify2faRoute: typeof Verify2faRoute
   WaitlistRoute: typeof WaitlistRoute
   AdminDataRequestsRoute: typeof AdminDataRequestsRoute
@@ -5577,6 +5590,13 @@ declare module '@tanstack/react-router' {
       path: '/verify'
       fullPath: '/verify'
       preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-2fa': {
@@ -8058,6 +8078,7 @@ const rootRouteChildren: RootRouteChildren = {
   UseTheWebsiteRoute: UseTheWebsiteRoute,
   VacancyIndexRoute: VacancyIndexRoute,
   VerifyRoute: VerifyRoute,
+  StaffRoute: StaffRoute,
   Verify2faRoute: Verify2faRoute,
   WaitlistRoute: WaitlistRoute,
   AdminDataRequestsRoute: AdminDataRequestsRoute,

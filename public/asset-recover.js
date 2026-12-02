@@ -180,6 +180,10 @@
       if (event.preventDefault) event.preventDefault();
       return;
     }
+    // Cancelling makes Vite resolve the import to undefined (KIDEASE-1). Only
+    // cancel when this file is about to reload the page. After the one reload,
+    // let the import throw so the page's error screen handles it.
+    if (flagged()) return;
     if (event.preventDefault) event.preventDefault();
     markChunk();
     heal(url || message);

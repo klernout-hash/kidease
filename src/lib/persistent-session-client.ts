@@ -1,4 +1,5 @@
 import { registerPlugin } from "@capacitor/core";
+import { hasNativeBridge, withNativeApp } from "@/lib/native-plugin";
 import { isNative, isStandalone } from "@/lib/native";
 import { pushActionFor } from "@/lib/persistent-session";
 
@@ -223,12 +224,13 @@ export async function bootPersistentSession(): Promise<void> {
       await enrollAfterSignIn({ remember: true, shell: true });
     }
     await reregisterPush();
-    if (resumeBound || !isNative()) return;
+    if (resumeBound || !isNative() || !hasNativeBridge()) return;
     resumeBound = true;
-    const { App } = await import("@capacitor/app");
-    await App.addListener("appStateChange", ({ isActive }) => {
-      if (isActive) void refreshShell();
-    });
+    await withNativeApp((App) =>
+      App.addListener("appStateChange", ({ isActive }) => {
+        if (isActive) void refreshShell();
+      }),
+    );
   })().finally(() => {
     booting = null;
   });

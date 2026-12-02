@@ -174,7 +174,7 @@ export function ListingProgramsTable({ item }: { item: Daycare }) {
       {rows.length || showPart ? (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-sm">
-            <thead className="bg-surface-2 text-left text-xs text-muted">
+            <thead className="bg-surface-2 text-start text-xs text-muted">
               <tr>
                 <th className="px-3 py-1.5 font-medium">{t("programsAge")}</th>
                 <th className="px-3 py-1.5 font-medium">{t("chipSchedule")}</th>

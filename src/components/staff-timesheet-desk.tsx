@@ -64,7 +64,7 @@ export function StaffTimesheetDesk() {
   const [editing, setEditing] = useState<string | null>(null);
   const [edit, setEdit] = useState({ staffName: "", clockIn: "", clockOut: "", note: "" });
 
-  function load(id = daycareId) {
+  function load(id = daycareId || (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("centre") || "")) {
     void listTimesheets({ data: { daycareId: id } })
       .then((row) => {
         setDesk(row);
@@ -117,7 +117,7 @@ export function StaffTimesheetDesk() {
         </p>
       ) : null}
       {desk.centres.length > 1 ? (
-        <label className="block text-sm">
+        <label className="block text-sm" data-ke="page-centre-picker">
           {copy.centre}
           <select
             className="ke-input mt-1 min-h-11 w-full"

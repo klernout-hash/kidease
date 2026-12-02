@@ -7,6 +7,7 @@ import { formatCad } from "@/lib/cad-format";
 import { feeCopy, publishedCapsFor } from "@/lib/compliance/fees";
 import type { PackMode } from "@/lib/compliance/mode";
 import { checkDailyFee } from "@/lib/server/compliance-fees";
+import { intlLocale } from "@/lib/languages";
 type CentreData = { enabled: boolean; mode: PackMode; centres: { id: string; name: string; province: string }[]; rows: { age_key: string; daily_cents: number; cap_cents: number | null }[] };
 type GovData = { enabled: boolean; mode: PackMode; province: string; rows: { name: string; age_key: string; daily_cents: number; cap_cents: number | null }[]; counts?: { age_key: string; n: number | null }[] };
 export function CentreFeesPage({ data, locale }: { data: CentreData; locale: "en" | "fr" }) {
@@ -66,7 +67,7 @@ export function GovFeesPage({ data, locale, showCentres = false }: { data: GovDa
         <ul className="mt-3 space-y-2 text-sm">
           {caps.map((cap) => (
             <li key={cap.ageKey}>
-              {copy.capLine}: {cap.ageKey} — {formatCad((cap.maxDailyCents ?? 0) / 100, locale === "fr" ? "fr-CA" : "en-CA")} / {locale === "fr" ? "jour" : "day"}
+              {copy.capLine}: {cap.ageKey} — {formatCad((cap.maxDailyCents ?? 0) / 100, intlLocale(locale))} / {locale === "fr" ? "jour" : "day"}
             </li>
           ))}
         </ul>

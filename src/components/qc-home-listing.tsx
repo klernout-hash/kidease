@@ -1,3 +1,4 @@
+import { mailtoHref, telHref } from "@/lib/contact-links";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { QcAreaMap } from "@/components/qc-area-map";
@@ -190,12 +191,12 @@ export function QcHomeListing({
         </div>
         {phone ? (
           <p className="mt-3 text-base">
-            {copy.phoneLabel}: <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>
+            {copy.phoneLabel}: <a href={telHref(phone) || `tel:${phone.replace(/[^\d+]/g, "")}`} dir="ltr">{phone}</a>
           </p>
         ) : null}
         {email ? (
           <p className="mt-2 text-base">
-            {copy.emailLabel}: {email}
+            {copy.emailLabel}: {mailtoHref(email) ? <a href={mailtoHref(email) || undefined}>{email}</a> : email}
           </p>
         ) : null}
         {revealError ? (

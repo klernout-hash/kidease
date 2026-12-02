@@ -138,24 +138,29 @@ test("a manual switch sticks in the cookie and is not replaced by location", () 
   assert.match(src("migrations/0079_profile_locale_choice.sql"), /locale_chosen/);
 });
 
-test("Quebec document hops to French once, and crawlers stay on the URL", () => {
+test("English by default, French automatically in Québec, and a saved choice beats location", () => {
+  // Kyle, 30 Nov 2026 (9:21 PM): no saved choice + Québec → French; elsewhere → English.
   assert.equal(localeRedirectTarget({ ...document, pathname: "/", country: "CA", region: "QC" }), "/fr");
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/privacy", country: "CA", region: "QC" }), "/fr/privacy");
   assert.equal(
-    localeRedirectTarget({ ...document, pathname: "/privacy", country: "CA", region: "QC" }),
-    "/fr/privacy",
-  );
-  assert.equal(
-    localeRedirectTarget({
-      ...document,
-      pathname: "/search",
-      search: "?q=Montreal",
-      country: "CA",
-      region: "QC",
-    }),
+    localeRedirectTarget({ ...document, pathname: "/search", search: "?q=Montreal", country: "CA", region: "QC" }),
     "/fr/search?q=Montreal",
   );
+  for (const region of ["ON", "MB", "NB", "BC"]) {
+    assert.equal(localeRedirectTarget({ ...document, pathname: "/", country: "CA", region }), null, region);
+    // A browser language alone never moves a visitor outside Québec.
+    assert.equal(
+      localeRedirectTarget({ ...document, pathname: "/", country: "CA", region, acceptLanguage: "fr-CA,fr;q=0.9", preferredLocale: "fr" }),
+      null,
+      `${region} browser French`,
+    );
+  }
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/", preferredLocale: "fr" }), null);
+  // A saved choice always beats location, both ways.
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/", cookie: "en", country: "CA", region: "QC" }), null);
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/", cookie: "fr", country: "CA", region: "MB" }), "/fr");
+  assert.equal(localeRedirectTarget({ ...document, pathname: "/privacy", cookie: "fr", country: "CA", region: "MB" }), "/fr/privacy");
   assert.equal(localeRedirectTarget({ ...document, pathname: "/fr", country: "CA", region: "QC" }), null);
-  assert.equal(localeRedirectTarget({ ...document, pathname: "/", country: "CA", region: "ON" }), null);
   assert.equal(localeRedirectTarget({ ...document, pathname: "/fr", country: "CA", region: "ON" }), null);
   assert.equal(localeRedirectTarget({ ...document, pathname: "/parent", country: "CA", region: "QC" }), null);
 
@@ -171,6 +176,11 @@ test("Quebec document hops to French once, and crawlers stay on the URL", () => 
 
   const hop = localeRedirectTarget({ ...document, pathname: "/", country: "CA", region: "QC" });
   assert.equal(localeRedirectTarget({ ...document, pathname: hop, country: "CA", region: "QC" }), null);
+  // The first paint on an English URL is English outside Québec when nobody chose French.
+  const server = src("src/lib/locale-choice.server.ts");
+  assert.match(server, /!decision\.explicit && decision\.locale === "fr" && !visitorInQuebec\(shared\)/);
+  assert.match(server, /locale: "en", source: "default"/);
+  assert.doesNotMatch(src("src/components/fr-ca-boot.tsx"), /window\.location\.replace/);
   const headers = localeRedirectHeaders("/fr");
   assert.equal(headers.Location, "/fr");
   assert.match(headers["Cache-Control"], /no-store/);

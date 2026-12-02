@@ -95,7 +95,7 @@ export function HelpArticlesPage() {
               </label>
               <label className="block text-sm font-medium">
                 {fr ? "Courriel" : "Email"}
-                <input type="email" className="mt-1 w-full min-h-11 rounded-xl border border-border bg-surface px-3" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                <input type="email" inputMode="email" autoComplete="off" autoCapitalize="off" spellCheck={false} className="mt-1 w-full min-h-11 rounded-xl border border-border bg-surface px-3" value={email} onChange={(event) => setEmail(event.target.value)} required />
               </label>
               <label className="block text-sm font-medium">
                 {fr ? "Réponse toute faite" : "Canned reply"}

@@ -264,7 +264,7 @@ export function AdminWinnipegGaps() {
           <li key={row.id} className="px-5 py-3">
             <button
               type="button"
-              className="text-left"
+              className="text-start"
               onClick={() => {
                 setActiveId(row.id);
                 setResult(null);

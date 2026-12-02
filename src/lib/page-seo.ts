@@ -6,6 +6,7 @@
 
 import { frenchTypography } from "./french-type.ts";
 import { SUPPORT_INBOX_EMAIL } from "./support.ts";
+import { COMPANY_CITY, COMPANY_COUNTRY_CODE, COMPANY_POSTAL_CODE, COMPANY_PROVINCE_CODE, COMPANY_STREET } from "./company.ts";
 import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from "./social.ts";
 import { SITEMAP_ORIGIN } from "./public-url.ts";
 import { hreflangLinks, pathLocale } from "./locale-path.ts";
@@ -192,11 +193,11 @@ export function organizationJsonLd(locale: "en" | "fr" = "en") {
     },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "91 William Gibson Bay",
-      addressLocality: "Winnipeg",
-      addressRegion: "MB",
-      postalCode: "R2C 5L7",
-      addressCountry: "CA",
+      streetAddress: COMPANY_STREET,
+      addressLocality: COMPANY_CITY,
+      addressRegion: COMPANY_PROVINCE_CODE,
+      postalCode: COMPANY_POSTAL_CODE,
+      addressCountry: COMPANY_COUNTRY_CODE,
     },
     sameAs: [INSTAGRAM_PROFILE_URL, FACEBOOK_PROFILE_URL],
   };

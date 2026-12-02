@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { Link } from "@tanstack/react-router";
 import { ChipButton } from "@/components/chip";
 import { RatioBoard } from "@/components/ratio-board";
@@ -9,7 +10,7 @@ import { localePath } from "@/lib/locale-path";
 import { getProvider } from "@/lib/server/family";
 import { useCopy } from "@/lib/use-copy";
 
-const DailyCareDesk = lazy(() => import("@/components/daily-care-desk").then((m) => ({ default: m.DailyCareDesk })));
+const DailyCareDesk = lazyNamed(() => import("@/components/daily-care-desk"), "DailyCareDesk");
 
 type ClaimedCentre = { id: string; name: string; city: string; spots: number; waitlist: number };
 

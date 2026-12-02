@@ -108,11 +108,24 @@
         link.setAttribute("data-ke-flat", "1");
         fetch(link.href, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (css) {
           if (!css) return;
+          var flat = flatten(css);
+          // A constructed sheet adds no node to the document, so React hydration
+          // never meets a node it did not render (React error #418 on WebView 91).
+          try {
+            if ("adoptedStyleSheets" in document && typeof w.CSSStyleSheet === "function") {
+              var sheet = new w.CSSStyleSheet();
+              sheet.replaceSync(flat);
+              document.adoptedStyleSheets = Array.prototype.concat.call([], document.adoptedStyleSheets, [sheet]);
+              return;
+            }
+          } catch (e) { /* fall back to a <style> tag */ }
           var style = document.createElement("style");
           if (nonce) { style.setAttribute("nonce", nonce); try { style.nonce = nonce; } catch (e) { /* read-only in old engines */ } }
           style.setAttribute("data-ke-legacy-css", "");
-          style.textContent = flatten(css);
-          if (link.parentNode) link.parentNode.insertBefore(style, link.nextSibling);
+          style.textContent = flat;
+          // Append at the very end of <head>. A node slipped between React's own head
+          // tags shifted hydration matching and threw React error #418 on WebView 91.
+          (document.head || document.documentElement).appendChild(style);
         }).catch(function () {});
       });
     };

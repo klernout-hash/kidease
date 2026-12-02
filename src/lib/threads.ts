@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Parent ↔ centre coordination threads (Airbnb-style) and tour requests.
  *
@@ -112,7 +113,7 @@ export function formatPreferredTime(slot: PreferredTime, locale: "en" | "fr" | s
   const iso = `${slot.date}T${slot.time}:00`;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return `${slot.date} ${slot.time}`;
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   return d.toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" });
 }
 

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { AttendanceOption, AttendanceReview } from "@/lib/payroll/attendance-review.ts";
 import { payrollAttendanceReview } from "@/lib/server/payroll-desk";
 import { withTimeout } from "@/lib/timeout";
+import { intlLocale } from "@/lib/languages";
 
 const COPY = {
   en: {
@@ -173,7 +174,7 @@ function PunchReview({
     return <LoadIssue copy={copy} state={state} retry={retry} />;
   }
   if (!state.value.rows.length) return <p role="status">{copy.nonePunches}</p>;
-  const dateTime = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  const dateTime = new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   });

@@ -1,6 +1,8 @@
 /**
- * Axe on the key pages, English and French.
- * Fails on serious and critical violations only.
+ * Axe on the key pages, English and French, then the main screen of each of
+ * the six desks (guest, parent, daycare, staff, admin, government) signed in
+ * with the loopback role fixtures. Fails on serious and critical violations only.
+ * Desk scans run only on a loopback origin; they are skipped elsewhere.
  *
  *   node scripts/a11y-axe.mjs --start-preview
  *   BASE_URL=http://127.0.0.1:8081 node scripts/a11y-axe.mjs
@@ -11,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { AXE_PAGES, blockingViolations, listingPathFromHref } from "./a11y-axe-lib.mjs";
+import { AXE_DESK_PAGES, AXE_DESK_ROLES, AXE_PAGES, blockingViolations, listingPathFromHref, loopbackOrigin } from "./a11y-axe-lib.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const startPreview = process.argv.includes("--start-preview");
@@ -49,6 +51,10 @@ function bootPreview() {
     delete env.VERCEL;
     stagePglite();
   }
+  // Loopback role fixtures for the desk scans (same switches as cross-desk-reload).
+  env.E2E_ROLE_FIXTURE = "1";
+  env.FEATURE_GOV_PORTAL = env.FEATURE_GOV_PORTAL || "1";
+  env.BETTER_AUTH_SECRET = env.BETTER_AUTH_SECRET || "loopback-e2e-not-a-production-secret";
   const child = spawn("npm", ["run", "preview"], {
     cwd: root,
     stdio: ["ignore", "pipe", "pipe"],
@@ -69,10 +75,15 @@ function stopPreview(child) {
   }
 }
 
-async function scan(page, id, path) {
+async function scan(page, id, path, { settle = false } = {}) {
   const url = new URL(path, origin).href;
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
   const status = response?.status() ?? 0;
+  // Signed-in desks hydrate their main panel after load. Give them a moment so axe sees it.
+  if (settle) {
+    await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+    await page.locator("main").first().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+  }
   const results = await new AxeBuilder({ page }).analyze();
   const blocking = blockingViolations(results.violations);
   return {
@@ -83,7 +94,11 @@ async function scan(page, id, path) {
       id: item.id,
       impact: item.impact,
       help: item.help,
-      nodes: (item.nodes || []).slice(0, 3).map((node) => node.target?.join(" ") || ""),
+      nodes: (item.nodes || []).slice(0, 5).map((node) => ({
+        target: node.target?.join(" ") || "",
+        html: String(node.html || "").slice(0, 240),
+        summary: String(node.failureSummary || "").slice(0, 300),
+      })),
     })),
   };
 }
@@ -96,6 +111,43 @@ async function firstListing(page, searchPath) {
   const found = await link.waitFor({ state: "attached", timeout: 20000 }).then(() => true).catch(() => false);
   if (!found) return null;
   return listingPathFromHref((await link.getAttribute("href")) || "");
+}
+
+async function seedRole(context, role) {
+  const res = await context.request.post(new URL("/api/e2e-seed", origin).href, {
+    headers: { Origin: origin, "content-type": "application/json" },
+    data: { role, showcase: true, unlockHome: true },
+  });
+  if (!res.ok()) throw new Error(`seed ${role} ${res.status()}`);
+}
+
+/** One fresh browser context per desk so sessions never mix. */
+async function scanDesks(browser) {
+  const reports = [];
+  if (!loopbackOrigin(origin)) {
+    console.log(`[a11y] desk scans skipped: ${origin} is not loopback`);
+    return reports;
+  }
+  for (const role of AXE_DESK_ROLES) {
+    const pages = AXE_DESK_PAGES.filter((item) => item.role === role);
+    if (!pages.length) continue;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      if (role !== "guest") await seedRole(context, role);
+      const page = await context.newPage();
+      for (const item of pages) reports.push(await scan(page, item.id, item.path, { settle: true }));
+    } catch (err) {
+      reports.push({
+        id: `${role}-desk`,
+        path: "",
+        status: 0,
+        blocking: [{ id: "desk-scan-failed", impact: "critical", help: err instanceof Error ? err.message : String(err), nodes: [] }],
+      });
+    } finally {
+      await context.close();
+    }
+  }
+  return reports;
 }
 
 async function main() {
@@ -116,8 +168,9 @@ async function main() {
     else reports.push({ id: "listing", path: "/search", status: 0, blocking: [{ id: "missing-listing", impact: "critical", help: "Search did not link to a listing.", nodes: [] }] });
     if (listingFr) reports.push(await scan(page, "listing-fr", listingFr));
     else reports.push({ id: "listing-fr", path: "/fr/search", status: 0, blocking: [{ id: "missing-listing", impact: "critical", help: "French search did not link to a listing.", nodes: [] }] });
-  } finally {
     await context.close();
+    reports.push(...(await scanDesks(browser)));
+  } finally {
     await browser.close();
     stopPreview(preview);
   }

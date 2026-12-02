@@ -138,7 +138,7 @@ export function CentreAgreementEditor() {
   }
 
   return (
-    <section className="mt-6 rounded-xl bg-surface p-5 text-left ring-1 ring-border" data-ke="parent-agreement-editor">
+    <section className="mt-6 rounded-xl bg-surface p-5 text-start ring-1 ring-border" data-ke="parent-agreement-editor">
       <h2 className="font-display text-2xl">{fr ? "Entente avec la famille" : "Agreement with the family"}</h2>
       <p className="mt-2 max-w-prose text-sm text-muted">
         {fr

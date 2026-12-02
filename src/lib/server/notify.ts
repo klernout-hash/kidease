@@ -108,6 +108,20 @@ export type ProviderJoinPayload = {
   providerEmail?: string | null;
 };
 
+/** The recipient's saved language for mail ("fr" or "en"). Unknown addresses get English. */
+async function recipientMailLocale(email: string): Promise<"en" | "fr"> {
+  try {
+    const sql = await getSql();
+    const rows = await sql.query<{ locale: string | null }>(
+      `select p.locale from "user" u join profiles p on p.user_id = u.id where lower(u.email) = lower($1) limit 1`,
+      [email.trim()],
+    );
+    return String(rows[0]?.locale || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+  } catch {
+    return "en";
+  }
+}
+
 function appOrigin() {
   return process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
 }
@@ -552,8 +566,10 @@ function thanksEmailCopy(subject: string, text: string) {
 async function sendActorConfirmation(kind: string, to: string) {
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
   const { title, text, html } = thanksEmailCopy(ACTOR_CONFIRM_SUBJECT, actorConfirmationText(kind));
-  await deliverEmail(title, text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
-    branded: brandedNotice({ heading: title, text }),
+  const { actorConfirmationEmail } = await import("@/lib/notification-templates");
+  const mail = actorConfirmationEmail({ locale: await recipientMailLocale(to), kind });
+  await deliverEmail(mail.subject || title, mail.text || text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
+    branded: mail.branded,
   });
 }
 
@@ -900,9 +916,10 @@ export async function notifyParentBillState(p: {
   try {
     const status = await deliverEmail(p.title, text, html, to, ADMIN_EMAIL, {
       aboutTestListing: isAdminOnlyListing({ name: p.daycareName }),
+      // The layout signs as the KidEase team, so the branded body is the message alone.
       branded: brandedNotice({
         heading: p.title,
-        text,
+        text: p.body,
         cta: /^https:\/\//i.test(p.ctaUrl) ? { label: p.ctaLabel, href: p.ctaUrl } : undefined,
       }),
     });

@@ -250,13 +250,13 @@ function MealsTool({ copy, records, save, locale, canSave }: ToolProps & { local
           <thead>
             <tr>
               <th />
-              {DAYS.map((d) => <th key={d} className="p-1 text-left">{menuLabel(d, locale)}</th>)}
+              {DAYS.map((d) => <th key={d} className="p-1 text-start">{menuLabel(d, locale)}</th>)}
             </tr>
           </thead>
           <tbody>
             {MEAL_SLOTS.map((slot) => (
               <tr key={slot}>
-                <th className="p-1 text-left">{menuLabel(slot, locale)}</th>
+                <th className="p-1 text-start">{menuLabel(slot, locale)}</th>
                 {DAYS.map((day) => {
                   const c = cell(day, slot);
                   return (
@@ -340,7 +340,7 @@ function PdTool({ copy, records, save }: ToolProps) {
       </div>
       <Button className="mt-3 min-h-11" disabled={!form.staffName || !form.course || !Number(form.hours)} onClick={() => void save("pd", { ...form, hours: Number(form.hours) })}>{copy.save}</Button>
       <table className="mt-4 w-full text-sm">
-        <thead><tr><th className="text-left">{copy.staffName}</th><th className="text-left">{copy.hours}</th><th className="text-left">{copy.targetHours}</th></tr></thead>
+        <thead><tr><th className="text-start">{copy.staffName}</th><th className="text-start">{copy.hours}</th><th className="text-start">{copy.targetHours}</th></tr></thead>
         <tbody>{totals.map((t) => <tr key={t.staffName}><td>{t.staffName}</td><td>{t.hours}</td><td>{t.remaining}</td></tr>)}</tbody>
       </table>
       <Button variant="outline" className="mt-3 min-h-11" disabled={!rows.length} onClick={() => download("staff-learning.csv", ["Staff,Course,OfferedBy,Hours,Date", ...rows.map((r) => [r.staffName, r.course, r.provider, r.hours, r.date].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n"))}>{copy.exportCsv}</Button>

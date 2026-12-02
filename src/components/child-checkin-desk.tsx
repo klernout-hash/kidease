@@ -23,6 +23,7 @@ import type { Locale } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
 import { sendOrQueue } from "@/lib/offline-client";
+import { hapticLight } from "@/lib/native";
 
 /** Short labels for the parent absence report on both desks. */
 function absenceWords(locale: Locale) {
@@ -173,6 +174,7 @@ export function ChildCheckinDesk() {
                         setMessage("error" in result ? result.error : legacy.checkEmpty);
                         return;
                       }
+                      void hapticLight();
                       setMessage(
                         result.duplicate
                           ? copy.already

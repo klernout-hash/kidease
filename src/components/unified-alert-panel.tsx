@@ -290,7 +290,7 @@ export function UnifiedAlertPanel({ mode = "all" }: { mode?: UnifiedAlertPanelMo
             <li key={item.id}>
               <a
                 href={item.href}
-                className="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2"
+                className="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start hover:bg-surface-2"
                 onClick={() => {
                   void markUnifiedAlertRead({ data: { id: item.id } }).catch(() => undefined);
                 }}

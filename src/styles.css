@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./desk-kit.css";
+@import "./native-feel.css";
 
 @custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *));
 
@@ -266,6 +267,9 @@
   html[data-runtime="ios"] [data-nav="chat"],
   html[data-runtime="android"] [data-nav="chat"],
   html[data-runtime="native"] [data-nav="chat"],
+  html[data-runtime="ios"] [data-ke="app-store-status"],
+  html[data-runtime="android"] [data-ke="app-store-status"],
+  html[data-runtime="native"] [data-ke="app-store-status"],
   html[data-runtime="ios"] [data-ke="store-coming-soon"],
   html[data-runtime="android"] [data-ke="store-coming-soon"],
   html[data-runtime="native"] [data-ke="store-coming-soon"],
@@ -704,7 +708,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
-    text-align: left;
+    text-align: start;
     box-shadow: inset 0 0 0 1px var(--color-border);
   }
   .ke-reply-toggle[aria-checked="true"] {
@@ -1243,7 +1247,7 @@ html:not([data-look="clean"]) :is(a, button, [role="button"]).h-11 {
     padding: 0;
     border: 0;
     font: inherit;
-    text-align: left;
+    text-align: start;
     background: transparent;
     color: inherit;
     cursor: pointer;
@@ -3167,7 +3171,7 @@ html[data-desk="1"] [data-ke="home-explore-headline"] {
 }
 html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
 html[data-desk="1"] [data-ke="home-search-hero"] > p {
-  text-align: left;
+  text-align: start;
 }
 html[data-desk="1"] [data-ke="home-eyebrow"] {
   display: block;
@@ -4430,7 +4434,7 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  text-align: left;
+  text-align: start;
 }
 .ke-airbnb-sticky { position: sticky; top: 0; z-index: 20; background: var(--airbnb-card); padding-bottom: 0.15rem; }
 .ke-airbnb-cats {
@@ -4635,7 +4639,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   background: transparent;
   border: 0;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 0;
 }
 .ke-airbnb-hub { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1.5rem; }
@@ -4693,7 +4697,7 @@ html[data-ui="airbnb-v1"] [data-ke="airbnb-home"] [data-ke="msv2-home"] .sticky 
   border: 0;
   background: transparent;
   color: var(--airbnb-text);
-  text-align: left;
+  text-align: start;
 }
 .ke-airbnb-lang.is-on { font-weight: 700; color: var(--airbnb-brand); }
 .ke-airbnb-tabs { display: flex; gap: 1rem; position: sticky; top: 0; background: var(--airbnb-card); padding: 0.5rem 0; }
@@ -5051,6 +5055,686 @@ html[data-channel="app"] [data-ke="msv2-pill"] {
   color: var(--color-interactive);
   box-shadow: none;
 }
+
+/* ------------------------------------------------------------------------------
+   Item 1 (30 Nov 2026): header Menu button, desktop/phone bug fixes, native fit.
+   These sit last so they win over the earlier desk rules without new layers.
+   ------------------------------------------------------------------------------ */
+
+/* Work desks (daycare, staff, admin, government): the account photo and the Menu
+   button sit at the top right, beside the bell. The work row reserves their width
+   so the photo never covers the bell. */
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+  top: calc(var(--ke-safe-top, env(safe-area-inset-top, 0px)) + 0.4rem) !important;
+  right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) !important;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] > div {
+  min-height: 0;
+  padding: 0 !important;
+  gap: 0.5rem;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][href] {
+  display: grid !important;
+  pointer-events: auto !important;
+}
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-work-header"] {
+  padding-right: calc(max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) + 48px + 0.5rem + 44px + 0.5rem) !important;
+}
+@media (max-width: 699px) {
+  html[data-desk="1"] [data-ke="desk-work-header"] {
+    gap: 8px;
+  }
+  /* Never narrower than before (6.5rem), and wider where the row has room: on a
+     390px phone "Daycare desk" fits beside the search, bell, account and Menu. */
+  html[data-desk="1"] [data-ke="desk-work-header"] .switcher > span {
+    max-width: clamp(6.5rem, calc(100vw - 20rem), 9rem);
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search {
+    min-width: 2.75rem;
+  }
+}
+
+/* Home: the Open now tile keeps a white label on its dark pill at every width. */
+html[data-desk="1"] [data-ke="age-tile-open"],
+html[data-desk="1"] [data-ke="age-tile-open"] span,
+html[data-desk="1"] [data-ke="age-tile-open"] svg {
+  color: #fff !important;
+}
+
+/* Home: the hero and its sticky search sit on the page background. No band, and
+   the sticky rows keep a solid, blurred fill so cards never show through them. */
+html[data-desk="1"] [data-ke="home-search-hero"],
+html[data-look="clean"][data-desk="1"] [data-ke="home-search-hero"] {
+  background: transparent !important;
+  border: 0 !important;
+}
+html[data-desk="1"] [data-ke="msv2-home"] > div:first-child,
+html[data-desk="1"] [data-ke="msv2-results"] {
+  background: color-mix(in srgb, var(--desk-bg, #f6f8fd) 94%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html[data-desk="1"] [data-ke="msv2-pill-hint"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+/* Home: one "Continue where you left off". A saved visit wins over the plain link. */
+html[data-desk="1"] [data-ke="home-hero-pills"]:has([data-ke="resume-visit"]) [data-ke="desk-continue"],
+html[data-desk="1"] [data-ke="home-hero-pills"] [data-ke="home-hero-dot"] {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="home-hero-pills"] [data-ke="resume-visit"] {
+  justify-content: center;
+  width: 100%;
+  margin-top: 8px;
+  color: #2b4fd8;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Home: the claim strip keeps readable navy text, its icon, and Claim ›. */
+html[data-desk="1"] [data-ke="home-claim-link"],
+html[data-desk="1"] [data-ke="home-claim-link"] span {
+  color: #0d1433;
+}
+html[data-desk="1"] [data-ke="home-claim-link"] > span:last-child {
+  color: #1a3790;
+}
+
+/* Headline weight and tracking from the approved guest home. */
+html[data-desk="1"] [data-ke="home-discovery-surface"] > h1,
+html[data-desk="1"] [data-ke="parent-explore-hello"] h1 {
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+}
+
+/* Cards: the age line wraps to two lines instead of cutting a word. */
+html[data-desk="1"] [data-ke="card-age-range"] {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal !important;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-overflow: clip;
+}
+
+/* Chip rows scroll with a soft fade at the right edge, never a hard clip. */
+html[data-desk="1"] [data-ke="msv2-result-chips"],
+html[data-desk="1"] .ke-explore-filter-scroll [data-chip-carousel],
+html[data-desk="1"] .ke-explore-filter-scroll {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
+  padding-right: 1.25rem;
+}
+html[data-desk="1"] .ke-explore-filter-bar {
+  min-width: 0;
+  gap: 0.5rem;
+}
+/* Phone map view: the map's own count line replaces the list count. */
+html[data-desk="1"] .ke-dense:has([data-ke="msv2-map"]) [data-ke="msv2-count"] {
+  display: none;
+}
+
+/* Search overlay: the page behind stays a blurred view (the clean look painted it
+   solid). Who toggles are brand blue when on and neutral grey when off. */
+html[data-desk="1"] dialog.msv2-dialog,
+html[data-look="clean"][data-desk="1"] dialog.msv2-dialog {
+  background: transparent !important;
+}
+html[data-desk="1"] [data-ke="msv2-sheet"] .ke-switch-track {
+  background: #cbd2e1;
+}
+html[data-desk="1"] [data-ke="msv2-sheet"] .ke-switch-track.is-on {
+  background: #1a3790;
+}
+.ke-pill-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A3790' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem;
+}
+
+/* Daycare Today: big number over a small label, the way the approved tiles read. */
+html[data-desk="1"] [data-ke="today-tiles"] article > div > p {
+  font-family: var(--font-display);
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+}
+html[data-desk="1"] [data-ke="today-tiles"] h3 {
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.3 !important;
+  color: #4b5675 !important;
+}
+html[data-desk="1"] [data-ke="today-rooms"] [data-ke="today-room-card"] {
+  min-height: 0;
+}
+html[data-desk="1"] [data-ke="today-attention"] [data-ke="health-second-factor"],
+html[data-desk="1"] [data-ke="today-attention"] [data-ke="health-second-factor-folded"] {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  gap: 8px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-desk="1"] [data-ke="today-attention"] [data-ke="health-second-factor"] p {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Messages: the composer sits right on the tab bar, with no second safe-area gap. */
+html[data-desk="1"] [data-ke-viewport="inbox"]:has([data-ke="app-tab-bar"]) [data-ke="thread-composer"] {
+  padding-bottom: 0.5rem;
+}
+/* The thread header stays on one row on a phone: back, face, name, then the
+   actions. The name wraps to two lines before anything is pushed off the row. */
+
+/* Listing: the request bar keeps a clear gap above the tab bar, and the map card
+   and address never run past the right edge. */
+html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
+  margin-bottom: calc(68px + 0.45rem + 0.65rem + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+}
+html[data-desk="1"] #listing-location,
+html[data-desk="1"] [data-ke="listing-map-frame"] {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-desk="1"] [data-ke="listing-address"],
+html[data-desk="1"] [data-ke="listing-open-maps"] {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Status colours, word and icon together: orange act now, amber waiting, green good,
+   blue info, grey closed. */
+html[data-desk="1"] [data-status="act"] { color: #b33a22; }
+html[data-desk="1"] [data-status="wait"] { color: #8a5a00; }
+html[data-desk="1"] [data-status="good"] { color: #0b6e4d; }
+html[data-desk="1"] [data-status="info"] { color: #0a6699; }
+html[data-desk="1"] [data-status="closed"] { color: #565f78; }
+
+/* Today tile labels never hyphenate mid-word; they wrap at word boundaries. */
+html[data-desk="1"] [data-ke="today-tiles"] h3 {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+/* Phone work header: the search is an icon-sized field that opens wide on focus,
+   so the switcher, bell, avatar and Menu never squeeze it to "Se…". */
+@media (max-width: 519px) {
+  html[data-desk="1"] [data-ke="desk-work-header"] .search {
+    flex: 0 0 46px;
+    transition: flex-basis 160ms ease;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search:focus-within {
+    flex: 1 1 auto;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search input:not(:focus)::placeholder {
+    color: transparent;
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .switcher {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+/* Messages rows and search never run past the right edge on a phone. */
+html[data-desk="1"] [data-ke="inbox-row"],
+html[data-desk="1"] [data-ke="inbox-row"] * ,
+html[data-desk="1"] [data-tour="inbox-search"] {
+  min-width: 0;
+}
+html[data-desk="1"] [data-ke="inbox-row"] p {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* Right-to-left (Arabic): text starts on the right and directional chevrons flip. */
+html[dir="rtl"][data-desk="1"] :is([data-ke="home-eyebrow"], [data-ke="home-discovery-surface"] > h1, [data-ke="msv2-pill"], [data-ke="msv2-summary"]) {
+  text-align: start;
+}
+html[dir="rtl"][data-desk="1"] :is([data-ke="home-claim-link"], [data-ke="listing-standout-row"], [data-ke="desk-continue"]) svg:last-child {
+  transform: scaleX(-1);
+}
+/* Today on a 320–390px phone: the arrivals hero, its room bars and the tiles stay
+   inside the screen. Room bars wrap to their own rows; the two hero buttons stack. */
+html[data-desk="1"] [data-ke="today-grid"],
+html[data-desk="1"] [data-ke="today-grid"] > *,
+html[data-desk="1"] [data-ke="today-arrivals"] > div,
+html[data-desk="1"] [data-ke="today-tiles"] > article {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-desk="1"] [data-ke="today-room-bars"] > div {
+  flex: 1 1 6.5rem;
+  min-width: 6.5rem;
+}
+@media (max-width: 420px) {
+  html[data-desk="1"] [data-ke="today-hero-actions"] .ke-today-hero-btn {
+    flex: 1 1 100%;
+    padding: 0 14px;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] {
+    gap: 8px;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] > article {
+    padding: 12px 10px !important;
+  }
+  html[data-desk="1"] [data-ke="today-tiles"] > article svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* "For daycares" shows in one place per width: the guest tab bar carries it on
+   every desk width, so the header copy hides when that tab is on screen. */
+html[data-desk="1"]:has([data-ke="app-tab-bar"] [data-nav="for-daycares"]) header [data-ke="list-your-daycare"] {
+  display: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-desk="1"] [data-ke="app-tab"]:not([aria-current="page"]):hover {
+    color: var(--desk-ink);
+  }
+}
+/* Work desks without :has() support (Android 12 WebView 91): the same overlay,
+   keyed on an attribute the shell sets, so the logo row never stacks as a second bar. */
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] {
+  position: absolute !important;
+  top: calc(var(--ke-safe-top, env(safe-area-inset-top, 0px)) + 0.4rem) !important;
+  right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) !important;
+  z-index: 40;
+  width: auto;
+  height: auto;
+  padding: 0;
+  pointer-events: none;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] > div {
+  min-height: 0;
+  padding: 0 !important;
+  gap: 0.5rem;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] a:not([data-ke="header-avatar"]):not([data-ke="desk-menu-button"]),
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] [data-ke="header-account"] > :not([data-ke="header-avatar"]) {
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] [data-ke="header-avatar"],
+html[data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"] a[data-ke="desk-menu-button"][href] {
+  display: grid !important;
+  pointer-events: auto !important;
+}
+html[data-desk="1"] [data-ke="desk-work-header"] {
+  padding-right: calc(max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) + 48px + 0.5rem + 44px + 0.5rem) !important;
+}
+/* Large text (font scale 1.3): the Today hero and tiles reflow instead of cutting words. */
+html[data-desk="1"] [data-ke="today-arrivals"] :is(p, span) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+html[data-desk="1"] [data-ke="today-hero-actions"] .ke-today-hero-btn {
+  height: auto !important;
+  min-height: 50px;
+  white-space: normal;
+  text-align: center;
+}
+html[data-desk="1"] [data-ke="today-tiles"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr)) !important;
+}
+/* French and other longer tab labels wrap to two lines inside their own tab. */
+html[data-desk="1"]:not([lang^="en"]) [data-ke="app-tab"] {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0;
+}
+html[data-desk="1"]:not([lang^="en"]) [data-ke="app-tab"] > span:last-child {
+  white-space: normal !important;
+  overflow-wrap: normal;
+  line-height: 1.1;
+  max-width: 100%;
+  text-align: center;
+}
+/* UI part 4 (iOS). Menu: "Compliance and funding" lines up with "Your centre"
+   and the other group headings (no extra inset, same top gap). */
+.ke-phone-cats [data-ke="owner-compliance-menu"] {
+  margin-top: 0;
+}
+.ke-phone-cats [data-ke="owner-compliance-menu"] > h2 {
+  padding: 0;
+}
+
+/* UI part 5 (Android stores). Right-to-left desks: the photo and Menu overlay
+   sit at the left (the switcher's far end), and the work row reserves room there,
+   so the centre switcher is never covered. */
+html[dir="rtl"][data-desk="1"] [data-ke="desk-guest-header"][data-overlay="1"],
+html[dir="rtl"][data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-guest-header"] {
+  right: auto !important;
+  left: max(0.75rem, var(--ke-safe-left, env(safe-area-inset-left, 0px))) !important;
+}
+html[dir="rtl"][data-desk="1"] [data-ke="desk-work-header"] {
+  padding-right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px))) !important;
+  padding-left: calc(max(0.75rem, var(--ke-safe-left, env(safe-area-inset-left, 0px))) + 48px + 0.5rem + 44px + 0.5rem) !important;
+}
+/* Right-to-left pages: a line still in English (no translation yet) takes its
+   direction from its own text, so the full stop stays at the end. */
+html[dir="rtl"] :is(p, h1, h2, h3, h4, li, label, dt, dd, legend) {
+  unicode-bidi: plaintext;
+}
+
+/* UI part 6. Tap targets: the root font is 14px, so Tailwind's 2.75rem
+   (min-h-11, min-w-11, size-11) came out at 38.5px. Keep 44px as the floor. */
+.min-h-11 {
+  min-height: max(2.75rem, 44px);
+}
+.min-w-11 {
+  min-width: max(2.75rem, 44px);
+}
+.size-11 {
+  width: max(2.75rem, 44px);
+  height: max(2.75rem, 44px);
+}
+/* Native checkboxes and radios: at least 24px, with a visible keyboard ring. */
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):not(.ke-switch):not([role="switch"]) {
+  width: max(1.5rem, 24px);
+  height: max(1.5rem, 24px);
+  flex-shrink: 0;
+}
+input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: 2px solid var(--color-ring, #1a3790);
+  outline-offset: 2px;
+}
+/* Small links and buttons the run measured under 44px on desks. */
+html[data-desk="1"] :is(
+  [data-ke="today-check-in"],
+  [data-ke="profile-edit"],
+  [data-ke="desk-map-link"],
+  [data-ke^="notice-edit-"],
+  [data-ke="health-second-factor-hide"],
+  [data-ke="msv2-summary"],
+  [data-ke="parent-home-bills-heading"]
+) {
+  min-width: max(2.75rem, 44px);
+  min-height: max(2.75rem, 44px);
+}
+html[data-desk="1"] [data-ke="parent-home-bills-heading"] {
+  display: inline-flex;
+  align-items: center;
+}
+html[data-desk="1"] select:not(.sr-only) {
+  min-height: max(2.75rem, 44px);
+}
+
+/* No sideways scroll on any desk width. */
+html[data-desk="1"] [data-ke="shell-frame"] {
+  overflow-x: clip;
+}
+
+/* Messages, 900–1199px inside the list + thread split: two panes, not three.
+   Details open from the header button as a side sheet instead of a squeezed column. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-page"] {
+    display: flex !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="false"] {
+    display: none !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="true"] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 80 !important;
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(13, 20, 51, 0.4) !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-wrap"][data-open="true"] > [role="dialog"] {
+    width: min(24rem, 90vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 22px 0 0 22px;
+    box-shadow: var(--desk-shadow-2);
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-backdrop"],
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="inbox-detail-close"],
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="inbox-detail-open"] {
+    display: inline-flex !important;
+  }
+  html[data-desk="1"] [data-ke="inbox-split"] [data-ke="thread-details-backdrop"] {
+    display: block !important;
+  }
+}
+/* Messages: the name gets the room; the call and report actions stay compact.
+   Not on a phone, where the row has to fit back, name, report, block and Details. */
+@media (min-width: 700px) {
+  html[data-desk="1"] [data-ke="thread-header"] > div:nth-child(2) {
+    min-width: 8rem;
+  }
+}
+html[data-desk="1"] [data-ke="today-header-actions"] [data-ke="centre-minisite"] {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------------------
+   Desk dark theme (Kyle, 30 Nov 2026): the mild blue-to-dark fade from 373104cb as
+   the fixed page background, with every desk surface on dark tokens. The tokens
+   come from the resolved theme (Dark, or System with a dark OS), so switching
+   Appearance restyles live. The prefers-color-scheme block carries the same
+   tokens for the no-script path, so both paths paint the same page.
+   ------------------------------------------------------------------------------ */
+html[data-desk="1"][data-resolved-theme="dark"] {
+  --desk-page:
+    radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+    radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
+    linear-gradient(180deg, #1a2233 0%, #141820 100%);
+  --desk-bg: #161b26;
+  --desk-header-bg: color-mix(in srgb, #182031 78%, transparent);
+  --desk-card: rgba(34, 45, 70, 0.78);
+  --desk-card-line: rgba(255, 255, 255, 0.08);
+  --desk-ink: #e6ebf5;
+  --desk-muted: #a9b4c8;
+  --desk-faint: #8f9ab0;
+  --desk-line: rgba(255, 255, 255, 0.08);
+  --desk-primary: #8eabef;
+  --desk-primary-2: #a3bcf4;
+  --desk-tint: rgba(142, 171, 239, 0.16);
+  --desk-brand: #c5d2f4;
+  --desk-tab-bg: rgba(24, 31, 47, 0.86);
+  --desk-tab-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --desk-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-desk="1"]:not([data-theme="light"]):not([data-resolved-theme="light"]) {
+    --desk-page:
+      radial-gradient(68% 52% at 100% 0%, color-mix(in oklab, var(--color-primary) 48%, transparent), transparent 68%),
+      radial-gradient(48% 40% at 0% 100%, color-mix(in oklab, #31456f 80%, transparent), transparent 72%),
+      linear-gradient(180deg, #1a2233 0%, #141820 100%);
+    --desk-bg: #161b26;
+    --desk-header-bg: color-mix(in srgb, #182031 78%, transparent);
+    --desk-card: rgba(34, 45, 70, 0.78);
+    --desk-card-line: rgba(255, 255, 255, 0.08);
+    --desk-ink: #e6ebf5;
+    --desk-muted: #a9b4c8;
+    --desk-faint: #8f9ab0;
+    --desk-line: rgba(255, 255, 255, 0.08);
+    --desk-primary: #8eabef;
+    --desk-primary-2: #a3bcf4;
+    --desk-tint: rgba(142, 171, 239, 0.16);
+    --desk-brand: #c5d2f4;
+    --desk-tab-bg: rgba(24, 31, 47, 0.86);
+    --desk-tab-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --desk-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    color-scheme: dark;
+  }
+}
+/* Header, hero, sticky search and chips sit on the fade: no light band, no dark band. */
+html[data-desk="1"][data-resolved-theme="dark"] header.ke-site-header {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-home"] > div:first-child,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-results"] {
+  background: var(--desk-header-bg) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="page"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="menu-content"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="shell-content"] {
+  color: var(--desk-ink);
+}
+/* Hard-coded light surfaces and ink in the locked desk take the dark tokens. */
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .bg-white,
+  .bg-\[\#fff\],
+  .bg-white\/90,
+  .bg-surface,
+  .bg-bg,
+  .bg-\[\#F6F8FD\],
+  .bg-\[\#f6f8fd\],
+  .bg-\[\#EEF1F7\],
+  .bg-\[\#e7eef8\]
+):not([data-ke="age-tile-open"]):not(.ke-today-hero-btn-white) {
+  background-color: var(--desk-card) !important;
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .bg-\[\#EBF0FF\],
+  .bg-\[\#ebf0ff\],
+  .bg-\[\#EEF2FB\],
+  .bg-\[\#E8F1FD\],
+  .bg-\[\#F1EEFF\],
+  .bg-\[\#E1F3FC\],
+  .bg-sky-tint,
+  .bg-soft
+) {
+  background-color: var(--desk-tint) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .text-\[\#0D1433\],
+  .text-\[\#0d1433\],
+  .text-fg
+) {
+  color: var(--desk-ink) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#4B5675\], .text-\[\#4b5675\], .text-muted, .text-\[\#8A93AD\]) {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(
+  .text-\[\#1A3790\],
+  .text-\[\#1a3790\],
+  .text-\[\#2B4FD8\],
+  .text-\[\#2b4fd8\],
+  .text-primary
+) {
+  color: var(--desk-primary) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(.ring-border, .ring-1) {
+  --tw-ring-color: var(--desk-card-line);
+}
+/* Open now stays the one solid chip: brand blue with a white label. */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="age-tile-open"] {
+  background: #2b4fd8 !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="explore-age-tiles"] a span {
+  color: var(--desk-ink);
+}
+/* Search pill, claim strip, wordmark, chips, and inputs. */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-pill"] span,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"] span:not(:last-child) {
+  color: var(--desk-ink) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-pill-hint"] {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-claim-link"] > span:last-child,
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-continue"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="home-hero-pills"] [data-ke="resume-visit"] {
+  color: var(--desk-primary) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background-color: rgba(20, 27, 42, 0.7);
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-map"],
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="desk-spot-map"] {
+  background-color: #1b2436 !important;
+}
+/* Search overlay and sheets: dark cards over the blurred fade. */
+html[data-desk="1"][data-resolved-theme="dark"] dialog.msv2-dialog::backdrop {
+  background: rgba(16, 20, 30, 0.55);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] :is(p, h1, h2, h3, span) {
+  color: var(--desk-ink);
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] .ke-switch-track {
+  background: #3d4556;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="msv2-sheet"] .ke-switch-track.is-on {
+  background: #5b7bff;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="save-signin-sheet"] [role="dialog"] {
+  background: #1c2538;
+  color: var(--desk-ink);
+}
+/* Admin overview tiles carry inline pastel fills: in dark they take the card fill,
+   so the label keeps contrast (muted #A9B4C8 on navy, not on a pastel). */
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] {
+  background: var(--desk-card) !important;
+  box-shadow: var(--desk-shadow) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] p:last-child {
+  color: var(--desk-muted) !important;
+}
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="admin-overview-tile"] p:first-child {
+  filter: brightness(1.45) saturate(0.9);
+}
+/* Toasts follow the dark tokens too. */
+html[data-resolved-theme="dark"] [data-sonner-toast] {
+  background: #1c2538;
+  color: #e6ebf5;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+/* Status tints keep their meaning in dark: translucent fills, brightened words. */
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#EFEAFF\] { background-color: rgba(110, 79, 240, 0.22) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#FFF3D6\] { background-color: rgba(217, 138, 0, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.bg-\[\#E2F7EE\], .bg-\[\#e5f6ea\]) { background-color: rgba(14, 159, 110, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .bg-\[\#FFEBE5\] { background-color: rgba(229, 85, 59, 0.2) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#6E4FF0\] { color: #c3b4ff !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#D98A00\], .text-\[\#B26F00\]) { color: #f5c56b !important; }
+html[data-desk="1"][data-resolved-theme="dark"] :is(.text-\[\#0E9F6E\], .text-\[\#146c36\], .text-\[\#0B7A55\]) { color: #6fe0b4 !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#E5553B\] { color: #ff9f8c !important; }
+html[data-desk="1"][data-resolved-theme="dark"] .text-\[\#0F86C9\] { color: #7fcdf5 !important; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-ke="today-tiles"] h3 { color: var(--desk-muted) !important; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="act"] { color: #ff9f8c; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="wait"] { color: #f5c56b; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="good"] { color: #6fe0b4; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="info"] { color: #7fcdf5; }
+html[data-desk="1"][data-resolved-theme="dark"] [data-status="closed"] { color: #a9b4c8; }
+/* One source of truth for the centre: the header switcher. The calendar's own picker hides. */
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="host-calendar"] > label:first-child,
+html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-picker"] {
+  display: none;
+}
+
 
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets

@@ -10,6 +10,9 @@ import {
 } from "@/lib/server/wiring/withdrawal";
 import { pipelineCopy } from "@/lib/pipeline-copy";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
+import { tx } from "@/lib/copy-runtime";
+import type { Locale } from "@/lib/types";
 
 type Options = Awaited<ReturnType<typeof listMyWithdrawalOptions>>;
 type CentreRows = Awaited<ReturnType<typeof listCentreWithdrawals>>["rows"];
@@ -17,7 +20,7 @@ type CentreRows = Awaited<ReturnType<typeof listCentreWithdrawals>>["rows"];
 function dayLabel(day: string, locale: string) {
   const date = new Date(`${day}T12:00:00`);
   if (Number.isNaN(date.getTime())) return day;
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 function errorText(code: string, locale: string): string {
@@ -34,13 +37,13 @@ function errorText(code: string, locale: string): string {
     return fr
       ? "Le centre n’a pas encore indiqué son préavis."
       : "The centre has not set its notice period yet.";
-  if (code === "past") return fr ? "Le dernier jour est passé." : "The last day has passed.";
+  if (code === "past") return tx(locale as Locale, "withdrawalPastDay");
   if (code === "open")
     return fr
       ? "Vous avez déjà donné un préavis pour cet enfant. Annulez-le pour en envoyer un autre."
       : "You already gave notice for this child. Cancel it to send a new one.";
   if (code === "closed")
-    return fr ? "Cette inscription est déjà terminée." : "This enrolment has already ended.";
+    return tx(locale as Locale, "withdrawalAlreadyEnded");
   return pipelineCopy(locale).error;
 }
 

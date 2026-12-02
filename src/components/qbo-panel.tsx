@@ -15,7 +15,7 @@ type MoneySearch = {
 };
 
 export function QboPanel({ daycareId }: { daycareId: string }) {
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const fr = locale === "fr";
   // /fr/provider is a different route. Reading search from "/provider" throws there.
   const search = useSearch({ strict: false }) as MoneySearch;
@@ -155,9 +155,7 @@ export function QboPanel({ daycareId }: { daycareId: string }) {
           : "Connect the QuickBooks company this centre already uses. KidEase prepares paid bills, the Stripe deposit, the KidEase fee, and an estimated GST or HST split. Parent fees stay tax-exempt."}
       </p>
       <p className="mt-2 text-sm">
-        {fr
-          ? "KidEase n'est pas affilié à un gouvernement et ne produit pas votre déclaration. Confirmez la taxe avec votre comptable."
-          : "KidEase is not government-affiliated and does not file your return. Confirm the tax line with your accountant."}
+        {t("qboTaxDisclaimer")}
       </p>
       {!ready ? <p className="mt-4 text-sm text-muted">{fr ? "Vérification de QuickBooks…" : "Checking QuickBooks…"}</p> : null}
       {ready && missing.length ? (

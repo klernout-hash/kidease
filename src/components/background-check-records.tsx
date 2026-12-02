@@ -387,7 +387,10 @@ export function BackgroundCheckDesk() {
   async function refresh() {
     const next = await loadBackgroundCheckDesk();
     setDesk(next);
-    setDaycareId((current) => current || next.centres[0]?.daycareId || "");
+    // The header switcher picks the centre (?centre=). This page follows it.
+    const fromUrl = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("centre") || "";
+    const picked = next.centres.find((item) => item.daycareId === fromUrl)?.daycareId;
+    setDaycareId((current) => current || picked || next.centres[0]?.daycareId || "");
   }
 
   useEffect(() => {
@@ -409,7 +412,7 @@ export function BackgroundCheckDesk() {
   return (
     <div className="space-y-3">
       {desk.centres.length > 1 ? (
-        <label className="block text-sm">
+        <label className="block text-sm" data-ke="page-centre-picker">
           <select
             className="ke-input min-h-11"
             value={centre.daycareId}

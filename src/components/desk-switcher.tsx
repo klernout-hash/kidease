@@ -49,7 +49,7 @@ function SwitchRows({
         const on = current === desk;
         if (on) return null;
         const className = cn(
-          "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-sm font-medium text-fg hover:bg-surface",
+          "flex min-h-11 w-full items-center rounded-lg px-2.5 text-start text-sm font-medium text-fg hover:bg-surface",
         );
         if (desk === "admin") {
           return (
@@ -118,7 +118,7 @@ export function DeskSwitcher({ compact = false }: { compact?: boolean }) {
         <a
           href="/?guest=1"
           data-ke="admin-guest-view"
-          className="flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-sm font-medium text-fg hover:bg-surface"
+          className="flex min-h-11 w-full items-center rounded-lg px-2.5 text-start text-sm font-medium text-fg hover:bg-surface"
           onClick={() => startGuestViewCookie()}
         >
           {t("guestView")}

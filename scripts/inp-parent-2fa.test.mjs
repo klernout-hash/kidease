@@ -39,7 +39,8 @@ test("parent desk defers heavy tab content so nav highlight paints first", () =>
   assert.match(desk, /exploreReady/);
   assert.match(desk, /loadDeskExtras/);
   assert.match(desk, /lazy\(\(\) =>\s*import\("@\/components\/parent-desk-rails"/);
-  assert.match(route, /lazy\(\(\) =>\s*import\("@\/components\/parent-desk"/);
+  // lazyNamed is React.lazy with a stale-chunk retry (KIDEASE-1).
+  assert.match(route, /lazyNamed\(\(\) =>\s*import\("@\/components\/parent-desk"\), "ParentDesk"\)/);
   assert.doesNotMatch(desk, /onSelect=\{\(id\) => setTab\(id as ParentTab\)\}/);
 });
 

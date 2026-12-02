@@ -342,6 +342,13 @@ export function localeSwitchPath(pathname: string, nextLocale: string): string |
   return null;
 }
 
+/** English is served at the unprefixed URL: /en and /en/... redirect there. */
+export function englishAliasPath(pathname: string): string | null {
+  if (pathname === "/en") return "/";
+  if (!pathname.startsWith("/en/")) return null;
+  return `/${pathname.slice(4).replace(/^\/+/, "")}`;
+}
+
 /** Language switch URL, including the current query. Null when this page has no twin. */
 export function localeSwitchHref(pathname: string, search: string, nextLocale: string): string | null {
   const dest = localeSwitchPath(pathname, nextLocale);

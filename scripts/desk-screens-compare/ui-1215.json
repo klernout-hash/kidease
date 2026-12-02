@@ -1,0 +1,32 @@
+{
+  "$comment": "BEFORE/AFTER screens for PR #1215 (claude/ui-menu-polish). Steps use the desk-flows vocabulary; optional steps keep going if a marker moved.",
+  "name": "ui-1215",
+  "themes": ["light", "dark"],
+  "screens": [
+    { "role": "guest", "path": "/", "widths": [390, 834, 1280, 1440, 1920] },
+    { "role": "guest", "path": "/fr", "widths": [390, 834, 1280, 1440, 1920] },
+    { "role": "guest", "id": "search-overlay", "path": "/", "widths": [390, 1280], "steps": [{ "click": "[data-ke='msv2-pill'], [data-ke='header-search'], [role='search'] button", "optional": true }, { "wait": 800 }], "viewportOnly": true },
+    { "role": "guest", "path": "/search?q=Winnipeg", "widths": [390, 834, 1280] },
+    { "role": "guest", "id": "search-map", "path": "/search?q=Winnipeg", "widths": [390], "steps": [{ "click": "[data-ke='msv2-map-toggle'], [data-ke='explore-map-toggle']", "optional": true }, { "wait": 1200 }], "viewportOnly": true },
+    { "role": "guest", "path": "/daycare/e2e-qa-centre", "widths": [390, 1280] },
+    { "role": "parent", "path": "/", "widths": [390, 834] },
+    { "role": "parent", "path": "/parent", "widths": [390, 834] },
+    { "role": "parent", "path": "/inbox?view=family", "widths": [960] },
+    { "role": "parent", "id": "inbox-family-thread", "path": "/inbox?view=family", "widths": [960], "steps": [{ "click": "[data-ke='inbox-row']", "optional": true }, { "wait": 800 }] },
+    { "role": "parent", "path": "/parent?tab=tours", "widths": [390] },
+    { "role": "daycare", "path": "/provider?desk=today", "widths": [320, 360, 390, 834, 1280] },
+    { "role": "daycare", "path": "/provider?desk=listings", "widths": [834] },
+    { "role": "daycare", "path": "/provider?desk=employees", "widths": [1280] },
+    { "role": "daycare", "path": "/provider?desk=screening", "widths": [1280] },
+    { "role": "daycare", "path": "/provider?desk=tours", "widths": [1280] },
+    { "role": "daycare", "path": "/provider?desk=requests", "widths": [1280] },
+    { "role": "daycare", "path": "/inbox?view=centre", "widths": [960] },
+    { "role": "daycare", "path": "/menu", "widths": [390] },
+    { "role": "staff", "path": "/provider?desk=today", "widths": [320, 360, 390] },
+    { "role": "staff", "path": "/menu", "widths": [390] },
+    { "role": "admin", "path": "/admin?tab=queue", "widths": [390, 1280] },
+    { "role": "admin", "path": "/menu", "widths": [390, 1280] },
+    { "role": "government", "path": "/gov", "widths": [390, 1280] },
+    { "role": "government", "path": "/menu", "widths": [390, 1280] }
+  ]
+}

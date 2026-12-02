@@ -89,6 +89,10 @@ function GovAdminPage() {
             Work email
             <input
               type="email"
+              inputMode="email"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}

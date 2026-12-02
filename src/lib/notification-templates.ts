@@ -575,3 +575,132 @@ export function contactAutoReplyEmail(input: { locale: NoticeLocale; name?: stri
   };
   return { subject, branded, text: [greeting, "", ...lines].join("\n") };
 }
+
+// ---------- 6. New message in a thread (parent or centre) ----------
+
+export function threadMessageEmail(input: {
+  locale: NoticeLocale;
+  name?: string | null;
+  subject: string;
+  preview: string;
+  previewFr?: string | null;
+  preheader?: string | null;
+  threadUrl: string;
+}): NotificationEmail & { text: string } {
+  const l = input.locale;
+  const fr = l === "fr";
+  const first = firstName(input.name);
+  const greeting = fr ? (first ? `Bonjour ${first},` : "Bonjour,") : first ? `Hi ${first},` : "Hi there,";
+  const en = String(input.preview || "").trim();
+  const french = String(input.previewFr || "").trim();
+  // The reader's language first. The other language follows only when the sender gave both.
+  const lines = (fr ? [french || en, french ? en : ""] : [en, french]).filter(Boolean);
+  const label = fr ? "Ouvrir la conversation" : "Open the conversation";
+  const branded: BrandedEmailInput = {
+    locale: emailLocale(l),
+    preheader: String(input.preheader || "").trim() || lines[0] || input.subject,
+    heading: input.subject,
+    greeting,
+    blocks: lines.map((text) => ({ kind: "p", text })),
+    cta: { label, href: input.threadUrl },
+    reason: fr
+      ? "Vous recevez ce courriel parce que quelqu’un vous a écrit dans votre boîte KidEase."
+      : "You’re getting this because someone wrote to you in your KidEase inbox.",
+    origin: NOTICE_ORIGIN,
+  };
+  const text = [greeting, "", ...lines.flatMap((line) => [line, ""]), `${label}: ${input.threadUrl}`].join("\n");
+  return { subject: input.subject, branded, text };
+}
+
+// ---------- 7. New bill from a centre (to the parent) ----------
+
+export function parentBillEmail(input: {
+  locale: NoticeLocale;
+  parentName?: string | null;
+  daycareName: string;
+  amountLabel: string;
+  period: string;
+  /** ISO date or timestamp. Shown as a calendar date. */
+  dueAt?: string | null;
+  payUrl: string;
+}): NotificationEmail & { text: string } {
+  const l = input.locale;
+  const fr = l === "fr";
+  const centre = clean(input.daycareName) || (fr ? "Votre service de garde" : "Your daycare");
+  const first = firstName(input.parentName);
+  const greeting = fr ? (first ? `Bonjour ${first},` : "Bonjour,") : first ? `Hi ${first},` : "Hi there,";
+  const due = formatLongDate(input.dueAt, l) || clean(input.dueAt, 40);
+  const subject = fr ? `Nouvelle facture de ${centre}` : `New bill from ${centre}`;
+  const lead = fr
+    ? `${centre} vous a envoyé une facture de ${input.amountLabel} (${clean(input.period, 60)}).`
+    : `${centre} sent you a bill for ${input.amountLabel} (${clean(input.period, 60)}).`;
+  const label = fr ? "Payer cette facture" : "Pay this bill";
+  const branded: BrandedEmailInput = {
+    locale: emailLocale(l),
+    preheader: due ? (fr ? `À payer d’ici le ${due}.` : `Due ${due}.`) : lead,
+    heading: subject,
+    greeting,
+    blocks: [
+      { kind: "p", text: lead },
+      {
+        kind: "details",
+        rows: [
+          { label: fr ? "Montant" : "Amount", value: input.amountLabel },
+          { label: fr ? "Période" : "Period", value: clean(input.period, 60) },
+          { label: fr ? "Date limite" : "Due", value: due },
+        ],
+      },
+      {
+        kind: "note",
+        text: fr
+          ? "Des questions sur la facture? Écrivez directement au service de garde dans KidEase."
+          : "Questions about the bill? Message the daycare directly in KidEase.",
+      },
+    ],
+    cta: { label, href: input.payUrl },
+    reason: fr
+      ? `Vous recevez ce courriel parce que ${centre} vous facture par KidEase.`
+      : `You’re getting this because ${centre} bills you through KidEase.`,
+    origin: NOTICE_ORIGIN,
+  };
+  const text = [greeting, "", lead, ...(due ? ["", fr ? `Date limite : ${due}` : `Due: ${due}`] : []), "", `${label}: ${input.payUrl}`].join("\n");
+  return { subject, branded, text };
+}
+
+// ---------- 8. "We got your request" (to the parent or provider) ----------
+
+export type ActorConfirmKindTemplate = "enroll" | "listing" | "claim" | "spot_request" | "tour_request" | "waitlist_request";
+
+const ACTOR_CONFIRM_COPY: Record<ActorConfirmKindTemplate, { en: string; fr: string }> = {
+  enroll: { en: "Thanks for sending your enrolment to KidEase.", fr: "Merci d’avoir envoyé votre inscription à KidEase." },
+  listing: { en: "Thanks for sending your daycare listing to KidEase.", fr: "Merci d’avoir envoyé la fiche de votre service de garde à KidEase." },
+  claim: { en: "Thanks for sending your listing claim to KidEase.", fr: "Merci d’avoir envoyé votre demande de prise en charge de fiche à KidEase." },
+  spot_request: { en: "Thanks for sending your spot request to KidEase.", fr: "Merci d’avoir envoyé votre demande de place à KidEase." },
+  tour_request: { en: "Thanks for sending your tour request to KidEase.", fr: "Merci d’avoir envoyé votre demande de visite à KidEase." },
+  waitlist_request: { en: "Thanks for sending your waitlist request to KidEase.", fr: "Merci d’avoir envoyé votre demande de liste d’attente à KidEase." },
+};
+
+export function actorConfirmationEmail(input: { locale: NoticeLocale; kind: string }): NotificationEmail & { text: string } {
+  const l = input.locale;
+  const fr = l === "fr";
+  const copy = ACTOR_CONFIRM_COPY[input.kind as ActorConfirmKindTemplate];
+  const first = copy ? copy[l] : fr ? "Merci d’avoir envoyé votre demande à KidEase." : "Thanks for sending your request to KidEase.";
+  const next = fr
+    ? "Une personne de l’équipe KidEase vous répondra d’ici 24 heures."
+    : "Someone on the KidEase team will get back to you within 24 hours.";
+  const subject = fr ? "Nous avons reçu votre demande : KidEase" : "We got your request: KidEase";
+  const branded: BrandedEmailInput = {
+    locale: emailLocale(l),
+    preheader: next,
+    heading: fr ? "Nous avons reçu votre demande" : "We got your request",
+    blocks: [
+      { kind: "p", text: first },
+      { kind: "p", text: next },
+    ],
+    reason: fr
+      ? "Vous recevez ce courriel parce que vous avez envoyé une demande sur KidEase."
+      : "You’re getting this because you sent a request on KidEase.",
+    origin: NOTICE_ORIGIN,
+  };
+  return { subject, branded, text: [first, "", next].join("\n") };
+}

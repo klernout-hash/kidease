@@ -11,6 +11,12 @@ import { createPrivateKey, sign } from "node:crypto";
 import { connect as http2Connect } from "node:http2";
 import { envFlagOn, evaluateFeatureFlag } from "../flags.ts";
 import { ordinaryApnsAps, ordinaryFcmMessage } from "../push-lifecycle.ts";
+import {
+  apnsActionFields,
+  fcmActionData,
+  notificationActionCategory,
+  type NotificationActionCategory,
+} from "../notification-actions.ts";
 import { blockedMessage, outboundGates } from "../outbound-gate-core.ts";
 
 type EnvMap = Record<string, string | undefined>;
@@ -313,6 +319,7 @@ async function sendFcm(
   fetchImpl: typeof fetch,
   nowSec: number,
   url = "",
+  actions: PushActions = NO_ACTIONS,
 ): Promise<{ ok: boolean; invalid?: boolean; error?: string }> {
   const projectId = envStr(env, "FCM_PROJECT_ID");
   const access = await fcmAccessToken(env, fetchImpl, nowSec);
@@ -322,7 +329,7 @@ async function sendFcm(
       Authorization: `Bearer ${access}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(ordinaryFcmMessage({ token: target.token, title, body, url })),
+    body: JSON.stringify(withFcmActions(ordinaryFcmMessage({ token: target.token, title, body, url }), actions)),
   });
   const text = await res.text();
   if (res.ok) return { ok: true };
@@ -350,6 +357,7 @@ async function sendApns(
   apnsRequest: ApnsRequestImpl,
   nowSec: number,
   url = "",
+  actions: PushActions = NO_ACTIONS,
 ): Promise<{ ok: boolean; invalid?: boolean; error?: string }> {
   const host = apnsHost(env);
   const topic = envStr(env, "APNS_BUNDLE_ID") || "ca.kidease.app";
@@ -364,7 +372,7 @@ async function sendApns(
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      aps: ordinaryApnsAps({ title, body }),
+      aps: { ...ordinaryApnsAps({ title, body }), ...apnsActionFields(url, actions.category) },
       ...(url ? { url } : {}),
     }),
   });
@@ -406,8 +414,27 @@ function pushLink(raw: unknown): string {
   }
 }
 
+type PushActions = { category: NotificationActionCategory | null; locale: string };
+const NO_ACTIONS: PushActions = { category: null, locale: "en" };
+
+/** Adds the Reply / Approve tour category to an FCM message (data values are strings). */
+function withFcmActions(msg: ReturnType<typeof ordinaryFcmMessage>, actions: PushActions): object {
+  const extra = fcmActionData(actions.category, actions.locale);
+  if (!Object.keys(extra).length) return msg;
+  const data: Record<string, string> = "data" in msg.message && msg.message.data ? { ...msg.message.data } : {};
+  return { ...msg, message: { ...msg.message, data: { ...data, ...extra } } };
+}
+
 export async function sendPushToDevices(
-  input: { title: string; body: string; url?: string; tokens: PushTokenTarget[] },
+  input: {
+    title: string;
+    body: string;
+    url?: string;
+    tokens: PushTokenTarget[];
+    /** Notification buttons. Omitted: a link to one inbox thread gets Reply. */
+    actionCategory?: NotificationActionCategory | null;
+    locale?: string;
+  },
   options: PushSendOptions = {},
 ): Promise<PushFanoutResult> {
   const env = options.env ?? process.env;
@@ -424,6 +451,10 @@ export async function sendPushToDevices(
   const title = sanitizePushText(input.title, 80);
   const body = sanitizePushText(input.body, 160);
   const url = pushLink(input.url);
+  const actions: PushActions = {
+    category: notificationActionCategory({ url, category: input.actionCategory }),
+    locale: input.locale || "en",
+  };
   if (!title || !body) {
     return { ok: false, skipped: true, error: "Push title and body are required." };
   }
@@ -462,7 +493,7 @@ export async function sendPushToDevices(
           skipped += 1;
           continue;
         }
-        const result = await sendFcm(target, title, body, env, fetchImpl, nowSec, url);
+        const result = await sendFcm(target, title, body, env, fetchImpl, nowSec, url, actions);
         if (result.ok) sent += 1;
         else {
           failed += 1;
@@ -474,7 +505,7 @@ export async function sendPushToDevices(
         skipped += 1;
         continue;
       }
-      const result = await sendApns(target, title, body, env, apnsRequest, nowSec, url);
+      const result = await sendApns(target, title, body, env, apnsRequest, nowSec, url, actions);
       if (result.ok) sent += 1;
       else {
         failed += 1;
