@@ -9,6 +9,9 @@ import { mintInboxVoiceToken } from "@/lib/server/voice-call";
 import { primeCallMedia } from "@/lib/call-permissions";
 import { voiceErrorPlan, voiceTokenRefreshPlan } from "@/lib/voice-device";
 import { useCallMediaBlocked } from "@/components/thread-call-actions";
+import { CallerCardView } from "@/components/caller-card";
+import { getCallerCard } from "@/lib/server/call-ring-fns";
+import type { CallerCard } from "@/lib/call-notes";
 
 /**
  * Registers the signed-in user's Twilio Device on every page so the other
@@ -29,6 +32,8 @@ export function IncomingCallListener() {
   const callRef = useRef<Call | null>(null);
   const [phase, setPhase] = useState<"idle" | "incoming" | "connected">("idle");
   const [muted, setMuted] = useState(false);
+  // Who is calling: name, photo and centre for this thread. Loaded when the call arrives.
+  const [caller, setCaller] = useState<CallerCard | null>(null);
 
   useEffect(() => {
     if (!userId || viewing || onCallPage || mediaBlocked) return;
@@ -37,6 +42,7 @@ export function IncomingCallListener() {
       callRef.current = null;
       setPhase("idle");
       setMuted(false);
+      setCaller(null);
     };
     void (async () => {
       try {
@@ -47,7 +53,16 @@ export function IncomingCallListener() {
         if (cancelled) return device.destroy();
         device.on("incoming", (call: Call) => {
           callRef.current = call;
+          setCaller(null);
           setPhase("incoming");
+          const conversationId = call.customParameters?.get("conversationId") || "";
+          if (conversationId) {
+            void getCallerCard({ data: { conversationId, from: String(call.parameters?.From || "") } })
+              .then((card) => {
+                if (!cancelled && callRef.current === call) setCaller(card);
+              })
+              .catch(() => undefined);
+          }
           call.on("disconnect", reset);
           call.on("cancel", reset);
           call.on("reject", reset);
@@ -114,6 +129,7 @@ export function IncomingCallListener() {
       className="fixed inset-x-3 top-3 z-[1000] mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-fg shadow-card"
     >
       <p className="font-semibold">{phase === "incoming" ? t("voiceIncoming") : t("voiceConnected")}</p>
+      <CallerCardView card={caller} />
       {thread ? <p className="text-xs text-muted">{t("mediaPermissionNote")}</p> : null}
       <div className="mt-3 flex gap-2">
         {phase === "incoming" ? (

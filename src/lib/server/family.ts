@@ -1172,7 +1172,7 @@ export const getThread = createServerFn({ method: "GET" })
       sender: "parent" | "provider" | "system";
       body: string;
       created_at: string;
-      kind: "chat" | "system" | "notify" | "status" | "video_call";
+      kind: "chat" | "system" | "notify" | "status" | "video_call" | "call_note";
     }>`
       select id, sender, body, created_at, kind from messages
       where conversation_id = ${conversationId} order by created_at

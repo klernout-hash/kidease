@@ -478,6 +478,19 @@ async function seed(request: Request) {
           values (${"e2e-cross-msg"}, ${parentConvo}, ${"parent"}, ${"Tour request for Leo"}, ${"chat"})
           on conflict (id) do nothing
         `.catch(() => undefined);
+        // Call notes (Kyle, Dec 2 2026): one missed and one finished call, so the thread shows both
+        // lines. Dated before the other messages and written as the app speaking, so no preview,
+        // unread count or bell changes.
+        for (const note of [
+          { id: "e2e-call-missed", body: "Missed voice call", daysAgo: 3 },
+          { id: "e2e-call-done", body: "Voice call, 4 min", daysAgo: 2 },
+        ]) {
+          await sql`
+            insert into messages (id, conversation_id, sender, body, kind, created_at)
+            values (${note.id}, ${parentConvo}, ${"system"}, ${note.body}, ${"call_note"}, now() - make_interval(days => ${note.daysAgo}))
+            on conflict (id) do nothing
+          `.catch(() => undefined);
+        }
         await sql`
           insert into lead_requests (id, kind, status, user_id, daycare_id, message)
           values (${"e2e-cross-lead"}, ${"waitlist"}, ${"requested"}, ${userId}, ${tourCentreId}, ${"10:00|Leo Parent tour"})

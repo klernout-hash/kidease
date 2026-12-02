@@ -5,6 +5,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useViewAs } from "@/components/view-as-banner";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useCallMediaBlocked } from "@/components/thread-call-actions";
+import { CallerCardView } from "@/components/caller-card";
 import { cancelCallRing, getIncomingVideoRing, type IncomingVideoRing } from "@/lib/server/call-ring-fns";
 
 /** Poll while the tab is visible. Rings last 45 s, so 15 s catches each one. */
@@ -73,7 +74,7 @@ export function IncomingVideoAlert() {
       className="fixed inset-x-3 top-3 z-[1000] mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-fg shadow-card"
     >
       <p className="font-semibold">{t("videoCallIncoming")}</p>
-      <p className="text-sm text-muted">{ring.callerName}</p>
+      <CallerCardView card={ring.caller} fallbackName={ring.callerName} />
       <div className="mt-3 flex gap-2">
         <Button asChild>
           <Link

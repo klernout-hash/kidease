@@ -1,0 +1,109 @@
+{
+  "$comment": "BEFORE (main) / AFTER for call notes in a thread. The seeded parent thread with E2E Centre holds one missed voice call and one finished 4-minute voice call. AFTER: both show as small centred lines (missed in bold with a red missed-call icon) for the parent and for the daycare, in the reader's language. BEFORE: the seed has no call notes. The incoming-call card needs a live Twilio call, so it is covered by scripts/call-notes.test.mjs, not here.",
+  "name": "call-notes",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "parent",
+      "id": "parent-thread",
+      "path": "/inbox?view=family",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')",
+          "optional": true
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": "[data-ke='call-note']",
+          "optional": true
+        },
+        {
+          "wait": 500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-fr",
+      "path": "/inbox?view=family",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')",
+          "optional": true
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": "[data-ke='call-note']",
+          "optional": true
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "lang": "fr"
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-ar",
+      "path": "/inbox?view=family",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')",
+          "optional": true
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": "[data-ke='call-note']",
+          "optional": true
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "lang": "ar"
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread",
+      "path": "/inbox?view=centre",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')",
+          "optional": true
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": "[data-ke='call-note']",
+          "optional": true
+        },
+        {
+          "wait": 500
+        }
+      ]
+    }
+  ]
+}
