@@ -224,11 +224,14 @@ test("the notice is written in English, French and the eight packs, with the sam
   // The filled sentences leave no braces behind.
   assert.equal(
     fillLicenceNotice(all.en.licenceNoticeFinal, { name: "Maple Daycare", date: "December 10, 2026" }),
-    "Maple Daycare: you're at risk of losing your listing. The licence on file expires on December 10, 2026. Update your licence and its new expiry date now. The day after it expires, this listing comes off KidEase.",
+    "Maple Daycare: you're at risk of losing your listing. The licence on file expires on December 10, 2026. Add your renewed licence on your Licence desk now. The day after it expires, this listing comes off KidEase.",
   );
   assert.equal(fillLicenceNotice(all.en.licenceNoticeFinalLabel, { name: "", days: 9 }), "Days left: 9");
   assert.equal(fillLicenceNotice(all.fr.licenceNoticeFinalLabel, { name: "", days: 1 }), "Jours restants : 1");
   assert.match(all.en.licenceNoticeExpired, /This listing is not live and parents cannot find it\./);
+  // The centre cannot type a date, so the notice never asks for one.
+  for (const key of ["licenceNoticeDue", "licenceNoticeFinal", "licenceNoticeExpired"]) assert.doesNotMatch(all.en[key], /expiry date (before|now|to)/);
+  assert.match(all.en.licenceNoticeExpired, /The listing returns once the new licence is accepted\./);
   assert.match(all.en.licenceNoticeDue, /The day after it expires, this listing comes off KidEase\./);
   assert.match(all.fr.licenceNoticeFinal, /vous risquez de perdre votre fiche/);
   for (const pack of Object.values(all)) {
