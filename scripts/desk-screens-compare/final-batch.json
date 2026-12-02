@@ -1,11 +1,11 @@
 {
-  "$comment": "BEFORE (main) / AFTER (batch/final) for the final batch PR. Phone 390 and desktop 1280, light, English; French on a phone for five screens; Arabic on a phone for the right-to-left header and the Language row (Arabic is marked beta). \"prep\" visits run first, one at a time, through the real screens, so both builds hold the same two-way thread. A screen may set \"lang\".",
+  "$comment": "BEFORE (main) / AFTER (batch/final) for the final batch PR. Phone 390 and desktop 1280, light, English; French on a phone for five screens; Arabic on a phone for the right-to-left header and the Language row (Arabic is marked beta). \"prep\" visits run first, one at a time, through the real screens, so both builds hold the same data: a two-way thread, and the centre accepts the parent's pending tour (the fixture thread holds an accepted tour and a pending one made in the same instant, so which one led was a coin toss). \"probe\" keeps the server rows for the two tours in before.json / after.json. A screen may set \"lang\".",
   "name": "final-batch",
   "themes": ["light"],
   "prep": [
-    {"role": "parent", "path": "/inbox?view=family", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Could we come by Thursday at 10?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
-    {"role": "daycare", "path": "/inbox?view=centre", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Thursday at 10 works. See you then!"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
-    {"role": "parent", "path": "/inbox?view=family", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Great, thank you."}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Is there parking near the door?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
+    {"role": "parent", "path": "/inbox?view=family", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 2000}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Could we come by Thursday at 10?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
+    {"role": "daycare", "path": "/inbox?view=centre", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Thursday at 10 works. See you then!"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}, {"click": "[data-ke='inbox-detail-open']", "optional": true}, {"wait": 800}, {"click": "button:text-is('Accept')", "optional": true}, {"wait": 2000}]},
+    {"role": "parent", "path": "/inbox?view=family", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 2000}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Great, thank you."}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Is there parking near the door?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
     {"role": "daycare", "path": "/inbox?view=centre", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 2500}]}
   ],
   "screens": [
@@ -15,9 +15,11 @@
     {"role": "guest", "path": "/login", "widths": [390]},
     {"role": "guest", "path": "/", "lang": "fr", "id": "home-fr", "widths": [390]},
     {"role": "guest", "path": "/login", "lang": "fr", "id": "login-fr", "widths": [390]},
+    {"role": "guest", "id": "menu-app", "path": "/menu?app=1", "widths": [390, 768]},
     {"role": "parent", "id": "parent-home", "path": "/", "widths": [390, 1280]},
     {"role": "parent", "path": "/inbox?view=family", "widths": [390, 1280]},
     {"role": "parent", "id": "inbox-family-thread", "path": "/inbox?view=family", "widths": [390], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 1500}]},
+    {"role": "parent", "id": "inbox-family-thread-details", "path": "/inbox?view=family", "widths": [390], "viewportOnly": true, "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 1500}, {"click": "[data-ke='inbox-detail-open']"}, {"wait": 1000}]},
     {"role": "parent", "id": "parent-menu", "path": "/menu", "widths": [390]},
     {"role": "parent", "id": "settings-appearance", "path": "/account?tab=profile&section=appearance&desk=parent", "widths": [390]},
     {"role": "parent", "id": "parent-menu-ar", "path": "/menu", "lang": "ar", "widths": [390]},

@@ -585,7 +585,7 @@ async function runCross(browser) {
 }
 
 /** Viewport heights and shells for the fixed widths a compare spec names. */
-const COMPARE_HEIGHTS = { 320: 640, 360: 740, 390: 844, 393: 852, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
+const COMPARE_HEIGHTS = { 320: 640, 360: 740, 390: 844, 393: 852, 768: 1024, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
 export function compareDevice(width) {
   const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
   const height = COMPARE_HEIGHTS[width] || Math.round(width * (width < 960 ? 1.43 : 0.625));
@@ -610,6 +610,30 @@ async function runCompareSteps(page, steps) {
   return errors;
 }
 
+/**
+ * Diagnostic: keep the part of each server reply that mentions one of the given
+ * strings (fixture ids), so a compare run can show the rows a screen was built from.
+ */
+function attachProbe(page, needles) {
+  const hits = [];
+  page.on("response", async (res) => {
+    try {
+      if (!isLoopbackUrl(res.url()) || !/\/_serverFn\//.test(res.url())) return;
+      const text = await res.text();
+      for (const needle of needles) {
+        let at = text.indexOf(needle);
+        while (at >= 0 && hits.length < 12) {
+          hits.push({ needle, text: text.slice(Math.max(0, at - 120), at + 700) });
+          at = text.indexOf(needle, at + needle.length);
+        }
+      }
+    } catch {
+      /* body gone with a navigation */
+    }
+  });
+  return hits;
+}
+
 /** BEFORE/AFTER capture: the screens and widths a spec file lists, on this build. */
 async function runCompare(browser, specFile) {
   const spec = JSON.parse(readFileSync(specFile, "utf8"));
@@ -624,14 +648,17 @@ async function runCompare(browser, specFile) {
   // Prep: short visits through the real screens before any capture, one at a time,
   // so both builds hold the same data (a two-way message thread, for example).
   const prepErrors = [];
+  const prepProbes = [];
   for (const [index, visit] of (spec.prep || []).entries()) {
     if (!states[visit.role]) states[visit.role] = await signedInState(browser, visit.role);
     const { ctx } = await newDeskContext(browser, { device: compareDevice(visit.width || 390), theme: "light", lang: "en", state: states[visit.role] });
     try {
       const page = await ctx.newPage();
+      const hits = Array.isArray(visit.probe) ? attachProbe(page, visit.probe) : null;
       await settle(page, base + visit.path);
       const errors = await runCompareSteps(page, visit.steps);
       await page.waitForTimeout(500);
+      if (hits) prepProbes.push({ prep: index, role: visit.role, hits });
       if (errors.length) prepErrors.push({ prep: index, role: visit.role, errors });
     } catch (err) {
       prepErrors.push({ prep: index, role: visit.role, errors: [String(err?.message || err).split("\n")[0].slice(0, 200)] });
@@ -708,7 +735,7 @@ async function runCompare(browser, specFile) {
     }
   });
   await Promise.all(workers);
-  writeFileSync(join(args.out, "compare.json"), JSON.stringify({ name: spec.name, finishedAt: new Date().toISOString(), prepErrors, records }, null, 2));
+  writeFileSync(join(args.out, "compare.json"), JSON.stringify({ name: spec.name, finishedAt: new Date().toISOString(), prepErrors, prepProbes, records }, null, 2));
 }
 
 async function main() {
