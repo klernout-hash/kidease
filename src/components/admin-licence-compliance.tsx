@@ -66,7 +66,7 @@ export function AdminLicenceCompliance() {
       <h2 id="admin-licence-compliance-title" className="font-display text-2xl">
         Licence compliance
       </h2>
-      <p className="mt-1 max-w-3xl text-sm text-muted hyphens-none">
+      <p className="mt-1 max-w-3xl text-sm text-muted">
         Centres whose licence on file is expired, suspended, revoked or due within 60 days, and claimed centres with no expiry date. The dates are the
         ones saved on the KidEase listing, not a live provincial record. A centre has {LICENCE_GRACE_MONTHS} months after the date on file to upload a
         renewed licence. This list does not remove any listing, and parents are never shown an expired label.
@@ -82,7 +82,7 @@ export function AdminLicenceCompliance() {
         </p>
       ) : (
         <>
-          <p className="mt-3 text-sm hyphens-none" data-ke="admin-licence-compliance-coverage">
+          <p className="mt-3 text-sm" data-ke="admin-licence-compliance-coverage">
             <span className="font-semibold tabular-nums">{nonCompliant.toLocaleString("en-CA")}</span> non-compliant today. An expiry date is on file for{" "}
             <span className="font-semibold tabular-nums">{report.datesOnFile.toLocaleString("en-CA")}</span> of{" "}
             <span className="tabular-nums">{report.listings.toLocaleString("en-CA")}</span> listings, so a centre with no date cannot show up as expired.

@@ -65,7 +65,7 @@ export function LicenceComplianceNotice({ listings, canFix }: { listings: Daycar
                 <Icon className={`mt-0.5 size-5 shrink-0 ${tone.icon}`} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-wide">{t(notice.labelKey)}</p>
-                  <p className="mt-1 text-sm hyphens-none">
+                  <p className="mt-1 text-sm">
                     {/* The centre name is its own direction island, so an English name does not flip an Arabic sentence. */}
                     {t(notice.sentenceKey)
                       .split("{name}")
