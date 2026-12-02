@@ -130,8 +130,8 @@ export function SaveListingButton({
     } catch {
       setSaved(!next);
       markShortlistCache(daycareId, !next, user.id);
-      if (!user) goLogin();
-      else toast.error(t("needSignInSave"));
+      // Signed in already: say the save failed, not "sign in".
+      toast.error(t("saveRetry"));
     } finally {
       setBusy(false);
     }
@@ -154,7 +154,7 @@ export function SaveListingButton({
         className={cn(
           appearance === "photo"
             ? cn(
-                "pointer-events-auto absolute right-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
+                "pointer-events-auto absolute end-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
                 framed ? "size-12 bg-surface text-fg ring-1 ring-border" : "size-11 text-white",
               )
             : "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-fg",
@@ -165,8 +165,20 @@ export function SaveListingButton({
       </a>
       {sheet && typeof document !== "undefined"
         ? createPortal(
-            <div className="ke-safe-x fixed inset-0 z-[80] grid place-items-end bg-fg/40 pt-4 [--ke-pad-x:1rem] pb-[max(1rem,env(safe-area-inset-bottom))]" role="presentation" data-ke="save-signin-sheet">
-              <div role="dialog" aria-modal="true" aria-labelledby="save-signin-title" className="w-full max-w-md rounded-xl border border-border bg-surface p-4">
+            <div
+              className="ke-safe-x fixed inset-0 z-[80] grid items-end justify-items-center bg-[rgba(13,20,51,0.42)] pt-4 [--ke-pad-x:0px] backdrop-blur-[2px] min-[700px]:items-center min-[700px]:p-4"
+              role="presentation"
+              data-ke="save-signin-sheet"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setSheet(false);
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="save-signin-title"
+                className="w-full max-w-md rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#0D1433] shadow-[0_-8px_30px_rgba(13,20,51,0.18)] min-[700px]:rounded-[24px] min-[700px]:pb-5 min-[700px]:shadow-[0_14px_36px_rgba(13,20,51,0.18)] dark:bg-[#1c2538] dark:text-[#E6EBF5]"
+              >
                 <h2 id="save-signin-title" className="font-display text-xl">{t("signIn")}</h2>
                 <p className="mt-2 text-sm text-muted">{t("signupWhySave")}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -223,7 +235,7 @@ export function SaveListingButton({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => void onSave(e)}
       className={cn(
-        "pointer-events-auto absolute right-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
+        "pointer-events-auto absolute end-2 top-2 z-20 grid min-h-[44px] min-w-[44px] place-items-center rounded-full",
         framed
           ? "size-12 bg-surface text-fg ring-1 ring-border"
           : "size-11 text-white",

@@ -493,6 +493,11 @@ export function staffJobBoardEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_STAFF_JOB_BOARD", env);
 }
 
+/** Offline queue, banner and last-seen copies (web and native shell). Default off. */
+export function offlineQueueEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_OFFLINE_QUEUE", env);
+}
+
 /** Enrolment e-sign, sign page, and signed PDF. Default off. */
 export function enrolmentEsignEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_ENROLMENT_ESIGN", env);

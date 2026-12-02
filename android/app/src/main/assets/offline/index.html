@@ -29,6 +29,10 @@
         color: var(--fg);
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
+      /* Cold start: the site gets two quiet retries before this page shows. */
+      body.ke-checking main {
+        visibility: hidden;
+      }
       main {
         box-sizing: border-box;
         max-width: 28rem;
@@ -100,7 +104,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="ke-checking">
     <main>
       <div class="langs">
         <button type="button" id="lang-en" aria-pressed="true">English</button>
@@ -109,13 +113,13 @@
       <p class="kicker">KidEase</p>
       <h1 id="title">You're offline</h1>
       <p id="lead">
-        KidEase needs a connection to search licensed daycares. Centres you saved on this phone are still here.
+        KidEase needs a connection to search licensed daycares. Centres you saved on this device are still here.
       </p>
       <button type="button" class="retry" id="retry">Try again</button>
       <p id="status" role="status" aria-live="polite"></p>
-      <h2 id="saved-title">Saved on this phone</h2>
+      <h2 id="saved-title">Saved on this device</h2>
       <ul id="saved"></ul>
-      <p id="saved-empty">Nothing saved on this phone yet.</p>
+      <p id="saved-empty">Nothing saved on this device yet.</p>
       <p><a href="mailto:support@kidease.ca">support@kidease.ca</a></p>
     </main>
     <script>
@@ -123,21 +127,21 @@
         var copy = {
           en: {
             title: "You're offline",
-            lead: "KidEase needs a connection to search licensed daycares. Centres you saved on this phone are still here.",
+            lead: "KidEase needs a connection to search licensed daycares. Centres you saved on this device are still here.",
             retry: "Try again",
             checking: "Checking your connection…",
             still: "Still offline. KidEase reopens by itself when you are back online.",
-            saved: "Saved on this phone",
-            empty: "Nothing saved on this phone yet."
+            saved: "Saved on this device",
+            empty: "Nothing saved on this device yet."
           },
           fr: {
             title: "Vous êtes hors ligne",
-            lead: "KidEase a besoin d'une connexion pour chercher des garderies autorisées. Les centres enregistrés sur ce téléphone sont encore ici.",
+            lead: "KidEase a besoin d'une connexion pour chercher des garderies autorisées. Les centres enregistrés sur cet appareil sont encore ici.",
             retry: "Réessayer",
             checking: "Vérification de la connexion…",
             still: "Toujours hors ligne. KidEase se rouvre tout seul quand la connexion revient.",
-            saved: "Enregistré sur ce téléphone",
-            empty: "Rien d'enregistré sur ce téléphone pour le moment."
+            saved: "Enregistré sur cet appareil",
+            empty: "Rien d'enregistré sur cet appareil pour le moment."
           }
         };
         var lang = /^fr/i.test(navigator.language || "") ? "fr" : "en";
@@ -155,7 +159,13 @@
           document.getElementById("lang-fr").setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
         }
 
+        // The apps call keRenderSaved only after their own offline checks,
+        // so a call from them shows the page at once.
         window.keRenderSaved = function (raw) {
+          renderSaved(raw);
+          reveal();
+        };
+        function renderSaved(raw) {
           var rows = [];
           try {
             rows = typeof raw === "string" ? JSON.parse(raw || "[]") : raw;
@@ -178,7 +188,7 @@
             list.appendChild(item);
           });
           empty.hidden = list.children.length > 0;
-        };
+        }
 
         document.getElementById("lang-en").addEventListener("click", function () { paint("en"); });
         document.getElementById("lang-fr").addEventListener("click", function () { paint("fr"); });
@@ -196,7 +206,45 @@
         function leave() {
           if (leaving) return;
           leaving = true;
+          try { sessionStorage.setItem("ke-offline-left", String(Date.now())); } catch (e) {}
           location.replace(HOME);
+        }
+        function hideSplash() {
+          try {
+            if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen) {
+              Capacitor.Plugins.SplashScreen.hide();
+            }
+          } catch (e) {}
+        }
+        function reveal() {
+          document.body.className = "";
+          hideSplash();
+        }
+        // A cold start can fail its first load while the network is still
+        // waking up. Ask the site again (twice, 1.5 s apart) before saying
+        // offline. Any answer, even an HTTP error status, means the network
+        // works, so the site reopens instead. Leaving again within 15 s of the
+        // last try shows this page, so a site that keeps failing cannot loop.
+        function coldCheck(tries) {
+          var left = 0;
+          try { left = +sessionStorage.getItem("ke-offline-left") || 0; } catch (e) {}
+          if (Date.now() - left < 15000) return reveal();
+          var done = false;
+          var guard = setTimeout(function () { next(false); }, 3000);
+          function next(ok) {
+            if (done) return;
+            done = true;
+            clearTimeout(guard);
+            if (ok) return leave();
+            if (tries >= 2) return reveal();
+            setTimeout(function () { coldCheck(tries + 1); }, 1500);
+          }
+          try {
+            fetch(HOME + "robots.txt?ke-probe=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit" })
+              .then(function () { next(true); }, function () { next(false); });
+          } catch (e) {
+            next(false);
+          }
         }
         function probe(manual) {
           if (probing || leaving) return;
@@ -233,19 +281,16 @@
           waitMs = 3000;
           probe(true);
         });
-        schedule();
         paint(lang);
-
-        try {
-          if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SplashScreen) {
-            Capacitor.Plugins.SplashScreen.hide();
-          }
-        } catch (e) {}
+        coldCheck(0);
+        schedule();
+        // Never keep a blank screen: show the page after 12 s whatever happens.
+        setTimeout(function () { if (!leaving) reveal(); }, 12000);
 
         var prefs = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Preferences;
         if (prefs && prefs.get) {
           prefs.get({ key: "ke-offline-shortlist" }).then(function (res) {
-            if (res && res.value) window.keRenderSaved(res.value);
+            if (res && res.value) renderSaved(res.value);
           }).catch(function () {});
         }
       })();

@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 export function deviceLabelFromUserAgent(userAgent?: string | null): string {
   const ua = String(userAgent || "");
   if (!ua.trim()) return "This browser";
@@ -27,7 +28,7 @@ export function deviceLabelFromUserAgent(userAgent?: string | null): string {
 }
 
 export function formatDeviceTime(iso?: string | null, locale: "en" | "fr" | string = "en"): string {
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   if (!iso) return "";
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return "";

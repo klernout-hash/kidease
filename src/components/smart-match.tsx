@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUp, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,7 @@ import { capturePostHogEvent } from "@/lib/posthog";
 import { standardAgeLabel } from "@/lib/standard-age-groups";
 import { useCopy } from "@/lib/use-copy";
 
-const SmartMatchChat = lazy(() =>
-  import("@/components/smart-match-chat").then((m) => ({ default: m.SmartMatchChat })),
-);
+const SmartMatchChat = lazyNamed(() => import("@/components/smart-match-chat"), "SmartMatchChat");
 
 export function SmartMatchEntry({ inline = false, quiet = false, card = false }: { inline?: boolean; quiet?: boolean; card?: boolean }) {
   const { user } = useCurrentUserState();

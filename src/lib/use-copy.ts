@@ -47,7 +47,7 @@ function useOwnCopy(): CopyValue {
   const fromHint = isShippedLocale(hinted.visitorLocale?.locale) ? hinted.visitorLocale.locale : null;
   const fromQuery = localeFromSearch(searchStr);
   const locale: ShippedLocale =
-    fromQuery ?? (pathLocale(pathname) === "fr" ? "fr" : localeLocked ? stored : (fromHint ?? stored));
+    pathLocale(pathname) === "fr" ? "fr" : (fromQuery ?? (localeLocked ? stored : (fromHint ?? stored)));
   const [frenchReady, setFrenchReady] = useState(frenchCopyReady);
   useEffect(() => {
     if (locale !== "fr" || frenchCopyReady()) return;
@@ -72,3 +72,4 @@ export { apiErrorMessage, localizeApiError } from "./api-error-copy";
 export { tourCalendarPack } from "./tour-add-to-calendar";
 export { setThreadBlocked, subscribeThreadBlocks, threadBlocked } from "./thread-block-state";
 export { ADMIN_QUEUE_PAGE, usePagedList } from "./use-paged-list";
+export { intlLocale } from "./languages";

@@ -74,6 +74,25 @@ export async function runDeskShellPass(browser, base) {
           if (shown(headerLang)) notes.push("old header language");
           const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");
           if (!shown(signIn)) notes.push("header sign-in missing");
+          // Item 1: a top-right Menu button on every desk and width, opening /menu.
+          const menuButton = document.querySelector("header [data-ke='desk-menu-button']");
+          if (!shown(menuButton)) notes.push("header menu button missing");
+          else {
+            const box = menuButton.getBoundingClientRect();
+            if (box.right < window.innerWidth - 120 || box.top > 120) notes.push(`menu button not top right ${Math.round(box.right)}`);
+            if (box.width < 43.5 || box.height < 43.5) notes.push(`menu button small ${Math.round(box.width)}x${Math.round(box.height)}`);
+            if (!/\/menu(?:$|\?)/.test(menuButton.getAttribute("href") || "")) notes.push("menu button href");
+          }
+          const overlaps = (a, b) => {
+            if (!shown(a) || !shown(b)) return false;
+            const x = a.getBoundingClientRect();
+            const y = b.getBoundingClientRect();
+            return x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
+          };
+          const headerBell = [...document.querySelectorAll("header [data-ke='notification-bell']")].find(shown);
+          const headerAvatar = document.querySelector("header [data-ke='header-avatar']");
+          if (overlaps(headerBell, headerAvatar)) notes.push("avatar covers bell");
+          if (overlaps(headerAvatar, menuButton) || overlaps(headerBell, menuButton)) notes.push("menu button overlap");
           if (path === "/menu" || path === "/help" || path === "/claim") {
             const main = document.querySelector("main");
             const mainBox = main ? main.getBoundingClientRect() : null;

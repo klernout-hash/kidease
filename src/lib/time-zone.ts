@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * The viewer's own clock: detect it, pick it by hand, label it.
  *
@@ -171,7 +172,7 @@ export function formatInViewerZone(
   const timeZone = isValidTimeZone(zone) ? zone.trim() : undefined;
   const withDate = opts.date !== false;
   try {
-    const parts = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+    const parts = new Intl.DateTimeFormat(intlLocale(locale), {
       ...(withDate ? { year: "numeric", month: "short", day: "numeric" } : {}),
       hour: "numeric",
       minute: "2-digit",

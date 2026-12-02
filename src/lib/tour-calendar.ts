@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Tour calendar v1 — centre-posted visit windows, not staff scheduling.
  * Empty listings stay empty. KidEase never invents tour slots.
@@ -276,7 +277,7 @@ export function groupSlotsByDate(slots: readonly PublicTourSlot[]): Array<{ date
 export function formatTourSlotRange(slot: Pick<PublicTourSlot, "date" | "startTime" | "endTime" | "timezone">, locale: "en" | "fr" | string = "en"): string {
   const start = zonedLocalToUtc(slot.date, slot.startTime, slot.timezone);
   const end = zonedLocalToUtc(slot.date, slot.endTime, slot.timezone);
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   if (!start || !end) return `${slot.date} ${slot.startTime}–${slot.endTime}`;
   const day = start.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone: slot.timezone });
   const from = start.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone: slot.timezone });
@@ -287,7 +288,7 @@ export function formatTourSlotRange(slot: Pick<PublicTourSlot, "date" | "startTi
 export function formatTourDateChip(date: string, locale: "en" | "fr" | string = "en"): string {
   const d = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return date;
-  return d.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+  return d.toLocaleDateString(intlLocale(locale), {
     weekday: "short",
     month: "short",
     day: "numeric",

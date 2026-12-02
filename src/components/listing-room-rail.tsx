@@ -46,7 +46,7 @@ export function ListingRoomRail({
             type="button"
             data-ke="listing-room-card"
             onClick={() => onOpen(src)}
-            className="w-[min(78%,16rem)] shrink-0 text-left touch-manipulation"
+            className="w-[min(78%,16rem)] shrink-0 text-start touch-manipulation"
             aria-label={`${t("interiors")} ${index + 1}`}
           >
             <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" width={480} height={360} />

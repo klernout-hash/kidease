@@ -11,6 +11,7 @@ export const NOTIFICATION_KINDS = [
   "admin_signup",
   "customer_alert",
   "pipeline",
+  "bill",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -45,6 +46,9 @@ export const NOTIFICATION_TITLE_KEYS = [
   "notifTourReminder",
   "notifReplyNudge",
   "notifReplyOverdue",
+  "notifBillPaid",
+  "notifBillFailed",
+  "notifBillAction",
 ] as const;
 export type NotificationTitleKey = (typeof NOTIFICATION_TITLE_KEYS)[number];
 

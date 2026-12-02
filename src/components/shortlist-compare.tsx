@@ -33,7 +33,7 @@ export function ShortlistCompareTable({
 
   return (
     <div className="mt-6 overflow-x-auto" data-shortlist-compare>
-      <table className="w-full min-w-[36rem] text-left text-sm">
+      <table className="w-full min-w-[36rem] text-start text-sm">
         <thead>
           <tr>
             <th className="p-2" />

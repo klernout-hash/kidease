@@ -245,6 +245,11 @@ function attachSearch(path: string, search?: string | null): string {
  * Location never pulls a crawler, and never pulls a visitor off an explicit French URL
  * unless they already saved a choice. One hop: the destination matches the decision.
  */
+/** True when the request's location is Québec (country CA, region QC). */
+export function visitorInQuebec(input: { country?: string | null; region?: string | null }): boolean {
+  return (input.country || "").trim().toUpperCase() === "CA" && normalizeGeoRegion(input.region) === "QC";
+}
+
 export function localeRedirectTarget(input: LocaleRedirectInput): string | null {
   if (!isLocaleDocumentRequest(input)) return null;
   if (isSearchCrawler(input.userAgent)) return null;
@@ -269,6 +274,11 @@ export function localeRedirectTarget(input: LocaleRedirectInput): string | null 
   }
   if (decision.suppressGeo) return null;
   if (decision.locale !== "en" && decision.locale !== "fr") return null;
+  // Kyle, 30 Nov 2026: English by default, with automatic French only for visitors
+  // located in Québec. A browser or device language alone never moves a fresh
+  // visitor onto /fr. A saved cookie, a saved profile choice, or ?lang= always wins.
+  // The flag-gated Québec auth pages (FEATURE_FR_AUTH_QC, default off) keep their hop.
+  if (!decision.explicit && !visitorInQuebec(input) && !(input.frAuthQc === true && isAuthFrPath(pathname))) return null;
 
   if (!pairedForRedirect(pathname, input.frAuthQc)) return null;
 
@@ -331,4 +341,17 @@ export function writeLocaleChoiceCookie(locale: string) {
   if (typeof document === "undefined") return;
   const secure = window.location.protocol === "https:";
   document.cookie = localeChoiceSetCookie(locale, secure);
+}
+
+/**
+ * Ask LocaleChoiceSync to save the cookie choice to the profile after the next
+ * page load. Used when a language pick reloads the page before the save can finish.
+ */
+export function queueLocaleSync() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(LOCALE_SYNC_KEY, "1");
+  } catch {
+    /* private mode */
+  }
 }

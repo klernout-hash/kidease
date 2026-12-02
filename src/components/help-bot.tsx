@@ -213,7 +213,7 @@ export function HelpBotPanel() {
                 type="button"
                 disabled={busy}
                 onClick={() => void sendText(question)}
-                className="min-h-11 w-full rounded-2xl bg-surface px-3 py-2 text-left text-sm font-medium leading-5 text-primary ring-1 ring-border"
+                className="min-h-11 w-full rounded-2xl bg-surface px-3 py-2 text-start text-sm font-medium leading-5 text-primary ring-1 ring-border"
               >
                 {question}
               </button>

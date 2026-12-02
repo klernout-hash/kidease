@@ -6,10 +6,24 @@
 export const COMPANY_LEGAL_NAME = "10037493 Manitoba Ltd.";
 export const CRA_BUSINESS_NUMBER = "725275721";
 
+/**
+ * The one official company address (Kyle, 1 Dec 2026). Every surface that
+ * shows it (About, Help, Privacy, Terms trader block, email footers, schema.org
+ * JSON-LD) reads these parts. scripts/company-address.test.mjs checks it.
+ */
+export const COMPANY_STREET = "91 William Gibson Bay";
+export const COMPANY_CITY = "Winnipeg";
+export const COMPANY_PROVINCE_CODE = "MB";
+export const COMPANY_POSTAL_CODE = "R2C 5L7";
+export const COMPANY_COUNTRY_CODE = "CA";
+
 /** Street address. Empty hides the line on About and Privacy. */
-export const COMPANY_ADDRESS_EN = "91 William Gibson Bay, Winnipeg, Manitoba, Canada, R2C 5L7";
+export const COMPANY_ADDRESS_EN = `${COMPANY_STREET}, ${COMPANY_CITY}, Manitoba, Canada, ${COMPANY_POSTAL_CODE}`;
 /** French postal form. Empty hides the line. */
-export const COMPANY_ADDRESS_FR = "91 William Gibson Bay, Winnipeg (Manitoba) Canada R2C 5L7";
+export const COMPANY_ADDRESS_FR = `${COMPANY_STREET}, ${COMPANY_CITY} (Manitoba) Canada ${COMPANY_POSTAL_CODE}`;
+
+/** Canada Post short form for email footers (CASL mailing address). Empty hides the line. */
+export const COMPANY_MAILING_ADDRESS = `${COMPANY_STREET}, ${COMPANY_CITY} ${COMPANY_PROVINCE_CODE} ${COMPANY_POSTAL_CODE}`;
 
 /** Empty hides the personal name and keeps the title plus privacy email. */
 export const PRIVACY_OFFICER_NAME = "Kyle Lernout";

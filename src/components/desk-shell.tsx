@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { DeskPage } from "@/components/desk-kit";
 import { Shell } from "@/components/shell";
@@ -93,6 +93,22 @@ export function DeskShell({
     ? t("staffDeskTitle")
     : meta.titleKey ? t(meta.titleKey) : meta.title;
   const Heading = headingMode === "aside" ? "p" : "h1";
+  // Desk content is the page's main landmark. Some desk screens render their
+  // own <main>; only mark this wrapper when there is none, so there is never two.
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const mark = () => {
+      const own = el.querySelector("main, [role='main']:not([data-ke='desk-content'])");
+      if (own) el.removeAttribute("role");
+      else el.setAttribute("role", "main");
+    };
+    mark();
+    const observer = new MutationObserver(mark);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const showSwitcher = Boolean(session && showDeskSwitcher(session.desks, session.role, session.email));
 
   return (
@@ -118,7 +134,7 @@ export function DeskShell({
               ) : null}
               {/* Desk tools live on the Menu tab. A second column is the old chrome. */}
             </aside>
-            <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")}>{children}</div>
+            <div className={cn("min-w-0 flex-1", fitViewport && "flex min-h-0 flex-col")} ref={contentRef} data-ke="desk-content">{children}</div>
           </div>
         </DeskPage>
       </Shell>

@@ -38,8 +38,10 @@ test("staff timesheets stay off and do not pay or text staff", () => {
   );
   const page = src("src/components/staff-timesheet-desk.tsx") + src("src/lib/timesheet-copy.ts");
   assert.doesNotMatch(page, /subscription|sponsored|USD|\$\d|payroll|free forever/i);
-  assert.match(timesheetCopy("en").noPay, /does not pay wages/);
+  // Still clear that KidEase records hours and does not run pay, in a positive line.
+  assert.match(timesheetCopy("en").noPay, /record of hours worked\. Wages are paid by your centre\./);
   assert.match(timesheetCopy("fr").noPay, /salaire/);
+  assert.doesNotMatch(timesheetCopy("en").noPay, /does not|doesn’t/);
 });
 
 test("clock in, clock out, and an edit keep an audit trail", () => {

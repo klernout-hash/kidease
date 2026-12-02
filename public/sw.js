@@ -130,19 +130,42 @@ self.addEventListener("push", (event) => {
     );
     return;
   }
+  // Reply / Approve tour buttons (lib/notification-actions.ts). Each opens a
+  // KidEase screen; nothing is sent or approved from the notification itself.
+  const actions = Array.isArray(payload.actions)
+    ? payload.actions
+        .filter((a) => a && (a.action === "reply" || a.action === "approve_tour") && typeof a.title === "string")
+        .slice(0, 2)
+        .map((a) => ({ action: a.action, title: a.title.slice(0, 40) }))
+    : [];
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: "/icon-512.png",
+      ...(actions.length ? { actions } : {}),
       data: { url },
     }),
   );
 });
 
+/** Keep in step with notificationActionUrl() in src/lib/notification-actions.ts. */
+function actionPath(path, action) {
+  if (action !== "reply" && action !== "approve_tour") return path;
+  try {
+    const url = new URL(path, self.location.origin);
+    const thread = /^(?:\/fr)?\/inbox\/[^/?#]+/.test(url.pathname);
+    if (action === "reply" && thread) url.searchParams.set("compose", "1");
+    if (action === "approve_tour") url.searchParams.delete("compose");
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return path;
+  }
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const raw = event.notification.data && event.notification.data.url;
-  const url = notificationPath(raw);
+  const url = actionPath(notificationPath(raw), event.action);
   event.waitUntil(self.clients.openWindow(url));
 });
 
@@ -161,6 +184,15 @@ function isNetworkFailure(error) {
   return error instanceof TypeError || error.name === "TypeError";
 }
 
+function fetchDocument(request, tries) {
+  return fetch(request, { cache: "no-store" }).catch((error) => {
+    if (tries >= 2 || !isNetworkFailure(error)) return Promise.reject(error);
+    return new Promise((resolve) => setTimeout(resolve, 800 * (tries + 1))).then(() =>
+      fetchDocument(request, tries + 1),
+    );
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -168,8 +200,11 @@ self.addEventListener("fetch", (event) => {
   if (!sameOrigin(url)) return;
   // Do not cache HTML. Offline only when the network itself fails.
   if (isDocument(request)) {
+    // A cold start can fail the first request while the network wakes up, so
+    // a network failure is retried twice (0.8 s, then 1.6 s) before the
+    // offline page. An HTTP error status is a response, never offline.
     event.respondWith(
-      fetch(request, { cache: "no-store" }).catch((error) => {
+      fetchDocument(request, 0).catch((error) => {
         if (isAuthFailure(error)) return Promise.reject(error);
         const browserOffline = typeof navigator !== "undefined" && navigator.onLine === false;
         if (browserOffline || isNetworkFailure(error)) return caches.match("/offline.html");

@@ -9,7 +9,7 @@ type Row = {
   id: string;
   name: string;
   owner_id: string;
-  enrolled: boolean;
+  enrolled: boolean | number | string | null;
   immunization_status: string | null;
   immunization_note: string | null;
   allergies: string | null;
@@ -21,30 +21,26 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
+    // #1206/#1209: owners, plus owner, manager or staff members with the children grant, and the
+    // provider second factor. #1207: a child counts only on a shared, enrolled booking there.
     const { providerHealthDaycareIds } = await import("@/lib/server/centre-access");
     const centres = await providerHealthDaycareIds(sql, context.userId);
-    const rows = await sql<Row>`
-      select ch.id, ch.name, ch.user_id as owner_id,
-        (
-          exists (
-            select 1 from bookings b
-            where b.child_id = ch.id
-              and b.status in ('accepted', 'active')
-              and b.daycare_id = any(${centres}::text[])
-          )
-        ) as enrolled,
-        ch.immunization_status, ch.immunization_note, ch.allergies, ch.medications
-      from children ch
-      where ch.user_id = ${context.userId}
-         or exists (
-            select 1 from bookings b
-            where b.child_id = ch.id
-              and b.status in ('accepted', 'active')
-              and b.daycare_id = any(${centres}::text[])
-         )
-      order by ch.name
-      limit 40
-    `.catch(() => [] as Row[]);
+    const { REQUEST_HEALTH_STATUSES, requestHealthSql, sqlFlag } = await import("@/lib/server/request-health");
+    const enrolled = `exists (
+      select 1 from bookings b
+      where b.child_id = ch.id and ${requestHealthSql("b", "$2", "$3")}
+    )`;
+    const rows = await sql
+      .query<Row>(
+        `select ch.id, ch.name, ch.user_id as owner_id, ${enrolled} as enrolled,
+          ch.immunization_status, ch.immunization_note, ch.allergies, ch.medications
+        from children ch
+        where ch.user_id = $1 or ${enrolled}
+        order by ch.name
+        limit 40`,
+        [context.userId, centres, REQUEST_HEALTH_STATUSES],
+      )
+      .catch(() => [] as Row[]);
     const linked = rows.length
       ? await (async () => {
           const { daycareIdsForArea } = await import("@/lib/server/centre-access");
@@ -55,6 +51,15 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
         })().catch(() => [])
       : [];
     const onFile = new Set(linked.map((row) => row.child_id));
+    // #1210: a locked viewer keeps the names; every care field is cleared.
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const { hideHealthText } = await import("@/lib/second-factor-policy");
+    const parentLocked = rows.some((row) => row.owner_id === context.userId)
+      ? (await healthAccessDecision(context.userId, "parent")).redact
+      : false;
+    const providerLocked = rows.some((row) => row.owner_id !== context.userId)
+      ? (await healthAccessDecision(context.userId, "provider")).redact
+      : false;
     return {
       rows: rows.flatMap((row) => {
         const own = row.owner_id === context.userId;
@@ -62,7 +67,7 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
           viewer: own ? "parent" : "provider",
           viewerId: context.userId,
           childOwnerId: row.owner_id,
-          enrolledAtCentre: Boolean(row.enrolled),
+          enrolledAtCentre: sqlFlag(row.enrolled),
         });
         if (!allowed) return [];
         const fields = healthLogFields({
@@ -71,7 +76,8 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
           allergies: openHealth(row.allergies),
           medications: openHealth(row.medications),
         });
-        return [{ id: row.id, name: row.name, immunizationOnFile: onFile.has(row.id), ...fields }];
+        const entry = { id: row.id, name: row.name, immunizationOnFile: onFile.has(row.id), ...fields };
+        return [(own ? parentLocked : providerLocked) ? hideHealthText(entry) : entry];
       }),
     };
   });

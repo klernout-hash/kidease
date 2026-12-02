@@ -403,6 +403,85 @@ jobs:
           path: artifacts/e2e/
           if-no-files-found: ignore
 
+  # Payments (Stripe double on loopback, no Stripe calls), first-run onboarding,
+  # and the offline queue, each on its own loopback preview of the CI build.
+  flows-e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Download Vite build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-build
+          path: artifacts/ci-build
+      - name: Restore Vite build
+        run: sh scripts/restore-ci-build.sh
+      - name: Payments end to end (Stripe mocked)
+        timeout-minutes: 12
+        run: node scripts/payments-e2e.mjs
+      - name: First-run onboarding flows
+        if: always()
+        timeout-minutes: 12
+        run: node scripts/onboarding-flows-e2e.mjs
+      - name: Offline queue
+        if: always()
+        timeout-minutes: 10
+        run: node scripts/offline-queue-e2e.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: flows-e2e-artifacts
+          path: artifacts/flows/
+          if-no-files-found: ignore
+
+  # Lighthouse-style mobile budgets (4x CPU, slow 4G). Non-blocking for now:
+  # over budget is a warning in the summary, not a failed check.
+  perf-budget:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Download Vite build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-build
+          path: artifacts/ci-build
+      - name: Restore Vite build
+        run: sh scripts/restore-ci-build.sh
+      - name: Mobile LCP / INP / CLS / TBT
+        timeout-minutes: 20
+        run: node scripts/perf-budget.mjs --runs 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-budget
+          path: artifacts/flows/perf-budget.json
+          if-no-files-found: ignore
+
   # Six store builds: Play, Samsung, Huawei, and Amazon APKs, plus iOS and Microsoft
   # source scans inside check-store-isolation.mjs. Huawei release AAB/APK is unsigned
   # here (no upload keystore on pull requests). android-release.yml signs it.
@@ -451,7 +530,7 @@ jobs:
     name: a11y
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -474,7 +553,7 @@ jobs:
           path: artifacts/ci-build
       - name: Restore Vite build
         run: sh scripts/restore-ci-build.sh
-      - name: Axe on key pages in English and French
+      - name: Axe on key pages and the six desks, English and French
         run: node scripts/a11y-axe.mjs --start-preview
 
   # Same check name as before (`e2e`) so branch protection still matches.

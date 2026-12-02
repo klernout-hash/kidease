@@ -9,6 +9,7 @@ import {
   type OutboundGroup,
 } from "@/lib/outbound-controls";
 import type { OutboundPage } from "@/lib/server/admin-outbound";
+import { intlLocale } from "@/lib/languages";
 
 type Locale = "en" | "fr";
 
@@ -321,7 +322,7 @@ export function AdminOutboundPage({
             {page.audit.map((row) => (
               <li key={`${row.at}-${row.key}`} className="break-words">
                 <span className="tabular-nums text-muted">
-                  {new Date(row.at).toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", { timeZone: "America/Winnipeg" })}
+                  {new Date(row.at).toLocaleString(intlLocale(locale), { timeZone: "America/Winnipeg" })}
                 </span>{" "}
                 · {row.who} · {row.key}: {row.from ?? "—"} → {row.to ?? "—"}
               </li>

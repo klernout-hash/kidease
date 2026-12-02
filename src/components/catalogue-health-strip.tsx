@@ -1,5 +1,6 @@
 import { HEALTH_PROVINCES, summarizeCatalogueHealth, type HealthRow } from "@/lib/catalogue-health";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export function CatalogueHealthStrip({
   rows,
@@ -12,7 +13,7 @@ export function CatalogueHealthStrip({
   const { t, locale } = useCopy();
   const health = summarizeCatalogueHealth(rows);
   const publicCount = typeof publicCatalogue === "number" && publicCatalogue > 0 ? publicCatalogue : null;
-  const numberLocale = locale === "fr" ? "fr-CA" : "en-CA";
+  const numberLocale = intlLocale(locale);
   return (
     <section className="rounded-2xl bg-surface p-4 text-fg shadow-sm ring-1 ring-border" data-ke="catalogue-health">
       <h2 className="text-sm font-semibold">{t("catalogueQueueTitle")}</h2>

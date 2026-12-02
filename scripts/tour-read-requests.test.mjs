@@ -9,6 +9,7 @@ import * as calendar from "../src/lib/tour-calendar.ts";
 import * as leads from "../src/lib/lead-requests.ts";
 import * as parentNames from "../src/lib/parent-display-name.ts";
 import * as runtimeSwitches from "../src/lib/runtime-switches.ts";
+import * as messageCrypto from "../src/lib/message-crypto.ts";
 
 const source = (path) => readFileSync(new URL(`../src/lib/server/${path}.ts`, import.meta.url), "utf8");
 
@@ -37,6 +38,7 @@ function handlers(path, sql, effects) {
     },
     "@/lib/server/roles": { requireAdmin: async () => {} },
     "@/lib/utils": { nid: () => "synthetic-id" },
+    "@/lib/message-crypto": messageCrypto,
   };
   const exports = {};
   const output = ts.transpileModule(source(path), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;

@@ -19,9 +19,7 @@ export function AdminOnWebNote() {
       <main className="ke-gutter mx-auto w-full max-w-lg space-y-4 py-10" data-ke="admin-on-web">
         <h1 className="font-display text-3xl">{t("deskAdmin")} · KidEase</h1>
         <p className="text-sm text-muted">
-          {locale === "fr"
-            ? "Ouvrez l’administration dans le navigateur de l’appli. Connectez-vous et suivez les étapes de vérification."
-            : "Open Admin in the app’s browser. Sign in and follow the verification steps."}
+          {t("adminOnWebBody")}
         </p>
         {native ? <NativeAdminLaunchButton /> : <a href="/admin">{t("switchToAdmin")}</a>}
         <Link to={locale === "fr" ? "/fr" : "/"} className="inline-flex min-h-11 items-center px-3">

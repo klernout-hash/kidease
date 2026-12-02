@@ -326,6 +326,10 @@ function PackRow({
             {ds(locale, "signerEmail")}
             <input
               type="email"
+              inputMode="email"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
               value={signerEmail}
               onChange={(e) => setSignerEmail(e.target.value)}
               className="mt-1 h-10 w-full rounded-lg bg-surface px-3 text-sm ring-1 ring-border"

@@ -128,7 +128,7 @@ public class MainActivity extends BridgeActivity {
         WebView web = webViewOrNull();
         if (web == null) return;
         String url = web.getUrl();
-        boolean remote = url != null && (url.startsWith("https://www.kidease.ca") || url.startsWith("https://kidease.ca"));
+        boolean remote = isLiveSite(url, getBridge() == null ? null : getBridge().getServerUrl());
         if (remote && web.getProgress() >= 90) {
             OfflinePage.reset();
             return;
@@ -147,6 +147,32 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         OfflinePage.show(this, web);
+    }
+
+    /**
+     * The page is the site, not the bundled offline page: www.kidease.ca, kidease.ca, or the
+     * configured server URL's origin (a debug build pointed at a loopback server, e.g. the CI
+     * emulator run). Without the last case a loopback build showed the offline page after ~50 s.
+     */
+    static boolean isLiveSite(String url, String serverUrl) {
+        if (url == null) return false;
+        if (url.startsWith("https://www.kidease.ca") || url.startsWith("https://kidease.ca")) return true;
+        String origin = originOf(serverUrl);
+        return origin != null && (url.equals(origin) || url.startsWith(origin + "/") || url.startsWith(origin + "?") || url.startsWith(origin + "#"));
+    }
+
+    /** scheme://host[:port] of an http(s) URL, or null. */
+    static String originOf(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        try {
+            java.net.URI uri = new java.net.URI(raw);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            String host = uri.getHost();
+            if (!("http".equals(scheme) || "https".equals(scheme)) || host == null || host.isEmpty()) return null;
+            return scheme + "://" + host.toLowerCase() + (uri.getPort() > 0 ? ":" + uri.getPort() : "");
+        } catch (java.net.URISyntaxException ex) {
+            return null;
+        }
     }
 
     /** True when Android has a network that reached the internet (not just a Wi-Fi link). */

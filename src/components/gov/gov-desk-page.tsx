@@ -17,6 +17,7 @@ import {
   type GovDeskPageData,
   type GovDeskRow,
 } from "@/lib/server/gov-desk";
+import { intlLocale } from "@/lib/languages";
 
 type L = "en" | "fr";
 const tx = (locale: L, en: string, fr: string) => (locale === "fr" ? fr : en);
@@ -55,7 +56,7 @@ function download(filename: string, text: string) {
 }
 
 function Stat({ label, value, text, tone, locale }: { label: string; value: number | null; text?: string; tone?: string; locale: L }) {
-  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA"));
+  const shown = text ?? (value == null ? tx(locale, "Hidden (under 5)", "Masqué (moins de 5)") : value.toLocaleString(intlLocale(locale)));
   return (
     <StatTile className={TONE[tone ?? "ok"] ?? TONE.ok} label={label} value={shown} marker="gov-desk-stat" />
   );
@@ -69,13 +70,17 @@ export function GovDeskPage({ data }: { data: GovDeskPageData }) {
   return (
     <GovFrame locale={locale} section="overview" page={data.leaf} province={data.province} asOf={asOf} orgName={data.orgName}>
       <p className="mt-3 max-w-3xl text-base leading-6" data-ke="gov-desk-lead">{lead}</p>
-      {data.readOnly ? (
-        <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-sm ring-1 ring-border" data-ke="gov-desk-readonly">
-          {tx(locale, "Read-only account: you can look and export, not change or send.", "Compte en lecture seule : vous pouvez consulter et exporter, mais pas modifier ni envoyer.")}
-        </p>
-      ) : null}
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-muted" data-ke="gov-desk-source" suppressHydrationWarning>
-        {tx(locale, "Source", "Source")}: {data.source} {tx(locale, "Checked", "Vérifié")} {asOf}.
+      {/* One slim blue info banner: read-only status, source and as-of together. */}
+      <p className="mt-3 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-[18px] bg-[#E1F3FC] px-4 py-2.5 text-sm text-[#0F6A9E]" data-ke="gov-desk-source" data-status="info" suppressHydrationWarning>
+        <span aria-hidden="true" className="font-bold">i</span>
+        {data.readOnly ? (
+          <span className="font-semibold" data-ke="gov-desk-readonly">
+            {tx(locale, "Read-only: look and export.", "Lecture seule : consulter et exporter.")}
+          </span>
+        ) : null}
+        <span>
+          {tx(locale, "Source", "Source")}: {data.source} · {tx(locale, "Checked", "Vérifié")} {asOf}
+        </span>
       </p>
       {data.state !== "live" ? <EmptyNote data={data} asOf={asOf} /> : null}
       {data.notes.length ? (
@@ -95,11 +100,7 @@ export function GovDeskPage({ data }: { data: GovDeskPageData }) {
       {data.leaf === "broadcasts" && data.state !== "off" ? <BroadcastComposer data={data} /> : null}
       {data.leaf === "notifications" && data.table?.rows.some((row) => !row.meta?.read) ? <MarkAllRead locale={locale} /> : null}
       {data.table && data.table.rows.length ? <DeskTable data={data} /> : null}
-      <p className="mt-10">
-        <a className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline" href={govPageHref(locale, "")}>
-          {tx(locale, "Back to the overview", "Retour à l’aperçu")}
-        </a>
-      </p>
+      {/* The bottom bar already has Overview, so this page adds no second link to it. */}
     </GovFrame>
   );
 }
@@ -164,7 +165,7 @@ function DeskTable({ data }: { data: GovDeskPageData }) {
         {table.countColumns.length ? ` ${tx(locale, "Groups under 5 are blank.", "Les groupes de moins de 5 sont vides.")}` : ""}
       </p>
       <div className="mt-3 w-full overflow-x-auto rounded-xl ring-1 ring-border">
-        <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+        <table className="w-full min-w-[40rem] border-collapse text-start text-sm">
           <thead className="bg-surface-2">
             <tr>
               {table.headers.map((header) => (

@@ -13,6 +13,7 @@ import {
 } from "@/lib/account-export";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
+import { openMessageBody } from "@/lib/message-crypto";
 
 function text(value: unknown): string | null {
   if (value == null) return null;
@@ -271,7 +272,7 @@ export const exportMyData = createServerFn({ method: "POST" })
           channel: "centre" as const,
           conversationId: row.conversation_id,
           daycareId: row.daycare_id,
-          body: row.body,
+          body: openMessageBody(row.body),
           createdAt: text(row.created_at),
         })),
         ...supportMessages.map((row) => ({

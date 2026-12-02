@@ -13,6 +13,7 @@ import { listCentreWaitlist, listMySpotOffers } from "@/lib/server/spot-offers";
 import { listProviderBills } from "@/lib/server/billing";
 import { listChildAgreements } from "@/lib/server/parent-agreement";
 import { listInbox } from "@/lib/server/inbox";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCopy } from "@/lib/use-copy";
 import type { CopyKey } from "@/lib/copy";
@@ -96,25 +97,45 @@ export function AttentionList({
     <section className="space-y-3" data-ke="attention-list">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-display text-2xl">{t("attentionTitle")}</h2>
-        <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-medium text-primary-fg" data-ke="attention-count">
-          {buckets.open.length}
-        </span>
+        {buckets.open.length ? (
+          <span className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-[#E5553B] px-2 text-xs font-semibold text-white" data-ke="attention-count">
+            {buckets.open.length}
+          </span>
+        ) : (
+          <span className="sr-only" data-ke="attention-count">0</span>
+        )}
       </div>
-      {buckets.open.length === 0 ? <p className="text-sm text-muted">{t("attentionEmpty")}</p> : null}
+      {buckets.open.length === 0 ? (
+        <p className="flex min-h-11 items-center gap-2 rounded-[18px] bg-[#E2F7EE] px-4 py-2 text-sm font-semibold text-[#0B7A55]" data-ke="attention-all-clear" data-status="good">
+          <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
+          <span>
+            {t("attentionAllCaughtUp")}
+            <span className="sr-only"> · {t("attentionEmpty")}</span>
+          </span>
+        </p>
+      ) : null}
       <ul className="space-y-2">
         {buckets.open.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
-            <div className="min-w-0">
-              <a href={item.href} className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
-                {item.title}
-              </a>
-              <p className="text-sm text-muted">{t(DETAIL_KEY[item.detail])}</p>
+          <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border-l-4 border-[#E5553B] bg-white p-4 shadow-[var(--desk-shadow)]" data-status="act">
+            <div className="flex min-w-0 flex-1 items-start gap-2">
+              <AlertCircle className="mt-3 size-4 shrink-0 text-[#B33A22]" aria-hidden="true" />
+              <div className="min-w-0">
+                <a href={item.href} className="inline-flex min-h-11 items-center font-semibold text-[#0D1433] underline-offset-4 hover:underline">
+                  {item.title}
+                </a>
+                <p className="text-sm text-muted">{t(DETAIL_KEY[item.detail])}</p>
+              </div>
             </div>
-            {item.dismissible ? (
-              <Button type="button" variant="secondary" className="min-h-11 touch-manipulation" onClick={() => dismiss(item.id)}>
-                {t("attentionDismiss")}
-              </Button>
-            ) : null}
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <a href={item.href} className="inline-flex min-h-11 items-center rounded-full bg-[#1A3790] px-4 text-sm font-semibold text-white touch-manipulation">
+                {t("todayOpenItem")}
+              </a>
+              {item.dismissible ? (
+                <Button type="button" variant="secondary" className="min-h-11 touch-manipulation" onClick={() => dismiss(item.id)}>
+                  {t("attentionDismiss")}
+                </Button>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>

@@ -2,7 +2,7 @@ import { Link, getRouteApi } from "@tanstack/react-router";
 import { BadgeCheck, FileOutput, Flag, LifeBuoy, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { StatTile } from "@/components/desk-kit";
+import { StatTile, StatusChip } from "@/components/desk-kit";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { ChildHealthLog } from "@/components/child-health-log";
@@ -992,7 +992,7 @@ export function AdminPage({ initialBootstrap = null }: { initialBootstrap?: Admi
                     const queued = group.rows.filter((c) => isQueued(c.claimStatus)).length;
                     return (
                       <div key={group.code} className="overflow-hidden rounded-xl bg-surface ring-1 ring-border">
-                        <button type="button" aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-3.5 text-left" onClick={() => setOpenProv((s) => ({ ...s, [group.code]: !open }))}>
+                        <button type="button" aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-3.5 text-start" onClick={() => setOpenProv((s) => ({ ...s, [group.code]: !open }))}>
                           <span className="font-display text-lg">
                             {group.name}
                             <span className="ml-2 text-sm font-sans font-normal text-muted">{group.code}</span>
@@ -1562,6 +1562,52 @@ function QueueGlyph({ kind }: { kind: QueueKind }) {
   return <BadgeCheck className={className} aria-hidden="true" />;
 }
 
+type HealthRead = { checks?: { app?: string; database?: string }; revision?: string; catalogCount?: number };
+
+/** Real signals from /api/health: app, database, revision, catalogue size. Missing values are left out. */
+function AdminHealthRows({ catalogueCount }: { catalogueCount: number | null }) {
+  const [health, setHealth] = useState<HealthRead | null>(null);
+  useEffect(() => {
+    let live = true;
+    void fetch("/api/health", { headers: { accept: "application/json" } })
+      .then((res) => res.json() as Promise<HealthRead>)
+      .then((body) => {
+        if (live) setHealth(body);
+      })
+      .catch(() => {
+        if (live) setHealth({});
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const rows: Array<{ label: string; value: string; good: boolean }> = [];
+  const state = (value: string | undefined) => (value === "ok" ? "OK" : value === "error" ? "Error" : "");
+  if (state(health?.checks?.app)) rows.push({ label: "App", value: state(health?.checks?.app), good: health?.checks?.app === "ok" });
+  if (state(health?.checks?.database)) rows.push({ label: "Database", value: state(health?.checks?.database), good: health?.checks?.database === "ok" });
+  if (health?.revision) rows.push({ label: "Revision", value: health.revision, good: true });
+  const count = health?.catalogCount ?? catalogueCount;
+  if (count != null && count > 0) rows.push({ label: "Catalogue listings", value: count.toLocaleString("en-CA"), good: true });
+  if (!health) return <p className="mt-2 text-sm text-muted" role="status">Checking…</p>;
+  if (!rows.length) return <p className="mt-2 text-sm text-muted">Not reported right now.</p>;
+  return (
+    <ul data-ke="admin-health-rows">
+      {rows.map((row) => (
+        <li key={row.label} className="flex items-center gap-2.5 border-t border-[#E7EBF4] py-2.5 first:border-t-0">
+          <span className="min-w-0 flex-1 text-sm font-bold">{row.label}</span>
+          <StatusChip tone={row.good ? "good" : "act"}>{row.value}</StatusChip>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function queueAgeDays(submittedAt: string | null | undefined, now = Date.now()): number | null {
+  const at = submittedAt ? Date.parse(submittedAt) : Number.NaN;
+  if (!Number.isFinite(at)) return null;
+  return Math.max(0, Math.floor((now - at) / 86_400_000));
+}
+
 function AdminOverview({
   loading,
   waiting,
@@ -1617,10 +1663,11 @@ function AdminOverview({
   }).slice(0, 6);
   const inQueue = fixture ? tagged.length : waiting;
   const tiles = [
-    { label: "Centres live", value: catalogueCount ?? live, tone: "#E2F7EE", ink: "#0E9F6E" },
-    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0F86C9" },
-    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#D98A00" },
-    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6E4FF0" },
+    // One vocabulary (see PR): "Catalogue listings" is the public catalogue, never "live".
+    { label: "Catalogue listings", value: catalogueCount, tone: "#E2F7EE", ink: "#047857" },
+    { label: "Users", value: userCount, tone: "#E1F3FC", ink: "#0A6A9F" },
+    { label: "Escalations", value: escalations, tone: "#FFF3D6", ink: "#945A00" },
+    { label: "Data request due", value: dataDue, tone: "#EFEAFF", ink: "#6141E8" },
   ];
   return (
     <div data-ke="admin-overview" className="grid w-full min-w-0 items-start gap-3.5">
@@ -1637,7 +1684,7 @@ function AdminOverview({
             <div>
               <p className="text-[13px] font-semibold text-white/80">Needs a person</p>
               <p className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.8px]">
-                {loading ? "—" : `${inQueue} in queue`}
+                {loading ? "—" : fixture ? `${inQueue} in queue` : `${waiting} claims waiting`}
               </p>
             </div>
             {oldestText ? (
@@ -1649,9 +1696,9 @@ function AdminOverview({
           {!loading ? (
             <div className="mt-3.5 flex gap-2" data-ke="admin-queue-composition">
               {[
-                { n: claims || waiting, color: "#7CF0C4", label: fixture ? "Claims" : "Waiting" },
-                { n: fixture ? support : incomplete, color: "#9DB4FF", label: fixture ? "Support" : "Needs complete" },
-                { n: fixture ? flags : live, color: "#FFB4A3", label: fixture ? "Flags" : "Live" },
+                { n: fixture ? claims : waiting, color: "#7CF0C4", label: fixture ? "Claims" : "Claims waiting" },
+                { n: fixture ? support : incomplete, color: "#9DB4FF", label: fixture ? "Support" : "Needs info" },
+                { n: fixture ? flags : live, color: "#FFB4A3", label: fixture ? "Flags" : "Claimed & live" },
               ].filter((part) => part.n > 0).map((part) => (
                 <div key={part.label} style={{ flex: part.n }}>
                   <div className="h-2 rounded" style={{ background: part.color }} />
@@ -1661,7 +1708,7 @@ function AdminOverview({
             </div>
           ) : null}
           <button type="button" className="mt-4 inline-flex h-[50px] min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[#1A3790] touch-manipulation" onClick={onOpenQueue}>
-            {claims > 0 ? `Review ${claims} claims` : waiting > 0 ? `Review ${waiting} claims` : "Open the queue"}
+            {fixture ? (claims > 0 ? `Review ${claims} claims` : "Open the queue") : waiting > 0 ? `Review ${waiting} claims waiting` : "Open the queue"}
           </button>
         </article>
         <div className="grid grid-cols-2 gap-2.5" data-ke="admin-overview-stats">
@@ -1688,7 +1735,7 @@ function AdminOverview({
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-muted">{catalogueCount != null && catalogueCount > 0 ? `${catalogueCount.toLocaleString("en-CA")} catalogue centres` : "Not reported on this desk."}</p>
+            <AdminHealthRows catalogueCount={catalogueCount} />
           )}
         </section>
         <section className="rounded-[22px] bg-white px-[18px] pb-1 pt-4 shadow-[0_1px_2px_rgba(13,20,51,.05),0_4px_14px_rgba(13,20,51,.06)]" data-ke="admin-overview-queue-card">
@@ -1720,8 +1767,14 @@ function AdminOverview({
             ) : shown.map((item, index) => {
               const tag = QUEUE_TAG[item.kind];
               const waited = waitedLabel(item.row.submittedAt);
-              const action = item.kind === "claim" && index === 0 && filter === "all" ? "Approve" : item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
-              const primary = action === "Approve";
+              // Every row opens the review. Approve only lives inside the review screen.
+              const action = item.kind === "support" ? "Reply" : item.kind === "data" || item.kind === "escalation" ? "Open" : "Review";
+              const primary = false;
+              void index;
+              // Age colour: grey under 3 days, amber 3 to 7, orange after a week.
+              const days = queueAgeDays(item.row.submittedAt);
+              const ageStatus = days == null ? null : days > 7 ? "act" : days >= 3 ? "wait" : "closed";
+              const ageClass = ageStatus === "act" ? "text-[#B33A22]" : ageStatus === "wait" ? "text-[#B26F00]" : "text-[#636C86]";
               return (
                 <li key={item.row.daycareId} className="flex items-center gap-3 border-t border-[#E7EBF4] py-[11px]">
                   <span className={`grid size-[38px] shrink-0 place-items-center rounded-xl ${tag.icon}`} aria-hidden="true">
@@ -1731,7 +1784,7 @@ function AdminOverview({
                     <p className="truncate text-[14.5px] font-bold">{item.row.name}</p>
                     <p className="mt-1 flex items-center gap-1.5">
                       <span className={`inline-flex h-6 items-center rounded-full px-2 text-[11.5px] font-semibold ${tag.chip}`}>{tag.label}</span>
-                      <span className="truncate text-[11.5px] font-semibold text-[#636C86]">{item.detail || waited}</span>
+                      <span className={`truncate text-[11.5px] font-semibold ${item.detail ? "text-[#636C86]" : ageClass}`} data-ke="admin-queue-age" data-status={item.detail ? undefined : ageStatus ?? undefined}>{item.detail || waited}</span>
                     </p>
                   </div>
                   <button type="button" className={`inline-flex h-9 min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-bold touch-manipulation ${primary ? "bg-[#1A3790] text-white" : "bg-[#EBF0FF] text-[#2B4FD8]"}`} onClick={onOpenQueue}>
@@ -1783,8 +1836,8 @@ function Stat({
   const labelClass = `block text-[11px] uppercase tracking-[0.14em] ${accent ? "text-primary-fg/70" : "text-subtle"}`;
   const valueClass = "mt-1 block font-display text-2xl tabular-nums";
   const boxClass = accent
-    ? "rounded-xl bg-primary px-4 py-3 text-left text-primary-fg"
-    : "rounded-xl bg-surface px-4 py-3 text-left ring-1 ring-border";
+    ? "rounded-xl bg-primary px-4 py-3 text-start text-primary-fg"
+    : "rounded-xl bg-surface px-4 py-3 text-start ring-1 ring-border";
   if (!onSelect) {
     return (
       <div className={boxClass}>

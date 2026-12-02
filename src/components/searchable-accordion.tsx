@@ -44,6 +44,7 @@ export function SearchableAccordion({
         <input
           className="ke-input mt-1 min-h-11 w-full"
           type="search"
+          enterKeyHint="search"
           value={query}
           placeholder={placeholder}
           onChange={(event) => setQuery(event.target.value)}
@@ -70,7 +71,7 @@ export function SearchableAccordion({
               className="overflow-hidden rounded-xl bg-surface ring-1 ring-border"
             >
               <Accordion.Header>
-                <Accordion.Trigger className="group flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-base font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+                <Accordion.Trigger className="group flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-start text-base font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span>{item.title}</span>
                   <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                 </Accordion.Trigger>

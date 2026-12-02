@@ -25,6 +25,7 @@ import {
 } from "@/lib/templates";
 import type { Locale, Schedule } from "@/lib/types";
 import { ageGroupFromMonths, monthsBetween, nid } from "@/lib/utils";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type SentRow = { daycareId: string; bookingId: string; conversationId: string };
 type SkipRow = { daycareId: string; reason: MultiSkipReason };
@@ -52,6 +53,8 @@ export const createMultiSpotRequest = createServerFn({ method: "POST" })
     }) => input,
   )
   .handler(async ({ context, data }): Promise<MultiApplyResponse> => {
+    const { assertActionAllowed } = await import("@/lib/server/abuse-limit");
+    await assertActionAllowed("spot_request", { userId: context.userId });
     const sql = await getSql();
     const ids = [...new Set((data.daycareIds || []).map((id) => String(id || "").trim()).filter(Boolean))].slice(
       0,
@@ -216,15 +219,15 @@ export const createMultiSpotRequest = createServerFn({ method: "POST" })
       const notify = pushNewRequest(copy, locale);
       await sql`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${cid}, ${"system"}, ${systemRequestMessage(copy, locale)}, ${"system"})
+        values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(systemRequestMessage(copy, locale))}, ${"system"})
       `;
       await sql`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${cid}, ${"system"}, ${`${notify.title}\n${notify.body}`}, ${"notify"})
+        values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(`${notify.title}\n${notify.body}`)}, ${"notify"})
       `;
       await sql`
         insert into messages (id, conversation_id, sender, body, kind)
-        values (${nid("msg")}, ${cid}, ${"provider"}, ${centreAckMessage(copy, locale)}, ${"chat"})
+        values (${nid("msg")}, ${cid}, ${"provider"}, ${sealMessageBody(centreAckMessage(copy, locale))}, ${"chat"})
       `;
       await sql`update conversations set last_at = now() where id = ${cid}`;
       try {

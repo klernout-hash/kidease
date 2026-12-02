@@ -43,7 +43,10 @@ test("Guest: live vs all counts, empty-search lead, and listing login handoff", 
   assert.doesNotMatch(listing, /goLogin\("needSignInTour"/);
   assert.match(listing, /const primaryAction = tourReady \? onTour : onInfo/);
   assert.match(listing, /data-ke="listing-next-step-lead"/);
-  assert.match(listing, /A reply isn.t guaranteed/);
+  // Softer copy, still no promise of a reply.
+  assert.match(listing, /The centre replies when it can\./);
+  assert.match(listing, /Le centre vous répond dès qu’il le peut\./);
+  assert.doesNotMatch(listing, /will reply|reply is guaranteed|guaranteed reply/i);
   const tourAction = listing.slice(listing.indexOf("function onTour()"), listing.indexOf("function onMessage()"));
   assert.doesNotMatch(tourAction, /goLogin|if \(!user\)/);
   const login = src("src/routes/login.tsx");

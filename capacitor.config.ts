@@ -58,7 +58,8 @@ const config: CapacitorConfig = {
       splashImmersive: true,
     },
     StatusBar: {
-      style: "DARK",
+      // LIGHT = dark icons, for the light app (DARK would paint white icons).
+      style: "LIGHT",
       backgroundColor: "#F6F3EE",
     },
     Keyboard: {

@@ -27,6 +27,7 @@ import { getProviderFirstPaint } from "@/lib/server/provider-first-paint";
 import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
+import { DeskHeader } from "@/components/desk-kit";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import {
   DUPLICATE_LISTING_MESSAGE,
@@ -59,6 +60,8 @@ const CentrePipeline = lazy(() =>
 import type { PipelineCard } from "@/lib/crm-pipeline";
 import { TourCard } from "@/components/tour-card";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
+import { englishFallbackProps } from "@/lib/fallback-lang";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import type { CopyKey } from "@/lib/copy";
 import { storedCentreName } from "@/lib/utils";
@@ -579,7 +582,9 @@ export function ProviderPage() {
   }, [desk, listings.length]);
 
   useEffect(() => {
-    const name = listings[0]?.name || "";
+    // The switcher names the centre on screen (?centre= picks it), not always the first one.
+    const focused = search.centre ? listings.find((row) => row.id === search.centre) : undefined;
+    const name = (focused || listings[0])?.name || "";
     const fr = locale === "fr";
     setDeskWork({
       label: name || (staffDesk ? (fr ? "Aujourd’hui" : "Today") : fr ? "Bureau du centre" : "Daycare desk"),
@@ -590,7 +595,7 @@ export function ProviderPage() {
       })),
     });
     return () => setDeskWork({ label: "", options: [] });
-  }, [listings, locale, staffDesk, desk]);
+  }, [listings, locale, staffDesk, desk, search.centre]);
 
   if (childRoute) return <Outlet />;
 
@@ -675,7 +680,6 @@ export function ProviderPage() {
     requestedCentre: search.centre,
   }) : null;
   const fr = locale === "fr";
-
 
   return (
     <HealthBannerSeedProvider seed={ssrFirst?.healthBanner ?? null}>
@@ -762,7 +766,7 @@ export function ProviderPage() {
           <p className="mt-2 text-sm text-muted">{t("claimSuccessLead")}</p>
         </section>
       ) : null}
-      {desk === "today" && deskListings.length > 0 ? (
+      {desk === "today" && deskListings.length > 0 && !(hostToday && !staffDesk) ? (
         <Phase5Desk locale={locale === "fr" ? "fr" : "en"} role={staffDesk ? "staff" : "owner"} slug={deskListings[0]?.slug} actionsOnly />
       ) : null}
       {focusedId && (listingState == null || listingState === "ready") ? (
@@ -783,6 +787,8 @@ export function ProviderPage() {
           owner={centreOwner}
           settled={deskSettled}
           attention={<HealthSecondFactorBanner />}
+          greetingName={staffFirstName(user?.displayName)}
+          headerAction={<Phase5Desk locale={locale === "fr" ? "fr" : "en"} role="owner" slug={deskListings[0]?.slug} actionsOnly />}
         >
           {!hostListing ? (
             <>
@@ -817,6 +823,7 @@ export function ProviderPage() {
                 onChanged={() => void load()}
                 onOpenDesk={(next) => setDesk(next)}
                 quietSetup={hostToday}
+                owner={centreOwner && !staffDesk}
               />
             </>
           ) : null}
@@ -832,14 +839,28 @@ export function ProviderPage() {
       ) : null}
       {desk === "today" && deskListings.length > 0 && staffDesk ? (
         <div data-ke="staff-today" className="w-full min-w-0 space-y-3 pb-4">
-          <div>
-            <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "short", day: "numeric" })}</p>
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold tracking-[-0.03em]">{locale === "fr" ? "Aujourd'hui" : "Today"}</h2>
-            {deskListings[0]?.name ? <p className="mt-1 text-sm font-semibold" data-ke="staff-centre">{deskListings[0].name}</p> : null}
-          </div>
+          {/* A staff account always says so: welcome by first name and a Staff badge. */}
+          <DeskHeader
+            as="h2"
+            className="flex-wrap"
+            eyebrow={new Date().toLocaleDateString(intlLocale(locale), { weekday: "long", month: "short", day: "numeric" })}
+            title={
+              <span data-ke="staff-welcome">
+                {staffFirstName(user?.displayName)
+                  ? t("staffWelcomeName").replace("{name}", staffFirstName(user?.displayName))
+                  : t("staffWelcome")}
+              </span>
+            }
+            action={
+            <p className="inline-flex min-h-7 max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#DDF4F2] px-3 text-[13px] font-bold text-[#0B6B66] dark:bg-[rgba(45,190,180,0.2)] dark:text-[#7fe3da]" data-ke="staff-badge">
+              <span className="shrink-0">{t("staffBadge")}</span>
+              {deskListings[0]?.name ? <span data-ke="staff-centre" className="min-w-0 truncate"> · {deskListings[0].name}</span> : null}
+            </p>
+            }
+          />
           <ChildCheckinDesk />
           <div data-ke="staff-today-grid" className="grid w-full min-w-0 items-stretch gap-3 min-[700px]:grid-cols-2">
-          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border">
+          <article className="min-w-0 rounded-[1.6rem] bg-surface px-4 py-3 ring-1 ring-border" data-ke="staff-hours-card" {...englishFallbackProps(locale)}>
             <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-lg font-extrabold">{locale === "fr" ? "Vos heures" : "Your hours"}</h3>
             <Link
@@ -905,6 +926,7 @@ export function ProviderPage() {
           onChanged={() => void load()}
           onOpenDesk={(next) => setDesk(next)}
           quietSetup={hostToday}
+          owner={centreOwner && !staffDesk}
         />
         <FamilyEmailPreview centreName={listings[0]?.name || ""} />
         </>
@@ -930,7 +952,6 @@ export function ProviderPage() {
       {desk === "requests" ? (
         <div className="min-w-0 max-w-full space-y-6" data-tour="provider-requests">
         <h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>
-        {canWrite ? <FormSharePreview /> : null}
         {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
           <EmptyState title={t("enquiriesEmptyTitle")} body={t("enquiriesEmptyLead")} extra={<FirstRunExample id="provider-requests" />} />
         ) : (
@@ -999,6 +1020,8 @@ export function ProviderPage() {
         </section>
         )}
         {/* Family documents come after the enquiries. The block hides itself when there are none. */}
+        {/* The lead inbox is the work, so it comes first. Sharing a form sits below it. */}
+        {canWrite ? <FormSharePreview /> : null}
         {canWrite ? <CentreFamilyDocs hideWhenEmpty /> : null}
         {canWrite ? <CentreWithdrawalNotices hideWhenEmpty /> : null}
         </div>
@@ -1196,7 +1219,7 @@ export function ProviderPage() {
                 <CompletenessChecklist item={d} />
                 {declined ? (
                   <p className="mt-4 rounded-lg bg-danger/10 p-3 text-sm text-danger">
-                    KidEase declined this listing. Parent requests and Promote stay off. Add another centre below, or wait for a re-review after Kyle asks for more.
+                    {t("listingDeclinedNote")}
                   </p>
                 ) : null}
                 <CapacityForm daycare={d} onSaved={() => load()} mode="listing" />
@@ -1345,6 +1368,7 @@ export function ProviderPage() {
               <Field name="city" required french={locale === "fr"} invalid={missingFields.includes("city")} label={t("cityLabel")} value={form.city} onChange={(v) => setForm({ ...form, city: v })} />
               <Field
                 name="postalCode"
+                kind="postal"
                 required
                 french={locale === "fr"}
                 invalid={missingFields.includes("postalCode")}
@@ -1469,7 +1493,7 @@ export function ProviderPage() {
           </details>
       ) : null}
 
-      {desk === "employees" && centreOwner ? <BackgroundCheckDesk /> : null}
+      {/* Employees is the staff list and invites. Background check records live on desk=screening. */}
       {desk === "employees" && !staffDesk ? (
         <CentreEmployeesPanel canInvite={canInviteStaff} canEditPermissions={centreOwner} />
       ) : null}
@@ -1824,7 +1848,7 @@ function MonthFrame({ locale }: { locale: string }) {
   const today = now.getDate();
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();
-  const label = now.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", year: "numeric" });
+  const label = now.toLocaleDateString(intlLocale(locale), { month: "long", year: "numeric" });
   const days = locale === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
   const cells: Array<number | null> = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   return (
@@ -1847,4 +1871,11 @@ function MonthFrame({ locale }: { locale: string }) {
       </div>
     </div>
   );
+}
+
+/** First name only, from the account. Empty when there is no usable name. */
+function staffFirstName(value: string | null | undefined): string {
+  const word = (value || "").trim().split(/\s+/)[0] || "";
+  if (!word || word.includes("@")) return "";
+  return word;
 }

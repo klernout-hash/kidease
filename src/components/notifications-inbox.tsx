@@ -144,7 +144,7 @@ export function NotificationsInbox() {
                   <a
                     href={href}
                     data-ke="notification-row"
-                    className="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2"
+                    className="flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start hover:bg-surface-2"
                     onClick={(event) => openNotification(event, row, href)}
                   >
                     <span

@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { decodeHtml } from "./html-text.ts";
@@ -158,7 +159,7 @@ export function formatMonth(ym: string, locale: Locale = "en") {
 
 export function formatCount(n: number, locale: string): string {
   const safe = Number.isFinite(n) ? n : 0;
-  return new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA").format(safe);
+  return new Intl.NumberFormat(intlLocale(locale)).format(safe);
 }
 
 export function formatAgeRange(min: number, max: number) {

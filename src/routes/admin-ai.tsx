@@ -28,7 +28,7 @@ function AiUsagePage() {
         <p className="mt-2 max-w-prose text-sm text-muted">{t("aiUsageLead")}</p>
         {rows.length ? (
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-left text-sm">
+            <table className="w-full min-w-[36rem] text-start text-sm">
               <thead>
                 <tr className="border-b border-border text-muted">
                   <th className="px-2 py-2 font-medium">{t("aiUsageFeature")}</th>

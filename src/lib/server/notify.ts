@@ -34,6 +34,7 @@ import { testListingMailAllowed } from "@/lib/test-listing-mail";
 import { mailPreheaderHtml } from "@/lib/mail-copy";
 import { dayKeyInTimeZone, formatInTimeZone } from "@/lib/family-time";
 import { gateOutboundEmail } from "@/lib/server/outbound-gate";
+import { mailStubLogArgs } from "@/lib/log-redact";
 
 /** Owner / admin notify. Support cases route through support@kidease.ca on the desk — not this address. */
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "kyle@kidease.ca").trim();
@@ -106,6 +107,20 @@ export type ProviderJoinPayload = {
   providerName?: string | null;
   providerEmail?: string | null;
 };
+
+/** The recipient's saved language for mail ("fr" or "en"). Unknown addresses get English. */
+async function recipientMailLocale(email: string): Promise<"en" | "fr"> {
+  try {
+    const sql = await getSql();
+    const rows = await sql.query<{ locale: string | null }>(
+      `select p.locale from "user" u join profiles p on p.user_id = u.id where lower(u.email) = lower($1) limit 1`,
+      [email.trim()],
+    );
+    return String(rows[0]?.locale || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+  } catch {
+    return "en";
+  }
+}
 
 function appOrigin() {
   return process.env.APP_ORIGIN || process.env.VITE_APP_URL || "https://kidease.ca";
@@ -523,7 +538,7 @@ async function deliverEmail(
     if (!res.ok) throw new Error(`SendGrid ${res.status}: ${await res.text()}`);
     return "sent";
   }
-  console.info("[kidease-mail]", to, subject, "reply_to", reply, "\n", text);
+  console.info("[kidease-mail]", ...mailStubLogArgs({ to, subject, text, replyTo: reply }));
   if (process.env.VERCEL_ENV === "production") {
     throw new Error("Email is not configured (missing RESEND_API_KEY or SENDGRID_API_KEY)");
   }
@@ -551,8 +566,10 @@ function thanksEmailCopy(subject: string, text: string) {
 async function sendActorConfirmation(kind: string, to: string) {
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
   const { title, text, html } = thanksEmailCopy(ACTOR_CONFIRM_SUBJECT, actorConfirmationText(kind));
-  await deliverEmail(title, text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
-    branded: brandedNotice({ heading: title, text }),
+  const { actorConfirmationEmail } = await import("@/lib/notification-templates");
+  const mail = actorConfirmationEmail({ locale: await recipientMailLocale(to), kind });
+  await deliverEmail(mail.subject || title, mail.text || text, html, to, actorConfirmationReplyTo(SUPPORT_INBOX_EMAIL), {
+    branded: mail.branded,
   });
 }
 
@@ -899,9 +916,10 @@ export async function notifyParentBillState(p: {
   try {
     const status = await deliverEmail(p.title, text, html, to, ADMIN_EMAIL, {
       aboutTestListing: isAdminOnlyListing({ name: p.daycareName }),
+      // The layout signs as the KidEase team, so the branded body is the message alone.
       branded: brandedNotice({
         heading: p.title,
-        text,
+        text: p.body,
         cta: /^https:\/\//i.test(p.ctaUrl) ? { label: p.ctaLabel, href: p.ctaUrl } : undefined,
       }),
     });

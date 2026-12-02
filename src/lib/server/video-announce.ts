@@ -6,6 +6,7 @@
 
 import { getSql } from "@/lib/db";
 import { VIDEO_CALL_MESSAGE_BODY, VIDEO_CALL_MESSAGE_KIND } from "@/lib/video-call-note";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 export const VIDEO_ANNOUNCE_WINDOW_MINUTES = 15;
 
@@ -34,7 +35,7 @@ export async function announceVideoCall(input: {
   if (recent.length) return { posted: false };
   await sql`
     insert into messages (id, conversation_id, sender, body, kind)
-    values (${nid()}, ${conversationId}, ${"system"}, ${VIDEO_CALL_MESSAGE_BODY}, ${VIDEO_CALL_MESSAGE_KIND})
+    values (${nid()}, ${conversationId}, ${"system"}, ${sealMessageBody(VIDEO_CALL_MESSAGE_BODY)}, ${VIDEO_CALL_MESSAGE_KIND})
   `;
   await sql`update conversations set last_at = now() where id = ${conversationId}`.catch(() => null);
   return { posted: true };

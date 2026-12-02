@@ -5,12 +5,9 @@ import { lookupUser } from "@/lib/server/notify";
 import {
   type SessionDesks,
   desksFor,
-  isStaffRole,
   landingPath,
-  nextStoredRole,
   parseAppRole,
 } from "@/lib/desks";
-import { roleFlipAllowed } from "@/lib/role-access";
 import { canAccessSupport } from "@/lib/support";
 import { stripeChargesLive } from "@/lib/stripe-live";
 import { paymentSourceLabel } from "@/lib/payment-source";
@@ -406,24 +403,26 @@ export async function resolveSessionDesks(userId: string, options: { readOnly?: 
 
 export async function writeProfileRole(userId: string, requested: "parent" | "provider") {
   const sql = await getSql();
-  const row = await profileRoleRow(sql, userId);
-  const prev = row?.role ?? null;
-  if (isViewAsReadOnly()) {
-    return { role: parseAppRole(prev), previous: prev };
-  }
-  const created = row?.created_at ? new Date(row.created_at).getTime() : null;
-  const ageMs = created != null && !Number.isNaN(created) ? Date.now() - created : null;
-  const next = nextStoredRole(prev, requested);
-  if (!prev) {
-    await sql`insert into profiles (user_id, role) values (${userId}, ${next})`;
-    return { role: next, previous: null as string | null };
-  }
-  const stored = parseAppRole(prev);
-  if (isStaffRole(stored) || !roleFlipAllowed(prev, requested, ageMs)) {
-    return { role: stored, previous: prev };
-  }
-  await sql`update profiles set role = ${next} where user_id = ${userId}`;
-  return { role: next, previous: prev };
+  const { applyProfileRole } = await import("@/lib/profile-role-write");
+  return applyProfileRole(
+    {
+      read: (id) => profileRoleRow(sql, id),
+      insertIfAbsent: async (id, role) => {
+        const rows = await sql<{ user_id: string }>`
+          insert into profiles (user_id, role) values (${id}, ${role})
+          on conflict (user_id) do nothing
+          returning user_id
+        `;
+        return rows.length > 0;
+      },
+      update: async (id, role) => {
+        await sql`update profiles set role = ${role} where user_id = ${id}`;
+      },
+    },
+    userId,
+    requested,
+    { readOnly: isViewAsReadOnly() },
+  );
 }
 
 export const getMyDesks = createServerFn({ method: "GET" })

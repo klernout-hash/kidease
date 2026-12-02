@@ -89,7 +89,7 @@ export function AdminTrustPanel({
         </p>
         <div className="mt-5 overflow-x-auto rounded-xl bg-surface ring-1 ring-border">
           <table className="w-full min-w-[20rem] text-sm">
-            <thead className="bg-surface-2 text-left text-xs text-muted">
+            <thead className="bg-surface-2 text-start text-xs text-muted">
               <tr>
                 <th className="px-4 py-2 font-medium">Province</th>
                 <th className="px-4 py-2 font-medium">Listings</th>
@@ -218,7 +218,7 @@ export function AdminLicenseActions({
             type="button"
             disabled={busy}
             onClick={() => onReview(action.id)}
-            className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-sm hover:bg-surface disabled:opacity-50 ${action.tone || "text-fg"}`}
+            className={`flex min-h-11 w-full items-center justify-between px-3 text-start text-sm hover:bg-surface disabled:opacity-50 ${action.tone || "text-fg"}`}
           >
             {action.label}
           </button>

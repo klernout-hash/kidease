@@ -25,7 +25,29 @@ export type ConversationRow = {
 
 export type ConversationAccess = ThreadAccess & {
   conversation: ConversationRow;
+  /** Set only on the admin path: the open report that lets admin read this thread. */
+  reportId?: string | null;
 };
+
+/**
+ * Admin reads a thread only while it has an open report, with the second
+ * factor done. Parent and daycare access does not change. The caller that
+ * shows the messages writes the audit row (`recordAdminThreadOpen`).
+ */
+async function adminThreadGrant(sql: Sql, conversationId: string, userId: string): Promise<string | null> {
+  const admin = await resolveAdminAccess(userId)
+    .then((a) => a.ok)
+    .catch(() => false);
+  if (!admin) return null;
+  try {
+    const { isCurrentUserTwoFactorVerified } = await import("@/lib/server/two-factor.server");
+    if (!isCurrentUserTwoFactorVerified(userId)) return null;
+  } catch {
+    return null;
+  }
+  const { openThreadReportId } = await import("@/lib/server/admin-thread-audit");
+  return openThreadReportId(sql, conversationId);
+}
 
 export async function loadConversation(
   sql: Sql,
@@ -53,13 +75,12 @@ export async function resolveConversationAccess(
 ): Promise<ConversationAccess | null> {
   const conversation = await loadConversation(sql, conversationId);
   if (!conversation) return null;
-  const [role, admin, scope] = await Promise.all([
+  const [role, reportId, scope] = await Promise.all([
     loadCentreRole(sql, userId, conversation.daycare_id),
-    resolveAdminAccess(userId)
-      .then((a) => a.ok)
-      .catch(() => false),
+    userId === conversation.user_id ? Promise.resolve(null) : adminThreadGrant(sql, conversation.id, userId),
     import("@/lib/server/coparent").then((mod) => mod.familyScopeFor(userId)),
   ]);
+  const admin = Boolean(reportId);
   const { explainStaffArea } = await import("@/lib/server/centre-access");
   const messages = role
     ? await explainStaffArea(sql, userId, conversation.daycare_id, "messages", "view")
@@ -74,7 +95,7 @@ export async function resolveConversationAccess(
       householdParent: scope.access !== "owner" && scope.dataUserId === conversation.user_id && scope.dataUserId !== userId,
       householdCanWrite: scope.canWrite,
     });
-    return { ...access, conversation };
+    return { ...access, conversation, reportId: access.role === "admin" ? reportId : null };
   }
   const write = messages.ok && centreCanWriteInbox(role)
     ? (await explainStaffArea(sql, userId, conversation.daycare_id, "messages", "edit")).ok
@@ -88,7 +109,7 @@ export async function resolveConversationAccess(
     householdParent: scope.access !== "owner" && scope.dataUserId === conversation.user_id && scope.dataUserId !== userId,
     householdCanWrite: scope.canWrite,
   });
-  return { ...access, conversation };
+  return { ...access, conversation, reportId: access.role === "admin" ? reportId : null };
 }
 
 export async function requireConversationRead(

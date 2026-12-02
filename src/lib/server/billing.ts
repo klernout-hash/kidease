@@ -30,6 +30,7 @@ import {
 } from "@/lib/payment-state";
 import { formatPlanCad } from "@/lib/upgrade-plans";
 import { normalizeCheckoutLocale } from "@/lib/stripe-wallets";
+import { sealMessageBody } from "@/lib/message-crypto";
 
 type Sql = Awaited<ReturnType<typeof getSql>>;
 
@@ -77,6 +78,20 @@ const INVOICE_SELECT = `
 /** Live card pay for a centre bill. The secret must be live and KIDEASE_CONNECT_LIVE must be exactly 1. */
 function parentBillCardLive(): boolean {
   return stripeChargesLive() && connectLiveEnabled();
+}
+
+/**
+ * Whether this bill's Pay button can open Checkout. A QA bill (test-mode
+ * payer or centre) pays on the test keys, the same rule createBillCheckout
+ * uses, so the Pay button shows on a preview with test keys. A real bill
+ * still needs live charges and KIDEASE_CONNECT_LIVE=1.
+ */
+function billPayOpen(mode: PaymentStripeMode): boolean {
+  if (mode === "test") {
+    const creds = stripeCredentialsForMode("test", process.env);
+    return creds.ok && !creds.secret.startsWith("sk_live_");
+  }
+  return parentBillCardLive();
 }
 
 function appOrigin() {
@@ -174,7 +189,7 @@ async function postBillMessage(
       : `Bill paid: ${formatPlanCad(dollars, "en")} for ${bill.period} at ${bill.daycareName}.`;
   await sql`
     insert into messages (id, conversation_id, sender, body, kind)
-    values (${nid("msg")}, ${cid}, ${"system"}, ${body}, ${"notify"})
+    values (${nid("msg")}, ${cid}, ${"system"}, ${sealMessageBody(body)}, ${"notify"})
   `.catch(() => undefined);
   await sql`update conversations set last_at = now() where id = ${cid}`.catch(() => undefined);
 }
@@ -970,9 +985,8 @@ export const getBill = createServerFn({ method: "GET" })
     });
     if (!access.ok) throw new Error("Bill not found");
     const centre = (await centrePromise)[0] ?? null;
-    const settled = await reconcilePaidCheckout(sql, bill, {
-      mode: await billStripeMode(sql, bill, centre),
-    });
+    const billMode = await billStripeMode(sql, bill, centre);
+    const settled = await reconcilePaidCheckout(sql, bill, { mode: billMode });
     const current = (await withPaymentState(sql, [settled ?? bill]))[0]!;
     const connect = await connectPromise;
     const destination = resolveConnectDestination({
@@ -988,7 +1002,7 @@ export const getBill = createServerFn({ method: "GET" })
       }),
       Boolean(destination),
     );
-    return { bill: current, stripeLive: parentBillCardLive(), role: access.role, platformFeeBps: platformFeeBps(), serviceFee };
+    return { bill: current, stripeLive: billPayOpen(billMode), role: access.role, platformFeeBps: platformFeeBps(), serviceFee };
   });
 
 async function reconcilePaidCheckout(

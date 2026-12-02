@@ -67,7 +67,9 @@ export async function logSecurityEvent(input: {
       ${input.ip ?? null},
       ${detail || null}
     )
-  `.catch(() => undefined);
+  `.catch((err: { code?: string }) => {
+    console.error("[security-events] insert failed", input.kind, err?.code ?? "");
+  });
 }
 
 export function requestIp(request: Request): string | null {

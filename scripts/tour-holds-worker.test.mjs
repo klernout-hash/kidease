@@ -30,6 +30,8 @@ const hooks = registerHooks({
           url: new URL("../src/lib/tour-hold.ts", import.meta.url).href,
           shortCircuit: true,
         };
+      if (specifier === "@/lib/message-crypto")
+        return { url: new URL("../src/lib/message-crypto.ts", import.meta.url).href, shortCircuit: true };
       if (specifier === "@/lib/threads")
         return { url: new URL("../src/lib/threads.ts", import.meta.url).href, shortCircuit: true };
     }

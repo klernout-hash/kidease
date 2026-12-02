@@ -13,6 +13,8 @@ import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import type { Booking } from "@/lib/types";
 import { useCopy } from "@/lib/use-copy";
 import { useParentRequestScope } from "@/lib/use-parent-request-scope";
+import { cachedRead } from "@/lib/offline-client";
+import { OfflineCopyNote } from "@/components/offline-banner";
 
 type CareState =
   { kind: "loading" } | { kind: "error" } | { kind: "ready"; snapshot: ParentHomeCareSnapshot };
@@ -30,6 +32,8 @@ export function ParentHomeCare({ bookings, userId }: { bookings: Booking[]; user
     state: { kind: "loading" },
   });
   const [attempt, setAttempt] = useState(0);
+  // FEATURE_OFFLINE_QUEUE: when offline, the last saved copy and its time.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -60,10 +64,12 @@ export function ParentHomeCare({ bookings, userId }: { bookings: Booking[]; user
         journals: notes.flatMap((note) => note.items),
       };
     };
-    void withTimeout(load(), LOADER_SETTLE_MS, "Care snapshot timed out")
-      .then((snapshot) => {
-        if (live && request.isCurrent())
+    void cachedRead("child-day", userId, () => withTimeout(load(), LOADER_SETTLE_MS, "Care snapshot timed out"))
+      .then(({ data: snapshot, savedAt: copyAt }) => {
+        if (live && request.isCurrent()) {
+          setSavedAt(copyAt);
           setResult({ identity, state: { kind: "ready", snapshot } });
+        }
       })
       .catch(() => {
         if (live && request.isCurrent()) {
@@ -75,15 +81,18 @@ export function ParentHomeCare({ bookings, userId }: { bookings: Booking[]; user
       live = false;
       request.cancel();
     };
-  }, [identity, enrolled, attempt, issue]);
+  }, [identity, enrolled, attempt, issue, userId]);
 
   const state: CareState = result.identity === identity ? result.state : { kind: "loading" };
   return (
-    <ParentHomeCareContent
-      bookings={enrolled}
-      state={state}
-      onRetry={() => setAttempt((value) => value + 1)}
-    />
+    <>
+      <ParentHomeCareContent
+        bookings={enrolled}
+        state={state}
+        onRetry={() => setAttempt((value) => value + 1)}
+      />
+      {state.kind === "ready" ? <OfflineCopyNote savedAt={savedAt} /> : null}
+    </>
   );
 }
 
@@ -166,8 +175,7 @@ export function ParentHomeCareContent({
               ) : attendance ? (
                 <>
                   <p className="text-xs text-muted">
-                    <time dateTime={attendance.localDay}>{attendance.localDay}</time> ·{" "}
-                    {attendance.timeZone}
+                    <time dateTime={attendance.localDay}>{careDayLabel(attendance.localDay, attendance.timeZone, fr)}</time>
                   </p>
                   <p className="text-sm" data-ke="parent-home-care-status">
                     {!state.snapshot.attendanceEnabled
@@ -210,8 +218,8 @@ export function ParentHomeCareContent({
                           : "Daily notes are not available yet."
                         : journal?.body ||
                           (fr
-                            ? "Aucune note du jour n'est disponible ici."
-                            : "No saved note for this day is available here.")}
+                            ? "Aucune note pour l’instant aujourd’hui."
+                            : "No notes yet today.")}
                     </p>
                   </div>
                 </>
@@ -228,4 +236,27 @@ export function ParentHomeCareContent({
       </ul>
     </section>
   );
+}
+
+/**
+ * "Today · Mon, Nov 30 · CST": a local day with a short zone label, never the raw
+ * ISO day or an IANA zone id.
+ */
+export function careDayLabel(localDay: string, timeZone: string, fr: boolean, now = new Date()): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDay || "");
+  if (!parts) return localDay;
+  const date = new Date(Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 12));
+  const day = new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
+  let zone = "";
+  let today = "";
+  try {
+    zone = new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", { timeZone, timeZoneName: "short" })
+      .formatToParts(now)
+      .find((part) => part.type === "timeZoneName")?.value || "";
+    today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  } catch {
+    zone = "";
+  }
+  const lead = today === localDay ? `${fr ? "Aujourd’hui" : "Today"} · ` : "";
+  return `${lead}${day}${zone ? ` · ${zone}` : ""}`;
 }

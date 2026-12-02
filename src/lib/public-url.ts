@@ -14,7 +14,8 @@ const BLOCKED_SITEMAP_SLUGS = new Set(["test-ghost", "test-ghost-claim-lab"]);
  * are real (truncated registry names such as "la-bulle-de-lait-"). They are
  * still one path segment — no slash, space, or dot.
  */
-const SLUG_RE = /^[a-z0-9]+(?:-*[a-z0-9]+)*-*$/i;
+// Same set as /^[a-z0-9]+(?:-*[a-z0-9]+)*-*$/i without the nested quantifier (CodeQL js/redos).
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/i;
 
 export function isSafeSitemapSlug(slug: string | null | undefined): boolean {
   const value = (slug || "").trim();

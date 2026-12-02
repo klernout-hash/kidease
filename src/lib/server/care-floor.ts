@@ -13,7 +13,7 @@ import {
 import { centreActionDenied, centreCanWriteCare } from "@/lib/centre-roles";
 import { getSql } from "@/lib/db";
 import { nid } from "@/lib/utils";
-import { listAccessibleDaycareIds, loadCentreRole } from "@/lib/server/centre-access";
+import { childFileDaycareIds, listAccessibleDaycareIds, loadCentreRole } from "@/lib/server/centre-access";
 import { resolveAdminAccess } from "@/lib/server/roles";
 
 type Row = {
@@ -114,15 +114,17 @@ export const listCareFloor = createServerFn({ method: "GET" })
     const ids = await listAccessibleDaycareIds(sql, context.userId);
     const admin = (await resolveAdminAccess(context.userId)).ok;
     if (!admin && !ids.includes(data.daycareId)) return { ok: false as const, error: "Not your centre" };
+    const pickupsOpen = admin || (await childFileDaycareIds(sql, context.userId)).includes(data.daycareId);
     const children = await sql
       .query<{ booking_id: string; child_name: string; pickup_people: string | null }>(
-        `select b.id as booking_id, coalesce(c.name, 'Child') as child_name, c.pickup_people
+        `select b.id as booking_id, coalesce(c.name, 'Child') as child_name,
+                case when $2::boolean then c.pickup_people end as pickup_people
            from bookings b
            left join children c on c.id = b.child_id
           where b.daycare_id = $1 and b.status in ('accepted', 'enrolled', 'active')
           order by child_name
           limit 80`,
-        [data.daycareId],
+        [data.daycareId, pickupsOpen],
       )
       .catch(() => []);
     const staff = await sql

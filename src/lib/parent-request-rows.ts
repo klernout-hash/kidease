@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 import type { LeadKind, LeadRequest, LeadSourceKind } from "@/lib/lead-requests";
 
 /** One parent-facing request. A tour lead and its tour row are the same request. */
@@ -200,7 +201,7 @@ export function formatVisitSlot(value: string, locale: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T([01]\d|2[0-3]):([0-5]\d))?/.exec(String(value || "").trim());
   if (!m) return value;
   const at = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
-  const loc = locale === "fr" ? "fr-CA" : "en-CA";
+  const loc = intlLocale(locale);
   return m[4]
     ? at.toLocaleString(loc, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })
     : at.toLocaleDateString(loc, { dateStyle: "medium", timeZone: "UTC" });

@@ -64,7 +64,7 @@ export function SubsidyPill({
           align="start"
           sideOffset={8}
           collisionPadding={16}
-          className="z-[80] w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-surface p-4 text-left text-sm font-normal leading-6 text-fg shadow-xl ring-1 ring-border"
+          className="z-[80] w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-surface p-4 text-start text-sm font-normal leading-6 text-fg shadow-xl ring-1 ring-border"
           onClick={(event) => event.stopPropagation()}
         >
           <p>{note}</p>

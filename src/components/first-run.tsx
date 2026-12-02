@@ -573,7 +573,7 @@ export function FirstRunMenuLinks() {
       <button
         type="button"
         data-ke="take-the-tour"
-        className="flex min-h-11 items-center rounded-lg px-1 text-left text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="flex min-h-11 items-center rounded-lg px-1 text-start text-sm font-medium text-primary underline-offset-4 hover:underline"
         onClick={() => requestReplay(tour)}
       >
         {pickCopy(locale, UI_COPY.takeTour)}

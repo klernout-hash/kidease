@@ -55,7 +55,7 @@ export function BlockDaycareButton({ daycareId, appearance = "menu" }: { daycare
   const [busy, setBusy] = useState(false);
   const className =
     appearance === "menu"
-      ? "flex min-h-11 w-full items-center rounded-[10px] px-3 text-left text-sm font-medium text-fg hover:bg-surface-2"
+      ? "flex min-h-11 w-full items-center rounded-[10px] px-3 text-start text-sm font-medium text-fg hover:bg-surface-2"
       : "inline-flex min-h-11 items-center text-sm font-medium text-fg underline-offset-4 hover:underline";
 
   return (
@@ -103,7 +103,7 @@ export function BlockFamilyButton({
   if (!parentUserId) return null;
   const className =
     appearance === "menu"
-      ? "flex min-h-11 w-full items-center rounded-[10px] px-3 text-left text-sm font-medium text-fg hover:bg-surface-2"
+      ? "flex min-h-11 w-full items-center rounded-[10px] px-3 text-start text-sm font-medium text-fg hover:bg-surface-2"
       : "inline-flex min-h-11 items-center text-sm font-medium text-fg underline-offset-4 hover:underline";
 
   return (

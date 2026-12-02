@@ -169,7 +169,7 @@ function ReviewDocuments({
   return (
     <div className={bare ? "space-y-2" : "overflow-hidden rounded-lg bg-bg ring-1 ring-border"}>
       {bare ? (
-        <p className="ke-empty text-left">
+        <p className="ke-empty text-start">
           {licenceFileMissingCopy({
             licenseNumber: centre.licenseNumber,
             daycareId: centre.daycareId,
@@ -178,7 +178,7 @@ function ReviewDocuments({
       ) : hasFile ? (
         <button
           type="button"
-          className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm font-medium text-primary hover:bg-surface"
+          className="flex min-h-11 w-full items-center justify-between px-3 text-start text-sm font-medium text-primary hover:bg-surface"
           onClick={() => openPrivateDocHref(licenseDocHref(centre.daycareId))}
         >
           View licence document

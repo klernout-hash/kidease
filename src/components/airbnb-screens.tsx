@@ -23,7 +23,7 @@ import {
 import { airbnbCopy, type AirbnbCopy } from "@/lib/airbnb-ui-copy";
 import { applyDocumentLocale, languageMeta, shippedLanguages } from "@/lib/languages";
 import { localePath, localeSwitchHref } from "@/lib/locale-path";
-import { writeLocaleChoiceCookie } from "@/lib/locale-geo";
+import { queueLocaleSync, writeLocaleChoiceCookie } from "@/lib/locale-geo";
 import { listingSubsidy, subsidyLabel } from "@/lib/fee-program";
 import { photoUrl } from "@/lib/photo";
 import { safeListingImageSrc } from "@/lib/listing-photo";
@@ -491,6 +491,8 @@ export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
 
 export function AirbnbLanguage() {
   const { locale, copy } = useFr();
+  const { t } = useCopy();
+  const beta = ` (${t("languageBeta")})`;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const setLocale = useAppStore((s) => s.setLocale);
   const { user } = useCurrentUserState();
@@ -513,7 +515,8 @@ export function AirbnbLanguage() {
     const path = typeof window !== "undefined" ? window.location.pathname : pathname;
     const search = typeof window !== "undefined" ? window.location.search : "";
     const dest = localeSwitchHref(path, search, code);
-    if (user) void saveMyLocale({ data: { locale: code } }).catch(() => undefined);
+    if (user && dest) queueLocaleSync();
+    if (user) void saveMyLocale({ data: { locale: code } }).catch(() => queueLocaleSync());
     if (dest) window.location.assign(dest);
   }
 
@@ -533,7 +536,7 @@ export function AirbnbLanguage() {
       <h1>{copy.language}</h1>
       <article className="ke-airbnb-lang-card">
         <p>{copy.appLanguage}</p>
-        <strong>{current.native}</strong>
+        <strong>{current.native}{current.code === "ar" ? beta : ""}</strong>
         <p className="ke-airbnb-help">{copy.editLanguage}</p>
         <div className="ke-airbnb-lang-list" role="radiogroup" aria-label={copy.appLanguage}>
           {shippedLanguages().map((lang) => (
@@ -546,7 +549,7 @@ export function AirbnbLanguage() {
               className={cn("ke-airbnb-lang", lang.code === locale && "is-on")}
               onClick={() => choose(lang.code)}
             >
-              <span>{lang.native}</span>
+              <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>
               {lang.code === locale ? <span aria-hidden="true">✓</span> : null}
             </button>
           ))}
@@ -589,7 +592,7 @@ export function AirbnbLanguage() {
                     )
                   }
                 >
-                  <span>{lang.native}</span>
+                  <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>
                   <span aria-hidden="true">{on ? "✓" : ""}</span>
                 </button>
               );

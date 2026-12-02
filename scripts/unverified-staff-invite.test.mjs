@@ -181,6 +181,7 @@ await pg.exec(`
     child_id text,
     status text not null
   );
+  create table child_profile_shares (child_id text, daycare_id text, shared int, primary key (child_id, daycare_id));
   create table security_events (
     id text primary key,
     at timestamptz not null default now(),
@@ -223,7 +224,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`
-    truncate "user", "account", profiles, daycares, provider_daycares, centre_members, centre_invites, children, bookings, security_events;
+    truncate "user", "account", profiles, daycares, provider_daycares, centre_members, centre_invites, children, bookings, child_profile_shares, security_events;
   `);
   await pg.query(
     `insert into "user" (id, name, email, "emailVerified") values
@@ -241,6 +242,8 @@ beforeEach(async () => {
     `insert into bookings (id, user_id, daycare_id, child_id, status) values ($1, $2, $3, $4, 'active')`,
     ["booking-synthetic", parentId, daycareId, childId],
   );
+  // #1207: a centre reads child health only for a child the parent shared with it.
+  await pg.query(`insert into child_profile_shares (child_id, daycare_id, shared) values ($1, $2, 1)`, [childId, daycareId]);
   const sql = async (strings, ...values) => {
     let text = strings[0];
     for (let i = 0; i < values.length; i += 1) text += `$${i + 1}${strings[i + 1]}`;

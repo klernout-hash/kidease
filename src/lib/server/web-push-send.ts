@@ -14,6 +14,11 @@ import {
 } from "@/lib/push";
 import { isAllowedWebPushEndpoint } from "@/lib/web-push";
 import { encryptWebPushPayload, vapidAuthorization, vapidKeysMatch } from "@/lib/web-push-crypto";
+import {
+  notificationActionCategory,
+  webPushActionFields,
+  type NotificationActionCategory,
+} from "@/lib/notification-actions";
 
 type EnvMap = Record<string, string | undefined>;
 
@@ -39,6 +44,9 @@ export async function sendWebPushToUser(
     body: string;
     url: string;
     call?: { type: "call" | "call-cancel"; ringId: string };
+    /** Notification buttons. Omitted: a link to one inbox thread gets Reply. */
+    actionCategory?: NotificationActionCategory | null;
+    locale?: string;
   },
   options: { env?: EnvMap; fetchImpl?: typeof fetch; nowSec?: number; strictQuery?: boolean } = {},
 ): Promise<WebPushSendResult> {
@@ -75,11 +83,14 @@ export async function sendWebPushToUser(
 
   const fetchImpl = options.fetchImpl ?? fetch;
   const nowSec = options.nowSec ?? Math.floor(Date.now() / 1000);
+  const path = input.url.startsWith("/") ? input.url.slice(0, 300) : "/notifications";
+  const category = input.call ? null : notificationActionCategory({ url: path, category: input.actionCategory });
   const payload = JSON.stringify({
     title: input.title.slice(0, 80),
     body: input.body.slice(0, 180),
-    url: input.url.startsWith("/") ? input.url.slice(0, 300) : "/notifications",
+    url: path,
     ...(input.call ? { type: input.call.type, ringId: input.call.ringId.slice(0, 80) } : {}),
+    ...webPushActionFields(category, input.locale),
   });
   let sent = 0;
   let failed = 0;

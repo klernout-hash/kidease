@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { keepLangParam, type LangSearch } from "@/lib/locale-search";
 import {
   createRootRoute,
@@ -7,12 +8,15 @@ import {
   redirect,
   Scripts,
   useRouterState,
+  type ParsedLocation,
 } from "@tanstack/react-router";
-import { localeTag } from "@/lib/languages";
+import { canReuseRootContext, type RootReuseEntry } from "@/lib/root-context-reuse";
+import { isRtl, localeTag } from "@/lib/languages";
 import { pathLocale } from "@/lib/locale-path";
 import { getVisitorLocale, readFrAuthQc, readFrCaEnabled } from "@/lib/locale-choice";
 import { readServerStoreChannel, type ServerStoreRead } from "@/lib/store-channel-request";
 import { FrCaDeviceBoot } from "@/components/fr-ca-boot";
+import { oldWebViewGuardScript } from "@/lib/old-webview-guard";
 import { LocaleChoiceSync } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { CopyProvider, useCopy } from "@/lib/use-copy";
@@ -21,13 +25,10 @@ import { SsrSessionUserProvider, usesSsrSessionUser } from "@/lib/auth/use-curre
 import { ViewAsProvider } from "@/components/view-as-banner";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NativeBoot } from "@/components/native-boot";
-const NativeCommerceStrip = lazy(() =>
-  import("@/components/native-commerce-strip").then((m) => ({ default: m.NativeCommerceStrip })),
-);
-const PushRegistrationBoot = lazy(() => import("@/components/push-explain").then((m) => ({ default: m.PushRegistrationBoot })));
-const GetAlertsPrompt = lazy(() =>
-  import("@/components/get-alerts-prompt").then((m) => ({ default: m.GetAlertsPrompt })),
-);
+import { NativeFeelBoot } from "@/components/native-feel-boot";
+const NativeCommerceStrip = lazyNamed(() => import("@/components/native-commerce-strip"), "NativeCommerceStrip");
+const PushRegistrationBoot = lazyNamed(() => import("@/components/push-explain"), "PushRegistrationBoot");
+const GetAlertsPrompt = lazyNamed(() => import("@/components/get-alerts-prompt"), "GetAlertsPrompt");
 import { ThemeBoot } from "@/components/theme-boot";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { ScreenHistoryRecorder } from "@/components/history-back";
@@ -35,19 +36,13 @@ import { RouteProgress } from "@/components/route-progress";
 import { PostHogBoot } from "@/components/posthog-boot";
 import { AdultConfirmBoot } from "@/components/adult-confirm-boot";
 import { RoleBoot } from "@/components/role-boot";
-const KidEaseToaster = lazy(() =>
-  import("@/components/kidease-toaster").then((m) => ({ default: m.KidEaseToaster })),
-);
-const TimeZoneBoot = lazy(() => import("@/components/time-zone-boot").then((m) => ({ default: m.TimeZoneBoot })));
-const IncomingCallListener = lazy(() =>
-  import("@/components/incoming-call-listener").then((m) => ({ default: m.IncomingCallListener })),
-);
-const IncomingVideoAlert = lazy(() =>
-  import("@/components/incoming-video-alert").then((m) => ({ default: m.IncomingVideoAlert })),
-);
-const SuccessConfirmHost = lazy(() =>
-  import("@/components/success-confirm").then((m) => ({ default: m.SuccessConfirmHost })),
-);
+const KidEaseToaster = lazyNamed(() => import("@/components/kidease-toaster"), "KidEaseToaster");
+const TabRoutePrefetch = lazyNamed(() => import("@/components/tab-route-prefetch"), "TabRoutePrefetch");
+const OfflineBoot = lazyNamed(() => import("@/components/offline-banner"), "OfflineBoot");
+const TimeZoneBoot = lazyNamed(() => import("@/components/time-zone-boot"), "TimeZoneBoot");
+const IncomingCallListener = lazyNamed(() => import("@/components/incoming-call-listener"), "IncomingCallListener");
+const IncomingVideoAlert = lazyNamed(() => import("@/components/incoming-video-alert"), "IncomingVideoAlert");
+const SuccessConfirmHost = lazyNamed(() => import("@/components/success-confirm"), "SuccessConfirmHost");
 import { SafeRouteError } from "@/components/safe-error-boundary";
 import { installStaleChunkReload, safeErrorCopy } from "@/lib/safe-error";
 import { getRoleChrome } from "@/lib/server/role-route";
@@ -110,90 +105,121 @@ const GUEST_LOCALE = {
   redirectTo: null as string | null,
 };
 
+async function loadRootContext(location: ParsedLocation) {
+  const frenchDoc = location.pathname === "/fr" || location.pathname.startsWith("/fr/");
+  const frenchPack = frenchDoc ? ensureFrenchCopy() : Promise.resolve();
+  const barePath =
+    location.pathname.length > 1 && location.pathname.endsWith("/")
+      ? location.pathname.slice(0, -1)
+      : location.pathname;
+  if (barePath === "/account/delete") {
+    throw redirect({ href: "/delete-account", statusCode: 301 });
+  }
+  if (barePath === "/fr/account/delete") {
+    throw redirect({ href: "/fr/delete-account", statusCode: 301 });
+  }
+  const search = `${location.searchStr || ""}${location.hash || ""}`;
+  const [, roleChrome, visitorLocale, frCa, frAuthQc, storeRead, airbnbUi, switches] = await Promise.all([
+    frenchPack,
+    getRoleChrome().catch(() => ({
+      signedIn: true,
+      role: null as null,
+      paid: false,
+      planLabel: null,
+      renewsOn: null,
+      ownedSlugs: [] as string[],
+      e2e: false,
+      degraded: true,
+      subscriptionsEnabled: false,
+      govPortalLink: false,
+      bgCheckGuide: false,
+      sessionUser: null,
+    })),
+    getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
+    readFrCaEnabled().catch(() => false),
+    readFrAuthQc().catch(() => false),
+    readRequestStoreChannel(location.searchStr || ""),
+    readAirbnbUi().catch(() => airbnbUiEnabled()),
+    readRuntimeSwitches().catch(() => runtimeSwitchSnapshot()),
+  ]);
+  if (!frenchDoc && visitorLocale.locale === "fr") await ensureFrenchCopy();
+  if (visitorLocale.redirectTo) {
+    throw redirect({ href: visitorLocale.redirectTo, statusCode: 302 });
+  }
+  const storeChannel = storeRead.channel;
+  const nativeShell = shellBlocksCommerce(storeChannel);
+  const hideAdmin = storeRead.hideAdmin;
+  // N-27: everyone but the admin account falls through to the route's plain 404.
+  if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
+    throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
+  }
+  return {
+    roleChrome,
+    visitorLocale,
+    nativeShell,
+    storeChannel,
+    hideAdmin,
+    microsoftSetCookie: storeRead.setCookie,
+    a11yPass: a11yPassEnabled(),
+    posthogErrors:
+      automationMode(posthogErrorsEnabled(), process.env[automationLiveEnv("FEATURE_POSTHOG_ERRORS")]) ===
+      "live",
+    frCa: frCa === true,
+    frAuthQc: frAuthQc === true,
+    airbnbUi,
+    switches,
+    ...(storeRead.appleLiveActivities ? { appleLiveActivities: true as const } : {}),
+    ...(storeRead.appleShortcuts ? { appleShortcuts: true as const } : {}),
+    ...(storeRead.appleHomeWidget ? { appleHomeWidget: true as const } : {}),
+    ...(storeRead.playUpdates ? { playUpdates: true as const } : {}),
+    ...(storeRead.playShortcuts ? { playShortcuts: true as const } : {}),
+    ...(storeRead.playIntegrity ? { playIntegrity: true as const } : {}),
+    ...(storeRead.msShareTarget ? { msShareTarget: true as const } : {}),
+    ...(storeRead.msProtocol ? { msProtocol: true as const } : {}),
+    ...(storeRead.msWidgets ? { msWidgets: true as const } : {}),
+    ...(storeRead.msShortcuts ? { msShortcuts: true as const } : {}),
+    ...(storeRead.msBadging ? { msBadging: true as const } : {}),
+    ...(storeRead.msStoreUrl ? { msStoreUrl: storeRead.msStoreUrl } : {}),
+    ...(storeRead.samsungStore ? { samsungStore: true as const } : {}),
+    ...(storeRead.samsungPush ? { samsungPush: true as const } : {}),
+    ...(storeRead.huaweiAlertPush ? { huaweiAlertPush: true as const } : {}),
+    ...(storeRead.huaweiAppLinking ? { huaweiAppLinking: true as const } : {}),
+    ...(storeRead.huaweiReview ? { huaweiReview: true as const } : {}),
+    ...(storeRead.huaweiGallery ? { huaweiGallery: true as const } : {}),
+    ...(storeRead.amazonDeepLink ? { amazonDeepLink: true as const } : {}),
+  };
+}
+
+let rootReuse: RootReuseEntry<RootContext> | null = null;
+
+type RootContext = Awaited<ReturnType<typeof loadRootContext>>;
+
+function seedRootReuse(value: Partial<RootContext> | null | undefined, pathname: string, search: string) {
+  if (rootReuse || typeof window === "undefined" || !value) return;
+  const chrome = value.roleChrome;
+  if (!chrome || typeof chrome.signedIn !== "boolean" || chrome.degraded) return;
+  if (!value.visitorLocale || !value.switches) return;
+  rootReuse = {
+    pathname,
+    search,
+    at: Date.now(),
+    value: value as RootContext,
+  };
+}
+
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
-    const frenchDoc = location.pathname === "/fr" || location.pathname.startsWith("/fr/");
-    const frenchPack = frenchDoc ? ensureFrenchCopy() : Promise.resolve();
-    const barePath =
-      location.pathname.length > 1 && location.pathname.endsWith("/")
-        ? location.pathname.slice(0, -1)
-        : location.pathname;
-    if (barePath === "/account/delete") {
-      throw redirect({ href: "/delete-account", statusCode: 301 });
-    }
-    if (barePath === "/fr/account/delete") {
-      throw redirect({ href: "/fr/delete-account", statusCode: 301 });
-    }
+    if (typeof window === "undefined") return loadRootContext(location);
     const search = `${location.searchStr || ""}${location.hash || ""}`;
-    const [, roleChrome, visitorLocale, frCa, frAuthQc, storeRead, airbnbUi, switches] = await Promise.all([
-      frenchPack,
-      getRoleChrome().catch(() => ({
-        signedIn: true,
-        role: null as null,
-        paid: false,
-        planLabel: null,
-        renewsOn: null,
-        ownedSlugs: [] as string[],
-        e2e: false,
-        degraded: true,
-        subscriptionsEnabled: false,
-        govPortalLink: false,
-        bgCheckGuide: false,
-        sessionUser: null,
-      })),
-      getVisitorLocale({ data: { pathname: location.pathname, search } }).catch(() => GUEST_LOCALE),
-      readFrCaEnabled().catch(() => false),
-      readFrAuthQc().catch(() => false),
-      readRequestStoreChannel(location.searchStr || ""),
-      readAirbnbUi().catch(() => airbnbUiEnabled()),
-      readRuntimeSwitches().catch(() => runtimeSwitchSnapshot()),
-    ]);
-    if (!frenchDoc && visitorLocale.locale === "fr") await ensureFrenchCopy();
-    if (visitorLocale.redirectTo) {
-      throw redirect({ href: visitorLocale.redirectTo, statusCode: 302 });
+    // Only a signed-in desk context is reused: a sign-in that only changes the
+    // search (login steps) must never keep the signed-out chrome.
+    if (rootReuse?.value.roleChrome.signedIn === true && canReuseRootContext(rootReuse, location.pathname, search, Date.now())) {
+      rootReuse = { ...rootReuse, search };
+      return rootReuse.value;
     }
-    const storeChannel = storeRead.channel;
-    const nativeShell = shellBlocksCommerce(storeChannel);
-    const hideAdmin = storeRead.hideAdmin;
-    // N-27: everyone but the admin account falls through to the route's plain 404.
-    if (hideAdmin && isAccessProtectedPath(location.pathname) && nativeAccessPathOutcome(roleChrome.role) === "note") {
-      throw redirect({ href: nativeAdminNotePathFor(location.pathname), statusCode: 302 });
-    }
-    return {
-      roleChrome,
-      visitorLocale,
-      nativeShell,
-      storeChannel,
-      hideAdmin,
-      microsoftSetCookie: storeRead.setCookie,
-      a11yPass: a11yPassEnabled(),
-      posthogErrors:
-        automationMode(posthogErrorsEnabled(), process.env[automationLiveEnv("FEATURE_POSTHOG_ERRORS")]) ===
-        "live",
-      frCa: frCa === true,
-      frAuthQc: frAuthQc === true,
-      airbnbUi,
-      switches,
-      ...(storeRead.appleLiveActivities ? { appleLiveActivities: true as const } : {}),
-      ...(storeRead.appleShortcuts ? { appleShortcuts: true as const } : {}),
-      ...(storeRead.appleHomeWidget ? { appleHomeWidget: true as const } : {}),
-      ...(storeRead.playUpdates ? { playUpdates: true as const } : {}),
-      ...(storeRead.playShortcuts ? { playShortcuts: true as const } : {}),
-      ...(storeRead.playIntegrity ? { playIntegrity: true as const } : {}),
-      ...(storeRead.msShareTarget ? { msShareTarget: true as const } : {}),
-      ...(storeRead.msProtocol ? { msProtocol: true as const } : {}),
-      ...(storeRead.msWidgets ? { msWidgets: true as const } : {}),
-      ...(storeRead.msShortcuts ? { msShortcuts: true as const } : {}),
-      ...(storeRead.msBadging ? { msBadging: true as const } : {}),
-      ...(storeRead.msStoreUrl ? { msStoreUrl: storeRead.msStoreUrl } : {}),
-      ...(storeRead.samsungStore ? { samsungStore: true as const } : {}),
-      ...(storeRead.samsungPush ? { samsungPush: true as const } : {}),
-      ...(storeRead.huaweiAlertPush ? { huaweiAlertPush: true as const } : {}),
-      ...(storeRead.huaweiAppLinking ? { huaweiAppLinking: true as const } : {}),
-      ...(storeRead.huaweiReview ? { huaweiReview: true as const } : {}),
-      ...(storeRead.huaweiGallery ? { huaweiGallery: true as const } : {}),
-      ...(storeRead.amazonDeepLink ? { amazonDeepLink: true as const } : {}),
-    };
+    const value = await loadRootContext(location);
+    rootReuse = value.roleChrome.degraded ? null : { pathname: location.pathname, search, at: Date.now(), value };
+    return value;
   },
   errorComponent: (props) => {
     const path = typeof window !== "undefined" ? window.location.pathname : "";
@@ -327,6 +353,11 @@ async function readRequestStoreChannel(search: string): Promise<ServerStoreRead>
 
 function RootDocument() {
   useEffect(() => installStaleChunkReload(), []);
+  // The first tab switch after a cold load can reuse the context it loaded with.
+  const loadedContext = Route.useRouteContext({ select: (s) => s as Partial<RootContext> });
+  const loadedPath = useRouterState({ select: (s) => s.location.pathname });
+  const loadedSearch = useRouterState({ select: (s) => `${s.location.searchStr || ""}${s.location.hash || ""}` });
+  useEffect(() => seedRootReuse(loadedContext, loadedPath, loadedSearch), [loadedContext, loadedPath, loadedSearch]);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const nativeShell = Route.useRouteContext({ select: (s) => Boolean(s.nativeShell) });
   const hideAdmin = Route.useRouteContext({ select: (s) => Boolean(s.hideAdmin) });
@@ -338,13 +369,14 @@ function RootDocument() {
   // The signed-in account the server saw for this request: desks paint on the first render.
   const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
   const copy = useCopy();
-  const { locale } = copy;
+  const { locale, t } = copy;
   const deskShell = isDeskShellPath(pathname);
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
   return (
     <html
       lang={lang}
+      dir={pathLocale(pathname) !== "fr" && isRtl(locale) ? "rtl" : "ltr"}
       className="antialiased"
       data-channel={deskShell ? "app" : "website"}
       data-desk={deskShell ? "1" : "0"}
@@ -358,8 +390,25 @@ function RootDocument() {
       suppressHydrationWarning
     >
       <head>
+        {/* Very first: an engine below the bundle's minimum (WebView 69, 83) gets an update screen before any app JS. */}
+        <script
+          dangerouslySetInnerHTML={{
+            // Server-only: the script already ran from the HTML and React keeps
+            // that text on hydration. import.meta.env.SSR is false in the client
+            // build, so the builder is not shipped in the client bundle.
+            __html: import.meta.env.SSR
+              ? oldWebViewGuardScript({
+                  title: t("webviewUpdateTitle"),
+                  body: t("webviewUpdateBody"),
+                  action: t("webviewUpdateAction"),
+                  deviceTitle: t("webviewUpdateDeviceTitle"),
+                  deviceBody: t("webviewUpdateDeviceBody"),
+                })
+              : "",
+          }}
+        />
         {/* First: shims for old engines (Fire OS / Chrome 91 WebView). */}
-        <script src="/legacy-boot.js?v=1" />
+        <script src="/legacy-boot.js?v=3" />
         <script
           data-ke-style-nonce=""
           dangerouslySetInnerHTML={{ __html: STYLE_NONCE_BOOT }}
@@ -394,6 +443,8 @@ function RootDocument() {
         <script src="/theme-boot.js?v=3" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=1" />
+        {/* iOS / Android / web conventions (message bubbles, status wording). Bump v when ui-platform-boot.js changes. */}
+        <script src="/ui-platform-boot.js?v=1" />
       </head>
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />
@@ -406,6 +457,7 @@ function RootDocument() {
           <LocaleChoiceSync />
           <FrCaDeviceBoot />
           <NativeBoot />
+          <NativeFeelBoot />
           <Suspense fallback={null}>
             <NativeCommerceStrip />
             <PushRegistrationBoot />
@@ -423,6 +475,8 @@ function RootDocument() {
           <LiveChatSlot />
           <AfterFirstPaint>
             <TimeZoneBoot />
+            <OfflineBoot />
+            <TabRoutePrefetch />
             <IncomingCallListener />
             <IncomingVideoAlert />
           </AfterFirstPaint>

@@ -276,9 +276,16 @@ export default defineConfig(({ command, isPreview, mode }) => {
   envPrefix: ["VITE_", "POSTHOG_HOST", "NEXT_PUBLIC_AMAZON_APPSTORE_URL", "NEXT_PUBLIC_MAP_PROVIDER"],
   // Only the enabled build receives the key. An empty define would still
   // leave the name in every chunk that reads import.meta.env.
-  ...(mapsBrowserKey
-    ? { define: { "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(mapsBrowserKey) } }
-    : {}),
+  // The release id is the public git sha (never a secret), so browser and
+  // server Sentry events and uploaded source maps share one release.
+  define: {
+    "import.meta.env.VITE_RELEASE_SHA": JSON.stringify(
+      String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "").trim(),
+    ),
+    // production / preview / development, so a preview error never counts as production.
+    "import.meta.env.VITE_DEPLOY_ENV": JSON.stringify(String(process.env.VERCEL_ENV || "").trim()),
+    ...(mapsBrowserKey ? { "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(mapsBrowserKey) } : {}),
+  },
   build: {
     // Fire OS tablets ship WebView/Silk 91. Lower JS syntax so the app boots
     // there (APIs are shimmed by public/legacy-boot.js). CSS keeps the old
@@ -376,9 +383,13 @@ export default defineConfig(({ command, isPreview, mode }) => {
       },
     },
     modulePreload: {
-      resolveDependencies(_filename, deps) {
+      resolveDependencies(_filename, deps, { hostType }) {
+        // The entry already imports these two chunks. Repeating their hints
+        // on every lazy import adds bytes without fetching anything earlier.
+        // Keep initial HTML preloads and all actual module imports intact.
         return deps.filter(
           (dep) =>
+            !(hostType === "js" && /(?:^|\/)(?:startup-shared|rolldown-runtime)-[^/]+\.js$/.test(dep)) &&
             !/locale-(?:zh|yue|pa|es|ar|tl|it|de)/.test(dep) &&
             !/posthog|product-events/i.test(dep) &&
             !/vacancy-index/i.test(dep) &&

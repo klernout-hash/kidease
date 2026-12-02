@@ -16,12 +16,24 @@ installZodCsp();
 installServerFnFetchGate();
 
 function paint() {
+  // public: the inline old-WebView guard (src/lib/old-webview-guard.ts) set
+  // this. React must not hydrate: it would throw and clear its update screen.
+  if ((window as Window & { __keOldEngine?: boolean }).__keOldEngine) return;
   startTransition(() => {
     hydrateRoot(
       document,
       <StrictMode>
         <StartClient />
       </StrictMode>,
+      {
+        // React #418 on Android 12 / WebView 91 only: say where. The component
+        // stack (minified names, but the shape) shows in logcat and the console.
+        onRecoverableError(error, info) {
+          console.error(error);
+          const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 12).join(" < ");
+          if (stack) console.warn(`[ke-hydration] ${stack}`);
+        },
+      },
     );
   });
 }

@@ -1,4 +1,5 @@
 import { PUSH_DISABLED_MESSAGE, PUSH_SCAFFOLD_MESSAGE, PUSH_WEB_BLOCKED_MESSAGE } from "@/lib/push";
+import { notificationActionUrl } from "@/lib/notification-actions";
 import { isNative, nativePlatform } from "@/lib/native";
 import { amazonBuildOnAmazonDevice } from "@/lib/amazon/gate";
 import { googleServicesHidden, readClientPlayServices, readClientStoreChannel } from "@/lib/native-entitlements";
@@ -87,7 +88,9 @@ export async function registerPushDevice(opts?: { enabled?: boolean; samsungFall
       await PushNotifications.addListener("pushNotificationActionPerformed", (event) => {
         const data = event.notification?.data || {};
         const path = pushOpenPath(String(data.url || ""));
-        if (path) window.location.assign(path);
+        // "reply" / "approve_tour" arrive once the store build registers the
+        // KE_MESSAGE / KE_TOUR_REQUEST categories (docs/native-feel.md). Tap is "tap".
+        if (path) window.location.assign(notificationActionUrl(path, event.actionId));
       });
     }
     await PushNotifications.register();

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useFrCaPack } from "@/components/fr-ca-boot";
@@ -8,7 +9,7 @@ import { listSafetyQueue, reviewSafetyReport, type SafetyQueueRow } from "@/lib/
 import { useCopy } from "@/lib/use-copy";
 
 export function SafetyReviewQueue({ initial }: { initial?: SafetyQueueRow[] }) {
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const lang = locale === "fr" ? "fr" : "en";
   const frCa = useFrCaPack();
   const text = (key: string) => frCaScreen("admin", key, locale, frCa);
@@ -66,6 +67,16 @@ export function SafetyReviewQueue({ initial }: { initial?: SafetyQueueRow[] }) {
             {row.detail ? <p className="mt-1 text-sm">{row.detail}</p> : null}
             <p className="mt-1 text-xs text-subtle">{row.reporterEmail || text("noEmail")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
+              {row.conversationId ? (
+                <Link
+                  to="/inbox/$id"
+                  params={{ id: row.conversationId }}
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  data-ke="safety-open-thread"
+                >
+                  {t("adminOpenReportedThread")}
+                </Link>
+              ) : null}
               {moderationActions(row.target).map((action, index) => (
                 <Button
                   key={action}

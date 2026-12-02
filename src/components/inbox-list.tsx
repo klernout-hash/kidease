@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FirstRunExample } from "@/components/first-run";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { InboxMessageRow } from "@/components/inbox-row";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -18,10 +19,12 @@ import { resolveInboxView, type InboxView } from "@/lib/inbox-view";
 import { searchInboxList } from "@/lib/server/engagement";
 import { listInbox } from "@/lib/server/inbox";
 import { filterInboxList, MESSAGE_FILTERS, messageFilterCopyKey, parseMessageFilter, type MessageFilter } from "@/lib/inbox-thread-ui";
-import { SupportDeskBar } from "@/components/support-desk-panel";
+import { SupportDeskBar, SupportDeskChat } from "@/components/support-desk-panel";
 import { useCopy } from "@/lib/use-copy";
 import type { CentreInboxThread } from "@/lib/inbox-stages";
 import { cn } from "@/lib/utils";
+import { cachedRead } from "@/lib/offline-client";
+import { OfflineCopyNote } from "@/components/offline-banner";
 
 export function InboxList({ bare = false }: { bare?: boolean }) {
   const { user, isPending } = useCurrentUserState();
@@ -38,14 +41,20 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
   const [query, setQuery] = useState("");
   const [bodyMatchIds, setBodyMatchIds] = useState<string[]>([]);
   const [supportOpen, setSupportOpen] = useState(false);
+  // FEATURE_OFFLINE_QUEUE: when offline, the last saved list and its time.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
     let live = true;
     setItems(null);
     setLoadFailed(false);
-    void retryReadOnce(() => listInbox({ data: { view } }))
-      .then((rows) => { if (live) setItems(rows as CentreInboxThread[]); })
+    void cachedRead(`inbox-${view}`, user.id, () => retryReadOnce(() => listInbox({ data: { view } })))
+      .then(({ data: rows, savedAt: copyAt }) => {
+        if (!live) return;
+        setSavedAt(copyAt);
+        setItems(rows as CentreInboxThread[]);
+      })
       .catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
   }, [user?.id, view, reload]);
@@ -109,25 +118,36 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
       ) : items && items.length ? (
         <p className="mt-1 text-sm text-muted">{t("inboxHasThreads")}</p>
       ) : null}
-      <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} />
-      {supportOpen ? null : (
-      <>
+      <OfflineCopyNote savedAt={savedAt} />
       <div className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-1 py-1" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
         {MESSAGE_FILTERS.map((id) => (
           <button
             key={id}
             type="button"
-            aria-pressed={filter === id}
-            onClick={() => setFilter(parseMessageFilter(id))}
+            aria-pressed={!supportOpen && filter === id}
+            onClick={() => {
+              setSupportOpen(false);
+              setFilter(parseMessageFilter(id));
+            }}
             className={cn(
               "min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-              filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
+              !supportOpen && filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
             )}
           >
             {t(messageFilterCopyKey(id, view === "centre" ? "centre" : "family"))}
           </button>
         ))}
+        <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} supportChipOnly />
       </div>
+      {supportOpen ? <div className="mt-3"><SupportDeskChat /></div> : (
+      <>
+      <PullToRefresh
+        onRefresh={() =>
+          listInbox({ data: { view } })
+            .then((rows) => setItems(rows as CentreInboxThread[]))
+            .catch(() => undefined)
+        }
+      >
       <ul className="mt-2">
         {loadFailed ? (
           <li className="p-4" role="alert">
@@ -168,12 +188,13 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
         ) : (
           visible.map((row) => (
             <li key={row.id}>
-              <InboxMessageRow row={row} view={view} />
+              <InboxMessageRow row={row} view={view} onChanged={() => void listInbox({ data: { view } }).then((rows) => setItems(rows as CentreInboxThread[])).catch(() => undefined)} />
               <PipelineBadge className="sr-only" tourStatus={row.tourStatus} bookingStatus={row.status} />
             </li>
           ))
         )}
       </ul>
+      </PullToRefresh>
       </>
       )}
     </div>

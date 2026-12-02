@@ -86,7 +86,7 @@ function RankingMarketPage() {
         ) : null}
         {rows.length ? (
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
+            <table className="w-full min-w-[40rem] text-start text-sm">
               <thead>
                 <tr className="border-b border-border text-muted">
                   <th className="px-2 py-2 font-medium">{t("rankingMarketCity")}</th>

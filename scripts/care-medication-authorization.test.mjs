@@ -16,6 +16,8 @@ import * as privatePhotoFeed from "../src/lib/private-photo-feed.ts";
 import * as staffPermissions from "../src/lib/staff-permissions.ts";
 import * as utils from "../src/lib/utils.ts";
 import * as accessControl from "../src/lib/access-control.ts";
+import * as messageCrypto from "../src/lib/message-crypto.ts";
+import * as offlineQueue from "../src/lib/offline-queue.ts";
 
 const OTHER_PARENT = "parent-other";
 const PARENT = "parent-ada";
@@ -216,6 +218,8 @@ before(async () => {
     "@/lib/access-control": accessControl,
     "@/lib/features": features,
     "@/lib/utils": utils,
+    "@/lib/message-crypto": messageCrypto,
+    "@/lib/offline-queue": offlineQueue,
     "@/lib/daily-care": dailyCare,
     "@/lib/licensed-day": licensedDay,
     "@/lib/private-media": privateMedia,

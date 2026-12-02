@@ -47,7 +47,7 @@ export function passkeyRegistrationError(err: unknown): string {
     if (message) return message;
     if (name) return name;
   }
-  return "Could not turn on Face ID / fingerprint. Try again.";
+  return "Could not turn on passkey sign-in. Try again.";
 }
 
 /** iOS 1.0 hides passkeys. The WebView loses the tap before the system sheet. */

@@ -1,3 +1,4 @@
+import { scrubPersonalText } from "./pii-patterns.ts";
 /**
  * Sentry env names, noise filters, and PII scrubbers.
  * No SDK imports — safe for tests and for both client and server.
@@ -21,7 +22,7 @@ export const SENTRY_CSP_CONNECT = [
 ] as const;
 
 const PII_KEY =
-  /email|e-mail|authorization|cookie|token|password|passwd|secret|otp|bearer|child[_-]?name|first[_-]?name|last[_-]?name|full[_-]?name|phone|ssn|allerg|medic|medical|health|epi[-_ ]?pen/i;
+  /email|e-mail|authorization|cookie|token|password|passwd|secret|otp|bearer|child[_-]?name|first[_-]?name|last[_-]?name|full[_-]?name|parent[_-]?name|guardian|preferred[_-]?name|display[_-]?name|phone|mobile|ssn|allerg|medic|medical|health|epi[-_ ]?pen|immuniz|doctor|emergency|diet|birth|^dob$|address|street|postal|message[_-]?(?:body|text)|^body$|^text$|^notes?$|[_-]notes?$|comment/i;
 
 export const SENTRY_IGNORE_ERRORS = [
   /^Script error\.?$/,
@@ -42,6 +43,9 @@ export const SENTRY_IGNORE_ERRORS = [
   /MyApp_RemoveAllHighlights/i,
   /jigsaw is not defined/i,
   /ComboSearch is not defined/i,
+  // Expected "not signed in" answers (UnauthorizedError). reportError already skips
+  // them; this also drops one that escapes as an unhandled rejection (KIDEASE-7).
+  /^(?:(?:Unauthorized)?Error: )?Unauthorized$/,
 ] as const;
 
 export const SENTRY_DENY_URLS = [
@@ -55,6 +59,7 @@ export const SENTRY_DENY_URLS = [
 
 export type SentryLikeEvent = {
   request?: {
+    url?: string;
     cookies?: Record<string, string> | string;
     headers?: Record<string, string>;
     data?: unknown;
@@ -98,9 +103,14 @@ export function sentryTracesSampleRate(environment: string) {
 }
 
 export function scrubPiiString(value: string) {
-  return value
+  return scrubPersonalText(value)
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
     .replace(/Bearer\s+\S+/gi, "Bearer [Filtered]")
+    // One-time links and codes in URLs (unsubscribe, invite, reset, OTP).
+    .replace(/([?&#](?:token|code|otp|key|secret|password|sig|signature|invite)=)[^&#\s"']+/gi, "$1[Filtered]")
+    // North American phone numbers with separators, or E.164 +1XXXXXXXXXX.
+    .replace(/(?<![\w+])\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g, "[phone]")
+    .replace(/\+1\d{10}(?!\d)/g, "[phone]")
     .replace(/(authorization|cookie)\s*[:=]\s*\S+/gi, "$1=[Filtered]")
     .replace(/\b(allerg(?:y|ies|ic)|medications?|medical notes?|epi-?pen|anaphylaxis)\b[^.\n]{0,80}/gi, "[health]");
 }
@@ -136,6 +146,8 @@ export function scrubSentryEvent<T>(event: T): T {
     dropHeader(next.request.headers, "cookie");
     dropHeader(next.request.headers, "authorization");
     dropHeader(next.request.headers, "x-api-key");
+    // Query strings can carry an email, a code, or a search for a child's name.
+    if (typeof next.request.url === "string") next.request.url = scrubPiiString(next.request.url.split("?")[0] ?? "");
   }
   if (next.user) {
     const id = next.user.id;

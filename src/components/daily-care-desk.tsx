@@ -11,7 +11,6 @@ import { UploadLimitHint } from "@/components/upload-limit-hint";
 import {
   attendanceFromAction,
   CARE_OPS_LATER_OUT_OF_SCOPE,
-  DAILY_CARE_HONESTY,
   isMealSlot,
   isNapState,
   journalPhotoDecision,
@@ -28,6 +27,7 @@ import {
 import { safetyText } from "@/lib/safety";
 import { sendConnectedMessage } from "@/lib/server/inbox";
 import { listDailyJournals, logDailyCare, postDailyJournal, type DailyJournalRow } from "@/lib/server/daily-care";
+import { sendOrQueue } from "@/lib/offline-client";
 import { loadDeskFeatureFlags } from "@/lib/server/desk-features";
 import { listCareOps, getLicensedMonth, saveDayNote, saveEnrolmentSplit, type CareOpsPayload, type LicensedMonthChild } from "@/lib/server/care-ops";
 import { getWeekSchedule, saveAttendance, type AttendanceRow } from "@/lib/server/ops";
@@ -39,6 +39,7 @@ import { KioskParentScan, KioskTablet } from "@/components/qr-kiosk-panel";
 import { CareChildRoomSelect, CareOpsPanel } from "@/components/care-ops-panel";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { useViewAs } from "@/components/view-as-banner";
 import type { CopyKey } from "@/lib/copy";
 import { formatCad } from "@/lib/cad-format";
@@ -207,8 +208,9 @@ export function DailyCareDesk({
     const draft = drafts[childKey(row)] ?? { body: "", photos: [] };
     setBusy(`${childKey(row)}:journal`);
     try {
-      await postDailyJournal({
-        data: {
+      const sent = await sendOrQueue(
+        "journal",
+        {
           daycareId: row.daycareId,
           bookingId: row.bookingId,
           conversationId: row.conversationId,
@@ -218,10 +220,11 @@ export function DailyCareDesk({
           body: draft.body,
           photos: draft.photos,
         },
-      });
-      confirmSuccess({ variant: "toast", title: t("careJournalPosted") });
+        (data) => postDailyJournal({ data: data as never }),
+      );
+      confirmSuccess({ variant: "toast", title: sent.queued ? t("offlineQueued") : t("careJournalPosted") });
       setDrafts((prev) => ({ ...prev, [childKey(row)]: { body: "", photos: [] } }));
-      await load();
+      if (!sent.queued) await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("careJournalNeedText"));
     } finally {
@@ -347,7 +350,7 @@ export function DailyCareDesk({
   }
 
   function money(cents: number) {
-    return formatCad(cents / 100, locale === "fr" ? "fr-CA" : "en-CA");
+    return formatCad(cents / 100, intlLocale(locale));
   }
 
   return (
@@ -397,7 +400,7 @@ export function DailyCareDesk({
                     <button
                       type="button"
                       aria-pressed={on}
-                      className="flex min-h-11 w-full items-center px-4 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="flex min-h-11 w-full items-center px-4 text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                       onClick={() => {
                         setCareFocus(key);
                         setCareOpen(true);
@@ -658,7 +661,7 @@ export function DailyCareDesk({
           onSend={(child) => void sendParentShare(child)}
         />
       ) : null}
-      <p className="sr-only">{DAILY_CARE_HONESTY}</p>
+      <p className="sr-only">{t("careOpsLite")}</p>
       <p className="sr-only">{CARE_OPS_LATER_OUT_OF_SCOPE}</p>
     </section>
   );
@@ -889,8 +892,9 @@ function MealNapLog({
     if (!isMealSlot(slot)) return;
     onBusy(`${childKey(row)}:meal`);
     try {
-      await logDailyCare({
-        data: {
+      const sent = await sendOrQueue(
+        "care_log",
+        {
           daycareId: row.daycareId,
           bookingId: row.bookingId,
           conversationId: row.conversationId,
@@ -902,9 +906,10 @@ function MealNapLog({
           note,
           locale: fr ? "fr" : "en",
         },
-      });
+        (data) => logDailyCare({ data: data as never }),
+      );
       setNote("");
-      toast.success(fr ? "Repas enregistré." : "Meal saved.");
+      toast.success(sent.queued ? t("offlineQueued") : fr ? "Repas enregistré." : "Meal saved.");
       onLogged();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("tourRespondFailed"));
@@ -917,8 +922,9 @@ function MealNapLog({
     if (!isNapState(nap)) return;
     onBusy(`${childKey(row)}:nap`);
     try {
-      await logDailyCare({
-        data: {
+      const sent = await sendOrQueue(
+        "care_log",
+        {
           daycareId: row.daycareId,
           bookingId: row.bookingId,
           conversationId: row.conversationId,
@@ -930,8 +936,9 @@ function MealNapLog({
           minutes: Number(minutes),
           locale: fr ? "fr" : "en",
         },
-      });
-      toast.success(fr ? "Sieste enregistrée." : "Nap saved.");
+        (data) => logDailyCare({ data: data as never }),
+      );
+      toast.success(sent.queued ? t("offlineQueued") : fr ? "Sieste enregistrée." : "Nap saved.");
       onLogged();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("tourRespondFailed"));

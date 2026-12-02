@@ -32,7 +32,7 @@ export function VerifiedCheck({ className }: { className?: string }) {
       {open ? (
         <span
           role="tooltip"
-          className="absolute left-0 top-full z-30 mt-1.5 w-64 rounded-lg bg-fg px-3 py-2 text-left text-xs font-normal leading-5 text-surface shadow-lift"
+          className="absolute left-0 top-full z-30 mt-1.5 w-64 rounded-lg bg-fg px-3 py-2 text-start text-xs font-normal leading-5 text-surface shadow-lift"
         >
           {label}
         </span>

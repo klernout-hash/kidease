@@ -10,6 +10,7 @@ import { envFlagOn, envFlagSet } from "./flags.ts";
 import { dropEmptyExceptionEvent, shouldCaptureException } from "./posthog-errors.ts";
 import { isNative } from "./native.ts";
 import { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from "./posthog-proxy.ts";
+import { FORBIDDEN_ANALYTICS_KEY, scrubPersonalText } from "./pii-patterns.ts";
 
 export { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from "./posthog-proxy.ts";
 
@@ -159,18 +160,56 @@ export function sanitizePostHogProperties(
   properties: Record<string, unknown>,
   _eventName?: string,
 ): Record<string, unknown> {
-  const next: Record<string, unknown> = { ...properties };
-  for (const key of Object.keys(next)) {
-    if (key.startsWith("$lib_")) continue;
-    if (SENSITIVE_PROP.test(key)) {
-      delete next[key];
+  return scrubPostHogObject(properties ?? {}, 0);
+}
+
+/**
+ * No names, emails, phone numbers, child data, or message text reach PostHog.
+ * Known personal keys are dropped; other forbidden keys keep the key with a
+ * "[Filtered]" value (at any depth). Other strings keep their shape, but an
+ * email, phone number, or sealed body inside them is replaced.
+ */
+/** PostHog's own transport fields. Kept as they are: the project token and opaque ids. */
+const POSTHOG_INTERNAL_KEYS = new Set([
+  "token",
+  "distinct_id",
+  "$session_id",
+  "$window_id",
+  "$device_id",
+  "$insert_id",
+  "$anon_distinct_id",
+  "$user_id",
+]);
+
+function scrubPostHogObject(properties: Record<string, unknown>, depth: number): Record<string, unknown> {
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (key.startsWith("$lib_") || (depth === 0 && POSTHOG_INTERNAL_KEYS.has(key))) {
+      next[key] = value;
       continue;
     }
-    if (typeof next[key] === "string" && SENSITIVE_PROP.test(String(next[key]))) {
+    if (SENSITIVE_PROP.test(key)) continue;
+    // PostHog's own `$` properties ($os_name, $browser, ...) keep their keys; their text is still scrubbed below.
+    if (!key.startsWith("$") && FORBIDDEN_ANALYTICS_KEY.test(key)) {
       next[key] = "[Filtered]";
+      continue;
     }
+    const clean = scrubPostHogValue(value, depth + 1);
+    if (clean !== undefined) next[key] = clean;
   }
   return next;
+}
+
+function scrubPostHogValue(value: unknown, depth: number): unknown {
+  if (value == null) return value;
+  if (typeof value === "string") {
+    if (SENSITIVE_PROP.test(value)) return "[Filtered]";
+    return scrubPersonalText(value);
+  }
+  if (typeof value !== "object") return value;
+  if (depth > 4) return undefined;
+  if (Array.isArray(value)) return value.map((item) => scrubPostHogValue(item, depth + 1));
+  return scrubPostHogObject(value as Record<string, unknown>, depth);
 }
 
 export function maskCapturedNetworkRequest(
