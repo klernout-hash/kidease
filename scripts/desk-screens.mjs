@@ -599,6 +599,11 @@ async function runCompareSteps(page, steps) {
   for (const step of steps ?? []) {
     try {
       if (step.wait) await page.waitForTimeout(Number(step.wait));
+      // Confirm dialogs are dismissed by default. A screen that needs to press OK says so first.
+      else if (step.acceptDialogs) {
+        page.removeAllListeners("dialog");
+        page.on("dialog", (d) => d.accept().catch(() => undefined));
+      }
       else if (step.click) await page.locator(step.click).first().click({ timeout: 6000 });
       else if (step.fill) await page.locator(step.fill).first().fill(String(step.value ?? ""), { timeout: 6000 });
       // A file from the repo (step.file is relative to the repo root) into a file input.
