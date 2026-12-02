@@ -123,6 +123,46 @@ export function grantsForMember(input: {
   return presetGrants("staff");
 }
 
+/**
+ * SQL condition: `user` owns centre `daycare`, or is an active member there
+ * whose grantsForMember level for `area` meets `need`. Put it in the statement
+ * that reads or writes the guarded rows, so a grant removed after an earlier
+ * lookup is never used. `daycare` and `user` must be column references or bind
+ * placeholders, never caller text.
+ */
+export function centreAreaGrantSql(input: {
+  daycare: string;
+  user: string;
+  area: StaffArea;
+  need: "view" | "edit";
+}): string {
+  const { daycare, user, area, need } = input;
+  if (!(STAFF_AREAS as readonly string[]).includes(area)) throw new Error("Unknown staff area.");
+  const level = (role: string, preset: string | null) => `'${grantsForMember({ role, preset, permissions: null })[area]}'`;
+  const levels = need === "edit" ? "('edit')" : "('view', 'edit')";
+  return `(
+    exists (
+      select 1 from provider_daycares grant_owner
+      where grant_owner.daycare_id = ${daycare} and grant_owner.user_id = ${user}
+    )
+    or exists (
+      select 1 from centre_members grant_member
+      where grant_member.daycare_id = ${daycare} and grant_member.user_id = ${user}
+        and grant_member.status = 'active'
+        and (case
+          when grant_member.permission_preset = 'staff' then ${level("staff", "staff")}
+          when grant_member.permission_preset = 'lead' then ${level("staff", "lead")}
+          when grant_member.permission_preset = 'manager' then ${level("manager", "manager")}
+          when grant_member.permission_preset = 'custom' then
+            case when jsonb_typeof(grant_member.permissions) = 'object' then grant_member.permissions ->> '${area}' end
+          when btrim(grant_member.role) in ('owner', 'manager') then ${level("manager", null)}
+          when btrim(grant_member.role) = 'read_only' then ${level("read_only", null)}
+          else ${level("staff", null)}
+        end) in ${levels}
+    )
+  )`;
+}
+
 export function mergeGrants(rows: readonly StaffGrants[]): StaffGrants {
   const grants = {} as StaffGrants;
   for (const area of STAFF_AREAS) grants[area] = "none";
