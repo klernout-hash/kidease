@@ -959,13 +959,23 @@ test("Canada regression: every Canadian answer is the same with India off or on"
   assert.deepEqual(deniedCapabilities("CA"), []);
 });
 
-test("Canada regression: no existing code imports the market modules, and no route or migration came with them", () => {
+test("Canada regression: only the server guard imports the market modules, and no route or migration came with them", () => {
   const dir = join(root, "src/lib/jurisdictions");
   const importers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith(dir))
     .filter((file) => /from\s+["'][^"']*jurisdictions(\/|["'])/.test(readFileSync(file, "utf8")))
-    .map((file) => relative(root, file));
-  assert.deepEqual(importers, []);
+    .map((file) => relative(root, file).replaceAll("\\", "/"));
+  // Relaxed on purpose when the server guard was wired in. The guard is the one
+  // door: every other file reaches the market rules through it. Its closed
+  // switch and its Canada regression are in scripts/jurisdictions-guard.test.mjs.
+  assert.deepEqual(importers, ["src/lib/server/market-guard.server.ts"]);
+  // The guard is loaded from exactly two places, both on the server.
+  const guardUsers = walk(join(root, "src"))
+    .filter((file) => /\.(ts|tsx)$/.test(file))
+    .filter((file) => /(from|import\()\s*["'][^"']*market-guard\.server/.test(readFileSync(file, "utf8")))
+    .map((file) => relative(root, file).replaceAll("\\", "/"))
+    .sort();
+  assert.deepEqual(guardUsers, ["src/lib/auth/middleware.ts", "src/start.ts"]);
 
   const flagUsers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && readFileSync(file, "utf8").includes(FLAG))

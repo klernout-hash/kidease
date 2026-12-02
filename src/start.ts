@@ -195,6 +195,27 @@ const govHttpIsolation = createMiddleware({ type: "request" }).server(async ({ n
   return next();
 });
 
+/**
+ * Markets. Canadian private HTTP APIs refuse an account that belongs to another
+ * market. While only Canada is switched on (every deployment today) the guard
+ * returns at its first line: no session read, no query, and the request
+ * continues unchanged. Every other path is never looked at here.
+ */
+const marketHttpIsolation = createMiddleware({ type: "request" }).server(async ({ next, request }) => {
+  let zone: ReturnType<typeof privateHttpZoneForPath> = null;
+  try {
+    zone = privateHttpZoneForPath(new URL(request.url).pathname);
+  } catch {
+    // govHttpIsolation has already answered a URL that cannot be read.
+    return next();
+  }
+  if (!zone) return next();
+  const { blockOtherMarketOnPrivateHttp } = await import("@/lib/server/market-guard.server");
+  const blocked = await blockOtherMarketOnPrivateHttp();
+  if (blocked) return blocked;
+  return next();
+});
+
 export const startInstance = createStart(() => ({
   requestMiddleware: [
     bareServerFnMiddleware,
@@ -204,6 +225,7 @@ export const startInstance = createStart(() => ({
     localeRequestMiddleware,
     serverFnThrottleMiddleware,
     govHttpIsolation,
+    marketHttpIsolation,
   ],
   functionMiddleware: [sentryFunctionMiddleware],
 }));
