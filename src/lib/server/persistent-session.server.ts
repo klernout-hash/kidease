@@ -152,11 +152,16 @@ export async function issuePersistentSession(input: {
   const sql = await getSql();
   if (!enrollAllowed(await roleFor(sql, input.userId))) return { ok: false as const, skipped: true as const };
   const meta = requestMeta();
-  const shell = requestIsAppShell({
-    userAgent: meta.userAgent,
-    cookie: meta.cookie,
-    clientShell: input.clientShell,
-  });
+  // The user agent, ke_store cookie and shell flag are all set by the caller.
+  // The 400-day window and a new step-up secret also need a signed step-up
+  // (password or email code) from the last few minutes.
+  const { isCurrentUserRecentlyReauthed } = await import("./reauth.server");
+  const shell =
+    requestIsAppShell({
+      userAgent: meta.userAgent,
+      cookie: meta.cookie,
+      clientShell: input.clientShell,
+    }) && isCurrentUserRecentlyReauthed(input.userId);
   const remember = shell ? true : input.remember === true;
   const raw = pickCookieValue(meta.cookie, [SESSION_TOKEN_COOKIE, SHARED_SESSION_TOKEN_COOKIE]);
   const token = unsignedSessionToken(raw);
@@ -168,7 +173,7 @@ export async function issuePersistentSession(input: {
   const window = initialSessionWindow({ shell, remember, nowMs: now });
   const secret = randomUrlToken(32);
   const refreshHash = await sha256Hex(secret);
-  const stepSecret = shell && input.biometric ? randomUrlToken(32) : null;
+  let stepSecret = shell && input.biometric ? randomUrlToken(32) : null;
   const stepHash = stepSecret ? await sha256Hex(stepSecret) : null;
   const pushToken = String(input.pushToken || "").trim() || null;
   const existing = await sql<{ id: string }>`
@@ -179,12 +184,13 @@ export async function issuePersistentSession(input: {
 
   let id = existing[0]?.id || "";
   if (id) {
-    await sql`
+    // An existing step-up secret is only replaced by confirm, which needs the current one.
+    const updated = await sql<{ step_up_hash: string | null }>`
       update device_sessions set
         refresh_hash = ${refreshHash},
         previous_hash = null,
         rotated_at = now(),
-        step_up_hash = ${stepHash},
+        step_up_hash = coalesce(step_up_hash, ${stepHash}),
         push_token = ${pushToken},
         shell = ${shell},
         remember = ${remember},
@@ -196,7 +202,9 @@ export async function issuePersistentSession(input: {
         idle_expires_at = ${window.idleMs ? new Date(window.idleMs).toISOString() : null},
         absolute_expires_at = ${new Date(window.absoluteMs).toISOString()}
       where id = ${id} and user_id = ${input.userId}
+      returning step_up_hash
     `;
+    if (!stepHash || updated[0]?.step_up_hash !== stepHash) stepSecret = null;
   } else {
     id = `ds_${randomUrlToken(12)}`;
     await sql`
@@ -461,10 +469,12 @@ export async function confirmPersistentBiometric(userId: string, secret: string)
   const hash = await sha256Hex(parsed);
   if (hash !== row.step_up_hash) return { ok: false as const, skipped: false as const };
   const next = randomUrlToken(32);
-  await sql`
+  const rotated = await sql<{ id: string }>`
     update device_sessions set step_up_hash = ${await sha256Hex(next)}
-    where id = ${row.id} and user_id = ${userId}
+    where id = ${row.id} and user_id = ${userId} and step_up_hash = ${hash} and revoked_at is null
+    returning id
   `;
+  if (rotated.length !== 1) return { ok: false as const, skipped: false as const };
   const { writeReauthCookie } = await import("./reauth.server");
   writeReauthCookie(userId);
   return { ok: true as const, skipped: false as const, stepUpSecret: next };
