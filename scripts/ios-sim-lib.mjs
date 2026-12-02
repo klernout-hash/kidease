@@ -26,12 +26,24 @@ export const PROFILES = [
 ];
 
 /** About 5 jobs, 3 simulators booted at a time in each. */
+// One simulator per runner. A hosted macOS runner takes 3 to 7 minutes to boot one iOS 26
+// simulator; with two or three on one runner the later ones booted into a starved machine and
+// never loaded the app (runs 46798075411 and 46803674140). GitHub runs five macOS jobs at a time.
 export const SHARDS = [
-  ["iphone-se", "iphone-16e", "iphone-17e"],
-  ["iphone-17", "iphone-17-pro", "iphone-17-pro-max"],
-  ["iphone-air", "iphone-18-pro", "iphone-18-pro-max"],
-  ["iphone-fold", "ipad-mini", "ipad-air-11"],
-  ["ipad-pro-12-9", "ipad-pro-13"],
+  ["iphone-se"],
+  ["iphone-16e"],
+  ["iphone-17e"],
+  ["iphone-17"],
+  ["iphone-17-pro"],
+  ["iphone-17-pro-max"],
+  ["iphone-air"],
+  ["iphone-18-pro"],
+  ["iphone-18-pro-max"],
+  ["iphone-fold"],
+  ["ipad-mini"],
+  ["ipad-air-11"],
+  ["ipad-pro-12-9"],
+  ["ipad-pro-13"],
 ];
 
 export const DESKS = ["guest", "parent", "daycare", "staff", "admin", "government"];
