@@ -84,10 +84,11 @@ export const Route = createFileRoute("/api/license-docs/$daycareId")({
           const form = await request.formData();
           const file = asUploadPart(form.get("file"));
           if (!file) throw new Error(PRIVATE_DOC_BAD_FILE);
+          const body = await readUploadFile(file);
           const stored = await persistPrivateDoc({
             prefix: R2_LICENSE_PREFIX,
             keyTail: licenseObjectTail(daycareId),
-            body: await readUploadFile(file),
+            body,
             mime: inferPrivateDocMime({ mime: file.type, filename: file.name }),
           });
           const sql = await getSql();
@@ -106,6 +107,15 @@ export const Route = createFileRoute("/api/license-docs/$daycareId")({
                 ? "Admin attached the provincial licence document."
                 : "Provincial licence document uploaded for the KidEase team to review.",
           }).catch(() => undefined);
+          // KidEase reads the expiry date from the file and queues it for review. The centre never
+          // types that date, and the listing keeps its current date until an admin approves.
+          // A failure here never fails the upload: the file is stored, and a reviewer can still enter the date.
+          try {
+            const { recordLicenceUpload } = await import("@/lib/server/licence-document.server");
+            await recordLicenceUpload({ sql, userId, daycareId, storageRef: stored.storageRef, body, mime: stored.mime, filename: file.name });
+          } catch (error) {
+            console.error("[license-docs] licence review row not recorded", error instanceof Error ? error.message : "unknown");
+          }
           return Response.json({ ok: true, mime: stored.mime });
         } catch (err) {
           return fail(err);

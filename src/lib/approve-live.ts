@@ -9,6 +9,7 @@
  */
 
 import { geocode, haversineKm, type LatLng } from "./geo.ts";
+import { licenceCompliance } from "./licence-compliance.ts";
 import { isOperatorLicenseSource, normalizeLicenseStatus } from "./license-status.ts";
 import { normalizeCentreName, normalizeLicenseNumber } from "./listing-identity.ts";
 import { listingStatusFromClaim } from "./listing-status.ts";
@@ -32,6 +33,8 @@ export const VERIFIED_CITY_KM = 40;
 
 export const APPROVAL_CHECK_IDS = [
   "licence",
+  "licence_file",
+  "licence_expiry",
   "screening",
   "canonical_claim",
   "approved_live",
@@ -66,6 +69,8 @@ export type ApprovalCentre = {
   lng?: number | null;
   licenseNumber?: string | null;
   licensePhoto?: string | null;
+  /** YYYY-MM-DD on the listing. Only a KidEase review of the licence document sets it. */
+  licenseExpiry?: string | null;
   licenseStatus?: string | null;
   licenseVerificationSource?: string | null;
   screeningOnFile?: boolean | null;
@@ -451,10 +456,35 @@ function failedIds(checks: ApprovalCheck[]): ApprovalCheckId[] {
   return checks.filter((check) => !check.ok).map((check) => check.id);
 }
 
+/** The licence document itself: on the listing, or on any claim for it. */
+export function licenceFileFact(centre: Pick<ApprovalCentre, "licensePhoto">, claims: readonly ApprovalClaim[] = []): boolean {
+  if ((centre.licensePhoto || "").trim()) return true;
+  return claims.some((claim) => (claim.licensePhoto || "").trim());
+}
+
+/**
+ * The expiry date a reviewer approved from the licence document. It has to be on the
+ * listing and not passed. "Due soon" still passes: the centre is warned on its desk.
+ */
+export function licenceExpiryFact(
+  centre: Pick<ApprovalCentre, "licenseExpiry">,
+  now: Date = new Date(),
+): { ok: boolean; detail: string } {
+  const result = licenceCompliance({ licenseExpiry: centre.licenseExpiry }, now);
+  if (!result.expiry) {
+    return { ok: false, detail: "No approved licence expiry date. Review the licence document under Trust first." };
+  }
+  if (result.state === "expired") {
+    return { ok: false, detail: `Licence expired on ${result.expiry}. The centre uploads its renewed licence.` };
+  }
+  return { ok: true, detail: `Licence expiry date ${result.expiry} approved from the document` };
+}
+
 export function planApproval(
   centre: ApprovalCentre,
   claims: ApprovalClaim[],
   duplicates: ApprovalCentre[] = [],
+  now: Date = new Date(),
 ): {
   ok: boolean;
   health: ApprovalHealth;
@@ -472,6 +502,14 @@ export function planApproval(
   const screeningBypass = qaFixture && !screeningRecorded;
   const screeningOk = screeningRecorded || screeningBypass;
   const chosen = selectCanonicalClaim(claims);
+  // Kyle, Dec 2 2026: a claim is approved only with the licence document on file and an expiry
+  // date a reviewer approved from it. A QA fixture is exempt, like screening, and stays off search.
+  const licenceFile = licenceFileFact(centre, claims);
+  const licenceFileBypass = qaFixture && !licenceFile;
+  const licenceFileOk = licenceFile || licenceFileBypass;
+  const expiry = licenceExpiryFact(centre, now);
+  const licenceExpiryBypass = qaFixture && !expiry.ok;
+  const licenceExpiryOk = expiry.ok || licenceExpiryBypass;
   const point = verifiedSearchPoint(centre);
   const next: ApprovalCentre = {
     ...centre,
@@ -500,12 +538,26 @@ export function planApproval(
   const trustRecorded = publicApprovalEligible(next);
   const trustBypass = qaFixture && !trustRecorded;
   const trustOk = trustRecorded || trustBypass;
-  const qaGateBypass = screeningBypass || trustBypass;
+  const qaGateBypass = screeningBypass || trustBypass || licenceFileBypass || licenceExpiryBypass;
   const blockers: ApprovalCheck[] = [
     {
       id: "licence",
       ok: licenceOk,
       detail: licenceOk ? `Licence number ${number} is on file` : "Licence number is missing",
+    },
+    {
+      id: "licence_file",
+      ok: licenceFileOk,
+      detail: licenceFileBypass
+        ? "QA fixture: a licence document was not required. This centre stays off public search."
+        : licenceFileOk
+          ? "Licence document is on file"
+          : "Licence document is missing. The centre uploads it on its Licence desk.",
+    },
+    {
+      id: "licence_expiry",
+      ok: licenceExpiryOk,
+      detail: licenceExpiryBypass ? "QA fixture: an approved expiry date was not required. This centre stays off public search." : expiry.detail,
     },
     {
       id: "screening",

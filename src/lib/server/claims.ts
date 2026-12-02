@@ -435,6 +435,29 @@ export const verifyClaim = createServerFn({ method: "POST" })
       returning id
     `;
     if (!moved[0]) throw new Error("No pending claim");
+    // A claim cannot be approved without an expiry date a reviewer approved from this document,
+    // so the file goes into the same review list as a Licence desk upload. A failure here
+    // never fails the claim: the reviewer can still open the file from the claim.
+    // Only for a centre nobody has claimed yet: a claim on a claimed centre must never
+    // replace the upload its real owner has waiting for review.
+    try {
+      const unclaimed = await sql<{ id: string }>`
+        select id from daycares where id = ${data.daycareId} and claimed_at is null limit 1
+      `;
+      if (unclaimed[0]) {
+        const { recordLicenceUpload } = await import("@/lib/server/licence-document.server");
+        await recordLicenceUpload({
+          sql,
+          userId: context.userId,
+          daycareId: data.daycareId,
+          storageRef: photo,
+          body: upload.body,
+          mime: upload.mime,
+        });
+      }
+    } catch (error) {
+      console.error("[kidease-claims] claim licence review row not recorded", error instanceof Error ? error.message : "unknown");
+    }
     {
       const { getRequest } = await import("@tanstack/react-start/server");
       const { clientIpFromHeaders } = await import("@/lib/server/turnstile-verify");
@@ -816,7 +839,10 @@ export const updateListing = createServerFn({ method: "POST" })
       : null;
     const hours = (data.hours ?? "").trim();
     const licenseNumber = (data.licenseNumber ?? "").trim().slice(0, 80);
-    const licenseExpiry = (data.licenseExpiry ?? "").trim().slice(0, 10) || null;
+    // The expiry date comes from the uploaded licence document, after a KidEase review.
+    // While uploads are available a date sent here is dropped, so a centre cannot move its own date.
+    const { licenceUploadAvailable } = await import("@/lib/server/licence-document.server");
+    const licenseExpiry = licenceUploadAvailable() ? null : (data.licenseExpiry ?? "").trim().slice(0, 10) || null;
     const licensedCapacity =
       typeof data.licensedCapacity === "number" && data.licensedCapacity > 0
         ? Math.min(400, Math.round(data.licensedCapacity))
@@ -965,6 +991,22 @@ export const updateListing = createServerFn({ method: "POST" })
         update listing_claims set license_photo = ${license}
         where daycare_id = ${data.daycareId} and user_id = ${context.userId}
       `.catch(() => undefined);
+    }
+    if (license && licenseUpload) {
+      // Same as the Licence desk upload: KidEase reads the date and queues the file for review.
+      try {
+        const { recordLicenceUpload } = await import("@/lib/server/licence-document.server");
+        await recordLicenceUpload({
+          sql,
+          userId: context.userId,
+          daycareId: data.daycareId,
+          storageRef: license,
+          body: licenseUpload.body,
+          mime: licenseUpload.mime,
+        });
+      } catch (error) {
+        console.error("[kidease-claims] licence review row not recorded", error instanceof Error ? error.message : "unknown");
+      }
     }
     const { notifySavedListingChange, readListingWatch } =
       await import("@/lib/server/alert-fanout");

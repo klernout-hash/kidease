@@ -601,6 +601,8 @@ async function runCompareSteps(page, steps) {
       if (step.wait) await page.waitForTimeout(Number(step.wait));
       else if (step.click) await page.locator(step.click).first().click({ timeout: 6000 });
       else if (step.fill) await page.locator(step.fill).first().fill(String(step.value ?? ""), { timeout: 6000 });
+      // A file from the repo (step.file is relative to the repo root) into a file input.
+      else if (step.upload) await page.locator(step.upload).first().setInputFiles(join(root, String(step.file || "")), { timeout: 6000 });
       else if (step.press) await page.locator(step.press).first().press(step.key || "Enter", { timeout: 6000 });
     } catch (err) {
       errors.push(`${JSON.stringify(step).slice(0, 80)}: ${String(err?.message || err).split("\n")[0].slice(0, 120)}`);
