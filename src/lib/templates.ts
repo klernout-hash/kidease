@@ -40,24 +40,30 @@ type RequestCopy = {
   note?: string | null;
 };
 
+/** "Leo (2 yr 3 mo)", or just "Leo" when the age is not known. Never empty brackets. */
+function childWithAge(p: Pick<RequestCopy, "childName" | "age">) {
+  const age = String(p.age || "").trim();
+  return age ? `${p.childName} (${age})` : p.childName;
+}
+
 export function pushNewRequest(p: RequestCopy, locale: Locale) {
   if (locale === "fr") {
     return {
       title: "Nouvelle demande de place",
-      body: `${p.parentName} a demandé une place pour ${p.childName} (${p.age}). Touchez pour voir et répondre.`,
+      body: `${p.parentName} a demandé une place pour ${childWithAge(p)}. Touchez pour voir et répondre.`,
     };
   }
   return {
     title: "New Spot Request",
-    body: `${p.parentName} requested a spot for ${p.childName} (${p.age}). Tap to view and respond.`,
+    body: `${p.parentName} requested a spot for ${childWithAge(p)}. Tap to view and respond.`,
   };
 }
 
 export function emailSubjectNewRequest(p: RequestCopy, locale: Locale) {
   if (locale === "fr") {
-    return `Nouvelle demande de place – ${p.childName} (${p.age}) de ${p.parentName}`;
+    return `Nouvelle demande de place – ${childWithAge(p)} de ${p.parentName}`;
   }
-  return `New Spot Request – ${p.childName} (${p.age}) from ${p.parentName}`;
+  return `New Spot Request – ${childWithAge(p)} from ${p.parentName}`;
 }
 
 export function emailBodyNewRequest(p: RequestCopy, locale: Locale) {
@@ -105,12 +111,12 @@ export function emailBodyNewRequest(p: RequestCopy, locale: Locale) {
 export function systemRequestMessage(p: RequestCopy, locale: Locale) {
   if (locale === "fr") {
     return [
-      `${p.parentName} a demandé une place pour ${p.childName} (${p.age}).`,
+      `${p.parentName} a demandé une place pour ${childWithAge(p)}.`,
       `Date de début : ${p.start} | Horaire : ${p.schedule}`,
     ].join("\n");
   }
   return [
-    `${p.parentName} requested a spot for ${p.childName} (${p.age}).`,
+    `${p.parentName} requested a spot for ${childWithAge(p)}.`,
     `Start date: ${p.start} | Schedule: ${p.schedule}`,
   ].join("\n");
 }

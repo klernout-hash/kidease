@@ -140,6 +140,43 @@ export function inboxStatusLine(input: {
   return null;
 }
 
+export type ThreadStatusKey = InboxStatusKey | "inboxTourConfirmedBanner" | "tourDeclined";
+
+/**
+ * The one quiet line at the top of a thread: where the request stands, and
+ * the visit time when exactly one time is on record. Several offered times
+ * are not a confirmed time, so none is shown. Null when the record has no
+ * state this line can name (the caller keeps its own badge for those).
+ */
+export function threadStatusSummary(input: {
+  status?: string | null;
+  tourStatus?: string | null;
+  preferredTimes?: ReadonlyArray<{ date: string; time: string }> | null;
+}): { key: ThreadStatusKey; dot: "ok" | "wait" | "closed"; tour: boolean; slot: { date: string; time: string } | null } | null {
+  const line = inboxStatusLine(input);
+  const tourStatus = String(input.tourStatus || "").toLowerCase();
+  if (!line) {
+    return tourStatus === "declined" ? { key: "tourDeclined", dot: "closed", tour: true, slot: null } : null;
+  }
+  const tour = line.key === "inboxStatusTourBooked" || line.key === "inboxStatusTourRequested";
+  const times = input.preferredTimes ?? [];
+  const only = times.length === 1 ? times[0] : undefined;
+  const slot = tour && only && only.date && only.time ? { date: only.date, time: only.time } : null;
+  const key: ThreadStatusKey = line.key === "inboxStatusTourBooked" && tourStatus === "accepted" ? "inboxTourConfirmedBanner" : line.key;
+  return { key, dot: line.dot, tour, slot };
+}
+
+/**
+ * A request note as it was stored can carry empty brackets ("for Leo ().") or a
+ * raw pipe between facts. Show it clean; the stored row is left alone.
+ */
+export function systemNoteText(body: string): string {
+  return String(body || "")
+    .replace(/[ \t]*\(\s*\)/g, "")
+    .replace(/[ \t]*\|[ \t]*/g, " · ")
+    .trim();
+}
+
 /** A message or enquiry is not a confirmed spot. Enrolled only when the record says so. */
 export function inboxRelationshipKey(input: {
   status?: string | null;

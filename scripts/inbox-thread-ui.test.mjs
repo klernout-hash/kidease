@@ -10,6 +10,8 @@ import {
   messageFilterCopyKey,
   readByNames,
   rowTitle,
+  systemNoteText,
+  threadStatusSummary,
   withYouPrefix,
 } from "../src/lib/inbox-thread-ui.ts";
 
@@ -97,4 +99,67 @@ test("parent thread labels use each participant name once", () => {
   assert.equal(rowTitle({ viewerIsParent: true, memberNames: "Sam, Sam, SAM, Lou" }), "Sam, Lou");
   assert.equal(rowTitle({ viewerIsParent: true, memberNames: " ", centreName: "Little Learners" }), "Little Learners");
   assert.doesNotMatch(src("src/lib/server/conversation-state.ts"), /message_push_state|phoneAlerts/);
+});
+
+test("the thread status line names the request state and only a time that is on record", () => {
+  const one = [{ date: "2026-12-03", time: "10:00" }];
+  const three = [...one, { date: "2026-12-04", time: "14:00" }, { date: "2026-12-05", time: "09:00" }];
+  assert.deepEqual(threadStatusSummary({ tourStatus: "accepted", preferredTimes: one }), {
+    key: "inboxTourConfirmedBanner",
+    dot: "ok",
+    tour: true,
+    slot: { date: "2026-12-03", time: "10:00" },
+  });
+  // Several offered times are not a confirmed time: no time is shown.
+  assert.equal(threadStatusSummary({ tourStatus: "accepted", preferredTimes: three })?.slot, null);
+  assert.equal(threadStatusSummary({ tourStatus: "pending", preferredTimes: three })?.slot, null);
+  assert.deepEqual(threadStatusSummary({ tourStatus: "pending", preferredTimes: one }), {
+    key: "inboxStatusTourRequested",
+    dot: "wait",
+    tour: true,
+    slot: { date: "2026-12-03", time: "10:00" },
+  });
+  // Every outcome a parent waits on has its own wording: yes, no, waitlist.
+  assert.equal(threadStatusSummary({ status: "accepted", tourStatus: "accepted" })?.key, "inboxStatusEnrolled");
+  assert.equal(threadStatusSummary({ status: "waitlist" })?.key, "inboxStatusWaitlist");
+  assert.equal(threadStatusSummary({ status: "requested" })?.key, "inboxStatusRequestPending");
+  assert.deepEqual(threadStatusSummary({ tourStatus: "declined", preferredTimes: one }), {
+    key: "tourDeclined",
+    dot: "closed",
+    tour: true,
+    slot: null,
+  });
+  // A booking line never borrows the tour's time.
+  assert.equal(threadStatusSummary({ status: "waitlist", tourStatus: "pending", preferredTimes: one })?.slot, null);
+  // No record, no line. Lost and no-show keep the pipeline badge on the page.
+  assert.equal(threadStatusSummary({}), null);
+  assert.equal(threadStatusSummary({ tourStatus: "lost" }), null);
+  const page = src("src/routes/inbox.$id.tsx");
+  assert.match(page, /<ThreadStatusLine/);
+  assert.match(page, /<PipelineBadge/);
+  assert.match(src("src/components/centre-inbox.tsx"), /<ThreadStatusLine/);
+  for (const lang of ["src/lib/copy-en.ts", "src/lib/copy-fr.ts"]) {
+    for (const key of ["inboxTourConfirmedBanner", "inboxShowTour", "tourDeclined", "inboxStatusTourRequested", "inboxStatusWaitlist"]) {
+      assert.match(src(lang), new RegExp(`\\b${key}:`), `${lang} ${key}`);
+    }
+  }
+});
+
+test("a request note is a quiet centred line with no empty brackets or raw pipes", () => {
+  assert.equal(
+    systemNoteText("A parent requested a spot for child ().\nStart date: October 1, 2026 | Schedule: Full-time"),
+    "A parent requested a spot for child.\nStart date: October 1, 2026 · Schedule: Full-time",
+  );
+  assert.equal(systemNoteText("Sam requested a spot for Leo (2 yr 3 mo)."), "Sam requested a spot for Leo (2 yr 3 mo).");
+  assert.equal(systemNoteText(""), "");
+  const chrome = src("src/components/thread-chrome.tsx");
+  assert.match(chrome, /m\.kind === "system" \?[\s\S]{0,400}data-ke="thread-system-note"/);
+  // A system note never joins a run of bubbles and is never "mine".
+  assert.match(chrome, /m\.kind === "chat" \|\| m\.kind === "notify" \? m\.sender : `note-/);
+  assert.match(chrome, /m\.kind !== "system" &&/);
+  // New notes are written without the empty brackets in the first place.
+  const templates = src("src/lib/templates.ts");
+  assert.doesNotMatch(templates, /\(\$\{p\.age\}\)/);
+  assert.match(templates, /return age \? `\$\{p\.childName\} \(\$\{age\}\)` : p\.childName;/);
+  assert.ok((templates.match(/\$\{childWithAge\(p\)\}/g) || []).length >= 6);
 });

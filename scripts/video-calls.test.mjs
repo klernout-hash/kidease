@@ -69,14 +69,17 @@ test("server enforces matched pairs on every call path", () => {
 
 // ---------- headers on both desks ----------
 
-test("parent and daycare thread headers both carry Call, Video, Block, and Report", () => {
+test("parent and daycare thread headers both carry Call and Video; Report and Block are in Details", () => {
   const actions = src("src/components/thread-call-actions.tsx");
   assert.match(actions, /export function ThreadHeaderActions/);
-  assert.match(actions, /<SafetyReportButton[^>]*variant="icon"/);
-  assert.match(actions, /<BlockMessagesButton[^>]*variant="icon"/);
   assert.match(actions, /data-ke="thread-header-actions"/);
+  // The header is back, people, Details. Report and Block are not in it...
+  assert.doesNotMatch(actions, /SafetyReportButton|BlockMessagesButton/);
   for (const file of ["src/routes/inbox.$id.tsx", "src/components/centre-inbox.tsx"]) {
     const s = src(file);
+    // ...they are in the Details sheet of every thread, on both desks.
+    assert.match(s, /data-ke="inbox-safety"[\s\S]{0,400}<SafetyReportButton target="thread"/, file);
+    assert.match(s, /data-ke="inbox-safety"[\s\S]{0,500}<BlockMessagesButton/, file);
     assert.match(s, /actions=\{[\s\S]{0,200}<ThreadHeaderActions/, file);
     assert.match(s, /matched=\{callsMatched\}/, file);
     assert.match(s, /<ThreadCallLockedNote/, file);

@@ -10,7 +10,7 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { BlockMessagesButton, SafetyReportButton, useThreadBlocked } from "@/components/safety-actions";
 import { SupportDeskBar, SupportDeskChat } from "@/components/support-desk-panel";
-import { ThreadComposer, ThreadHeader, ThreadTranscript } from "@/components/thread-chrome";
+import { ThreadComposer, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
 import { Button } from "@/components/ui/button";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -330,7 +330,6 @@ export function CentreInboxDesk({
 
   const emptyAll = items !== null && items.length === 0;
   const emptyFilter = items !== null && items.length > 0 && visible.length === 0;
-  const confirmedTour = tour?.status === "accepted";
 
   const listPane = (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto border-border lg:border-r">
@@ -493,7 +492,6 @@ export function CentreInboxDesk({
                   voiceReady={voiceReady}
                   videoReady={Boolean(videoSurface)}
                   matched={callsMatched}
-                  blockSide="family"
                 />
               )
             }
@@ -548,14 +546,23 @@ export function CentreInboxDesk({
               {t("inboxOlderSearch").replace("{count}", String(olderHits))}
             </p>
           ) : null}
-          {confirmedTour ? (
-            <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-ok/10 px-3 py-2 text-sm text-ok">
-              <span className="font-medium">{t("inboxTourConfirmedBanner")}</span>
-              <Link to="/provider" search={{ desk: "tours" }} className="underline">
+          <ThreadStatusLine
+            status={selected.status}
+            tourStatus={tour?.status ?? selected.tourStatus}
+            preferredTimes={tour?.preferredTimes}
+            tourLink={
+              <Link
+                to="/provider"
+                search={{ desk: "tours" }}
+                className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
+                data-ke="thread-status-open"
+              >
                 {t("inboxShowTour")}
               </Link>
-            </div>
-          ) : null}
+            }
+            onOpen={() => setDetailOpen(true)}
+            openDocked="lg"
+          />
           <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
             {threadFailure === selected.id ? (
               <div role="alert">
