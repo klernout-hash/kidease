@@ -11,14 +11,19 @@ import { PGlite } from "@electric-sql/pglite";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const stateKey = "__curriculumPhotoAuthorizationTest";
 const prefix = "curriculum-photo-fixture:";
-// centre-access's unrelated imports lead into billing. Keep its three real
-// membership-query functions verbatim while excluding that out-of-scope graph.
+// centre-access's unrelated imports lead into billing. Keep its real membership
+// and children-grant functions verbatim while excluding that out-of-scope graph.
 const centreSource = readFileSync(join(root, "src/lib/server/centre-access.ts"), "utf8");
-const membershipSource = centreSource.slice(
-  centreSource.indexOf("export async function listOwnedDaycareIds("),
-  centreSource.indexOf("export async function loadCentreRole("),
-);
+const between = (start, end) => centreSource.slice(centreSource.indexOf(start), centreSource.indexOf(end));
+const membershipSource = [
+  'import { decideStaffArea } from "@/lib/staff-permissions";',
+  between("export async function listOwnedDaycareIds(", "export async function loadCentreRole("),
+  between("export async function childFileDaycareIds(", "export async function explainBillsList("),
+  between("export async function listMemberGrants(", "async function centreActor("),
+].join("\n");
 assert.match(membershipSource, /export async function listAccessibleDaycareIds/);
+assert.match(membershipSource, /export async function childrenGrantAt/);
+assert.match(membershipSource, /export function childrenGrantHeldSql/);
 const virtual = {
   serverFn: `
     export function createServerFn() {
@@ -85,7 +90,10 @@ const { attachCurriculumPhoto, viewCurriculumPhoto } = await import("../src/lib/
 const pg = new PGlite();
 await pg.exec(`
   create table provider_daycares (user_id text, daycare_id text);
-  create table centre_members (user_id text, daycare_id text, status text, role text);
+  create table centre_members (
+    user_id text, daycare_id text, status text, role text,
+    permission_preset text, permissions jsonb
+  );
   create table children (id text primary key, user_id text, name text);
   create table bookings (
     id text primary key, child_id text, daycare_id text, user_id text,
@@ -141,9 +149,9 @@ beforeEach(async () => {
     truncate provider_daycares, centre_members, children, bookings, learning_stories, curriculum_story_meta;
     insert into provider_daycares values ('owner-a', 'centre-a'), ('owner-b', 'centre-b');
     insert into centre_members values
-      ('staff-a', 'centre-a', 'active', 'staff'),
-      ('staff-b', 'centre-b', 'active', 'staff'),
-      ('revoked-staff', 'centre-a', 'revoked', 'staff');
+      ('staff-a', 'centre-a', 'active', 'staff', 'custom', '{"children":"edit"}'::jsonb),
+      ('staff-b', 'centre-b', 'active', 'staff', 'custom', '{"children":"edit"}'::jsonb),
+      ('revoked-staff', 'centre-a', 'revoked', 'staff', 'custom', '{"children":"edit"}'::jsonb);
     insert into children values
       ('child-a', 'parent-a', 'Synthetic A'),
       ('child-b', 'parent-b', 'Synthetic B'),

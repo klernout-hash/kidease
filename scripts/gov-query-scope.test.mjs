@@ -53,6 +53,7 @@ const virtual = {
   centreAccess: `
     const unused = () => { throw new Error("Private centre lookup is not part of government reads"); };
     export { unused as listAccessibleDaycareIds, unused as listOwnerOrManagerDaycareIds, unused as daycareIdsForArea };
+    export { unused as childFileDaycareIds, unused as childrenGrantAt, unused as childrenGrantHeldSql };
   `,
   roles: `export const requireAdmin = () => { throw new Error("Government reads must not invoke admin access"); };`,
 };
