@@ -62,6 +62,10 @@ export const authMiddleware = createMiddleware({ type: "function" })
     // FEATURE_MFA_ALL_DESKS (off by default): owner, staff and admin sessions need the second factor.
     const { enforceDeskSecondFactor } = await import("@/lib/server/desk-mfa.server");
     await enforceDeskSecondFactor(userId);
+    // Markets: an account that belongs to another market stops here. A no-op
+    // (no query) while only Canada is switched on, which is every deployment today.
+    const { enforceAccountMarket } = await import("@/lib/server/market-guard.server");
+    await enforceAccountMarket(userId);
     return next({ context: { userId } });
   });
 

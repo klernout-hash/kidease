@@ -3,11 +3,12 @@
 KidEase is one app. A market is a country KidEase serves. Canada is live.
 India is a closed draft behind `FEATURE_JURISDICTION_IN` (default **off**).
 
-This change adds the registry and the rules only. It adds no page, no route,
-no database change and no legal text. No existing code reads these files, so
-nothing changes for Canada.
+So far this is the registry, the rules and the server guard. There is no page,
+no route, no database change and no legal text. With India off the guard
+returns at its first line, so nothing changes for Canada.
 
-Code: `src/lib/jurisdictions/`. Tests: `scripts/jurisdictions.test.mjs`.
+Code: `src/lib/jurisdictions/` and `src/lib/server/market-guard.server.ts`.
+Tests: `scripts/jurisdictions.test.mjs`, `scripts/jurisdictions-guard.test.mjs`.
 
 ## One registry
 
@@ -115,12 +116,51 @@ rows and the admin control come in a later change.
 
 Payments are not a blocker. The pilot has no checkout on purpose.
 
+## Server guard
+
+`guard.ts` holds one function, `guardMarketRequest()`. It answers "may this
+request go ahead?" from facts the server holds: the surface (a constant in the
+calling code), the account's market on file, a choice an adult confirmed, the
+action, and the pause state. It asks `resolveServiceMarket()`, then
+`marketAllows()`, then one more rule: on a gated market a tour request or a
+centre's reply needs a market an adult confirmed. A guest who is only looking
+can read listings and nothing else.
+
+| Answer                                                        | Status |
+| ------------------------------------------------------------- | ------ |
+| Market unknown or switched off; city not served               | 404    |
+| The other market's account; action off; market not confirmed  | 403    |
+| Flow paused                                                   | 503    |
+
+`src/lib/server/market-guard.server.ts` applies it in two places:
+
+- `enforceAccountMarket(userId)` runs inside `authMiddleware`, so every
+  existing private server function is a Canadian function. An account that
+  belongs to another market stops there, before any Canadian record is read.
+- `blockOtherMarketOnPrivateHttp()` does the same for the private HTTP APIs
+  that are not server functions (documents, invoices, admin). It runs in
+  `marketHttpIsolation` in `src/start.ts`, after the government check.
+
+Both ask the switch first. While no gated market's env switch is on, that is
+one env read (`gatedEnvSwitchOn()`): no remote flag value, no session read, no
+query, no refusal. That is every deployment today.
+
+Nothing in the guard reads the URL, a cookie, a header, the IP country or a
+device setting. The caller's own sign-in code step (`secondFactorMiddleware`)
+belongs to no market and is not guarded.
+
+No account can hold another market yet. `storedAccountMarket()` returns "none"
+until India's own tables exist, so with India on in staging every account is
+still a Canadian account. The refusal of an India account is tested with a
+stand-in store.
+
 ## Not in this change
 
 - Any page or route (`/in`), sign-up step, or language pack wiring.
 - Database tables for account markets, India centres, tour requests, provider
   verification or pause rows.
-- The server guard that applies these rules to real requests.
+- India's own server functions. They will name their surface (`"IN"`) and
+  their action, and call the same guard.
 - Legal pages. Counsel supplies that text.
 
 ## Add a market

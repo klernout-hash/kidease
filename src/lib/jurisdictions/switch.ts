@@ -10,7 +10,7 @@
  * Nothing a visitor controls is read here: no URL, cookie, header, IP or
  * device setting. A browser has no env, so the answer there is always off.
  */
-import { describeFeatureFlag, envMap, type EnvMap } from "../flags.ts";
+import { describeFeatureFlag, envFlagOn, envMap, type EnvMap } from "../flags.ts";
 import { launchBlockers } from "./launch.ts";
 import { countryCode, getMarket } from "./registry.ts";
 import { COUNTRY_CODES, type CountryCode } from "./types.ts";
@@ -69,4 +69,19 @@ export function marketOn(code: unknown, env?: EnvMap, options?: MarketSwitchOpti
 /** Canada plus every gated market that is switched on. */
 export function availableMarkets(env?: EnvMap, options?: MarketSwitchOptions): CountryCode[] {
   return COUNTRY_CODES.filter((code) => marketOn(code, env, options));
+}
+
+/**
+ * Rule 1 on its own: is any gated market's env switch set on? Reads the env
+ * and nothing else: no remote value, no kill list, no refresh. False means
+ * every gated market is off for certain, because nothing else can turn one on.
+ * The server guard asks this first, so a deployment with India off does no
+ * extra work at all.
+ */
+export function gatedEnvSwitchOn(env?: EnvMap): boolean {
+  const mapped = envMap(env);
+  return COUNTRY_CODES.some((code) => {
+    const key = getMarket(code).switch;
+    return key !== null && envFlagOn(mapped[key]);
+  });
 }
