@@ -10,6 +10,9 @@ import {
   messageDayLabel,
   participantInitials,
   readByNames,
+  systemNoteText,
+  threadSlotLabel,
+  threadStatusSummary,
   type InboxRead,
 } from "@/lib/inbox-thread-ui";
 import {
@@ -179,10 +182,10 @@ export function ThreadTranscript({
     [
       ...visible.map((m) => ({
         ...m,
-        // Status notes and call notes break a run of bubbles.
-        sender: m.kind === "chat" || m.kind === "notify" || m.kind === "system" ? m.sender : `note-${m.id}`,
+        // Status notes, request notes and call notes break a run of bubbles.
+        sender: m.kind === "chat" || m.kind === "notify" ? m.sender : `note-${m.id}`,
         realSender: m.sender,
-        mine: m.kind !== "status" && m.kind !== "video_call" && mineOf(viewerRole, m.sender),
+        mine: m.kind !== "status" && m.kind !== "system" && m.kind !== "video_call" && mineOf(viewerRole, m.sender),
         pendingState: null as PendingMessage["state"] | null,
       })),
       ...pending.map((p) => ({
@@ -243,6 +246,14 @@ export function ThreadTranscript({
               </p>
             ) : m.kind === "status" ? (
               <p className="mx-auto max-w-md rounded-full bg-surface-2 px-3 py-1 text-center text-xs text-muted">{m.body}</p>
+            ) : m.kind === "system" ? (
+              // A request note is the app speaking, not the centre: a quiet centred line, never a bubble.
+              <p
+                className="mx-auto max-w-md whitespace-pre-line px-3 py-1 text-center text-xs leading-relaxed text-muted"
+                data-ke="thread-system-note"
+              >
+                {systemNoteText(m.body)}
+              </p>
             ) : (
               <div className={cn("flex max-w-[85%] items-end gap-2", mine ? "self-end flex-row-reverse" : "self-start")}>
                 {mine ? null : m.groupEnd ? (
@@ -313,6 +324,64 @@ export function ThreadTranscript({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The quiet line under the header: where the request stands, the visit time when
+ * one is on record, and a way to open it. Renders nothing when the record has
+ * no state this line can name.
+ */
+export function ThreadStatusLine({
+  status,
+  tourStatus,
+  preferredTimes,
+  onOpen,
+  openDocked,
+  tourLink,
+}: {
+  status?: string | null;
+  tourStatus?: string | null;
+  preferredTimes?: ReadonlyArray<{ date: string; time: string }> | null;
+  /** Opens the details sheet. */
+  onOpen?: () => void;
+  /** Width from which the details are already on screen, so the opener hides. */
+  openDocked?: "900" | "xl";
+  /** A link to the tour, used instead of the opener for a tour line. */
+  tourLink?: ReactNode;
+}) {
+  const { t, locale } = useCopy();
+  const summary = threadStatusSummary({ status, tourStatus, preferredTimes });
+  if (!summary) return null;
+  const when = summary.slot ? threadSlotLabel(summary.slot, locale) : "";
+  const openClass =
+    "inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation";
+  // No separator before the opener: when the row wraps on a narrow phone the
+  // opener sits alone on the second line, with no stray dot in front of it.
+  return (
+    <div
+      className="flex flex-wrap items-center justify-center gap-x-2 px-4 pt-1 text-center text-xs text-muted"
+      data-ke="thread-status-line"
+      data-status={summary.key}
+      data-tone={summary.dot}
+    >
+      <span>
+        <span className={cn("font-semibold", summary.dot === "ok" ? "text-ok" : "text-fg")}>{t(summary.key)}</span>
+        {when ? <span data-ke="thread-status-when">{` · ${when}`}</span> : null}
+      </span>
+      {summary.tour && tourLink ? (
+        tourLink
+      ) : onOpen ? (
+        <button
+          type="button"
+          className={cn(openClass, openDocked === "900" ? "min-[900px]:hidden" : openDocked === "xl" ? "xl:hidden" : "")}
+          data-ke="thread-status-open"
+          onClick={onOpen}
+        >
+          {summary.tour ? t("inboxShowTour") : t("inboxDetail")}
+        </button>
+      ) : null}
+    </div>
   );
 }
 

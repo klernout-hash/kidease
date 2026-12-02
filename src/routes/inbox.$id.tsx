@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { ConversationDetailsBody } from "@/components/conversation-details";
-import { ThreadComposer, ThreadHeader, ThreadTranscript } from "@/components/thread-chrome";
+import { ThreadComposer, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
 import { BlockMessagesButton, SafetyReportButton, useThreadBlocked } from "@/components/safety-actions";
 import { blockDialogText, safetyText } from "@/lib/safety";
 import { RedirectToSignIn } from "@/lib/auth/gates";
@@ -24,7 +24,7 @@ import { sendConnectedMessage } from "@/lib/server/inbox";
 import { getConversationDetails, setConversationUserState } from "@/lib/server/conversation-state";
 import type { ConversationDetails } from "@/lib/inbox-thread-ui";
 import { useViewerTimeZone } from "@/lib/time-zone-sync";
-import { formatStayDate, rowTitle } from "@/lib/inbox-thread-ui";
+import { formatStayDate, rowTitle, threadStatusSummary } from "@/lib/inbox-thread-ui";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
 import { draftInboxReply } from "@/lib/server/reply-drafts";
 import { AI_FLAGS } from "@/lib/ai/flags";
@@ -415,7 +415,6 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
                 voiceReady={voiceReady}
                 videoReady={Boolean(videoSurface)}
                 matched={callsMatched}
-                blockSide={isParent ? "daycare" : "family"}
               />
             }
           />
@@ -426,15 +425,26 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             </Link>
           </div>
         )}
+        {tours[0] || booking ? (
+          threadStatusSummary({ status: booking?.status, tourStatus: tours[0]?.status }) ? (
+            <ThreadStatusLine
+              status={booking?.status}
+              tourStatus={tours[0]?.status}
+              preferredTimes={tours[0]?.preferredTimes}
+              onOpen={() => setDetailOpen(true)}
+              openDocked="900"
+            />
+          ) : (
+            // Lost, expired and no-show keep the pipeline badge: the status line has no wording for them.
+            <div className="flex justify-center px-4 pt-2">
+              <PipelineBadge tourStatus={tours[0]?.status} bookingStatus={booking?.status ?? null} />
+            </div>
+          )
+        ) : null}
         {loadState === "ready" && parentNextKey ? (
-          <p className="px-4 pt-3 text-sm font-medium text-primary" data-ke="inbox-thread-next">
+          <p className="px-4 pt-1 text-center text-sm font-medium text-primary" data-ke="inbox-thread-next">
             {t(parentNextKey)}
           </p>
-        ) : null}
-        {tours[0] || booking ? (
-          <div className="px-4 pt-2">
-            <PipelineBadge tourStatus={tours[0]?.status} bookingStatus={booking?.status ?? null} />
-          </div>
         ) : null}
         <div className="ph-no-capture min-h-0 flex-1 overflow-y-auto px-3 py-3">
           {loadState === "loading" ? <p className="text-sm text-muted">{t("loading")}</p> : null}

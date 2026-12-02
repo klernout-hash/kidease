@@ -93,6 +93,8 @@ test("Android fixes stay wired", () => {
   assert.match(read("src/lib/native.ts"), /style: dark \? Style\.Dark : Style\.Light/);
   assert.match(read("capacitor.config.ts"), /StatusBar: \{[\s\S]*?style: "LIGHT"/);
   assert.match(read("android/app/src/main/res/values/styles.xml"), /<item name="android:windowLightStatusBar">true<\/item>/);
+  // System dark mode must not put a dark window behind the dark status icons (Android 15 edge-to-edge).
+  assert.match(read("android/app/src/main/res/values/styles.xml"), /<item name="android:windowBackground">#F6F8FD<\/item>/);
   // 2. The tab bar hides while typing with the keyboard up (Android resize too).
   const keyboard = read("src/components/keyboard-inset.tsx");
   assert.match(keyboard, /markKeyboard\(nativeOpen \|\| \(typing\(\) && \(gap > 120 \|\| baseline\.height - now > 150\)\)\)/);
