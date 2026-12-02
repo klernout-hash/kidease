@@ -166,8 +166,8 @@ function LicenceFlags({
 }
 
 /**
- * Centres by name whose licence on the KidEase listing is expired, suspended, revoked or due within 60 days.
- * A centre stays on this list after it leaves KidEase search, so the desk can still track it.
+ * Centres by name whose licence on the KidEase listing is expired, suspended, revoked or due within 2 months.
+ * An expired, suspended or revoked centre is off the public site. It stays on this list so the desk can track it.
  */
 function GovLicenceCompliance({
   report,
@@ -182,7 +182,7 @@ function GovLicenceCompliance({
   const all = report?.rows ?? [];
   const rows = needle ? all.filter((row) => `${row.name} ${row.city} ${row.slug} ${row.licenseNumber || ""}`.toLowerCase().includes(needle)) : all;
   const counts = report?.counts;
-  const nonCompliant = counts ? counts.revoked + counts.suspended + counts.past_grace + counts.expired : 0;
+  const notLive = counts ? counts.revoked + counts.suspended + counts.expired : 0;
   const headers = [
     copy.complianceColCentre,
     copy.complianceColCity,
@@ -202,8 +202,8 @@ function GovLicenceCompliance({
       ) : (
         <>
           <dl className="mt-4 grid max-w-2xl gap-3 sm:grid-cols-2">
-            <Kpi label={copy.complianceNonCompliant} value={number(nonCompliant)} />
-            <Kpi label={copy.complianceDueSoon} value={number(report.counts.due_soon)} />
+            <Kpi label={copy.complianceNonCompliant} value={number(notLive)} />
+            <Kpi label={copy.complianceDueSoon} value={number(report.counts.due_soon + report.counts.final_days)} />
           </dl>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted" data-ke="gov-compliance-coverage">
             {copy.complianceCoverage.replace("{dated}", number(report.datesOnFile)).replace("{listings}", number(report.listings))}
@@ -232,7 +232,7 @@ function GovLicenceCompliance({
                         <td className="px-3 py-2 tabular-nums">{row.licenseNumber || copy.complianceNone}</td>
                         <td className="px-3 py-2">{licenceStateLabel(row.state, locale)}</td>
                         <td className="px-3 py-2 tabular-nums">{row.expiry || copy.complianceNone}</td>
-                        <td className="px-3 py-2 tabular-nums">{row.graceEndsOn || ""}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.offLiveOn || ""}</td>
                         <td className="px-3 py-2">{row.live ? copy.complianceYes : copy.complianceNo}</td>
                       </tr>
                     ))}
@@ -249,7 +249,7 @@ function GovLicenceCompliance({
                   row.licenseNumber || "",
                   licenceStateLabel(row.state, locale),
                   row.expiry || "",
-                  row.graceEndsOn || "",
+                  row.offLiveOn || "",
                   row.live ? copy.complianceYes : copy.complianceNo,
                 ])}
               />

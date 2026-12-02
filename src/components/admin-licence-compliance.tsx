@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  LICENCE_GRACE_MONTHS,
+  LICENCE_COUNTDOWN_DAYS,
+  LICENCE_WARN_MONTHS,
   licenceStateLabel,
   type LicenceComplianceCounts,
   type LicenceComplianceReport,
@@ -11,28 +12,28 @@ import { listLicenceCompliance } from "@/lib/server/licence-compliance";
 
 type Filter = "all" | keyof LicenceComplianceCounts;
 
-const FILTERS: Array<{ id: keyof LicenceComplianceCounts; label: string; tone: "bad" | "warn" | "plain" }> = [
-  { id: "revoked", label: "Revoked", tone: "bad" },
-  { id: "suspended", label: "Suspended", tone: "bad" },
-  { id: "past_grace", label: "Expired, renewal period over", tone: "bad" },
-  { id: "expired", label: "Expired, in renewal period", tone: "bad" },
-  { id: "due_soon", label: "Due within 60 days", tone: "warn" },
-  { id: "no_date", label: "No expiry date (claimed)", tone: "plain" },
+const FILTERS: Array<{ id: keyof LicenceComplianceCounts; label: string }> = [
+  { id: "revoked", label: "Revoked" },
+  { id: "suspended", label: "Suspended" },
+  { id: "expired", label: "Expired, not live" },
+  { id: "final_days", label: "Expires within 14 days" },
+  { id: "due_soon", label: "Expires within 2 months" },
+  { id: "no_date", label: "No expiry date (claimed)" },
 ];
 
 const STATE_CLASS: Record<LicenceComplianceState, string> = {
   revoked: "bg-danger/10 text-danger",
   suspended: "bg-danger/10 text-danger",
-  past_grace: "bg-danger/10 text-danger",
   expired: "bg-danger/10 text-danger",
+  final_days: "bg-danger/10 text-danger",
   due_soon: "bg-warn/15 text-warn",
   no_date: "bg-surface-2 text-muted",
   ok: "bg-ok/15 text-ok",
 };
 
 /**
- * Admin > Trust: centres whose licence on file is expired, suspended, revoked or due soon,
- * and claimed centres with no expiry date. Read only. Nothing here removes a listing.
+ * Admin > Trust: centres whose licence on file is expired, suspended, revoked or due within 2 months,
+ * and claimed centres with no expiry date. Read only: the rule itself lives in licence-compliance.ts.
  */
 export function AdminLicenceCompliance() {
   const [report, setReport] = useState<LicenceComplianceReport | null>(null);
@@ -59,7 +60,7 @@ export function AdminLicenceCompliance() {
   }, [report, filter]);
 
   const unavailable = failed || report?.available === false;
-  const nonCompliant = report ? report.counts.revoked + report.counts.suspended + report.counts.past_grace + report.counts.expired : 0;
+  const notLive = report ? report.counts.revoked + report.counts.suspended + report.counts.expired : 0;
 
   return (
     <section data-ke="admin-licence-compliance" aria-labelledby="admin-licence-compliance-title">
@@ -67,9 +68,10 @@ export function AdminLicenceCompliance() {
         Licence compliance
       </h2>
       <p className="mt-1 max-w-3xl text-sm text-muted">
-        Centres whose licence on file is expired, suspended, revoked or due within 60 days, and claimed centres with no expiry date. The dates are the
-        ones saved on the KidEase listing, not a live provincial record. A centre has {LICENCE_GRACE_MONTHS} months after the date on file to upload a
-        renewed licence. This list does not remove any listing, and parents are never shown an expired label.
+        A listing comes off the public site the day after the licence date on file, and at once when a reviewer marks the licence suspended or revoked.
+        The centre is warned on its desk from {LICENCE_WARN_MONTHS} months before, with a daily countdown for the last {LICENCE_COUNTDOWN_DAYS} days. The
+        dates are the ones saved on the KidEase listing, not a live provincial record. Parents are never shown an expired label. Claimed centres with no
+        expiry date are listed so they can be followed up; they are not removed.
       </p>
 
       {unavailable ? (
@@ -83,7 +85,7 @@ export function AdminLicenceCompliance() {
       ) : (
         <>
           <p className="mt-3 text-sm" data-ke="admin-licence-compliance-coverage">
-            <span className="font-semibold tabular-nums">{nonCompliant.toLocaleString("en-CA")}</span> non-compliant today. An expiry date is on file for{" "}
+            <span className="font-semibold tabular-nums">{notLive.toLocaleString("en-CA")}</span> not live today for a licence reason. An expiry date is on file for{" "}
             <span className="font-semibold tabular-nums">{report.datesOnFile.toLocaleString("en-CA")}</span> of{" "}
             <span className="tabular-nums">{report.listings.toLocaleString("en-CA")}</span> listings, so a centre with no date cannot show up as expired.
           </p>
@@ -123,7 +125,7 @@ export function AdminLicenceCompliance() {
                   <th scope="col" className="px-4 py-2 text-start font-medium">Licence no.</th>
                   <th scope="col" className="px-4 py-2 text-start font-medium">State</th>
                   <th scope="col" className="px-4 py-2 text-start font-medium">Expiry on file</th>
-                  <th scope="col" className="px-4 py-2 text-start font-medium">Renewal period ends</th>
+                  <th scope="col" className="px-4 py-2 text-start font-medium">Off the site from</th>
                   <th scope="col" className="px-4 py-2 text-start font-medium">In search</th>
                   <th scope="col" className="px-4 py-2 text-start font-medium">Claimed</th>
                 </tr>
@@ -149,7 +151,7 @@ export function AdminLicenceCompliance() {
                         <span className={`inline-block rounded-full px-2.5 py-1 text-xs ${STATE_CLASS[row.state]}`}>{licenceStateLabel(row.state, "en")}</span>
                       </td>
                       <td className="px-4 py-2 tabular-nums">{row.expiry || "None"}</td>
-                      <td className="px-4 py-2 tabular-nums">{row.graceEndsOn || "—"}</td>
+                      <td className="px-4 py-2 tabular-nums">{row.offLiveOn || "—"}</td>
                       <td className="px-4 py-2">{row.live ? "Yes" : "No"}</td>
                       <td className="px-4 py-2">{row.claimed ? "Yes" : "No"}</td>
                     </tr>
