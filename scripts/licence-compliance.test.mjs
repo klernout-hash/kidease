@@ -373,3 +373,26 @@ test("parents still see no expired or suspended label on a listing", async () =>
     }
   }
 });
+
+test("approving a licence document marks a claimed centre's licence verified, within limits", async () => {
+  const { licenceApprovalGrantsBadge } = await import("../src/lib/licence-compliance.ts");
+  const { showLicenceVerifiedBadge } = await import("../src/lib/license-status.ts");
+  const now = new Date("2026-12-02T20:00:00Z");
+  assert.equal(licenceApprovalGrantsBadge({ licenseStatus: "unverified", claimed: true, expiresOn: "2027-06-30" }, now), true);
+  // A licence is good through its expiry day (Pacific date).
+  assert.equal(licenceApprovalGrantsBadge({ licenseStatus: "expired", claimed: true, expiresOn: "2026-12-02" }, now), true);
+  assert.equal(licenceApprovalGrantsBadge({ licenseStatus: "matched", claimed: true, expiresOn: "2026-12-01" }, now), false);
+  // An unclaimed centre gets the badge when its claim is approved, not here.
+  assert.equal(licenceApprovalGrantsBadge({ licenseStatus: "unverified", claimed: false, expiresOn: "2027-06-30" }, now), false);
+  for (const status of ["suspended", "revoked", " Suspended "]) {
+    assert.equal(licenceApprovalGrantsBadge({ licenseStatus: status, claimed: true, expiresOn: "2027-06-30" }, now), false);
+  }
+  for (const bad of [null, "", "2027-13-40", "June 2027"]) {
+    assert.equal(licenceApprovalGrantsBadge({ licenseStatus: "unverified", claimed: true, expiresOn: bad }, now), false);
+  }
+  // What the approval writes is exactly what the parent badge needs.
+  assert.equal(
+    showLicenceVerifiedBadge({ licenseStatus: "matched", licenseVerificationSource: "admin", licenseVerifiedAt: "2026-12-02T20:00:00Z" }),
+    true,
+  );
+});

@@ -114,6 +114,24 @@ function addDaysIso(iso: string, days: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * Kyle, Dec 2 2026: approving a centre's licence document also gives it "Licence verified".
+ * Only for a centre that is already claimed (an unclaimed centre gets the badge when its
+ * claim is approved), only while the approved date has not passed, and never over a
+ * suspended or revoked licence.
+ */
+export function licenceApprovalGrantsBadge(
+  input: { licenseStatus?: string | null; claimed: boolean; expiresOn: string | null | undefined },
+  now: Date = new Date(),
+): boolean {
+  if (!input.claimed) return false;
+  const status = String(input.licenseStatus ?? "").trim().toLowerCase();
+  if (status === "suspended" || status === "revoked") return false;
+  const expiry = isoDay(input.expiresOn);
+  if (!expiry) return false;
+  return expiry >= licenceToday(now);
+}
+
 export function licenceCompliance(input: LicenceComplianceInput, now: Date = new Date()): LicenceCompliance {
   const status = String(input.licenseStatus ?? "").trim().toLowerCase();
   const expiry = isoDay(input.licenseExpiry);
