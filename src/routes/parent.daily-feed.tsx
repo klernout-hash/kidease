@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { privateReturnPath } from "@/lib/role-access";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { stashKioskHash } from "@/components/qr-kiosk-panel";
 import { Shell } from "@/components/shell";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -10,7 +11,7 @@ import { PhotoConsentCard } from "@/components/photo-consent-card";
 import { pageSeoHead, withNoindex } from "@/lib/page-seo";
 import { useCopy } from "@/lib/use-copy";
 
-const DailyCareDesk = lazy(() => import("@/components/daily-care-desk").then((m) => ({ default: m.DailyCareDesk })));
+const DailyCareDesk = lazyNamed(() => import("@/components/daily-care-desk"), "DailyCareDesk");
 
 export function dailyFeedHead(locale: "en" | "fr") {
   return withNoindex(

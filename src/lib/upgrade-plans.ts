@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * One copy source for each role: Free plus two paid upgrades.
  * Every benefit is a gate the code actually applies.
@@ -381,7 +382,7 @@ export function upgradeUnlockedBenefits(input: {
 export function formatPlanCad(amount: number, locale: PlanLocale): string {
   const safe = Number.isFinite(amount) ? amount : 0;
   const digits = Number.isInteger(safe) ? 0 : 2;
-  return formatCad(safe, locale === "fr" ? "fr-CA" : "en-CA", {
+  return formatCad(safe, intlLocale(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });

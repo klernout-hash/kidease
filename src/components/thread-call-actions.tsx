@@ -81,8 +81,12 @@ export function ThreadHeaderActions({
   return (
     <div className="flex shrink-0 items-center" data-ke="thread-header-actions">
       <ThreadCallActions conversationId={conversationId} voiceReady={voiceReady} videoReady={videoReady} matched={matched} />
-      <SafetyReportButton target="thread" conversationId={conversationId} variant="icon" />
-      <BlockMessagesButton conversationId={conversationId} side={blockSide} variant="icon" />
+      {/* Report and Block stay one tap away at every width (store rules). The Details
+          sheet has them too. */}
+      <div className="flex" data-ke="thread-header-safety">
+        <SafetyReportButton target="thread" conversationId={conversationId} variant="icon" />
+        <BlockMessagesButton conversationId={conversationId} side={blockSide} variant="icon" />
+      </div>
     </div>
   );
 }

@@ -464,7 +464,7 @@ function SpacesGrid({
                 type="button"
                 data-ke="space-card"
                 data-space={space.id}
-                className="w-full text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => onOpen(space.id)}
               >
                 <span className="relative block overflow-hidden rounded-2xl bg-surface-2">
@@ -637,7 +637,7 @@ function RoomDetail({
               .filter((src) => !room.photos.includes(src))
               .map((src) => (
                 <li key={src}>
-                  <button type="button" className="w-24 text-left" aria-label={copy.addPhoto} onClick={() => onOrder([...room.photos, src])}>
+                  <button type="button" className="w-24 text-start" aria-label={copy.addPhoto} onClick={() => onOrder([...room.photos, src])}>
                     <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" width={160} height={120} />
                   </button>
                 </li>

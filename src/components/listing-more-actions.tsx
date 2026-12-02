@@ -100,7 +100,7 @@ export function ListingMoreItem({
     <Comp
       {...(asChild ? {} : { type: "button" as const })}
       className={cn(
-        "flex min-h-[44px] min-w-[44px] w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-fg hover:bg-surface-2",
+        "flex min-h-[44px] min-w-[44px] w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium text-fg hover:bg-surface-2",
         className,
       )}
       {...props}

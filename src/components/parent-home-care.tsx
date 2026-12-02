@@ -175,8 +175,7 @@ export function ParentHomeCareContent({
               ) : attendance ? (
                 <>
                   <p className="text-xs text-muted">
-                    <time dateTime={attendance.localDay}>{attendance.localDay}</time> ·{" "}
-                    {attendance.timeZone}
+                    <time dateTime={attendance.localDay}>{careDayLabel(attendance.localDay, attendance.timeZone, fr)}</time>
                   </p>
                   <p className="text-sm" data-ke="parent-home-care-status">
                     {!state.snapshot.attendanceEnabled
@@ -219,8 +218,8 @@ export function ParentHomeCareContent({
                           : "Daily notes are not available yet."
                         : journal?.body ||
                           (fr
-                            ? "Aucune note du jour n'est disponible ici."
-                            : "No saved note for this day is available here.")}
+                            ? "Aucune note pour l’instant aujourd’hui."
+                            : "No notes yet today.")}
                     </p>
                   </div>
                 </>
@@ -237,4 +236,27 @@ export function ParentHomeCareContent({
       </ul>
     </section>
   );
+}
+
+/**
+ * "Today · Mon, Nov 30 · CST": a local day with a short zone label, never the raw
+ * ISO day or an IANA zone id.
+ */
+export function careDayLabel(localDay: string, timeZone: string, fr: boolean, now = new Date()): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDay || "");
+  if (!parts) return localDay;
+  const date = new Date(Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 12));
+  const day = new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
+  let zone = "";
+  let today = "";
+  try {
+    zone = new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", { timeZone, timeZoneName: "short" })
+      .formatToParts(now)
+      .find((part) => part.type === "timeZoneName")?.value || "";
+    today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  } catch {
+    zone = "";
+  }
+  const lead = today === localDay ? `${fr ? "Aujourd’hui" : "Today"} · ` : "";
+  return `${lead}${day}${zone ? ` · ${zone}` : ""}`;
 }

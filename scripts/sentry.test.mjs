@@ -137,7 +137,7 @@ describe("Sentry wiring", () => {
     const { buildContentSecurityPolicy } = await import("./csp.mjs");
     const csp = buildContentSecurityPolicy("sentry-test");
     for (const host of SENTRY_CSP_CONNECT) {
-      assert.match(csp, new RegExp(host.replace(/\./g, "\\.").replace(/\*/g, "\\*")));
+      assert.ok(csp.includes(host), host);
     }
     assert.match(csp, /connect-src[^;]*https:\/\/tiles\.openfreemap\.org/);
     assert.match(csp, /connect-src[^;]*https:\/\/maps\.googleapis\.com/);
@@ -169,5 +169,27 @@ describe("Sentry wiring", () => {
     assert.doesNotMatch(read("src/lib/sentry.client.ts"), /beforeSendTransaction/);
     assert.doesNotMatch(read("src/lib/sentry.server.ts"), /beforeSendTransaction/);
     assert.doesNotMatch(read("package.json"), /@sentry\/nextjs/);
+  });
+  it("tags browser and server events with the git sha release", () => {
+    const vite = read("vite.config.ts");
+    assert.match(vite, /"import\.meta\.env\.VITE_RELEASE_SHA": JSON\.stringify\(/);
+    assert.match(vite, /VERCEL_GIT_COMMIT_SHA \|\| process\.env\.GITHUB_SHA/);
+    const client = read("src/lib/sentry.client.ts");
+    assert.match(client, /import\.meta\.env\.VITE_RELEASE_SHA/);
+    assert.match(client, /release: clientRelease\(\)/);
+    assert.match(vite, /"import\.meta\.env\.VITE_DEPLOY_ENV": JSON\.stringify\(String\(process\.env\.VERCEL_ENV/);
+    assert.match(client, /import\.meta\.env\.VITE_DEPLOY_ENV/);
+    assert.match(read("src/lib/sentry.server.ts"), /release: readEnv\("VERCEL_GIT_COMMIT_SHA"\)/);
+    assert.match(read("scripts/upload-sentry-sourcemaps.mjs"), /--release/);
+  });
+
+  it("scrubs phone numbers and one-time URL tokens", () => {
+    assert.equal(scrubPiiString("call (204) 555-1234 now"), "call [phone] now");
+    assert.equal(scrubPiiString("sms to +12045551234"), "sms to [phone]");
+    assert.equal(scrubPiiString("GET /unsubscribe?token=abc.def&x=1"), "GET /unsubscribe?token=[Filtered]&x=1");
+    assert.equal(scrubPiiString("/reset?code=123456"), "/reset?code=[Filtered]");
+    // Stack positions, timestamps and long ids stay readable.
+    assert.equal(scrubPiiString("at chunk-abc.js:1234:56"), "at chunk-abc.js:1234:56");
+    assert.equal(scrubPiiString("at 2026-11-30T12:00:00Z id 12345678901234"), "at 2026-11-30T12:00:00Z id 12345678901234");
   });
 });

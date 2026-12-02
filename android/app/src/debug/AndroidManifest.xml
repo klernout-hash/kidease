@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only (every store flavour). Release and store binaries never merge this file.
+     Lets a debug WebView reach a loopback dev server over http, e.g. the CI emulator run in
+     .github/workflows/android-emulator.yml (adb reverse to the preview on 127.0.0.1:8081). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/kidease_debug_network" />
+</manifest>

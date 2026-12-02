@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { DaycareCard } from "@/components/daycare-card";
@@ -26,7 +27,7 @@ import { useStoreChannel, useStoreShell } from "@/lib/use-native-shell";
 import { StoreMapFallback } from "@/components/store-map-fallback";
 import { useParentPlusAccess } from "@/lib/use-parent-plus";
 
-const MapView = lazy(() => import("@/components/map-view").then((m) => ({ default: m.MapView })));
+const MapView = lazyNamed(() => import("@/components/map-view"), "MapView");
 
 const SAVED_EAGER_CARDS = 4;
 

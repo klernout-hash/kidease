@@ -9,6 +9,7 @@ import {
   shouldShowAnalyticsConsentBanner,
   writeAnalyticsConsent,
 } from "@/lib/analytics-consent";
+import { nativePreferencesStore } from "@/lib/native-plugin";
 import { applyPostHogRecordingGate, startPostHog } from "@/lib/posthog";
 import { localePath } from "@/lib/locale-path";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/prompt-manager";
@@ -142,12 +143,15 @@ export function CookieConsentBanner() {
 }
 
 
-async function nativePreferences() {
-  const { Capacitor } = await import("@capacitor/core");
-  if (!Capacitor.isNativePlatform()) return null;
-  const { Preferences } = await import("@capacitor/preferences");
-  return Preferences;
+/**
+ * Never return the Preferences plugin itself from an async function: its proxy
+ * answers `.then` and the bridge rejects it (KIDEASE-9). nativePreferencesStore
+ * returns a plain object with get / set / remove.
+ */
+function nativePreferences() {
+  return nativePreferencesStore();
 }
+
 
 function applyChoice(value: "granted" | "denied" = "granted") {
   if (value === "granted") {

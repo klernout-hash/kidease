@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { Link } from "@tanstack/react-router";
 import { CareFloorDesk } from "@/components/care-floor-desk";
 import { Phase1Desk } from "@/components/phase1-desk";
@@ -6,7 +7,7 @@ import { KioskTablet } from "@/components/qr-kiosk-panel";
 import { listProviderFamilyDocs } from "@/lib/server/provider-care";
 import { useCopy } from "@/lib/use-copy";
 
-const DailyCareDesk = lazy(() => import("@/components/daily-care-desk").then((m) => ({ default: m.DailyCareDesk })));
+const DailyCareDesk = lazyNamed(() => import("@/components/daily-care-desk"), "DailyCareDesk");
 
 /**
  * Care tools whose flags are on. Each card is a way in. Nothing here sends mail.

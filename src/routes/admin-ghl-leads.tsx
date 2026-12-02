@@ -1,11 +1,10 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import { createFileRoute } from "@tanstack/react-router";
 import { beforeLoadAdminDesk } from "@/lib/server/admin-route";
 import { DeskSkeleton } from "@/components/page-skeleton";
 
-const GhlLeadDeskPage = lazy(() =>
-  import("@/components/admin-ghl-leads-page").then((m) => ({ default: m.GhlLeadDeskPage })),
-);
+const GhlLeadDeskPage = lazyNamed(() => import("@/components/admin-ghl-leads-page"), "GhlLeadDeskPage");
 
 export const Route = createFileRoute("/admin-ghl-leads")({
   beforeLoad: beforeLoadAdminDesk,

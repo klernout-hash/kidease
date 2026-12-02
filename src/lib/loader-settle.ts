@@ -47,11 +47,60 @@ export function settleLoader<T>(promise: Promise<T>, ms = LOADER_WATCHDOG_MS): P
   });
 }
 
-/** One $exception per stuck or failed loader, tagged with the page surface. */
+/**
+ * Run once more after a short pause when the first try fails (a cold function
+ * or a dropped phone connection). `canRetry` stops it when the page moved on.
+ */
+export async function retryOnce<T>(run: () => Promise<T>, canRetry: () => boolean = () => true, delayMs = 600): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!canRetry()) throw error;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    if (!canRetry()) throw error;
+    return run();
+  }
+}
+
+/** A slow network is expected. Sentry hears about a timeout only when it repeats. */
+export const LOADER_TIMEOUT_REPORT_AFTER = 2;
+export const LOADER_TIMEOUT_WINDOW_MS = 10 * 60_000;
+
+const timeoutLog = new Map<LoaderSurface, number[]>();
+
+/** True for a watchdog timeout or an aborted / timed-out fetch, not a real bug. */
+export function isLoaderTimeout(error: unknown, reason: "timeout" | "error"): boolean {
+  if (reason === "timeout") return true;
+  if (!(error instanceof Error)) return false;
+  return error.name === "AbortError" || error.name === "TimeoutError" || /\b(search|loader)-timeout\b/.test(error.message);
+}
+
+/**
+ * Count a timeout for this surface and say whether it should reach Sentry:
+ * the second one within LOADER_TIMEOUT_WINDOW_MS does (KIDEASE-8). Exported for tests.
+ */
+export function shouldReportLoaderTimeout(
+  surface: LoaderSurface,
+  now = Date.now(),
+  log: Map<LoaderSurface, number[]> = timeoutLog,
+): boolean {
+  const recent = (log.get(surface) ?? []).filter((at) => now - at < LOADER_TIMEOUT_WINDOW_MS);
+  recent.push(now);
+  log.set(surface, recent);
+  return recent.length >= LOADER_TIMEOUT_REPORT_AFTER;
+}
+
+/**
+ * One $exception per failed loader, tagged with the page surface. A single
+ * timeout is not reported to Sentry: the page already shows "Try again".
+ */
 export function captureLoaderFailure(surface: LoaderSurface, error: unknown, reason: "timeout" | "error" = "error"): void {
   const err = asError(error, `${surface}-${reason}`);
   try {
-    reportError(err, { route: surface, extra: { surface, reason } });
+    const timeout = isLoaderTimeout(err, reason);
+    if (!timeout || shouldReportLoaderTimeout(surface)) {
+      reportError(err, { route: surface, extra: { surface, reason: timeout ? "timeout" : reason, repeated: timeout } });
+    }
     capturePostHogEvent("$exception", {
       $exception_type: exceptionTypeName(err),
       $exception_message: sanitizeExceptionMessage(err),

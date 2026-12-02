@@ -22,7 +22,7 @@
 			"splashImmersive": true
 		},
 		"StatusBar": {
-			"style": "DARK",
+			"style": "LIGHT",
 			"backgroundColor": "#F6F3EE"
 		},
 		"Keyboard": {

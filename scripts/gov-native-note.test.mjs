@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { govCopy, govNativeNoteLinks } from "../src/lib/gov/copy.ts";
+import { govNativeNoteLinks } from "../src/lib/gov/copy.ts";
+import { en as enCopy } from "../src/lib/copy-en.ts";
+import { fr as frCopy } from "../src/lib/copy-fr.ts";
+
+// The app note now uses the main copy keys (EN, FR and the 8 packs).
+function govCopy(locale) {
+  const c = locale === "fr" ? frCopy : enCopy;
+  return { nativeTitle: c.govNativeTitle, nativeBody: c.govNativeBody, nativeOpenWebsite: c.govNativeOpenWebsite };
+}
 
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 

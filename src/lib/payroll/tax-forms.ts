@@ -1,3 +1,4 @@
+import { intlLocale } from "../languages.ts";
 /**
  * Staff tax forms on the phone: TD1 (federal), the province's TD1, and
  * Revenu Québec's TP-1015.3-V. The person answers in plain words; the owner
@@ -116,7 +117,7 @@ export function parseContact(raw: { contactName?: string; contactPhone?: string;
 }
 
 function cad(cents: number, locale: "en" | "fr"): string {
-  return formatCad(cents / 100, locale === "fr" ? "fr-CA" : "en-CA");
+  return formatCad(cents / 100, intlLocale(locale));
 }
 
 /** One plain line about a tax form answer, for the owner and the PDF. */

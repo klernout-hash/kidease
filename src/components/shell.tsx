@@ -35,7 +35,7 @@ import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
 import { DeskHeaderChrome } from "@/components/desk-header";
-import { DeskWorkHeader } from "@/components/desk-work-header";
+import { DeskWorkHeader, workDeskRole } from "@/components/desk-work-header";
 import { LanguageSelect } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
 import { cn } from "@/lib/utils";
@@ -128,7 +128,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
+          <DeskWorkHeader />
+          <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
+            <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
+          </div>
         </header>
         <div className={cn("ke-page ke-desk-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
           {children}
@@ -142,7 +145,11 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
+          {/* Same top row as every other desk page: switcher, search and bell on work desks. */}
+          <DeskWorkHeader />
+          <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
+            <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
+          </div>
         </header>
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("ke-desk-page min-w-0", pageClassName)} data-ke="page">
@@ -162,7 +169,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         {deskShell === "desk" ? (
           <>
             <DeskWorkHeader />
-            <div data-ke="desk-guest-header">
+            <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
               <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
             </div>
           </>

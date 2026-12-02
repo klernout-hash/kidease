@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 import { coerceSearchText } from "./search-query.ts";
 
 export type ExploreSearchValues = {
@@ -134,7 +135,7 @@ export function startWindowForDate(iso: string, now = new Date()): "now" | "this
 
 export function formatExploreDateRange(from?: string, to?: string, locale = "en"): string {
   if (!from && !to) return "";
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   const fmt = (iso: string) => {
     const [year, month, day] = iso.split("-").map(Number);
     if (!year || !month || !day) return iso;

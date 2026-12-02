@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 export type NotificationReceipt = { id: string; source: "projected" | "unified" };
 
 export type FeedNotification<T> = {
@@ -34,7 +35,7 @@ export function notificationTimeLabel(iso: string, locale: string, timeZone = "A
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   try {
-    return date.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", {
+    return date.toLocaleString(intlLocale(locale), {
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -42,6 +43,6 @@ export function notificationTimeLabel(iso: string, locale: string, timeZone = "A
       timeZone,
     });
   } catch {
-    return date.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return date.toLocaleString(intlLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
 }

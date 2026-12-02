@@ -1,0 +1,453 @@
+name: Desk screens
+
+# Every main screen of the six desks, on the store device matrix, light and
+# dark, in all ten languages, plus the cross-desk flows in scripts/desk-flows.json.
+# Local `vite preview` + loopback role fixture only (docs/desk-screens.md).
+# Non-blocking: no branch protection check depends on this workflow.
+# Manual runs only (like the iOS simulator desks): the full matrix is about 96
+# shards and starved CI when it ran on every pull request. Start it from the
+# Actions tab or the API, on the branch to capture; compare mode is one small run.
+on:
+  workflow_dispatch:
+    inputs:
+      roles:
+        description: Desks (comma list of guest,parent,daycare,staff,admin,government) or all
+        required: false
+        default: all
+        type: string
+      langs:
+        description: Languages (comma list) or empty for all ten
+        required: false
+        default: ""
+        type: string
+      devices:
+        description: Device ids or families (comma list), "reduced" for a quick 4-device run, empty for every device
+        required: false
+        default: ""
+        type: string
+      keep:
+        description: Finished runs kept on the desk-screens branch (a full run is about 2 GB)
+        required: false
+        default: "2"
+        type: string
+      flows_ref:
+        description: Cross-desk flows only, against this branch, tag or SHA (built with this branch's harness). Empty runs the normal matrix.
+        required: false
+        default: ""
+        type: string
+      compare_spec:
+        description: BEFORE/AFTER mode. Spec name in scripts/desk-screens-compare/ (e.g. ui-1215). Empty runs the normal matrix.
+        required: false
+        default: ""
+        type: string
+      before_ref:
+        description: BEFORE branch, tag or SHA (compare mode)
+        required: false
+        default: main
+        type: string
+      after_ref:
+        description: AFTER branch, tag or SHA (compare mode)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-screens-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: (github.event.inputs.compare_spec == '' || github.event.inputs.compare_spec == null) && (github.event.inputs.flows_ref == '' || github.event.inputs.flows_ref == null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      sha: ${{ steps.plan.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Shard plan
+        id: plan
+        env:
+          ROLES: ${{ github.event.inputs.roles || 'all' }}
+          LANGS: ${{ github.event.inputs.langs || '' }}
+          DEVICES: ${{ github.event.inputs.devices || '' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          matrix="$(node --experimental-strip-types --no-warnings scripts/desk-screens.mjs --plan --role="${ROLES}" --langs="${LANGS}" --devices="${DEVICES}")"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).include.length+" shards"))'
+
+  # Same build and cache key as ci.yml, so a PR that already built in CI restores it.
+  build:
+    if: (github.event.inputs.compare_spec == '' || github.event.inputs.compare_spec == null) && (github.event.inputs.flows_ref == '' || github.event.inputs.flows_ref == null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore Vite build output
+        id: vite-build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/ci-build
+          key: vite-build-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'vite.config.ts', 'src/**', 'server/**', 'public/**', 'migrations/**', 'scripts/startup-chunks.mjs', 'scripts/migrate.mjs', 'scripts/check-migrations.mjs', 'scripts/check-ssr-bundle.mjs', 'scripts/check-locale-chunks.mjs', 'scripts/check-client-db.mjs') }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Build
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: npm run build
+      - name: Stage Vite build
+        if: steps.vite-build.outputs.cache-hit != 'true'
+        run: sh scripts/stage-ci-build.sh
+      - name: Upload Vite build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ds-preview-build
+          path: artifacts/ci-build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  shard:
+    name: screens ${{ matrix.id }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    continue-on-error: true
+    # Write access only to push this shard's screenshots to the desk-screens branch.
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-jammy
+      options: --user root
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Download Vite build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ds-preview-build
+          path: artifacts/ci-build
+      - name: Restore Vite build
+        run: sh scripts/restore-ci-build.sh
+      - name: Capture screens on the local preview
+        timeout-minutes: 65
+        env:
+          ROLE: ${{ matrix.role }}
+          LANGS: ${{ matrix.langs }}
+          DEVICES: ${{ matrix.devices }}
+          SHARD: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --no-warnings scripts/desk-screens.mjs --start-preview \
+            --role="${ROLE}" --langs="${LANGS}" --devices="${DEVICES}" --shard="${SHARD}" --out=artifacts/desk-screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desk-screens-${{ matrix.id }}
+          path: artifacts/desk-screens/
+          if-no-files-found: ignore
+          retention-days: 7
+          compression-level: 0
+      - name: Push shard to the desk-screens branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          SHARD: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git)
+          test -d artifacts/desk-screens/shards || { echo "no shard output"; exit 0; }
+          node scripts/desk-screens-publish.mjs shard --dir=artifacts/desk-screens --sha="${SHA}" --name="${SHARD}"
+
+  cross:
+    name: cross-desk flows
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-jammy
+      options: --user root
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Download Vite build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ds-preview-build
+          path: artifacts/ci-build
+      - name: Restore Vite build
+        run: sh scripts/restore-ci-build.sh
+      - name: Cross-desk flows on the local preview
+        timeout-minutes: 30
+        run: node --experimental-strip-types --no-warnings scripts/desk-screens.mjs --start-preview --role=cross --out=artifacts/desk-screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desk-screens-cross
+          path: artifacts/desk-screens/cross.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: index, summary, contact sheets
+    needs: [plan, shard, cross]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    # Write access only to update the desk-screens branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Download every shard
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desk-screens-*
+          path: artifacts/desk-screens
+          merge-multiple: true
+      - name: Merge index, summary and contact sheets
+        env:
+          SHA: ${{ needs.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          rm -rf artifacts/desk-screens/nitro-meta artifacts/desk-screens/vercel-output artifacts/desk-screens/dot-output
+          node --experimental-strip-types --no-warnings scripts/desk-screens-report.mjs --dir=artifacts/desk-screens --sha="${SHA}"
+          du -sh artifacts/desk-screens || true
+          head -c 60000 artifacts/desk-screens/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desk-screens-report
+          path: |
+            artifacts/desk-screens/index.json
+            artifacts/desk-screens/summary.md
+            artifacts/desk-screens/cross.json
+            artifacts/desk-screens/contact/
+            artifacts/desk-screens/contact-langs/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Publish to the desk-screens branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          KEEP: ${{ github.event.inputs.keep || '2' }}
+        run: node scripts/desk-screens-publish.mjs final --dir=artifacts/desk-screens --sha="${SHA}" --keep="${KEEP}"
+
+  # BEFORE/AFTER mode: build both refs, then capture the spec's screens with this
+  # branch's harness, BEFORE first and AFTER second, on ONE runner. Two runners gave
+  # load times that differed by a factor of two for the same build, so "time to
+  # content" was mostly the runner. One runner makes the two columns comparable.
+  compare-capture:
+    name: compare capture (before, then after, one runner)
+    if: github.event.inputs.compare_spec != '' && github.event.inputs.compare_spec != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-jammy
+      options: --user root
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app-before
+          ref: ${{ github.event.inputs.before_ref }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app-after
+          ref: ${{ github.event.inputs.after_ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            app-before/package-lock.json
+            app-after/package-lock.json
+      - name: Install and build both refs
+        run: |
+          set -euo pipefail
+          for side in before after; do
+            (cd "app-$side" && npm ci && npm run build)
+          done
+      - name: Capture both with this branch's harness
+        timeout-minutes: 45
+        env:
+          SPEC: ${{ github.event.inputs.compare_spec }}
+          # Fewer pages at once so time to content is not mostly runner contention.
+          DESK_SCREENS_CONCURRENCY: "3"
+        run: |
+          set -euo pipefail
+          case "$SPEC" in *[!A-Za-z0-9._-]*) echo "bad spec name"; exit 1;; esac
+          for side in before after; do
+            app="app-$side"
+            cp harness/scripts/desk-screens*.mjs harness/scripts/desk-flows.mjs harness/scripts/desk-flows.json "$app/scripts/"
+            mkdir -p "$app/scripts/desk-screens-compare" && cp harness/scripts/desk-screens-compare/*.json "$app/scripts/desk-screens-compare/"
+            out="$GITHUB_WORKSPACE/artifacts/compare-$side"
+            mkdir -p "$out"
+            git -C "$app" rev-parse --short=7 HEAD > "$out/sha.txt"
+            node --experimental-strip-types --no-warnings "$app/scripts/desk-screens.mjs" --start-preview \
+              --compare="$app/scripts/desk-screens-compare/$SPEC.json" --out="$out"
+            # The preview of this side is stopped; let its port free before the next one starts.
+            sleep 5
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: compare-before
+          path: artifacts/compare-before/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: compare-after
+          path: artifacts/compare-after/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  compare-publish:
+    name: compare side-by-sides
+    needs: [compare-capture]
+    if: always() && github.event.inputs.compare_spec != '' && github.event.inputs.compare_spec != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Write access only to push compare/<spec>/<sha>/ to the desk-screens branch.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: compare-*
+          path: artifacts
+      - name: Side-by-sides and index.md
+        env:
+          SPEC: ${{ github.event.inputs.compare_spec }}
+          BEFORE_REF: ${{ github.event.inputs.before_ref }}
+          AFTER_REF: ${{ github.event.inputs.after_ref }}
+        run: |
+          set -euo pipefail
+          b="$(cat artifacts/compare-before/sha.txt)"
+          a="$(cat artifacts/compare-after/sha.txt)"
+          node scripts/desk-screens-compare.mjs --before=artifacts/compare-before --after=artifacts/compare-after \
+            --out=artifacts/compare-out --before-label="${BEFORE_REF} ${b}" --after-label="${AFTER_REF} ${a}" --title="${SPEC}: ${BEFORE_REF} vs ${AFTER_REF}"
+          echo "AFTER_SHA=${a}" >> "$GITHUB_ENV"
+          cat artifacts/compare-out/index.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compare-side-by-side
+          path: artifacts/compare-out/
+          retention-days: 14
+      - name: Push to desk-screens/compare/
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SPEC: ${{ github.event.inputs.compare_spec }}
+        run: node scripts/desk-screens-publish.mjs path --dir=artifacts/compare-out --prefix="compare/${SPEC}/${AFTER_SHA}"
+
+  # Flows-only mode: build another ref and run scripts/desk-flows.json against it.
+  flows-ref:
+    name: cross-desk flows on ${{ github.event.inputs.flows_ref }}
+    if: github.event.inputs.flows_ref != '' && github.event.inputs.flows_ref != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-jammy
+      options: --user root
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+          ref: ${{ github.event.inputs.flows_ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install and build the ref
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+      - name: Cross-desk flows with this branch's harness
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          cp harness/scripts/desk-screens*.mjs harness/scripts/desk-flows.mjs harness/scripts/desk-flows.json app/scripts/
+          out="$GITHUB_WORKSPACE/artifacts/flows"
+          mkdir -p "$out"
+          git -C app rev-parse --short=7 HEAD > "$out/sha.txt"
+          node --experimental-strip-types --no-warnings app/scripts/desk-screens.mjs --start-preview --role=cross --out="$out" || true
+          node -e 'const d=require(process.argv[1]);for(const f of d.flows){console.log((f.ok?"PASS ":"FAIL ")+f.id+(f.error?" — "+f.error:""));if((f.actorSaw||[]).length)console.log("   actor saw: "+f.actorSaw.join(" | "));for(const o of f.observers)for(const c of o.checks)console.log("   "+(c.ok?"ok   ":"FAIL ")+o.desk+": "+c.name+" — "+c.detail)}' "$out/cross.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Server lines seen during each action (mail, SMS, push, errors) for debugging.
+          node -e 'const d=require(process.argv[1]);for(const f of d.flows){console.log("== "+f.id);for(const l of f.serverLog||[])console.log("   "+l)}' "$out/cross.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: flows-${{ github.run_id }}
+          path: artifacts/flows/
+          if-no-files-found: ignore
+          retention-days: 14

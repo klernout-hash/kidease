@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { DeskShell } from "@/components/desk-shell";
 import { InboxDetailRail } from "@/components/inbox-detail-rail";
 import { InboxMessageRow } from "@/components/inbox-row";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { BlockMessagesButton, SafetyReportButton, useThreadBlocked } from "@/components/safety-actions";
 import { SupportDeskBar, SupportDeskChat } from "@/components/support-desk-panel";
@@ -46,7 +47,7 @@ import { listLeadRequests } from "@/lib/server/lead-requests";
 import { listTourRequests } from "@/lib/server/tours";
 import { blockDialogText, safetyText } from "@/lib/safety";
 import { useCopy } from "@/lib/use-copy";
-import { confirmAction } from "@/lib/success-confirm";
+import { useThreadSend } from "@/lib/use-thread-send";
 import { cn } from "@/lib/utils";
 import type { LeadRequest } from "@/lib/lead-requests";
 import type { Message, TourRequest } from "@/lib/types";
@@ -92,6 +93,25 @@ export function CentreInboxDesk({
   const [timeZone, setTimeZone] = useState("");
   const langQuery = useRouterState({ select: (s) => localeFromSearch(s.location.searchStr) });
   const [blockedByMe] = useThreadBlocked(selectedId && !isOrphanInboxId(selectedId) ? selectedId : "", { load: true });
+  const composerRef = useRef<HTMLInputElement>(null);
+  const threadSend = useThreadSend({
+    threadKey: selectedId || "",
+    send: async (text) => {
+      if (!selectedId) return { ok: false, error: t("threadSendEmpty") };
+      const sent = await sendConnectedMessage({ data: { conversationId: selectedId, body: text } });
+      if (!sent.ok) {
+        return { ok: false, error: "blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty") };
+      }
+      return { ok: true };
+    },
+    afterSend: () => {
+      void loadList().catch(() => undefined);
+      return selectedId ? loadThread(selectedId) : undefined;
+    },
+    setBody,
+    setError: setSendError,
+    failedText: "Could not send",
+  });
 
   const visible = useMemo(
     () => (items ? filterInboxList(items, { filter, query, bodyMatchIds: new Set(bodyMatchIds) }) : []),
@@ -256,19 +276,8 @@ export function CentreInboxDesk({
       return;
     }
     if (!selectedId || !body.trim()) return;
-    setSendError("");
-    try {
-      const sent = await sendConnectedMessage({ data: { conversationId: selectedId, body } });
-      if (!sent.ok) {
-        setSendError("blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty"));
-        return;
-      }
-      setBody("");
-      confirmAction(t, "replySent");
-      refresh();
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : "Could not send");
-    }
+    // The bubble shows at once as "Sending…" (lib/use-thread-send). Same server call as before.
+    threadSend.submit(body);
   }
 
   async function onState(action: "unread" | "star" | "archive") {
@@ -328,7 +337,6 @@ export function CentreInboxDesk({
       <div className="shrink-0 space-y-3 p-3">
         <h2 className="font-display text-[clamp(1.6rem,4vw,2rem)]" data-tour="inbox-heading">{t("messages")}</h2>
         <p className="text-sm text-muted">{t("inboxCentreTitle")}</p>
-        <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} inlineChat={false} />
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
           <input
@@ -344,24 +352,30 @@ export function CentreInboxDesk({
             {t("inboxOlderSearch").replace("{count}", String(olderHits))}
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-1.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
+        {/* One chip row: the message filters, then Support. No "Daycares" chip on a centre. */}
+        <div className="flex flex-wrap gap-1.5 py-0.5" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
           {MESSAGE_FILTERS.map((id) => (
             <button
               key={id}
               type="button"
-              aria-pressed={filter === id}
-              onClick={() => setFilter(parseMessageFilter(id))}
+              aria-pressed={!supportOpen && filter === id}
+              onClick={() => {
+                setSupportOpen(false);
+                setFilter(parseMessageFilter(id));
+              }}
               className={cn(
-                "min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
+                "min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                !supportOpen && filter === id ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border",
               )}
             >
               {t(messageFilterCopyKey(id, "centre"))}
             </button>
           ))}
+          <SupportDeskBar open={supportOpen} onOpen={setSupportOpen} supportChipOnly />
         </div>
       </div>
-      <ul className="shrink-0">
+      <PullToRefresh className="shrink-0" onRefresh={() => loadList().catch(() => undefined)}>
+      <ul>
         {items === null && listFailed ? (
           <li className="p-4" role="alert">
             <p className="text-sm">{t("threadLoadFailed")}</p>
@@ -403,12 +417,13 @@ export function CentreInboxDesk({
         ) : (
           visible.map((row) => (
             <li key={row.id}>
-              <InboxMessageRow row={row} view="centre" selected={selectedId === row.id} />
+              <InboxMessageRow row={row} view="centre" selected={selectedId === row.id} onChanged={refresh} />
               <PipelineBadge className="sr-only" tourStatus={row.tourStatus} bookingStatus={row.status} />
             </li>
           ))
         )}
       </ul>
+      </PullToRefresh>
     </div>
   );
 
@@ -551,7 +566,7 @@ export function CentreInboxDesk({
               </div>
             ) : !threadReady ? (
               <div className="ke-skel h-20 rounded-xl" aria-hidden />
-            ) : cleaned.filter((m) => m.body).length === 0 ? (
+            ) : cleaned.filter((m) => m.body).length === 0 && threadSend.pending.length === 0 ? (
               <p className="text-sm text-muted">{t("inboxNoMessagesYet")}</p>
             ) : (
               <ThreadTranscript
@@ -565,6 +580,16 @@ export function CentreInboxDesk({
                 timeZone={timeZone || undefined}
                 conversationId={selected.id}
                 videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
+                pending={threadSend.pending}
+                onRetry={threadSend.retry}
+                onReply={
+                  canWrite && !blockedByMe && !viewing
+                    ? (quote) => {
+                        threadSend.setReplyTo(quote);
+                        composerRef.current?.focus();
+                      }
+                    : undefined
+                }
               />
             )}
           </div>
@@ -586,6 +611,9 @@ export function CentreInboxDesk({
             <ThreadCallLockedNote show={threadReady && !callsMatched && (voiceReady || Boolean(videoSurface))} viewer="centre" />
             <ThreadComposer
               inputId="centre-thread-reply"
+              inputRef={composerRef}
+              replyTo={threadSend.replyTo}
+              onCancelReply={() => threadSend.setReplyTo(null)}
               lockedNote={blockedByMe ? blockDialogText(locale, "family").composer : undefined}
               value={body}
               onChange={setBody}
@@ -605,7 +633,7 @@ export function CentreInboxDesk({
                         <button
                           type="button"
                           onClick={() => insertQuick(row.id)}
-                          className="min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-bg"
+                          className="min-h-11 w-full rounded-lg px-3 py-2 text-start hover:bg-bg"
                         >
                           <p className="text-sm font-medium">{row.title}</p>
                           <p className="text-[11px] text-subtle">{row.meta}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { List, Map, Search, SlidersHorizontal, X } from "lucide-react";
+import { List, Map, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { isInCanada } from "@/lib/canada-origin";
 import { isGenericCareQuery } from "@/lib/generic-care-query";
 import { useAppStore } from "@/lib/store";
@@ -42,6 +42,7 @@ import {
 } from "@/lib/mobile-search-v2";
 import { localIsoDate as isoDay } from "@/lib/explore-search";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import type { CopyKey } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +92,7 @@ function RadiusField({ value, onChange }: { value: number; onChange: (km: number
       {t("searchRadius")}
       <select
         data-ke="msv2-radius"
-        className="min-h-11 rounded-xl bg-bg px-3 text-base ring-1 ring-border"
+        className="ke-pill-select min-h-11 w-full max-w-[12rem] appearance-none rounded-full bg-white py-0 pl-4 pr-10 text-base font-semibold text-[#0D1433] ring-1 ring-border touch-manipulation dark:bg-[#1c2538] dark:text-[#E6EBF5]"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
@@ -128,7 +129,7 @@ function MonthCalendar({
   const todayIso = isoDay(today);
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(selected) ? new Date(`${selected}T12:00:00`) : today;
   const [cursor, setCursor] = useState(() => new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  const tag = intlLocale(locale);
   const monthLabel = cursor.toLocaleDateString(tag, { month: "long", year: "numeric" });
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   const canPrev = cursor.getTime() > monthStart.getTime();
@@ -216,13 +217,13 @@ export function MobileSearchHome({
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
-        <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border">
+        <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
           <button
             type="button"
             data-ke="msv2-pill"
             data-search-entry=""
             data-tour="search-where"
-            className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-left"
+            className="flex min-h-14 min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-full px-1.5 text-start"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
               openSheet();
@@ -238,7 +239,7 @@ export function MobileSearchHome({
               ) : (
                 <>
                   <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
-                  <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted">{t("msv2PillHint")}</span>
+                  <span data-ke="msv2-pill-hint" className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted">{t("msv2PillHint")}</span>
                 </>
               )}
             </span>
@@ -347,7 +348,7 @@ export function MobileSearchResults({
           data-ke="msv2-summary"
           data-search-entry=""
           data-tour="search-where"
-          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-left ring-1 ring-border"
+          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border"
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             setOpen(true);
@@ -357,7 +358,9 @@ export function MobileSearchResults({
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-2" data-ke="msv2-view-controls">
+      {/* From 768px the wide filter row below owns the chips, Filters and Map, and the
+          page heading owns the count, so this row and count show only on a phone. */}
+      <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
         <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
           {chips.map((chip) => (
             <button
@@ -401,7 +404,7 @@ export function MobileSearchResults({
         ) : null}
       </div>
       {countLabel ? (
-        <p className="px-1 pt-1 text-base text-muted" data-ke="msv2-count">
+        <p className="px-1 pt-1 text-base text-muted md:hidden" data-ke="msv2-count">
           {countLabel}
         </p>
       ) : null}
@@ -593,7 +596,7 @@ function SearchSheet({
           <button
             type="button"
             data-ke="msv2-close"
-            className="grid size-11 min-h-11 min-w-11 place-items-center rounded-full bg-white shadow-card"
+            className="grid size-11 min-h-11 min-w-11 place-items-center rounded-full bg-white shadow-card dark:bg-[#1c2538]"
             aria-label={t("msv2Close")}
             onClick={close}
           >
@@ -810,7 +813,8 @@ function SearchSheet({
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-transparent bg-transparent px-1 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            className="min-h-12 px-2 text-base font-semibold underline"
+            data-ke="msv2-reset"
+            className="min-h-12 px-2 text-base font-semibold text-[#2B4FD8] no-underline"
             onClick={() => {
               if (last) {
                 const cleared = { ...emptyMobileSearch(), category: draft.category };
@@ -878,7 +882,7 @@ function StepCard({
       <button
         type="button"
         data-ke="msv2-closed"
-        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-left shadow-card"
+        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-start shadow-card dark:bg-[#1c2538]"
         onClick={onOpen}
       >
         <span className="text-base font-semibold text-fg">{title}</span>
@@ -889,7 +893,7 @@ function StepCard({
     );
   }
   return (
-    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card" aria-labelledby={titleId}>
+    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card dark:bg-[#1c2538]" aria-labelledby={titleId}>
       <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -898,9 +902,14 @@ function StepCard({
 
 function ListButton({ label, hint, onClick }: { label: string; hint?: string; onClick: () => void }) {
   return (
-    <button type="button" className="flex min-h-12 w-full flex-col items-start justify-center rounded-xl px-2 text-left" onClick={onClick}>
-      <span className="text-base font-semibold text-fg">{label}</span>
-      {hint ? <span className="text-base text-muted">{hint}</span> : null}
+    <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start touch-manipulation" onClick={onClick}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433] dark:text-[#E6EBF5]" aria-hidden="true">
+        <MapPin className="size-5" strokeWidth={2} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-base font-semibold text-fg">{label}</span>
+        {hint ? <span className="text-sm text-muted">{hint}</span> : null}
+      </span>
     </button>
   );
 }
@@ -913,7 +922,7 @@ function Tab({ on, label, onClick }: { on: boolean; label: string; onClick: () =
       aria-selected={on}
       className={cn(
         "h-11 flex-1 rounded-full text-base font-semibold",
-        on ? "bg-[#1A3790] text-white" : "bg-white text-fg ring-1 ring-border",
+        on ? "bg-[#1A3790] text-white" : "bg-white text-fg ring-1 ring-border dark:bg-[#1c2538]",
       )}
       onClick={onClick}
     >
@@ -945,7 +954,7 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
       type="button"
       role="switch"
       aria-checked={on}
-      className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="flex min-h-12 w-full items-center justify-between gap-3 text-start text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       onClick={onClick}
     >
       <span>{label}</span>

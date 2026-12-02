@@ -41,7 +41,7 @@ import { originFromDeviceFix, productHomeOrigin, readClientTimeZone, searchOrigi
 import { BootPending } from "@/components/boot-pending";
 import { CARD_SIZES, CARD_WIDTHS, photoSrcSet, photoUrl } from "@/lib/photo";
 import { ORIGIN_BUDGET_MS, PAINT_BUDGET_MS, SQL_SETTLE_MS, withPaintBudget, withTimeoutFallback } from "@/lib/timeout";
-import { captureLoaderFailure, LOADER_WATCHDOG_MS } from "@/lib/loader-settle";
+import { retryOnce, captureLoaderFailure, LOADER_WATCHDOG_MS } from "@/lib/loader-settle";
 import { bootSearchOrigin } from "@/lib/search-origin";
 import { isGenericCareQuery, nearYouHeadline, searchPlaceFromQuery } from "@/lib/generic-care-query";
 import {
@@ -72,6 +72,7 @@ import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { useAppStore, type SortKey } from "@/lib/store";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { cn } from "@/lib/utils";
@@ -167,7 +168,6 @@ import { preferCompleteCards } from "@/lib/explore-category-rails";
 import { dismissPopovers } from "@/lib/dismiss-popovers";
 import { MARKETING_PAGE_SEO, MARKETING_PAGE_SEO_FR, pageSeoHead } from "@/lib/page-seo";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
-
 import { StoreMapFallback } from "@/components/store-map-fallback";
 import { useStoreChannel } from "@/lib/use-native-shell";
 
@@ -976,7 +976,11 @@ export function SearchScreen({
       if (!current()) return;
       // Search reads use server memoization. Direct calls keep a fresh Retry out
       // of the generic client dedup cache, including its older pending reads.
-      void searchDaycarePage({ data: { ...data, refresh: fresh }, signal: controller.signal })
+      // One quiet retry before "Try again" (KIDEASE-8). The watchdog still caps the wait.
+      void retryOnce(
+        () => searchDaycarePage({ data: { ...data, refresh: fresh }, signal: controller.signal }),
+        () => current() && !controller.signal.aborted,
+      )
         .then((result) => {
           if (!current()) return;
           const response = { ...result, evidence: readSearchEvidence(result.evidence) };
@@ -1959,7 +1963,7 @@ export function SearchScreen({
   // name". When the list on screen is empty, the count is 0 too.
   const centreCount = items !== null && visualItems.length === 0 && showSearchEmpty ? 0 : resultTotal;
   const licensedCount = coverage.incomplete ? coverage.count(centreCount) : centreCount === 1
-    ? t("searchLicensedCountOne") : t("searchLicensedCount").replace("{n}", new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA").format(centreCount));
+    ? t("searchLicensedCountOne") : t("searchLicensedCount").replace("{n}", new Intl.NumberFormat(intlLocale(locale)).format(centreCount));
   const browseHint = splitLiveBrowseHint(t("exploreBrowseHint").replace("{n}", String(fabric.live)));
   const placeBits = (whereLabel || origin.label).split(",").map((part) => part.trim());
   const browseHub = cityHubDefForPlace(placeBits[0], normalizeProvinceCode(placeBits[1]) || placeBits[1]);
@@ -2354,7 +2358,6 @@ export function SearchScreen({
           </div>
         ) : null}
 
-
         {items !== null && pageCanSearch && (searchFailed || coverage.incomplete) ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status" data-ke="search-coverage" data-coverage={searchFailed ? "error" : coverage.evidence.status}>
             <span>{searchFailed
@@ -2374,6 +2377,19 @@ export function SearchScreen({
           onLive={() => writeLiveClaimed(!liveOn)}
           liveSearch={{ ...exploreSearchPatch({}), live: liveSearchParam(!liveOn) }}
           ageChips={
+            <>
+            {boot.mobileSearchV2 && appChannel ? (
+              // The same two chips as the phone sheet, in this one wide row, so a filter
+              // that is on can always be seen and turned off.
+              <>
+                <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
+                  {t("msv2Licensed")}
+                </ChipButton>
+                <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
+                  {t("msv2TopRated")}
+                </ChipButton>
+              </>
+            ) : null}
             <ExploreCategoryChips
               selected={selectedAges}
               counts={exploreCatCounts}
@@ -2388,6 +2404,7 @@ export function SearchScreen({
               }
               onSelect={(cat) => writeAgeSearch(cat && isRailAge(cat) ? cat : undefined)}
             />
+            </>
           }
           nearMeOn={originSource === "gps" && anchorMode === "home"}
           onNearMe={() => {
@@ -2685,17 +2702,6 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        {boot.mobileSearchV2 && appChannel ? (
-          // The same two chips as the phone sheet, so a filter that is on can always be seen and turned off.
-          <div className="mt-2 flex flex-wrap gap-2 max-md:hidden" data-ke="msv2-wide-chips">
-            <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
-              {t("msv2Licensed")}
-            </ChipButton>
-            <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
-              {t("msv2TopRated")}
-            </ChipButton>
-          </div>
-        ) : null}
         <div
           data-ke="search-split"
           // Read by scripts/fold-resize.mjs: folding must not change the result query.

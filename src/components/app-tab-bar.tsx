@@ -399,6 +399,8 @@ function Tab({
       to={to}
       search={search}
       onClick={onClick}
+      // Start loading the destination's code on touch or hover, so a tab tap switches at once.
+      preload="intent"
       activeOptions={includeSearch ? { includeSearch: true, exact: false } : undefined}
       data-ke="app-tab"
       data-nav={marker}
@@ -415,7 +417,7 @@ function Tab({
           fill={active && Icon === Heart ? "currentColor" : "none"}
           aria-hidden
         />
-        <CountBadge count={badge} className="absolute -right-1.5 -top-1.5" />
+        <CountBadge count={badge} className="absolute -end-1.5 -top-1.5" />
       </span>
       <span className="w-full break-words text-[11px] font-semibold leading-tight">{label}</span>
     </Link>

@@ -7,16 +7,18 @@ import { feeBucketLabel, govCopy } from "@/lib/gov/copy";
 import { provinceName, regionForCity } from "@/lib/gov/places";
 import { formatGovAsOf } from "@/lib/gov/as-of";
 import { GovFrame } from "@/components/gov/gov-frame";
+import { StatusChip } from "@/components/desk-kit";
 import { OVERSIGHT_ITEMS, facilityRisk, govOversightEnabled } from "@/lib/gov/oversight";
 import { GovJobShortage } from "@/components/ece-job-desk";
 import { CurriculumGovStrip } from "@/components/curriculum-pack";
 import { GovMap } from "@/components/gov/gov-map";
 import { FilteredTableExport } from "@/components/gov/filtered-table-export";
 import { getGovCentre, listGovCentres, type GovCentreDetail, type GovCentreLine } from "@/lib/server/gov-portal";
+import { intlLocale } from "@/lib/languages";
 
 function show(value: number | null, locale: "en" | "fr", hidden: string): string {
   if (value == null) return hidden;
-  return value.toLocaleString(locale === "fr" ? "fr-CA" : "en-CA");
+  return value.toLocaleString(intlLocale(locale));
 }
 
 function Kpi({ label, value }: { label: string; value: string }) {
@@ -107,23 +109,18 @@ function GovReports({ locale, exportBase }: { locale: "en" | "fr"; exportBase: s
   const labels: Record<(typeof REPORT_TABS)[number], string> = fr
     ? { screening: "Vérifications du personnel", ratios: "Ratios", complaints: "Plaintes", incidents: "Événements graves", funding: "Financement" }
     : { screening: "Staff screening", ratios: "Ratios", complaints: "Complaints", incidents: "Serious occurrences", funding: "Funding" };
-  const [tab, setTab] = useState<(typeof REPORT_TABS)[number]>("screening");
-  useEffect(() => {
-    const found = new URLSearchParams(window.location.search).get("tab");
-    if (found && (REPORT_TABS as readonly string[]).includes(found)) setTab(found as (typeof REPORT_TABS)[number]);
-  }, []);
+  // These report areas are not connected yet: grey status chips, not buttons that do nothing.
   return (
     <section className="mt-6" data-ke="gov-reports">
-      <div className="flex gap-2 overflow-x-auto" role="tablist">
+      <ul className="flex flex-wrap gap-2" data-ke="gov-report-status">
         {REPORT_TABS.map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium ring-1 ring-border touch-manipulation" onClick={() => setTab(id)}>
-            {labels[id]}
-          </button>
+          <li key={id}>
+            <StatusChip tone="closed">
+              {labels[id]} · {fr ? "Pas encore relié" : "Not connected"}
+            </StatusChip>
+          </li>
         ))}
-      </div>
-      <p className="mt-4 max-w-2xl text-base leading-6" data-ke="gov-report-empty">
-        {fr ? "Pas encore relié. Aucun dossier n’est affiché. Rien n’est envoyé." : "Not connected yet. No case file is shown. Nothing is sent."}
-      </p>
+      </ul>
       <a className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary" href={`${exportBase}&format=csv&locale=${locale}`} data-ke="gov-table-download">
         {fr ? "Télécharger le sommaire du répertoire (CSV)" : "Download the directory summary (CSV)"}
       </a>
@@ -192,7 +189,7 @@ function SurveyContext({ locale }: { locale: "en" | "fr" }) {
       <h2 id="gov-survey-title" className="font-display text-xl">{copy.surveyTitle}</h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{copy.surveyNote}</p>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead>
             <tr>{heads.map((head) => <th key={head} className="py-2 pr-3">{head}</th>)}</tr>
           </thead>
@@ -343,7 +340,7 @@ export function GovDashboardView({
     if (current == null || previous == null) return data.locale === "fr" ? "Pas encore relié" : "Not connected yet";
     const delta = current - previous;
     const sign = delta > 0 ? "+" : "";
-    return `${sign}${delta.toLocaleString(data.locale === "fr" ? "fr-CA" : "en-CA")}`;
+    return `${sign}${delta.toLocaleString(intlLocale(data.locale))}`;
   }
   const trendLast = data.trends.at(-1);
   const trendPrev = data.trends.at(-2);
@@ -421,7 +418,7 @@ export function GovDashboardView({
             {copy.cities}
           </h2>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr>
                   <th className="py-2 pr-3">{copy.city}</th>
@@ -438,7 +435,7 @@ export function GovDashboardView({
                       <td className="py-2 pr-3">
                         <button
                           type="button"
-                          className="min-h-11 text-left font-medium text-primary underline-offset-4 hover:underline"
+                          className="min-h-11 text-start font-medium text-primary underline-offset-4 hover:underline"
                           onClick={() => go({ city: row.label, region: regionForCity(row.label) })}
                         >
                           {row.label}
@@ -513,7 +510,7 @@ export function GovDashboardView({
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{copy.trendChart}</p>
           <TrendBars rows={data.trends} />
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr>
                   <th className="py-2 pr-3">{copy.month}</th>

@@ -1,4 +1,5 @@
 import { isNative, nativePlatform } from "./native.ts";
+import { hasNativeBridge } from "./native-plugin.ts";
 
 export type AndroidBackDecision = "back" | "exit" | "ignore";
 
@@ -17,7 +18,7 @@ export function androidBackDecision(input: {
 
 /** Hardware back on Android only. iOS has no system back button. */
 export async function bindAndroidBack(onBack: (canGoBack: boolean) => void, onExit: () => void): Promise<() => void> {
-  if (!isNative() || nativePlatform() !== "android") return () => {};
+  if (!isNative() || !hasNativeBridge() || nativePlatform() !== "android") return () => {};
   const { App } = await import("@capacitor/app");
   const handle = await App.addListener("backButton", ({ canGoBack }) => {
     // Native <dialog> sheets already use a history entry. Managed overlays

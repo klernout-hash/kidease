@@ -333,7 +333,7 @@ function NewCaseForm({ onCreated }: { onCreated: () => void }) {
             <li key={p.userId}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
+                className="w-full px-3 py-2 text-start text-sm hover:bg-surface-2"
                 onClick={() => {
                   setParentId(p.userId);
                   setParentQ(p.email || p.name || p.userId);
@@ -364,7 +364,7 @@ function NewCaseForm({ onCreated }: { onCreated: () => void }) {
             <li key={c.id}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
+                className="w-full px-3 py-2 text-start text-sm hover:bg-surface-2"
                 onClick={() => {
                   setCentreId(c.id);
                   setCentreQ(c.city ? `${c.name} · ${c.city}` : c.name);

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { isNative } from "@/lib/native";
+import { hasNativeBridge, withNativeApp } from "@/lib/native-plugin";
 import { resetTimeZoneAccount, syncTimeZone } from "@/lib/time-zone-sync";
 
 /** Automatic time zone: check on boot, on app resume and when the tab is shown again. */
@@ -23,18 +24,16 @@ export function TimeZoneBoot() {
     };
     document.addEventListener("visibilitychange", onVisible);
     let removeNative: (() => void) | null = null;
-    if (isNative()) {
-      void import("@capacitor/app")
-        .then(({ App }) =>
-          App.addListener("appStateChange", ({ isActive }) => {
-            if (isActive) run();
-          }),
-        )
-        .then((handle) => {
-          if (stopped) void handle.remove();
-          else removeNative = () => void handle.remove();
-        })
-        .catch(() => {});
+    if (isNative() && hasNativeBridge()) {
+      void withNativeApp((App) =>
+        App.addListener("appStateChange", ({ isActive }) => {
+          if (isActive) run();
+        }),
+      ).then((handle) => {
+        if (!handle) return;
+        if (stopped) void handle.remove();
+        else removeNative = () => void handle.remove();
+      });
     }
     return () => {
       stopped = true;

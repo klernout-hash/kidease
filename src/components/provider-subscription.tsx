@@ -500,7 +500,7 @@ export function ProviderSubscriptionPanel({
       </div>
 
       <div className="overflow-x-auto rounded-xl bg-surface ring-1 ring-border">
-        <table className="w-full min-w-[36rem] text-left text-sm">
+        <table className="w-full min-w-[36rem] text-start text-sm">
           <caption className="sr-only">{t.compare}</caption>
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-[0.12em] text-subtle">

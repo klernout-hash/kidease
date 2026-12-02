@@ -1,3 +1,4 @@
+import { intlLocale } from "../languages.ts";
 import { formatCad } from "../cad-format.ts";
 /** Pay day screen words, English and French. Grade 6, short. French runs longer; layouts wrap. */
 
@@ -431,7 +432,7 @@ export function checkWords(code: CheckCode, locale: "en" | "fr"): string {
 }
 
 function cad(cents: number, locale: "en" | "fr"): string {
-  return formatCad(cents / 100, locale === "fr" ? "fr-CA" : "en-CA");
+  return formatCad(cents / 100, intlLocale(locale));
 }
 
 function longDate(date: string, locale: "en" | "fr"): string {
@@ -439,7 +440,7 @@ function longDate(date: string, locale: "en" | "fr"): string {
     const month = new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-CA", { month: "long", timeZone: "UTC" });
     return `1er ${month} ${date.slice(0, 4)}`;
   }
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(intlLocale(locale), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
 /** A check with its numbers filled in (minimum wage names the rate and the day). */

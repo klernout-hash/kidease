@@ -1,4 +1,5 @@
 import { Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
+import { MessageCircle } from "lucide-react";
 import { parentNavSearch } from "@/lib/desk-nav";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
@@ -107,9 +108,12 @@ export function InboxDesk({
           {onThread ? (
             <Outlet />
           ) : (
-            <div className="rounded-xl bg-surface p-6 ring-1 ring-border">
-              <p className="font-display text-xl">{t("inboxPickThread")}</p>
-              <p className="mt-1 text-sm text-muted">{t("inboxPickThreadLead")}</p>
+            <div className="flex h-full min-h-[16rem] flex-col items-center justify-center px-6 py-10 text-center" data-ke="inbox-pick-empty">
+              <span className="grid size-14 place-items-center rounded-full bg-[#EBF0FF] text-[#1A3790]" aria-hidden="true">
+                <MessageCircle className="size-7" strokeWidth={1.75} />
+              </span>
+              <p className="mt-3 font-display text-xl font-extrabold text-[#0D1433]">{t("inboxPickThread")}</p>
+              <p className="mt-1 max-w-xs text-sm text-muted">{t("inboxPickThreadLead")}</p>
             </div>
           )}
         </div>

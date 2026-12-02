@@ -74,6 +74,14 @@ export function AppMenuScreen({
   const showCreate = highlight === "create" && Boolean(session) && !staffViewer;
   const hostCards = showCreate && ownsListing;
   const signedIn = Boolean(user) || chrome.signedIn;
+  // Each desk gets its own Menu. Before, every role that is not a daycare host fell
+  // into the parent branch ("find"), so government, admin and staff saw parent rows.
+  const fr = locale === "fr";
+  const govMenu = chrome.role === "government";
+  const adminDeskPath = "/admin";
+  const adminMenu = chrome.role === "admin" || chrome.role === "support";
+  const staffMenu = staffViewer && !govMenu && !adminMenu;
+  const parentMenu = highlight === "find" && !govMenu && !adminMenu && !staffMenu;
 
   if (section) {
     return (
@@ -145,7 +153,7 @@ export function AppMenuScreen({
         >
           {t("menuSignInCard")}
         </Link>
-      ) : (
+      ) : !parentMenu ? null : (
         <Link
           to={localePath("/search", locale)}
           data-ke="menu-highlight"
@@ -162,13 +170,40 @@ export function AppMenuScreen({
 
       <OwnerComplianceMenu ownerDesk={showCreate} />
       <nav className="ke-menu-group mt-6" aria-label={t("navMenu")}>
-        {user && highlight !== "create" ? (
+        {govMenu ? (
+          <div data-ke="menu-gov-rows" className="contents">
+            <MenuRow to={fr ? "/fr/gov" : "/gov"} label={fr ? "Aperçu" : "Overview"} icon="admin" marker="gov-overview" />
+            <MenuRow to={fr ? "/fr/gov/centres" : "/gov/centres"} label={fr ? "Centres" : "Centres"} icon="daycare" marker="gov-centres" />
+            <MenuRow to={fr ? "/fr/gov/inspection-sync" : "/gov/inspection-sync"} label="Inspections" icon="verify" marker="gov-inspections" />
+            <MenuRow to={fr ? "/fr/gov/reports" : "/gov/reports"} label={fr ? "Rapports" : "Reports"} icon="howItWorks" marker="gov-reports" />
+            <MenuRow to={fr ? "/fr/gov/change-requests" : "/gov/change-requests"} label={fr ? "Demandes de changement" : "Change requests"} icon="claim" marker="gov-change-requests" />
+            <MenuRow to={fr ? "/fr/gov/compliance" : "/gov/compliance"} label={fr ? "Conformité" : "Compliance"} icon="privacy" marker="gov-compliance" />
+            <MenuRow to={fr ? "/fr/gov/data-requests" : "/gov/data-requests"} label={fr ? "Demandes de données" : "Data requests"} icon="terms" marker="gov-data-requests" />
+            <MenuRow to={fr ? "/fr/gov/exports" : "/gov/exports"} label={fr ? "Données et exportations" : "Data & exports"} icon="share" marker="gov-exports" />
+          </div>
+        ) : null}
+        {adminMenu ? (
+          <div data-ke="menu-admin-rows" className="contents">
+            <MenuRow to={adminDeskPath} search={{ tab: "queue" }} label={t("navOverview")} icon="admin" marker="admin-overview" />
+            <MenuRow to={adminDeskPath} search={{ tab: "queue", stat: "waiting" }} label={t("navQueue")} icon="claim" marker="admin-queue" />
+            <MenuRow to={adminDeskPath} search={{ tab: "daycares" }} label={fr ? "Centres" : "Centres"} icon="daycare" marker="admin-centres" />
+            <MenuRow to={adminDeskPath} search={{ tab: "people" }} label={fr ? "Utilisateurs" : "Users"} icon="team" marker="admin-people" />
+          </div>
+        ) : null}
+        {staffMenu ? (
+          <div data-ke="menu-staff-rows" className="contents">
+            <MenuRow to={providerDeskPath(pathname)} search={{ desk: "today" }} label={t("todayHome")} icon="daycare" marker="staff-today" />
+            <MenuRow to={providerDeskPath(pathname)} search={{ desk: "care" }} label={t("navMyRoom")} icon="parent" marker="staff-room" />
+            <MenuRow to={providerDeskPath(pathname)} search={{ desk: "hours" }} label={fr ? "Mes heures" : "My hours"} icon="howItWorks" marker="staff-hours" />
+          </div>
+        ) : null}
+        {user && parentMenu ? (
           <MenuRow to={menuDeskPath(pathname)} search={{ screen: "payments" }} label={t("earningsPayments")} icon="terms" marker="payments" />
         ) : null}
-        {signedIn && highlight === "find" ? (
+        {signedIn && parentMenu ? (
           <MenuRow to={parentDeskPath(pathname)} search={{ tab: "children" }} label={t("children")} icon="parent" marker="children" />
         ) : null}
-        {user && highlight === "find" ? (
+        {user && parentMenu ? (
           <>
             <MenuRow to={parentDeskPath(pathname)} search={{ tab: "payments" }} label={t("payments")} icon="benefits" marker="payments" />
             <MenuRow to={parentDeskPath(pathname)} search={{ tab: "documents" }} label={t("familyDocs")} icon="privacy" marker="documents" />
@@ -322,7 +357,8 @@ function HostCards({
           <CountUp value={earnings.thisMonthCents} format={cad} className="font-display text-2xl tabular-nums" />
         ) : earnings?.ok ? (
           <span className="flex items-end justify-between gap-2">
-            <span className="min-w-0 text-sm font-medium leading-snug">{t("menuEarningsEmpty")}</span>
+            {/* Earlier months can have paid bills: then this month is simply empty so far. */}
+            <span className="min-w-0 text-sm font-medium leading-snug">{t(showChart ? "menuEarningsNoneThisMonth" : "menuEarningsEmpty")}</span>
             <KidBlocks className="h-10 w-14 shrink-0 text-primary" />
           </span>
         ) : waiting ? (

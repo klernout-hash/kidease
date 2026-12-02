@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 /**
  * Honest public status rows. SMS and chat stay "coming soon".
  * Card payments follow the website because Stripe Checkout is live with it.
@@ -48,7 +49,7 @@ export function statusServices(health: PublicStatusInput): StatusService[] {
 export function formatStatusCheckedAt(iso: string, locale: "en" | "fr"): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  const when = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+  const when = new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: "America/Winnipeg",
     year: "numeric",
     month: "short",

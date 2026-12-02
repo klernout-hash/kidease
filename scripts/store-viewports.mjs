@@ -400,7 +400,12 @@ async function windowsInputs(browser, base, problems) {
         if ((!shadow || shadow === "none") && (!outline || outline === "none")) notes.push("focus-ring");
         return notes;
       });
-      const link = page.locator("[data-ke='list-your-daycare']");
+      // "For daycares" shows in one place per width. On a desk that is the tab bar;
+      // a marketing page keeps the header link. Check whichever one is on screen.
+      const headerLink = page.locator("[data-ke='list-your-daycare']");
+      const link = (await headerLink.isVisible().catch(() => false))
+        ? headerLink
+        : page.locator("[data-ke='app-tab-bar'] [data-nav='for-daycares']");
       if (await link.isVisible().catch(() => false)) {
         const hoverStyle = (el) => {
           const style = getComputedStyle(el);
@@ -442,7 +447,9 @@ async function windowsInputs(browser, base, problems) {
         const root = document.documentElement;
         if (root.scrollWidth > root.clientWidth + 2) notes.push(`overflow ${root.scrollWidth}>${root.clientWidth}`);
         if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) notes.push("still-fine");
-        const button = document.querySelector("[data-ke='list-your-daycare']");
+        const shownEl = (el) => el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 0;
+        const headerButton = document.querySelector("[data-ke='list-your-daycare']");
+        const button = shownEl(headerButton) ? headerButton : document.querySelector("[data-ke='app-tab-bar'] [data-nav='for-daycares']");
         const touchAction = button ? getComputedStyle(button).touchAction : "";
         if (touchAction !== "manipulation") notes.push(`touch-action ${touchAction || "missing"}`);
         const box = button ? button.getBoundingClientRect() : null;

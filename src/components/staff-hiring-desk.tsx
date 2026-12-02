@@ -1,3 +1,5 @@
+import { ContactActions } from "@/components/contact-actions";
+import { formatPhone, mailtoHref, telHref } from "@/lib/contact-links";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Briefcase, ChevronLeft, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -461,7 +463,7 @@ function ApplicantDetail({ applicationId, onBack }: { applicationId: string; onB
         <dl className="mt-4 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="font-medium">{t("email")}</dt>
           <dd className="break-words">
-            <a className="text-primary underline-offset-4 hover:underline" href={`mailto:${full.email}`}>
+            <a className="text-primary underline-offset-4 hover:underline" href={mailtoHref(full.email) || `mailto:${full.email}`}>
               {full.email}
             </a>
           </dd>
@@ -469,8 +471,8 @@ function ApplicantDetail({ applicationId, onBack }: { applicationId: string; onB
             <>
               <dt className="font-medium">{t("phoneLabel")}</dt>
               <dd>
-                <a className="text-primary underline-offset-4 hover:underline" href={`tel:${full.phone}`}>
-                  {full.phone}
+                <a className="text-primary underline-offset-4 hover:underline" href={telHref(full.phone) || `tel:${full.phone}`} dir="ltr">
+                  {formatPhone(full.phone, l)}
                 </a>
               </dd>
             </>
@@ -493,6 +495,9 @@ function ApplicantDetail({ applicationId, onBack }: { applicationId: string; onB
       ) : (
         <p className="mt-3 text-sm text-muted">{t("shortProfileNote")}</p>
       )}
+      {full ? (
+        <ContactActions className="mt-3" phone={full.phone} email={full.email} name={`${full.firstName} ${full.lastName}`.trim()} />
+      ) : null}
       {full?.hasResume ? (
         <a
           href={`${STAFF_RESUME_API}?ref=${encodeURIComponent(profile.ref)}`}

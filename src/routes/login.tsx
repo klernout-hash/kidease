@@ -66,6 +66,7 @@ import { showKeepMeSignedIn } from "@/lib/persistent-session";
 import { nativeAccountDest } from "@/lib/native-admin";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
 import { useCopy } from "@/lib/use-copy";
+import { usePasskeyText } from "@/lib/use-passkey-text";
 import { confirmAction } from "@/lib/success-confirm";
 import {
   ADMIN_IDLE_CHECK_MS,
@@ -309,6 +310,7 @@ export function LoginScreen({
   search: LoginSearch;
 }) {
   const { t, locale } = useCopy();
+  const pk = usePasskeyText();
   const oauthErrorText = useCallback((code: string | null | undefined): string | null => {
     const clean = sanitizeNativeOAuthError(code);
     if (!clean) return null;
@@ -551,8 +553,8 @@ export function LoginScreen({
     if (err instanceof PasskeyRequestError && (err.code === "PASSKEY_RATE_LIMIT" || err.status === 429)) {
       return t("passkeyRateLimited");
     }
-    if (err instanceof PasskeyRequestError && err.code === "PASSKEY_UNSUPPORTED") return t("passkeyUnsupported");
-    return t("passkeyFailed");
+    if (err instanceof PasskeyRequestError && err.code === "PASSKEY_UNSUPPORTED") return pk("passkeyUnsupported");
+    return pk("passkeyFailed");
   }
 
   async function finish(method: "email" | "session" = "email") {
@@ -628,7 +630,7 @@ export function LoginScreen({
       await finish("session");
     } catch (err) {
       prefetchPasskeyRegistration();
-      setError(passkeyRegistrationError(err) || t("passkeyFailed"));
+      setError(passkeyRegistrationError(err) || pk("passkeyFailed"));
     } finally {
       setBusy(false);
     }
@@ -1207,7 +1209,7 @@ export function LoginScreen({
                 disabled={busy}
                 onClick={() => void onPasskey()}
               >
-                {t("passkeySignIn")}
+                {pk("passkeySignIn")}
               </Button>
             ) : null}
           </form>

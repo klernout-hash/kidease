@@ -24,6 +24,7 @@ import {
   payrollSettings,
   payrollWageClass,
 } from "@/lib/server/payroll-pay";
+import { intlLocale } from "@/lib/languages";
 
 type Locale = "en" | "fr";
 type Period = { start: string; end: string; payDate: string };
@@ -48,11 +49,11 @@ function focusIn(event: { currentTarget: HTMLElement }) {
 
 function clock(iso: string | null, locale: Locale): string {
   if (!iso) return "–";
-  return new Date(iso).toLocaleTimeString(locale === "fr" ? "fr-CA" : "en-CA", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
 }
 
 function dayLabel(date: string, locale: Locale): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(intlLocale(locale), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 function cardFrom(loaded: Loaded, period: Period, draft: { payType?: PayType; rateCents?: number; regularMinutes?: number; bonusCents?: number }): PayCard {

@@ -59,10 +59,22 @@ export function writeAnalyticsConsent(
   }
 }
 
-type ConsentPreferences = {
+export type ConsentPreferences = {
   get(options: { key: string }): Promise<{ value: string | null }>;
   set(options: { key: string; value: string }): Promise<void>;
 };
+
+/**
+ * Plain, non-thenable wrapper around the Capacitor Preferences plugin. The
+ * plugin is a Proxy that answers `then`, so it must never be returned from an
+ * async function or awaited directly.
+ */
+export function consentStore(plugin: ConsentPreferences): ConsentPreferences {
+  return {
+    get: (options) => plugin.get(options),
+    set: (options) => plugin.set(options),
+  };
+}
 
 /** Keep a copy outside WebView storage and migrate an existing web choice. */
 export async function restoreNativeAnalyticsConsent(

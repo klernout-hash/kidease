@@ -160,7 +160,7 @@ export function passkeyPlugin() {
             });
             verified = checked.verified;
             if (!checked.verified || !checked.registrationInfo) {
-              fail("PASSKEY_VERIFY", "Face ID or fingerprint sign-in could not be saved.");
+              fail("PASSKEY_VERIFY", "Passkey sign-in could not be saved.");
             }
             const info = checked.registrationInfo;
             const transports = Array.isArray(
@@ -231,7 +231,7 @@ export function passkeyPlugin() {
           const stored = credentialId ? await findPasskey(credentialId) : null;
           if (!stored) {
             await logPasskeyEvent({ kind: "passkey_fail", ip, userAgent: agent, meta: { step: "login" } });
-            fail("PASSKEY_VERIFY", "Face ID or fingerprint sign-in did not work. Use your email and password.", "UNAUTHORIZED");
+            fail("PASSKEY_VERIFY", "Passkey sign-in did not work. Use your email and password.", "UNAUTHORIZED");
           }
           try {
             const checked = await verifyAuthenticationResponse({
@@ -248,12 +248,12 @@ export function passkeyPlugin() {
               },
             });
             if (!checked.verified) {
-              fail("PASSKEY_VERIFY", "Face ID or fingerprint sign-in did not work. Use your email and password.", "UNAUTHORIZED");
+              fail("PASSKEY_VERIFY", "Passkey sign-in did not work. Use your email and password.", "UNAUTHORIZED");
             }
             await touchPasskey(stored.id, checked.authenticationInfo.newCounter);
             const user = await ctx.context.internalAdapter.findUserById(stored.userId);
             if (!user) {
-              fail("PASSKEY_VERIFY", "Face ID or fingerprint sign-in did not work. Use your email and password.", "UNAUTHORIZED");
+              fail("PASSKEY_VERIFY", "Passkey sign-in did not work. Use your email and password.", "UNAUTHORIZED");
             }
             const session = await ctx.context.internalAdapter.createSession(user.id, false);
             if (!session) fail("PASSKEY_SESSION", "Could not start a session.", "UNAUTHORIZED");
@@ -277,7 +277,7 @@ export function passkeyPlugin() {
               meta: { step: "login" },
             });
             if (err instanceof APIError) throw err;
-            fail("PASSKEY_VERIFY", "Face ID or fingerprint sign-in did not work. Use your email and password.", "UNAUTHORIZED");
+            fail("PASSKEY_VERIFY", "Passkey sign-in did not work. Use your email and password.", "UNAUTHORIZED");
           }
         },
       ),

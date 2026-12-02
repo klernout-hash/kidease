@@ -8,11 +8,12 @@ import { inboxThreadTo } from "@/lib/desk-nav";
 import { formatVisitSlot, parentRequestKindKey, parentRequestStatusLabelKey, type ParentRequestRow } from "@/lib/parent-request-rows";
 import { summarizeTourCounts } from "@/lib/tour-counts";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 function requestDate(value: string, locale: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
+  return date.toLocaleDateString(intlLocale(locale), { dateStyle: "medium" });
 }
 
 export function ParentRequestsList({ items }: { items: ParentRequestRow[] }) {

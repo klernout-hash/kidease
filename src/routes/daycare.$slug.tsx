@@ -103,9 +103,13 @@ import { isPublicListing } from "@/lib/listing-visibility";
 import { suppressionReasonLabel } from "@/lib/listing-suppression";
 import { ListingCategoryChips } from "@/components/parent-category-filters";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 import { listingPageTitle } from "@/lib/listing-meta";
 import { hreflangLinks, localePath } from "@/lib/locale-path";
 import { captureRankingEvent, publicTelHref, publicWebsiteHref } from "@/lib/ranking/events";
+import { canText, smsHref } from "@/lib/contact-links";
+import { daycareTextBody, nativeFeelCopy } from "@/lib/native-feel-copy";
+import { documentUiPlatform } from "@/lib/ui-platform";
 import { rankingContextFor } from "@/lib/ranking/context";
 import { isTransientListingError, rethrowRouterControl } from "@/lib/listing-loader-errors";
 import { decideListingLoader, listingNotFoundHead, shouldNotFoundListing } from "@/lib/listing-not-found";
@@ -115,7 +119,6 @@ import { classifyFacilityType, type FacilityType } from "@/lib/facility-type";
 import { publicAgeSourceUrl, standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import type { ListingSeoSource } from "@/lib/listing-seo";
 import { formatMonth, displayCentreName, displayListingText } from "@/lib/utils";
-
 import { openDirections } from "@/lib/maps";
 import { ListingMap } from "@/components/listing-map";
 import { OpenInMapsLink } from "@/components/map-unavailable";
@@ -581,7 +584,7 @@ export function Listing() {
   const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
   const updatedAt = d.lastVacancyUpdatedAt || d.lastPhotoUpdatedAt;
   const updatedLabel = updatedAt
-    ? new Date(updatedAt).toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+    ? new Date(updatedAt).toLocaleDateString(intlLocale(locale), {
         month: "short",
         day: "numeric",
       })
@@ -679,7 +682,7 @@ export function Listing() {
   const primaryAction = tourReady ? onTour : onInfo;
   const nextStepLead = tourReady
     ? locale === "fr" ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
-    : locale === "fr" ? "Demandez des renseignements à cette garderie. Une réponse n’est pas garantie." : "Ask this daycare for information. A reply isn’t guaranteed.";
+    : locale === "fr" ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
 
   function openRoomPhoto(src: string) {
     const index = roomPhotoIndex(gallery, src);
@@ -755,6 +758,21 @@ export function Listing() {
             }}
           >
             {t("call")}
+          </a>
+        ) : null}
+        {canText(d.phone) ? (
+          <a
+            href={smsHref(d.phone, daycareTextBody(locale, name)) || undefined}
+            className="flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:bg-surface-2"
+            data-ke="listing-text"
+            onClick={(event) => {
+              // Messages on iOS reads "&body=", Android "?body=".
+              const href = smsHref(d.phone, daycareTextBody(locale, name), documentUiPlatform());
+              if (href) event.currentTarget.href = href;
+              captureMarketplaceFunnel({ step: "contact", source: "listing", dest_path: "/daycare", contact: "phone" });
+            }}
+          >
+            {nativeFeelCopy(locale).contactText}
           </a>
         ) : null}
         {publicWebsiteHref(d.website) ? (
@@ -898,7 +916,7 @@ export function Listing() {
                 <span className="mt-1 block font-normal" data-ke="suppression-reason">
                   {suppressionReasonLabel(d.suppressionReason, locale === "fr" ? "fr" : "en")} ·{" "}
                   <Link to="/admin-listing-suppressions" className="text-primary underline underline-offset-4">
-                    {locale === "fr" ? "Gérer" : "Manage"}
+                    {t("suppressionManage")}
                   </Link>
                 </span>
               ) : null}
@@ -953,7 +971,6 @@ export function Listing() {
           <HiringEceBadge show={Boolean(data.jobs?.length)} />
           {parentActions ? <p className="mt-4 text-sm text-muted lg:hidden" data-ke="listing-next-step-lead">{nextStepLead}</p> : null}
 
-
         </header>
         <ListingJumpNav />
         <div className="mt-6">
@@ -962,7 +979,6 @@ export function Listing() {
               <ListingStatusBadge claimStatus={d.claimStatus} live={live} />
             ) : null}
             {ownEdit ? <CompletenessBanner item={d} /> : null}
-
 
 
             {(desc || tagline || "").trim() ? (
@@ -1025,9 +1041,7 @@ export function Listing() {
                 </p>
               ) : null}
               {!hasPublicFees ? (
-                <p className="sr-only" data-ke="fee-ask-centre">
-                  <span className="font-medium text-fg">{t("feeAskCentre")}</span>
-                </p>
+                <p className="sr-only" data-ke="fee-ask-centre">{t("feeAskCentre")}</p>
               ) : null}
               <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
               {hasPublicFees ? (
@@ -1127,7 +1141,7 @@ export function Listing() {
                             type="button"
                             data-ke="listing-room-card"
                             onClick={() => openRoomPhoto(src)}
-                            className="w-[min(78%,16rem)] shrink-0 text-left touch-manipulation"
+                            className="w-[min(78%,16rem)] shrink-0 text-start touch-manipulation"
                             aria-label={`${space.name} ${index + 1}`}
                           >
                             <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" width={480} height={360} />

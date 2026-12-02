@@ -11,6 +11,7 @@ import {
 } from "@/lib/server/staff-certs";
 import { staffCertCopy, type CertStatus } from "@/lib/staff-certs";
 import { useCopy } from "@/lib/use-copy";
+import { englishFallbackProps } from "@/lib/fallback-lang";
 
 type Cert = {
   id: string;
@@ -368,6 +369,7 @@ export function MyEceCerts() {
     <section
       className="w-full min-w-0 self-start rounded-[1.4rem] bg-surface px-4 py-3 ring-1 ring-border"
       data-ke="my-ece-certs"
+      {...englishFallbackProps(locale)}
     >
       <h2 className="font-display text-xl">{copy.mineTitle}</h2>
       <p className="mt-1 text-sm text-muted">{copy.mineLead}</p>

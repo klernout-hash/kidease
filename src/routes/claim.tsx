@@ -494,7 +494,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                           type="button"
                           disabled={h.claimed || busy || lookupBusy || isPending}
                           onClick={() => void begin(h.id, h.name)}
-                          className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-bg disabled:opacity-60"
+                          className="flex w-full items-start gap-3 px-3 py-2.5 text-start hover:bg-bg disabled:opacity-60"
                         >
                           <ClaimHitPhoto photo={h.photo} name={h.name} />
                           <span className="min-w-0 flex-1">
@@ -579,7 +579,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                   <li>
                     <button
                       type="button"
-                      className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-bg"
+                      className="flex w-full items-start gap-3 px-3 py-2.5 text-start hover:bg-bg"
                       onClick={() => {
                         setEnrollManual(true);
                         setEnrollOpen(false);
@@ -595,7 +595,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                     <li key={h.id}>
                       <button
                         type="button"
-                        className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-bg"
+                        className="flex w-full items-start gap-3 px-3 py-2.5 text-start hover:bg-bg"
                         onClick={() => {
                           setEnroll((s) => ({
                             ...s,
@@ -628,7 +628,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
           </label>
           <label className="block text-sm font-medium">
             {t("enrollPhone")}
-            <input className="ke-input mt-1" value={enroll.phone} onChange={(e) => setEnroll((s) => ({ ...s, phone: e.target.value }))} autoComplete="tel" />
+            <input className="ke-input mt-1" value={enroll.phone} onChange={(e) => setEnroll((s) => ({ ...s, phone: e.target.value }))} type="tel" inputMode="tel" autoComplete="tel" />
           </label>
           <label className="block text-sm font-medium">
             {t("licensePhoto")}

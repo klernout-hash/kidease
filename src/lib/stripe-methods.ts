@@ -1,3 +1,4 @@
+import { intlLocale } from "./languages.ts";
 import type { PayMethod } from "./types";
 
 /** Featured first on parent checkout (Canada). */
@@ -105,7 +106,7 @@ export function periodLabel(period: string, locale = "en"): string {
   const [y, m] = period.split("-").map(Number);
   if (!y || !m) return period;
   const date = new Date(y, m - 1, 1);
-  return date.toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", {
+  return date.toLocaleDateString(intlLocale(locale), {
     month: "long",
     year: "numeric",
   });

@@ -40,7 +40,8 @@ export function Phase5Desk({
   }, []);
   if (!Object.values(flags).some(Boolean)) return null;
   if (actionsOnly) {
-    if (!flags.miniSite || role === "parent" || !slug) return null;
+    // Centre editing is for the owner. Staff and parents do not get the centre page link.
+    if (!flags.miniSite || role === "parent" || role === "staff" || !slug) return null;
     return (
       <p className="mt-4 text-sm" data-ke="centre-minisite">
         <Link to="/c/$slug" params={{ slug }} className="inline-flex min-h-11 items-center font-medium text-primary">

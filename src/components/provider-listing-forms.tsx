@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { fieldHints, type FieldKind } from "@/lib/field-hints";
 import { Camera, ChevronLeft, ChevronRight, Megaphone, Trash2 } from "lucide-react";
 import { RequiredMark, fieldErrorClass } from "@/components/required-field";
 import { cn } from "@/lib/utils";
@@ -177,6 +178,7 @@ export function Field({
   required = false,
   invalid = false,
   french = false,
+  kind,
 }: {
   label: string;
   value: string;
@@ -185,7 +187,10 @@ export function Field({
   required?: boolean;
   invalid?: boolean;
   french?: boolean;
+  /** Phone keyboard and autofill (lib/field-hints). */
+  kind?: FieldKind;
 }) {
+  const hints = kind ? fieldHints(kind) : null;
   return (
     <label className="text-sm font-medium text-fg">
       <span>
@@ -194,6 +199,7 @@ export function Field({
       </span>
       <input
         name={name}
+        {...(hints ?? {})}
         aria-invalid={invalid || undefined}
         aria-required={required || undefined}
         className={cn(
@@ -950,15 +956,15 @@ export function CapacityForm({
           <h3 className="font-display text-xl">{t("businessDetails")}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("centreName")} value={state.name} onChange={(v) => setState({ ...state, name: v })} />
-            <Field label={t("addressLabel")} value={state.address} onChange={(v) => setState({ ...state, address: v })} />
+            <Field label={t("addressLabel")} kind="street" value={state.address} onChange={(v) => setState({ ...state, address: v })} />
             {mode === "listing" ? <HomeAddressSetting daycare={daycare} /> : null}
-            <Field label={t("cityLabel")} value={state.city} onChange={(v) => setState({ ...state, city: v })} />
+            <Field label={t("cityLabel")} kind="city" value={state.city} onChange={(v) => setState({ ...state, city: v })} />
             <div id="listing-health-province">
               <Field label={t("provinceLabel")} value={state.province} onChange={(v) => setState({ ...state, province: v })} />
             </div>
-            <Field label={t("postalLabel")} value={state.postalCode} onChange={(v) => setState({ ...state, postalCode: v })} />
-            <Field label={t("phoneLabel")} value={state.phone} onChange={(v) => setState({ ...state, phone: v })} />
-            <Field label={t("contactEmail")} value={state.email} onChange={(v) => setState({ ...state, email: v })} />
+            <Field label={t("postalLabel")} kind="postal" value={state.postalCode} onChange={(v) => setState({ ...state, postalCode: v })} />
+            <Field label={t("phoneLabel")} kind="work-tel" value={state.phone} onChange={(v) => setState({ ...state, phone: v })} />
+            <Field label={t("contactEmail")} kind="work-email" value={state.email} onChange={(v) => setState({ ...state, email: v })} />
             <div id="listing-health-hours">
               <Field label={t("hours")} value={state.hours} onChange={(v) => setState({ ...state, hours: v })} />
             </div>
@@ -1050,15 +1056,15 @@ export function CapacityForm({
                     : "Address and hours families can use. A home address stays protected when that setting is on."}
                 </p>
               ) : null}
-              {see("location") ? <Field label={t("addressLabel")} value={state.address} onChange={(v) => setState({ ...state, address: v })} /> : null}
+              {see("location") ? <Field label={t("addressLabel")} kind="street" value={state.address} onChange={(v) => setState({ ...state, address: v })} /> : null}
               {see("location") ? <HomeAddressSetting daycare={daycare} /> : null}
-              {see("location") ? <Field label={t("cityLabel")} value={state.city} onChange={(v) => setState({ ...state, city: v })} /> : null}
+              {see("location") ? <Field label={t("cityLabel")} kind="city" value={state.city} onChange={(v) => setState({ ...state, city: v })} /> : null}
               {see("location") ? (
                 <div id="listing-health-province">
                   <Field label={t("provinceLabel")} value={state.province} onChange={(v) => setState({ ...state, province: v })} />
                 </div>
               ) : null}
-              {see("location") ? <Field label={t("postalLabel")} value={state.postalCode} onChange={(v) => setState({ ...state, postalCode: v })} /> : null}
+              {see("location") ? <Field label={t("postalLabel")} kind="postal" value={state.postalCode} onChange={(v) => setState({ ...state, postalCode: v })} /> : null}
               <div id="listing-health-hours">
                 <Field label={t("hours")} value={state.hours} onChange={(v) => setState({ ...state, hours: v })} />
               </div>
@@ -1066,8 +1072,8 @@ export function CapacityForm({
           ) : null}
           {see("contact") ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t("phoneLabel")} value={state.phone} onChange={(v) => setState({ ...state, phone: v })} />
-              <Field label={t("contactEmail")} value={state.email} onChange={(v) => setState({ ...state, email: v })} />
+              <Field label={t("phoneLabel")} kind="work-tel" value={state.phone} onChange={(v) => setState({ ...state, phone: v })} />
+              <Field label={t("contactEmail")} kind="work-email" value={state.email} onChange={(v) => setState({ ...state, email: v })} />
               {daycare.website ? <p className="text-sm text-muted sm:col-span-2">{daycare.website}</p> : null}
             </div>
           ) : null}

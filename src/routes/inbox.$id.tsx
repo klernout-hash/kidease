@@ -34,7 +34,7 @@ import { capturePostHogEvent } from "@/lib/posthog";
 import { parentWaitlistStatus, waitlistEventProps } from "@/lib/waitlist-tracker";
 import { formatAgeLabel, formatStart, pushNewRequest, scheduleLabel } from "@/lib/templates";
 import { useCopy } from "@/lib/use-copy";
-import { confirmAction } from "@/lib/success-confirm";
+import { useThreadSend } from "@/lib/use-thread-send";
 import { useSessionDesks } from "@/components/desk-switcher";
 import { refreshSessionDesks } from "@/components/session-desks";
 import { TourCard } from "@/components/tour-card";
@@ -120,6 +120,26 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
     return () => window.removeEventListener("keydown", onKey);
   }, [detailOpen]);
   const [plusOpen, setPlusOpen] = useState(false);
+  const composerRef = useRef<HTMLInputElement>(null);
+  const threadSend = useThreadSend({
+    threadKey: id,
+    send: async (text) => {
+      const sent = await sendConnectedMessage({ data: { conversationId: id, body: text } });
+      if (!sent.ok) {
+        return { ok: false, error: "blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty") };
+      }
+      return { ok: true };
+    },
+    afterSend: () => load(),
+    setBody,
+    setError: setSendError,
+    failedText: t("sendFailed"),
+  });
+  // A notification's Reply button opens /inbox/<id>?compose=1.
+  useEffect(() => {
+    if (!search.compose || loadState !== "ready") return;
+    composerRef.current?.focus();
+  }, [search.compose, loadState]);
   const [stateBusy, setStateBusy] = useState(false);
   const [homePlace, setHomePlace] = useState<{
     protected: boolean;
@@ -268,21 +288,11 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
     }
     setSendError("");
     const drafted = aiDrafted.current;
-    try {
-      const sent = await sendConnectedMessage({ data: { conversationId: id, body } });
-      if (!sent.ok) {
-        setSendError("blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty"));
-        return;
-      }
-      setBody("");
-      aiDrafted.current = false;
-      setFromDraft(false);
-      if (drafted) capturePostHogEvent("reply_draft_sent", replyDraftEventProps({ conversationId: id }));
-      confirmAction(t, "replySent");
-      await load();
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : t("sendFailed"));
-    }
+    // The bubble shows at once as "Sending…" (lib/use-thread-send). Same server call as before.
+    aiDrafted.current = false;
+    setFromDraft(false);
+    if (drafted) capturePostHogEvent("reply_draft_sent", replyDraftEventProps({ conversationId: id }));
+    threadSend.submit(body);
   }
 
   function draftReply() {
@@ -452,7 +462,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
               </Button>
             </div>
           ) : null}
-          {loadState === "ready" && messages.filter(showChatBubble).length === 0 ? (
+          {loadState === "ready" && messages.filter(showChatBubble).length === 0 && threadSend.pending.length === 0 ? (
             <p className="text-sm text-muted">{canWrite ? t("threadEmpty") : t("threadEmptyRead")}</p>
           ) : null}
           {loadState === "ready" ? (
@@ -467,6 +477,16 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
               timeZone={(viewerRole === "parent" && viewerZone) || timeZone || undefined}
               conversationId={id}
               videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
+              pending={threadSend.pending}
+              onRetry={threadSend.retry}
+              onReply={
+                canWrite && !blockedByMe
+                  ? (quote) => {
+                      threadSend.setReplyTo(quote);
+                      composerRef.current?.focus();
+                    }
+                  : undefined
+              }
             />
           ) : null}
         </div>
@@ -488,6 +508,9 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
         {loadState === "ready" && canWrite ? (
           <ThreadComposer
             inputId="thread-reply"
+            inputRef={composerRef}
+            replyTo={threadSend.replyTo}
+            onCancelReply={() => threadSend.setReplyTo(null)}
             lockedNote={blockedByMe ? blockDialogText(locale, isParent ? "daycare" : "family").composer : undefined}
             value={body}
             onChange={setBody}
@@ -504,7 +527,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
                   <li key={reply.id}>
                     <button
                       type="button"
-                      className="min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-bg"
+                      className="min-h-11 w-full rounded-lg px-3 py-2 text-start hover:bg-bg"
                       onClick={() => {
                         setBody((draft) => applyQuickReply(draft, reply));
                         setPlusOpen(false);
@@ -525,9 +548,9 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
         ) : null}
         </div>
         {loadState === "ready" ? (
-          <div className={detailOpen ? "fixed inset-0 z-[80] flex items-end bg-fg/40 max-[899px]:pl-[var(--ke-safe-left,0px)] max-[899px]:pr-[var(--ke-safe-right,0px)] min-[900px]:static min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:bg-transparent" : "hidden min-[900px]:block"} role="presentation">
+          <div className={detailOpen ? "fixed inset-0 z-[80] flex items-end bg-fg/40 max-[899px]:pl-[var(--ke-safe-left,0px)] max-[899px]:pr-[var(--ke-safe-right,0px)] min-[900px]:static min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:bg-transparent" : "hidden min-[900px]:block"} role="presentation" data-ke="thread-details-wrap" data-open={detailOpen ? "true" : "false"}>
             {detailOpen ? (
-              <button type="button" className="absolute inset-0 min-[900px]:hidden" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
+              <button type="button" className="absolute inset-0 min-[900px]:hidden" data-ke="thread-details-backdrop" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
             ) : null}
             <div
               role="dialog"

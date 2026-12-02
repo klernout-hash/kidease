@@ -74,8 +74,13 @@ export function renderParentHomeFixture({
   const { EmptyState } = component("src/components/empty-state.tsx", {
     "@/components/ui/button": { Button },
   });
+  const deskKit = component("src/components/desk-kit.tsx", {
+    "@/components/ui/button": { Button },
+    "@/lib/utils": { cn },
+  });
   const common = {
     "@tanstack/react-router": router,
+    "@/components/desk-kit": deskKit,
     "@/components/ui/button": { Button },
     "@/lib/use-copy": { useCopy: () => ({ locale, t }) },
     "@/lib/desk-nav": { parentDeskPath },

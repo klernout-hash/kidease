@@ -14,6 +14,7 @@ import {
   staffDeskStatus,
 } from "@/lib/server/staff-scheduling";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 type Desk = Awaited<ReturnType<typeof listStaffDesk>>;
 type SavedShift = Desk["shifts"][number];
@@ -26,7 +27,7 @@ function shiftWhen(startIso: string, endIso: string, locale: string): string {
   const start = new Date(startIso);
   const end = new Date(endIso);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return "";
-  const loc = locale === "fr" ? "fr-CA" : "en-CA";
+  const loc = intlLocale(locale);
   const day = start.toLocaleString(loc, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const endTime = end.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
   return locale === "fr" ? `${day} à ${endTime}` : `${day} to ${endTime}`;

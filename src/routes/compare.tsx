@@ -145,7 +145,7 @@ export function ComparePage({ slugs }: { slugs: string[] }) {
         {items.length ? <MultiApplyPanel centres={items} /> : null}
         {items.length ? (
           <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
+            <table className="w-full min-w-[40rem] text-start text-sm">
               <thead>
                 <tr>
                   <th className="p-2" />

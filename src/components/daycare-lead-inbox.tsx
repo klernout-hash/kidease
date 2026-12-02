@@ -11,6 +11,7 @@ import { updateLeadRequest } from "@/lib/server/lead-requests";
 import type { LeadAction, LeadRequest } from "@/lib/lead-requests";
 import { isOpenLeadStatus, nextLeadStatus } from "@/lib/lead-requests";
 import { useCopy } from "@/lib/use-copy";
+import { intlLocale } from "@/lib/languages";
 
 export function DaycareLeadInbox({
   items,
@@ -103,7 +104,7 @@ function LeadInboxList({
                 </p>
               ) : null}
               <p className="mt-1 text-xs text-subtle">
-                {new Date(lead.createdAt).toLocaleString(locale === "fr" ? "fr-CA" : "en-CA", {
+                {new Date(lead.createdAt).toLocaleString(intlLocale(locale), {
                   dateStyle: "medium",
                 })}
               </p>

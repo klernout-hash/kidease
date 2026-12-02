@@ -149,7 +149,7 @@ export function ConversationDetailsBody({
               type="button"
               disabled={busy}
               onClick={onMarkUnread}
-              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-start text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <Mail className="size-5 text-muted" aria-hidden />
               {t("inboxMarkUnread")}
@@ -161,7 +161,7 @@ export function ConversationDetailsBody({
               disabled={busy}
               aria-pressed={details.starred}
               onClick={onToggleStar}
-              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-start text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <Star className={cn("size-5", details.starred ? "fill-primary text-primary" : "text-muted")} aria-hidden />
               {details.starred ? t("inboxUnstar") : t("inboxStar")}
@@ -173,7 +173,7 @@ export function ConversationDetailsBody({
               disabled={busy}
               aria-pressed={details.archived}
               onClick={onToggleArchive}
-              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-start text-sm hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <Archive className="size-5 text-muted" aria-hidden />
               {details.archived ? t("inboxUnarchive") : t("inboxArchive")}

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import { lazyNamed } from "@/lib/lazy-retry";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouterState } from "@tanstack/react-router";
 import { CircleHelp, X } from "lucide-react";
@@ -6,9 +7,7 @@ import { helpLauncherVisible } from "@/lib/help-launcher";
 import { useHelpBubblePosition } from "@/components/use-help-bubble-position";
 import { useCopy } from "@/lib/use-copy";
 
-const HelpBotPanel = lazy(() =>
-  import("@/components/help-bot").then((m) => ({ default: m.HelpBotPanel })),
-);
+const HelpBotPanel = lazyNamed(() => import("@/components/help-bot"), "HelpBotPanel");
 
 /** Navigation dismisses even a panel whose lazy import is still in flight. */
 export function LiveChatSlot() {

@@ -16,6 +16,7 @@ function pack(locale: string) {
 function useSupportDeskStatus() {
   const [enabled, setEnabled] = useState(false);
   const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     let stop = false;
     void Promise.all([
@@ -25,12 +26,13 @@ function useSupportDeskStatus() {
       if (stop) return;
       setEnabled(Boolean(legacy.enabled));
       setLive(Boolean(next.enabled));
+      setReady(true);
     });
     return () => {
       stop = true;
     };
   }, []);
-  return { enabled, live };
+  return { enabled, live, ready };
 }
 
 /**
@@ -50,18 +52,56 @@ export function SupportDeskBar({
   open,
   onOpen,
   inlineChat = true,
+  supportChipOnly = false,
 }: {
   open: boolean;
   onOpen: (next: boolean) => void;
   /** False when the page shows <SupportDeskChat /> in its own wide pane. */
   inlineChat?: boolean;
+  /**
+   * One Support chip for the end of the page's own filter row (one chip row, not
+   * two rows that both start with All). The page shows <SupportDeskChat /> itself.
+   */
+  supportChipOnly?: boolean;
 }) {
   const { locale } = useCopy();
   const copy = pack(locale as SupportLocale);
-  const { enabled, live } = useSupportDeskStatus();
+  const { enabled, live, ready } = useSupportDeskStatus();
   const [picked, setChip] = useState<"all" | "daycares" | "support">("all");
   // Opening a parent thread closes support; the chips follow `open`.
   const chip = open ? "support" : picked === "support" ? "all" : picked;
+
+  if (supportChipOnly) {
+    // Support messaging off: the chip still gives a visible way to reach KidEase.
+    if (!live && !enabled) {
+      // Not known yet: no chip, so "Contact" never flashes before "Support".
+      if (!ready) return null;
+      return (
+        <Link
+          to={localePath("/contact", locale)}
+          data-ke="support-desk-chip"
+          data-open="no"
+          aria-label={copy.contact}
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-fg ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          {copy.support}
+        </Link>
+      );
+    }
+    return (
+      <button
+        type="button"
+        data-ke="support-desk-chip"
+        aria-pressed={open}
+        className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+          open ? "bg-fg text-bg" : "bg-surface text-fg ring-1 ring-border"
+        }`}
+        onClick={() => onOpen(!open)}
+      >
+        {copy.support}
+      </button>
+    );
+  }
 
   if (live) {
     return (
@@ -278,7 +318,7 @@ export function AdminSupportDesk() {
           <li key={thread.id}>
             <button
               type="button"
-              className="min-h-11 w-full rounded-lg px-3 text-left text-sm ring-1 ring-border touch-manipulation"
+              className="min-h-11 w-full rounded-lg px-3 text-start text-sm ring-1 ring-border touch-manipulation"
               onClick={() => setActive(thread.id)}
             >
               {thread.unread ? "• " : ""}
