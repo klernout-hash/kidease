@@ -816,7 +816,10 @@ export const updateListing = createServerFn({ method: "POST" })
       : null;
     const hours = (data.hours ?? "").trim();
     const licenseNumber = (data.licenseNumber ?? "").trim().slice(0, 80);
-    const licenseExpiry = (data.licenseExpiry ?? "").trim().slice(0, 10) || null;
+    // The expiry date comes from the uploaded licence document, after a KidEase review.
+    // While uploads are available a date sent here is dropped, so a centre cannot move its own date.
+    const { licenceUploadAvailable } = await import("@/lib/server/licence-document.server");
+    const licenseExpiry = licenceUploadAvailable() ? null : (data.licenseExpiry ?? "").trim().slice(0, 10) || null;
     const licensedCapacity =
       typeof data.licensedCapacity === "number" && data.licensedCapacity > 0
         ? Math.min(400, Math.round(data.licensedCapacity))
@@ -965,6 +968,22 @@ export const updateListing = createServerFn({ method: "POST" })
         update listing_claims set license_photo = ${license}
         where daycare_id = ${data.daycareId} and user_id = ${context.userId}
       `.catch(() => undefined);
+    }
+    if (license && licenseUpload) {
+      // Same as the Licence desk upload: KidEase reads the date and queues the file for review.
+      try {
+        const { recordLicenceUpload } = await import("@/lib/server/licence-document.server");
+        await recordLicenceUpload({
+          sql,
+          userId: context.userId,
+          daycareId: data.daycareId,
+          storageRef: license,
+          body: licenseUpload.body,
+          mime: licenseUpload.mime,
+        });
+      } catch (error) {
+        console.error("[kidease-claims] licence review row not recorded", error instanceof Error ? error.message : "unknown");
+      }
     }
     const { notifySavedListingChange, readListingWatch } =
       await import("@/lib/server/alert-fanout");

@@ -58,6 +58,18 @@ test("the centre cannot type the expiry date: the field is greyed out and the se
   for (const line of writes) {
     assert.match(line, /^license_expiry = case when \$\{dateLocked\} then license_expiry else \$\{expiry\}::date end,$/, line);
   }
+  // The listing update is the other call that could carry a date: it drops it the same way.
+  const listing = read("src/lib/server/claims.ts");
+  assert.match(listing, /const licenseExpiry = licenceUploadAvailable\(\) \? null : \(data\.licenseExpiry \?\? ""\)\.trim\(\)\.slice\(0, 10\) \|\| null;/);
+  assert.match(listing, /license_expiry = coalesce\(\$\{licenseExpiry\}, license_expiry\),/);
+  // No other server code writes the listing's expiry date from a centre.
+  const writers = [];
+  for (const file of ["claims.ts", "trust.ts", "licence-document.server.ts", "approve-centre.ts", "provider.ts", "daycares.ts", "listing-details.ts"]) {
+    let text = "";
+    try { text = read(`src/lib/server/${file}`); } catch { continue; }
+    if (/\blicense_expiry\s*=/.test(text)) writers.push(file);
+  }
+  assert.deepEqual(writers.sort(), ["claims.ts", "licence-document.server.ts", "trust.ts"]);
   // Under the upload, the read date sits in a disabled, read-only box. There is no editable date and no second upload.
   const status = read("src/components/licence-document-status.tsx");
   assert.match(status, /readOnly\s+disabled\s+aria-readonly="true"/);
@@ -87,6 +99,8 @@ test("the existing licence upload queues the file for review, reads the date on 
   assert.match(server, /return acceptLicenceRead\(result\.ok \? result\.data : null\);/);
   // An older upload that was never approved is replaced. Approved ones are kept.
   assert.match(record, /delete from centre_documents\s+where daycare_id = \$\{input\.daycareId\} and kind = \$\{LICENCE_DOC_KIND\} and review_status <> 'approved'/);
+  // A licence file attached through the listing update is queued for review the same way.
+  assert.match(read("src/lib/server/claims.ts"), /await recordLicenceUpload\(\{\s*sql,\s*userId: context\.userId,\s*daycareId: data\.daycareId,\s*storageRef: license,/);
   // No server function lets a centre send a date.
   const fns = read("src/lib/server/licence-document.ts");
   assert.doesNotMatch(fns, /uploadLicenceDocument/);
