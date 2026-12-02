@@ -621,10 +621,14 @@ function attachProbe(page, needles) {
       if (!isLoopbackUrl(res.url()) || !/\/_serverFn\//.test(res.url())) return;
       const text = await res.text();
       for (const needle of needles) {
-        let at = text.indexOf(needle);
-        while (at >= 0 && hits.length < 12) {
+        // The quoted value only, so "e2e-parent-tour" does not match "e2e-parent-tour-convo".
+        const quoted = `"${needle}"`;
+        let kept = hits.filter((hit) => hit.needle === needle).length;
+        let at = text.indexOf(quoted);
+        while (at >= 0 && kept < 4) {
           hits.push({ needle, text: text.slice(Math.max(0, at - 120), at + 700) });
-          at = text.indexOf(needle, at + needle.length);
+          kept += 1;
+          at = text.indexOf(quoted, at + quoted.length);
         }
       }
     } catch {

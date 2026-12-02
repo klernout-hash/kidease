@@ -1,10 +1,11 @@
 {
-  "$comment": "BEFORE (main) / AFTER (batch/final) for the final batch PR. Phone 390 and desktop 1280, light, English; French on a phone for five screens; Arabic on a phone for the right-to-left header and the Language row (Arabic is marked beta). \"prep\" visits run first, one at a time, through the real screens, so both builds hold the same data: a two-way thread, and the centre accepts the parent's pending tour (the fixture thread holds an accepted tour and a pending one made in the same instant, so which one led was a coin toss). \"probe\" keeps the server rows for the two tours in before.json / after.json. A screen may set \"lang\".",
+  "$comment": "BEFORE (main) / AFTER (batch/final) for the final batch PR. Phone 390 and desktop 1280, light, English; French on a phone for five screens; Arabic on a phone for the right-to-left header and the Language row (Arabic is marked beta). \"prep\" visits run first, one at a time, through the real screens, so both builds hold the same data: a two-way thread, and the centre accepts the parent's pending tour on the Requests screen. The fixture thread holds an accepted tour and a pending one created in the same millisecond, and the app shows the newest one, so which one led was not defined; after the centre accepts, both are confirmed. \"probe\" keeps the server rows for the two tours (status, creation time) in before.json / after.json. A screen may set \"lang\".",
   "name": "final-batch",
   "themes": ["light"],
   "prep": [
     {"role": "parent", "path": "/inbox?view=family", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 2000}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Could we come by Thursday at 10?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
-    {"role": "daycare", "path": "/inbox?view=centre", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Thursday at 10 works. See you then!"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}, {"click": "[data-ke='inbox-detail-open']", "optional": true}, {"wait": 800}, {"click": "button:text-is('Accept')", "optional": true}, {"wait": 2000}]},
+    {"role": "daycare", "path": "/inbox?view=centre", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Thursday at 10 works. See you then!"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
+    {"role": "daycare", "path": "/provider?desk=requests", "steps": [{"click": "#tour-e2e-cross-tour button:text-is('Accept')"}, {"wait": 2500}]},
     {"role": "parent", "path": "/inbox?view=family", "probe": ["e2e-parent-tour", "e2e-cross-tour"], "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Centre')"}, {"wait": 2000}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Great, thank you."}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}, {"fill": "#thread-reply, #centre-thread-reply", "value": "Is there parking near the door?"}, {"press": "#thread-reply, #centre-thread-reply", "key": "Enter"}, {"wait": 1500}]},
     {"role": "daycare", "path": "/inbox?view=centre", "steps": [{"click": "[data-ke='inbox-row']:has-text('E2E Parent')"}, {"wait": 2500}]}
   ],
@@ -29,6 +30,7 @@
     {"role": "daycare", "path": "/provider?desk=calendar", "widths": [390]},
     {"role": "daycare", "path": "/provider?desk=listings", "widths": [390, 1280]},
     {"role": "daycare", "path": "/inbox?view=centre", "widths": [390]},
+    {"role": "daycare", "id": "provider-desk-requests", "path": "/provider?desk=requests", "widths": [390]},
     {"role": "daycare", "id": "daycare-menu", "path": "/menu", "widths": [390]},
     {"role": "daycare", "id": "today-fr", "path": "/provider?desk=today", "lang": "fr", "widths": [390]},
     {"role": "daycare", "id": "today-ar", "path": "/provider?desk=today", "lang": "ar", "widths": [390]},
