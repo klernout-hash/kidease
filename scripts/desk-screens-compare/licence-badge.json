@@ -1,0 +1,106 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the licence badge. The daycare uploads a sample licence for E2E Centre (a claimed centre) and an admin approves it with a current expiry date. AFTER: the parent listing page shows Licence verified, and the admin toast says so. BEFORE: the approval only sets the date.",
+  "name": "licence-badge",
+  "themes": [
+    "light"
+  ],
+  "prep": [
+    {
+      "role": "daycare",
+      "path": "/provider?desk=licence",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "upload": "section:has(h2:text-is('E2E Centre')) [data-ke='licence-file']",
+          "file": "scripts/fixtures/licence-sample.jpg",
+          "optional": true
+        },
+        {
+          "wait": 7000
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin?tab=trust",
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "acceptDialogs": true
+        },
+        {
+          "fill": "[data-ke='admin-licence-document'] [data-ke='admin-licence-document-date']",
+          "value": "2028-06-30",
+          "optional": true
+        },
+        {
+          "click": "[data-ke='admin-licence-document'] [data-ke='admin-licence-document-approve']",
+          "optional": true
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "role": "parent",
+      "id": "parent-listing-page",
+      "path": "/daycare/e2e-centre",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-listing-page-fr",
+      "path": "/daycare/e2e-centre",
+      "lang": "fr",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-licence",
+      "path": "/provider?desk=licence",
+      "widths": [
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "id": "admin-trust",
+      "path": "/admin?tab=trust",
+      "widths": [
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    }
+  ]
+}

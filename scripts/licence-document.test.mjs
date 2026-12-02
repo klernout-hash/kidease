@@ -203,3 +203,19 @@ test("a claim needs the licence document and an approved, current expiry date be
   const enrol = claimsFile.slice(claimsFile.indexOf("export const submitEnrollLicense"), claimsFile.indexOf("export const updateListing"));
   assert.doesNotMatch(enrol, /recordLicenceUpload/);
 });
+
+test("an approved licence document grants Licence verified only through the shared rule", () => {
+  const server = read("src/lib/server/licence-document.server.ts");
+  const decide = server.slice(server.indexOf("export async function decideLicenceDocument"));
+  assert.match(decide, /select license_status, \(claimed_at is not null\) as claimed from daycares where id = \$\{daycareId\} limit 1/);
+  assert.match(decide, /const badge = licenceApprovalGrantsBadge\(\{\s*licenseStatus: listing\[0\]\?\.license_status,\s*claimed: listing\[0\]\?\.claimed === true,\s*expiresOn: date,\s*\}\);/);
+  assert.match(decide, /if \(badge\) \{[\s\S]{0,160}license_status = 'matched',\s*license_verification_source = 'admin',\s*license_verified_at = now\(\)\s*where id = \$\{daycareId\}\s*and lower\(btrim\(coalesce\(license_status, ''\)\)\) not in \('suspended', 'revoked'\)/);
+  // Without the badge the old behaviour stands: the date, and an "expired" mark cleared.
+  assert.match(decide, /\} else \{[\s\S]{0,260}case when lower\(btrim\(coalesce\(license_status, ''\)\)\) = 'expired' then 'unverified' else license_status end/);
+  // A rejection never touches the listing.
+  const reject = decide.slice(0, decide.indexOf("const date = reviewerLicenceDate"));
+  assert.doesNotMatch(reject, /update daycares/);
+  assert.match(reject, /badge: false/);
+  const panel = read("src/components/admin-licence-documents.tsx");
+  assert.match(panel, /result\.badge\s*\? `Approved\. Expiry date on the listing: \$\{result\.expiresOn\}\. Parents now see Licence verified\.`/);
+});
