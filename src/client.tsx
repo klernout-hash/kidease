@@ -19,6 +19,16 @@ function paint() {
   // public: the inline old-WebView guard (src/lib/old-webview-guard.ts) set
   // this. React must not hydrate: it would throw and clear its update screen.
   if ((window as Window & { __keOldEngine?: boolean }).__keOldEngine) return;
+  // DIAGNOSTIC (not for merge): the document's head and body shape just before hydration.
+  const shape = (el: Element | null) =>
+    Array.from(el?.children ?? [])
+      .map((e) => {
+        const tag = e.tagName.toLowerCase();
+        const mark = e.getAttribute("src") || e.getAttribute("href") || e.getAttribute("name") || e.getAttribute("property") || e.id || e.getAttribute("type") || "";
+        return mark ? `${tag}[${mark.slice(0, 40)}]` : tag;
+      })
+      .join(" ");
+  console.error(`[ke-shape] ${window.location.pathname} HEAD ${shape(document.head)} || BODY ${shape(document.body).slice(0, 400)} || HTMLKIDS ${shape(document.documentElement)}`);
   startTransition(() => {
     hydrateRoot(
       document,
