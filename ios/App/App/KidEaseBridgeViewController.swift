@@ -350,7 +350,7 @@ public class AdminWebOnlyPlugin: CAPPlugin, CAPBridgedPlugin {
 public class PdfShareFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PdfShareFilesPlugin"
     public let jsName = "PdfShareFiles"
-    public let pluginMethods = [CAPPluginMethod(name: "stage", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "stage", returnType: CAPPluginReturnPromise)]
 
     @objc func stage(_ call: CAPPluginCall) {
         guard let filename = call.getString("filename"),
