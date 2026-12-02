@@ -379,15 +379,15 @@ test("Canada's language system is unchanged: Kannada is still pending there and 
   }
 });
 
-test("no existing screen reads India's words yet", () => {
+test("only the India screens read India's words", () => {
   const indiaDir = join(root, "src/lib/india");
   const users = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith(indiaDir))
     .filter((file) => /(from|import\()\s*["'][^"']*india\/(copy|format)(\.ts)?["']/.test(readFileSync(file, "utf8")))
     .map((file) => relative(root, file).replaceAll("\\", "/"))
     .sort();
-  // Nobody outside src/lib/india. The /in screens come in the next change.
-  assert.deepEqual(users, []);
+  // The India screens and nothing else. No Canadian page, component or mail reads them.
+  assert.deepEqual(users, ["src/components/india-screens.tsx"]);
   // The file says plainly that the Kannada has had no native review.
   assert.match(read("src/lib/india/copy.ts"), /No native speaker\s+\*?\s*has reviewed it/);
   assert.match(read("docs/jurisdictions.md"), /Kannada[^.]*has not been\s+reviewed by a native speaker/);

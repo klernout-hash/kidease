@@ -90,6 +90,19 @@ async function seed(request: Request) {
   if (!userId) {
     return Response.json({ ok: false, error: "seed-user-missing" }, { status: 500 });
   }
+  // India pilot (loopback only, and only while the India switch is on): a fake
+  // India account. It gets no Canadian profile, centre or record.
+  const india = (body as { india?: unknown; indiaTours?: unknown }).india;
+  if (india !== undefined) {
+    const { seedIndiaFixtureAccount } = await import("@/lib/server/india-fixture.server");
+    const seeded = await seedIndiaFixtureAccount(sql, {
+      userId,
+      kind: india,
+      tours: (body as { indiaTours?: unknown }).indiaTours,
+    });
+    if (!seeded) return new Response("Not found", { status: 404 });
+    return response;
+  }
   if (body.resetOnboarding) {
     await sql`delete from onboarding_progress where user_id = ${userId}`.catch(() => undefined);
   }
