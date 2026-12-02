@@ -242,6 +242,7 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_PAYROLL_SLIP_XML",
   "FEATURE_STAFF_JOB_BOARD",
   "FEATURE_OFFLINE_QUEUE",
+  "FEATURE_JURISDICTION_IN",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
@@ -696,6 +697,11 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_STAFF_JOB_BOARD: false,
   /** Offline queue for check-in/out and daily notes, offline banner, last-seen child's day and Messages. Off. */
   FEATURE_OFFLINE_QUEUE: false,
+  /**
+   * India market switch. Off. Read only through src/lib/jurisdictions/switch.ts, which uses the
+   * env value alone: a remote value can force it off and can never turn it on.
+   */
+  FEATURE_JURISDICTION_IN: false,
 };
 
 /**
@@ -1676,6 +1682,13 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "Web and native shell: check-in/out and daily notes wait in a device queue when offline and sync on reconnect (server dedupes each write). Shows an offline banner; the parent's child's day and Messages show the last saved copy. Off.",
+  },
+  {
+    key: "FEATURE_JURISDICTION_IN",
+    defaultOn: false,
+    docs: "docs/jurisdictions.md",
+    summary:
+      "India market switch (one-city pilot). Off. Env only: a remote value can turn it off, never on. Changes no page today.",
   },
 ];
 

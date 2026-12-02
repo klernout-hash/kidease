@@ -151,6 +151,7 @@ Env still works as a fallback when PostHog is down (last successful overlay is k
 | `FEATURE_ECE_JOBS` | no | Default **off**. Set `1` to let a centre post a role and read applicants. No charge. |
 | `FEATURE_STAFF_JOB_BOARD` | no | Default **off**. Set `1` for the staff job board on `/jobs` and `/jobs/post`. Sends no email or text. |
 | `FEATURE_OFFLINE_QUEUE` | no | Default **off**. Set `1` for the offline queue (see [Offline queue](#offline-queue-feature_offline_queue)). Sends nothing new. |
+| `FEATURE_JURISDICTION_IN` | no | Default **off**. India market switch for the one-city pilot. Env only: a remote flag can turn it off, never on. Production also needs every launch item filled. See [jurisdictions.md](./jurisdictions.md). Changes no page today. |
 | `FEATURE_DIGITAL_ATTENDANCE` | no | Default **off**. Set `1` to replace the check-in camera with arrival and pickup. No photo of a child. |
 | `FEATURE_STAFF_SCHEDULING` | no | Default **off**. Set `1` to open staff shifts. Does not turn on subscriptions or SMS. |
 | `FEATURE_LEARNING_PORTFOLIOS` | no | Default **off**. Set `1` to open private learning stories. No photos. |
