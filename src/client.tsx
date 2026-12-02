@@ -8,6 +8,7 @@ import { StartClient } from "@tanstack/react-start/client";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { installServerFnFetchGate } from "./lib/server-fn-client";
+import { dropInjectedHeadNodes } from "./lib/hydration-prep";
 import { ensureFrenchCopy } from "./lib/copy-runtime";
 import { localeFromSearch, readLocaleCookie } from "./lib/locale-geo";
 import { afterBrowserInstrumentation } from "./lib/sentry-browser-start";
@@ -19,6 +20,8 @@ function paint() {
   // public: the inline old-WebView guard (src/lib/old-webview-guard.ts) set
   // this. React must not hydrate: it would throw and clear its update screen.
   if ((window as Window & { __keOldEngine?: boolean }).__keOldEngine) return;
+  // Before React reads the document: see lib/hydration-prep (React #418 on WebView 91).
+  dropInjectedHeadNodes(document);
   startTransition(() => {
     hydrateRoot(
       document,
@@ -26,12 +29,12 @@ function paint() {
         <StartClient />
       </StrictMode>,
       {
-        // React #418 on Android 12 / WebView 91 only: say where. The component
-        // stack (minified names, but the shape) shows in logcat and the console.
+        // A hydration mismatch should never happen: say where. console.error, not
+        // warn, because device logs and the emulator report keep errors only.
         onRecoverableError(error, info) {
           console.error(error);
           const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 12).join(" < ");
-          if (stack) console.warn(`[ke-hydration] ${stack}`);
+          console.error(`[ke-hydration] ${window.location.pathname} ${stack || "(no component stack)"}`);
         },
       },
     );
