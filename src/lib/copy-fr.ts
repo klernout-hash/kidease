@@ -2155,7 +2155,7 @@ export const fr = {
       "Les avis parents sont réservés aux inscriptions confirmées. Tant qu’ils n’existent pas, KidEase n’invente ni témoignages ni notes.",
     quote1: "Cherchez une garde permise par distance, avec une vraie photo du bâtiment quand nous en avons une.",
     quote1By: "Ce que KidEase montre",
-    quote2: "Un badge Permis ou Apparié au catalogue est une vérification KidEase : pas un certificat gouvernemental en direct.",
+    quote2: "Un badge Permis ou Vérifié au registre est une vérification KidEase : pas un certificat gouvernemental en direct.",
     quote2By: "Fonctionnement des badges",
     quote3: "Ouvrez le registre public depuis la fiche pour voir les inspections et les plaintes.",
     quote3By: "Source officielle",
@@ -2168,7 +2168,7 @@ export const fr = {
       "KidEase vérifie les permis auprès de sources de confiance. Nous ne collectons pas les sites gouvernementaux, n’inventons pas de numéros de permis et ne traitons pas le catalogue comme une correspondance gouvernementale en direct.",
     verifyMbTitle: "Appariement au catalogue",
     verifyMbBody:
-      "Certaines fiches peuvent afficher Apparié au catalogue lorsque le numéro de permis figure dans un instantané KidEase pour cette province. Ce n’est pas une collecte en direct d’un site gouvernemental. Les inspections officielles restent sur le registre officiel.",
+      "Pour certaines provinces, KidEase détient un instantané des numéros de permis et peut y apparier une fiche. Cet appariement seul n’ajoute aucun badge à une fiche : les parents voient un badge seulement après qu’une personne a examiné les documents du centre. Ce n’est pas une collecte en direct d’un site gouvernemental. Les inspections officielles restent sur le registre officiel.",
     verifyStubTitle: "Les autres provinces",
     verifyStubBody:
       "Pour l’Ontario, l’Alberta, la Colombie-Britannique, la Saskatchewan, le Québec et les autres provinces et territoires, KidEase n’affiche pas de vérification gouvernementale automatique. Le personnel compare la fiche au registre officiel avant qu’elle puisse dire Vérifié au registre.",
