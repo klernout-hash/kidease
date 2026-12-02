@@ -8,7 +8,7 @@ import { StartClient } from "@tanstack/react-start/client";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { installServerFnFetchGate } from "./lib/server-fn-client";
-import { dropInjectedHeadScripts } from "./lib/hydration-prep";
+import { dropInjectedHeadNodes } from "./lib/hydration-prep";
 import { ensureFrenchCopy } from "./lib/copy-runtime";
 import { localeFromSearch, readLocaleCookie } from "./lib/locale-geo";
 import { afterBrowserInstrumentation } from "./lib/sentry-browser-start";
@@ -21,7 +21,7 @@ function paint() {
   // this. React must not hydrate: it would throw and clear its update screen.
   if ((window as Window & { __keOldEngine?: boolean }).__keOldEngine) return;
   // Before React reads the document: see lib/hydration-prep (React #418 on WebView 91).
-  dropInjectedHeadScripts(document);
+  dropInjectedHeadNodes(document);
   startTransition(() => {
     hydrateRoot(
       document,
