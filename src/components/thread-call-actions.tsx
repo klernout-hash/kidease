@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import { Phone, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BlockMessagesButton, SafetyReportButton } from "@/components/safety-actions";
 import { shellBlocksCallMedia } from "@/lib/call-match";
 import { useCopy } from "@/lib/use-copy";
 
@@ -62,31 +61,26 @@ export function ThreadCallActions({
 
 /**
  * Thread header controls, identical on the parent thread and the daycare /
- * staff desk: Call, Video (matched pairs only), Report, Block.
+ * staff desk: Call and Video (matched pairs only). Report and Block are in the
+ * Details sheet.
  */
 export function ThreadHeaderActions({
   conversationId,
   voiceReady,
   videoReady,
   matched,
-  blockSide,
 }: {
   conversationId: string | null | undefined;
   voiceReady: boolean;
   videoReady: boolean;
   matched: boolean;
-  blockSide: "daycare" | "family";
 }) {
   if (!conversationId) return null;
+  // Report and Block live in the Details sheet on both desks (data-ke="inbox-safety"),
+  // so the header stays back, people, Details.
   return (
     <div className="flex shrink-0 items-center" data-ke="thread-header-actions">
       <ThreadCallActions conversationId={conversationId} voiceReady={voiceReady} videoReady={videoReady} matched={matched} />
-      {/* Report and Block stay one tap away at every width (store rules). The Details
-          sheet has them too. */}
-      <div className="flex" data-ke="thread-header-safety">
-        <SafetyReportButton target="thread" conversationId={conversationId} variant="icon" />
-        <BlockMessagesButton conversationId={conversationId} side={blockSide} variant="icon" />
-      </div>
     </div>
   );
 }
