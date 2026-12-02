@@ -138,7 +138,7 @@ test("the actual city and fee SQL count unmapped public listings without moving 
     // Public listing SQL also reads listing_suppression (migration 0239).
     await db.exec("create table listing_suppression (listing_id text primary key, reason text not null, lifted_at timestamptz)");
     await db.exec(`create table daycares (
-      id text, slug text, name text, province text, city text, license_number text, license_status text,
+      id text, slug text, name text, province text, city text, license_number text, license_status text, license_expiry date,
       licensed_capacity int, last_vacancy_updated_at timestamp, spots_updated_at timestamp,
       confirmed_open_spots int, spots_infant int, spots_toddler int, spots_preschool int,
       fee_program text, fact_source text, fee_confidence text, infant_monthly numeric, toddler_monthly numeric, preschool_monthly numeric, part_time_monthly numeric,

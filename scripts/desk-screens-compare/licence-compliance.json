@@ -1,5 +1,5 @@
 {
-  "$comment": "BEFORE (main) / AFTER for licence compliance, stage 1. Prep: the daycare saves an expiry date that has passed (Nov 15, 2026) on its Licence desk, through the real form. AFTER shows the red notice on the daycare desk, the Admin > Trust list and the government Expiries page.",
+  "$comment": "BEFORE (main) / AFTER for the licence rule. Prep: the daycare saves an expiry date that has passed (Nov 15, 2026) for E2E Centre on its Licence desk, through the real form. AFTER: the daycare desk says the listing is not live, a parent can no longer open the listing page, and Admin > Trust and the government Expiries page list the centre as expired, not live.",
   "name": "licence-compliance",
   "themes": [
     "light"
@@ -13,11 +13,11 @@
           "wait": 2000
         },
         {
-          "fill": "#listing-health-license input[type='date']",
+          "fill": "section:has(h2:text-is('E2E Centre')) #listing-health-license input[type='date']",
           "value": "2026-11-15"
         },
         {
-          "click": "#listing-health-license form button[type='submit']"
+          "click": "section:has(h2:text-is('E2E Centre')) #listing-health-license form button[type='submit']"
         },
         {
           "wait": 2500
@@ -30,81 +30,143 @@
       "role": "daycare",
       "id": "daycare-today",
       "path": "/provider?desk=today",
-      "widths": [390, 1280],
-      "steps": [{ "wait": 1500 }]
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
     },
     {
       "role": "daycare",
       "id": "daycare-today-320",
       "path": "/provider?desk=today",
-      "widths": [320],
+      "widths": [
+        320
+      ],
       "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
     },
     {
       "role": "daycare",
       "id": "daycare-today-fr",
       "path": "/provider?desk=today",
       "lang": "fr",
-      "widths": [390],
+      "widths": [
+        390
+      ],
       "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
     },
     {
       "role": "daycare",
       "id": "daycare-today-ar",
       "path": "/provider?desk=today",
       "lang": "ar",
-      "widths": [390],
+      "widths": [
+        390
+      ],
       "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
-    },
-    {
-      "role": "daycare",
-      "id": "daycare-today-de",
-      "path": "/provider?desk=today",
-      "lang": "de",
-      "widths": [390],
-      "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
     },
     {
       "role": "daycare",
       "id": "daycare-licence",
       "path": "/provider?desk=licence",
-      "widths": [390, 1280],
+      "widths": [
+        390
+      ],
       "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
     },
     {
       "role": "staff",
       "id": "staff-today",
       "path": "/provider?desk=today",
-      "widths": [390],
+      "widths": [
+        390
+      ],
       "viewportOnly": true,
-      "steps": [{ "wait": 1500 }]
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-listing-page",
+      "path": "/daycare/e2e-centre",
+      "widths": [
+        390
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
     },
     {
       "role": "admin",
       "id": "admin-trust",
       "path": "/admin?tab=trust",
-      "widths": [390, 1280],
-      "steps": [{ "wait": 2500 }]
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
     },
     {
       "role": "government",
       "id": "gov-expiries",
       "path": "/gov/expiries",
-      "widths": [390, 1280],
-      "steps": [{ "wait": 2000 }]
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2000
+        }
+      ]
     },
     {
       "role": "government",
       "id": "gov-expiries-fr",
       "path": "/gov/expiries",
       "lang": "fr",
-      "widths": [1280],
-      "steps": [{ "wait": 2000 }]
+      "widths": [
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2000
+        }
+      ]
     }
   ]
 }

@@ -22,8 +22,10 @@ function longDate(iso: string | null, locale: string): string {
 }
 
 /**
- * Tells the centre when the licence on its listing is expired, suspended, revoked
- * or due within 60 days. The centre sees it on every desk page until it is fixed.
+ * Tells the centre about the licence on its listing, on every desk page until it is fixed:
+ *   - from 2 months before the date on file: amber, "expires on ...";
+ *   - the last 14 days: red, a daily countdown, "you're at risk of losing your listing";
+ *   - the day after the date, or when suspended or revoked: red, "this listing is not live".
  * Parents never see this.
  *
  * "Today" and the date format come from the device, so this renders after mount only.
@@ -64,7 +66,9 @@ export function LicenceComplianceNotice({ listings, canFix }: { listings: Daycar
               <div className="flex items-start gap-3">
                 <Icon className={`mt-0.5 size-5 shrink-0 ${tone.icon}`} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide">{t(notice.labelKey)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide" data-ke="licence-compliance-label">
+                    {fillLicenceNotice(t(notice.labelKey), { name: "", days: notice.daysLeft })}
+                  </p>
                   <p className="mt-1 text-sm">
                     {/* The centre name is its own direction island, so an English name does not flip an Arabic sentence. */}
                     {t(notice.sentenceKey)
@@ -75,7 +79,7 @@ export function LicenceComplianceNotice({ listings, canFix }: { listings: Daycar
                           {fillLicenceNotice(part, {
                             name: "",
                             date: longDate(notice.expiry, locale),
-                            deadline: longDate(notice.deadline, locale),
+                            days: notice.daysLeft,
                           })}
                         </Fragment>
                       ))}

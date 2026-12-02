@@ -5,7 +5,8 @@
 import { getSql } from "@/lib/db";
 import { isProvinceCode } from "@/lib/gov/places";
 import {
-  LICENCE_DUE_SOON_DAYS,
+  LICENCE_TIME_ZONE,
+  LICENCE_WARN_MONTHS,
   countLicenceStates,
   emptyLicenceCounts,
   licenceCompliance,
@@ -72,7 +73,7 @@ function emptyReport(province: string, available: boolean): LicenceComplianceRep
 }
 
 /**
- * Centres whose licence is expired, suspended, revoked or due within 60 days.
+ * Centres whose licence is expired, suspended, revoked or due within 2 months.
  * `includeNoDate` adds claimed centres with no expiry date (Admin follows those up).
  * A listing stays in this list after it is taken off search, so it can still be tracked.
  */
@@ -100,7 +101,7 @@ export async function loadLicenceCompliance(input: {
         and ($1 = 'ALL' or upper(btrim(coalesce(province, ''))) = $1)
         and (
           lower(btrim(coalesce(license_status, ''))) in ('expired', 'suspended', 'revoked')
-          or (license_expiry is not null and license_expiry <= current_date + ${LICENCE_DUE_SOON_DAYS + 1})
+          or (license_expiry is not null and license_expiry <= ((now() at time zone '${LICENCE_TIME_ZONE}')::date + interval '${LICENCE_WARN_MONTHS} months')::date + 1)
           or ($2::boolean and license_expiry is null and ${CLAIMED_SQL})
         )
       order by license_expiry asc nulls last, name
@@ -137,7 +138,7 @@ export async function loadLicenceCompliance(input: {
         licenseNumber: String(row.license_number || "").trim() || null,
         state: result.state,
         expiry: result.expiry,
-        graceEndsOn: result.graceEndsOn,
+        offLiveOn: result.offLiveOn,
         live: row.live === true,
         claimed: row.claimed === true,
       });

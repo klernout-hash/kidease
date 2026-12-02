@@ -61,6 +61,8 @@ export type CatalogDaycare = {
   reviewCount: number;
   licenseNumber: string;
   licenseStatus?: "unverified" | "matched" | "expired" | "suspended";
+  /** YYYY-MM-DD on the listing. Only on rows read one at a time from the database. */
+  licenseExpiry?: string | null;
   registryMatchState?: "unmatched" | "pending" | "matched" | "mismatch";
   licenseVerificationSource?: string | null;
   languages: string;

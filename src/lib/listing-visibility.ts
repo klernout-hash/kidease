@@ -1,5 +1,6 @@
 import { isKidEaseOperatorEmail } from "./admin-email.ts";
 import { hiddenDuplicateSlugSql, isHiddenDuplicateSlug } from "./hidden-duplicates.ts";
+import { LICENCE_OFF_LIVE_SQL, licenceOffLive } from "./licence-compliance.ts";
 import { isRemovedListing, removedListingSql } from "./listing-removed.ts";
 import { isQueueableClaimStatus } from "./listing-status.ts";
 
@@ -50,6 +51,9 @@ export type ListingVisibilityInput = {
   factSource?: string | null;
   /** Active listing_suppression reason (closed, duplicate, non-registry, not child care). */
   suppressionReason?: string | null;
+  /** Licence status and expiry date on the listing. Expired, suspended or revoked is not live. */
+  licenseStatus?: string | null;
+  licenseExpiry?: string | null;
 };
 
 /**
@@ -165,13 +169,28 @@ export function isInactiveListing(
 }
 
 /**
+ * Licence expired (the day after the date on file), or marked expired, suspended or revoked.
+ * The listing is off the public site until the licence on file is current again.
+ * A row with no licence date and no bad status is not affected.
+ */
+export function isLicenceLapsedListing(
+  d: Pick<ListingVisibilityInput, "licenseStatus" | "licenseExpiry"> | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!d) return false;
+  return licenceOffLive({ licenseStatus: d.licenseStatus, licenseExpiry: d.licenseExpiry }, now);
+}
+
+/**
  * One public-catalogue rule for search, city hubs, the sitemap, and listing pages.
- * Hidden duplicates, merged rows, declined claims, QA fixtures, and US rows are out.
+ * Hidden duplicates, merged rows, declined claims, QA fixtures, US rows and
+ * lapsed licences are out.
  */
 export function isPublicListing(d: ListingVisibilityInput | null | undefined): boolean {
   if (!d) return false;
   if (isRemovedListing(d)) return false;
   if (isSuppressedListing(d)) return false;
+  if (isLicenceLapsedListing(d)) return false;
   if (isHiddenDuplicateSlug(d.slug)) return false;
   if (isUsCatalogueRow(d)) return false;
   if (isNonPublicClaimStatus(d.claimStatus)) return false;
@@ -228,6 +247,8 @@ export function hideListingFromPublicPage(
   if (flags.admin) return false;
   // Closed, duplicate, non-registry or not child care: admin only, never a test account.
   if (isSuppressedListing(d)) return true;
+  // Expired, suspended or revoked licence: admin only, like a suppressed row.
+  if (isLicenceLapsedListing(d)) return true;
   if (flags.testAccount && isHiddenTestListing(d)) return false;
   if (isNonPublicClaimStatus(d.claimStatus)) return true;
   if (isInactiveListing(d)) return true;
@@ -394,6 +415,8 @@ export function listingVisibilityInputFromDb(row: {
   import_fault?: string | null;
   listing_active?: boolean | number | string | null;
   suppression_reason?: string | null;
+  license_status?: string | null;
+  license_expiry?: string | Date | null;
 }): ListingVisibilityInput {
   return {
     id: row.id,
@@ -411,6 +434,9 @@ export function listingVisibilityInputFromDb(row: {
     importFault: row.import_fault,
     listingActive: row.listing_active,
     suppressionReason: row.suppression_reason,
+    licenseStatus: row.license_status,
+    licenseExpiry:
+      row.license_expiry instanceof Date ? row.license_expiry.toISOString().slice(0, 10) : row.license_expiry,
   };
 }
 
@@ -458,6 +484,7 @@ export const PUBLIC_LISTING_SQL = `(
   and coalesce(fact_source, '') not ilike '%kidease-us%'
   and ${hiddenDuplicateSlugSql()}
   and not ${LISTING_SUPPRESSED_SQL}
+  and not ${LICENCE_OFF_LIVE_SQL}
 )`;
 
 /**
@@ -484,4 +511,5 @@ export const SUPPRESSED_CATALOG_SQL = `(
   or coalesce(fact_source, '') ilike '%kidease-us%'
   or not (${hiddenDuplicateSlugSql()})
   or ${LISTING_SUPPRESSED_SQL}
+  or ${LICENCE_OFF_LIVE_SQL}
 )`;
