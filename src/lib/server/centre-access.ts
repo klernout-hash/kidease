@@ -316,7 +316,7 @@ export async function providerHealthDaycareIds(sql: Sql, userId: string): Promis
 export async function childFileDaycareIds(
   sql: Sql,
   userId: string,
-  options: { memberRoles?: readonly string[] } = {},
+  options: { memberRoles?: readonly string[]; need?: "view" | "edit" } = {},
 ): Promise<string[]> {
   const [owned, memberships] = await Promise.all([
     listOwnedDaycareIds(sql, userId),
@@ -330,11 +330,78 @@ export async function childFileDaycareIds(
       membership: row,
       hasOtherCentre: false,
       area: "children",
-      need: "view",
+      need: options.need ?? "view",
     });
     if (gate.ok) ids.add(row.daycareId);
   }
   return [...ids];
+}
+
+/**
+ * The children grant that let this person act at one centre: the owner row, or
+ * the one active membership row as it was read when the decision was made.
+ */
+export type ChildrenGrant =
+  | { daycareId: string; userId: string; owner: true }
+  | {
+      daycareId: string;
+      userId: string;
+      owner: false;
+      role: string;
+      preset: string | null;
+      permissions: unknown;
+    };
+
+/** Decide once whether this person holds children `need` at this centre. Null when not. */
+export async function childrenGrantAt(
+  sql: Sql,
+  userId: string,
+  daycareId: string,
+  need: "view" | "edit",
+): Promise<ChildrenGrant | null> {
+  if (!daycareId) return null;
+  const [owned, memberships] = await Promise.all([
+    listOwnedDaycareIds(sql, userId),
+    listMemberGrants(sql, userId),
+  ]);
+  if (owned.includes(daycareId)) return { daycareId, userId, owner: true };
+  const row = memberships.find(
+    (member) =>
+      member.daycareId === daycareId &&
+      decideStaffArea({ ownsTarget: false, membership: member, hasOtherCentre: false, area: "children", need }).ok,
+  );
+  if (!row) return null;
+  return { daycareId, userId, owner: false, role: row.role, preset: row.preset, permissions: row.permissions };
+}
+
+/**
+ * A SQL condition that holds only while `grant` is exactly as it was decided:
+ * the owner row still exists, or the same membership is still active with the
+ * same role, preset, and permissions. Put it in the same statement as a write
+ * that runs after the decision. Placeholders start at `$${firstParam}`.
+ */
+export function childrenGrantHeldSql(grant: ChildrenGrant, firstParam: number): { text: string; values: unknown[] } {
+  const p = (offset: number) => `$${firstParam + offset}`;
+  if (grant.owner) {
+    return {
+      text: `exists (select 1 from provider_daycares gp where gp.daycare_id = ${p(0)}::text and gp.user_id = ${p(1)}::text)`,
+      values: [grant.daycareId, grant.userId],
+    };
+  }
+  return {
+    text: `exists (select 1 from centre_members gm
+      where gm.daycare_id = ${p(0)}::text and gm.user_id = ${p(1)}::text and gm.status = 'active'
+        and gm.role = ${p(2)}::text
+        and gm.permission_preset is not distinct from ${p(3)}::text
+        and gm.permissions is not distinct from ${p(4)}::jsonb)`,
+    values: [
+      grant.daycareId,
+      grant.userId,
+      grant.role,
+      grant.preset,
+      grant.permissions == null ? null : JSON.stringify(grant.permissions),
+    ],
+  };
 }
 
 export async function explainBillsList(sql: Sql, userId: string) {

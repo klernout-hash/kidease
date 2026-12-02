@@ -6,7 +6,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { govAuthMiddleware } from "@/lib/auth/gov-middleware";
 import { govScopeProvince } from "@/lib/gov/province-choice";
 import type { GovActor } from "@/lib/server/gov-actor.server";
-import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { childFileDaycareIds, childrenGrantAt, childrenGrantHeldSql } from "@/lib/server/centre-access";
 import { curriculumPackEnabled, curriculumPackLive, storyCornerEnabled } from "@/lib/features";
 import { ENROLLED_BOOKING_STATUSES } from "@/lib/review-gate";
 import { parseStory } from "@/lib/learning-stories";
@@ -115,11 +115,12 @@ function gate() {
   };
 }
 
-async function assertCentre(userId: string, daycareId: string) {
+/** Learning stories are child records: they follow the children grant, like child files. */
+async function assertChildren(userId: string, daycareId: string, need: "view" | "edit") {
   const sql = await getSql();
-  const ids = await listAccessibleDaycareIds(sql, userId);
-  if (!ids.includes(daycareId)) throw new Error("This centre is not yours.");
-  return sql;
+  const grant = await childrenGrantAt(sql, userId, daycareId, need);
+  if (!grant) throw new Error("This centre is not yours.");
+  return { sql, grant };
 }
 
 export const curriculumStatus = createServerFn({ method: "GET" })
@@ -134,7 +135,7 @@ export const loadCurriculumDesk = createServerFn({ method: "GET" })
     if (!flags.pack) return { enabled: false as const, flags };
     const sql = await getSql();
     await ensureCurriculum();
-    const ids = await listAccessibleDaycareIds(sql, context.userId);
+    const ids = await childFileDaycareIds(sql, context.userId, { need: "view" });
     const centres = ids.length
       ? await sql
           .query<{ id: string; name: string; province: string | null }>(
@@ -240,7 +241,7 @@ export const saveCurriculumStory = createServerFn({ method: "POST" })
     const flags = gate();
     if (!flags.pack) throw new Error("Learning pack is off.");
     const daycareId = String(data.daycareId || "").trim();
-    const sql = await assertCentre(context.userId, daycareId);
+    const { sql, grant } = await assertChildren(context.userId, daycareId, "edit");
     await ensureCurriculum();
     const centre = await sql<{ province: string | null }>`select province from daycares where id = ${daycareId} limit 1`;
     const province = normalizeProvince(centre[0]?.province);
@@ -272,23 +273,44 @@ export const saveCurriculumStory = createServerFn({ method: "POST" })
     const wantsPublish = Boolean(data.publish);
     const status = wantsPublish && flags.mode === "live" ? "published" : "draft";
     const id = nid("sty");
-    await sql`
-      insert into learning_stories (
-        id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
-      ) values (
-        ${id}, ${daycareId}, ${parsed.story.childId}, ${parsed.story.title}, ${parsed.story.body},
-        ${parsed.story.framework}, ${parsed.story.domain}, ${parsed.story.observedOn}, 1, ${context.userId}
-      )
-    `;
     const ideas = homeIdeas(province, [goal.id], ageBand).map((row) => row.id);
-    await sql`
-      insert into curriculum_story_meta (
-        story_id, daycare_id, province, goal_ids, what_next, age_band, status, published_at, home_activity_ids
-      ) values (
-        ${id}, ${daycareId}, ${province}, ${JSON.stringify([goal.id])}::jsonb, ${whatNext}, ${ageBand},
-        ${status}, ${status === "published" ? new Date().toISOString() : null}, ${JSON.stringify(ideas)}::jsonb
-      )
-    `;
+    const held = childrenGrantHeldSql(grant, 17);
+    const saved = await sql.query<{ story_id: string }>(
+      `with story as (
+         insert into learning_stories (
+           id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
+         )
+         select $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text, $8::date, 1, $9::text
+         where ${held.text}
+         returning id
+       )
+       insert into curriculum_story_meta (
+         story_id, daycare_id, province, goal_ids, what_next, age_band, status, published_at, home_activity_ids
+       )
+       select story.id, $2::text, $10::text, $11::jsonb, $12::text, $13::text, $14::text, $15::timestamptz, $16::jsonb
+       from story
+       returning story_id`,
+      [
+        id,
+        daycareId,
+        parsed.story.childId,
+        parsed.story.title,
+        parsed.story.body,
+        parsed.story.framework,
+        parsed.story.domain,
+        parsed.story.observedOn,
+        context.userId,
+        province,
+        JSON.stringify([goal.id]),
+        whatNext,
+        ageBand,
+        status,
+        status === "published" ? new Date().toISOString() : null,
+        JSON.stringify(ideas),
+        ...held.values,
+      ],
+    );
+    if (saved.length !== 1 || saved[0].story_id !== id) throw new Error("This centre is not yours.");
     if (wantsPublish && flags.mode !== "live") {
       await sql`
         insert into curriculum_reminder_log (id, daycare_id, plan_id, kind, due_on, note)
@@ -306,7 +328,7 @@ export const attachCurriculumPhoto = createServerFn({ method: "POST" })
     const daycareId = String(data.daycareId || "").trim();
     const storyId = String(data.storyId || "").trim();
     const bookingId = String(data.bookingId || "").trim();
-    const sql = await assertCentre(context.userId, daycareId);
+    const { sql, grant } = await assertChildren(context.userId, daycareId, "edit");
     const rows = await sql.query<{ photo_consent_at: string | null; child_id: string; parent_user_id: string }>(
       `select b.photo_consent_at::text as photo_consent_at, s.child_id, b.user_id as parent_user_id
        from curriculum_story_meta m
@@ -336,8 +358,9 @@ export const attachCurriculumPhoto = createServerFn({ method: "POST" })
       throw new Error("Photo storage is not ready.");
     }
     try {
-      // Storage is outside the database: recheck the grant at the metadata write,
-      // including consent changes and staff removal while the upload was pending.
+      // Storage is outside the database: the metadata write only lands while the
+      // consent and the exact children grant decided above are unchanged.
+      const held = childrenGrantHeldSql(grant, 9);
       const wrote = await sql.query<{ story_id: string }>(
         `update curriculum_story_meta m
          set photo_keys = m.photo_keys || $1::jsonb, updated_at = now()
@@ -347,11 +370,10 @@ export const attachCurriculumPhoto = createServerFn({ method: "POST" })
          where m.story_id = s.id and m.daycare_id = s.daycare_id
            and s.id = $2 and s.daycare_id = $3 and s.child_id = $4 and s.is_private = 1
            and b.id = $5 and b.status = any($6::text[]) and b.photo_consent_at = $7::timestamptz
-           and b.user_id = $9 and jsonb_typeof(m.photo_keys) = 'array'
-           and (exists (select 1 from provider_daycares p where p.daycare_id = s.daycare_id and p.user_id = $8)
-             or exists (select 1 from centre_members cm where cm.daycare_id = s.daycare_id and cm.user_id = $8 and cm.status = 'active'))
+           and b.user_id = $8 and jsonb_typeof(m.photo_keys) = 'array'
+           and ${held.text}
          returning m.story_id`,
-        [JSON.stringify([key]), storyId, daycareId, row.child_id, bookingId, ENROLLED, consentAt, context.userId, row.parent_user_id],
+        [JSON.stringify([key]), storyId, daycareId, row.child_id, bookingId, ENROLLED, consentAt, row.parent_user_id, ...held.values],
       );
       if (wrote.length !== 1 || wrote[0].story_id !== storyId) throw new Error("Photo metadata was not saved.");
     } catch {
@@ -385,6 +407,7 @@ export const viewCurriculumPhoto = createServerFn({ method: "POST" })
     }
     const [, , daycareId, childId, bookingId] = parts;
     const sql = await getSql();
+    const childCentres = await childFileDaycareIds(sql, context.userId, { need: "view" }).catch(() => [] as string[]);
     const rows = await sql.query<{ photo_consent_at: string | null }>(
       `select b.photo_consent_at::text as photo_consent_at
        from curriculum_story_meta m
@@ -394,11 +417,9 @@ export const viewCurriculumPhoto = createServerFn({ method: "POST" })
        where m.story_id = $1 and m.status = 'published' and s.is_private = 1
          and s.daycare_id = $2 and s.child_id = $3 and b.id = $4
          and b.status = any($5::text[]) and jsonb_typeof(m.photo_keys) = 'array' and m.photo_keys ? $6
-         and (c.user_id = $7
-           or exists (select 1 from provider_daycares p where p.daycare_id = s.daycare_id and p.user_id = $7)
-           or exists (select 1 from centre_members cm where cm.daycare_id = s.daycare_id and cm.user_id = $7 and cm.status = 'active'))
+         and (c.user_id = $7 or s.daycare_id = any($8::text[]))
        limit 1`,
-      [storyId, daycareId, childId, bookingId, ENROLLED, key, context.userId],
+      [storyId, daycareId, childId, bookingId, ENROLLED, key, context.userId, childCentres],
     ).catch(() => []);
     const row = rows[0];
     const decision = acceptStoryPhoto({ key, consentAt: row?.photo_consent_at || null, enrolled: Boolean(row) });
@@ -444,7 +465,7 @@ export const saveCurriculumPlan = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     if (!curriculumPackEnabled()) throw new Error("Learning pack is off.");
     const daycareId = String(data.daycareId || "").trim();
-    const sql = await assertCentre(context.userId, daycareId);
+    const { sql, grant } = await assertChildren(context.userId, daycareId, "edit");
     await ensureCurriculum();
     const centre = await sql<{ name: string; province: string | null }>`select name, province from daycares where id = ${daycareId} limit 1`;
     const province = normalizeProvince(centre[0]?.province);
@@ -465,17 +486,31 @@ export const saveCurriculumPlan = createServerFn({ method: "POST" })
     const reminder = reviewReminder(doc, periodStart);
     const id = nid("plan");
     const room = String(data.room || "").slice(0, 80);
-    await sql`
-      insert into curriculum_plans (
-        id, daycare_id, province, kind, period_start, room_label, body, goal_ids, author_user_id, review_due_on
-      ) values (
-        ${id}, ${daycareId}, ${province}, ${kind}, ${periodStart}, ${room}, ${body},
-        ${JSON.stringify(goalsFor(province).map((goal) => goal.id))}::jsonb, ${context.userId},
-        ${reminder.dueOn || null}
-      )
-      on conflict (daycare_id, kind, period_start, room_label) do update
-      set body = excluded.body, review_due_on = excluded.review_due_on, updated_at = now()
-    `;
+    const held = childrenGrantHeldSql(grant, 11);
+    const saved = await sql.query<{ id: string }>(
+      `insert into curriculum_plans (
+         id, daycare_id, province, kind, period_start, room_label, body, goal_ids, author_user_id, review_due_on
+       )
+       select $1::text, $2::text, $3::text, $4::text, $5::date, $6::text, $7::text, $8::jsonb, $9::text, $10::date
+       where ${held.text}
+       on conflict (daycare_id, kind, period_start, room_label) do update
+       set body = excluded.body, review_due_on = excluded.review_due_on, updated_at = now()
+       returning id`,
+      [
+        id,
+        daycareId,
+        province,
+        kind,
+        periodStart,
+        room,
+        body,
+        JSON.stringify(goalsFor(province).map((goal) => goal.id)),
+        context.userId,
+        reminder.dueOn || null,
+        ...held.values,
+      ],
+    );
+    if (saved.length !== 1) throw new Error("This centre is not yours.");
     if (reminder.dueOn) {
       await sql`
         insert into curriculum_reminder_log (id, daycare_id, plan_id, kind, due_on, note)
@@ -494,7 +529,7 @@ export const curriculumCoverage = createServerFn({ method: "GET" })
   .validator((input: { daycareId?: string } | undefined) => ({ daycareId: String(input?.daycareId || "").trim() }))
   .handler(async ({ context, data }) => {
     if (!curriculumPackEnabled()) return { enabled: false as const };
-    const sql = await assertCentre(context.userId, data.daycareId);
+    const { sql } = await assertChildren(context.userId, data.daycareId, "view");
     const centre = await sql<{ province: string | null }>`select province from daycares where id = ${data.daycareId} limit 1`;
     const province = normalizeProvince(centre[0]?.province);
     if (!province) return { enabled: true as const, province: null, report: null };

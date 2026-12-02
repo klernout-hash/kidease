@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { childFileDaycareIds, childrenGrantAt, childrenGrantHeldSql } from "@/lib/server/centre-access";
 import { learningPortfoliosEnabled, privateMediaEnabled } from "@/lib/features";
 import { parseJournalPhotos } from "@/lib/daily-care";
 import { carePhotosForViewer, clampPrivateTtl } from "@/lib/private-media";
@@ -30,10 +30,12 @@ async function ensureStories() {
   `.catch(() => undefined);
 }
 
-async function assertCentre(userId: string, daycareId: string) {
+/** Stories are child records: writing one needs children edit at that centre. */
+async function assertChildrenEdit(userId: string, daycareId: string) {
   const sql = await getSql();
-  const ids = await listAccessibleDaycareIds(sql, userId);
-  if (!ids.includes(daycareId)) throw new Error("This centre is not yours.");
+  const grant = await childrenGrantAt(sql, userId, daycareId, "edit");
+  if (!grant) throw new Error("This centre is not yours.");
+  return { sql, grant };
 }
 
 export const storiesStatus = createServerFn({ method: "GET" })
@@ -47,7 +49,7 @@ export const listCentreStories = createServerFn({ method: "GET" })
     if (!learningPortfoliosEnabled()) return { enabled: false as const, centres: [], children: [], stories: [] };
     const sql = await getSql();
     await ensureStories();
-    const ids = await listAccessibleDaycareIds(sql, context.userId);
+    const ids = await childFileDaycareIds(sql, context.userId, { need: "view" });
     const centres = ids.length
       ? await sql.query<{ id: string; name: string; province: string | null }>(
           `select id, name, province from daycares where id = any($1::text[]) order by name`,
@@ -99,8 +101,7 @@ export const saveLearningStory = createServerFn({ method: "POST" })
     const parsed = parseStory(data);
     if (!parsed.ok) throw new Error(parsed.error === "photo" ? "Stories do not take photos." : "Check the story.");
     const daycareId = String(data.daycareId || "").trim();
-    await assertCentre(context.userId, daycareId);
-    const sql = await getSql();
+    const { sql, grant } = await assertChildrenEdit(context.userId, daycareId);
     const enrolled = await sql.query<{ id: string }>(
       `select c.id from children c
        join bookings b on b.child_id = c.id
@@ -111,14 +112,28 @@ export const saveLearningStory = createServerFn({ method: "POST" })
     if (!enrolled[0]) throw new Error("That child is not enrolled here.");
     await ensureStories();
     const id = nid("sty");
-    await sql`
-      insert into learning_stories (
-        id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
-      ) values (
-        ${id}, ${daycareId}, ${parsed.story.childId}, ${parsed.story.title}, ${parsed.story.body},
-        ${parsed.story.framework}, ${parsed.story.domain}, ${parsed.story.observedOn}, 1, ${context.userId}
-      )
-    `;
+    const held = childrenGrantHeldSql(grant, 10);
+    const saved = await sql.query<{ id: string }>(
+      `insert into learning_stories (
+         id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
+       )
+       select $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text, $8::date, 1, $9::text
+       where ${held.text}
+       returning id`,
+      [
+        id,
+        daycareId,
+        parsed.story.childId,
+        parsed.story.title,
+        parsed.story.body,
+        parsed.story.framework,
+        parsed.story.domain,
+        parsed.story.observedOn,
+        context.userId,
+        ...held.values,
+      ],
+    );
+    if (saved.length !== 1 || saved[0].id !== id) throw new Error("This centre is not yours.");
     return { ok: true as const, id };
   });
 
