@@ -1,0 +1,39 @@
+{
+  "profile": "ipad-pro-13",
+  "label": "iPad Pro 13\"",
+  "startedAt": "2026-12-02T03:03:11.852Z",
+  "device": {
+    "type": "iPad Pro 13-inch (M5)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "070263DF-40A8-487A-B878-754BD1ACEF0D",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl launch 070263DF-40A8-487A-B878-754BD1ACEF0D ca.kidease.app\n"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl launch 070263DF-40A8-487A-B878-754BD1ACEF0D ca.kidease.app\n"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T03:30:50.068Z"
+}

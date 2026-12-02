@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-air",
+  "label": "iPhone Air",
+  "startedAt": "2026-12-02T03:02:31.312Z",
+  "device": {
+    "type": "iPhone Air",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "53BAA647-2196-4F31-9013-E17E884C8B46",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus 53BAA647-2196-4F31-9013-E17E884C8B46 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:12:39.682Z"
+}

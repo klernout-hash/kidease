@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-18-pro-max",
+  "label": "iPhone 18 Pro Max",
+  "startedAt": "2026-12-02T02:20:49.282Z",
+  "device": {
+    "type": "iPhone 17 Pro Max",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "2BD92B90-3844-44A7-8695-356F9320CC56",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: spawnSync xcrun ETIMEDOUT"
+  ],
+  "finishedAt": "2026-12-02T02:35:08.608Z"
+}

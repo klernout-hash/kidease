@@ -1,0 +1,90 @@
+12-02 01:40:14.879  4027  4240 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token .","url":"https://127.0.0.1:8443/assets/index-tLZolwgs.js","line":2,"col":4400,"errorObject":"{}"}}
+12-02 01:40:15.041  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/ - Line 811 - Msg: SyntaxError: Unexpected token .
+12-02 01:40:15.041  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:17.013  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:17.014  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:17.014  4027  4027 E Capacitor/Console: 
+12-02 01:40:17.014  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:17.014  4027  4027 E Capacitor/Console: 
+12-02 01:40:17.258  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-rRhfZAyn2zVEeY1Y9WfD4w==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:17.258  4027  4027 E Capacitor/Console: 
+12-02 01:40:17.264  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-rRhfZAyn2zVEeY1Y9WfD4w==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:17.264  4027  4027 E Capacitor/Console: 
+12-02 01:40:17.327  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:17.331  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:17.918  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:19.281  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:20.120  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:20.120  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:20.120  4027  4027 E Capacitor/Console: 
+12-02 01:40:20.121  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:20.121  4027  4027 E Capacitor/Console: 
+12-02 01:40:20.346  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-3T7C7EaqEmbEKbTy9GqfkQ==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:20.346  4027  4027 E Capacitor/Console: 
+12-02 01:40:20.348  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-3T7C7EaqEmbEKbTy9GqfkQ==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:20.348  4027  4027 E Capacitor/Console: 
+12-02 01:40:20.419  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:20.465  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:20.999  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:22.373  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:22.985  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:22.985  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:22.985  4027  4027 E Capacitor/Console: 
+12-02 01:40:22.985  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:22.985  4027  4027 E Capacitor/Console: 
+12-02 01:40:23.227  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-sGy9tNoauo6yg3vne+imYw==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:23.227  4027  4027 E Capacitor/Console: 
+12-02 01:40:23.228  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-sGy9tNoauo6yg3vne+imYw==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:23.228  4027  4027 E Capacitor/Console: 
+12-02 01:40:23.294  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:23.303  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:23.926  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:25.252  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:26.449  4027  4240 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token .","url":"https://127.0.0.1:8443/assets/index-tLZolwgs.js","line":2,"col":4400,"errorObject":"{}"}}
+12-02 01:40:26.449  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/support - Line 811 - Msg: SyntaxError: Unexpected token .
+12-02 01:40:26.453  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:29.580  4027  4240 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token .","url":"https://127.0.0.1:8443/assets/index-tLZolwgs.js","line":2,"col":4400,"errorObject":"{}"}}
+12-02 01:40:29.581  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/menu - Line 811 - Msg: SyntaxError: Unexpected token .
+12-02 01:40:29.614  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:32.422  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:32.422  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:32.422  4027  4027 E Capacitor/Console: 
+12-02 01:40:32.422  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:32.422  4027  4027 E Capacitor/Console: 
+12-02 01:40:32.652  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-4mtrrUvCf1QLgtgTopkmxw==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:32.652  4027  4027 E Capacitor/Console: 
+12-02 01:40:32.652  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-4mtrrUvCf1QLgtgTopkmxw==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:32.652  4027  4027 E Capacitor/Console: 
+12-02 01:40:32.714  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:32.730  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:33.401  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:34.690  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:35.149  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:35.150  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:35.150  4027  4027 E Capacitor/Console: 
+12-02 01:40:35.150  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:35.150  4027  4027 E Capacitor/Console: 
+12-02 01:40:35.383  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-wiy9f9cBTno80oBzkxhH8Q==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:35.383  4027  4027 E Capacitor/Console: 
+12-02 01:40:35.383  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-wiy9f9cBTno80oBzkxhH8Q==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:35.383  4027  4027 E Capacitor/Console: 
+12-02 01:40:35.441  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:35.534  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:36.019  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:37.401  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:37.975  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored.
+12-02 01:40:37.975  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'script-src-elem'.
+12-02 01:40:37.975  4027  4027 E Capacitor/Console: 
+12-02 01:40:37.975  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 0 - Msg: Unrecognized Content-Security-Policy directive 'style-src-attr'.
+12-02 01:40:37.975  4027  4027 E Capacitor/Console: 
+12-02 01:40:38.261  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-qLP4I3JrdZ8Q3D11Uy19rA==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-JjkqN9Gx5Pq+3GfZPipDG19nqZP7NbqumQpODxiXAlo='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:38.261  4027  4027 E Capacitor/Console: 
+12-02 01:40:38.262  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/app-admin-unavailable - Line 1 - Msg: Refused to apply inline style because it violates the following Content Security Policy directive: "style-src 'self' 'nonce-qLP4I3JrdZ8Q3D11Uy19rA==' https://fonts.googleapis.com https://fonts.gstatic.com https://maps.googleapis.com https://maps.gstatic.com". Either the 'unsafe-inline' keyword, a hash ('sha256-tfiUoi1mHL1fuA3lSZ/II71goH4FvYYkeJguHoMyrd4='), or a nonce ('nonce-...') is required to enable inline execution.
+12-02 01:40:38.262  4027  4027 E Capacitor/Console: 
+12-02 01:40:38.335  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:38.376  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .
+12-02 01:40:38.975  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:40.287  4027  4027 E Capacitor/Console: File:  - Line 1 - Msg: Uncaught TypeError: Cannot read property 'fromNative' of undefined
+12-02 01:40:41.065  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/support - Line 811 - Msg: SyntaxError: Unexpected token .
+12-02 01:40:41.065  4027  4240 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token .","url":"https://127.0.0.1:8443/assets/index-tLZolwgs.js","line":2,"col":4400,"errorObject":"{}"}}
+12-02 01:40:41.070  4027  4027 E Capacitor/Console: File: https://127.0.0.1:8443/assets/index-tLZolwgs.js - Line 2 - Msg: Uncaught SyntaxError: Unexpected token .

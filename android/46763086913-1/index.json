@@ -1,0 +1,347 @@
+{
+  "run": "46763086913-1",
+  "sha": "0936e13",
+  "generatedAt": "2026-12-01T22:54:45.129Z",
+  "devices": [
+    {
+      "id": "small-phone-api34",
+      "flavor": "play",
+      "dir": "play/small-phone-api34",
+      "label": "Small phone 360x640dp",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-4a-api31",
+      "flavor": "play",
+      "dir": "play/pixel-4a-api31",
+      "label": "Pixel 4a",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-api34",
+      "label": "Pixel 7",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-9-pro-xl-api35",
+      "flavor": "play",
+      "dir": "play/pixel-9-pro-xl-api35",
+      "label": "Pixel 9 Pro XL",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "galaxy-412-fr-api34",
+      "flavor": "play",
+      "dir": "play/galaxy-412-fr-api34",
+      "label": "Galaxy-size 412x915dp, French (fr-CA)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-fold-api34",
+      "flavor": "play",
+      "dir": "play/pixel-fold-api34",
+      "label": "Pixel Fold (unfolded)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "tablet-7in-api31",
+      "flavor": "play",
+      "dir": "play/tablet-7in-api31",
+      "label": "7\" tablet 600x960dp (Nexus 7 size)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-tablet-api35",
+      "flavor": "play",
+      "dir": "play/pixel-tablet-api35",
+      "label": "Pixel Tablet 10\"",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-3a-api28",
+      "flavor": "play",
+      "dir": "play/pixel-3a-api28",
+      "label": "Pixel 3a, Android 9 (stock old WebView)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-dark-api35",
+      "flavor": "play",
+      "dir": "play/pixel-7-dark-api35",
+      "label": "Pixel 7, system dark mode",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-font130-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-font130-api34",
+      "label": "Pixel 7, font scale 1.3",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-ar-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-ar-api34",
+      "label": "Pixel 7, Arabic (RTL)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-hd8-api34",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-hd8-api34",
+      "label": "Fire HD 8 size 800x1280 @189dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-hd10-api34",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-hd10-api34",
+      "label": "Fire HD 10 size 1200x1920 @224dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-phone-aosp30",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-phone-aosp30",
+      "label": "Fire-like phone 1080x1920, AOSP Android 11 (no GMS, WebView 83)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "huawei-phone-api34",
+      "flavor": "huawei",
+      "dir": "huawei/huawei-phone-api34",
+      "label": "Huawei-size phone 1080x2340 @480dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "huawei-matepad-aosp31",
+      "flavor": "huawei",
+      "dir": "huawei/huawei-matepad-aosp31",
+      "label": "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-galaxy-s-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-galaxy-s-api34",
+      "label": "Galaxy S size 1080x2340 @420dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-z-fold-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-z-fold-api34",
+      "label": "Galaxy Z Fold unfolded 1812x2176 @420dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-galaxy-tab-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-galaxy-tab-api34",
+      "label": "Galaxy Tab size 1600x2560 @320dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    }
+  ]
+}

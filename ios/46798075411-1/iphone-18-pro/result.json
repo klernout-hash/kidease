@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-18-pro",
+  "label": "iPhone 18 Pro",
+  "startedAt": "2026-12-02T03:02:46.387Z",
+  "device": {
+    "type": "iPhone 17 Pro",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "CDA0DCB4-DCA1-45EC-9DCB-D2EE6853A9D5",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus CDA0DCB4-DCA1-45EC-9DCB-D2EE6853A9D5 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:15:04.812Z"
+}

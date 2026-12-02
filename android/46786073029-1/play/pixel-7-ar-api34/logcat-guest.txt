@@ -1,0 +1,3 @@
+12-02 01:28:03.133  6952  6952 E ca.kidease.app: Failed to open APK '/data/resource-cache/com.android.systemui-neutral-jsih.frro': Invalid file
+12-02 01:28:03.134  6952  6952 E ca.kidease.app: Failed to open APK '/data/resource-cache/com.android.systemui-accent-Q9Bx.frro': Invalid file
+12-02 01:28:03.134  6952  6952 E ca.kidease.app: Failed to open APK '/data/resource-cache/com.android.systemui-dynamic-xack.frro': Invalid file

@@ -1,0 +1,20 @@
+{
+  "profile": "ipad-pro-13",
+  "label": "iPad Pro 13\"",
+  "startedAt": "2026-12-02T02:00:41.507Z",
+  "device": {
+    "type": "iPad Pro 13-inch (M5)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "0EB3150C-3AC2-4EAA-84C1-C7E267D12582",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: spawnSync xcrun ETIMEDOUT"
+  ],
+  "finishedAt": "2026-12-02T02:10:55.554Z"
+}

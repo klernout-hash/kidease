@@ -1,0 +1,20 @@
+{
+  "profile": "ipad-air-11",
+  "label": "iPad Air 11\"",
+  "startedAt": "2026-12-02T03:03:17.334Z",
+  "device": {
+    "type": "iPad Air 11-inch (M3)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "16D8C702-53DE-4D5F-95AC-D708A6B56867",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus 16D8C702-53DE-4D5F-95AC-D708A6B56867 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:15:26.323Z"
+}

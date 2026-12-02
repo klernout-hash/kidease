@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-17-pro-max",
+  "label": "iPhone 17 Pro Max",
+  "startedAt": "2026-12-02T03:03:20.520Z",
+  "device": {
+    "type": "iPhone 17 Pro Max",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "463242B3-683F-402C-A47B-3EAEF757D411",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus 463242B3-683F-402C-A47B-3EAEF757D411 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:14:44.764Z"
+}

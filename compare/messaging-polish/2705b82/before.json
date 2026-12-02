@@ -1,0 +1,534 @@
+{
+  "name": "messaging-polish",
+  "finishedAt": "2026-12-02T02:19:24.682Z",
+  "prepErrors": [],
+  "prepProbes": [
+    {
+      "prep": 0,
+      "role": "parent",
+      "hits": [
+        {
+          "needle": "e2e-parent-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-parent-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":13,\"a\":[{\"t\":10,\"i\":14,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.998Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:04 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":2},{\"t\":1,\"s\":\"America/Winnipeg\"}]},\"o\":0}]},\"o\":0}"
+        },
+        {
+          "needle": "e2e-cross-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-cross-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":10,\"a\":[{\"t\":10,\"i\":11,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":1,\"s\":\"Toddler\"},{\"t\":1,\"s\":\"pending\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.999Z\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":12,\"p\":{\"k\":[\"id\",\"conversationId\",\"daycareId\",\"daycareName\",\"daycareSlug\",\"childId\",\"childName\",\"parentName\",\"parentUserId\",\"preferredTimes\",\"parentNote\",\"status\",\"centreNote"
+        },
+        {
+          "needle": "e2e-parent-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-parent-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":14,\"a\":[{\"t\":10,\"i\":15,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.998Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:04 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":2},{\"t\":1,\"s\":\"America/Winnipeg\"}]},\"o\":0}]},\"o\":0}"
+        },
+        {
+          "needle": "e2e-cross-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-cross-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":11,\"a\":[{\"t\":10,\"i\":12,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":1,\"s\":\"Toddler\"},{\"t\":1,\"s\":\"pending\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.999Z\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":13,\"p\":{\"k\":[\"id\",\"conversationId\",\"daycareId\",\"daycareName\",\"daycareSlug\",\"childId\",\"childName\",\"parentName\",\"parentUserId\",\"preferredTimes\",\"parentNote\",\"status\",\"centreNote"
+        }
+      ]
+    },
+    {
+      "prep": 3,
+      "role": "parent",
+      "hits": [
+        {
+          "needle": "e2e-parent-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-parent-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":14,\"a\":[{\"t\":10,\"i\":15,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.998Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:04 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":2},{\"t\":1,\"s\":\"America/Winnipeg\"}]},\"o\":0}]},\"o\":0}"
+        },
+        {
+          "needle": "e2e-cross-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-cross-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":11,\"a\":[{\"t\":10,\"i\":12,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":1,\"s\":\"Toddler\"},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.999Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:26 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":13,\"p\":{\"k\":[\"id\",\"conversationId\",\"daycareId\",\"daycareName\",\"daycareSlug\",\"childId\",\"childName\",\"parentName\",\""
+        },
+        {
+          "needle": "e2e-parent-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-parent-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":15,\"a\":[{\"t\":10,\"i\":16,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.998Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:04 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":2},{\"t\":1,\"s\":\"America/Winnipeg\"}]},\"o\":0}]},\"o\":0}"
+        },
+        {
+          "needle": "e2e-cross-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-cross-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":12,\"a\":[{\"t\":10,\"i\":13,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":1,\"s\":\"Toddler\"},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.999Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:26 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":14,\"p\":{\"k\":[\"id\",\"conversationId\",\"daycareId\",\"daycareName\",\"daycareSlug\",\"childId\",\"childName\",\"parentName\",\""
+        },
+        {
+          "needle": "e2e-parent-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-parent-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":16,\"a\":[{\"t\":10,\"i\":17,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.998Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:04 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":2,\"s\":2},{\"t\":1,\"s\":\"America/Winnipeg\"}]},\"o\":0}]},\"o\":0}"
+        },
+        {
+          "needle": "e2e-cross-tour",
+          "text": "\"status\",\"centreNote\",\"createdAt\",\"respondedAt\",\"windowId\",\"holdExpiresAt\",\"parentPhone\",\"parentEmail\"],\"v\":[{\"t\":1,\"s\":\"e2e-cross-tour\"},{\"t\":1,\"s\":\"e2e-parent-tour-convo\"},{\"t\":1,\"s\":\"e2e-e2e-centre\"},{\"t\":1,\"s\":\"E2E Centre\"},{\"t\":1,\"s\":\"e2e-centre\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"Leo Parent\"},{\"t\":1,\"s\":\"E2E Parent\"},{\"t\":2,\"s\":1},{\"t\":9,\"i\":13,\"a\":[{\"t\":10,\"i\":14,\"p\":{\"k\":[\"date\",\"time\"],\"v\":[{\"t\":1,\"s\":\"2026-12-03\"},{\"t\":1,\"s\":\"10:00\"}]},\"o\":0}],\"o\":0},{\"t\":1,\"s\":\"Toddler\"},{\"t\":1,\"s\":\"accepted\"},{\"t\":2,\"s\":0},{\"t\":1,\"s\":\"2026-12-02T02:18:04.999Z\"},{\"t\":1,\"s\":\"Wed Dec 02 2026 02:18:26 GMT+0000 (Coordinated Universal Time)\"},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":15,\"p\":{\"k\":[\"id\",\"conversationId\",\"daycareId\",\"daycareName\",\"daycareSlug\",\"childId\",\"childName\",\"parentName\",\""
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "role": "parent",
+      "id": "parent-thread-320",
+      "path": "/inbox?view=family",
+      "lang": "en",
+      "width": 320,
+      "height": 640,
+      "theme": "light",
+      "file": "parent/parent-thread-320/320-light.jpg",
+      "loadMs": 4526,
+      "ttcMs": 4984,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=family",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "1Tours",
+        "Messages",
+        "Me"
+      ],
+      "mainTextLength": 357,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 781,
+        "container": "Today · 8:18 p.m.Tour request for Leo · 8:18 p.m.C <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread",
+      "path": "/inbox?view=family",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/parent-thread/390-light.jpg",
+      "loadMs": 4878,
+      "ttcMs": 5420,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=family",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "1Tours",
+        "Messages",
+        "Me"
+      ],
+      "mainTextLength": 357,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844,
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread",
+      "path": "/inbox?view=family",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "parent/parent-thread/1280-light.jpg",
+      "loadMs": 4807,
+      "ttcMs": 5329,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=family",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "1Tours",
+        "Messages",
+        "Me"
+      ],
+      "mainTextLength": 1191,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2067,
+        "container": "E2E CentreTour bookedTour bookedDec 3, 2026, 10:00 <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-ar",
+      "path": "/inbox?view=family",
+      "lang": "ar",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/parent-thread-ar/390-light.jpg",
+      "loadMs": 4685,
+      "ttcMs": 5152,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=family",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "استكشاف",
+        "المحفوظات",
+        "1الزيارات",
+        "الرسائل",
+        "Me"
+      ],
+      "mainTextLength": 338,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844,
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-fr",
+      "path": "/fr/inbox?view=family",
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/parent-thread-fr/390-light.jpg",
+      "loadMs": 4704,
+      "ttcMs": 5743,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/inbox?view=family",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explorer",
+        "Favoris",
+        "1Visites",
+        "Messagerie",
+        "Moi"
+      ],
+      "mainTextLength": 354,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844,
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-details",
+      "path": "/inbox?view=family",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/parent-thread-details/390-light.jpg",
+      "loadMs": 4300,
+      "ttcMs": 4786,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=family",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "1Tours",
+        "Messages",
+        "Me"
+      ],
+      "mainTextLength": 1199,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread",
+      "path": "/inbox?view=centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-thread/390-light.jpg",
+      "loadMs": 3784,
+      "ttcMs": 4637,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 621,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 872,
+        "container": "Today · 8:18 p.m.E2E ParentTour request for Leo ·  <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread",
+      "path": "/inbox?view=centre",
+      "lang": "en",
+      "width": 1024,
+      "height": 1366,
+      "theme": "light",
+      "file": "daycare/daycare-thread/1024-light.jpg",
+      "loadMs": 4272,
+      "ttcMs": 4857,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 801,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1366,
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread",
+      "path": "/inbox?view=centre",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "daycare/daycare-thread/1280-light.jpg",
+      "loadMs": 4474,
+      "ttcMs": 5006,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 1337,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1568,
+        "container": "inbox-detail <aside>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread-fr",
+      "path": "/fr/inbox?view=centre",
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-thread-fr/390-light.jpg",
+      "loadMs": 3328,
+      "ttcMs": 3942,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/inbox?view=centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Aujourd’hui",
+        "Calendrier",
+        "Fiches",
+        "Messagerie",
+        "Menu"
+      ],
+      "mainTextLength": 663,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 872,
+        "container": "Aujourd’hui · 20 h 18E2E ParentTour request for Le <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread-details",
+      "path": "/inbox?view=centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-thread-details/390-light.jpg",
+      "loadMs": 3503,
+      "ttcMs": 3777,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/inbox?view=centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 1166,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}

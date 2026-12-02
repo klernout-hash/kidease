@@ -1,0 +1,3 @@
+12-02 02:51:47.024  4620  4677 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/ca.kidease.app/cache/WebView/Default/HTTP Cache/Code Cache/js
+12-02 02:51:47.024  4620  4689 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-02 02:51:47.044  4620  4688 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache

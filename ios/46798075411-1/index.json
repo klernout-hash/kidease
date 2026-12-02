@@ -1,0 +1,390 @@
+{
+  "run": "46798075411-1",
+  "sha": "08dfe81",
+  "cost": {
+    "macos": 139,
+    "linux": 2,
+    "usd": 8.62,
+    "rows": [
+      {
+        "name": "plan, web build, loopback certificate",
+        "minutes": 2,
+        "macos": false
+      },
+      {
+        "name": "build the simulator app",
+        "minutes": 5,
+        "macos": true
+      },
+      {
+        "name": "simulators s1 (iphone-se,iphone-16e,iphone-17e)",
+        "minutes": 37,
+        "macos": true
+      },
+      {
+        "name": "simulators s4 (iphone-fold,ipad-mini,ipad-air-11)",
+        "minutes": 21,
+        "macos": true
+      },
+      {
+        "name": "simulators s3 (iphone-air,iphone-18-pro,iphone-18-pro-max)",
+        "minutes": 22,
+        "macos": true
+      },
+      {
+        "name": "simulators s5 (ipad-pro-12-9,ipad-pro-13)",
+        "minutes": 37,
+        "macos": true
+      },
+      {
+        "name": "simulators s2 (iphone-17,iphone-17-pro,iphone-17-pro-max)",
+        "minutes": 17,
+        "macos": true
+      }
+    ],
+    "timing": {
+      "billable": {
+        "UBUNTU": {
+          "total_ms": 0,
+          "jobs": 2,
+          "job_runs": [
+            {
+              "job_id": 143177055699,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143196714131,
+              "duration_ms": 0
+            }
+          ]
+        },
+        "MACOS": {
+          "total_ms": 0,
+          "jobs": 6,
+          "job_runs": [
+            {
+              "job_id": 143177056251,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143181359826,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143181359837,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143181359851,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143181359915,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143181360168,
+              "duration_ms": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-02T03:38:12.992Z",
+  "devices": [
+    {
+      "id": "iphone-se",
+      "label": "iPhone SE size (4.7\")",
+      "device": {
+        "type": "iPhone SE (3rd generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "4CB2FE9F-3023-4119-B4E6-78044787BDF0",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-16e",
+      "label": "iPhone 16e",
+      "device": {
+        "type": "iPhone 16e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "391C78CE-9C9B-474E-B617-758E4715E8A5",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 391C78CE-9C9B-474E-B617-758E4715E8A5 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17e",
+      "label": "iPhone 17e",
+      "device": {
+        "type": "iPhone 17e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "D1E523B0-5D2C-4708-8757-6B89C09AB029",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus D1E523B0-5D2C-4708-8757-6B89C09AB029 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17",
+      "label": "iPhone 17",
+      "device": {
+        "type": "iPhone 17",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "9C3F5E77-5807-4A86-AE7E-9BC114305709",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 9C3F5E77-5807-4A86-AE7E-9BC114305709 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro",
+      "label": "iPhone 17 Pro",
+      "device": {
+        "type": "iPhone 17 Pro",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "5A7FA34E-25A6-409B-9588-F4072A79AF10",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 5A7FA34E-25A6-409B-9588-F4072A79AF10 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro-max",
+      "label": "iPhone 17 Pro Max",
+      "device": {
+        "type": "iPhone 17 Pro Max",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "463242B3-683F-402C-A47B-3EAEF757D411",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 463242B3-683F-402C-A47B-3EAEF757D411 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-air",
+      "label": "iPhone Air",
+      "device": {
+        "type": "iPhone Air",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "53BAA647-2196-4F31-9013-E17E884C8B46",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 53BAA647-2196-4F31-9013-E17E884C8B46 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro",
+      "label": "iPhone 18 Pro",
+      "device": {
+        "type": "iPhone 17 Pro",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "CDA0DCB4-DCA1-45EC-9DCB-D2EE6853A9D5",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus CDA0DCB4-DCA1-45EC-9DCB-D2EE6853A9D5 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro-max",
+      "label": "iPhone 18 Pro Max",
+      "device": {
+        "type": "iPhone 17 Pro Max",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "7A5FCCCE-F15A-43DF-9E0D-CEEB8B76BB34",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 7A5FCCCE-F15A-43DF-9E0D-CEEB8B76BB34 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-fold",
+      "label": "Duo / foldable (unfolded)",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "E1BD1779-95E6-4AAB-91CA-DA6D5548F146",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus E1BD1779-95E6-4AAB-91CA-DA6D5548F146 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "ipad-mini",
+      "label": "iPad mini",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "01DB552B-1960-488D-8E9D-D094E2261260",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 01DB552B-1960-488D-8E9D-D094E2261260 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "ipad-air-11",
+      "label": "iPad Air 11\"",
+      "device": {
+        "type": "iPad Air 11-inch (M3)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "16D8C702-53DE-4D5F-95AC-D708A6B56867",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 16D8C702-53DE-4D5F-95AC-D708A6B56867 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "ipad-pro-12-9",
+      "label": "iPad Pro 12.9\"",
+      "device": {
+        "type": "iPad Pro (12.9-inch) (6th generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "111516A8-6149-4C6A-BFBD-62812BBD323A",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-pro-13",
+      "label": "iPad Pro 13\"",
+      "device": {
+        "type": "iPad Pro 13-inch (M5)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "070263DF-40A8-487A-B878-754BD1ACEF0D",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: Command failed: xcrun simctl launch 070263DF-40A8-487A-B878-754BD1ACEF0D ca.kidease.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: Command failed: xcrun simctl launch 070263DF-40A8-487A-B878-754BD1ACEF0D ca.kidease.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    }
+  ]
+}

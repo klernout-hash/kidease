@@ -1,0 +1,154 @@
+{
+  "run": "46786069137-1",
+  "sha": "a523420",
+  "cost": {
+    "macos": 4,
+    "linux": 2,
+    "usd": 0.25,
+    "rows": [
+      {
+        "name": "plan, web build, loopback certificate",
+        "minutes": 2,
+        "macos": false
+      },
+      {
+        "name": "build the simulator app",
+        "minutes": 4,
+        "macos": true
+      }
+    ],
+    "timing": {
+      "billable": {
+        "UBUNTU": {
+          "total_ms": 0,
+          "jobs": 2,
+          "job_runs": [
+            {
+              "job_id": 143136224953,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143137802608,
+              "duration_ms": 0
+            }
+          ]
+        },
+        "MACOS": {
+          "total_ms": 0,
+          "jobs": 2,
+          "job_runs": [
+            {
+              "job_id": 143136225219,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143137804316,
+              "duration_ms": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-02T01:22:11.132Z",
+  "devices": [
+    {
+      "id": "iphone-se",
+      "label": "iPhone SE size (4.7\")",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-16e",
+      "label": "iPhone 16e",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17e",
+      "label": "iPhone 17e",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17",
+      "label": "iPhone 17",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro",
+      "label": "iPhone 17 Pro",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro-max",
+      "label": "iPhone 17 Pro Max",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-air",
+      "label": "iPhone Air",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro",
+      "label": "iPhone 18 Pro",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro-max",
+      "label": "iPhone 18 Pro Max",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-fold",
+      "label": "Duo / foldable (unfolded)",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "ipad-mini",
+      "label": "iPad mini",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "ipad-air-11",
+      "label": "iPad Air 11\"",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "ipad-pro-12-9",
+      "label": "iPad Pro 12.9\"",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "ipad-pro-13",
+      "label": "iPad Pro 13\"",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "profile": "iphone-17-pro-max",
+  "label": "iPhone 17 Pro Max",
+  "startedAt": "2026-12-02T02:13:21.992Z",
+  "device": {
+    "type": "iPhone 17 Pro Max",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "FD3B96E1-B9D1-4C18-9208-3D181C155C38",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: spawnSync xcrun ETIMEDOUT"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: spawnSync xcrun ETIMEDOUT"
+    }
+  },
+  "notes": []
+}

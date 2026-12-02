@@ -1,0 +1,28 @@
+{
+  "profile": "ipad-pro-12-9",
+  "label": "iPad Pro 12.9\"",
+  "startedAt": "2026-12-02T03:02:55.752Z",
+  "device": {
+    "type": "iPad Pro (12.9-inch) (6th generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "111516A8-6149-4C6A-BFBD-62812BBD323A",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": []
+}

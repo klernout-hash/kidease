@@ -1,0 +1,2 @@
+12-02 02:50:14.381  4337  4337 E IPCThreadState: Binder transaction failure: 220963/29202/0
+12-02 02:50:14.381  4337  4337 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 116)

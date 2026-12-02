@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-16e",
+  "label": "iPhone 16e",
+  "startedAt": "2026-12-02T02:03:52.916Z",
+  "device": {
+    "type": "iPhone 16e",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "EB435B9A-5EE4-46A5-ABBA-9BB2DDF751B3",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: spawnSync xcrun ETIMEDOUT"
+  ],
+  "finishedAt": "2026-12-02T02:12:28.431Z"
+}

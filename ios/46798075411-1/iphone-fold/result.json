@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-fold",
+  "label": "Duo / foldable (unfolded)",
+  "startedAt": "2026-12-02T03:02:46.984Z",
+  "device": {
+    "type": "iPad mini (A17 Pro)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "E1BD1779-95E6-4AAB-91CA-DA6D5548F146",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus E1BD1779-95E6-4AAB-91CA-DA6D5548F146 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:12:52.346Z"
+}

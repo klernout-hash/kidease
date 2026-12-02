@@ -1,0 +1,1692 @@
+{
+  "device": {
+    "id": "huawei-matepad-aosp31",
+    "label": "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)",
+    "api": 31,
+    "release": "12",
+    "model": "Android SDK built for x86_64",
+    "locale": "en-US",
+    "size": {
+      "width": 1600,
+      "height": 2560
+    },
+    "density": 320,
+    "dpWidth": 800,
+    "dpHeight": 1280,
+    "night": "Night mode: no",
+    "fontScale": "null",
+    "webview": {
+      "pkg": "com.android.webview",
+      "version": "91.0.4472.114"
+    },
+    "bars": {
+      "statusBottom": 48,
+      "navTop": 2464,
+      "imeTop": null,
+      "source": "dumpsys"
+    },
+    "webViewBounds": {
+      "left": 0,
+      "top": 48,
+      "right": 1600,
+      "bottom": 2464,
+      "source": "uiautomator"
+    },
+    "dpr": 2,
+    "launchUrl": "https://127.0.0.1:8443/"
+  },
+  "flavor": "huawei",
+  "gms": false,
+  "startedAt": "2026-12-02T01:37:39.019Z",
+  "base": "http://127.0.0.1:8081",
+  "appBase": "https://127.0.0.1:8443",
+  "desks": {
+    "guest": {
+      "desk": "guest",
+      "screens": [
+        {
+          "path": "/",
+          "slug": "home",
+          "screenshot": "guest/home.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/",
+            "title": "KidEase · Licensed daycare near you",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 884,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/search?q=Winnipeg",
+          "slug": "search-q-winnipeg",
+          "screenshot": "guest/search-q-winnipeg.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/search?q=Winnipeg",
+            "title": "Search licensed daycare near you · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 2462,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/daycare/e2e-qa-centre",
+          "slug": "daycare-e2e-qa-centre",
+          "screenshot": "guest/daycare-e2e-qa-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/daycare/e2e-qa-centre",
+            "title": "E2E QA Centre · Winnipeg, MB · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 3229,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/login",
+          "slug": "login",
+          "screenshot": "guest/login.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/login",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 475,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/help",
+          "slug": "help",
+          "screenshot": "guest/help.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/help",
+            "title": "Help centre · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 758,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "guest/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 385,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "path": "/login",
+        "field": "password",
+        "tapped": true,
+        "imeShown": true,
+        "focused": true,
+        "imeTop": 1858,
+        "covered": false,
+        "detail": "",
+        "screenshot": "guest/keyboard.jpg"
+      },
+      "logcatErrors": 10,
+      "session": "",
+      "storeSdkLog": []
+    },
+    "parent": {
+      "desk": "parent",
+      "screens": [
+        {
+          "path": "/parent?tab=explore",
+          "slug": "parent-tab-explore",
+          "screenshot": "parent/parent-tab-explore.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=explore",
+            "title": "Parent home · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 1414,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=saved",
+          "slug": "parent-tab-saved",
+          "screenshot": "parent/parent-tab-saved.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=saved",
+            "title": "Parent home · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 968,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=care",
+          "slug": "parent-tab-care",
+          "screenshot": "parent/parent-tab-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=care",
+            "title": "Parent home · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 1946,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=children",
+          "slug": "parent-tab-children",
+          "screenshot": "parent/parent-tab-children.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=children",
+            "title": "Parent home · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 877,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=family",
+          "slug": "inbox-view-family",
+          "screenshot": "parent/inbox-view-family.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=family",
+            "title": "Family messages · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 484,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "parent/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 612,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "path": "/parent?tab=explore",
+        "field": "area-waitlist-place",
+        "tapped": true,
+        "imeShown": true,
+        "focused": true,
+        "imeTop": 1770,
+        "covered": false,
+        "detail": "",
+        "screenshot": "parent/keyboard.jpg"
+      },
+      "logcatErrors": 9,
+      "session": "e2e-parent@kidease.test",
+      "storeSdkLog": []
+    },
+    "daycare": {
+      "desk": "daycare",
+      "screens": [
+        {
+          "path": "/provider?desk=today",
+          "slug": "provider-desk-today",
+          "screenshot": "daycare/provider-desk-today.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=today",
+            "title": "Daycare desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 1949,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=centre",
+          "slug": "inbox-view-centre",
+          "screenshot": "daycare/inbox-view-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=centre",
+            "title": "Messages · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 438,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=listings",
+          "slug": "provider-desk-listings",
+          "screenshot": "daycare/provider-desk-listings.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=listings",
+            "title": "Daycare desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 21571,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=calendar",
+          "slug": "provider-desk-calendar",
+          "screenshot": "daycare/provider-desk-calendar.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=calendar",
+            "title": "Daycare desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 322,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=care",
+          "slug": "provider-desk-care",
+          "screenshot": "daycare/provider-desk-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=care",
+            "title": "Daycare desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 2892,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "daycare/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 666,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "path": "/provider?desk=listings",
+        "field": "textarea",
+        "tapped": true,
+        "imeShown": true,
+        "focused": true,
+        "imeTop": 1770,
+        "covered": false,
+        "detail": "",
+        "screenshot": "daycare/keyboard.jpg"
+      },
+      "logcatErrors": 8,
+      "session": "e2e-provider@kidease.test",
+      "storeSdkLog": []
+    },
+    "staff": {
+      "desk": "staff",
+      "screens": [
+        {
+          "path": "/provider?desk=today",
+          "slug": "provider-desk-today",
+          "screenshot": "staff/provider-desk-today.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=today",
+            "title": "Staff desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 498,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=care",
+          "slug": "provider-desk-care",
+          "screenshot": "staff/provider-desk-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=care",
+            "title": "Staff desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 2876,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=centre",
+          "slug": "inbox-view-centre",
+          "screenshot": "staff/inbox-view-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=centre",
+            "title": "Messages · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 555,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=shift",
+          "slug": "provider-desk-shift",
+          "screenshot": "staff/provider-desk-shift.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=shift",
+            "title": "Staff desk · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 154,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "staff/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 550,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "path": "/menu?screen=account",
+        "field": "Search families, staff, tours",
+        "tapped": true,
+        "imeShown": true,
+        "focused": true,
+        "imeTop": 1770,
+        "covered": false,
+        "detail": "",
+        "screenshot": "staff/keyboard.jpg"
+      },
+      "logcatErrors": 7,
+      "session": "e2e-staff@kidease.test",
+      "storeSdkLog": []
+    },
+    "admin": {
+      "desk": "admin",
+      "screens": [
+        {
+          "path": "/admin?tab=queue",
+          "slug": "admin-tab-queue",
+          "screenshot": "admin/admin-tab-queue.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/admin?tab=queue",
+            "title": "Admin · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [
+              "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \"",
+              "a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            ],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 1005,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": [
+            {
+              "kind": "clipped-text",
+              "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            }
+          ]
+        },
+        {
+          "path": "/admin?tab=daycares",
+          "slug": "admin-tab-daycares",
+          "screenshot": "admin/admin-tab-daycares.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/admin?tab=daycares",
+            "title": "Admin · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [
+              "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \"",
+              "a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            ],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 11837,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": [
+            {
+              "kind": "clipped-text",
+              "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            }
+          ]
+        },
+        {
+          "path": "/admin?tab=people",
+          "slug": "admin-tab-people",
+          "screenshot": "admin/admin-tab-people.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/admin?tab=people",
+            "title": "Admin · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [
+              "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \"",
+              "a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            ],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 1036,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": [
+            {
+              "kind": "clipped-text",
+              "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            }
+          ]
+        },
+        {
+          "path": "/support",
+          "slug": "support",
+          "screenshot": "admin/support.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/support",
+            "title": "Support · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [
+              "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \"",
+              "a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            ],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 596,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": [
+            {
+              "kind": "clipped-text",
+              "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+            }
+          ]
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "admin/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 564,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "path": "/admin?tab=people",
+        "field": "Search name or email…",
+        "tapped": true,
+        "imeShown": true,
+        "focused": true,
+        "imeTop": 1770,
+        "covered": false,
+        "detail": "",
+        "screenshot": "admin/keyboard.jpg"
+      },
+      "logcatErrors": 7,
+      "session": "kyle@kidease.ca",
+      "storeSdkLog": []
+    },
+    "government": {
+      "desk": "government",
+      "screens": [
+        {
+          "path": "/gov",
+          "slug": "gov",
+          "screenshot": "government/gov.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov",
+            "title": "Overview",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 164,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/centres",
+          "slug": "gov-centres",
+          "screenshot": "government/gov-centres.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/centres",
+            "title": "Centres",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 164,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/incidents",
+          "slug": "gov-incidents",
+          "screenshot": "government/gov-incidents.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/incidents",
+            "title": "Serious occurrences",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 164,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/reports",
+          "slug": "gov-reports",
+          "screenshot": "government/gov-reports.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/reports",
+            "title": "Reports",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 164,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/settings",
+          "slug": "gov-settings",
+          "screenshot": "government/gov-settings.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/settings",
+            "title": "Settings",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 164,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "government/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 800,
+            "vh": 1208,
+            "dpr": 2,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [],
+            "googleSignIn": false,
+            "textLength": 622,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 12; Android SDK built for x86_64 Build/SE1A.220826.006.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Safari/537.36 KidEaseNative KidEaseStoreHuawei KidEaseNoGms"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#646464",
+            "ratio": 5.67
+          },
+          "consoleErrors": [
+            "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /gov/centres, /gov, /gov/incidents, /gov/reports"
+      },
+      "logcatErrors": 11,
+      "session": "e2e-government@kidease.test",
+      "storeSdkLog": []
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T01:43:31.090Z"
+}

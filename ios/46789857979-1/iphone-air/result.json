@@ -1,0 +1,31 @@
+{
+  "profile": "iphone-air",
+  "label": "iPhone Air",
+  "startedAt": "2026-12-02T01:59:04.853Z",
+  "device": {
+    "type": "iPhone Air",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "DB5C658D-3216-4AE9-BCBF-217C4CCFA455",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": [
+    "time budget reached before pass fr"
+  ],
+  "finishedAt": "2026-12-02T02:37:08.406Z"
+}

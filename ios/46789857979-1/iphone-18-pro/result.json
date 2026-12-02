@@ -1,0 +1,39 @@
+{
+  "profile": "iphone-18-pro",
+  "label": "iPhone 18 Pro",
+  "startedAt": "2026-12-02T02:02:31.980Z",
+  "device": {
+    "type": "iPhone 17 Pro",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "9CE8215E-514C-4CB5-B9B7-A16C8EAEF821",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: spawnSync xcrun ETIMEDOUT"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T02:37:18.879Z"
+}

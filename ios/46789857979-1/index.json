@@ -1,0 +1,456 @@
+{
+  "run": "46789857979-1",
+  "sha": "268b3c7",
+  "cost": {
+    "macos": 200,
+    "linux": 3,
+    "usd": 12.4,
+    "rows": [
+      {
+        "name": "plan, web build, loopback certificate",
+        "minutes": 3,
+        "macos": false
+      },
+      {
+        "name": "build the simulator app",
+        "minutes": 4,
+        "macos": true
+      },
+      {
+        "name": "simulators s4 (iphone-fold,ipad-mini,ipad-air-11)",
+        "minutes": 45,
+        "macos": true
+      },
+      {
+        "name": "simulators s2 (iphone-17,iphone-17-pro,iphone-17-pro-max)",
+        "minutes": 46,
+        "macos": true
+      },
+      {
+        "name": "simulators s5 (ipad-pro-12-9,ipad-pro-13)",
+        "minutes": 25,
+        "macos": true
+      },
+      {
+        "name": "simulators s1 (iphone-se,iphone-16e,iphone-17e)",
+        "minutes": 37,
+        "macos": true
+      },
+      {
+        "name": "simulators s3 (iphone-air,iphone-18-pro,iphone-18-pro-max)",
+        "minutes": 43,
+        "macos": true
+      }
+    ],
+    "timing": {
+      "billable": {
+        "UBUNTU": {
+          "total_ms": 0,
+          "jobs": 2,
+          "job_runs": [
+            {
+              "job_id": 143149225442,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143172482597,
+              "duration_ms": 0
+            }
+          ]
+        },
+        "MACOS": {
+          "total_ms": 0,
+          "jobs": 6,
+          "job_runs": [
+            {
+              "job_id": 143149225760,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143151502890,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143151502911,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143151502993,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143151503014,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143151503040,
+              "duration_ms": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-02T02:40:40.807Z",
+  "devices": [
+    {
+      "id": "iphone-se",
+      "label": "iPhone SE size (4.7\")",
+      "device": {
+        "type": "iPhone SE (3rd generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "3C608C14-6FF8-4DCF-B325-3CB5D97824C4",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-16e",
+      "label": "iPhone 16e",
+      "device": {
+        "type": "iPhone 16e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "EB435B9A-5EE4-46A5-ABBA-9BB2DDF751B3",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: spawnSync xcrun ETIMEDOUT"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17e",
+      "label": "iPhone 17e",
+      "device": {
+        "type": "iPhone 17e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "F930B36A-D66D-44EE-8907-DE8D2F5D9884",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: spawnSync xcrun ETIMEDOUT"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17",
+      "label": "iPhone 17",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro",
+      "label": "iPhone 17 Pro",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17-pro-max",
+      "label": "iPhone 17 Pro Max",
+      "device": {
+        "type": "iPhone 17 Pro Max",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "FD3B96E1-B9D1-4C18-9208-3D181C155C38",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-air",
+      "label": "iPhone Air",
+      "device": {
+        "type": "iPhone Air",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "DB5C658D-3216-4AE9-BCBF-217C4CCFA455",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "time budget reached before pass fr"
+      ],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-18-pro",
+      "label": "iPhone 18 Pro",
+      "device": {
+        "type": "iPhone 17 Pro",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "9CE8215E-514C-4CB5-B9B7-A16C8EAEF821",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-18-pro-max",
+      "label": "iPhone 18 Pro Max",
+      "device": {
+        "type": "iPhone 17 Pro Max",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "2BD92B90-3844-44A7-8695-356F9320CC56",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: spawnSync xcrun ETIMEDOUT"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-fold",
+      "label": "Duo / foldable (unfolded)",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "A3E163E2-205A-463D-B2FA-F70E527FE64A",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-mini",
+      "label": "iPad mini",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "A0798727-490F-4F17-957B-501D4291D513",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "time budget reached before pass fr"
+      ],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-air-11",
+      "label": "iPad Air 11\"",
+      "device": {
+        "type": "iPad Air 11-inch (M3)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "0F305AAA-AFC0-46FC-B33E-51FE21953226",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: spawnSync xcrun ETIMEDOUT"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "ipad-pro-12-9",
+      "label": "iPad Pro 12.9\"",
+      "device": {
+        "type": "iPad Pro (12.9-inch) (6th generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "DA4267DB-DAD0-4AE7-8063-CA0FC12AE307",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: spawnSync xcrun ETIMEDOUT",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-pro-13",
+      "label": "iPad Pro 13\"",
+      "device": {
+        "type": "iPad Pro 13-inch (M5)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "0EB3150C-3AC2-4EAA-84C1-C7E267D12582",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: spawnSync xcrun ETIMEDOUT"
+      ],
+      "passes": {}
+    }
+  ]
+}

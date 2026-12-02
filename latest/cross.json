@@ -1,0 +1,441 @@
+{
+  "startedAt": "2026-12-02T01:20:04.428Z",
+  "finishedAt": "2026-12-02T01:27:49.902Z",
+  "base": "loopback",
+  "stamp": "mx5fv4kx",
+  "flows": [
+    {
+      "id": "tour-request",
+      "feature": "Parent requests a tour",
+      "actor": "parent",
+      "action": "fixture",
+      "observers": [
+        {
+          "desk": "daycare",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Today",
+              "ok": true,
+              "detail": "shows /Leo|Tour request/"
+            },
+            {
+              "name": "ui: Requests",
+              "ok": true,
+              "detail": "shows /Leo|Tour request/"
+            },
+            {
+              "name": "ui: Messages",
+              "ok": true,
+              "detail": "shows /Leo|Tour request/"
+            },
+            {
+              "name": "alert: bell badge",
+              "ok": true,
+              "detail": "5 -> 5 (badge 5, unread rows 5 of 5, page rows)"
+            },
+            {
+              "name": "alert: /notifications item",
+              "ok": true,
+              "detail": "Tour update · E2E Centre Needs you Dec 1, 7:20 p.m."
+            },
+            {
+              "name": "alert: notifications locale",
+              "ok": true,
+              "detail": "lang=\"en-CA\" want en"
+            },
+            {
+              "name": "alert: local time",
+              "ok": true,
+              "detail": "Dec 1, 7:20 p.m. (2026-12-02T01:20:04.731Z)"
+            },
+            {
+              "name": "alert: needs-attention list",
+              "ok": true,
+              "detail": "Good evening, E2E · Tuesday, Dec 1 Today Open · 7:30 a.m. – 5:30 p.m. Needs your attention. Add an email code before December 16 so child health notes and do"
+            },
+            {
+              "name": "alert: mark read clears badge",
+              "ok": true,
+              "detail": "after mark read: 0"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "serverLog": []
+    },
+    {
+      "id": "message-reply",
+      "feature": "Daycare replies to a parent",
+      "actor": "daycare",
+      "action": "steps",
+      "observers": [
+        {
+          "desk": "parent",
+          "locale": "fr",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Messages",
+              "ok": true,
+              "detail": "shows /Desk screens mx5fv4kx/"
+            },
+            {
+              "name": "alert: bell badge",
+              "ok": true,
+              "detail": "1 -> 2 (badge 2, unread rows 2 of 3, page rows)"
+            },
+            {
+              "name": "alert: /notifications item",
+              "ok": true,
+              "detail": "Nouveau message · E2E Centre À traiter 1 déc., 19 h 21"
+            },
+            {
+              "name": "alert: notifications locale",
+              "ok": true,
+              "detail": "lang=\"fr-CA\" want fr"
+            },
+            {
+              "name": "alert: local time",
+              "ok": true,
+              "detail": "1 déc., 19 h 21 (2026-12-02T01:21:27.257Z)"
+            },
+            {
+              "name": "alert: mark read clears badge",
+              "ok": true,
+              "detail": "after mark read: 0"
+            },
+            {
+              "name": "outbound: email queued",
+              "ok": true,
+              "detail": "e2e-parent@kidease.test Nouveau message : E2E Centre reply_to kyle@kidease.ca"
+            },
+            {
+              "name": "outbound: email recipient",
+              "ok": true,
+              "detail": "to e2e-parent@kidease.test"
+            },
+            {
+              "name": "outbound: email template",
+              "ok": true,
+              "detail": "e2e-parent@kidease.test Nouveau message : E2E Centre reply_to kyle@kidease.ca"
+            },
+            {
+              "name": "outbound: email language",
+              "ok": true,
+              "detail": "looks fr, want fr"
+            },
+            {
+              "name": "outbound: SMS held (flag off)",
+              "ok": true,
+              "detail": "no SMS sent"
+            },
+            {
+              "name": "outbound: push held (flag off)",
+              "ok": true,
+              "detail": "no push sent"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "actorSaw": [
+        "Sending…"
+      ],
+      "serverLog": [
+        "[kidease-mail] e2e-parent@kidease.test Nouveau message : E2E Centre reply_to kyle@kidease.ca "
+      ]
+    },
+    {
+      "id": "open-spots",
+      "feature": "Daycare posts open spots",
+      "actor": "daycare",
+      "action": "steps",
+      "observers": [
+        {
+          "desk": "guest",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Listing",
+              "ok": true,
+              "detail": "shows /open (spot|space)|spots? open|\\b\\d+ open\\b/"
+            },
+            {
+              "name": "ui: Search",
+              "ok": true,
+              "detail": "shows /E2E (QA )?Centre/"
+            }
+          ]
+        },
+        {
+          "desk": "parent",
+          "locale": "en",
+          "ok": false,
+          "checks": [
+            {
+              "name": "alert: bell badge",
+              "ok": false,
+              "detail": "0 -> 0 (badge 0, unread rows 0 of 3, page rows)"
+            },
+            {
+              "name": "alert: /notifications item",
+              "ok": false,
+              "detail": "no row matching /spot|opening|place|open/"
+            },
+            {
+              "name": "alert: notifications locale",
+              "ok": true,
+              "detail": "lang=\"en-CA\" want en"
+            },
+            {
+              "name": "outbound: SMS held (flag off)",
+              "ok": true,
+              "detail": "no SMS sent"
+            },
+            {
+              "name": "outbound: push held (flag off)",
+              "ok": true,
+              "detail": "no push sent"
+            }
+          ]
+        }
+      ],
+      "ok": false,
+      "error": "action failed: fill {\"fill\":\"[data-ke='listing-spots'] input\",\"value\":\"12\"}: locator.fill: Timeout 8000ms exceeded. @ /provider?desk=listings markers: shell-frame,desk-work-header,desk-work-search,notification-bell,notification-bell-hint,desk-guest-header,header-account,header-avatar,desk-menu-button,shell-content,page,desk-page,desk-layout,desk-content,provider-listings-stack,listings-desk-header,locked-listing-grid,host-listing-card,host-card-no-photo,listing-tour-requests,listing-standout,listing-standout-row,my-listing-health,my-listing-health-name,profile-health-card,health-ring,health-checklist,spot-offer-desk,waitlist-open-toggle,share-kit-open,claim-progress,claim-progress-next,listing-spaces,space-all-photos,space-add,space-photo-count,listing-photo-add,space-card,space-photo-input,switch-row",
+      "actorSaw": [],
+      "serverLog": []
+    },
+    {
+      "id": "staff-checkin",
+      "feature": "Staff checks a child in",
+      "actor": "staff",
+      "action": "steps",
+      "observers": [
+        {
+          "desk": "daycare",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Today headcount",
+              "ok": true,
+              "detail": "\"0 here now\" -> \"1 here now\""
+            }
+          ]
+        },
+        {
+          "desk": "parent",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Child's day",
+              "ok": true,
+              "detail": "shows /checked in|arrived|here today|is here|dropped off/"
+            },
+            {
+              "name": "alert: bell badge",
+              "ok": true,
+              "detail": "0 -> 1 (badge 1, unread rows 1 of 4, page rows)"
+            },
+            {
+              "name": "alert: /notifications item",
+              "ok": true,
+              "detail": "Checked in Dec 1, 7:24 p.m."
+            },
+            {
+              "name": "alert: notifications locale",
+              "ok": true,
+              "detail": "lang=\"en-CA\" want en"
+            },
+            {
+              "name": "alert: local time",
+              "ok": true,
+              "detail": "Dec 1, 7:24 p.m. (2026-12-02T01:24:44.975Z)"
+            },
+            {
+              "name": "alert: mark read clears badge",
+              "ok": true,
+              "detail": "after mark read: 0"
+            },
+            {
+              "name": "outbound: SMS held (flag off)",
+              "ok": true,
+              "detail": "no SMS sent"
+            },
+            {
+              "name": "outbound: push held (flag off)",
+              "ok": true,
+              "detail": "no push sent"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "actorSaw": [
+        "Saved. Nothing was sent. An email or phone notice waits until that is turned on."
+      ],
+      "serverLog": [
+        "[kidease-mail] kyle@kidease.ca New daycare provider account reply_to e2e-staff@kidease.test ",
+        "[kidease-sms] admin_sms_unconfigured",
+        "[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured"
+      ]
+    },
+    {
+      "id": "claim-review",
+      "feature": "Admin sees a daycare claim",
+      "actor": "daycare",
+      "action": "fixture",
+      "observers": [
+        {
+          "desk": "admin",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Queue",
+              "ok": true,
+              "detail": "shows /E2E Claim Centre/"
+            },
+            {
+              "name": "ui: Centres",
+              "ok": true,
+              "detail": "shows /E2E/"
+            },
+            {
+              "name": "alert: bell badge",
+              "ok": true,
+              "detail": "31 -> 31 (badge 31, unread rows 31 of 31, page rows)"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "serverLog": []
+    },
+    {
+      "id": "claim-approve",
+      "feature": "Admin approves a listing",
+      "actor": "admin",
+      "action": "steps",
+      "observers": [
+        {
+          "desk": "daycare",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Listings",
+              "ok": true,
+              "detail": "shows /E2E Claim Centre|E2E/"
+            },
+            {
+              "name": "alert: bell badge",
+              "ok": true,
+              "detail": "0 -> 1 (badge 1, unread rows 1 of 6, page rows)"
+            },
+            {
+              "name": "alert: /notifications item",
+              "ok": true,
+              "detail": "Claim approved · E2E Claim Centre Dec 1, 7:26 p.m."
+            },
+            {
+              "name": "alert: notifications locale",
+              "ok": true,
+              "detail": "lang=\"en-CA\" want en"
+            },
+            {
+              "name": "alert: local time",
+              "ok": true,
+              "detail": "Dec 1, 7:26 p.m. (2026-12-02T01:26:39.811Z)"
+            },
+            {
+              "name": "alert: mark read clears badge",
+              "ok": true,
+              "detail": "after mark read: 0"
+            },
+            {
+              "name": "outbound: email queued",
+              "ok": true,
+              "detail": "provider-decision e2e-provider@kidease.test E2E Claim Centre is live on KidEase"
+            },
+            {
+              "name": "outbound: email recipient",
+              "ok": true,
+              "detail": "to e2e-provider@kidease.test"
+            },
+            {
+              "name": "outbound: email template",
+              "ok": true,
+              "detail": "provider-decision e2e-provider@kidease.test E2E Claim Centre is live on KidEase"
+            },
+            {
+              "name": "outbound: email language",
+              "ok": true,
+              "detail": "looks en, want en"
+            },
+            {
+              "name": "outbound: SMS held (flag off)",
+              "ok": true,
+              "detail": "no SMS sent"
+            },
+            {
+              "name": "outbound: push held (flag off)",
+              "ok": true,
+              "detail": "no push sent"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "actorSaw": [
+        "Approval checks passed Live, search, and trust succeeded. Parents can find this centre in Live search. Passed · Licence number MB-CLAIM-1 is on file Passed · Screening requirement met Passed · Canonical claim selected Passed · Live search includes the verified location Passed · Public trust fields match Passed · Approved and Live Passed · No duplicate claims Passed · Search memo cleared",
+        "Good Job Daycare approved",
+        "dialog: E2E Claim Centre is at 64%. Approve anyway?"
+      ],
+      "serverLog": [
+        "[kidease-mail] provider-decision e2e-provider@kidease.test E2E Claim Centre is live on KidEase ",
+        "[kidease-mail] kyle@kidease.ca Approved: E2E Claim Centre reply_to kyle@kidease.ca ",
+        "[kidease-sms] admin_sms_unconfigured",
+        "[kidease-mail] kyle@kidease.ca We got your request: KidEase reply_to support@kidease.ca "
+      ]
+    },
+    {
+      "id": "gov-counts",
+      "feature": "Government counts reflect listings",
+      "actor": "daycare",
+      "action": "fixture",
+      "observers": [
+        {
+          "desk": "government",
+          "locale": "en",
+          "ok": true,
+          "checks": [
+            {
+              "name": "ui: Overview open spaces",
+              "ok": true,
+              "detail": "shows /\\d+ open/"
+            },
+            {
+              "name": "ui: Centres",
+              "ok": true,
+              "detail": "shows /E2E/"
+            }
+          ]
+        }
+      ],
+      "ok": true,
+      "error": null,
+      "serverLog": []
+    }
+  ]
+}

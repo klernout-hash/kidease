@@ -1,0 +1,39 @@
+{
+  "profile": "ipad-pro-12-9",
+  "label": "iPad Pro 12.9\"",
+  "startedAt": "2026-12-02T01:55:00.826Z",
+  "device": {
+    "type": "iPad Pro (12.9-inch) (6th generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "DA4267DB-DAD0-4AE7-8063-CA0FC12AE307",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: spawnSync xcrun ETIMEDOUT"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T02:17:09.240Z"
+}

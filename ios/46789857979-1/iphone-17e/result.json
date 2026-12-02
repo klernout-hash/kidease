@@ -1,0 +1,20 @@
+{
+  "profile": "iphone-17e",
+  "label": "iPhone 17e",
+  "startedAt": "2026-12-02T02:12:30.853Z",
+  "device": {
+    "type": "iPhone 17e",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "F930B36A-D66D-44EE-8907-DE8D2F5D9884",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: spawnSync xcrun ETIMEDOUT"
+  ],
+  "finishedAt": "2026-12-02T02:24:15.873Z"
+}

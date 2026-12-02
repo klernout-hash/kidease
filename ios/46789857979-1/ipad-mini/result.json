@@ -1,0 +1,31 @@
+{
+  "profile": "ipad-mini",
+  "label": "iPad mini",
+  "startedAt": "2026-12-02T01:58:25.049Z",
+  "device": {
+    "type": "iPad mini (A17 Pro)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "A0798727-490F-4F17-957B-501D4291D513",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": [
+    "time budget reached before pass fr"
+  ],
+  "finishedAt": "2026-12-02T02:35:22.326Z"
+}

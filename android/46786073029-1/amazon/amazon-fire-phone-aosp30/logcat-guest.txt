@@ -1,0 +1,2 @@
+12-02 01:33:20.160  2683  2683 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/ca.kidease.app/cache/WebView/Crashpad: No such file or directory (2)
+12-02 01:33:20.267  2683  2683 E Capacitor/BrowserPlugin: Error binding to custom tabs service

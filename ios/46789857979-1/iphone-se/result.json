@@ -1,0 +1,39 @@
+{
+  "profile": "iphone-se",
+  "label": "iPhone SE size (4.7\")",
+  "startedAt": "2026-12-02T02:00:17.929Z",
+  "device": {
+    "type": "iPhone SE (3rd generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "3C608C14-6FF8-4DCF-B325-3CB5D97824C4",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: spawnSync xcrun ETIMEDOUT"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T02:32:17.566Z"
+}

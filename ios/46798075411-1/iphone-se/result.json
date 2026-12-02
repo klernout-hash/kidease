@@ -1,0 +1,28 @@
+{
+  "profile": "iphone-se",
+  "label": "iPhone SE size (4.7\")",
+  "startedAt": "2026-12-02T03:02:37.231Z",
+  "device": {
+    "type": "iPhone SE (3rd generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "4CB2FE9F-3023-4119-B4E6-78044787BDF0",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": []
+}

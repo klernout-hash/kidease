@@ -1,0 +1,1769 @@
+{
+  "device": {
+    "id": "pixel-3a-api28",
+    "label": "Pixel 3a, Android 9 (stock old WebView)",
+    "api": 28,
+    "release": "9",
+    "model": "Android SDK built for x86_64",
+    "locale": "en-US",
+    "size": {
+      "width": 1080,
+      "height": 2220
+    },
+    "density": 440,
+    "dpWidth": 393,
+    "dpHeight": 807,
+    "night": "Night mode: no",
+    "fontScale": "null",
+    "webview": {
+      "pkg": "com.android.chrome",
+      "version": "69.0.3497.100"
+    },
+    "bars": {
+      "statusBottom": 66,
+      "navTop": 2088,
+      "imeTop": null,
+      "source": "dumpsys"
+    },
+    "webViewBounds": {
+      "left": 0,
+      "top": 66,
+      "right": 1080,
+      "bottom": 2088,
+      "source": "uiautomator"
+    },
+    "dpr": 2.75,
+    "launchUrl": "https://127.0.0.1:8443/"
+  },
+  "flavor": "play",
+  "gms": true,
+  "startedAt": "2026-12-02T01:37:22.251Z",
+  "base": "http://127.0.0.1:8081",
+  "appBase": "https://127.0.0.1:8443",
+  "desks": {
+    "guest": {
+      "desk": "guest",
+      "screens": [
+        {
+          "path": "/",
+          "slug": "home",
+          "screenshot": "guest/home.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/",
+            "title": "KidEase · Licensed daycare near you",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 1497,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/search?q=Winnipeg",
+          "slug": "search-q-winnipeg",
+          "screenshot": "guest/search-q-winnipeg.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/",
+            "title": "KidEase · Licensed daycare near you",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 1497,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+            "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/daycare/e2e-qa-centre",
+          "slug": "daycare-e2e-qa-centre",
+          "screenshot": "guest/daycare-e2e-qa-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/daycare/e2e-qa-centre",
+            "title": "E2E QA Centre · Winnipeg, MB · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 668,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/login",
+          "slug": "login",
+          "screenshot": "guest/login.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/login",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/help",
+          "slug": "help",
+          "screenshot": "guest/help.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/help",
+            "title": "Help centre · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 932,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "guest/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /login, /, /search?q=Winnipeg, /daycare/e2e-qa-centre"
+      },
+      "logcatErrors": 39,
+      "session": "",
+      "storeSdkLog": []
+    },
+    "parent": {
+      "desk": "parent",
+      "screens": [
+        {
+          "path": "/parent?tab=explore",
+          "slug": "parent-tab-explore",
+          "screenshot": "parent/parent-tab-explore.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=explore",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=saved",
+          "slug": "parent-tab-saved",
+          "screenshot": "parent/parent-tab-saved.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=saved",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=care",
+          "slug": "parent-tab-care",
+          "screenshot": "parent/parent-tab-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=care",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/parent?tab=children",
+          "slug": "parent-tab-children",
+          "screenshot": "parent/parent-tab-children.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/parent?tab=children",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=family",
+          "slug": "inbox-view-family",
+          "screenshot": "parent/inbox-view-family.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=family",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "parent/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /menu?screen=account, /parent?tab=explore, /parent?tab=saved, /parent?tab=care"
+      },
+      "logcatErrors": 33,
+      "session": "e2e-parent@kidease.test",
+      "storeSdkLog": []
+    },
+    "daycare": {
+      "desk": "daycare",
+      "screens": [
+        {
+          "path": "/provider?desk=today",
+          "slug": "provider-desk-today",
+          "screenshot": "daycare/provider-desk-today.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=today",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=centre",
+          "slug": "inbox-view-centre",
+          "screenshot": "daycare/inbox-view-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=centre",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=listings",
+          "slug": "provider-desk-listings",
+          "screenshot": "daycare/provider-desk-listings.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=listings",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=calendar",
+          "slug": "provider-desk-calendar",
+          "screenshot": "daycare/provider-desk-calendar.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=calendar",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=care",
+          "slug": "provider-desk-care",
+          "screenshot": "daycare/provider-desk-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=care",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "daycare/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /provider?desk=listings, /provider?desk=today, /inbox?view=centre, /provider?desk=calendar"
+      },
+      "logcatErrors": 33,
+      "session": "e2e-provider@kidease.test",
+      "storeSdkLog": []
+    },
+    "staff": {
+      "desk": "staff",
+      "screens": [
+        {
+          "path": "/provider?desk=today",
+          "slug": "provider-desk-today",
+          "screenshot": "staff/provider-desk-today.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=today",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=care",
+          "slug": "provider-desk-care",
+          "screenshot": "staff/provider-desk-care.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=care",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/inbox?view=centre",
+          "slug": "inbox-view-centre",
+          "screenshot": "staff/inbox-view-centre.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/inbox?view=centre",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/provider?desk=shift",
+          "slug": "provider-desk-shift",
+          "screenshot": "staff/provider-desk-shift.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/provider?desk=shift",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "staff/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /menu?screen=account, /provider?desk=today, /provider?desk=care, /inbox?view=centre"
+      },
+      "logcatErrors": 30,
+      "session": "e2e-staff@kidease.test",
+      "storeSdkLog": []
+    },
+    "admin": {
+      "desk": "admin",
+      "screens": [
+        {
+          "path": "/admin?tab=queue",
+          "slug": "admin-tab-queue",
+          "screenshot": "admin/admin-tab-queue.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/app-admin-unavailable",
+            "title": "",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 409,
+            "errorText": "",
+            "native": false,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "security: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored. (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'script-src-elem'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'style-src-attr'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Refused to apply inline style because it violates the following Content Security Policy directive: \"style-src 'self' 'nonce-rRhfZAyn2zVEeY1Y9WfD4w==' https://fo (https://127.0.0.1:8443/app-admin-unavailable)",
+            "exception: TypeError: Cannot read property 'fromNative' of undefined",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/admin?tab=daycares",
+          "slug": "admin-tab-daycares",
+          "screenshot": "admin/admin-tab-daycares.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/app-admin-unavailable",
+            "title": "",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 409,
+            "errorText": "",
+            "native": false,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "security: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored. (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'script-src-elem'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'style-src-attr'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Refused to apply inline style because it violates the following Content Security Policy directive: \"style-src 'self' 'nonce-3T7C7EaqEmbEKbTy9GqfkQ==' https://fo (https://127.0.0.1:8443/app-admin-unavailable)",
+            "exception: TypeError: Cannot read property 'fromNative' of undefined",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/admin?tab=people",
+          "slug": "admin-tab-people",
+          "screenshot": "admin/admin-tab-people.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/app-admin-unavailable",
+            "title": "",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 409,
+            "errorText": "",
+            "native": false,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "security: The source list for Content Security Policy directive 'script-src' contains an invalid source: ''wasm-unsafe-eval''. It will be ignored. (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'script-src-elem'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Unrecognized Content-Security-Policy directive 'style-src-attr'.\n (https://127.0.0.1:8443/app-admin-unavailable)",
+            "security: Refused to apply inline style because it violates the following Content Security Policy directive: \"style-src 'self' 'nonce-sGy9tNoauo6yg3vne+imYw==' https://fo (https://127.0.0.1:8443/app-admin-unavailable)",
+            "exception: TypeError: Cannot read property 'fromNative' of undefined",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/support",
+          "slug": "support",
+          "screenshot": "admin/support.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/support",
+            "title": "Sign in or create an account · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 356,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "admin/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /admin?tab=people, /admin?tab=queue, /admin?tab=daycares, /support"
+      },
+      "logcatErrors": 90,
+      "session": "kyle@kidease.ca",
+      "storeSdkLog": []
+    },
+    "government": {
+      "desk": "government",
+      "screens": [
+        {
+          "path": "/gov",
+          "slug": "gov",
+          "screenshot": "government/gov.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov",
+            "title": "Overview",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 344,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/centres",
+          "slug": "gov-centres",
+          "screenshot": "government/gov-centres.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/centres",
+            "title": "Centres",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 344,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/incidents",
+          "slug": "gov-incidents",
+          "screenshot": "government/gov-incidents.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/incidents",
+            "title": "Serious occurrences",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 344,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/reports",
+          "slug": "gov-reports",
+          "screenshot": "government/gov-reports.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/reports",
+            "title": "Reports",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 344,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/gov/settings",
+          "slug": "gov-settings",
+          "screenshot": "government/gov-settings.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/gov/settings",
+            "title": "Settings",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 0,
+            "overflowers": [],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 344,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        },
+        {
+          "path": "/menu",
+          "slug": "menu",
+          "screenshot": "government/menu.jpg",
+          "audit": {
+            "url": "https://127.0.0.1:8443/menu",
+            "title": "Menu · KidEase",
+            "lang": "en-CA",
+            "dir": "ltr",
+            "navigatorLanguage": "en-US",
+            "prefersDark": false,
+            "theme": "light",
+            "dark": false,
+            "vw": 393,
+            "vh": 736,
+            "dpr": 2.75,
+            "rootFontPx": 14,
+            "bodyFontPx": 14,
+            "overflowPx": 1,
+            "overflowers": [
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394",
+              "span.ke-menu-chevron right=394"
+            ],
+            "safeTop": 0,
+            "safeBottom": 0,
+            "statusOverlap": [],
+            "navOverlap": [],
+            "clippedText": [],
+            "truncatedText": [],
+            "storeHits": [
+              "play: a \"Update in the Play Store\""
+            ],
+            "googleSignIn": false,
+            "textLength": 459,
+            "errorText": "",
+            "native": true,
+            "ua": "Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36 KidEaseNative"
+          },
+          "statusBar": {
+            "bg": "#fafafa",
+            "fg": "#636363",
+            "ratio": 5.73
+          },
+          "consoleErrors": [
+            "console.error: SyntaxError: Unexpected token .",
+            "exception: SyntaxError: Unexpected token ."
+          ],
+          "productionRequests": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "keyboard": {
+        "skipped": true,
+        "detail": "no text field on /gov/centres, /gov, /gov/incidents, /gov/reports"
+      },
+      "logcatErrors": 33,
+      "session": "e2e-government@kidease.test",
+      "storeSdkLog": []
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T01:41:14.805Z"
+}

@@ -1,0 +1,1 @@
+12-02 02:56:19.767  3335  3335 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@ca.kidease.app>

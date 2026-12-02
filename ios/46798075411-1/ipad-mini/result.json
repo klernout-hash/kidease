@@ -1,0 +1,20 @@
+{
+  "profile": "ipad-mini",
+  "label": "iPad mini",
+  "startedAt": "2026-12-02T03:03:02.302Z",
+  "device": {
+    "type": "iPad mini (A17 Pro)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "01DB552B-1960-488D-8E9D-D094E2261260",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {},
+  "notes": [
+    "run failed: Command failed: xcrun simctl bootstatus 01DB552B-1960-488D-8E9D-D094E2261260 -b\n"
+  ],
+  "finishedAt": "2026-12-02T03:16:03.169Z"
+}

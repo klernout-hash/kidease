@@ -1,0 +1,49 @@
+{
+  "macos": 4,
+  "linux": 2,
+  "usd": 0.25,
+  "rows": [
+    {
+      "name": "plan, web build, loopback certificate",
+      "minutes": 2,
+      "macos": false
+    },
+    {
+      "name": "build the simulator app",
+      "minutes": 4,
+      "macos": true
+    }
+  ],
+  "timing": {
+    "billable": {
+      "UBUNTU": {
+        "total_ms": 0,
+        "jobs": 2,
+        "job_runs": [
+          {
+            "job_id": 143136224953,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143137802608,
+            "duration_ms": 0
+          }
+        ]
+      },
+      "MACOS": {
+        "total_ms": 0,
+        "jobs": 2,
+        "job_runs": [
+          {
+            "job_id": 143136225219,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143137804316,
+            "duration_ms": 0
+          }
+        ]
+      }
+    }
+  }
+}
