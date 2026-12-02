@@ -251,7 +251,13 @@ try {
   const wrongTours = await open(canadian, "/in/tours");
   report("Canadian account on /in/tours: no India requests", !/Sample Parent|Sample Centre/.test(await text(wrongTours.page)));
   const indiaOnCanada = await parent.request.get(`${BASE}/api/family-documents`);
-  report("India account on a Canadian private API: refused", indiaOnCanada.status() === 403 && (await indiaOnCanada.text()) === "Not available", `status ${indiaOnCanada.status()}`);
+  const indiaOnCanadaBody = await indiaOnCanada.text();
+  report("India account on a Canadian private API: refused", indiaOnCanada.status() === 403 && indiaOnCanadaBody === "Not available", `status ${indiaOnCanada.status()} ${indiaOnCanadaBody.slice(0, 80)}`);
+  // For comparison only: the existing government check on the same private API.
+  const government = await browser.newContext(desktop);
+  await seed(government, { role: "government" });
+  const govOnCanada = await government.request.get(`${BASE}/api/family-documents`);
+  console.log(`INFO government account on the same API — status ${govOnCanada.status()} ${(await govOnCanada.text()).slice(0, 80)}`);
   const canadaOnCanada = await canadian.request.get(`${BASE}/api/family-documents`);
   report("Canadian account on the same API: not refused by the market guard", canadaOnCanada.status() !== 403 || (await canadaOnCanada.text()) !== "Not available", `status ${canadaOnCanada.status()}`);
 
@@ -266,7 +272,10 @@ try {
   // shows it at all, it must show on Canadian pages and never on an India page.
   const banner = async (context, path) => {
     const { page } = await open(context, path);
+    // The banner waits for a first input before it shows.
     await page.mouse.move(40, 40);
+    await page.keyboard.press("Shift");
+    await page.mouse.wheel(0, 300);
     const shown = await page.waitForSelector('[data-ke="cookie-consent"]', { timeout: 12000 }).then(() => true).catch(() => false);
     await page.close();
     return shown;
