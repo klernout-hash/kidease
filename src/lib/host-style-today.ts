@@ -80,6 +80,20 @@ export function confirmedOpenSpots(listing: OpenSpotsListing | null | undefined)
   return (listing.spotsInfant || 0) + (listing.spotsToddler || 0) + (listing.spotsPreschool || 0);
 }
 
+/**
+ * Confirmed open spots across the centres Today is showing. An owner with several
+ * centres and none picked sees them all, so the tile adds up the ones that confirmed.
+ * Null when none of them has confirmed (the tile then shows a dash, never a guess).
+ */
+export function confirmedOpenSpotsTotal(listings: ReadonlyArray<OpenSpotsListing | null | undefined>): number | null {
+  let total: number | null = null;
+  for (const listing of listings) {
+    const count = confirmedOpenSpots(listing);
+    if (count != null) total = (total ?? 0) + count;
+  }
+  return total;
+}
+
 type DatedLead = { message?: string | null; createdAt?: string | null };
 
 /**

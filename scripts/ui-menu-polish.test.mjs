@@ -202,8 +202,13 @@ test("daycare desk: one open-spots source, overdue rows, employees vs screening"
   assert.equal(lib.confirmedOpenSpots({ availabilityKnown: true, spotsInfant: 1, spotsToddler: 2, spotsPreschool: 1 }), 4);
   assert.equal(lib.confirmedOpenSpots({ availabilityKnown: false, spotsInfant: 12 }), null);
   assert.equal(lib.openSpotsConfirmed({ availabilityKnown: false, spotsToddler: 12 }), false);
+  // Several centres on screen: the tile adds up the ones that confirmed, and only those.
+  assert.equal(lib.confirmedOpenSpotsTotal([{ availabilityKnown: false, spotsInfant: 9 }, { availabilityKnown: true, spotsInfant: 1, spotsToddler: 3 }]), 4);
+  assert.equal(lib.confirmedOpenSpotsTotal([{ availabilityKnown: false, spotsInfant: 9 }, null]), null);
+  assert.equal(lib.confirmedOpenSpotsTotal([]), null);
   const today_ = read("src/components/host-style-today.tsx");
   assert.match(today_, /confirmedOpenSpots\(focusListing\)/);
+  assert.match(today_, /confirmedOpenSpotsTotal\(listings\)/);
   assert.match(today_, /upNextLeadState\(lead, day\) === "overdue"/);
   assert.match(read("src/components/host-listing-desk.tsx"), /on: openSpotsConfirmed\(row\)/);
   const provider = read("src/routes/provider.tsx");

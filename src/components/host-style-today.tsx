@@ -3,7 +3,7 @@ import { Baby, CalendarCheck, Check, GraduationCap, Mail, Smile, Sparkles, UserC
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
 import { DeskHeader, StatusChip } from "@/components/desk-kit";
-import { confirmedOpenSpots, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
+import { confirmedOpenSpots, confirmedOpenSpotsTotal, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
 import { useCopy } from "@/lib/use-copy";
@@ -131,10 +131,12 @@ export function HostStyleToday({
       ? `${dayPart === "evening" ? "Bonsoir" : "Bonjour"}, ${greetingName}`
       : `Good ${dayPart}, ${greetingName}`)
     : "";
-  // Same source as the Listings checklist ("Set open spots by age"): the centre on
-  // screen, counted only when it confirmed its availability.
-  const focusListing = listings[0];
-  const openSpotCount = confirmedOpenSpots(focusListing);
+  // Same source as the Listings checklist ("Set open spots by age"): counted only
+  // when a centre confirmed its availability. One centre on screen (one picked, or
+  // the owner has one): that centre. Several on screen: the total of those that
+  // confirmed. Reading only the first of several showed a dash while others had spots.
+  const focusListing = listings.length === 1 ? listings[0] : null;
+  const openSpotCount = focusListing ? confirmedOpenSpots(focusListing) : confirmedOpenSpotsTotal(listings);
   const nextItems = [
     ...booked.map((tour) => {
       const slot = tour.preferredTimes?.find((item) => item.time || item.date);
