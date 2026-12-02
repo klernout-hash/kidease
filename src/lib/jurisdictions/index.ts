@@ -9,3 +9,4 @@ export * from "./switch.ts";
 export * from "./resolve.ts";
 export * from "./pause.ts";
 export * from "./capabilities.ts";
+export * from "./guard.ts";
