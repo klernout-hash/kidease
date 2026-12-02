@@ -2149,7 +2149,7 @@ export const en = {
       "Parent reviews are gated to confirmed enrolment. Until those exist, KidEase does not invent testimonials or star ratings.",
     quote1: "Search licensed care by distance, with a real photo of the building when we have one.",
     quote1By: "What KidEase shows",
-    quote2: "A Licensed or Catalogue-matched badge is a KidEase check — not a live government certificate.",
+    quote2: "A Licensed or Registry-checked badge is a KidEase check — not a live government certificate.",
     quote2By: "How badges work",
     quote3: "Open the public registry from the listing to see inspections and complaints.",
     quote3By: "Source of truth",
@@ -2162,7 +2162,7 @@ export const en = {
       "KidEase checks licences against trusted sources. We do not scrape government sites, invent licence numbers, or treat being in the catalogue as a live government match.",
     verifyMbTitle: "Catalogue match",
     verifyMbBody:
-      "Some listings can show Catalogue-matched when the licence number is in a bundled KidEase snapshot for that province. That is not a live scrape of a government site. Official inspections stay on the government registry.",
+      "For some provinces KidEase holds a bundled snapshot of licence numbers and can match a listing to it. That match alone does not put a badge on a listing: parents see a badge only after a person has reviewed the centre's documents. It is not a live scrape of a government site. Official inspections stay on the government registry.",
     verifyStubTitle: "Other provinces",
     verifyStubBody:
       "For Ontario, Alberta, British Columbia, Saskatchewan, Québec, and the other provinces and territories, KidEase does not show an automatic government check. Staff compare the listing with the official registry before it can say Registry-checked.",
