@@ -1,0 +1,28 @@
+{
+  "profile": "iphone-17-pro",
+  "label": "iPhone 17 Pro",
+  "startedAt": "2026-12-02T03:46:04.345Z",
+  "device": {
+    "type": "iPhone 17 Pro",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "14A77404-61E5-416F-8F59-4EC8670DD27B",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl install 14A77404-61E5-416F-8F59-4EC8670DD27B /tmp/ke-ios/14A77404-61E5-416F-8F59-4EC8670DD27B/App.app\n"
+    }
+  },
+  "notes": []
+}

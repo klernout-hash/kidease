@@ -1,0 +1,1511 @@
+{
+  "profile": "ipad-pro-13",
+  "label": "iPad Pro 13\"",
+  "startedAt": "2026-12-02T03:46:41.203Z",
+  "device": {
+    "type": "iPad Pro 13-inch (M5)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "86B5A980-7268-424E-A267-161BC70F8617",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {
+        "guest": {
+          "desk": "guest",
+          "screens": [
+            {
+              "path": "/",
+              "slug": "home",
+              "screenshot": "ipad-pro-13/en/guest/home.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/?ke_asset=1796184334558",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))",
+                  "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))",
+                  "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                ],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 853,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                }
+              ]
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "slug": "search-q-winnipeg",
+              "screenshot": "ipad-pro-13/en/guest/search-q-winnipeg.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/search?q=Winnipeg",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))",
+                  "p.text-sm.font-medium \"Loading map…\" 2.88:1 (rgb(75, 86, 117) on rgb(0.942864,0.000757,0.012086))"
+                ],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"‹Child care in WinnipegOpen no\" 988x51 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)",
+                  "div.ke-map-skel.pointer-events-none \"Loading map…\" 458x1182 bg oklab(0.942864 -0.000757 -0.012086)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 1181,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [
+                "resource: https://media.kidease.ca/photos/buildings/mb-103205.jpg"
+              ],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), p.text-sm.font-medium \"Loading map…\" 2.88:1 (rgb(75, 86, 117) on rgb(0.942864,0.000757,0.012086))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"‹Child care in WinnipegOpen no\" 988x51 bg color(srgb 0.964706 0.972549 0.992157 / 0.94), div.ke-map-skel.pointer-events-none \"Loading map…\" 458x1182 bg oklab(0.942864 -0.000757 -0.012086)"
+                }
+              ]
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "slug": "daycare-e2e-qa-centre",
+              "screenshot": "ipad-pro-13/en/guest/daycare-e2e-qa-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/daycare/e2e-qa-centre",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.truncate \"Search\" 1.16:1 (rgb(13, 20, 51) on rgb(1,0,0))",
+                  "p.min-w-10.px-1 \"1/1\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                ],
+                "blackBoxes": [
+                  "a.inline-flex.min-h-11 \"Back to Explore\" 79x44 bg oklab(1 0 0 / 0.95)",
+                  "div.ke-safe-x.fixed \"Request a tourRequest infoRequ\" 1011x72 bg oklab(1 0 0 / 0.95)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 2881,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.truncate \"Search\" 1.16:1 (rgb(13, 20, 51) on rgb(1,0,0)), p.min-w-10.px-1 \"1/1\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "a.inline-flex.min-h-11 \"Back to Explore\" 79x44 bg oklab(1 0 0 / 0.95), div.ke-safe-x.fixed \"Request a tourRequest infoRequ\" 1011x72 bg oklab(1 0 0 / 0.95)"
+                }
+              ]
+            },
+            {
+              "path": "/login",
+              "slug": "login",
+              "screenshot": "ipad-pro-13/en/guest/login.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/login",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "p.absolute.bottom-6 \"Find licensed daycare near you\" 1.06:1 (rgb(255, 255, 255) on rgb(246,248,253))"
+                ],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 437,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "p.absolute.bottom-6 \"Find licensed daycare near you\" 1.06:1 (rgb(255, 255, 255) on rgb(246,248,253))"
+                }
+              ]
+            },
+            {
+              "path": "/help",
+              "slug": "help",
+              "screenshot": "ipad-pro-13/en/guest/help.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/help",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 723,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/guest/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 266,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "path": "/login",
+            "field": "password",
+            "tapped": false,
+            "tool": "js-focus",
+            "keyboardUp": false,
+            "focused": true,
+            "covered": false,
+            "detail": "",
+            "tabBarOverKeyboard": "",
+            "screenshot": "ipad-pro-13/en/guest/keyboard.jpg"
+          },
+          "session": ""
+        },
+        "parent": {
+          "desk": "parent",
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "slug": "parent-tab-explore",
+              "screenshot": "ipad-pro-13/en/parent/parent-tab-explore.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/parent?tab=explore",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 1259,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=saved",
+              "slug": "parent-tab-saved",
+              "screenshot": "ipad-pro-13/en/parent/parent-tab-saved.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/parent?tab=saved",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 868,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/parent?tab=care",
+              "slug": "parent-tab-care",
+              "screenshot": "ipad-pro-13/en/parent/parent-tab-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/parent?tab=care",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 1892,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/parent?tab=children",
+              "slug": "parent-tab-children",
+              "screenshot": "ipad-pro-13/en/parent/parent-tab-children.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/parent?tab=children",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 846,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=family",
+              "slug": "inbox-view-family",
+              "screenshot": "ipad-pro-13/en/parent/inbox-view-family.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/inbox?view=family",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 495,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/parent/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 132,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "path": "/parent?tab=saved",
+            "field": "textarea",
+            "tapped": true,
+            "tool": "idb",
+            "keyboardUp": false,
+            "focused": true,
+            "covered": false,
+            "detail": "",
+            "tabBarOverKeyboard": "",
+            "screenshot": "ipad-pro-13/en/parent/keyboard.jpg"
+          },
+          "session": "e2e-parent@kidease.test"
+        },
+        "daycare": {
+          "desk": "daycare",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "ipad-pro-13/en/daycare/provider-desk-today.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=today",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 1858,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "ipad-pro-13/en/daycare/inbox-view-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/inbox?view=centre",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 429,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=listings",
+              "slug": "provider-desk-listings",
+              "screenshot": "ipad-pro-13/en/daycare/provider-desk-listings.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=listings",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 21410,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "slug": "provider-desk-calendar",
+              "screenshot": "ipad-pro-13/en/daycare/provider-desk-calendar.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=calendar",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 302,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "ipad-pro-13/en/daycare/provider-desk-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=care",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 2673,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/daycare/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 560,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "path": "/provider?desk=today",
+            "field": "Search families, staff, tours",
+            "tapped": true,
+            "tool": "idb",
+            "keyboardUp": false,
+            "focused": false,
+            "covered": false,
+            "detail": "",
+            "tabBarOverKeyboard": "",
+            "screenshot": "ipad-pro-13/en/daycare/keyboard.jpg"
+          },
+          "session": "e2e-provider@kidease.test"
+        },
+        "staff": {
+          "desk": "staff",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "ipad-pro-13/en/staff/provider-desk-today.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=today",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 474,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "ipad-pro-13/en/staff/provider-desk-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=care",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 2656,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "ipad-pro-13/en/staff/inbox-view-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/inbox?view=centre",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 544,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=shift",
+              "slug": "provider-desk-shift",
+              "screenshot": "ipad-pro-13/en/staff/provider-desk-shift.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/provider?desk=shift",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 137,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/staff/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 443,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "path": "/menu?screen=account",
+            "field": "Search families, staff, tours",
+            "tapped": true,
+            "tool": "idb",
+            "keyboardUp": false,
+            "focused": false,
+            "covered": false,
+            "detail": "",
+            "tabBarOverKeyboard": "",
+            "screenshot": "ipad-pro-13/en/staff/keyboard.jpg"
+          },
+          "session": "e2e-staff@kidease.test"
+        },
+        "admin": {
+          "desk": "admin",
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "slug": "admin-tab-queue",
+              "screenshot": "ipad-pro-13/en/admin/admin-tab-queue.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 228,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "slug": "admin-tab-daycares",
+              "screenshot": "ipad-pro-13/en/admin/admin-tab-daycares.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 228,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=people",
+              "slug": "admin-tab-people",
+              "screenshot": "ipad-pro-13/en/admin/admin-tab-people.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 228,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/support",
+              "slug": "support",
+              "screenshot": "ipad-pro-13/en/admin/support.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/support",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [
+                  "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \"",
+                  "a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+                ],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 431,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "clipped-text",
+                  "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/admin/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 458,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "path": "/support",
+            "field": "KE-0000-0000",
+            "tapped": true,
+            "tool": "idb",
+            "keyboardUp": false,
+            "focused": false,
+            "covered": false,
+            "detail": "",
+            "tabBarOverKeyboard": "",
+            "screenshot": "ipad-pro-13/en/admin/keyboard.jpg"
+          },
+          "session": "kyle@kidease.ca"
+        },
+        "government": {
+          "desk": "government",
+          "screens": [
+            {
+              "path": "/gov",
+              "slug": "gov",
+              "screenshot": "ipad-pro-13/en/government/gov.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/gov",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 161,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/centres",
+              "slug": "gov-centres",
+              "screenshot": "ipad-pro-13/en/government/gov-centres.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/gov/centres",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 161,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/incidents",
+              "slug": "gov-incidents",
+              "screenshot": "ipad-pro-13/en/government/gov-incidents.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/gov/incidents",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 161,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/reports",
+              "slug": "gov-reports",
+              "screenshot": "ipad-pro-13/en/government/gov-reports.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/gov/reports",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 161,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/settings",
+              "slug": "gov-settings",
+              "screenshot": "ipad-pro-13/en/government/gov-settings.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/gov/settings",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 161,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-13/en/government/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8444/menu",
+                "lang": "en-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 1032,
+                "vh": 1376,
+                "dpr": 2,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 32,
+                "safeBottom": 20,
+                "textLength": 517,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "skipped": true,
+            "detail": "no tappable text field on government"
+          },
+          "session": "e2e-government@kidease.test"
+        }
+      }
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: harness eval timed out"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T04:13:29.207Z"
+}

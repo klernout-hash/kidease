@@ -1,0 +1,38 @@
+{
+  "profile": "iphone-fold",
+  "label": "Duo / foldable (unfolded)",
+  "startedAt": "2026-12-02T03:45:50.936Z",
+  "device": {
+    "type": "iPad mini (A17 Pro)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "8AF8B000-9285-4695-B667-F6EFB3B5190A",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl launch 8AF8B000-9285-4695-B667-F6EFB3B5190A ca.kidease.app\n"
+    }
+  },
+  "notes": []
+}

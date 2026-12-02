@@ -1,0 +1,39 @@
+{
+  "profile": "iphone-17",
+  "label": "iPhone 17",
+  "startedAt": "2026-12-02T03:45:45.846Z",
+  "device": {
+    "type": "iPhone 17",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "91F2C20D-14C6-43EB-B527-2BC550D4D001",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T04:01:50.076Z"
+}

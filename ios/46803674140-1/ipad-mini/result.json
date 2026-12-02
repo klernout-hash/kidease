@@ -1,0 +1,39 @@
+{
+  "profile": "ipad-mini",
+  "label": "iPad mini",
+  "startedAt": "2026-12-02T03:46:06.848Z",
+  "device": {
+    "type": "iPad mini (A17 Pro)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "9ED29F1D-5ED6-4B01-823A-4CB8867E0534",
+    "port": 8444,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl install 9ED29F1D-5ED6-4B01-823A-4CB8867E0534 /tmp/ke-ios/9ED29F1D-5ED6-4B01-823A-4CB8867E0534/App.app\n"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T04:23:30.153Z"
+}

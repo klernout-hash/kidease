@@ -1,0 +1,41 @@
+{
+  "profile": "iphone-17e",
+  "label": "iPhone 17e",
+  "startedAt": "2026-12-02T03:46:25.001Z",
+  "device": {
+    "type": "iPhone 17e",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl launch 48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE ca.kidease.app\n"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl install 48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE /tmp/ke-ios/48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE/App.app\n"
+    }
+  },
+  "notes": [
+    "time budget reached before pass en-xxxl"
+  ],
+  "finishedAt": "2026-12-02T04:23:24.878Z"
+}

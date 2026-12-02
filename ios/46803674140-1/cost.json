@@ -1,0 +1,90 @@
+{
+  "macos": 205,
+  "linux": 2,
+  "usd": 12.71,
+  "rows": [
+    {
+      "name": "build the simulator app",
+      "minutes": 4,
+      "macos": true
+    },
+    {
+      "name": "plan, web build, loopback certificate",
+      "minutes": 2,
+      "macos": false
+    },
+    {
+      "name": "simulators s5 (ipad-pro-12-9,ipad-pro-13)",
+      "minutes": 30,
+      "macos": true
+    },
+    {
+      "name": "simulators s3 (iphone-air,iphone-18-pro,iphone-18-pro-max)",
+      "minutes": 27,
+      "macos": true
+    },
+    {
+      "name": "simulators s1 (iphone-se,iphone-16e,iphone-17e)",
+      "minutes": 41,
+      "macos": true
+    },
+    {
+      "name": "simulators s2 (iphone-17,iphone-17-pro,iphone-17-pro-max)",
+      "minutes": 54,
+      "macos": true
+    },
+    {
+      "name": "simulators s4 (iphone-fold,ipad-mini,ipad-air-11)",
+      "minutes": 49,
+      "macos": true
+    }
+  ],
+  "timing": {
+    "billable": {
+      "MACOS": {
+        "total_ms": 0,
+        "jobs": 6,
+        "job_runs": [
+          {
+            "job_id": 143198273193,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143199610660,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143199610711,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143199610734,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143199610764,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143199610769,
+            "duration_ms": 0
+          }
+        ]
+      },
+      "UBUNTU": {
+        "total_ms": 0,
+        "jobs": 2,
+        "job_runs": [
+          {
+            "job_id": 143198273267,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143221492760,
+            "duration_ms": 0
+          }
+        ]
+      }
+    }
+  }
+}

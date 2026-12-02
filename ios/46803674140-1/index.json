@@ -1,0 +1,1098 @@
+{
+  "run": "46803674140-1",
+  "sha": "26e01dd",
+  "cost": {
+    "macos": 205,
+    "linux": 2,
+    "usd": 12.71,
+    "rows": [
+      {
+        "name": "build the simulator app",
+        "minutes": 4,
+        "macos": true
+      },
+      {
+        "name": "plan, web build, loopback certificate",
+        "minutes": 2,
+        "macos": false
+      },
+      {
+        "name": "simulators s5 (ipad-pro-12-9,ipad-pro-13)",
+        "minutes": 30,
+        "macos": true
+      },
+      {
+        "name": "simulators s3 (iphone-air,iphone-18-pro,iphone-18-pro-max)",
+        "minutes": 27,
+        "macos": true
+      },
+      {
+        "name": "simulators s1 (iphone-se,iphone-16e,iphone-17e)",
+        "minutes": 41,
+        "macos": true
+      },
+      {
+        "name": "simulators s2 (iphone-17,iphone-17-pro,iphone-17-pro-max)",
+        "minutes": 54,
+        "macos": true
+      },
+      {
+        "name": "simulators s4 (iphone-fold,ipad-mini,ipad-air-11)",
+        "minutes": 49,
+        "macos": true
+      }
+    ],
+    "timing": {
+      "billable": {
+        "MACOS": {
+          "total_ms": 0,
+          "jobs": 6,
+          "job_runs": [
+            {
+              "job_id": 143198273193,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143199610660,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143199610711,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143199610734,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143199610764,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143199610769,
+              "duration_ms": 0
+            }
+          ]
+        },
+        "UBUNTU": {
+          "total_ms": 0,
+          "jobs": 2,
+          "job_runs": [
+            {
+              "job_id": 143198273267,
+              "duration_ms": 0
+            },
+            {
+              "job_id": 143221492760,
+              "duration_ms": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-02T04:37:43.593Z",
+  "devices": [
+    {
+      "id": "iphone-se",
+      "label": "iPhone SE size (4.7\")",
+      "device": {
+        "type": "iPhone SE (3rd generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "56F63A7B-813D-42E7-A0A2-D21773770BD7",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: Command failed: xcrun simctl launch 56F63A7B-813D-42E7-A0A2-D21773770BD7 ca.kidease.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-16e",
+      "label": "iPhone 16e",
+      "device": {
+        "type": "iPhone 16e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "92A31259-7E44-4EF3-B46B-368F24F2C94D",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl keychain 92A31259-7E44-4EF3-B46B-368F24F2C94D add-root-cert ../tls/ca.pem\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-17e",
+      "label": "iPhone 17e",
+      "device": {
+        "type": "iPhone 17e",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "time budget reached before pass en-xxxl"
+      ],
+      "passes": {
+        "en": {
+          "error": "launch failed: Command failed: xcrun simctl launch 48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE ca.kidease.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: Command failed: xcrun simctl install 48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE /tmp/ke-ios/48E5070C-0BCD-4166-9A12-F5F2B1C0DFFE/App.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-17",
+      "label": "iPhone 17",
+      "device": {
+        "type": "iPhone 17",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "91F2C20D-14C6-43EB-B527-2BC550D4D001",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-17-pro",
+      "label": "iPhone 17 Pro",
+      "device": {
+        "type": "iPhone 17 Pro",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "14A77404-61E5-416F-8F59-4EC8670DD27B",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: Command failed: xcrun simctl install 14A77404-61E5-416F-8F59-4EC8670DD27B /tmp/ke-ios/14A77404-61E5-416F-8F59-4EC8670DD27B/App.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "iphone-17-pro-max",
+      "label": "iPhone 17 Pro Max",
+      "device": {
+        "type": "iPhone 17 Pro Max",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "59BEAF3A-AFDA-4514-B3B2-DE2D6680A501",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [
+        "run failed: Command failed: xcrun simctl bootstatus 59BEAF3A-AFDA-4514-B3B2-DE2D6680A501 -b\n"
+      ],
+      "passes": {}
+    },
+    {
+      "id": "iphone-air",
+      "label": "iPhone Air",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro",
+      "label": "iPhone 18 Pro",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-18-pro-max",
+      "label": "iPhone 18 Pro Max",
+      "device": null,
+      "notes": [],
+      "passes": {}
+    },
+    {
+      "id": "iphone-fold",
+      "label": "Duo / foldable (unfolded)",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": false,
+        "udid": "8AF8B000-9285-4695-B667-F6EFB3B5190A",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: Command failed: xcrun simctl launch 8AF8B000-9285-4695-B667-F6EFB3B5190A ca.kidease.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-mini",
+      "label": "iPad mini",
+      "device": {
+        "type": "iPad mini (A17 Pro)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "9ED29F1D-5ED6-4B01-823A-4CB8867E0534",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: Command failed: xcrun simctl install 9ED29F1D-5ED6-4B01-823A-4CB8867E0534 /tmp/ke-ios/9ED29F1D-5ED6-4B01-823A-4CB8867E0534/App.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-air-11",
+      "label": "iPad Air 11\"",
+      "device": {
+        "type": "iPad Air 11-inch (M3)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "C261DC2B-9682-49B0-8B66-09B8CE956F21",
+        "port": 8445,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: Command failed: xcrun simctl install C261DC2B-9682-49B0-8B66-09B8CE956F21 /tmp/ke-ios/C261DC2B-9682-49B0-8B66-09B8CE956F21/App.app\n",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-pro-12-9",
+      "label": "iPad Pro 12.9\"",
+      "device": {
+        "type": "iPad Pro (12.9-inch) (6th generation)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "F1B3A63E-6F98-42F2-8717-D18E900386E6",
+        "port": 8443,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        },
+        "fr": {
+          "error": "launch failed: page did not load (no harness hello)",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    },
+    {
+      "id": "ipad-pro-13",
+      "label": "iPad Pro 13\"",
+      "device": {
+        "type": "iPad Pro 13-inch (M5)",
+        "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+        "runtime": "iOS 26.5",
+        "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+        "exact": true,
+        "udid": "86B5A980-7268-424E-A267-161BC70F8617",
+        "port": 8444,
+        "tapTool": "idb"
+      },
+      "notes": [],
+      "passes": {
+        "en": {
+          "error": null,
+          "desks": {
+            "guest": {
+              "cell": "7 (low-contrast, black-box); js 1",
+              "session": "",
+              "issues": [],
+              "keyboard": {
+                "path": "/login",
+                "field": "password",
+                "tapped": false,
+                "tool": "js-focus",
+                "keyboardUp": false,
+                "focused": true,
+                "covered": false,
+                "detail": "",
+                "tabBarOverKeyboard": "",
+                "screenshot": "ipad-pro-13/en/guest/keyboard.jpg"
+              },
+              "screens": [
+                {
+                  "path": "/",
+                  "screenshot": "ipad-pro-13/en/guest/home.jpg",
+                  "url": "https://127.0.0.1:8444/?ke_asset=1796184334558",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/search?q=Winnipeg",
+                  "screenshot": "ipad-pro-13/en/guest/search-q-winnipeg.jpg",
+                  "url": "https://127.0.0.1:8444/search?q=Winnipeg",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.pointer-events-none.absolute \"Licensed · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), p.text-sm.font-medium \"Loading map…\" 2.88:1 (rgb(75, 86, 117) on rgb(0.942864,0.000757,0.012086))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"‹Child care in WinnipegOpen no\" 988x51 bg color(srgb 0.964706 0.972549 0.992157 / 0.94), div.ke-map-skel.pointer-events-none \"Loading map…\" 458x1182 bg oklab(0.942864 -0.000757 -0.012086)"
+                    }
+                  ],
+                  "consoleErrors": [
+                    "resource: https://media.kidease.ca/photos/buildings/mb-103205.jpg"
+                  ],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/daycare/e2e-qa-centre",
+                  "screenshot": "ipad-pro-13/en/guest/daycare-e2e-qa-centre.jpg",
+                  "url": "https://127.0.0.1:8444/daycare/e2e-qa-centre",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.truncate \"Search\" 1.16:1 (rgb(13, 20, 51) on rgb(1,0,0)), p.min-w-10.px-1 \"1/1\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "a.inline-flex.min-h-11 \"Back to Explore\" 79x44 bg oklab(1 0 0 / 0.95), div.ke-safe-x.fixed \"Request a tourRequest infoRequ\" 1011x72 bg oklab(1 0 0 / 0.95)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/login",
+                  "screenshot": "ipad-pro-13/en/guest/login.jpg",
+                  "url": "https://127.0.0.1:8444/login",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "p.absolute.bottom-6 \"Find licensed daycare near you\" 1.06:1 (rgb(255, 255, 255) on rgb(246,248,253))"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/help",
+                  "screenshot": "ipad-pro-13/en/guest/help.jpg",
+                  "url": "https://127.0.0.1:8444/help",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/guest/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            },
+            "parent": {
+              "cell": "2 (black-box, keyboard-not-shown)",
+              "session": "e2e-parent@kidease.test",
+              "issues": [],
+              "keyboard": {
+                "path": "/parent?tab=saved",
+                "field": "textarea",
+                "tapped": true,
+                "tool": "idb",
+                "keyboardUp": false,
+                "focused": true,
+                "covered": false,
+                "detail": "",
+                "tabBarOverKeyboard": "",
+                "screenshot": "ipad-pro-13/en/parent/keyboard.jpg"
+              },
+              "screens": [
+                {
+                  "path": "/parent?tab=explore",
+                  "screenshot": "ipad-pro-13/en/parent/parent-tab-explore.jpg",
+                  "url": "https://127.0.0.1:8444/parent?tab=explore",
+                  "issues": [
+                    {
+                      "kind": "black-box",
+                      "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Find child care near youFind l\" 637x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/parent?tab=saved",
+                  "screenshot": "ipad-pro-13/en/parent/parent-tab-saved.jpg",
+                  "url": "https://127.0.0.1:8444/parent?tab=saved",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/parent?tab=care",
+                  "screenshot": "ipad-pro-13/en/parent/parent-tab-care.jpg",
+                  "url": "https://127.0.0.1:8444/parent?tab=care",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/parent?tab=children",
+                  "screenshot": "ipad-pro-13/en/parent/parent-tab-children.jpg",
+                  "url": "https://127.0.0.1:8444/parent?tab=children",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/inbox?view=family",
+                  "screenshot": "ipad-pro-13/en/parent/inbox-view-family.jpg",
+                  "url": "https://127.0.0.1:8444/inbox?view=family",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/parent/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            },
+            "daycare": {
+              "cell": "1 (keyboard-not-shown)",
+              "session": "e2e-provider@kidease.test",
+              "issues": [],
+              "keyboard": {
+                "path": "/provider?desk=today",
+                "field": "Search families, staff, tours",
+                "tapped": true,
+                "tool": "idb",
+                "keyboardUp": false,
+                "focused": false,
+                "covered": false,
+                "detail": "",
+                "tabBarOverKeyboard": "",
+                "screenshot": "ipad-pro-13/en/daycare/keyboard.jpg"
+              },
+              "screens": [
+                {
+                  "path": "/provider?desk=today",
+                  "screenshot": "ipad-pro-13/en/daycare/provider-desk-today.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=today",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/inbox?view=centre",
+                  "screenshot": "ipad-pro-13/en/daycare/inbox-view-centre.jpg",
+                  "url": "https://127.0.0.1:8444/inbox?view=centre",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/provider?desk=listings",
+                  "screenshot": "ipad-pro-13/en/daycare/provider-desk-listings.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=listings",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/provider?desk=calendar",
+                  "screenshot": "ipad-pro-13/en/daycare/provider-desk-calendar.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=calendar",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/provider?desk=care",
+                  "screenshot": "ipad-pro-13/en/daycare/provider-desk-care.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=care",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/daycare/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            },
+            "staff": {
+              "cell": "1 (keyboard-not-shown)",
+              "session": "e2e-staff@kidease.test",
+              "issues": [],
+              "keyboard": {
+                "path": "/menu?screen=account",
+                "field": "Search families, staff, tours",
+                "tapped": true,
+                "tool": "idb",
+                "keyboardUp": false,
+                "focused": false,
+                "covered": false,
+                "detail": "",
+                "tabBarOverKeyboard": "",
+                "screenshot": "ipad-pro-13/en/staff/keyboard.jpg"
+              },
+              "screens": [
+                {
+                  "path": "/provider?desk=today",
+                  "screenshot": "ipad-pro-13/en/staff/provider-desk-today.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=today",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/provider?desk=care",
+                  "screenshot": "ipad-pro-13/en/staff/provider-desk-care.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=care",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/inbox?view=centre",
+                  "screenshot": "ipad-pro-13/en/staff/inbox-view-centre.jpg",
+                  "url": "https://127.0.0.1:8444/inbox?view=centre",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/provider?desk=shift",
+                  "screenshot": "ipad-pro-13/en/staff/provider-desk-shift.jpg",
+                  "url": "https://127.0.0.1:8444/provider?desk=shift",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/staff/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            },
+            "admin": {
+              "cell": "8 (low-contrast, black-box, clipped-text, keyboard-not-shown)",
+              "session": "kyle@kidease.ca",
+              "issues": [],
+              "keyboard": {
+                "path": "/support",
+                "field": "KE-0000-0000",
+                "tapped": true,
+                "tool": "idb",
+                "keyboardUp": false,
+                "focused": false,
+                "covered": false,
+                "detail": "",
+                "tabBarOverKeyboard": "",
+                "screenshot": "ipad-pro-13/en/admin/keyboard.jpg"
+              },
+              "screens": [
+                {
+                  "path": "/admin?tab=queue",
+                  "screenshot": "ipad-pro-13/en/admin/admin-tab-queue.jpg",
+                  "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fe",
+                    "fg": "#000000",
+                    "ratio": 19.78
+                  }
+                },
+                {
+                  "path": "/admin?tab=daycares",
+                  "screenshot": "ipad-pro-13/en/admin/admin-tab-daycares.jpg",
+                  "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fe",
+                    "fg": "#000000",
+                    "ratio": 19.78
+                  }
+                },
+                {
+                  "path": "/admin?tab=people",
+                  "screenshot": "ipad-pro-13/en/admin/admin-tab-people.jpg",
+                  "url": "https://127.0.0.1:8444/app-admin-unavailable",
+                  "issues": [
+                    {
+                      "kind": "low-contrast",
+                      "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                    },
+                    {
+                      "kind": "black-box",
+                      "detail": "header.ke-site-header.sticky \"KidEaseLanguageEnglishFrançais\" 1032x89 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fe",
+                    "fg": "#000000",
+                    "ratio": 19.78
+                  }
+                },
+                {
+                  "path": "/support",
+                  "screenshot": "ipad-pro-13/en/admin/support.jpg",
+                  "url": "https://127.0.0.1:8444/support",
+                  "issues": [
+                    {
+                      "kind": "clipped-text",
+                      "detail": "a.flex.min-h-11 \"Parent view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \", a.flex.min-h-11 \"Daycare view\" runs 17px past aside.app-wide:w-52.md:overflow-y-auto \""
+                    }
+                  ],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/admin/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            },
+            "government": {
+              "cell": "pass",
+              "session": "e2e-government@kidease.test",
+              "issues": [],
+              "keyboard": {
+                "skipped": true,
+                "detail": "no tappable text field on government"
+              },
+              "screens": [
+                {
+                  "path": "/gov",
+                  "screenshot": "ipad-pro-13/en/government/gov.jpg",
+                  "url": "https://127.0.0.1:8444/gov",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/gov/centres",
+                  "screenshot": "ipad-pro-13/en/government/gov-centres.jpg",
+                  "url": "https://127.0.0.1:8444/gov/centres",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/gov/incidents",
+                  "screenshot": "ipad-pro-13/en/government/gov-incidents.jpg",
+                  "url": "https://127.0.0.1:8444/gov/incidents",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/gov/reports",
+                  "screenshot": "ipad-pro-13/en/government/gov-reports.jpg",
+                  "url": "https://127.0.0.1:8444/gov/reports",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/gov/settings",
+                  "screenshot": "ipad-pro-13/en/government/gov-settings.jpg",
+                  "url": "https://127.0.0.1:8444/gov/settings",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                },
+                {
+                  "path": "/menu",
+                  "screenshot": "ipad-pro-13/en/government/menu.jpg",
+                  "url": "https://127.0.0.1:8444/menu",
+                  "issues": [],
+                  "consoleErrors": [],
+                  "spinnerMs": null,
+                  "statusBar": {
+                    "bg": "#f6f8fd",
+                    "fg": "#000000",
+                    "ratio": 19.76
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "fr": {
+          "error": "launch failed: harness eval timed out",
+          "desks": {
+            "guest": null,
+            "parent": null,
+            "daycare": null,
+            "staff": null,
+            "admin": null,
+            "government": null
+          }
+        }
+      }
+    }
+  ]
+}

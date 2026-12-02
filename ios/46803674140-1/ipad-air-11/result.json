@@ -1,0 +1,28 @@
+{
+  "profile": "ipad-air-11",
+  "label": "iPad Air 11\"",
+  "startedAt": "2026-12-02T03:46:21.410Z",
+  "device": {
+    "type": "iPad Air 11-inch (M3)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "C261DC2B-9682-49B0-8B66-09B8CE956F21",
+    "port": 8445,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl install C261DC2B-9682-49B0-8B66-09B8CE956F21 /tmp/ke-ios/C261DC2B-9682-49B0-8B66-09B8CE956F21/App.app\n"
+    }
+  },
+  "notes": []
+}

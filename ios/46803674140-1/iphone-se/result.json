@@ -1,0 +1,39 @@
+{
+  "profile": "iphone-se",
+  "label": "iPhone SE size (4.7\")",
+  "startedAt": "2026-12-02T03:45:54.515Z",
+  "device": {
+    "type": "iPhone SE (3rd generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "56F63A7B-813D-42E7-A0A2-D21773770BD7",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: Command failed: xcrun simctl launch 56F63A7B-813D-42E7-A0A2-D21773770BD7 ca.kidease.app\n"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T04:14:14.733Z"
+}
