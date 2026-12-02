@@ -6,7 +6,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { govAuthMiddleware } from "@/lib/auth/gov-middleware";
 import { govScopeProvince } from "@/lib/gov/province-choice";
 import type { GovActor } from "@/lib/server/gov-actor.server";
-import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { centreAreaGrantSql, listAccessibleDaycareIds } from "@/lib/server/centre-access";
 import { curriculumPackEnabled, curriculumPackLive, storyCornerEnabled } from "@/lib/features";
 import { ENROLLED_BOOKING_STATUSES } from "@/lib/review-gate";
 import { parseStory } from "@/lib/learning-stories";
@@ -146,6 +146,7 @@ export const loadCurriculumDesk = createServerFn({ method: "GET" })
     const daycareId = centres.some((row) => row.id === data.daycareId) ? data.daycareId : centres[0]?.id || "";
     const centre = centres.find((row) => row.id === daycareId);
     const province = normalizeProvince(centre?.province);
+    const canView = centreAreaGrantSql({ daycare: "$1", user: "$2", area: "children", need: "view" });
     const children = daycareId
       ? await sql
           .query<{ id: string; name: string; room: string | null; booking_id: string }>(
@@ -153,9 +154,9 @@ export const loadCurriculumDesk = createServerFn({ method: "GET" })
              from bookings b
              join children c on c.id = b.child_id
              left join care_child_room_assignments a on a.booking_id = b.id and a.daycare_id = b.daycare_id
-             where b.daycare_id = $1 and b.status = any($2::text[])
+             where b.daycare_id = $1 and b.status = any($3::text[]) and ${canView}
              order by c.name`,
-            [daycareId, ENROLLED],
+            [daycareId, context.userId, ENROLLED],
           )
           .catch(() => [])
       : [];
@@ -177,10 +178,10 @@ export const loadCurriculumDesk = createServerFn({ method: "GET" })
                     m.goal_ids, m.what_next, m.status, m.age_band, m.photo_keys
              from learning_stories s
              left join curriculum_story_meta m on m.story_id = s.id
-             where s.daycare_id = $1 and s.is_private = 1
+             where s.daycare_id = $1 and s.is_private = 1 and ${canView}
              order by s.observed_on desc
              limit 40`,
-            [daycareId],
+            [daycareId, context.userId],
           )
           .catch(() => [])
       : [];
@@ -257,14 +258,6 @@ export const saveCurriculumStory = createServerFn({ method: "POST" })
       observedOn: data.observedOn,
     });
     if (!parsed.ok) throw new Error("Check the child, the date, and the note.");
-    const enrolled = await sql.query<{ id: string }>(
-      `select c.id from children c
-       join bookings b on b.child_id = c.id
-       where c.id = $1 and b.daycare_id = $2 and b.status = any($3::text[])
-       limit 1`,
-      [parsed.story.childId, daycareId, ENROLLED],
-    );
-    if (!enrolled[0]) throw new Error("That child is not enrolled here.");
     const ageBand: AgeBand = (["infant", "toddler", "preschool", "school"] as const).includes(data.ageBand as AgeBand)
       ? (data.ageBand as AgeBand)
       : "preschool";
@@ -272,14 +265,33 @@ export const saveCurriculumStory = createServerFn({ method: "POST" })
     const wantsPublish = Boolean(data.publish);
     const status = wantsPublish && flags.mode === "live" ? "published" : "draft";
     const id = nid("sty");
-    await sql`
-      insert into learning_stories (
-        id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
-      ) values (
-        ${id}, ${daycareId}, ${parsed.story.childId}, ${parsed.story.title}, ${parsed.story.body},
-        ${parsed.story.framework}, ${parsed.story.domain}, ${parsed.story.observedOn}, 1, ${context.userId}
-      )
-    `;
+    // One statement: the children edit grant and the enrolment are read with the write.
+    const wrote = await sql.query<{ id: string }>(
+      `insert into learning_stories (
+         id, daycare_id, child_id, title, body, framework, domain, observed_on, is_private, author_id
+       )
+       select $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text, $8::date, 1, $9::text
+       where exists (
+           select 1 from children c
+           join bookings b on b.child_id = c.id
+           where c.id = $3::text and b.daycare_id = $2::text and b.status = any($10::text[])
+         )
+         and ${centreAreaGrantSql({ daycare: "$2::text", user: "$9::text", area: "children", need: "edit" })}
+       returning id`,
+      [
+        id,
+        daycareId,
+        parsed.story.childId,
+        parsed.story.title,
+        parsed.story.body,
+        parsed.story.framework,
+        parsed.story.domain,
+        parsed.story.observedOn,
+        context.userId,
+        ENROLLED,
+      ],
+    );
+    if (wrote[0]?.id !== id) throw new Error("You cannot add a story for that child here.");
     const ideas = homeIdeas(province, [goal.id], ageBand).map((row) => row.id);
     await sql`
       insert into curriculum_story_meta (
@@ -315,8 +327,9 @@ export const attachCurriculumPhoto = createServerFn({ method: "POST" })
        join children c on c.id = s.child_id and c.user_id = b.user_id
        where m.story_id = $1 and m.daycare_id = $2 and b.id = $3
          and s.is_private = 1 and b.status = any($4::text[]) and jsonb_typeof(m.photo_keys) = 'array'
+         and ${centreAreaGrantSql({ daycare: "s.daycare_id", user: "$5", area: "children", need: "edit" })}
        limit 1`,
-      [storyId, daycareId, bookingId, ENROLLED],
+      [storyId, daycareId, bookingId, ENROLLED, context.userId],
     );
     const row = rows[0];
     if (!row || ![daycareId, row.child_id, bookingId, storyId].every((part) => /^[a-zA-Z0-9_-]+$/.test(part))) {
@@ -348,8 +361,7 @@ export const attachCurriculumPhoto = createServerFn({ method: "POST" })
            and s.id = $2 and s.daycare_id = $3 and s.child_id = $4 and s.is_private = 1
            and b.id = $5 and b.status = any($6::text[]) and b.photo_consent_at = $7::timestamptz
            and b.user_id = $9 and jsonb_typeof(m.photo_keys) = 'array'
-           and (exists (select 1 from provider_daycares p where p.daycare_id = s.daycare_id and p.user_id = $8)
-             or exists (select 1 from centre_members cm where cm.daycare_id = s.daycare_id and cm.user_id = $8 and cm.status = 'active'))
+           and ${centreAreaGrantSql({ daycare: "s.daycare_id", user: "$8", area: "children", need: "edit" })}
          returning m.story_id`,
         [JSON.stringify([key]), storyId, daycareId, row.child_id, bookingId, ENROLLED, consentAt, context.userId, row.parent_user_id],
       );
@@ -395,8 +407,7 @@ export const viewCurriculumPhoto = createServerFn({ method: "POST" })
          and s.daycare_id = $2 and s.child_id = $3 and b.id = $4
          and b.status = any($5::text[]) and jsonb_typeof(m.photo_keys) = 'array' and m.photo_keys ? $6
          and (c.user_id = $7
-           or exists (select 1 from provider_daycares p where p.daycare_id = s.daycare_id and p.user_id = $7)
-           or exists (select 1 from centre_members cm where cm.daycare_id = s.daycare_id and cm.user_id = $7 and cm.status = 'active'))
+           or ${centreAreaGrantSql({ daycare: "s.daycare_id", user: "$7", area: "children", need: "view" })})
        limit 1`,
       [storyId, daycareId, childId, bookingId, ENROLLED, key, context.userId],
     ).catch(() => []);
@@ -498,6 +509,7 @@ export const curriculumCoverage = createServerFn({ method: "GET" })
     const centre = await sql<{ province: string | null }>`select province from daycares where id = ${data.daycareId} limit 1`;
     const province = normalizeProvince(centre[0]?.province);
     if (!province) return { enabled: true as const, province: null, report: null };
+    const canView = centreAreaGrantSql({ daycare: "$1", user: "$2", area: "children", need: "view" });
     const children = await sql
       .query<{ id: string; name: string; room: string | null }>(
         `select distinct c.id, c.name, r.name as room
@@ -505,8 +517,8 @@ export const curriculumCoverage = createServerFn({ method: "GET" })
          join children c on c.id = b.child_id
          left join care_child_room_assignments a on a.booking_id = b.id
          left join care_rooms r on r.id = a.room_id
-         where b.daycare_id = $1 and b.status = any($2::text[])`,
-        [data.daycareId, ENROLLED],
+         where b.daycare_id = $1 and b.status = any($3::text[]) and ${canView}`,
+        [data.daycareId, context.userId, ENROLLED],
       )
       .catch(() => []);
     const stories = await sql
@@ -514,8 +526,8 @@ export const curriculumCoverage = createServerFn({ method: "GET" })
         `select s.child_id, m.goal_ids, m.status
          from learning_stories s
          join curriculum_story_meta m on m.story_id = s.id
-         where s.daycare_id = $1`,
-        [data.daycareId],
+         where s.daycare_id = $1 and ${canView}`,
+        [data.daycareId, context.userId],
       )
       .catch(() => []);
     const report = coverageReport({
