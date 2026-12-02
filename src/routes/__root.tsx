@@ -443,10 +443,8 @@ function RootDocument() {
         <script src="/theme-boot.js?v=3" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=1" />
-        {/* iOS / Android / web conventions (message bubbles, status wording). Deferred: nothing
-            in the first paint depends on it, so it must not block rendering. It still runs
-            before the app's own module. Bump v when ui-platform-boot.js changes. */}
-        <script src="/ui-platform-boot.js?v=1" defer />
+        {/* iOS / Android / web conventions (message bubbles, status wording). Bump v when ui-platform-boot.js changes. */}
+        <script src="/ui-platform-boot.js?v=1" />
       </head>
       <body className="flex min-h-[100dvh] w-full min-w-0 flex-col overflow-x-clip">
         <SkipLink enabled={a11yPass && !nativeShell} />

@@ -444,14 +444,21 @@ test("field hints: tel, email, postal and code keyboards", () => {
 
 test("wiring: boot script, boot component, stylesheet, and phone sheets", () => {
   const rootRoute = src("src/routes/__root.tsx");
-  // Deferred: it only drives message bubbles and status wording, so it does not block first paint.
-  assert.match(rootRoute, /<script src="\/ui-platform-boot\.js\?v=1" defer \/>/);
+  assert.match(rootRoute, /<script src="\/ui-platform-boot\.js\?v=1" \/>/);
   assert.match(rootRoute, /<NativeFeelBoot \/>/);
   assert.match(src("src/styles.css"), /@import "\.\/native-feel\.css";/);
   const css = src("src/native-feel.css");
   // Body text keeps the brand face, size and weight on every platform (no system font swap).
   assert.doesNotMatch(css, /--font-sans/);
   assert.doesNotMatch(css, /-apple-system,|Roboto/);
+  // Dynamic Type multiplies the app's own Text size on the 14px root; it never replaces it.
+  assert.match(css, /html\[data-type-scale\] \{\s*font-size: calc\(14px \* var\(--ke-text-scale, 1\) \* var\(--ke-type-scale, 1\)\);/);
+  // An engine that ignores the Dynamic Type probe leaves the 1px marker: no scale is applied.
+  const boot = src("src/components/native-feel-boot.tsx");
+  assert.match(boot, /font-size:1px;font:-apple-system-body;/);
+  assert.match(boot, /px >= PROBE_FLOOR_PX \? dynamicTypeScale\(px\) : 1/);
+  // Tap a bubble to see its time.
+  assert.match(src("src/components/thread-chrome.tsx"), /data-ke="bubble-time"/);
   assert.match(css, /prefers-reduced-motion/);
   // Saved theme choices and Kyle's Light default are untouched.
   assert.match(src("src/lib/theme.ts"), /DEFAULT_THEME_PREFERENCE: ThemePreference = "light"/);

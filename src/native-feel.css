@@ -6,9 +6,11 @@
    as the website. A system body font reads smaller and lighter
    than the brand face at the same pixel size, so it is not swapped in. */
 
-/* iOS Dynamic Type (components/native-feel-boot.tsx). Unset at the default size. */
+/* iOS Dynamic Type (components/native-feel-boot.tsx). Unset at the default size.
+   It multiplies the app's own Text size (--ke-text-scale on the 14px root); it
+   never replaces it, so Larger and Largest in the Menu keep working. */
 html[data-type-scale] {
-  font-size: calc(100% * var(--ke-type-scale, 1));
+  font-size: calc(14px * var(--ke-text-scale, 1) * var(--ke-type-scale, 1));
 }
 html[data-type-scale] body {
   font-size: calc(14px * var(--ke-type-scale, 1));
