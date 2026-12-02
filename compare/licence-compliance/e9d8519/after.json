@@ -1,0 +1,642 @@
+{
+  "name": "licence-compliance",
+  "finishedAt": "2026-12-02T07:33:03.650Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "daycare",
+      "id": "daycare-today-320",
+      "path": "/provider?desk=today",
+      "lang": "en",
+      "width": 320,
+      "height": 640,
+      "theme": "light",
+      "file": "daycare/daycare-today-320/320-light.jpg",
+      "loadMs": 5018,
+      "ttcMs": 5084,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 2432,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "viewport",
+        "height": 640
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today",
+      "path": "/provider?desk=today",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-today/390-light.jpg",
+      "loadMs": 5020,
+      "ttcMs": 5089,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 2432,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today",
+      "path": "/provider?desk=today",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "daycare/daycare-today/1280-light.jpg",
+      "loadMs": 5039,
+      "ttcMs": 6249,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 2293,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2936,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today-fr",
+      "path": "/fr/provider?desk=today",
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-today-fr/390-light.jpg",
+      "loadMs": 4025,
+      "ttcMs": 4078,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Aujourd’hui",
+        "Calendrier",
+        "Fiches",
+        "Messagerie",
+        "Menu"
+      ],
+      "mainTextLength": 2801,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today-ar",
+      "path": "/provider?desk=today",
+      "lang": "ar",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-today-ar/390-light.jpg",
+      "loadMs": 4742,
+      "ttcMs": 4776,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "اليوم",
+        "التقويم",
+        "قوائمي",
+        "الرسائل",
+        "القائمة"
+      ],
+      "mainTextLength": 2330,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today-de",
+      "path": "/provider?desk=today",
+      "lang": "de",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-today-de/390-light.jpg",
+      "loadMs": 4874,
+      "ttcMs": 4985,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Heute",
+        "Kalender",
+        "Meine Einträge",
+        "Nachrichten",
+        "Menü"
+      ],
+      "mainTextLength": 2692,
+      "markers": [
+        "today-tiles",
+        "attention-list"
+      ],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-licence",
+      "path": "/provider?desk=licence",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/daycare-licence/390-light.jpg",
+      "loadMs": 3665,
+      "ttcMs": 4169,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=licence",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 6081,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-licence",
+      "path": "/provider?desk=licence",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "daycare/daycare-licence/1280-light.jpg",
+      "loadMs": 4122,
+      "ttcMs": 4772,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=licence",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 6091,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "staff",
+      "id": "staff-today",
+      "path": "/provider?desk=today",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "staff/staff-today/390-light.jpg",
+      "loadMs": 4392,
+      "ttcMs": 4424,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=today",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "My room",
+        "Messages",
+        "Me"
+      ],
+      "mainTextLength": 696,
+      "markers": [
+        "staff-centre"
+      ],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "admin",
+      "id": "admin-trust",
+      "path": "/admin?tab=trust",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "admin/admin-trust/390-light.jpg",
+      "loadMs": 3191,
+      "ttcMs": 3248,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/admin?tab=trust",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Overview",
+        "Queue",
+        "Centres",
+        "Users",
+        "Menu"
+      ],
+      "mainTextLength": 6472,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "government",
+      "id": "gov-expiries",
+      "path": "/gov/expiries",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "government/gov-expiries/390-light.jpg",
+      "loadMs": 3851,
+      "ttcMs": 3880,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/gov/expiries",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Overview",
+        "Centres",
+        "Inspections",
+        "Reports",
+        "Menu"
+      ],
+      "mainTextLength": 1183,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1776,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "admin",
+      "id": "admin-trust",
+      "path": "/admin?tab=trust",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "admin/admin-trust/1280-light.jpg",
+      "loadMs": 3624,
+      "ttcMs": 3666,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/admin?tab=trust",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Overview",
+        "Queue",
+        "Centres",
+        "Users",
+        "Menu"
+      ],
+      "mainTextLength": 6519,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "government",
+      "id": "gov-expiries",
+      "path": "/gov/expiries",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "government/gov-expiries/1280-light.jpg",
+      "loadMs": 3033,
+      "ttcMs": 3060,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/gov/expiries",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Overview",
+        "Centres",
+        "Inspections",
+        "Reports",
+        "Menu"
+      ],
+      "mainTextLength": 1183,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1402,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "government",
+      "id": "gov-expiries-fr",
+      "path": "/fr/gov/expiries",
+      "lang": "fr",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "government/gov-expiries-fr/1280-light.jpg",
+      "loadMs": 2797,
+      "ttcMs": 2814,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/gov/expiries",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Aperçu",
+        "Centres",
+        "Inspections",
+        "Rapports",
+        "Menu"
+      ],
+      "mainTextLength": 1348,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1424,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
