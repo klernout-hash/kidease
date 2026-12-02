@@ -211,6 +211,8 @@ test("the list query: real centres only, read only, and it survives a listing le
   const loader = read("src/lib/server/licence-compliance.server.ts");
   assert.match(loader, /merged_into is null\s+and import_fault is null\s+and coalesce\(is_test, 0\) = 0\s+and coalesce\(is_demo, 0\) = 0/);
   assert.match(loader, /in \('expired', 'suspended', 'revoked'\)/);
+  // Rows hidden as closed, duplicate or not child care are not licence cases. A licence_* hide stays listed.
+  assert.match(loader, /ls\.listing_id = daycares\.id and ls\.lifted_at is null and ls\.reason not like 'licence\\\\_%'/);
   assert.match(loader, /license_expiry <= current_date \+ \$\{LICENCE_DUE_SOON_DAYS \+ 1\}/);
   // "In search" is a column, not a filter: a centre taken off search stays trackable.
   assert.match(loader, /\$\{PUBLIC_LISTING_SQL\} as live/);

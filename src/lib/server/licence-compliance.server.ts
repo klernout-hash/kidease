@@ -33,13 +33,21 @@ type Row = {
   claimed: boolean | null;
 };
 
-/** Listings that are real centres: not merged away, not a test, a demo or an import fault. */
+/**
+ * Listings that are real centres: not merged away, not a test, a demo or an import fault,
+ * and not hidden as closed, a duplicate or not child care (listing_suppression, migration 0239).
+ * A listing hidden for a licence reason (reason starts with "licence_") stays, so it can be tracked.
+ */
 const REAL_LISTING_SQL = `(
   merged_into is null
   and import_fault is null
   and coalesce(is_test, 0) = 0
   and coalesce(is_demo, 0) = 0
   and coalesce(visibility, 'public') <> 'admin_only'
+  and not exists (
+    select 1 from listing_suppression ls
+    where ls.listing_id = daycares.id and ls.lifted_at is null and ls.reason not like 'licence\\_%'
+  )
 )`;
 
 const CLAIMED_SQL = `exists (select 1 from provider_daycares p where p.daycare_id = daycares.id)`;
