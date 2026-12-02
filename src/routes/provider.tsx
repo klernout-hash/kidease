@@ -143,6 +143,7 @@ import { useRoleChrome } from "@/components/role-chrome";
 import { DaycareDeskHome } from "@/components/daycare-desk-home";
 import { HostTodayHome } from "@/components/host-today-home";
 import { HostStyleTodayRooms } from "@/components/host-style-today";
+import { LicenceComplianceNotice } from "@/components/licence-compliance-notice";
 import { hostTodayFlag } from "@/lib/server/host-today";
 import { hostSectionFromFocus } from "@/lib/host-action";
 import { isHostSection } from "@/lib/host-listing";
@@ -720,6 +721,10 @@ export function ProviderPage() {
         <p className="mb-4 rounded-xl bg-surface px-4 py-3 text-sm ring-1 ring-border" role="status" data-ke="read-only-banner">
           {locale === "fr" ? "Vous pouvez regarder ce centre. Vous ne pouvez pas le modifier." : "You can look at this centre. You cannot change it."}
         </p>
+      ) : null}
+      {/* Expired, suspended or soon-due licence: shown on every desk page until it is fixed. Staff logins do not see it. */}
+      {!staffDesk && deskSettled && deskListings.length > 0 ? (
+        <LicenceComplianceNotice listings={deskListings} canFix={centreOwner} />
       ) : null}
       {desk === "contracts" ? (
         canContracts ? (

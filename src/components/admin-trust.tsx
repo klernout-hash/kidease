@@ -5,6 +5,7 @@ import { licenceCoveragePercent } from "@/lib/license-status";
 import { adapterStatusHint, adapterStatusLabel, adapterStatusTone, JURISDICTIONS, type AdapterStatus } from "@/lib/province-registry";
 import type { LicenceCoverageRow } from "@/lib/server/trust";
 import type { AdminReportRow } from "@/lib/server/trust";
+import { AdminLicenceCompliance } from "@/components/admin-licence-compliance";
 import { ProvinceReportPanel } from "@/components/province-report-panel";
 import { useFrCaPack } from "@/components/fr-ca-boot";
 import { SafetyReviewQueue } from "@/components/safety-review-queue";
@@ -37,6 +38,7 @@ export function AdminTrustPanel({
   const reportsLead = frCaScreen("government", "reports", locale, frCa);
   return (
     <div className="space-y-10">
+      <AdminLicenceCompliance />
       <section>
         <h2 className="font-display text-2xl">{locale === "fr" ? "Registres provinciaux et territoriaux" : "Provincial and territorial registries"}</h2>
         <p className="mt-1 text-sm text-muted">

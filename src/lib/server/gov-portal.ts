@@ -27,6 +27,7 @@ export async function dashboardForActor(
 ) {
   const { assertGovBudget, auditGov } = await import("@/lib/server/gov-actor.server");
   const { loadGovBundle, loadStoredLicenceFlags } = await import("@/lib/server/gov-data.server");
+  const { loadLicenceCompliance } = await import("@/lib/server/licence-compliance.server");
   assertGovBudget(actor, "read");
   // A province account stays in that province and cannot widen. All of Canada is only for an org stored as Canada.
   const scope = parseGovScope({
@@ -52,6 +53,8 @@ export async function dashboardForActor(
       provinces: govProvinceChoices(view.selectors.provinces, actor),
     },
     licenceFlags: await loadStoredLicenceFlags(scope.province),
+    // Non-compliant centres by name: expired, suspended, revoked, or due within 60 days. Province scope only.
+    licenceCompliance: await loadLicenceCompliance({ province: scope.province }),
     childPopulation: wholeView ? children0to5(scope.province) : null,
     childPerSpace: childRatioForView(scope.province, wholeView, spaces),
     childSource: CHILDREN_0_TO_5_SOURCE,
