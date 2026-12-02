@@ -1,6 +1,11 @@
 import { BlockList, isIP } from "node:net";
 
-/** https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6 */
+/**
+ * Cloudflare's published edge ranges: https://www.cloudflare.com/ips-v4 and
+ * https://www.cloudflare.com/ips-v6. If Cloudflare adds a range, requests from it are
+ * keyed on the edge address until this list is updated, so check the two pages when
+ * sign-in or session limits start returning 429 for ordinary visitors.
+ */
 const CLOUDFLARE_RANGES = [
   "173.245.48.0/20",
   "103.21.244.0/22",
@@ -86,4 +91,22 @@ export function visitorAddress(headers: HeaderReader): string {
   const address = cf && (!peer || isCloudflareEdge(peer)) ? cf : peer;
   if (!address) return "unknown";
   return isIP(address) === 6 ? ipv6Prefix64(address) : address;
+}
+
+/**
+ * Request header the auth handler reads for its rate-limit key and session
+ * address. The server sets it on every auth request and removes whatever the
+ * caller sent, so it cannot be chosen from outside.
+ */
+export const VISITOR_ADDRESS_HEADER = "x-kidease-visitor-address";
+
+/**
+ * The visitor address as one IP literal, or "" when no address is known (local
+ * runs with no proxy in front). IPv6 is its /64 network address, so one home
+ * or phone that owns a whole /64 is still one visitor.
+ */
+export function visitorAddressLiteral(headers: HeaderReader): string {
+  const key = visitorAddress(headers);
+  if (key === "unknown") return "";
+  return key.endsWith("/64") ? key.slice(0, -3) : key;
 }
