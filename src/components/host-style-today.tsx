@@ -3,6 +3,7 @@ import { Baby, CalendarCheck, Check, GraduationCap, Mail, Smile, Sparkles, UserC
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
 import { DeskHeader, StatusChip } from "@/components/desk-kit";
+import { DeviceDate } from "@/components/device-date";
 import { confirmedOpenSpots, confirmedOpenSpotsTotal, requestsWaiting, todayKey, toursBookedOn, upNextLeadState, type TodayLead, type TodayTour } from "@/lib/host-style-today";
 import { hasListedHours } from "@/lib/listing-readiness";
 import type { Daycare } from "@/lib/types";
@@ -104,7 +105,8 @@ export function HostStyleToday({
   const booked = toursBookedOn(tours, day);
   const waiting = requestsWaiting(leads, tours);
   void owner;
-  const dateLabel = (now ?? new Date()).toLocaleDateString(dateLocale, { weekday: "long", month: "short", day: "numeric" });
+  // Never formatted straight into the header: see DeviceDate (server day and wording can differ from the device's).
+  const dateLabel = <DeviceDate locale={dateLocale} options={{ weekday: "long", month: "short", day: "numeric" }} now={now} />;
   const hours = listings
     .map((listing) => (fr ? listing.hoursFr || listing.hours : listing.hours))
     .find((value) => hasListedHours(value));
