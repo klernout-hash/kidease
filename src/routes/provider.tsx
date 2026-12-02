@@ -28,6 +28,7 @@ import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
 import { DeskHeader } from "@/components/desk-kit";
+import { DeviceDate } from "@/components/device-date";
 import { dismissUpgradeCard } from "@/lib/server/upgrade-card";
 import {
   DUPLICATE_LISTING_MESSAGE,
@@ -843,7 +844,7 @@ export function ProviderPage() {
           <DeskHeader
             as="h2"
             className="flex-wrap"
-            eyebrow={new Date().toLocaleDateString(intlLocale(locale), { weekday: "long", month: "short", day: "numeric" })}
+            eyebrow={<DeviceDate locale={intlLocale(locale)} options={{ weekday: "long", month: "short", day: "numeric" }} />}
             title={
               <span data-ke="staff-welcome">
                 {staffFirstName(user?.displayName)
