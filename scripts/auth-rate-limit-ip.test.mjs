@@ -32,7 +32,6 @@ const { EMAIL_STATUS_MAX } = await import("../src/lib/auth/email-status-plugin.t
 const { AUTH_FORGOT_MAX, AUTH_LOGIN_MAX, AUTH_SIGNUP_MAX } = await import("../src/lib/auth-rate-limit.ts");
 const { PASSKEY_RATE_MAX } = await import("../src/lib/passkey-policy.ts");
 const { turnstileMode } = await import("../src/lib/turnstile-mode.ts");
-const { verifyTurnstileResponse } = await import("../src/lib/server/turnstile-verify.ts");
 
 const PLATFORM_IP = "198.51.100.10";
 const HOST = "kidease-git.vercel.app";
@@ -52,10 +51,17 @@ function attackHeaders(n) {
   return headers;
 }
 
+// The control visitor has its own platform address. With the fix the cap follows
+// that address, so sharing PLATFORM_IP would use up the rotating test's allowance.
+const CONTROL_PLATFORM_IP = "198.51.100.77";
+
 function stableHeaders() {
   const headers = attackHeaders(1);
   headers.set("cf-connecting-ip", "203.0.113.50");
   headers.set("cf-ray", "stable000-YYZ");
+  headers.set("x-real-ip", CONTROL_PLATFORM_IP);
+  headers.set("x-vercel-forwarded-for", CONTROL_PLATFORM_IP);
+  headers.set("x-forwarded-for", CONTROL_PLATFORM_IP);
   return headers;
 }
 
@@ -112,15 +118,12 @@ test("vercel.app still serves the auth API", () => {
   }
 });
 
-test("preview with Turnstile keys still accepts a sign-in that has no captcha", async () => {
-  assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret", production: false }), "optional");
-  const result = await verifyTurnstileResponse({
-    token: "",
-    secret: "secret",
-    mode: "optional",
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.skipped, true);
+// When this spec was written a preview with Turnstile keys still accepted a
+// sign-in without a captcha, so the address cap was the only brake there.
+// #1205 has since made every host with both keys enforce the captcha. The cap
+// below must hold either way.
+test("a host with both Turnstile keys enforces the captcha", () => {
+  assert.equal(turnstileMode({ siteKey: "site", secretKey: "secret" }), "enforce");
 });
 
 test("a stable visitor IP is capped on the email check", { timeout: 180_000 }, async () => {
