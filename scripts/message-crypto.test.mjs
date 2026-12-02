@@ -37,7 +37,11 @@ test("a body seals with AES-256-GCM and opens only with the same key", () => {
   assert.notEqual(sealMessageBody("same text", KEY), sealMessageBody("same text", KEY), "a fresh IV every time");
   assert.equal(openMessageBody(sealed, OTHER), "", "a wrong key never shows ciphertext");
   assert.equal(openMessageBody(sealed, {}), "", "no key never shows ciphertext");
-  const tampered = `${sealed.slice(0, -2)}${sealed.endsWith("A") ? "B" : "A"}A`;
+  // Change one character in the middle. Swapping the last two characters could, about one
+  // run in a thousand, rebuild the same text and let the "tampered" copy open.
+  const mid = Math.floor(sealed.length / 2);
+  const tampered = `${sealed.slice(0, mid)}${sealed[mid] === "A" ? "B" : "A"}${sealed.slice(mid + 1)}`;
+  assert.notEqual(tampered, sealed);
   assert.equal(openMessageBody(tampered, KEY), "");
   assert.equal(openMessageBody("km1:", KEY), "");
   assert.equal(sealMessageBody(sealed, KEY), sealed, "never double-sealed");
