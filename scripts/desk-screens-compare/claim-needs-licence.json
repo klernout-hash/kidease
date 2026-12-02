@@ -31,7 +31,19 @@
           "optional": true
         },
         {
-          "wait": 6000
+          "wait": 2000
+        },
+        {
+          "fill": "[role='dialog'] input[autocomplete='current-password']",
+          "value": "{fixturePassword}",
+          "optional": true
+        },
+        {
+          "click": "[role='dialog'] button:has-text('Confirm password')",
+          "optional": true
+        },
+        {
+          "wait": 7000
         }
       ]
     },
@@ -61,7 +73,19 @@
           "optional": true
         },
         {
-          "wait": 6000
+          "wait": 2000
+        },
+        {
+          "fill": "[role='dialog'] input[autocomplete='current-password']",
+          "value": "{fixturePassword}",
+          "optional": true
+        },
+        {
+          "click": "[role='dialog'] button:has-text('Confirm password')",
+          "optional": true
+        },
+        {
+          "wait": 7000
         }
       ]
     }

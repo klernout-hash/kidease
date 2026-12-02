@@ -40,7 +40,7 @@ import {
   screenSlug,
   seedUrl,
 } from "./desk-screens-lib.mjs";
-import { runFlows } from "./desk-flows.mjs";
+import { fixturePassword, runFlows } from "./desk-flows.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -605,7 +605,12 @@ async function runCompareSteps(page, steps) {
         page.on("dialog", (d) => d.accept().catch(() => undefined));
       }
       else if (step.click) await page.locator(step.click).first().click({ timeout: 6000 });
-      else if (step.fill) await page.locator(step.fill).first().fill(String(step.value ?? ""), { timeout: 6000 });
+      // {fixturePassword} is the loopback role fixture's password, read from the seed route.
+      // It answers the admin "Confirm it's you" prompt on the local preview only.
+      else if (step.fill) {
+        const value = String(step.value ?? "").replaceAll("{fixturePassword}", fixturePassword());
+        await page.locator(step.fill).first().fill(value, { timeout: 6000 });
+      }
       // A file from the repo (step.file is relative to the repo root) into a file input.
       else if (step.upload) await page.locator(step.upload).first().setInputFiles(join(root, String(step.file || "")), { timeout: 6000 });
       else if (step.press) await page.locator(step.press).first().press(step.key || "Enter", { timeout: 6000 });
