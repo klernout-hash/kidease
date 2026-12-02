@@ -248,7 +248,7 @@ test("the daycare sees the notice on its desk; staff logins and parents do not",
   assert.match(notice, /search=\{\{ desk: "licence", focus: "license", centre: id \}\}/);
   assert.match(notice, /min-h-11/);
   // Sentences wrap between words. The global rule is unlayered, so this is a rule, not a utility class.
-  assert.match(read("src/styles.css"), /\[data-ke="licence-compliance-item"\] p,\s*\[data-ke="admin-licence-compliance"\] p \{\s*-webkit-hyphens: manual;\s*hyphens: manual;/);
+  assert.match(read("src/styles.css"), /\[data-ke="licence-compliance-item"\] p,\s*\[data-ke="admin-licence-compliance"\] p,[\s\S]{0,400}?\{\s*-webkit-hyphens: manual;\s*hyphens: manual;/);
   assert.doesNotMatch(notice, /hyphens-none/);
   // An English centre name inside an Arabic sentence keeps the sentence right-to-left.
   assert.match(notice, /\{index > 0 \? <bdi>\{name\}<\/bdi> : null\}/);
