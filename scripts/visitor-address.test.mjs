@@ -41,6 +41,9 @@ test("the auth handler takes its address from this helper and nothing a caller s
   // The caller's copy of the private header is replaced or removed on every request.
   assert.match(server, /if \(address\) headers\.set\(VISITOR_ADDRESS_HEADER, address\);\s*\n\s*else headers\.delete\(VISITOR_ADDRESS_HEADER\);/);
   assert.match(server, /auth\.handler = \(request: Request\) => handleAuthRequest\(withVisitorAddress\(request\)\);/);
+  // The request is rebuilt from its parts; `new Request(request, …)` throws on the framework's request object.
+  assert.doesNotMatch(server, /new Request\(request, \{ headers \}\)/);
+  assert.match(server, /if \(!address && !headers\.has\(VISITOR_ADDRESS_HEADER\)\) return request;/);
   assert.equal(VISITOR_ADDRESS_HEADER, "x-kidease-visitor-address");
   // Passkey challenges are bound to the same trusted address.
   const passkeys = src("src/lib/auth/passkey-plugin.ts");

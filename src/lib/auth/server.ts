@@ -577,9 +577,24 @@ export const auth = betterAuth({
 function withVisitorAddress(request: Request): Request {
   const headers = new Headers(request.headers);
   const address = visitorAddressLiteral(headers);
+  // Nothing known and nothing sent: the request is passed on untouched.
+  if (!address && !headers.has(VISITOR_ADDRESS_HEADER)) return request;
   if (address) headers.set(VISITOR_ADDRESS_HEADER, address);
   else headers.delete(VISITOR_ADDRESS_HEADER);
-  return new Request(request, { headers });
+  // Rebuilt from its parts, the way requestWithAliasedAuthCookies does. `new
+  // Request(request, …)` throws on the server framework's request object
+  // ("Cannot read properties of undefined (reading 'window')").
+  const method = request.method || "GET";
+  const init: RequestInit & { duplex?: "half" } = { method, headers };
+  if (method !== "GET" && method !== "HEAD") {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+  const host = headers.get("x-forwarded-host") || headers.get("host");
+  const url = /^https?:/i.test(request.url)
+    ? request.url
+    : new URL(request.url || "/", `http://${host || "127.0.0.1"}`).href;
+  return new Request(url, init);
 }
 
 const handleAuthRequest = auth.handler;
