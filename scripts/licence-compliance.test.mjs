@@ -171,6 +171,8 @@ test("the daycare sees the notice on its desk; staff logins and parents do not",
   assert.match(notice, /useEffect\(\(\) => setNow\(new Date\(\)\), \[\]\);\s*if \(!now\) return null;/);
   assert.match(notice, /search=\{\{ desk: "licence", focus: "license", centre: id \}\}/);
   assert.match(notice, /min-h-11/);
+  // An English centre name inside an Arabic sentence keeps the sentence right-to-left.
+  assert.match(notice, /\{index > 0 \? <bdi>\{name\}<\/bdi> : null\}/);
 
   // Nothing public: only the daycare desk mounts it.
   const users = [];

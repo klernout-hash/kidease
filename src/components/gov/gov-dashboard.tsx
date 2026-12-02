@@ -706,13 +706,18 @@ export function GovDashboardView({
               <input type="checkbox" disabled data-ke="gov-alert-switch" />
               {data.locale === "fr" ? "Alerte courriel (en attente, rien n’est envoyé)" : "Email alert (held, nothing is sent)"}
             </label>
-            {flagged.length > 0 ? <LicenceFlags data={{ ...data, licenceFlags: flagged }} /> : null}
-            <FilteredTableExport
-              locale={data.locale}
-              title={data.locale === "fr" ? "Permis signalés" : "Flagged licences"}
-              headers={["Name", "City", "Status"]}
-              rows={flagged.map((flag) => [flag.name, flag.city, flag.status])}
-            />
+            {flagged.length > 0 ? (
+              <>
+                <LicenceFlags data={{ ...data, licenceFlags: flagged }} />
+                {/* Only with rows: an empty download next to the compliance table's own read as a duplicate. */}
+                <FilteredTableExport
+                  locale={data.locale}
+                  title={data.locale === "fr" ? "Permis signalés" : "Flagged licences"}
+                  headers={["Name", "City", "Status"]}
+                  rows={flagged.map((flag) => [flag.name, flag.city, flag.status])}
+                />
+              </>
+            ) : null}
             </div>
           </section>
         ) : null}

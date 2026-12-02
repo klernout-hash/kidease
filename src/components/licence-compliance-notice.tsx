@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { intlLocale } from "@/lib/languages";
@@ -65,12 +65,20 @@ export function LicenceComplianceNotice({ listings, canFix }: { listings: Daycar
                 <Icon className={`mt-0.5 size-5 shrink-0 ${tone.icon}`} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-wide">{t(notice.labelKey)}</p>
-                  <p className="mt-1 text-sm">
-                    {fillLicenceNotice(t(notice.sentenceKey), {
-                      name,
-                      date: longDate(notice.expiry, locale),
-                      deadline: longDate(notice.deadline, locale),
-                    })}
+                  <p className="mt-1 text-sm hyphens-none">
+                    {/* The centre name is its own direction island, so an English name does not flip an Arabic sentence. */}
+                    {t(notice.sentenceKey)
+                      .split("{name}")
+                      .map((part, index) => (
+                        <Fragment key={index}>
+                          {index > 0 ? <bdi>{name}</bdi> : null}
+                          {fillLicenceNotice(part, {
+                            name: "",
+                            date: longDate(notice.expiry, locale),
+                            deadline: longDate(notice.deadline, locale),
+                          })}
+                        </Fragment>
+                      ))}
                   </p>
                   {canFix ? (
                     <Link
