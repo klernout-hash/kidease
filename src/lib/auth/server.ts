@@ -90,6 +90,7 @@ import { EMAIL_STATUS_MAX, EMAIL_STATUS_WINDOW_S, emailStatusPlugin } from "./em
 import { AUTH_FORGOT_MAX, AUTH_LOGIN_MAX, AUTH_SIGNUP_MAX } from "@/lib/auth-rate-limit";
 import { passkeyPlugin } from "./passkey-plugin";
 import { PASSKEY_RATE_MAX } from "@/lib/passkey-policy";
+import { VISITOR_ADDRESS_HEADER, visitorAddressLiteral } from "@/lib/server/visitor-address";
 import { persistentSessionsEnabled, WEB_REMEMBER_SEC } from "@/lib/persistent-session";
 import {
   authHostAllowed,
@@ -498,8 +499,12 @@ export const auth = betterAuth({
     // on session_token. __Host- names refuse Domain (sibling toss). Admin idle
     // is a shorter 30-min cookie than Parent's 30-day trusted-device path.
     defaultCookieAttributes: { secure: true, sameSite: "lax", path: "/", httpOnly: true },
+    // One header that only this server writes (withVisitorAddress below). The
+    // rate-limit key used to be the first of cf-connecting-ip, x-real-ip, …, and
+    // anyone calling the origin directly could send a new Cf-Connecting-Ip on
+    // every request and never reach a cap.
     ipAddress: {
-      ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-vercel-forwarded-for", "x-forwarded-for"],
+      ipAddressHeaders: [VISITOR_ADDRESS_HEADER],
     },
     cookies: {
       session_token: { name: SESSION_TOKEN_COOKIE },
@@ -561,6 +566,24 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
 });
+
+/**
+ * Every auth request gets its rate-limit address from visitorAddress():
+ * Cf-Connecting-Ip only when the request reached the platform from a Cloudflare
+ * edge, otherwise the address the platform saw. The caller's own copy of the
+ * header is always replaced or removed. No address known (a local run with no
+ * proxy): no header, as before.
+ */
+function withVisitorAddress(request: Request): Request {
+  const headers = new Headers(request.headers);
+  const address = visitorAddressLiteral(headers);
+  if (address) headers.set(VISITOR_ADDRESS_HEADER, address);
+  else headers.delete(VISITOR_ADDRESS_HEADER);
+  return new Request(request, { headers });
+}
+
+const handleAuthRequest = auth.handler;
+auth.handler = (request: Request) => handleAuthRequest(withVisitorAddress(request));
 
 export function readSessionToken(): string | null {
   // DB + idle bootstrap need the unsigned token; cookie value is signed.

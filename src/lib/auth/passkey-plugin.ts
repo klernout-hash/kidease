@@ -18,11 +18,11 @@ import { TWO_FACTOR_COOKIE } from "@/lib/auth/cookies";
 import {
   PASSKEY_RP_ID,
   PASSKEY_RP_NAME,
-  clientIpFromHeaders,
   isPasskeyProduction,
   passkeyExpectedOrigins,
   passkeySatisfiesAdminEmailStep,
 } from "@/lib/passkey-policy";
+import { visitorAddress } from "@/lib/server/visitor-address";
 import {
   PasskeyLimitError,
   PasskeyRateError,
@@ -107,7 +107,7 @@ export function passkeyPlugin() {
         { method: "POST", use: [sessionMiddleware] },
         async (ctx) => {
           const user = ctx.context.session.user;
-          const ip = clientIpFromHeaders(requestHeaders(ctx));
+          const ip = visitorAddress(requestHeaders(ctx));
           try {
             await assertPasskeyRoom(user.id);
             const existing = await listPasskeyIds(user.id);
@@ -141,7 +141,7 @@ export function passkeyPlugin() {
         { method: "POST", body: responseBody, use: [sessionMiddleware] },
         async (ctx) => {
           const user = ctx.context.session.user;
-          const ip = clientIpFromHeaders(requestHeaders(ctx));
+          const ip = visitorAddress(requestHeaders(ctx));
           const agent = requestHeaders(ctx).get("user-agent");
           const expected = await takePasskeyChallenge({
             id: ctx.body.challengeId,
@@ -200,7 +200,7 @@ export function passkeyPlugin() {
         },
       ),
       passkeyLoginOptions: createAuthEndpoint("/passkey/login/options", { method: "POST" }, async (ctx) => {
-        const ip = clientIpFromHeaders(requestHeaders(ctx));
+        const ip = visitorAddress(requestHeaders(ctx));
         try {
           const options = await generateAuthenticationOptions({
             rpID: PASSKEY_RP_ID,
@@ -222,7 +222,7 @@ export function passkeyPlugin() {
         "/passkey/login/verify",
         { method: "POST", body: responseBody },
         async (ctx) => {
-          const ip = clientIpFromHeaders(requestHeaders(ctx));
+          const ip = visitorAddress(requestHeaders(ctx));
           const agent = requestHeaders(ctx).get("user-agent");
           const expected = await takePasskeyChallenge({ id: ctx.body.challengeId, kind: "login" });
           if (!expected) fail("PASSKEY_CHALLENGE", "That sign-in step expired. Try again.");
@@ -298,7 +298,7 @@ export function passkeyPlugin() {
         },
         async (ctx) => {
           const user = ctx.context.session.user;
-          const ip = clientIpFromHeaders(requestHeaders(ctx));
+          const ip = visitorAddress(requestHeaders(ctx));
           const removed = await deletePasskey(user.id, ctx.body.id);
           if (!removed) fail("PASSKEY_MISSING", "That passkey is already gone.");
           await logPasskeyEvent({
