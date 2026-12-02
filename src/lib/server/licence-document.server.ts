@@ -19,6 +19,7 @@ import {
   type LicenceDocumentView,
   type LicenceRead,
 } from "@/lib/licence-document";
+import { licenceApprovalGrantsBadge } from "@/lib/licence-compliance";
 import { resolvePrivateR2Config } from "@/lib/server/r2";
 import { writeTrustEvent } from "@/lib/server/trust";
 import { nid } from "@/lib/utils";
@@ -273,7 +274,7 @@ export async function decideLicenceDocument(input: {
   decision: "approved" | "rejected";
   expiresOn?: string | null;
   reason?: string | null;
-}): Promise<{ ok: true; status: "approved" | "rejected"; expiresOn: string | null }> {
+}): Promise<{ ok: true; status: "approved" | "rejected"; expiresOn: string | null; badge: boolean }> {
   const reason = String(input.reason || "").trim().slice(0, 500);
   if (input.decision === "rejected") {
     if (reason.length < 3) throw new Error("Add a short reason.");
@@ -291,7 +292,7 @@ export async function decideLicenceDocument(input: {
       note: reason,
       payload: JSON.stringify({ documentId: input.documentId }),
     }).catch(() => undefined);
-    return { ok: true, status: "rejected", expiresOn: null };
+    return { ok: true, status: "rejected", expiresOn: null, badge: false };
   }
   const date = reviewerLicenceDate(input.expiresOn);
   if (!date) throw new Error("Enter the expiry date printed on the licence.");
@@ -304,19 +305,42 @@ export async function decideLicenceDocument(input: {
   `;
   if (!approved[0]) throw new Error("File not found, or already reviewed.");
   const daycareId = approved[0].daycare_id;
-  await input.sql`
-    update daycares
-    set license_expiry = ${date},
-        license_status = case when lower(btrim(coalesce(license_status, ''))) = 'expired' then 'unverified' else license_status end,
-        license_verification_source = coalesce(license_verification_source, ${"provider"})
-    where id = ${daycareId}
+  const listing = await input.sql<{ license_status: string | null; claimed: boolean }>`
+    select license_status, (claimed_at is not null) as claimed from daycares where id = ${daycareId} limit 1
   `;
+  // Kyle, Dec 2 2026: a reviewed licence document also gives a claimed centre "Licence verified".
+  const badge = licenceApprovalGrantsBadge({
+    licenseStatus: listing[0]?.license_status,
+    claimed: listing[0]?.claimed === true,
+    expiresOn: date,
+  });
+  if (badge) {
+    await input.sql`
+      update daycares
+      set license_expiry = ${date},
+          license_status = 'matched',
+          license_verification_source = 'admin',
+          license_verified_at = now()
+      where id = ${daycareId}
+        and lower(btrim(coalesce(license_status, ''))) not in ('suspended', 'revoked')
+    `;
+  } else {
+    await input.sql`
+      update daycares
+      set license_expiry = ${date},
+          license_status = case when lower(btrim(coalesce(license_status, ''))) = 'expired' then 'unverified' else license_status end,
+          license_verification_source = coalesce(license_verification_source, ${"provider"})
+      where id = ${daycareId}
+    `;
+  }
   await writeTrustEvent(input.sql, {
     daycareId,
     actorUserId: input.adminUserId,
     kind: "license_document_approved",
-    note: "KidEase reviewer approved the licence document and set the expiry date from it.",
-    payload: JSON.stringify({ documentId: input.documentId, licenseExpiry: date }),
+    note: badge
+      ? "KidEase reviewer approved the licence document, set the expiry date from it, and marked the licence verified."
+      : "KidEase reviewer approved the licence document and set the expiry date from it.",
+    payload: JSON.stringify({ documentId: input.documentId, licenseExpiry: date, licenceVerified: badge }),
   }).catch(() => undefined);
-  return { ok: true, status: "approved", expiresOn: date };
+  return { ok: true, status: "approved", expiresOn: date, badge };
 }

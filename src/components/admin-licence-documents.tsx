@@ -40,7 +40,13 @@ export function AdminLicenceDocuments() {
       },
     })
       .then((result) => {
-        toast.success(result.status === "approved" ? `Approved. Expiry date on the listing: ${result.expiresOn}.` : "Rejected. The centre sees your reason.");
+        toast.success(
+          result.status !== "approved"
+            ? "Rejected. The centre sees your reason."
+            : result.badge
+              ? `Approved. Expiry date on the listing: ${result.expiresOn}. Parents now see Licence verified.`
+              : `Approved. Expiry date on the listing: ${result.expiresOn}.`,
+        );
         return load();
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : "That did not save."))
@@ -55,7 +61,8 @@ export function AdminLicenceDocuments() {
       <p className="mt-1 max-w-3xl text-sm text-muted">
         A centre uploads its licence and cannot type the expiry date. KidEase reads a date from a photo when it can. Open the file, check the date
         against the document, correct it if needed, then approve. The listing takes the date only when you approve. A listing that is off the site
-        for an expired licence returns once the approved date is current.
+        for an expired licence returns once the approved date is current. For a claimed centre with a current date, approving also shows
+        Licence verified to parents. A centre still waiting on its claim gets that badge when the claim is approved.
       </p>
       {failed ? (
         <p className="mt-4 rounded-xl bg-surface px-4 py-4 text-sm ring-1 ring-border" role="alert">
