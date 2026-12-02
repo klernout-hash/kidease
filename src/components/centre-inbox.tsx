@@ -498,13 +498,32 @@ export function CentreInboxDesk({
           />
           <button
             type="button"
-            className="mr-1 min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold lg:hidden"
+            // Hidden only from xl, where the details rail is on screen. Between lg and xl
+            // this button is the way to the rail's contents, Report and Block included.
+            className="mr-1 min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold xl:hidden"
             data-ke="inbox-detail-open"
             onClick={() => setDetailOpen(true)}
           >
             {t("inboxDetail")}
           </button>
           </div>
+          <ThreadStatusLine
+            status={selected.status}
+            tourStatus={tour?.status ?? selected.tourStatus}
+            preferredTimes={tour?.preferredTimes}
+            tourLink={
+              <Link
+                to="/provider"
+                search={{ desk: "tours" }}
+                className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
+                data-ke="thread-status-open"
+              >
+                {t("inboxShowTour")}
+              </Link>
+            }
+            onOpen={() => setDetailOpen(true)}
+            openDocked="xl"
+          />
           <div className="flex justify-end px-3 pt-2">
             <button
               type="button"
@@ -546,23 +565,6 @@ export function CentreInboxDesk({
               {t("inboxOlderSearch").replace("{count}", String(olderHits))}
             </p>
           ) : null}
-          <ThreadStatusLine
-            status={selected.status}
-            tourStatus={tour?.status ?? selected.tourStatus}
-            preferredTimes={tour?.preferredTimes}
-            tourLink={
-              <Link
-                to="/provider"
-                search={{ desk: "tours" }}
-                className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
-                data-ke="thread-status-open"
-              >
-                {t("inboxShowTour")}
-              </Link>
-            }
-            onOpen={() => setDetailOpen(true)}
-            openDocked="lg"
-          />
           <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
             {threadFailure === selected.id ? (
               <div role="alert">
@@ -775,10 +777,10 @@ export function CentreInboxDesk({
     >
       <div
         data-ke="centre-inbox"
-        className="grid min-h-0 flex-1 overflow-hidden md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)_minmax(15rem,18rem)]"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)_minmax(15rem,18rem)]"
       >
-        <div className={cn("min-h-0", selectedId || supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{listPane}</div>
-        <div className={cn("min-h-0", !selectedId && !supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{threadPane}</div>
+        <div className={cn("min-h-0 min-w-0", selectedId || supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{listPane}</div>
+        <div className={cn("min-h-0 min-w-0", !selectedId && !supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{threadPane}</div>
         <div className="hidden min-h-0 overflow-y-auto border-l border-border xl:block">{detailPane()}</div>
       </div>
       {detailOpen && selected ? (

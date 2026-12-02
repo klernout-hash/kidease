@@ -346,7 +346,7 @@ export function ThreadStatusLine({
   /** Opens the details sheet. */
   onOpen?: () => void;
   /** Width from which the details are already on screen, so the opener hides. */
-  openDocked?: "900" | "lg";
+  openDocked?: "900" | "xl";
   /** A link to the tour, used instead of the opener for a tour line. */
   tourLink?: ReactNode;
 }) {
@@ -374,7 +374,7 @@ export function ThreadStatusLine({
       ) : onOpen ? (
         <button
           type="button"
-          className={cn(openClass, openDocked === "900" ? "min-[900px]:hidden" : openDocked === "lg" ? "lg:hidden" : "")}
+          className={cn(openClass, openDocked === "900" ? "min-[900px]:hidden" : openDocked === "xl" ? "xl:hidden" : "")}
           data-ke="thread-status-open"
           onClick={onOpen}
         >

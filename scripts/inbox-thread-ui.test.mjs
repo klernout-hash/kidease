@@ -145,6 +145,12 @@ test("the thread status line names the request state and only a time that is on 
   assert.match(page, /<ThreadStatusLine/);
   assert.match(page, /<PipelineBadge/);
   assert.match(src("src/components/centre-inbox.tsx"), /<ThreadStatusLine/);
+  // Daycare desk: the Details button stays until the rail itself is on screen (xl), so
+  // Report and Block are reachable at every width; and a phone never scrolls sideways.
+  const centre = src("src/components/centre-inbox.tsx");
+  assert.match(centre, /xl:hidden"\s*\n\s*data-ke="inbox-detail-open"/);
+  assert.match(centre, /xl:block">\{detailPane\(\)\}/);
+  assert.match(centre, /data-ke="centre-inbox"\s*\n\s*className="grid min-h-0 flex-1 grid-cols-\[minmax\(0,1fr\)\]/);
   for (const lang of ["src/lib/copy-en.ts", "src/lib/copy-fr.ts"]) {
     for (const key of ["inboxTourConfirmedBanner", "inboxShowTour", "tourDeclined", "inboxStatusTourRequested", "inboxStatusWaitlist"]) {
       assert.match(src(lang), new RegExp(`\\b${key}:`), `${lang} ${key}`);

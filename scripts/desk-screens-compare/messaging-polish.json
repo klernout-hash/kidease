@@ -215,6 +215,7 @@
       "path": "/inbox?view=centre",
       "widths": [
         390,
+        1024,
         1280
       ],
       "steps": [
