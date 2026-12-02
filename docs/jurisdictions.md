@@ -200,9 +200,31 @@ The phone rule is "+91 and ten digits" and the PIN rule is "six digits". Both
 are format checks for the pilot form, not a statement of Indian numbering
 rules.
 
+## Language on the India screens
+
+India shows Indian English (`en-IN`, the default) and Kannada (`kn-IN`). The
+words are in `src/lib/india/copy.ts`, about 80 short lines per language, and
+`src/lib/india/format.ts` shows dates ("Thu, 10 December 2026" in English;
+Kannada uses the platform's standard Kannada pattern), phone numbers
+(`+91 98765 43210`), city names and the fixed choices.
+
+- This is separate from the Canadian language system. `copy-en.ts`,
+  `copy-fr.ts` and the eight packs in `src/lib/i18n` are untouched, and Kannada
+  is still a pending language on the Canadian site.
+- `indiaLanguage(preference)` picks the words. A language India does not offer
+  (French, Hindi) reads Indian English. Language never picks the market.
+- The Kannada text was written by the engineering assistant and has not been
+  reviewed by a native speaker. The playbook makes native-language review a
+  launch requirement. Do not show it to the public before that review.
+- No line is legal text, and no line promises SMS, push, chat, payment or
+  anything else that is off. The link labels (Terms, Privacy, Help,
+  Complaints, Urgent safety concern) are labels only; the pages are the
+  owner's and counsel's to write.
+- Hindi and other languages come later, by city demand, as the playbook says.
+
 ## Not in this change
 
-- Any page or route (`/in`), sign-up step, or language pack wiring.
+- Any page or route (`/in`) or sign-up step.
 - The admin control that writes a pause row, and the staging panel.
 - India's own server functions. They will name their surface (`"IN"`) and
   their action, and call the same guard.
