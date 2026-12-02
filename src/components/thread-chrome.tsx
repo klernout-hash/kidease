@@ -11,10 +11,10 @@ import {
   participantInitials,
   readByNames,
   systemNoteText,
+  threadSlotLabel,
   threadStatusSummary,
   type InboxRead,
 } from "@/lib/inbox-thread-ui";
-import { formatPreferredTime } from "@/lib/threads";
 import {
   deliveryState,
   groupMessages,
@@ -353,38 +353,33 @@ export function ThreadStatusLine({
   const { t, locale } = useCopy();
   const summary = threadStatusSummary({ status, tourStatus, preferredTimes });
   if (!summary) return null;
-  const when = summary.slot ? formatPreferredTime(summary.slot, locale) : "";
+  const when = summary.slot ? threadSlotLabel(summary.slot, locale) : "";
+  const openClass =
+    "inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation";
+  // No separator before the opener: when the row wraps on a narrow phone the
+  // opener sits alone on the second line, with no stray dot in front of it.
   return (
     <div
-      className="flex flex-wrap items-center justify-center gap-x-1.5 px-4 pt-1 text-center text-xs text-muted"
+      className="flex flex-wrap items-center justify-center gap-x-2 px-4 pt-1 text-center text-xs text-muted"
       data-ke="thread-status-line"
       data-status={summary.key}
       data-tone={summary.dot}
     >
-      <span className={cn("font-semibold", summary.dot === "ok" ? "text-ok" : "text-fg")}>{t(summary.key)}</span>
-      {when ? (
-        <>
-          <span aria-hidden="true">·</span>
-          <span data-ke="thread-status-when">{when}</span>
-        </>
-      ) : null}
+      <span>
+        <span className={cn("font-semibold", summary.dot === "ok" ? "text-ok" : "text-fg")}>{t(summary.key)}</span>
+        {when ? <span data-ke="thread-status-when">{` · ${when}`}</span> : null}
+      </span>
       {summary.tour && tourLink ? (
-        <>
-          <span aria-hidden="true">·</span>
-          {tourLink}
-        </>
+        tourLink
       ) : onOpen ? (
-        <span className={cn("inline-flex items-center gap-x-1.5", openDocked === "900" ? "min-[900px]:hidden" : openDocked === "lg" ? "lg:hidden" : "")}>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
-            data-ke="thread-status-open"
-            onClick={onOpen}
-          >
-            {summary.tour ? t("inboxShowTour") : t("inboxDetail")}
-          </button>
-        </span>
+        <button
+          type="button"
+          className={cn(openClass, openDocked === "900" ? "min-[900px]:hidden" : openDocked === "lg" ? "lg:hidden" : "")}
+          data-ke="thread-status-open"
+          onClick={onOpen}
+        >
+          {summary.tour ? t("inboxShowTour") : t("inboxDetail")}
+        </button>
       ) : null}
     </div>
   );

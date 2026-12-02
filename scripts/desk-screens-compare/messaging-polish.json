@@ -1,0 +1,270 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the thread polish: status line, quiet request notes, header without Report and Block. Same prep as final-batch, so both builds hold the same two-way thread with a confirmed tour.",
+  "name": "messaging-polish",
+  "themes": [
+    "light"
+  ],
+  "prep": [
+    {
+      "role": "parent",
+      "path": "/inbox?view=family",
+      "probe": [
+        "e2e-parent-tour",
+        "e2e-cross-tour"
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "fill": "#thread-reply, #centre-thread-reply",
+          "value": "Could we come by Thursday at 10?"
+        },
+        {
+          "press": "#thread-reply, #centre-thread-reply",
+          "key": "Enter"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "path": "/inbox?view=centre",
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "fill": "#thread-reply, #centre-thread-reply",
+          "value": "Thursday at 10 works. See you then!"
+        },
+        {
+          "press": "#thread-reply, #centre-thread-reply",
+          "key": "Enter"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "path": "/provider?desk=requests",
+      "steps": [
+        {
+          "click": "#tour-e2e-cross-tour button:text-is('Accept')"
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "path": "/inbox?view=family",
+      "probe": [
+        "e2e-parent-tour",
+        "e2e-cross-tour"
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "fill": "#thread-reply, #centre-thread-reply",
+          "value": "Great, thank you."
+        },
+        {
+          "press": "#thread-reply, #centre-thread-reply",
+          "key": "Enter"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "fill": "#thread-reply, #centre-thread-reply",
+          "value": "Is there parking near the door?"
+        },
+        {
+          "press": "#thread-reply, #centre-thread-reply",
+          "key": "Enter"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "path": "/inbox?view=centre",
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')"
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "role": "parent",
+      "id": "parent-thread",
+      "path": "/inbox?view=family",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-320",
+      "path": "/inbox?view=family",
+      "widths": [
+        320
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-fr",
+      "path": "/inbox?view=family",
+      "lang": "fr",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-ar",
+      "path": "/inbox?view=family",
+      "lang": "ar",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-thread-details",
+      "path": "/inbox?view=family",
+      "widths": [
+        390
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Centre')"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "[data-ke='inbox-detail-open']"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread",
+      "path": "/inbox?view=centre",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread-fr",
+      "path": "/inbox?view=centre",
+      "lang": "fr",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-thread-details",
+      "path": "/inbox?view=centre",
+      "widths": [
+        390
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "click": "[data-ke='inbox-row']:has-text('E2E Parent')"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": "[data-ke='inbox-detail-open']"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    }
+  ]
+}

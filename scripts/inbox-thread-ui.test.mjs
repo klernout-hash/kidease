@@ -11,6 +11,7 @@ import {
   readByNames,
   rowTitle,
   systemNoteText,
+  threadSlotLabel,
   threadStatusSummary,
   withYouPrefix,
 } from "../src/lib/inbox-thread-ui.ts";
@@ -131,6 +132,12 @@ test("the thread status line names the request state and only a time that is on 
   });
   // A booking line never borrows the tour's time.
   assert.equal(threadStatusSummary({ status: "waitlist", tourStatus: "pending", preferredTimes: one })?.slot, null);
+  // The time is short enough for one row on a phone; the year only when it is not this year.
+  const dec2026 = new Date("2026-12-01T12:00:00");
+  assert.equal(threadSlotLabel({ date: "2026-12-03", time: "10:00" }, "en", dec2026), "Dec 3, 10:00 a.m.");
+  assert.match(threadSlotLabel({ date: "2027-01-05", time: "14:30" }, "en", dec2026), /2027/);
+  assert.match(threadSlotLabel({ date: "2026-12-03", time: "10:00" }, "fr", dec2026), /3 déc/);
+  assert.equal(threadSlotLabel({ date: "soon", time: "" }, "en", dec2026), "soon");
   // No record, no line. Lost and no-show keep the pipeline badge on the page.
   assert.equal(threadStatusSummary({}), null);
   assert.equal(threadStatusSummary({ tourStatus: "lost" }), null);

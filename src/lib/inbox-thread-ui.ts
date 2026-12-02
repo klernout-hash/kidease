@@ -167,6 +167,25 @@ export function threadStatusSummary(input: {
 }
 
 /**
+ * "Dec 3, 10:00 a.m." for the status line: short enough to sit on one row of a
+ * phone. The year shows only when it is not this year. Wall time as stored.
+ */
+export function threadSlotLabel(slot: { date: string; time: string }, locale = "en", now = new Date()): string {
+  const raw = `${slot.date} ${slot.time}`.trim();
+  // Only a real calendar date and clock time is formatted; anything else is shown as stored.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(slot.date) || !/^\d{1,2}:\d{2}$/.test(slot.time)) return raw;
+  const d = new Date(`${slot.date}T${slot.time.padStart(5, "0")}:00`);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleString(intlLocale(locale), {
+    month: "short",
+    day: "numeric",
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" as const }),
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/**
  * A request note as it was stored can carry empty brackets ("for Leo ().") or a
  * raw pipe between facts. Show it clean; the stored row is left alone.
  */
