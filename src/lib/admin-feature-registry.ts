@@ -231,6 +231,7 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_PAYROLL_SLIP_XML: "daycare",
   FEATURE_STAFF_JOB_BOARD: "daycare",
   FEATURE_OFFLINE_QUEUE: "daycare",
+  FEATURE_JURISDICTION_IN: "shared",
 };
 
 const SWITCH_CATEGORY: Record<string, FeatureCategory> = {
