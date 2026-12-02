@@ -130,17 +130,30 @@ try {
 
   const providerPage = await provider.newPage();
   await providerPage.goto(`${base}/provider?desk=listings`, { waitUntil: "domcontentloaded" });
-  const listingsText = await providerPage.waitForFunction(
-    // Wait for the tour row itself: "Accept" alone can match other UI before the row renders.
-    () => {
-      const text = document.body.innerText || "";
-      return text.includes("Leo Parent") && text.includes("Accept");
-    },
-    null,
-    { timeout: 20000 },
-  ).then(() => textOf(providerPage)).catch(async () => textOf(providerPage));
-  const listings = await listingsText;
-  report("parent tour on daycare listings", listings.includes("Leo Parent") && listings.includes("Accept"), listings.includes("Leo Parent") ? "" : "Leo Parent missing");
+  // Wait for the tour row itself: "Accept" alone can match other UI before the row renders.
+  const tourRowShown = () => {
+    const text = document.body.innerText || "";
+    return text.includes("Leo Parent") && text.includes("Accept");
+  };
+  let listingsNote = "";
+  let listings = await providerPage
+    .waitForFunction(tourRowShown, null, { timeout: 20000 })
+    .then(() => textOf(providerPage))
+    .catch(() => "");
+  if (!listings) {
+    // This is the first desk page the fresh preview server paints, and on Dec 2 2026 it missed
+    // the 20 s wait on the first attempt of four CI runs, then passed on re-run. This check is
+    // about the parent's tour reaching the daycare, not about speed (the perf jobs cover that),
+    // so reload once and say so in the report.
+    await providerPage.reload({ waitUntil: "domcontentloaded" });
+    listings = await providerPage
+      .waitForFunction(tourRowShown, null, { timeout: 25000 })
+      .then(() => textOf(providerPage))
+      .catch(async () => textOf(providerPage));
+    listingsNote = "shown after one reload";
+  }
+  const tourOnListings = listings.includes("Leo Parent") && listings.includes("Accept");
+  report("parent tour on daycare listings", tourOnListings, tourOnListings ? listingsNote : listings.includes("Leo Parent") ? "Accept missing" : "Leo Parent missing");
 
   await providerPage.goto(`${base}/provider?desk=today`, { waitUntil: "domcontentloaded" });
   const today = await providerPage.waitForFunction(
