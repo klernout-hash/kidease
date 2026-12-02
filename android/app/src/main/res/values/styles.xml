@@ -16,6 +16,11 @@
         <!-- Light app: dark status-bar icons from the first frame (API 23+). -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">#F7F7F8</item>
+        <!-- The app is light whatever the phone's dark-mode setting. On Android 15+
+             (edge-to-edge) statusBarColor is ignored and the bar shows the window
+             behind it; with a DayNight parent that window was dark (#303030) under
+             system dark mode, so the dark status icons could not be read. -->
+        <item name="android:windowBackground">#F6F8FD</item>
     </style>
 
 
