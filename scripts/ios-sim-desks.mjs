@@ -340,6 +340,13 @@ async function walkPass(ctx, pass, result) {
   }
 }
 
+let bootQueue = Promise.resolve();
+function oneBootAtATime(task) {
+  const next = bootQueue.then(task, task);
+  bootQueue = next.catch(() => undefined);
+  return next;
+}
+
 async function runDevice(profile, index, list) {
   const result = { profile: profile.id, label: profile.label, startedAt: new Date().toISOString(), device: null, passes: {}, notes: [] };
   const save = () => {
@@ -354,12 +361,18 @@ async function runDevice(profile, index, list) {
     const udid = (await simctl(["create", `ke-${profile.id}`, pick.typeId, pick.runtimeId])).trim();
     result.device = { ...pick, udid, port, tapTool: IDB ? "idb" : "js-focus" };
     console.log(`[ios ${profile.id}] ${pick.type} on ${pick.runtime} (${udid})${pick.exact ? "" : " - closest available"}`);
-    await simctl(["boot", udid], { timeout: 300000 });
-    await simctl(["bootstatus", udid, "-b"], { timeout: 600000 });
-    // A simulator that has only just booted can be slow to take the certificate: one more try.
-    await simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 }).catch(() =>
-      sleep(5000).then(() => simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 })),
-    );
+    // One boot at a time: three simulators booting together on a hosted runner did not
+    // finish inside ten minutes each. Once booted they are walked side by side.
+    await oneBootAtATime(async () => {
+      const t0 = Date.now();
+      await simctl(["boot", udid], { timeout: 300000 });
+      await simctl(["bootstatus", udid, "-b"], { timeout: 900000 });
+      // A simulator that has only just booted can be slow to take the certificate: one more try.
+      await simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 }).catch(() =>
+        sleep(5000).then(() => simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 })),
+      );
+      console.log(`[ios ${profile.id}] booted in ${Math.round((Date.now() - t0) / 1000)} s`);
+    });
     const app = await appCopyFor(udid, front.publicOrigin);
     const ctx = { profile, udid, ch: front.channel, origin: front.publicOrigin, app };
     for (const pass of passesFor(profile)) {
