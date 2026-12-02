@@ -1,6 +1,6 @@
 /**
  * Licence document server functions. The work is in licence-document.server.ts.
- *   - The centre uploads its licence and sees what KidEase read from it.
+ *   - The centre uploads its licence through /api/license-docs and sees here what KidEase read from it.
  *   - Only a KidEase admin can approve it. Approval is what changes the listing.
  */
 import { createServerFn } from "@tanstack/react-start";
@@ -19,26 +19,6 @@ export const getLicenceDocument = createServerFn({ method: "GET" })
     await assertCentreCanMutateListing(sql, context.userId, daycareId);
     const { loadLicenceDocumentState } = await import("@/lib/server/licence-document.server");
     return loadLicenceDocumentState(sql, daycareId);
-  });
-
-export const uploadLicenceDocument = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { daycareId: string; dataUrl: string; mime: string; filename?: string }) => input)
-  .handler(async ({ context, data }) => {
-    const daycareId = String(data.daycareId || "").trim();
-    const sql = await getSql();
-    await assertCentreCanMutateListing(sql, context.userId, daycareId);
-    const { storeLicenceDocument, loadLicenceDocumentState } = await import("@/lib/server/licence-document.server");
-    const stored = await storeLicenceDocument({
-      sql,
-      userId: context.userId,
-      daycareId,
-      dataUrl: String(data.dataUrl || ""),
-      mime: String(data.mime || ""),
-      filename: data.filename,
-    });
-    if (!stored.ok) throw new Error(stored.error);
-    return { ok: true as const, read: stored.read, state: await loadLicenceDocumentState(sql, daycareId) };
   });
 
 export const listLicenceDocumentsToReview = createServerFn({ method: "GET" })

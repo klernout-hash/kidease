@@ -107,9 +107,6 @@ export type AdminLicenceDocument = LicenceDocumentView & {
   licenseStatus: string;
 };
 
-export const LICENCE_UPLOAD_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
-export const LICENCE_UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
-
 export function isImageMime(mime: string | null | undefined): boolean {
   return /^image\/(jpeg|png|webp)$/i.test(String(mime || "").trim());
 }

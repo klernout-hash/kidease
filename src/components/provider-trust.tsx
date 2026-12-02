@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { confirmAction } from "@/lib/success-confirm";
 import { Button } from "@/components/ui/button";
-import { LicenceDocumentUpload } from "@/components/licence-document-upload";
+import { useLicenceDocument } from "@/components/licence-document-status";
 import { TrustSignals } from "@/components/trust-badge";
 import { Field } from "@/components/provider-listing-forms";
-import { getLicenceDocument } from "@/lib/server/licence-document";
 import { attestStaffScreening, saveLicenseFields } from "@/lib/server/trust";
 import { claimVerificationState, formatAttestedOn, isHonestLicenseMatch } from "@/lib/trust";
 import { licenseRecordUrl, officialLicenceNumber } from "@/lib/licensing";
@@ -14,7 +13,6 @@ import { adminLicenceFact, approvalScreeningFact, publicApprovalEligible } from 
 import { KidEaseApprovalStrip } from "@/components/kidease-approval";
 import { useCopy } from "@/lib/use-copy";
 import { intlLocale } from "@/lib/languages";
-import type { LicenceDocumentState } from "@/lib/licence-document";
 import type { Daycare } from "@/lib/types";
 import type { CopyKey } from "@/lib/copy";
 
@@ -43,18 +41,7 @@ export function ProviderTrustChecklist({ daycare, onSaved }: { daycare: Daycare;
   }
   const [busy, setBusy] = useState<string | null>(null);
   // The expiry date comes from the uploaded licence document. Until this answers, the date field stays as it was.
-  const [licenceDoc, setLicenceDoc] = useState<LicenceDocumentState | null>(null);
-  useEffect(() => {
-    let live = true;
-    void getLicenceDocument({ data: { daycareId: daycare.id } })
-      .then((next) => {
-        if (live) setLicenceDoc(next);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [daycare.id, daycare.licenseExpiry]);
+  const licenceDoc = useLicenceDocument(daycare);
   const dateLocked = licenceDoc?.uploadAvailable === true;
   const attested = Boolean(daycare.staffScreeningAttested);
   const claim = claimCopy(daycare);
@@ -181,9 +168,6 @@ export function ProviderTrustChecklist({ daycare, onSaved }: { daycare: Daycare;
               ) : null}
             </div>
           </form>
-          {licenceDoc?.uploadAvailable ? (
-            <LicenceDocumentUpload daycareId={daycare.id} state={licenceDoc} onChanged={setLicenceDoc} />
-          ) : null}
         </li>
         <li className="rounded-lg bg-bg p-4 ring-1 ring-border">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle">3 · {t("trustChecklistStaff")}</p>

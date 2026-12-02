@@ -47,10 +47,9 @@ test("the model's date is kept only when it is a real, plausible licence date", 
 
 test("the centre cannot type the expiry date: the field is greyed out and the server ignores a typed date", () => {
   const form = read("src/components/provider-trust.tsx");
-  assert.match(form, /const dateLocked = licenceDoc\?\.uploadAvailable === true;/);
+  assert.match(form, /const licenceDoc = useLicenceDocument\(daycare\);\s*const dateLocked = licenceDoc\?\.uploadAvailable === true;/);
   assert.match(form, /disabled=\{dateLocked\}/);
   assert.match(form, /data-ke="provider-licence-expiry-locked"/);
-  assert.match(form, /\{licenceDoc\?\.uploadAvailable \? \(\s*<LicenceDocumentUpload daycareId=\{daycare\.id\} state=\{licenceDoc\} onChanged=\{setLicenceDoc\} \/>/);
   // Greying out a field is not a control. The save itself keeps the stored date.
   const save = read("src/lib/server/trust.ts");
   assert.match(save, /const dateLocked = licenceUploadAvailable\(\);/);
@@ -59,35 +58,40 @@ test("the centre cannot type the expiry date: the field is greyed out and the se
   for (const line of writes) {
     assert.match(line, /^license_expiry = case when \$\{dateLocked\} then license_expiry else \$\{expiry\}::date end,$/, line);
   }
-  // The upload shows the read date in a disabled, read-only box. There is no editable date in it.
-  const upload = read("src/components/licence-document-upload.tsx");
-  assert.match(upload, /readOnly\s+disabled\s+aria-readonly="true"/);
-  assert.doesNotMatch(upload, /type="date"/);
-  assert.doesNotMatch(upload, /expiresOn:/); // the browser never sends a date
+  // Under the upload, the read date sits in a disabled, read-only box. There is no editable date and no second upload.
+  const status = read("src/components/licence-document-status.tsx");
+  assert.match(status, /readOnly\s+disabled\s+aria-readonly="true"/);
+  assert.doesNotMatch(status, /type="date"|type="file"/);
+  assert.match(read("src/components/provider-listing-forms.tsx"), /<LicenceDocumentStatus daycare=\{daycare\} \/>/);
 });
 
 test("nobody is locked out: with no private storage in production the typed field stays", () => {
   const server = read("src/lib/server/licence-document.server.ts");
   assert.match(server, /if \(resolvePrivateR2Config\(env\)\.ok\) return true;\s*return \(env\.VERCEL_ENV \|\| ""\)\.trim\(\) !== "production";/);
-  assert.match(server, /if \(!licenceUploadAvailable\(\)\) return \{ ok: false, error: "Licence upload is not set up yet\. Contact KidEase support\." \};/);
+  assert.match(read("src/components/licence-document-status.tsx"), /if \(!state\?\.uploadAvailable\) return null;/);
 });
 
-test("the upload stores the file, reads the date on the server, and changes nothing on the listing", () => {
+test("the existing licence upload queues the file for review, reads the date on the server, and changes nothing on the listing", () => {
+  // One upload control: the route the Licence desk already used. No second upload path.
+  const route = read("src/routes/api/license-docs.$daycareId.ts");
+  assert.match(route, /await recordLicenceUpload\(\{ sql, userId, daycareId, storageRef: stored\.storageRef, body, mime: stored\.mime, filename: file\.name \}\);/);
+  // The review step can never fail the upload itself.
+  assert.match(route, /try \{\s*const \{ recordLicenceUpload \} = await import\("@\/lib\/server\/licence-document\.server"\);[\s\S]*?\} catch \(error\) \{/);
   const server = read("src/lib/server/licence-document.server.ts");
-  const store = server.slice(server.indexOf("export async function storeLicenceDocument"), server.indexOf("export async function listLicenceDocumentsForReview"));
-  assert.match(store, /persistPrivateDoc\(\{\s*prefix: R2_CENTRE_DOC_PREFIX,/);
-  assert.match(store, /\$\{read\.expiresOn\}, 'pending', now\(\)/);
-  assert.doesNotMatch(store, /update daycares/);
+  const record = server.slice(server.indexOf("export async function recordLicenceUpload"), server.indexOf("export async function listLicenceDocumentsForReview"));
+  assert.match(record, /\$\{input\.mime\}, \$\{input\.storageRef\}, \$\{read\.expiresOn\}, 'pending', now\(\)/);
+  assert.doesNotMatch(record, /update daycares/);
   // The image the model sees is made on the server from the stored bytes, not sent by the browser.
   assert.match(server, /async function modelImage\(body: Buffer\)/);
   assert.match(server, /if \(!isImageMime\(input\.mime\)\) return none;/);
   assert.match(server, /return acceptLicenceRead\(result\.ok \? result\.data : null\);/);
   // An older upload that was never approved is replaced. Approved ones are kept.
-  assert.match(store, /delete from centre_documents\s+where daycare_id = \$\{input\.daycareId\} and kind = \$\{LICENCE_DOC_KIND\} and review_status <> 'approved'/);
+  assert.match(record, /delete from centre_documents\s+where daycare_id = \$\{input\.daycareId\} and kind = \$\{LICENCE_DOC_KIND\} and review_status <> 'approved'/);
+  // No server function lets a centre send a date.
   const fns = read("src/lib/server/licence-document.ts");
-  const upload = fns.slice(fns.indexOf("export const uploadLicenceDocument"), fns.indexOf("export const listLicenceDocumentsToReview"));
-  assert.match(upload, /await assertCentreCanMutateListing\(sql, context\.userId, daycareId\);/);
-  assert.doesNotMatch(upload, /expiresOn/);
+  assert.doesNotMatch(fns, /uploadLicenceDocument/);
+  const state = fns.slice(fns.indexOf("export const getLicenceDocument"), fns.indexOf("export const listLicenceDocumentsToReview"));
+  assert.match(state, /await assertCentreCanMutateListing\(sql, context\.userId, daycareId\);/);
 });
 
 test("only a KidEase admin's approval writes the date, and a pending row is decided once", () => {
@@ -112,8 +116,8 @@ test("only a KidEase admin's approval writes the date, and a pending row is deci
 });
 
 const DOC_KEYS = [
-  "licenceDocTitle", "licenceDocLead", "licenceDocChoose", "licenceDocUploading", "licenceDocReadDate", "licenceDocNoDate",
-  "licenceDocPending", "licenceDocApproved", "licenceDocRejected", "licenceDocLocked", "licenceDocFailed", "licenceDocTooBig",
+  "licenceDocTitle", "licenceDocLead", "licenceDocReadDate", "licenceDocNoDate",
+  "licenceDocPending", "licenceDocApproved", "licenceDocRejected", "licenceDocLocked",
 ];
 
 function tsCopy(file, key) {

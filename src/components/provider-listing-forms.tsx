@@ -1,3 +1,4 @@
+import { LicenceDocumentStatus } from "@/components/licence-document-status";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { fieldHints, type FieldKind } from "@/lib/field-hints";
 import { Camera, ChevronLeft, ChevronRight, Megaphone, Trash2 } from "lucide-react";
@@ -750,6 +751,8 @@ export function CapacityForm({
               </Button>
             </div>
           ) : null}
+          {/* What KidEase read from the uploaded file, greyed out, and where the review stands. */}
+          <LicenceDocumentStatus daycare={daycare} />
         </>
       ) : (
         <>

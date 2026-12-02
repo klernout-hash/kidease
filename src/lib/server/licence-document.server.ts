@@ -9,7 +9,6 @@ import {
   LICENCE_DOC_KIND,
   LICENCE_READ_SYSTEM,
   LICENCE_READ_USER,
-  LICENCE_UPLOAD_MAX_BYTES,
   acceptLicenceRead,
   isImageMime,
   licenceReadSchema,
@@ -20,8 +19,6 @@ import {
   type LicenceDocumentView,
   type LicenceRead,
 } from "@/lib/licence-document";
-import { R2_CENTRE_DOC_PREFIX } from "@/lib/private-docs";
-import { parsePrivateUpload, persistPrivateDoc } from "@/lib/server/private-docs";
 import { resolvePrivateR2Config } from "@/lib/server/r2";
 import { writeTrustEvent } from "@/lib/server/trust";
 import { nid } from "@/lib/utils";
@@ -122,7 +119,6 @@ export async function readLicenceDate(input: { body: Buffer; mime: string; userI
       schema: licenceReadSchema,
       imageDataUrl: image,
       maxTokens: 120,
-      timeoutMs: 20_000,
       userId: input.userId,
       deps: {
         log: logAiCall,
@@ -137,57 +133,50 @@ export async function readLicenceDate(input: { body: Buffer; mime: string; userI
   }
 }
 
-export type LicenceUploadResult =
-  | { ok: true; id: string; expiresOn: string | null; read: LicenceRead["source"] }
-  | { ok: false; error: string };
-
 /**
- * Store the file, read the date, and leave the row pending. Nothing on the listing changes here.
- * The caller has already checked that this user may change the listing.
+ * Called by the licence upload route after the file is stored. Reads the date and leaves a
+ * pending review row that points at the same stored file. Nothing on the listing changes here.
+ * A failure is logged and swallowed: the upload itself must not fail because the read did.
  */
-export async function storeLicenceDocument(input: {
+export async function recordLicenceUpload(input: {
   sql: Sql;
   userId: string;
   daycareId: string;
-  dataUrl: string;
+  storageRef: string;
+  body: Buffer;
   mime: string;
-  filename?: string;
-}): Promise<LicenceUploadResult> {
-  if (!licenceUploadAvailable()) return { ok: false, error: "Licence upload is not set up yet. Contact KidEase support." };
-  const parsed = parsePrivateUpload({ dataUrl: input.dataUrl, mime: input.mime, filename: input.filename });
-  if (!parsed.ok) return { ok: false, error: "Upload a photo (JPG, PNG or WebP) or a PDF, up to 4 MB." };
-  if (parsed.body.byteLength > LICENCE_UPLOAD_MAX_BYTES) return { ok: false, error: "That file is over 4 MB." };
-  const stored = await persistPrivateDoc({
-    prefix: R2_CENTRE_DOC_PREFIX,
-    keyTail: `${input.daycareId}/${nid("lic")}`,
-    body: parsed.body,
-    mime: parsed.mime,
-  });
-  const read = await readLicenceDate({ body: parsed.body, mime: parsed.mime, userId: input.userId });
-  const id = nid("cdc");
-  // An older upload that was never approved is replaced. Approved ones stay as the record.
-  await input.sql`
-    delete from centre_documents
-    where daycare_id = ${input.daycareId} and kind = ${LICENCE_DOC_KIND} and review_status <> 'approved'
-  `;
-  const inserted = await input.sql<{ id: string }>`
-    insert into centre_documents (
-      id, daycare_id, kind, policy_key, filename, mime, storage_ref, expires_on, review_status, updated_at
-    ) values (
-      ${id}, ${input.daycareId}, ${LICENCE_DOC_KIND}, ${null}, ${parsed.filename}, ${stored.mime}, ${stored.storageRef},
-      ${read.expiresOn}, 'pending', now()
-    )
-    returning id
-  `;
-  if (!inserted[0]?.id) return { ok: false, error: "That file was not saved." };
-  await writeTrustEvent(input.sql, {
-    daycareId: input.daycareId,
-    actorUserId: input.userId,
-    kind: "license_document",
-    note: "Centre uploaded a licence document. The listing is unchanged until a KidEase reviewer approves it.",
-    payload: JSON.stringify({ documentId: id, readDate: read.expiresOn, read: read.source }),
-  }).catch(() => undefined);
-  return { ok: true, id, expiresOn: read.expiresOn, read: read.source };
+  filename?: string | null;
+}): Promise<{ id: string; read: LicenceRead } | null> {
+  try {
+    const read = await readLicenceDate({ body: input.body, mime: input.mime, userId: input.userId });
+    const id = nid("cdc");
+    // An older upload that was never approved is replaced. Approved ones stay as the record.
+    await input.sql`
+      delete from centre_documents
+      where daycare_id = ${input.daycareId} and kind = ${LICENCE_DOC_KIND} and review_status <> 'approved'
+    `;
+    const inserted = await input.sql<{ id: string }>`
+      insert into centre_documents (
+        id, daycare_id, kind, policy_key, filename, mime, storage_ref, expires_on, review_status, updated_at
+      ) values (
+        ${id}, ${input.daycareId}, ${LICENCE_DOC_KIND}, ${null}, ${String(input.filename || "licence").slice(0, 160)},
+        ${input.mime}, ${input.storageRef}, ${read.expiresOn}, 'pending', now()
+      )
+      returning id
+    `;
+    if (!inserted[0]?.id) return null;
+    await writeTrustEvent(input.sql, {
+      daycareId: input.daycareId,
+      actorUserId: input.userId,
+      kind: "license_document",
+      note: "Licence document is waiting for a KidEase review. The expiry date on the listing is unchanged until it is approved.",
+      payload: JSON.stringify({ documentId: id, readDate: read.expiresOn, read: read.source }),
+    }).catch(() => undefined);
+    return { id, read };
+  } catch (error) {
+    console.error("[licence-document] could not record the upload for review", error instanceof Error ? error.message : "unknown");
+    return null;
+  }
 }
 
 export async function listLicenceDocumentsForReview(sql: Sql): Promise<AdminLicenceDocument[]> {

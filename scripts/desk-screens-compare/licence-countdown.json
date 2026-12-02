@@ -13,7 +13,7 @@
           "wait": 2500
         },
         {
-          "upload": "section:has(h2:text-is('E2E Centre')) [data-ke='licence-document-file']",
+          "upload": "section:has(h2:text-is('E2E Centre')) [data-ke='licence-file']",
           "file": "scripts/fixtures/licence-sample.jpg",
           "optional": true
         },
