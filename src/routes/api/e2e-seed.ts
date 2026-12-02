@@ -872,9 +872,13 @@ async function seed(request: Request) {
       update listing_claims set created_at = now() - interval '1 day' where id = 'e2e-q-fee-claim'
     `.catch(() => undefined);
     await sql`update daycares set claim_status = 'approved' where slug = 'e2e-q-north'`.catch(() => undefined);
+    // A claim is approved only with a licence document on file and an approved expiry date,
+    // so the centre the admin approves in the cross-desk run has both. Test fixture, not a real licence.
+    const e2eLicenceFile = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
     await sql`
       update daycares
-      set claim_status = 'waiting', license_status = 'matched', license_expiry = '2028-12-31'
+      set claim_status = 'waiting', license_status = 'matched', license_expiry = '2028-12-31',
+          license_photo = coalesce(nullif(btrim(coalesce(license_photo, '')), ''), ${e2eLicenceFile})
       where slug = 'e2e-qa-centre'
     `.catch(() => undefined);
   }

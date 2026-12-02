@@ -179,7 +179,65 @@ export async function recordLicenceUpload(input: {
   }
 }
 
-export async function listLicenceDocumentsForReview(sql: Sql): Promise<AdminLicenceDocument[]> {
+/** How many older claim files one load of the review list picks up. Each can cost one model call. */
+export const CLAIM_LICENCE_BACKFILL_LIMIT = 3;
+
+/**
+ * Claims that were waiting before the licence review list existed have a licence file but no
+ * review row, so a reviewer could never approve their expiry date and the claim could never be
+ * approved. This gives each such claim a row that points at the file the centre already sent.
+ * Only waiting claims: a centre that is already claimed is left alone (Kyle, Dec 2 2026).
+ */
+export async function queueWaitingClaimLicences(sql: Sql, adminUserId: string): Promise<number> {
+  const claims = await sql<{ daycare_id: string; user_id: string | null; license_photo: string }>`
+    select distinct on (lc.daycare_id) lc.daycare_id, lc.user_id, lc.license_photo
+    from listing_claims lc
+    join daycares d on d.id = lc.daycare_id
+    where lc.status = 'waiting'
+      and nullif(btrim(coalesce(lc.license_photo, '')), '') is not null
+      and d.license_expiry is null
+      and d.claimed_at is null
+      and not exists (
+        select 1 from centre_documents cd where cd.daycare_id = lc.daycare_id and cd.kind = ${LICENCE_DOC_KIND}
+      )
+    order by lc.daycare_id, lc.created_at desc
+    limit ${CLAIM_LICENCE_BACKFILL_LIMIT}
+  `.catch(() => []);
+  let queued = 0;
+  for (const claim of claims) {
+    const storageRef = String(claim.license_photo).trim();
+    let recorded: { id: string } | null = null;
+    try {
+      const { loadPrivateDoc } = await import("@/lib/server/private-docs");
+      const file = await loadPrivateDoc(storageRef, null, "licence");
+      recorded = await recordLicenceUpload({
+        sql,
+        userId: claim.user_id || adminUserId,
+        daycareId: claim.daycare_id,
+        storageRef,
+        body: file.body,
+        mime: file.mime,
+      });
+    } catch (error) {
+      console.error("[licence-document] claim file not loaded", error instanceof Error ? error.message : "unknown");
+    }
+    if (!recorded) {
+      // The file could not be opened or read. The reviewer still gets the row, and can reject it
+      // so the centre uploads again. The row also stops this claim from being picked up twice.
+      const bare = await sql<{ id: string }>`
+        insert into centre_documents (id, daycare_id, kind, policy_key, filename, mime, storage_ref, expires_on, review_status, updated_at)
+        values (${nid("cdc")}, ${claim.daycare_id}, ${LICENCE_DOC_KIND}, ${null}, ${"licence"}, ${null}, ${storageRef}, ${null}, 'pending', now())
+        returning id
+      `.catch(() => []);
+      if (!bare[0]?.id) continue;
+    }
+    queued += 1;
+  }
+  return queued;
+}
+
+export async function listLicenceDocumentsForReview(sql: Sql, adminUserId?: string): Promise<AdminLicenceDocument[]> {
+  if (adminUserId) await queueWaitingClaimLicences(sql, adminUserId).catch(() => 0);
   const rows = await sql<
     DocRow & { name: string | null; city: string | null; province: string | null; license_expiry: string | null; license_status: string | null }
   >`

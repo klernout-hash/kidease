@@ -1,0 +1,36 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the claim requirement: an admin approves the seeded E2E QA Centre, which has a licence file and an approved expiry date. AFTER: the approval result lists two new checks, the licence document and the approved expiry date, both passed. The refused cases (no file, no date, date passed) are covered by scripts/approve-live-trust.test.mjs.",
+  "name": "claim-needs-licence",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "admin",
+      "id": "admin-approve",
+      "path": "/admin?tab=queue&stat=waiting",
+      "widths": [
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "click": "#admin-full-review > summary",
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "[data-ke='admin-review-card']:has-text('E2E QA') [data-ke='approve-button']:not([disabled])",
+          "optional": true
+        },
+        {
+          "wait": 5000
+        }
+      ]
+    }
+  ]
+}

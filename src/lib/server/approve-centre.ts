@@ -27,6 +27,7 @@ type CentreRow = {
   lng: number | null;
   license_number: string | null;
   license_photo: string | null;
+  license_expiry: string | null;
   license_status: string | null;
   license_verification_source: string | null;
   claim_status: string | null;
@@ -56,6 +57,7 @@ function toCentre(row: CentreRow, licensePhoto: string | null): ApprovalCentre {
     lng: row.lng,
     licenseNumber: row.license_number,
     licensePhoto,
+    licenseExpiry: row.license_expiry ? String(row.license_expiry).slice(0, 10) : null,
     licenseStatus: row.license_status,
     licenseVerificationSource: row.license_verification_source,
     screeningOnFile: flagged(row.screening_on_file),
@@ -97,7 +99,8 @@ export async function runApproval(
 ): Promise<{ ok: boolean; status: string; health: ApprovalHealth }> {
   const listed = await sql<CentreRow>`
     select id, slug, name, address, city, province, contact_email,
-      lat, lng, license_number, license_photo, license_status, license_verification_source,
+      lat, lng, license_number, license_photo, license_expiry::text as license_expiry, license_status,
+      license_verification_source,
       claim_status, claimed_at, listing_active, rating_x10, review_count,
       staff_screening_attested, screening_on_file, visibility, is_test
     from daycares
