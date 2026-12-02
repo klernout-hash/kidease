@@ -1,0 +1,171 @@
+{
+  "macos": 284,
+  "linux": 2,
+  "usd": 17.61,
+  "rows": [
+    {
+      "name": "plan, web build, loopback certificate",
+      "minutes": 2,
+      "macos": false
+    },
+    {
+      "name": "build the simulator app",
+      "minutes": 4,
+      "macos": true
+    },
+    {
+      "name": "simulators s10 (iphone-fold)",
+      "minutes": 15,
+      "macos": true
+    },
+    {
+      "name": "simulators s12 (ipad-air-11)",
+      "minutes": 19,
+      "macos": true
+    },
+    {
+      "name": "simulators s4 (iphone-17)",
+      "minutes": 12,
+      "macos": true
+    },
+    {
+      "name": "simulators s5 (iphone-17-pro)",
+      "minutes": 17,
+      "macos": true
+    },
+    {
+      "name": "simulators s1 (iphone-se)",
+      "minutes": 14,
+      "macos": true
+    },
+    {
+      "name": "simulators s13 (ipad-pro-12-9)",
+      "minutes": 34,
+      "macos": true
+    },
+    {
+      "name": "simulators s2 (iphone-16e)",
+      "minutes": 18,
+      "macos": true
+    },
+    {
+      "name": "simulators s3 (iphone-17e)",
+      "minutes": 17,
+      "macos": true
+    },
+    {
+      "name": "simulators s9 (iphone-18-pro-max)",
+      "minutes": 43,
+      "macos": true
+    },
+    {
+      "name": "simulators s11 (ipad-mini)",
+      "minutes": 13,
+      "macos": true
+    },
+    {
+      "name": "simulators s14 (ipad-pro-13)",
+      "minutes": 16,
+      "macos": true
+    },
+    {
+      "name": "simulators s7 (iphone-air)",
+      "minutes": 14,
+      "macos": true
+    },
+    {
+      "name": "simulators s8 (iphone-18-pro)",
+      "minutes": 17,
+      "macos": true
+    },
+    {
+      "name": "simulators s6 (iphone-17-pro-max)",
+      "minutes": 31,
+      "macos": true
+    }
+  ],
+  "timing": {
+    "billable": {
+      "UBUNTU": {
+        "total_ms": 0,
+        "jobs": 2,
+        "job_runs": [
+          {
+            "job_id": 143222177384,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143253096683,
+            "duration_ms": 0
+          }
+        ]
+      },
+      "MACOS": {
+        "total_ms": 0,
+        "jobs": 15,
+        "job_runs": [
+          {
+            "job_id": 143222177681,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223445965,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446033,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446036,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446041,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446049,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446055,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446061,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446065,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446096,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446119,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446156,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446169,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446231,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 143223446403,
+            "duration_ms": 0
+          }
+        ]
+      }
+    }
+  }
+}

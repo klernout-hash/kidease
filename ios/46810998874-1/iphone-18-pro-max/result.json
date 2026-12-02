@@ -1,0 +1,1083 @@
+{
+  "profile": "iphone-18-pro-max",
+  "label": "iPhone 18 Pro Max",
+  "startedAt": "2026-12-02T04:43:42.428Z",
+  "device": {
+    "type": "iPhone 17 Pro Max",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": false,
+    "udid": "188F1646-67BF-4E97-B3C6-79DD280E7B61",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {
+        "guest": {
+          "desk": "guest",
+          "screens": [
+            {
+              "path": "/",
+              "slug": "home",
+              "screenshot": "iphone-18-pro-max/en/guest/home.jpg",
+              "error": "page did not load (no harness hello)",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "page did not load (no harness hello)"
+                }
+              ]
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "slug": "search-q-winnipeg",
+              "screenshot": "iphone-18-pro-max/en/guest/search-q-winnipeg.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "slug": "daycare-e2e-qa-centre",
+              "screenshot": "iphone-18-pro-max/en/guest/daycare-e2e-qa-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/login",
+              "slug": "login",
+              "screenshot": "iphone-18-pro-max/en/guest/login.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/help",
+              "slug": "help",
+              "screenshot": "iphone-18-pro-max/en/guest/help.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/guest/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        },
+        "parent": {
+          "desk": "parent",
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "slug": "parent-tab-explore",
+              "screenshot": "iphone-18-pro-max/en/parent/parent-tab-explore.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=saved",
+              "slug": "parent-tab-saved",
+              "screenshot": "iphone-18-pro-max/en/parent/parent-tab-saved.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=care",
+              "slug": "parent-tab-care",
+              "screenshot": "iphone-18-pro-max/en/parent/parent-tab-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=children",
+              "slug": "parent-tab-children",
+              "screenshot": "iphone-18-pro-max/en/parent/parent-tab-children.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=family",
+              "slug": "inbox-view-family",
+              "screenshot": "iphone-18-pro-max/en/parent/inbox-view-family.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/parent/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        },
+        "daycare": {
+          "desk": "daycare",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "iphone-18-pro-max/en/daycare/provider-desk-today.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "iphone-18-pro-max/en/daycare/inbox-view-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=listings",
+              "slug": "provider-desk-listings",
+              "screenshot": "iphone-18-pro-max/en/daycare/provider-desk-listings.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "slug": "provider-desk-calendar",
+              "screenshot": "iphone-18-pro-max/en/daycare/provider-desk-calendar.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "iphone-18-pro-max/en/daycare/provider-desk-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/daycare/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        },
+        "staff": {
+          "desk": "staff",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "iphone-18-pro-max/en/staff/provider-desk-today.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "iphone-18-pro-max/en/staff/provider-desk-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "iphone-18-pro-max/en/staff/inbox-view-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=shift",
+              "slug": "provider-desk-shift",
+              "screenshot": "iphone-18-pro-max/en/staff/provider-desk-shift.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/staff/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        },
+        "admin": {
+          "desk": "admin",
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "slug": "admin-tab-queue",
+              "screenshot": "iphone-18-pro-max/en/admin/admin-tab-queue.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "slug": "admin-tab-daycares",
+              "screenshot": "iphone-18-pro-max/en/admin/admin-tab-daycares.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=people",
+              "slug": "admin-tab-people",
+              "screenshot": "iphone-18-pro-max/en/admin/admin-tab-people.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/support",
+              "slug": "support",
+              "screenshot": "iphone-18-pro-max/en/admin/support.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/admin/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        },
+        "government": {
+          "desk": "government",
+          "screens": [
+            {
+              "path": "/gov",
+              "slug": "gov",
+              "screenshot": "iphone-18-pro-max/en/government/gov.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/centres",
+              "slug": "gov-centres",
+              "screenshot": "iphone-18-pro-max/en/government/gov-centres.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/incidents",
+              "slug": "gov-incidents",
+              "screenshot": "iphone-18-pro-max/en/government/gov-incidents.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/reports",
+              "slug": "gov-reports",
+              "screenshot": "iphone-18-pro-max/en/government/gov-reports.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/settings",
+              "slug": "gov-settings",
+              "screenshot": "iphone-18-pro-max/en/government/gov-settings.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/en/government/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": {
+            "skipped": true,
+            "detail": "keyboard check failed: harness nav timed out"
+          },
+          "session": ""
+        }
+      }
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {
+        "guest": {
+          "desk": "guest",
+          "screens": [
+            {
+              "path": "/",
+              "slug": "home",
+              "screenshot": "iphone-18-pro-max/fr/guest/home.jpg",
+              "error": "page did not load (no harness hello)",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "page did not load (no harness hello)"
+                }
+              ]
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "slug": "search-q-winnipeg",
+              "screenshot": "iphone-18-pro-max/fr/guest/search-q-winnipeg.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "slug": "daycare-e2e-qa-centre",
+              "screenshot": "iphone-18-pro-max/fr/guest/daycare-e2e-qa-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/login",
+              "slug": "login",
+              "screenshot": "iphone-18-pro-max/fr/guest/login.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/help",
+              "slug": "help",
+              "screenshot": "iphone-18-pro-max/fr/guest/help.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/fr/guest/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": ""
+        },
+        "parent": {
+          "desk": "parent",
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "slug": "parent-tab-explore",
+              "screenshot": "iphone-18-pro-max/fr/parent/parent-tab-explore.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=saved",
+              "slug": "parent-tab-saved",
+              "screenshot": "iphone-18-pro-max/fr/parent/parent-tab-saved.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=care",
+              "slug": "parent-tab-care",
+              "screenshot": "iphone-18-pro-max/fr/parent/parent-tab-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=children",
+              "slug": "parent-tab-children",
+              "screenshot": "iphone-18-pro-max/fr/parent/parent-tab-children.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=family",
+              "slug": "inbox-view-family",
+              "screenshot": "iphone-18-pro-max/fr/parent/inbox-view-family.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-18-pro-max/fr/parent/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "daycare": {
+          "desk": "daycare",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "iphone-18-pro-max/fr/daycare/provider-desk-today.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "iphone-18-pro-max/fr/daycare/inbox-view-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=listings",
+              "slug": "provider-desk-listings",
+              "screenshot": "iphone-18-pro-max/fr/daycare/provider-desk-listings.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "slug": "provider-desk-calendar",
+              "screenshot": "iphone-18-pro-max/fr/daycare/provider-desk-calendar.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "iphone-18-pro-max/fr/daycare/provider-desk-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#f6f8fd",
+                "ratio": 1
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            },
+            {
+              "kind": "budget",
+              "detail": "time budget reached before /menu"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "staff": {
+          "desk": "staff",
+          "screens": [],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            },
+            {
+              "kind": "budget",
+              "detail": "time budget reached before /provider?desk=today"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "admin": {
+          "desk": "admin",
+          "screens": [],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            },
+            {
+              "kind": "budget",
+              "detail": "time budget reached before /admin?tab=queue"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "government": {
+          "desk": "government",
+          "screens": [],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            },
+            {
+              "kind": "budget",
+              "detail": "time budget reached before /gov"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        }
+      }
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T05:24:23.110Z"
+}

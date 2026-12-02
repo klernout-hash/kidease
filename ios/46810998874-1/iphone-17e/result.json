@@ -1,0 +1,1456 @@
+{
+  "profile": "iphone-17e",
+  "label": "iPhone 17e",
+  "startedAt": "2026-12-02T04:55:49.632Z",
+  "device": {
+    "type": "iPhone 17e",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "90C10DF1-7CC0-44C7-B4B9-A5FA9DC36540",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {
+        "guest": {
+          "desk": "guest",
+          "screens": [
+            {
+              "path": "/",
+              "slug": "home",
+              "screenshot": "iphone-17e/fr/guest/home.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/fr?ke_asset=1796187798773",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [
+                  "span.block.truncate \"Trouvez des garderies autorisé\" shows 227/242px"
+                ],
+                "lowContrast": [
+                  "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))",
+                  "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                ],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Trouvez une garderie près de c\" 357x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 1416,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "truncated-label",
+                  "detail": "span.block.truncate \"Trouvez des garderies autorisé\" shows 227/242px"
+                },
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Trouvez une garderie près de c\" 357x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                }
+              ]
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "slug": "search-q-winnipeg",
+              "screenshot": "iphone-17e/fr/guest/search-q-winnipeg.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/fr/search?q=Winnipeg",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))",
+                  "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                ],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"‹Garderies à WinnipegPlaces ou\" 350x106 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 1382,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0)), span.pointer-events-none.absolute \"Permis · MB\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"‹Garderies à WinnipegPlaces ou\" 350x106 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                }
+              ]
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "slug": "daycare-e2e-qa-centre",
+              "screenshot": "iphone-17e/fr/guest/daycare-e2e-qa-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/fr/daycare/e2e-qa-centre",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.truncate \"Rechercher\" 1.16:1 (rgb(13, 20, 51) on rgb(1,0,0))",
+                  "p.min-w-10.px-1 \"1/1\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                ],
+                "blackBoxes": [
+                  "a.inline-flex.min-h-11 \"Retour à Explorer\" 105x44 bg oklab(1 0 0 / 0.95)",
+                  "div.ke-safe-x.fixed \"Demander une visiteDemander de\" 369x86 bg oklab(1 0 0 / 0.95)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 3413,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#cc6a61",
+                "fg": "#fefbfa",
+                "ratio": 3.51
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.truncate \"Rechercher\" 1.16:1 (rgb(13, 20, 51) on rgb(1,0,0)), p.min-w-10.px-1 \"1/1\" 2.88:1 (rgb(75, 86, 117) on rgb(1,0,0))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "a.inline-flex.min-h-11 \"Retour à Explorer\" 105x44 bg oklab(1 0 0 / 0.95), div.ke-safe-x.fixed \"Demander une visiteDemander de\" 369x86 bg oklab(1 0 0 / 0.95)"
+                }
+              ]
+            },
+            {
+              "path": "/login",
+              "slug": "login",
+              "screenshot": "iphone-17e/fr/guest/login.jpg",
+              "spinnerMs": 565,
+              "audit": {
+                "url": "https://127.0.0.1:8443/fr/login",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 533,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/help",
+              "slug": "help",
+              "screenshot": "iphone-17e/fr/guest/help.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/fr/help",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 874,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/guest/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 354,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": ""
+        },
+        "parent": {
+          "desk": "parent",
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "slug": "parent-tab-explore",
+              "screenshot": "iphone-17e/fr/parent/parent-tab-explore.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/parent?tab=explore",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [
+                  "span.block.truncate \"Trouvez des garderies autorisé\" shows 196/209px"
+                ],
+                "lowContrast": [],
+                "blackBoxes": [
+                  "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Trouvez une garderie près de c\" 326x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 1441,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "truncated-label",
+                  "detail": "span.block.truncate \"Trouvez des garderies autorisé\" shows 196/209px"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "div.sticky.top-[var(--ke-header-h,3.5rem)] \"Trouvez une garderie près de c\" 326x78 bg color(srgb 0.964706 0.972549 0.992157 / 0.94)"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=saved",
+              "slug": "parent-tab-saved",
+              "screenshot": "iphone-17e/fr/parent/parent-tab-saved.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/parent?tab=saved",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 1024,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/parent?tab=care",
+              "slug": "parent-tab-care",
+              "screenshot": "iphone-17e/fr/parent/parent-tab-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/parent?tab=care",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 2103,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/parent?tab=children",
+              "slug": "parent-tab-children",
+              "screenshot": "iphone-17e/fr/parent/parent-tab-children.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/parent?tab=children",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 543,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=family",
+              "slug": "inbox-view-family",
+              "screenshot": "iphone-17e/fr/parent/inbox-view-family.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/inbox?view=family",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 461,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/parent/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 675,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": "e2e-parent@kidease.test"
+        },
+        "daycare": {
+          "desk": "daycare",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "iphone-17e/fr/daycare/provider-desk-today.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=today",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 2131,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "iphone-17e/fr/daycare/inbox-view-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/inbox?view=centre",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 360,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=listings",
+              "slug": "provider-desk-listings",
+              "screenshot": "iphone-17e/fr/daycare/provider-desk-listings.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=listings",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 22641,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "slug": "provider-desk-calendar",
+              "screenshot": "iphone-17e/fr/daycare/provider-desk-calendar.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=calendar",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 331,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "iphone-17e/fr/daycare/provider-desk-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=care",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 3027,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/daycare/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 736,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": "e2e-provider@kidease.test"
+        },
+        "staff": {
+          "desk": "staff",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "iphone-17e/fr/staff/provider-desk-today.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=today",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 593,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "iphone-17e/fr/staff/provider-desk-care.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=care",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 3024,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "iphone-17e/fr/staff/inbox-view-centre.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/inbox?view=centre",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 499,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/provider?desk=shift",
+              "slug": "provider-desk-shift",
+              "screenshot": "iphone-17e/fr/staff/provider-desk-shift.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/provider?desk=shift",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 172,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/staff/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 589,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": "e2e-staff@kidease.test"
+        },
+        "admin": {
+          "desk": "admin",
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "slug": "admin-tab-queue",
+              "screenshot": "iphone-17e/fr/admin/admin-tab-queue.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/app-admin-unavailable",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 284,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "slug": "admin-tab-daycares",
+              "screenshot": "iphone-17e/fr/admin/admin-tab-daycares.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/app-admin-unavailable",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 284,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=people",
+              "slug": "admin-tab-people",
+              "screenshot": "iphone-17e/fr/admin/admin-tab-people.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/app-admin-unavailable",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [
+                  "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                ],
+                "blackBoxes": [
+                  "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                ],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 284,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fe",
+                "fg": "#000000",
+                "ratio": 19.78
+              },
+              "issues": [
+                {
+                  "kind": "low-contrast",
+                  "detail": "span.max-w-full.font-sans \"KidEase\" 1.98:1 (rgb(26, 55, 144) on rgb(0.964706,0.972549,0.992157))"
+                },
+                {
+                  "kind": "black-box",
+                  "detail": "header.ke-site-header.sticky \"KidEaseLangueEnglishFrançais普通\" 390x143 bg color(srgb 0.964706 0.972549 0.992157 / 0.86)"
+                }
+              ]
+            },
+            {
+              "path": "/support",
+              "slug": "support",
+              "screenshot": "iphone-17e/fr/admin/support.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/support",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 488,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/admin/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 607,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": "kyle@kidease.ca"
+        },
+        "government": {
+          "desk": "government",
+          "screens": [
+            {
+              "path": "/gov",
+              "slug": "gov",
+              "screenshot": "iphone-17e/fr/government/gov.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/gov",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 184,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/centres",
+              "slug": "gov-centres",
+              "screenshot": "iphone-17e/fr/government/gov-centres.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/gov/centres",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 184,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/incidents",
+              "slug": "gov-incidents",
+              "screenshot": "iphone-17e/fr/government/gov-incidents.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/gov/incidents",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 184,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/reports",
+              "slug": "gov-reports",
+              "screenshot": "iphone-17e/fr/government/gov-reports.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/gov/reports",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 184,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/gov/settings",
+              "slug": "gov-settings",
+              "screenshot": "iphone-17e/fr/government/gov-settings.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/gov/settings",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 184,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "iphone-17e/fr/government/menu.jpg",
+              "spinnerMs": null,
+              "audit": {
+                "url": "https://127.0.0.1:8443/menu",
+                "lang": "fr-CA",
+                "dir": "ltr",
+                "prefersDark": false,
+                "theme": "light",
+                "pageBg": "rgb(246,248,253)",
+                "vw": 390,
+                "vh": 844,
+                "dpr": 3,
+                "rootFontPx": 14,
+                "overflowPx": 0,
+                "overflowers": [],
+                "clippedText": [],
+                "truncatedText": [],
+                "lowContrast": [],
+                "blackBoxes": [],
+                "safeTop": 47,
+                "safeBottom": 34,
+                "textLength": 660,
+                "errorText": "",
+                "native": true,
+                "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KidEaseNative"
+              },
+              "consoleErrors": [],
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": "e2e-government@kidease.test"
+        }
+      }
+    },
+    "en-xxxl": {
+      "pass": {
+        "id": "en-xxxl",
+        "lang": "en",
+        "dark": false,
+        "xxxl": true
+      },
+      "desks": {},
+      "error": "launch failed: harness eval timed out"
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T05:09:56.075Z"
+}

@@ -1,0 +1,690 @@
+{
+  "profile": "ipad-pro-12-9",
+  "label": "iPad Pro 12.9\"",
+  "startedAt": "2026-12-02T04:59:17.746Z",
+  "device": {
+    "type": "iPad Pro (12.9-inch) (6th generation)",
+    "typeId": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+    "runtime": "iOS 26.5",
+    "runtimeId": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "exact": true,
+    "udid": "6CE679DD-29E2-4244-B503-318296E41F18",
+    "port": 8443,
+    "tapTool": "idb"
+  },
+  "passes": {
+    "en": {
+      "pass": {
+        "id": "en",
+        "lang": "en",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {},
+      "error": "launch failed: page did not load (no harness hello)"
+    },
+    "fr": {
+      "pass": {
+        "id": "fr",
+        "lang": "fr",
+        "dark": false,
+        "xxxl": false
+      },
+      "desks": {
+        "guest": {
+          "desk": "guest",
+          "screens": [
+            {
+              "path": "/",
+              "slug": "home",
+              "screenshot": "ipad-pro-12-9/fr/guest/home.jpg",
+              "error": "page did not load (no harness hello)",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "page did not load (no harness hello)"
+                }
+              ]
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "slug": "search-q-winnipeg",
+              "screenshot": "ipad-pro-12-9/fr/guest/search-q-winnipeg.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "slug": "daycare-e2e-qa-centre",
+              "screenshot": "ipad-pro-12-9/fr/guest/daycare-e2e-qa-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/login",
+              "slug": "login",
+              "screenshot": "ipad-pro-12-9/fr/guest/login.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/help",
+              "slug": "help",
+              "screenshot": "ipad-pro-12-9/fr/guest/help.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/guest/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [],
+          "keyboard": null,
+          "session": ""
+        },
+        "parent": {
+          "desk": "parent",
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "slug": "parent-tab-explore",
+              "screenshot": "ipad-pro-12-9/fr/parent/parent-tab-explore.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=saved",
+              "slug": "parent-tab-saved",
+              "screenshot": "ipad-pro-12-9/fr/parent/parent-tab-saved.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=care",
+              "slug": "parent-tab-care",
+              "screenshot": "ipad-pro-12-9/fr/parent/parent-tab-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/parent?tab=children",
+              "slug": "parent-tab-children",
+              "screenshot": "ipad-pro-12-9/fr/parent/parent-tab-children.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=family",
+              "slug": "inbox-view-family",
+              "screenshot": "ipad-pro-12-9/fr/parent/inbox-view-family.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/parent/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "daycare": {
+          "desk": "daycare",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "ipad-pro-12-9/fr/daycare/provider-desk-today.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "ipad-pro-12-9/fr/daycare/inbox-view-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=listings",
+              "slug": "provider-desk-listings",
+              "screenshot": "ipad-pro-12-9/fr/daycare/provider-desk-listings.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "slug": "provider-desk-calendar",
+              "screenshot": "ipad-pro-12-9/fr/daycare/provider-desk-calendar.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "ipad-pro-12-9/fr/daycare/provider-desk-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/daycare/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "staff": {
+          "desk": "staff",
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "slug": "provider-desk-today",
+              "screenshot": "ipad-pro-12-9/fr/staff/provider-desk-today.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=care",
+              "slug": "provider-desk-care",
+              "screenshot": "ipad-pro-12-9/fr/staff/provider-desk-care.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/inbox?view=centre",
+              "slug": "inbox-view-centre",
+              "screenshot": "ipad-pro-12-9/fr/staff/inbox-view-centre.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/provider?desk=shift",
+              "slug": "provider-desk-shift",
+              "screenshot": "ipad-pro-12-9/fr/staff/provider-desk-shift.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/staff/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "admin": {
+          "desk": "admin",
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "slug": "admin-tab-queue",
+              "screenshot": "ipad-pro-12-9/fr/admin/admin-tab-queue.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "slug": "admin-tab-daycares",
+              "screenshot": "ipad-pro-12-9/fr/admin/admin-tab-daycares.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/admin?tab=people",
+              "slug": "admin-tab-people",
+              "screenshot": "ipad-pro-12-9/fr/admin/admin-tab-people.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/support",
+              "slug": "support",
+              "screenshot": "ipad-pro-12-9/fr/admin/support.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/admin/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        },
+        "government": {
+          "desk": "government",
+          "screens": [
+            {
+              "path": "/gov",
+              "slug": "gov",
+              "screenshot": "ipad-pro-12-9/fr/government/gov.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/centres",
+              "slug": "gov-centres",
+              "screenshot": "ipad-pro-12-9/fr/government/gov-centres.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/incidents",
+              "slug": "gov-incidents",
+              "screenshot": "ipad-pro-12-9/fr/government/gov-incidents.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/reports",
+              "slug": "gov-reports",
+              "screenshot": "ipad-pro-12-9/fr/government/gov-reports.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/gov/settings",
+              "slug": "gov-settings",
+              "screenshot": "ipad-pro-12-9/fr/government/gov-settings.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            },
+            {
+              "path": "/menu",
+              "slug": "menu",
+              "screenshot": "ipad-pro-12-9/fr/government/menu.jpg",
+              "error": "harness nav timed out",
+              "statusBar": {
+                "bg": "#f6f8fd",
+                "fg": "#000000",
+                "ratio": 19.76
+              },
+              "issues": [
+                {
+                  "kind": "load",
+                  "detail": "harness nav timed out"
+                }
+              ]
+            }
+          ],
+          "issues": [
+            {
+              "kind": "seed",
+              "detail": "harness eval timed out"
+            }
+          ],
+          "keyboard": null,
+          "session": ""
+        }
+      }
+    }
+  },
+  "notes": [],
+  "finishedAt": "2026-12-02T05:30:22.882Z"
+}
