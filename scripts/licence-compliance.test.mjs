@@ -138,6 +138,13 @@ test("the public site drops a lapsed listing: search, counts, sitemap and the li
   assert.ok(PUBLIC_LISTING_SQL.includes(`and not ${LICENCE_OFF_LIVE_SQL}`));
   // A lapsed database row must not be served from the bundled catalogue either.
   assert.ok(SUPPRESSED_CATALOG_SQL.includes(`or ${LICENCE_OFF_LIVE_SQL}`));
+  // The listing page reads one row from the database: that row must carry the date, or the page cannot hide it.
+  const neon = read("src/lib/server/catalog-neon.ts");
+  const detail = neon.slice(neon.indexOf("export const CATALOG_SELECT"), neon.indexOf("export const CATALOG_LIST_SELECT"));
+  assert.match(detail, /license_status, license_expiry::text as license_expiry,/);
+  assert.match(neon, /\.\.\.\(row\.license_expiry \? \{ licenseExpiry: String\(row\.license_expiry\)\.slice\(0, 10\) \} : \{\}\),/);
+  const page = read("src/lib/server/daycares.ts");
+  assert.ok((page.match(/if \(hideListingFromPublicPage\(found, \{ admin: adminView, testAccount \}\)\) return null;/g) || []).length >= 2);
   // The row mapper carries the two columns, including a Date from the driver.
   const mapped = listingVisibilityInputFromDb({ ...base, license_status: "matched", license_expiry: new Date("2020-01-01T00:00:00Z") });
   assert.deepEqual([mapped.licenseStatus, mapped.licenseExpiry], ["matched", "2020-01-01"]);

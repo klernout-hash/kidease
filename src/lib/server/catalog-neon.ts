@@ -71,6 +71,8 @@ export type CatalogDbRow = {
   review_count: number | null;
   license_number: string | null;
   license_status?: string | null;
+  /** Detail rows only (CATALOG_SELECT). The listing page uses it to hide a lapsed licence. */
+  license_expiry?: string | Date | null;
   registry_match_state?: string | null;
   license_verification_source?: string | null;
   languages: string | null;
@@ -103,7 +105,7 @@ address, city, province, postal_code, lat, lng, phone, hours, hours_fr,
 age_min_months, age_max_months, ages_confirmed, ages_source, ages_source_url, infant_monthly, toddler_monthly,
 preschool_monthly, part_time_monthly, fee_program, fact_source, fee_confidence, spots_infant, spots_toddler,
 spots_preschool, waitlist, rating_x10, review_count, license_number,
-license_status, registry_match_state, license_verification_source,
+license_status, license_expiry::text as license_expiry, registry_match_state, license_verification_source,
 languages, staff_languages, cultural_programs, cultural_team_note,
 amenities, photos, claimed_at, founding_member, claim_status, listing_active, staff_screening_attested, screening_on_file, visibility, is_test, is_demo,
 google_place_id, contact_email, website, merged_into, import_fault,
@@ -399,6 +401,8 @@ export function catalogRowToListing(row: CatalogDbRow): CatalogDaycare {
     reviewCount: Number(row.review_count) || 0,
     licenseNumber: row.license_number || row.id,
     licenseStatus: normalizeLicenseStatus(row.license_status),
+    // Left out when there is no date, so list cards do not grow.
+    ...(row.license_expiry ? { licenseExpiry: String(row.license_expiry).slice(0, 10) } : {}),
     registryMatchState: normalizeMatchState(row.registry_match_state),
     licenseVerificationSource: row.license_verification_source || null,
     languages: row.languages || "en",
