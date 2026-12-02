@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -959,7 +959,7 @@ test("Canada regression: every Canadian answer is the same with India off or on"
   assert.deepEqual(deniedCapabilities("CA"), []);
 });
 
-test("Canada regression: only the server guard and India's own files import the market modules, and no route came with them", () => {
+test("Canada regression: only the server guard and India's own files import the market modules, and the only routes are the three India screens", () => {
   const dir = join(root, "src/lib/jurisdictions");
   const importers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith(dir))
@@ -973,7 +973,10 @@ test("Canada regression: only the server guard and India's own files import the 
   assert.deepEqual(importers.sort(), [
     "src/lib/india/copy.ts",
     "src/lib/india/format.ts",
+    "src/lib/india/surface.ts",
+    "src/lib/server/india-fixture.server.ts",
     "src/lib/server/india-store.ts",
+    "src/lib/server/india.ts",
     "src/lib/server/market-guard.server.ts",
   ]);
   // The guard is loaded from exactly two places, both on the server.
@@ -982,7 +985,13 @@ test("Canada regression: only the server guard and India's own files import the 
     .filter((file) => /(from|import\()\s*["'][^"']*market-guard\.server/.test(readFileSync(file, "utf8")))
     .map((file) => relative(root, file).replaceAll("\\", "/"))
     .sort();
-  assert.deepEqual(guardUsers, ["src/lib/auth/middleware.ts", "src/start.ts"]);
+  // The two Canadian hooks, plus India's own server functions and its loopback fixture.
+  assert.deepEqual(guardUsers, [
+    "src/lib/auth/middleware.ts",
+    "src/lib/server/india-fixture.server.ts",
+    "src/lib/server/india.ts",
+    "src/start.ts",
+  ]);
 
   const flagUsers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && readFileSync(file, "utf8").includes(FLAG))
@@ -996,12 +1005,14 @@ test("Canada regression: only the server guard and India's own files import the 
     "src/lib/jurisdictions/types.ts",
   ]);
 
-  assert.equal(existsSync(join(root, "src/routes/in.tsx")), false);
-  assert.equal(
-    readdirSync(join(root, "src/routes")).some(
-      (name) => /^in[._]/.test(name) || name.startsWith("legal."),
-    ),
-    false,
+  // Relaxed on purpose when the India screens were added: exactly these three
+  // route files, each the normal 404 while the switch is closed
+  // (scripts/india-screens.test.mjs). Still no legal page.
+  assert.deepEqual(
+    readdirSync(join(root, "src/routes"))
+      .filter((name) => /^in(_?\.)/.test(name) || name.startsWith("legal."))
+      .sort(),
+    ["in.tsx", "in_.centres.$centreId.tsx", "in_.tours.tsx"],
   );
   // One market migration, India's own tables. It is additive and applied by
   // hand; scripts/india-rules.test.mjs and scripts/india-tables.test.mjs pin it.

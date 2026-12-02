@@ -485,6 +485,27 @@
   }
 }
 
+/*
+ * India screens. The page language sits on the India container, not on <html>,
+ * so the Kannada rules above are repeated for that container only. Nothing
+ * outside .ke-in is affected.
+ */
+@layer base {
+  .ke-in:lang(kn) {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Kannada", "Kannada Sangam MN", "Nirmala UI", "Tunga", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+    font-family: var(--font-sans);
+  }
+  .ke-in:lang(kn),
+  .ke-in:lang(kn) :is(h1, h2, h3, h4) {
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  .ke-in:lang(kn) :is(h1, h2, h3, h4) {
+    line-height: 1.4;
+  }
+}
+
 /* Keep the shared Button's touch floor when a caller supplies a smaller rem
    minimum. This unlayered component rule wins over layered size utilities;
    explicit larger heights and the existing size variants still grow. */

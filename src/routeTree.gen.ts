@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as InRouteImport } from './routes/in'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -151,6 +152,8 @@ import { Route as ApiTourHoldsRouteImport } from './routes/api/tour-holds'
 import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
 import { Route as BackgroundChecksCodeRouteImport } from './routes/background-checks.$code'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
+import { Route as InToursRouteImport } from './routes/in_.tours'
+import { Route as InCentresCentreIdRouteImport } from './routes/in_.centres.$centreId'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as CallConversationIdRouteImport } from './routes/call.$conversationId'
@@ -398,6 +401,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InRoute = InRouteImport.update({
+  id: '/in',
+  path: '/in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccessibilityRoute = AccessibilityRouteImport.update({
@@ -1099,6 +1107,16 @@ const BackgroundChecksCodeRoute = BackgroundChecksCodeRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog_/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InToursRoute = InToursRouteImport.update({
+  id: '/in_/tours',
+  path: '/in/tours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InCentresCentreIdRoute = InCentresCentreIdRouteImport.update({
+  id: '/in_/centres/$centreId',
+  path: '/in/centres/$centreId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookSlugRoute = BookSlugRouteImport.update({
@@ -2300,6 +2318,7 @@ const ApiV1CentreLeadsIdNotesRoute = ApiV1CentreLeadsIdNotesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -2440,6 +2459,8 @@ export interface FileRoutesByFullPath {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/in/tours': typeof InToursRoute
+  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -2682,6 +2703,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -2820,6 +2842,8 @@ export interface FileRoutesByTo {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/in/tours': typeof InToursRoute
+  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -3063,6 +3087,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -3203,6 +3228,8 @@ export interface FileRoutesById {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog_/$slug': typeof BlogSlugRoute
+  '/in_/tours': typeof InToursRoute
+  '/in_/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -3447,6 +3474,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -3587,6 +3615,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog/$slug'
+    | '/in/tours'
+    | '/in/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -3829,6 +3859,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -3967,6 +3998,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog/$slug'
+    | '/in/tours'
+    | '/in/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -4209,6 +4242,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -4349,6 +4383,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog_/$slug'
+    | '/in_/tours'
+    | '/in_/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -4592,6 +4628,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  InRoute: typeof InRoute
   AccessibilityRoute: typeof AccessibilityRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -4727,6 +4764,8 @@ export interface RootRouteChildren {
   ApiTourHoldsRoute: typeof ApiTourHoldsRoute
   ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  InToursRoute: typeof InToursRoute
+  InCentresCentreIdRoute: typeof InCentresCentreIdRoute
   BookSlugRoute: typeof BookSlugRoute
   CSlugRoute: typeof CSlugRoute
   CallConversationIdRoute: typeof CallConversationIdRoute
@@ -4848,6 +4887,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in': {
+      id: '/in'
+      path: '/in'
+      fullPath: '/in'
+      preLoaderRoute: typeof InRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accessibility': {
@@ -5828,6 +5874,20 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in_/tours': {
+      id: '/in_/tours'
+      path: '/in/tours'
+      fullPath: '/in/tours'
+      preLoaderRoute: typeof InToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in_/centres/$centreId': {
+      id: '/in_/centres/$centreId'
+      path: '/in/centres/$centreId'
+      fullPath: '/in/centres/$centreId'
+      preLoaderRoute: typeof InCentresCentreIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book/$slug': {
@@ -7972,6 +8032,7 @@ const ApiV1CentreLeadsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  InRoute: InRoute,
   AccessibilityRoute: AccessibilityRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -8107,6 +8168,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTourHoldsRoute: ApiTourHoldsRoute,
   ApiUnsubscribeRoute: ApiUnsubscribeRoute,
   BlogSlugRoute: BlogSlugRoute,
+  InToursRoute: InToursRoute,
+  InCentresCentreIdRoute: InCentresCentreIdRoute,
   BookSlugRoute: BookSlugRoute,
   CSlugRoute: CSlugRoute,
   CallConversationIdRoute: CallConversationIdRoute,

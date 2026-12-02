@@ -3,8 +3,8 @@
 KidEase is one app. A market is a country KidEase serves. Canada is live.
 India is a closed draft behind `FEATURE_JURISDICTION_IN` (default **off**).
 
-So far this is the registry, the rules, the server guard and India's own
-tables. There is no page, no route and no legal text. With India off the guard
+So far this is the registry, the rules, the server guard, India's own tables,
+its words and three screens under `/in`. There is no legal text. With India off the guard
 returns at its first line, so nothing changes for Canada.
 
 Code: `src/lib/jurisdictions/`, `src/lib/india/`,
@@ -222,12 +222,58 @@ Kannada uses the platform's standard Kannada pattern), phone numbers
   owner's and counsel's to write.
 - Hindi and other languages come later, by city demand, as the playbook says.
 
+## India screens
+
+Three routes, all the normal 404 while the India switch is closed:
+
+| Path                    | Screen                                                          |
+| ----------------------- | --------------------------------------------------------------- |
+| `/in`                   | Verified centres in the pilot city. Open to guests.             |
+| `/in/centres/:centreId` | One centre and the adult tour request form.                     |
+| `/in/tours`             | A parent's own requests, and a centre's requests and replies.   |
+
+- Server functions are in `src/lib/server/india.ts`. Each one asks the guard
+  first with surface `"IN"` and its own action. With India off the answer is
+  "not found" before any session or database read.
+- They do not use `authMiddleware`. That is the Canadian surface and refuses
+  an India account. A Canadian account on an India page is told it belongs to
+  Canada; an India account on a Canadian private function or API is refused.
+- Screens are in `src/components/india-screens.tsx`. They use India's words
+  only, their own plain header, and no Canadian menu, search or link (except
+  "Go to KidEase Canada" and sign-in). `?hl=kn` picks Kannada. It picks words
+  only.
+- The pilot is invitation-only. A guest can read the list. A tour request
+  needs a signed-in India account, and the adult box ticked on every request.
+  There is no India sign-up, no OTP, no SMS and no push.
+- On an India screen the root document does not mount the Canadian boots
+  (analytics, cookie banner, push registration, live chat, call listeners).
+  They stay off there until counsel has signed the India data map. The check
+  is `indiaScreenShown()`: true only when an India route matched and its
+  loader succeeded, so every Canadian page, and the 404 at `/in` while India
+  is off, is drawn exactly as before.
+- Fake data: `/api/e2e-seed` (loopback only, never on a deployment) can make a
+  fake India parent or centre owner and two centres marked `is_synthetic`.
+  `scripts/india-two-market.browser.mjs` uses it to prove both sides of a tour
+  request and that the two markets stay apart. CI runs it in one e2e shard and
+  keeps screenshots at 390 and 1280 wide.
+
+Known gap, found by the browser proof: on a loopback dev server the
+request-level block in front of the private HTTP APIs (the existing government
+check and the market check in `src/start.ts`) was not seen to answer before the
+endpoint did. Server functions do refuse an account from the other market
+(proven in the same run), and each private HTTP endpoint keeps its own sign-in
+and ownership checks, so no record crosses markets. The request-level block
+needs its own investigation before it is relied on.
+
+Still open before any real person uses these screens: a way in for invited
+accounts that does not pass through the Canadian sign-in pages, account
+deletion calling `deleteIndiaAccountData()`, the notice and support pages, and
+native review of the Kannada.
+
 ## Not in this change
 
-- Any page or route (`/in`) or sign-up step.
+- India sign-up. Pilot accounts are invited.
 - The admin control that writes a pause row, and the staging panel.
-- India's own server functions. They will name their surface (`"IN"`) and
-  their action, and call the same guard.
 - Legal pages. Counsel supplies that text.
 
 ## Add a market

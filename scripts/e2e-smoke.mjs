@@ -2473,6 +2473,15 @@ try {
     note: seedBody.slice(0, 80),
     status: seedResp?.status() ?? 0,
   });
+  // India switch closed (every deployment today): the India paths are the normal 404.
+  for (const indiaPath of ["/in", "/in/tours", "/in/centres/syn-blr-a", "/in?hl=kn"]) {
+    const indiaResp = await page.request.get(new URL(indiaPath, base).href).catch(() => null);
+    const indiaBody = (await indiaResp?.text().catch(() => "")) || "";
+    record(`india-closed-404:${indiaPath}`, (indiaResp?.status() ?? 0) === 404 && !/data-market="IN"|india-shell/.test(indiaBody), {
+      note: indiaBody.slice(0, 80),
+      status: indiaResp?.status() ?? 0,
+    });
+  }
   await page.goto(new URL("/search", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   const searchUrl = page.url();
   const searchText = await page.locator("body").innerText().catch(() => "");
