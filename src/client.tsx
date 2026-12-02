@@ -8,6 +8,7 @@ import { StartClient } from "@tanstack/react-start/client";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { installServerFnFetchGate } from "./lib/server-fn-client";
+import { dropInjectedHeadScripts } from "./lib/hydration-prep";
 import { ensureFrenchCopy } from "./lib/copy-runtime";
 import { localeFromSearch, readLocaleCookie } from "./lib/locale-geo";
 import { afterBrowserInstrumentation } from "./lib/sentry-browser-start";
@@ -19,16 +20,22 @@ function paint() {
   // public: the inline old-WebView guard (src/lib/old-webview-guard.ts) set
   // this. React must not hydrate: it would throw and clear its update screen.
   if ((window as Window & { __keOldEngine?: boolean }).__keOldEngine) return;
-  // DIAGNOSTIC (not for merge): the document's head and body shape just before hydration.
-  const shape = (el: Element | null) =>
-    Array.from(el?.children ?? [])
-      .map((e) => {
-        const tag = e.tagName.toLowerCase();
-        const mark = e.getAttribute("src") || e.getAttribute("href") || e.getAttribute("name") || e.getAttribute("property") || e.id || e.getAttribute("type") || "";
-        return mark ? `${tag}[${mark.slice(0, 40)}]` : tag;
-      })
-      .join(" ");
-  console.error(`[ke-shape] ${window.location.pathname} HEAD ${shape(document.head)} || BODY ${shape(document.body).slice(0, 400)} || HTMLKIDS ${shape(document.documentElement)}`);
+  // Before React reads the document: see lib/hydration-prep (React #418 on WebView 91).
+  dropInjectedHeadScripts(document);
+  // DIAGNOSTIC (not for merge): every head child with its attributes, before and after.
+  const dump = (label: string) => {
+    const parts = Array.from(document.head.children).map((e, i) => {
+      const attrs = Array.from(e.attributes)
+        .map((a) => `${a.name}=${a.value.slice(0, 28)}`)
+        .join(",");
+      const react = Object.keys(e).filter((k) => k.startsWith("__react")).map((k) => k.slice(2, 12)).join("+");
+      return `${i}:${e.tagName.toLowerCase()}{${attrs}}${react ? `<${react}>` : ""}`;
+    });
+    const only = parts.filter((p) => /:(script|style)\{/.test(p) || /stylesheet|preload|modulepreload/.test(p));
+    console.error(`[ke-dump ${label}] ${window.location.pathname} n=${parts.length} ${only.join(" ")}`.slice(0, 3600));
+  };
+  dump("before");
+  let dumped = false;
   startTransition(() => {
     hydrateRoot(
       document,
@@ -36,13 +43,17 @@ function paint() {
         <StartClient />
       </StrictMode>,
       {
-        // React #418 on Android 12 / WebView 91 only: say where. The component
-        // stack (minified names, but the shape) shows in logcat and the console.
+        // A hydration mismatch should never happen: say where. console.error, not
+        // warn, because device logs and the emulator report keep errors only.
         onRecoverableError(error, info) {
           console.error(error);
-          const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 24).join(" < ");
-          // console.error, not warn: the device logs and the emulator report keep errors only.
+          const stack = (info?.componentStack || "").split("\n").filter(Boolean).slice(0, 12).join(" < ");
           console.error(`[ke-hydration] ${window.location.pathname} ${stack || "(no component stack)"}`);
+          if (!dumped) {
+            dumped = true;
+            dump("after-error");
+            console.error(`[ke-ua] ${navigator.userAgent} msg=${String((error as Error)?.message || "").slice(0, 200)}`);
+          }
         },
       },
     );
