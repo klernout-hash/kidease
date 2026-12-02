@@ -140,6 +140,62 @@ export function inboxStatusLine(input: {
   return null;
 }
 
+export type ThreadStatusKey = InboxStatusKey | "inboxTourConfirmedBanner" | "tourDeclined";
+
+/**
+ * The one quiet line at the top of a thread: where the request stands, and
+ * the visit time when exactly one time is on record. Several offered times
+ * are not a confirmed time, so none is shown. Null when the record has no
+ * state this line can name (the caller keeps its own badge for those).
+ */
+export function threadStatusSummary(input: {
+  status?: string | null;
+  tourStatus?: string | null;
+  preferredTimes?: ReadonlyArray<{ date: string; time: string }> | null;
+}): { key: ThreadStatusKey; dot: "ok" | "wait" | "closed"; tour: boolean; slot: { date: string; time: string } | null } | null {
+  const line = inboxStatusLine(input);
+  const tourStatus = String(input.tourStatus || "").toLowerCase();
+  if (!line) {
+    return tourStatus === "declined" ? { key: "tourDeclined", dot: "closed", tour: true, slot: null } : null;
+  }
+  const tour = line.key === "inboxStatusTourBooked" || line.key === "inboxStatusTourRequested";
+  const times = input.preferredTimes ?? [];
+  const only = times.length === 1 ? times[0] : undefined;
+  const slot = tour && only && only.date && only.time ? { date: only.date, time: only.time } : null;
+  const key: ThreadStatusKey = line.key === "inboxStatusTourBooked" && tourStatus === "accepted" ? "inboxTourConfirmedBanner" : line.key;
+  return { key, dot: line.dot, tour, slot };
+}
+
+/**
+ * "Dec 3, 10:00 a.m." for the status line: short enough to sit on one row of a
+ * phone. The year shows only when it is not this year. Wall time as stored.
+ */
+export function threadSlotLabel(slot: { date: string; time: string }, locale = "en", now = new Date()): string {
+  const raw = `${slot.date} ${slot.time}`.trim();
+  // Only a real calendar date and clock time is formatted; anything else is shown as stored.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(slot.date) || !/^\d{1,2}:\d{2}$/.test(slot.time)) return raw;
+  const d = new Date(`${slot.date}T${slot.time.padStart(5, "0")}:00`);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleString(intlLocale(locale), {
+    month: "short",
+    day: "numeric",
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" as const }),
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * A request note as it was stored can carry empty brackets ("for Leo ().") or a
+ * raw pipe between facts. Show it clean; the stored row is left alone.
+ */
+export function systemNoteText(body: string): string {
+  return String(body || "")
+    .replace(/[ \t]*\(\s*\)/g, "")
+    .replace(/[ \t]*\|[ \t]*/g, " · ")
+    .trim();
+}
+
 /** A message or enquiry is not a confirmed spot. Enrolled only when the record says so. */
 export function inboxRelationshipKey(input: {
   status?: string | null;
