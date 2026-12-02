@@ -44,7 +44,8 @@ const virtual = {
     export const deleteFamilyDocObject = key => globalThis.${stateKey}.remove(key);
     export const presignR2Get = (key, ttl) => globalThis.${stateKey}.sign(key, ttl);
   `,
-  centreAccess: stripTypeScriptTypes(membershipSource),
+  centreAccess: `${stripTypeScriptTypes(membershipSource)}
+    export { centreAreaGrantSql } from "@/lib/staff-permissions";`,
 };
 const mockFiles = new Map([
   ["src/lib/db.ts", "db"],
@@ -85,7 +86,9 @@ const { attachCurriculumPhoto, viewCurriculumPhoto } = await import("../src/lib/
 const pg = new PGlite();
 await pg.exec(`
   create table provider_daycares (user_id text, daycare_id text);
-  create table centre_members (user_id text, daycare_id text, status text, role text);
+  create table centre_members (
+    user_id text, daycare_id text, status text, role text, permission_preset text, permissions jsonb
+  );
   create table children (id text primary key, user_id text, name text);
   create table bookings (
     id text primary key, child_id text, daycare_id text, user_id text,
@@ -141,9 +144,9 @@ beforeEach(async () => {
     truncate provider_daycares, centre_members, children, bookings, learning_stories, curriculum_story_meta;
     insert into provider_daycares values ('owner-a', 'centre-a'), ('owner-b', 'centre-b');
     insert into centre_members values
-      ('staff-a', 'centre-a', 'active', 'staff'),
-      ('staff-b', 'centre-b', 'active', 'staff'),
-      ('revoked-staff', 'centre-a', 'revoked', 'staff');
+      ('staff-a', 'centre-a', 'active', 'staff', 'custom', '{"children":"edit"}'),
+      ('staff-b', 'centre-b', 'active', 'staff', 'custom', '{"children":"edit"}'),
+      ('revoked-staff', 'centre-a', 'revoked', 'staff', 'custom', '{"children":"edit"}');
     insert into children values
       ('child-a', 'parent-a', 'Synthetic A'),
       ('child-b', 'parent-b', 'Synthetic B'),
