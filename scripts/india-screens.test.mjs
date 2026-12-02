@@ -344,3 +344,53 @@ test("fake India accounts exist only through the loopback fixture, and get no Ca
   assert.match(store, /where in_centres\.is_synthetic = true\s+returning id/);
   assert.match(store, /where c\.id = \$1 and c\.is_synthetic = true/);
 });
+
+// ------------------------------------------------- the root document
+
+test("root document: Canadian boots are skipped only on a shown India screen, never on a Canadian page", () => {
+  const rootDoc = read("src/routes/__root.tsx");
+  // One switch, read from the matched routes. Not from the path, a query value, a cookie or a header.
+  const assigned = [...rootDoc.matchAll(/const indiaScreen = ([^\n]+)/g)].map((m) => m[1]);
+  assert.deepEqual(assigned, ["useRouterState({ select: (s) => indiaScreenShown(s.matches) });"]);
+  assert.match(rootDoc, /import \{ indiaScreenShown \} from "@\/lib\/india\/surface";/);
+  assert.doesNotMatch(rootDoc, /isIndiaSurfacePath|"\/in"|'\/in'|FEATURE_JURISDICTION|marketsOn|hl=kn/);
+
+  // Exactly these boots are skipped there, each still written once, exactly as before.
+  const guarded = [
+    "<LocaleChoiceSync />",
+    "<FrCaDeviceBoot />",
+    "<NativeCommerceStrip />",
+    "<PushRegistrationBoot />",
+    "<PostHogBoot captureExceptions={posthogErrors} />",
+    "<RoleBoot />",
+    "<AdultConfirmBoot />",
+    "<CookieConsentBanner />",
+    "<LiveChatSlot />",
+  ];
+  for (const element of guarded) {
+    assert.equal(rootDoc.split(element).length - 1, 1, element);
+    assert.ok(rootDoc.includes(`{indiaScreen ? null : ${element}}`), element);
+  }
+  assert.ok(rootDoc.includes("{indiaScreen ? null : nativeShell ? null : <GetAlertsPrompt />}"));
+  // The after-first-paint group (time zone, offline, tab prefetch, call and video listeners) as one block.
+  const group = rootDoc.slice(rootDoc.indexOf("{indiaScreen ? null : (\n"), rootDoc.indexOf("</ViewAsProvider>"));
+  for (const element of ["<AfterFirstPaint>", "<TimeZoneBoot />", "<OfflineBoot />", "<TabRoutePrefetch />", "<IncomingCallListener />", "<IncomingVideoAlert />", "</AfterFirstPaint>\n          )}"]) {
+    assert.ok(group.includes(element), element);
+  }
+  assert.equal(rootDoc.split("indiaScreen ? null :").length - 1, 11);
+  // Nothing is ever ADDED for India, and nothing else is conditional on it.
+  assert.equal((rootDoc.match(/\bindiaScreen\b/g) ?? []).length, 12);
+  assert.doesNotMatch(rootDoc, /indiaScreen \? (?!null :)/);
+  assert.doesNotMatch(rootDoc, /indiaScreen &&|!indiaScreen/);
+  // The page shell, providers, theme, route progress, the page itself and the toaster are not touched.
+  for (const element of ["<CopyProvider value={copy}>", "<AuthProvider>", "<ViewAsProvider>", "<ThemeBoot />", "<RouteProgress />", "<Outlet />", "<KidEaseToaster />", "<Scripts />"]) {
+    assert.ok(rootDoc.includes(element), element);
+    assert.ok(!rootDoc.includes(`{indiaScreen ? null : ${element}`), element);
+  }
+  // With the flag false, every guard yields the original element: false for every Canadian route.
+  for (const routeId of ["/", "/provider", "/parent", "/inbox", "/admin", "/gov", "/search", "/login"]) {
+    assert.equal(indiaScreenShown([{ routeId: "__root__", status: "success" }, { routeId, status: "success" }]), false, routeId);
+  }
+  // A market refusal is expected control flow, not an alert.
+  assert.match(read("src/lib/observe.ts"), /name === "MarketUnavailableError" \|\|/);
+});
