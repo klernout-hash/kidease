@@ -959,7 +959,7 @@ test("Canada regression: every Canadian answer is the same with India off or on"
   assert.deepEqual(deniedCapabilities("CA"), []);
 });
 
-test("Canada regression: only the server guard and the India store import the market modules, and no route came with them", () => {
+test("Canada regression: only the server guard and India's own files import the market modules, and no route came with them", () => {
   const dir = join(root, "src/lib/jurisdictions");
   const importers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith(dir))
@@ -969,7 +969,10 @@ test("Canada regression: only the server guard and the India store import the ma
   // door: every other file reaches the market rules through it. Its closed
   // switch and its Canada regression are in scripts/jurisdictions-guard.test.mjs.
   // The India store (migration 0244) reads the country codes and the pause keys.
+  // India's words ask the market rules which language applies and read the dialling code.
   assert.deepEqual(importers.sort(), [
+    "src/lib/india/copy.ts",
+    "src/lib/india/format.ts",
     "src/lib/server/india-store.ts",
     "src/lib/server/market-guard.server.ts",
   ]);
