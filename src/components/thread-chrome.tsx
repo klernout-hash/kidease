@@ -163,6 +163,8 @@ export function ThreadTranscript({
   const { t, locale } = useCopy();
   const copy = nativeFeelCopy(locale);
   const [platform] = useState<UiPlatform>(() => documentUiPlatform());
+  // Tap a bubble to see when it was sent (the day header carries the first time only).
+  const [timeFor, setTimeFor] = useState<string | null>(null);
   const swipe = platformConventions(platform).swipeToReply && Boolean(onReply);
   const mineSender: Message["sender"] = viewerRole === "centre" ? "provider" : "parent";
   const visible = messages
@@ -264,6 +266,8 @@ export function ThreadTranscript({
                           m.pendingState === "sending" && "opacity-70",
                         )}
                         data-ke={mine ? "bubble-mine" : "bubble-theirs"}
+                        title={clock || undefined}
+                        onClick={() => setTimeFor((current) => (current === m.id ? null : m.id))}
                       >
                         {quote ? (
                           <span className="mb-1.5 block border-s-2 border-current/40 ps-2 text-xs opacity-80" data-ke="bubble-quote">
@@ -275,6 +279,11 @@ export function ThreadTranscript({
                       </p>
                     </div>
                   </SwipeReply>
+                  {timeFor === m.id && clock ? (
+                    <p className="mt-0.5 px-1 text-xs text-subtle" data-ke="bubble-time" aria-hidden="true">
+                      {clock}
+                    </p>
+                  ) : null}
                   {photos.map((url) => (
                     <a key={url} href={url} target="_blank" rel="noreferrer" className="mt-1 block" data-ke="bubble-photo">
                       <img

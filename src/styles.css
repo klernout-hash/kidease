@@ -5084,8 +5084,10 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="desk-work-header
   html[data-desk="1"] [data-ke="desk-work-header"] {
     gap: 8px;
   }
+  /* Never narrower than before (6.5rem), and wider where the row has room: on a
+     390px phone "Daycare desk" fits beside the search, bell, account and Menu. */
   html[data-desk="1"] [data-ke="desk-work-header"] .switcher > span {
-    max-width: 6.5rem;
+    max-width: clamp(6.5rem, calc(100vw - 20rem), 9rem);
   }
   html[data-desk="1"] [data-ke="desk-work-header"] .search {
     min-width: 2.75rem;
