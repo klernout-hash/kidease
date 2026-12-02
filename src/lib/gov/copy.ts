@@ -52,6 +52,29 @@ const EN = {
   alertsNotWired:
     "Alert subscriptions are not on. Nothing is sent from this page.",
   registerNotLoaded: "The official provincial register is not wired.",
+  complianceTitle: "Licence compliance by centre",
+  complianceLead:
+    "Centres whose licence on the KidEase listing is expired, suspended, revoked, or due within 60 days. KidEase gives a centre 2 months after the date on file to upload a renewed licence.",
+  complianceSource:
+    "These are the dates and statuses saved on the KidEase listing, entered by the centre or recorded by a KidEase reviewer. They are not a provincial record.",
+  complianceCoverage:
+    "An expiry date is on file for {dated} of {listings} listings here. A centre with no date on file cannot appear as expired, so this list is not complete.",
+  complianceEmpty:
+    "No centre here is listed as expired, suspended, revoked, or due within 60 days. This is not a clearance.",
+  complianceUnavailable: "This list could not be loaded. No count is shown.",
+  complianceTruncated: "More centres match than this list can show. The most serious are listed first.",
+  complianceNonCompliant: "Non-compliant",
+  complianceDueSoon: "Due within 60 days",
+  complianceColCentre: "Centre",
+  complianceColCity: "City",
+  complianceColNumber: "Licence no.",
+  complianceColStatus: "Status",
+  complianceColExpiry: "Expiry on file",
+  complianceColGrace: "Renewal period ends",
+  complianceColLive: "In KidEase search",
+  complianceYes: "Yes",
+  complianceNo: "No",
+  complianceNone: "None",
   otherPages: "Other desk pages",
   desert: "Population per licensed space",
   desertMissing: "No census figure for this city, so there is no desert score.",
@@ -192,6 +215,29 @@ const FR = {
   alertsNotWired:
     "Les abonnements aux alertes ne sont pas ouverts. Rien n’est envoyé depuis cette page.",
   registerNotLoaded: "Le registre provincial officiel n’est pas branché.",
+  complianceTitle: "Conformité des permis par centre",
+  complianceLead:
+    "Les centres dont le permis sur la fiche KidEase est expiré, suspendu, révoqué ou dû d’ici 60 jours. KidEase donne à un centre 2 mois après la date au dossier pour téléverser un permis renouvelé.",
+  complianceSource:
+    "Ce sont les dates et les statuts enregistrés sur la fiche KidEase, saisis par le centre ou consignés par un réviseur de KidEase. Ce n’est pas un dossier provincial.",
+  complianceCoverage:
+    "Une date d’expiration est au dossier pour {dated} des {listings} fiches ici. Un centre sans date au dossier ne peut pas apparaître comme expiré, donc cette liste n’est pas complète.",
+  complianceEmpty:
+    "Aucun centre ici n’est inscrit comme expiré, suspendu, révoqué ou dû d’ici 60 jours. Ce n’est pas une attestation.",
+  complianceUnavailable: "Cette liste n’a pas pu être chargée. Aucun compte n’est affiché.",
+  complianceTruncated: "Plus de centres correspondent que cette liste ne peut en afficher. Les plus graves sont en premier.",
+  complianceNonCompliant: "Non conformes",
+  complianceDueSoon: "Dus d’ici 60 jours",
+  complianceColCentre: "Centre",
+  complianceColCity: "Ville",
+  complianceColNumber: "No de permis",
+  complianceColStatus: "Statut",
+  complianceColExpiry: "Expiration au dossier",
+  complianceColGrace: "Fin de la période de renouvellement",
+  complianceColLive: "Dans la recherche KidEase",
+  complianceYes: "Oui",
+  complianceNo: "Non",
+  complianceNone: "Aucune",
   otherPages: "Autres pages du bureau",
   desert: "Population par place permise",
   desertMissing: "Pas de chiffre du recensement pour cette ville, donc pas de score de désert.",

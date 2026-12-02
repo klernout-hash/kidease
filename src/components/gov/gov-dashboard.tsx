@@ -15,6 +15,7 @@ import { GovMap } from "@/components/gov/gov-map";
 import { FilteredTableExport } from "@/components/gov/filtered-table-export";
 import { getGovCentre, listGovCentres, type GovCentreDetail, type GovCentreLine } from "@/lib/server/gov-portal";
 import { intlLocale } from "@/lib/languages";
+import { licenceStateLabel, type LicenceComplianceReport } from "@/lib/licence-compliance";
 
 function show(value: number | null, locale: "en" | "fr", hidden: string): string {
   if (value == null) return hidden;
@@ -164,6 +165,102 @@ function LicenceFlags({
   );
 }
 
+/**
+ * Centres by name whose licence on the KidEase listing is expired, suspended, revoked or due within 60 days.
+ * A centre stays on this list after it leaves KidEase search, so the desk can still track it.
+ */
+function GovLicenceCompliance({
+  report,
+  locale,
+  needle,
+}: {
+  report?: LicenceComplianceReport;
+  locale: "en" | "fr";
+  needle: string;
+}) {
+  const copy = govCopy(locale);
+  const all = report?.rows ?? [];
+  const rows = needle ? all.filter((row) => `${row.name} ${row.city} ${row.slug} ${row.licenseNumber || ""}`.toLowerCase().includes(needle)) : all;
+  const counts = report?.counts;
+  const nonCompliant = counts ? counts.revoked + counts.suspended + counts.past_grace + counts.expired : 0;
+  const headers = [
+    copy.complianceColCentre,
+    copy.complianceColCity,
+    copy.complianceColNumber,
+    copy.complianceColStatus,
+    copy.complianceColExpiry,
+    copy.complianceColGrace,
+    copy.complianceColLive,
+  ];
+  const number = (value: number) => value.toLocaleString(intlLocale(locale));
+  return (
+    <section className="mt-6" data-ke="gov-licence-compliance" aria-labelledby="gov-compliance-title">
+      <h2 id="gov-compliance-title" className="font-display text-xl">{copy.complianceTitle}</h2>
+      <p className="mt-2 max-w-2xl text-base leading-6">{copy.complianceLead}</p>
+      {!report || !report.available ? (
+        <p className="mt-3 max-w-2xl text-base leading-6" role="alert" data-ke="gov-compliance-unavailable">{copy.complianceUnavailable}</p>
+      ) : (
+        <>
+          <dl className="mt-4 grid max-w-2xl gap-3 sm:grid-cols-2">
+            <Kpi label={copy.complianceNonCompliant} value={number(nonCompliant)} />
+            <Kpi label={copy.complianceDueSoon} value={number(report.counts.due_soon)} />
+          </dl>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted" data-ke="gov-compliance-coverage">
+            {copy.complianceCoverage.replace("{dated}", number(report.datesOnFile)).replace("{listings}", number(report.listings))}
+          </p>
+          {report.truncated ? <p className="mt-2 max-w-2xl text-sm leading-6" role="status">{copy.complianceTruncated}</p> : null}
+          {rows.length === 0 ? (
+            <p className="mt-3 max-w-2xl text-base leading-6" data-ke="gov-compliance-empty">{copy.complianceEmpty}</p>
+          ) : (
+            <>
+              <div className="mt-3 overflow-x-auto rounded-2xl bg-surface ring-1 ring-border">
+                <table className="w-full min-w-[44rem] text-start text-sm">
+                  <thead>
+                    <tr>
+                      {headers.map((head) => (
+                        <th key={head} scope="col" className="px-3 py-2 text-start font-medium">{head}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={row.id} className="border-t border-border" data-ke="gov-compliance-row" data-state={row.state}>
+                        <td className="px-3 py-2">
+                          <a className="font-semibold underline-offset-4 hover:underline" href={`/daycare/${row.slug}`}>{row.name}</a>
+                        </td>
+                        <td className="px-3 py-2">{row.city}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.licenseNumber || copy.complianceNone}</td>
+                        <td className="px-3 py-2">{licenceStateLabel(row.state, locale)}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.expiry || copy.complianceNone}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.graceEndsOn || ""}</td>
+                        <td className="px-3 py-2">{row.live ? copy.complianceYes : copy.complianceNo}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <FilteredTableExport
+                locale={locale}
+                title={copy.complianceTitle}
+                headers={headers}
+                rows={rows.map((row) => [
+                  row.name,
+                  row.city,
+                  row.licenseNumber || "",
+                  licenceStateLabel(row.state, locale),
+                  row.expiry || "",
+                  row.graceEndsOn || "",
+                  row.live ? copy.complianceYes : copy.complianceNo,
+                ])}
+              />
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 const SURVEY_ROWS: Array<[string, string, string, string]> = [
   ["Canada", "14523", "17800", "14663"],
   ["NL", "122", "83", "190"],
@@ -283,6 +380,7 @@ export function GovDashboardView({
   summary?: GovSummaryData;
   data: GovDashboard & {
     licenceFlags?: Array<{ slug: string; name: string; city: string; status: string; expiry?: string | null }>;
+    licenceCompliance?: LicenceComplianceReport;
     childPerSpace?: number | null;
     childRatioNarrowView?: boolean;
   };
@@ -593,8 +691,10 @@ export function GovDashboardView({
         ) : null}
 
         {section === "expiries" ? (
-          <section className="mt-6 max-w-2xl space-y-3 text-base leading-6" data-ke="gov-expiries">
-            <p data-ke="gov-not-connected">{data.locale === "fr" ? "Pas encore relié. Les dates de permis ne sont pas connectées. Rien n’est envoyé." : "Not connected yet. Licence dates are not connected. Nothing is sent."}</p>
+          <section className="mt-6 space-y-3 text-base leading-6" data-ke="gov-expiries">
+            <p className="max-w-2xl" data-ke="gov-not-connected">{copy.registerNotLoaded} {copy.complianceSource} {copy.alertsNotWired}</p>
+            <GovLicenceCompliance report={data.licenceCompliance} locale={data.locale} needle={needle} />
+            <div className="max-w-2xl space-y-3" data-ke="gov-expiry-alerts">
             <div className="flex flex-wrap gap-2" data-ke="gov-expiry-windows">
               {[30, 60, 90].map((days) => (
                 <button key={days} type="button" className="inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-sm ring-1 ring-border" disabled>
@@ -613,6 +713,7 @@ export function GovDashboardView({
               headers={["Name", "City", "Status"]}
               rows={flagged.map((flag) => [flag.name, flag.city, flag.status])}
             />
+            </div>
           </section>
         ) : null}
 
