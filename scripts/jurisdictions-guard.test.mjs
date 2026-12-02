@@ -20,7 +20,6 @@ import {
   blockOtherMarketOnPrivateHttp,
   enforceAccountMarket,
   marketsOn,
-  storedAccountMarket,
 } from "../src/lib/server/market-guard.server.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -513,10 +512,22 @@ test("the guard is wired into authMiddleware and the request chain, behind the c
   assert.doesNotMatch(guard, /evaluateFeatureFlag/);
 });
 
-test("no account can hold another market yet: the store arrives with India's own tables", async () => {
-  assert.equal(await storedAccountMarket("anyone"), null);
+test("the market on file comes from India's own table, and only once another market is on", () => {
   const guard = read("src/lib/server/market-guard.server.ts");
-  // No database read in this change.
-  assert.doesNotMatch(guard, /getSql|from "@\/lib\/db"|import\("@\/lib\/db"\)/);
+  const reader = guard.slice(
+    guard.indexOf("export async function storedAccountMarket"),
+    guard.indexOf("async function currentSessionUser"),
+  );
+  // The one statement that reads it lives in the India store, not here.
+  assert.match(reader, /import\("\.\/india-store\.ts"\)/);
+  assert.match(reader, /return readAccountMarket\(await getSql\(\), userId\);/);
   assert.doesNotMatch(guard, /\bselect\b[^\n]*\bfrom\b/i);
+  // The database is loaded inside the reader only, so the closed switch comes first.
+  assert.equal(guard.split('import("@/lib/db")').length, 2);
+  assert.ok(guard.indexOf('import("@/lib/db")') > guard.indexOf("export async function storedAccountMarket"));
+  assert.doesNotMatch(guard, /^import [^;]*@\/lib\/db/m);
+  for (const name of ["enforceAccountMarket", "blockOtherMarketOnPrivateHttp"]) {
+    const fn = guard.slice(guard.indexOf(`export async function ${name}`));
+    assert.ok(fn.indexOf("if (!gatedMarketOn(available)) return") < fn.indexOf("storedAccountMarket"), name);
+  }
 });
