@@ -56,12 +56,16 @@ export function marketsOn(): CountryCode[] {
 }
 
 /**
- * The market on file for an account. There is no store for it yet: India's own
- * tables come in a later change, applied by hand. Until then no account can
- * hold another market, so every account is a Canadian account (null).
+ * The market on file for an account, from India's own table (migration 0244).
+ * No row = a Canadian account. Only ever called once another market is on, so
+ * a deployment with India off never runs this query.
  */
-export async function storedAccountMarket(_userId: string): Promise<AccountMarket | null> {
-  return null;
+export async function storedAccountMarket(userId: string): Promise<AccountMarket | null> {
+  const [{ getSql }, { readAccountMarket }] = await Promise.all([
+    import("@/lib/db"),
+    import("./india-store.ts"),
+  ]);
+  return readAccountMarket(await getSql(), userId);
 }
 
 async function currentSessionUser(): Promise<{ id: string } | null> {

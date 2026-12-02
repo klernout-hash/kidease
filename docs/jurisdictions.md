@@ -3,12 +3,14 @@
 KidEase is one app. A market is a country KidEase serves. Canada is live.
 India is a closed draft behind `FEATURE_JURISDICTION_IN` (default **off**).
 
-So far this is the registry, the rules and the server guard. There is no page,
-no route, no database change and no legal text. With India off the guard
+So far this is the registry, the rules, the server guard and India's own
+tables. There is no page, no route and no legal text. With India off the guard
 returns at its first line, so nothing changes for Canada.
 
-Code: `src/lib/jurisdictions/` and `src/lib/server/market-guard.server.ts`.
-Tests: `scripts/jurisdictions.test.mjs`, `scripts/jurisdictions-guard.test.mjs`.
+Code: `src/lib/jurisdictions/`, `src/lib/india/`,
+`src/lib/server/market-guard.server.ts`, `src/lib/server/india-store.ts`.
+Tests: `scripts/jurisdictions.test.mjs`, `scripts/jurisdictions-guard.test.mjs`,
+`scripts/india-rules.test.mjs`, `scripts/india-tables.test.mjs`.
 
 ## One registry
 
@@ -98,8 +100,9 @@ before its value changes.
   row says `open`. A missing row, an unreadable store or an odd value means
   paused.
 
-Row keys: `market_pause:IN:signUp`, `market_pause:IN:tourRequests`. The stored
-rows and the admin control come in a later change.
+Row keys: `market_pause:IN:signUp`, `market_pause:IN:tourRequests`. The rows
+live in `market_controls` (migration 0244). The admin control that writes them
+comes in a later change.
 
 ## Launch gate
 
@@ -149,16 +152,58 @@ Nothing in the guard reads the URL, a cookie, a header, the IP country or a
 device setting. The caller's own sign-in code step (`secondFactorMiddleware`)
 belongs to no market and is not guarded.
 
-No account can hold another market yet. `storedAccountMarket()` returns "none"
-until India's own tables exist, so with India on in staging every account is
-still a Canadian account. The refusal of an India account is tested with a
-stand-in store.
+The market on file is a row in `account_markets`. No row means a Canadian
+account, which is every account today. `storedAccountMarket()` reads it, and
+only once another market is on.
+
+## India's own tables
+
+Migration `0244_india_pilot_tables.sql` adds six tables and changes nothing
+else. It is applied by hand before the code that reads it deploys. The undo is
+`migrations/down/0244_india_pilot_tables.sql`.
+
+| Table               | Holds                                                              |
+| ------------------- | ------------------------------------------------------------------ |
+| `account_markets`   | The market on file for an account. Written once.                   |
+| `market_controls`   | The pause rows. No row means paused.                               |
+| `in_centres`        | One row per centre branch, with its verification record.           |
+| `in_centre_members` | Who may answer for a centre.                                       |
+| `in_tour_requests`  | An adult's contact details, the centre, a date and a time of day.  |
+| `in_tour_replies`   | Confirm, decline, or another date and time of day.                 |
+
+Why separate tables: a Canadian query cannot return an India row and an India
+query cannot return a Canadian row, because they share no table. No India
+table has a foreign key to a Canadian table. An India centre is not a
+`daycares` row, so Canadian search, the sitemap, city hubs, counts and the
+government desk never see it.
+
+Rules the tests hold in place:
+
+- Only `src/lib/server/india-store.ts` names these tables, and it names no
+  other table.
+- A parent reads only their own requests. A centre reads only requests sent to
+  a centre it is a member of. There is no read by id alone.
+- A centre is listed only while it is active, has a complete verification
+  record that has not expired, and is in the served city. A centre cannot be
+  set active without that record; the database refuses it.
+- `is_synthetic` marks fake staging data. A fake centre is never listed in
+  production, and a request to one is marked fake too.
+- There is no column for a child's name, age or birth date, no note, no
+  message text and no money. A request or reply that carries a field the pilot
+  does not collect is refused (`parseTourRequest()`, `parseTourReply()` in
+  `src/lib/india/tour-rules.ts`).
+- `deleteIndiaAccountData()` removes one account's requests, memberships and
+  market. It is not yet called from account deletion; that wiring comes with
+  the India screens and must be in before any real person signs up.
+
+The phone rule is "+91 and ten digits" and the PIN rule is "six digits". Both
+are format checks for the pilot form, not a statement of Indian numbering
+rules.
 
 ## Not in this change
 
 - Any page or route (`/in`), sign-up step, or language pack wiring.
-- Database tables for account markets, India centres, tour requests, provider
-  verification or pause rows.
+- The admin control that writes a pause row, and the staging panel.
 - India's own server functions. They will name their surface (`"IN"`) and
   their action, and call the same guard.
 - Legal pages. Counsel supplies that text.

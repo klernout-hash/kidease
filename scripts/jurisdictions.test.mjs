@@ -959,7 +959,7 @@ test("Canada regression: every Canadian answer is the same with India off or on"
   assert.deepEqual(deniedCapabilities("CA"), []);
 });
 
-test("Canada regression: only the server guard imports the market modules, and no route or migration came with them", () => {
+test("Canada regression: only the server guard and the India store import the market modules, and no route came with them", () => {
   const dir = join(root, "src/lib/jurisdictions");
   const importers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith(dir))
@@ -968,7 +968,11 @@ test("Canada regression: only the server guard imports the market modules, and n
   // Relaxed on purpose when the server guard was wired in. The guard is the one
   // door: every other file reaches the market rules through it. Its closed
   // switch and its Canada regression are in scripts/jurisdictions-guard.test.mjs.
-  assert.deepEqual(importers, ["src/lib/server/market-guard.server.ts"]);
+  // The India store (migration 0244) reads the country codes and the pause keys.
+  assert.deepEqual(importers.sort(), [
+    "src/lib/server/india-store.ts",
+    "src/lib/server/market-guard.server.ts",
+  ]);
   // The guard is loaded from exactly two places, both on the server.
   const guardUsers = walk(join(root, "src"))
     .filter((file) => /\.(ts|tsx)$/.test(file))
@@ -996,11 +1000,13 @@ test("Canada regression: only the server guard imports the market modules, and n
     ),
     false,
   );
-  assert.equal(
-    readdirSync(join(root, "migrations")).some((name) =>
-      /jurisdiction|market_pause|account_market/i.test(name),
+  // One market migration, India's own tables. It is additive and applied by
+  // hand; scripts/india-rules.test.mjs and scripts/india-tables.test.mjs pin it.
+  assert.deepEqual(
+    readdirSync(join(root, "migrations")).filter((name) =>
+      /jurisdiction|account_market|market_(pause|control)|india|(^|_)in_/i.test(name),
     ),
-    false,
+    ["0244_india_pilot_tables.sql"],
   );
 });
 
