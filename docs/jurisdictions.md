@@ -257,13 +257,19 @@ Three routes, all the normal 404 while the India switch is closed:
   request and that the two markets stay apart. CI runs it in one e2e shard and
   keeps screenshots at 390 and 1280 wide.
 
-Known gap, found by the browser proof: on a loopback dev server the
-request-level block in front of the private HTTP APIs (the existing government
-check and the market check in `src/start.ts`) was not seen to answer before the
-endpoint did. Server functions do refuse an account from the other market
-(proven in the same run), and each private HTTP endpoint keeps its own sign-in
-and ownership checks, so no record crosses markets. The request-level block
-needs its own investigation before it is relied on.
+Request-level block on private HTTP APIs (checked Dec 2 2026). The first browser
+proof called `/api/family-documents` with Playwright's `context.request`, saw
+the endpoint answer, and recorded that as a gap. It was not one: those requests
+did not carry the session, so the block had nobody to refuse. `scripts/cross-desk-reload.mjs`
+now calls `/api/referrals` from inside each person's own page on the built
+preview server: a signed-out visitor gets 401, a parent gets 200, and a
+government account gets 403 "Not authorized" from `govHttpIsolation` before the
+endpoint runs. The government block is proven. The market block
+(`marketHttpIsolation`) sits behind it in the same list and has not yet been
+proven the same way with India switched on: the India browser proof should make
+its private-API call from inside the page (`page.evaluate` + `fetch`), not with
+`context.request`. Until then, rely on the server-function refusal (proven) and
+each endpoint's own sign-in and ownership checks.
 
 Still open before any real person uses these screens: a way in for invited
 accounts that does not pass through the Canadian sign-in pages, account
