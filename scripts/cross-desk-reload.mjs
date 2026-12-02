@@ -296,6 +296,25 @@ try {
   const headline = Number((govText.match(/Open spaces now\s+(\d+)/) || [])[1] || opens[0] || 0);
   report("gov open spaces match the age bars", headline > 0 && (headline === ageSum || opens.includes(headline)), `headline=${headline} bars=${opens.join("+")}`);
 
+  // A signed-in government account is stopped in front of every private HTTP API
+  // (govHttpIsolation in src/start.ts), before the endpoint runs. Proven here on the real
+  // server with real session cookies, because the unit tests only cover the path table.
+  // A parent must not get that refusal from the same address.
+  const govPrivate = await gov.request.get(`${base}/api/family-documents`).catch(() => null);
+  const govBody = govPrivate ? await govPrivate.text().catch(() => "") : "";
+  const parentPrivate = await parent.request.get(`${base}/api/family-documents`).catch(() => null);
+  const parentBody = parentPrivate ? await parentPrivate.text().catch(() => "") : "";
+  report(
+    "government session is refused on a private HTTP API",
+    govPrivate?.status() === 403 && /Not authorized/.test(govBody),
+    `gov=${govPrivate?.status() ?? "no response"} ${govBody.slice(0, 40).replace(/\s+/g, " ")}`,
+  );
+  report(
+    "a parent is not refused by the government block",
+    Boolean(parentPrivate) && !(parentPrivate.status() === 403 && /Not authorized/.test(parentBody)),
+    `parent=${parentPrivate?.status() ?? "no response"}`,
+  );
+
   await browser.close();
 } finally {
   if (child) {
