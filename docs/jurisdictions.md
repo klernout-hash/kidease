@@ -257,6 +257,14 @@ Three routes, all the normal 404 while the India switch is closed:
   request and that the two markets stay apart. CI runs it in one e2e shard and
   keeps screenshots at 390 and 1280 wide.
 
+Known gap, found by the browser proof: on a loopback dev server the
+request-level block in front of the private HTTP APIs (the existing government
+check and the market check in `src/start.ts`) was not seen to answer before the
+endpoint did. Server functions do refuse an account from the other market
+(proven in the same run), and each private HTTP endpoint keeps its own sign-in
+and ownership checks, so no record crosses markets. The request-level block
+needs its own investigation before it is relied on.
+
 Still open before any real person uses these screens: a way in for invited
 accounts that does not pass through the Canadian sign-in pages, account
 deletion calling `deleteIndiaAccountData()`, the notice and support pages, and
