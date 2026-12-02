@@ -6,7 +6,8 @@ import { authorizeTwilioPost } from "@/lib/server/sms-status";
 /**
  * <Dial action> for in-app calls. Twilio posts here (signed) when the dial
  * ends, with DialCallStatus and DialCallDuration. Settles the daily media
- * cap to real minutes, then hangs up. Never dials anything.
+ * cap to real minutes, writes the call note into the thread, then hangs up.
+ * Never dials anything.
  */
 async function run(request: Request) {
   const ip = requestIp(request);
@@ -21,6 +22,15 @@ async function run(request: Request) {
   if (callSid) {
     const { settleVoiceCall } = await import("@/lib/server/media-usage");
     await settleVoiceCall({ callSid, dialStatus, dialDurationSeconds: auth.params.DialCallDuration });
+    // The call goes into the thread: "Voice call, N min", or "Missed voice call" with an
+    // unread mark for the side that did not answer. Never fails the webhook.
+    try {
+      const { getSql } = await import("@/lib/db");
+      const { postVoiceCallNote } = await import("@/lib/server/call-notes.server");
+      await postVoiceCallNote(await getSql(), { callSid, dialStatus, durationSeconds: auth.params.DialCallDuration });
+    } catch {
+      /* logged inside postVoiceCallNote */
+    }
   }
   await logSecurityEvent({ kind: "webhook_accept", detail: "twilio voice status", ip });
   return new Response(dialActionTwiml(dialStatus), xml);

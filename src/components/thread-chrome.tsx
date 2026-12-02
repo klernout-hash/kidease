@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Plus, Video, X } from "lucide-react";
+import { ArrowUp, Phone, PhoneMissed, Plus, Video, X } from "lucide-react";
 import { HistoryBack } from "@/components/history-back";
 import { historyHref } from "@/lib/screen-history";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
@@ -30,6 +30,7 @@ import { documentUiPlatform, platformConventions, type UiPlatform } from "@/lib/
 import { SwipeReply } from "@/components/swipe-reply";
 import type { Message } from "@/lib/types";
 import { visibleThreadMessages } from "@/lib/thread-history";
+import { parseCallNote } from "@/lib/call-notes";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +53,31 @@ function PersonFace({ name, image, large = false }: { name: string; image?: stri
     <span className={cn("ke-avatar grid shrink-0 place-items-center rounded-full bg-surface-2 font-semibold text-fg", box)} aria-hidden>
       {participantInitials(name)}
     </span>
+  );
+}
+
+/** One call in the thread: "Missed voice call", or "Voice call · 4 min". Both sides see it. */
+function CallNoteLine({ body }: { body: string }) {
+  const { t } = useCopy();
+  const note = parseCallNote(body);
+  if (!note) return null;
+  const missed = note.outcome === "missed";
+  const Icon = missed ? PhoneMissed : note.media === "video" ? Video : Phone;
+  const text = missed
+    ? t(note.media === "video" ? "callNoteMissedVideo" : "callNoteMissedVoice")
+    : t(note.media === "video" ? "callNoteVideoEnded" : "callNoteVoiceEnded").replace("{minutes}", String(note.minutes));
+  return (
+    <p
+      className={cn(
+        "mx-auto inline-flex max-w-md items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-center text-xs",
+        missed ? "font-medium text-fg" : "text-muted",
+      )}
+      data-ke="call-note"
+      data-ke-call-outcome={note.outcome}
+    >
+      <Icon className={cn("size-3.5", missed ? "text-danger" : "")} aria-hidden />
+      <span>{text}</span>
+    </p>
   );
 }
 
@@ -185,7 +211,8 @@ export function ThreadTranscript({
         // Status notes, request notes and call notes break a run of bubbles.
         sender: m.kind === "chat" || m.kind === "notify" ? m.sender : `note-${m.id}`,
         realSender: m.sender,
-        mine: m.kind !== "status" && m.kind !== "system" && m.kind !== "video_call" && mineOf(viewerRole, m.sender),
+        mine:
+          m.kind !== "status" && m.kind !== "system" && m.kind !== "video_call" && m.kind !== "call_note" && mineOf(viewerRole, m.sender),
         pendingState: null as PendingMessage["state"] | null,
       })),
       ...pending.map((p) => ({
@@ -244,6 +271,8 @@ export function ThreadTranscript({
                   </Link>
                 ) : null}
               </p>
+            ) : m.kind === "call_note" ? (
+              <CallNoteLine body={m.body} />
             ) : m.kind === "status" ? (
               <p className="mx-auto max-w-md rounded-full bg-surface-2 px-3 py-1 text-center text-xs text-muted">{m.body}</p>
             ) : m.kind === "system" ? (
