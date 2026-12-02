@@ -1,0 +1,149 @@
+/**
+ * Licence document (Kyle, Dec 2 2026):
+ *   - The centre uploads its licence. It does not type the expiry date.
+ *   - KidEase reads the date from the file and shows it greyed out.
+ *   - Only a KidEase admin's approval puts a date on the listing.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => readFileSync(join(root, rel), "utf8");
+
+test("the model's date is kept only when it is a real, plausible licence date", async () => {
+  const { acceptLicenceRead, licenceReadSchema, reviewerLicenceDate, LICENCE_READ_SYSTEM, isImageMime } = await import("../src/lib/licence-document.ts");
+  const now = new Date("2026-12-02T15:00:00Z");
+  const ok = acceptLicenceRead({ isLicence: true, expiryDate: "2028-12-31", licenceNumber: " MB-100200 " }, now);
+  assert.deepEqual(ok, { expiresOn: "2028-12-31", licenceNumber: "MB-100200", source: "model" });
+  // A past date is what the paper says. It is kept, and the listing stays off the site.
+  assert.equal(acceptLicenceRead({ isLicence: true, expiryDate: "2026-11-15", licenceNumber: null }, now).expiresOn, "2026-11-15");
+  for (const model of [
+    null,
+    { isLicence: false, expiryDate: "2028-12-31", licenceNumber: null }, // not a licence
+    { isLicence: true, expiryDate: null, licenceNumber: null },
+    { isLicence: true, expiryDate: "12/31/2028", licenceNumber: null }, // not ISO
+    { isLicence: true, expiryDate: "2028-02-30", licenceNumber: null }, // not a real day
+    { isLicence: true, expiryDate: "2099-01-01", licenceNumber: null }, // absurdly far ahead
+    { isLicence: true, expiryDate: "1999-12-31", licenceNumber: null },
+  ]) {
+    const result = acceptLicenceRead(model, now);
+    assert.equal(result.expiresOn, null, JSON.stringify(model));
+    assert.equal(result.source, "none");
+  }
+  // The schema is strict: an extra key from the model throws the answer away.
+  assert.equal(licenceReadSchema.safeParse({ isLicence: true, expiryDate: "2028-12-31", licenceNumber: null }).success, true);
+  assert.equal(licenceReadSchema.safeParse({ isLicence: true, expiryDate: "2028-12-31", licenceNumber: null, approve: true }).success, false);
+  assert.equal(reviewerLicenceDate("2027-06-30"), "2027-06-30");
+  assert.equal(reviewerLicenceDate("2027-06-31"), null);
+  assert.equal(reviewerLicenceDate("next year"), null);
+  assert.match(LICENCE_READ_SYSTEM, /Never guess\./);
+  assert.match(LICENCE_READ_SYSTEM, /ambiguous/);
+  assert.equal(isImageMime("image/jpeg"), true);
+  assert.equal(isImageMime("application/pdf"), false);
+});
+
+test("the centre cannot type the expiry date: the field is greyed out and the server ignores a typed date", () => {
+  const form = read("src/components/provider-trust.tsx");
+  assert.match(form, /const dateLocked = licenceDoc\?\.uploadAvailable === true;/);
+  assert.match(form, /disabled=\{dateLocked\}/);
+  assert.match(form, /data-ke="provider-licence-expiry-locked"/);
+  assert.match(form, /\{licenceDoc\?\.uploadAvailable \? \(\s*<LicenceDocumentUpload daycareId=\{daycare\.id\} state=\{licenceDoc\} onChanged=\{setLicenceDoc\} \/>/);
+  // Greying out a field is not a control. The save itself keeps the stored date.
+  const save = read("src/lib/server/trust.ts");
+  assert.match(save, /const dateLocked = licenceUploadAvailable\(\);/);
+  const writes = save.match(/license_expiry = [^\n]+/g) || [];
+  assert.ok(writes.length >= 3);
+  for (const line of writes) {
+    assert.match(line, /^license_expiry = case when \$\{dateLocked\} then license_expiry else \$\{expiry\}::date end,$/, line);
+  }
+  // The upload shows the read date in a disabled, read-only box. There is no editable date in it.
+  const upload = read("src/components/licence-document-upload.tsx");
+  assert.match(upload, /readOnly\s+disabled\s+aria-readonly="true"/);
+  assert.doesNotMatch(upload, /type="date"/);
+  assert.doesNotMatch(upload, /expiresOn:/); // the browser never sends a date
+});
+
+test("nobody is locked out: with no private storage in production the typed field stays", () => {
+  const server = read("src/lib/server/licence-document.server.ts");
+  assert.match(server, /if \(resolvePrivateR2Config\(env\)\.ok\) return true;\s*return \(env\.VERCEL_ENV \|\| ""\)\.trim\(\) !== "production";/);
+  assert.match(server, /if \(!licenceUploadAvailable\(\)\) return \{ ok: false, error: "Licence upload is not set up yet\. Contact KidEase support\." \};/);
+});
+
+test("the upload stores the file, reads the date on the server, and changes nothing on the listing", () => {
+  const server = read("src/lib/server/licence-document.server.ts");
+  const store = server.slice(server.indexOf("export async function storeLicenceDocument"), server.indexOf("export async function listLicenceDocumentsForReview"));
+  assert.match(store, /persistPrivateDoc\(\{\s*prefix: R2_CENTRE_DOC_PREFIX,/);
+  assert.match(store, /\$\{read\.expiresOn\}, 'pending', now\(\)/);
+  assert.doesNotMatch(store, /update daycares/);
+  // The image the model sees is made on the server from the stored bytes, not sent by the browser.
+  assert.match(server, /async function modelImage\(body: Buffer\)/);
+  assert.match(server, /if \(!isImageMime\(input\.mime\)\) return none;/);
+  assert.match(server, /return acceptLicenceRead\(result\.ok \? result\.data : null\);/);
+  // An older upload that was never approved is replaced. Approved ones are kept.
+  assert.match(store, /delete from centre_documents\s+where daycare_id = \$\{input\.daycareId\} and kind = \$\{LICENCE_DOC_KIND\} and review_status <> 'approved'/);
+  const fns = read("src/lib/server/licence-document.ts");
+  const upload = fns.slice(fns.indexOf("export const uploadLicenceDocument"), fns.indexOf("export const listLicenceDocumentsToReview"));
+  assert.match(upload, /await assertCentreCanMutateListing\(sql, context\.userId, daycareId\);/);
+  assert.doesNotMatch(upload, /expiresOn/);
+});
+
+test("only a KidEase admin's approval writes the date, and a pending row is decided once", () => {
+  const fns = read("src/lib/server/licence-document.ts");
+  for (const name of ["listLicenceDocumentsToReview", "reviewLicenceDocument"]) {
+    const body = fns.slice(fns.indexOf(`export const ${name}`));
+    assert.match(body.slice(0, 700), /await requireAdmin\(context\.userId\);/, name);
+  }
+  const server = read("src/lib/server/licence-document.server.ts");
+  const decide = server.slice(server.indexOf("export async function decideLicenceDocument"));
+  assert.match(decide, /const date = reviewerLicenceDate\(input\.expiresOn\);\s*if \(!date\) throw new Error\("Enter the expiry date printed on the licence\."\);/);
+  assert.equal((decide.match(/and review_status = 'pending'/g) || []).length, 2);
+  assert.match(decide, /update daycares\s+set license_expiry = \$\{date\},/);
+  // Approval clears a reviewer's "expired" mark. Suspended and revoked stay until a reviewer clears them.
+  assert.match(decide, /case when lower\(btrim\(coalesce\(license_status, ''\)\)\) = 'expired' then 'unverified' else license_status end/);
+  assert.match(decide, /if \(reason\.length < 3\) throw new Error\("Add a short reason\."\);/);
+  const panel = read("src/components/admin-licence-documents.tsx");
+  assert.match(panel, /data-ke="admin-licence-documents"/);
+  assert.match(panel, /href=\{`\/api\/centre-documents\/\$\{row\.id\}`\}/);
+  assert.match(panel, /The listing takes the date only when you approve\./);
+  assert.match(read("src/components/admin-trust.tsx"), /<AdminLicenceDocuments \/>\s*<AdminLicenceCompliance \/>/);
+});
+
+const DOC_KEYS = [
+  "licenceDocTitle", "licenceDocLead", "licenceDocChoose", "licenceDocUploading", "licenceDocReadDate", "licenceDocNoDate",
+  "licenceDocPending", "licenceDocApproved", "licenceDocRejected", "licenceDocLocked", "licenceDocFailed", "licenceDocTooBig",
+];
+
+function tsCopy(file, key) {
+  const found = read(file).match(new RegExp(`\\n\\s+${key}: ("(?:[^"\\\\]|\\\\.)*"),\\n`));
+  assert.ok(found, `${file} ${key}`);
+  return JSON.parse(found[1]);
+}
+
+test("the upload wording is in English, French and the eight packs", () => {
+  const all = { en: {}, fr: {} };
+  for (const key of DOC_KEYS) {
+    all.en[key] = tsCopy("src/lib/copy-en.ts", key);
+    all.fr[key] = tsCopy("src/lib/copy-fr.ts", key);
+  }
+  for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) all[lang] = JSON.parse(read(`src/lib/i18n/${lang}.json`));
+  for (const [lang, pack] of Object.entries(all)) {
+    for (const key of DOC_KEYS) {
+      assert.ok(String(pack[key] || "").trim().length > 3, `${lang} ${key}`);
+      const blanks = String(pack[key]).match(/\{[a-z]+\}/g) || [];
+      assert.deepEqual(blanks, key === "licenceDocRejected" ? ["{reason}"] : [], `${lang} ${key}`);
+    }
+  }
+  assert.match(all.en.licenceDocLead, /The date cannot be typed in\./);
+  assert.match(all.fr.licenceDocLead, /La date ne peut pas être saisie\./);
+});
+
+test("the capture tool can upload a file, and the sample licence is marked as a test fixture", () => {
+  assert.match(read("scripts/desk-screens.mjs"), /else if \(step\.upload\) await page\.locator\(step\.upload\)\.first\(\)\.setInputFiles\(join\(root, String\(step\.file \|\| ""\)\)/);
+  for (const name of ["licence-compliance", "licence-countdown", "licence-upload"]) {
+    const spec = JSON.parse(read(`scripts/desk-screens-compare/${name}.json`));
+    assert.equal(spec.prep[0].steps.find((step) => step.upload).file, "scripts/fixtures/licence-sample.jpg", name);
+  }
+});

@@ -88,6 +88,10 @@ export const saveLicenseFields = createServerFn({ method: "POST" })
     await assertCentreCanMutateListing(sql, context.userId, data.daycareId);
     const number = data.licenseNumber.trim().slice(0, 80);
     const expiry = (data.licenseExpiry || "").trim().slice(0, 10) || null;
+    // The expiry date comes from the uploaded licence document, after a KidEase review.
+    // While uploads are available a typed date is ignored, so a centre cannot move its own date.
+    const { licenceUploadAvailable } = await import("@/lib/server/licence-document.server");
+    const dateLocked = licenceUploadAvailable();
     const firstAid = (data.firstAidExpiry || "").trim().slice(0, 10) || null;
     const capacity =
       typeof data.licensedCapacity === "number" && Number.isFinite(data.licensedCapacity) && data.licensedCapacity > 0
@@ -96,7 +100,7 @@ export const saveLicenseFields = createServerFn({ method: "POST" })
     const wrote = await sql<{ id: string }>`
       update daycares
       set license_number = ${number || null},
-          license_expiry = ${expiry},
+          license_expiry = case when ${dateLocked} then license_expiry else ${expiry}::date end,
           first_aid_expiry = ${firstAid},
           licensed_capacity = coalesce(${capacity}, licensed_capacity),
           license_verification_source = coalesce(license_verification_source, ${"provider"})
@@ -107,7 +111,7 @@ export const saveLicenseFields = createServerFn({ method: "POST" })
       const withAid = await sql<{ id: string }>`
         update daycares
         set license_number = ${number || null},
-            license_expiry = ${expiry},
+            license_expiry = case when ${dateLocked} then license_expiry else ${expiry}::date end,
             first_aid_expiry = ${firstAid},
             licensed_capacity = coalesce(${capacity}, licensed_capacity),
             license_verification_source = coalesce(license_verification_source, ${"provider"})
@@ -118,7 +122,7 @@ export const saveLicenseFields = createServerFn({ method: "POST" })
       return sql<{ id: string }>`
         update daycares
         set license_number = ${number || null},
-            license_expiry = ${expiry},
+            license_expiry = case when ${dateLocked} then license_expiry else ${expiry}::date end,
             licensed_capacity = coalesce(${capacity}, licensed_capacity),
             license_verification_source = coalesce(license_verification_source, ${"provider"})
         where id = ${data.daycareId}
@@ -131,7 +135,7 @@ export const saveLicenseFields = createServerFn({ method: "POST" })
       actorUserId: context.userId,
       kind: "license_fields",
       note: "Provider updated licence fields. Status stays unverified until an operator matches the registry.",
-      payload: JSON.stringify({ licenseNumber: number || null, licenseExpiry: expiry, licensedCapacity: capacity }),
+      payload: JSON.stringify({ licenseNumber: number || null, licenseExpiry: dateLocked ? "unchanged" : expiry, licensedCapacity: capacity }),
     });
     return { ok: true as const };
   });

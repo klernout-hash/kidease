@@ -1,0 +1,84 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the licence upload itself: the daycare uploads a sample licence file for E2E Centre and nobody has reviewed it yet. AFTER: the Licence desk shows the upload waiting for review with the expiry date greyed out (the centre cannot type it), and Admin > Trust shows the document waiting with the date field for the reviewer. CI has no AI key, so the date is not read here and the reviewer enters it.",
+  "name": "licence-upload",
+  "themes": [
+    "light"
+  ],
+  "prep": [
+    {
+      "role": "daycare",
+      "path": "/provider?desk=licence",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "upload": "section:has(h2:text-is('E2E Centre')) [data-ke='licence-document-file']",
+          "file": "scripts/fixtures/licence-sample.jpg",
+          "optional": true
+        },
+        {
+          "wait": 7000
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "role": "daycare",
+      "id": "daycare-licence",
+      "path": "/provider?desk=licence",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-licence-fr",
+      "path": "/provider?desk=licence",
+      "lang": "fr",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-licence-ar",
+      "path": "/provider?desk=licence",
+      "lang": "ar",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "id": "admin-trust",
+      "path": "/admin?tab=trust",
+      "widths": [
+        390,
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    }
+  ]
+}
