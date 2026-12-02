@@ -24,17 +24,17 @@ test("workflow: manual only, loopback fixture, scoped permissions, pinned action
   assert.match(wf, /grep -q '"url": "https:\/\/www\.kidease\.ca"'/, "the built app keeps the production config; only per-simulator copies are patched");
 });
 
-test("profiles: 14, five jobs of at most 3, dark on 2, largest type on 1, every desk", () => {
+test("profiles: 14, one simulator per runner, dark on 2, largest type on 1, every desk", () => {
   assert.equal(PROFILES.length, 14);
-  assert.equal(SHARDS.length, 5);
-  assert.ok(SHARDS.every((s) => s.length <= 3));
+  assert.equal(SHARDS.length, 14);
+  assert.ok(SHARDS.every((s) => s.length === 1));
   assert.deepEqual(SHARDS.flat().sort(), PROFILES.map((p) => p.id).sort());
   assert.equal(PROFILES.filter((p) => (p.passes || []).includes("dark")).length, 2);
   assert.equal(PROFILES.filter((p) => (p.passes || []).includes("xxxl-type")).length, 1);
   for (const id of ["iphone-se", "iphone-16e", "iphone-17e", "iphone-17", "iphone-18-pro", "iphone-18-pro-max", "iphone-fold", "ipad-mini", "ipad-air-11", "ipad-pro-12-9", "ipad-pro-13"]) assert.ok(PROFILES.some((p) => p.id === id), id);
   assert.deepEqual(passesFor(PROFILES.find((p) => p.id === "iphone-17-pro")).map((p) => p.id), ["en", "fr", "en-dark"]);
-  assert.equal(matrix().include.length, 5);
-  assert.deepEqual(matrix("ipad-mini").include, [{ shard: "s4", profiles: "ipad-mini" }]);
+  assert.equal(matrix().include.length, 14);
+  assert.deepEqual(matrix("ipad-mini").include, [{ shard: "s11", profiles: "ipad-mini" }]);
   assert.deepEqual(DESKS, ["guest", "parent", "daycare", "staff", "admin", "government"]);
   for (const d of DESKS) assert.ok(TABS[d].length >= 4);
 });
