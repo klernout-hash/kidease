@@ -18,6 +18,7 @@ import {
   type CallRingMessage,
   type CallTokenTarget,
 } from "./call-ring";
+import type { CallerCard } from "@/lib/call-notes";
 
 const OFF = { ok: false as const, error: "Background ring is off." };
 
@@ -167,6 +168,26 @@ export const cancelCallRing = createServerFn({ method: "POST" })
       returning conversation_id, callee_user_id, caller_user_id, media
     `.catch(() => []);
     if (!rows.length) return { ok: true as const, cancelled: 0 };
+    // A video ring the caller gave up on, or that timed out, was never answered: it goes into
+    // the thread as a missed call. Voice calls get their note from Twilio's status webhook.
+    if (
+      rows[0].media === "video" &&
+      rows[0].caller_user_id === context.userId &&
+      (data.reason === "timeout" || data.reason === "hangup")
+    ) {
+      // A centre rings every staff member. If one of them answered, it was not missed.
+      const answered = await sql<{ id: string }>`
+        select id from call_rings where id like ${data.ringId + "_%"} and status = 'answered' limit 1
+      `.catch(() => [{ id: "unknown" }]);
+      if (!answered.length) {
+        const { postMissedVideoNote } = await import("./call-notes.server");
+        await postMissedVideoNote(sql, {
+          ringId: data.ringId,
+          conversationId: rows[0].conversation_id,
+          callerUserId: rows[0].caller_user_id,
+        });
+      }
+    }
     if (!callPushEnabled()) return { ok: true as const, cancelled: rows.length };
     const callees = rows.map((r) => r.callee_user_id);
     const msg: CallRingMessage = { type: "call-cancel", ringId: data.ringId, conversationId: rows[0].conversation_id, media: rows[0].media, callerName: "", reason: data.reason };
@@ -179,7 +200,26 @@ export type IncomingVideoRing = {
   ringId: string;
   conversationId: string;
   callerName: string;
+  /** Who is calling: name, photo and centre. Null if the card could not be loaded. */
+  caller: CallerCard | null;
 };
+
+/**
+ * Who is on the other end of a thread, for the incoming-call banner.
+ * Only a party to the thread gets an answer; anyone else gets null.
+ */
+export const getCallerCard = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .validator((i: { conversationId: string; from?: string }) => ({
+    conversationId: String(i?.conversationId || "").trim().slice(0, 120),
+    from: String(i?.from || "").trim().slice(0, 200),
+  }))
+  .handler(async ({ context, data }): Promise<CallerCard | null> => {
+    if (!data.conversationId) return null;
+    const sql = await getSql();
+    const { loadCallerCard } = await import("./call-notes.server");
+    return loadCallerCard(sql, { userId: context.userId, conversationId: data.conversationId, fromIdentity: data.from }).catch(() => null);
+  });
 
 /**
  * In-app alert for the other side of a video call. Returns the newest
@@ -206,5 +246,7 @@ export const getIncomingVideoRing = createServerFn({ method: "GET" })
     const ringId = /^ring_[0-9a-f]{32}/.exec(row.id)?.[0] || "";
     if (!ringId) return { enabled: true, ring: null };
     const callerName = row.caller_user_id === row.user_id ? row.parent_name || "Parent" : row.daycare_name || "Daycare";
-    return { enabled: true, ring: { ringId, conversationId: row.conversation_id, callerName } };
+    const { loadCallerCard } = await import("./call-notes.server");
+    const caller = await loadCallerCard(sql, { userId: context.userId, conversationId: row.conversation_id }).catch(() => null);
+    return { enabled: true, ring: { ringId, conversationId: row.conversation_id, callerName, caller } };
   });

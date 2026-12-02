@@ -357,7 +357,7 @@ export type Message = {
   sender: "parent" | "provider" | "system";
   body: string;
   createdAt: string;
-  kind: "chat" | "system" | "notify" | "status" | "video_call";
+  kind: "chat" | "system" | "notify" | "status" | "video_call" | "call_note";
 };
 
 export type Payment = {
