@@ -224,11 +224,14 @@ test("the notice is written in English, French and the eight packs, with the sam
   // The filled sentences leave no braces behind.
   assert.equal(
     fillLicenceNotice(all.en.licenceNoticeFinal, { name: "Maple Daycare", date: "December 10, 2026" }),
-    "Maple Daycare: you're at risk of losing your listing. The licence on file expires on December 10, 2026. Update your licence and its new expiry date now. The day after it expires, this listing comes off KidEase.",
+    "Maple Daycare: you're at risk of losing your listing. The licence on file expires on December 10, 2026. Add your renewed licence on your Licence desk now. The day after it expires, this listing comes off KidEase.",
   );
   assert.equal(fillLicenceNotice(all.en.licenceNoticeFinalLabel, { name: "", days: 9 }), "Days left: 9");
   assert.equal(fillLicenceNotice(all.fr.licenceNoticeFinalLabel, { name: "", days: 1 }), "Jours restants : 1");
   assert.match(all.en.licenceNoticeExpired, /This listing is not live and parents cannot find it\./);
+  // The centre cannot type a date, so the notice never asks for one.
+  for (const key of ["licenceNoticeDue", "licenceNoticeFinal", "licenceNoticeExpired"]) assert.doesNotMatch(all.en[key], /expiry date (before|now|to)/);
+  assert.match(all.en.licenceNoticeExpired, /The listing returns once the new licence is accepted\./);
   assert.match(all.en.licenceNoticeDue, /The day after it expires, this listing comes off KidEase\./);
   assert.match(all.fr.licenceNoticeFinal, /vous risquez de perdre votre fiche/);
   for (const pack of Object.values(all)) {
@@ -248,7 +251,7 @@ test("the daycare sees the notice on its desk; staff logins and parents do not",
   assert.match(notice, /search=\{\{ desk: "licence", focus: "license", centre: id \}\}/);
   assert.match(notice, /min-h-11/);
   // Sentences wrap between words. The global rule is unlayered, so this is a rule, not a utility class.
-  assert.match(read("src/styles.css"), /\[data-ke="licence-compliance-item"\] p,\s*\[data-ke="admin-licence-compliance"\] p \{\s*-webkit-hyphens: manual;\s*hyphens: manual;/);
+  assert.match(read("src/styles.css"), /\[data-ke="licence-compliance-item"\] p,\s*\[data-ke="admin-licence-compliance"\] p,[\s\S]{0,400}?\{\s*-webkit-hyphens: manual;\s*hyphens: manual;/);
   assert.doesNotMatch(notice, /hyphens-none/);
   // An English centre name inside an Arabic sentence keeps the sentence right-to-left.
   assert.match(notice, /\{index > 0 \? <bdi>\{name\}<\/bdi> : null\}/);

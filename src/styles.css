@@ -5281,7 +5281,14 @@ html[data-desk="1"] [data-ke="today-tiles"] h3 {
    P-13 rule is unlayered, so a utility class cannot switch it off; this rule does.
    overflow-wrap stays on, so a very long centre name still fits at 320px. */
 [data-ke="licence-compliance-item"] p,
-[data-ke="admin-licence-compliance"] p {
+[data-ke="admin-licence-compliance"] p,
+[data-ke="licence-document"] p,
+[data-ke="licence-document"] label,
+[data-ke="provider-licence-expiry-locked"],
+[data-ke="admin-licence-documents"] p,
+[data-ke="admin-licence-documents"] label,
+[data-ke="admin-licence-documents"] dt,
+[data-ke="admin-licence-documents"] dd {
   -webkit-hyphens: manual;
   hyphens: manual;
 }
