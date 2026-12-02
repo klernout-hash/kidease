@@ -299,21 +299,25 @@ try {
   // A signed-in government account is stopped in front of every private HTTP API
   // (govHttpIsolation in src/start.ts), before the endpoint runs. Proven here on the real
   // server with real session cookies, because the unit tests only cover the path table.
-  // A parent must not get that refusal from the same address.
-  const govPrivate = await gov.request.get(`${base}/api/family-documents`).catch(() => null);
-  const govBody = govPrivate ? await govPrivate.text().catch(() => "") : "";
-  const parentPrivate = await parent.request.get(`${base}/api/family-documents`).catch(() => null);
-  const parentBody = parentPrivate ? await parentPrivate.text().catch(() => "") : "";
+  // The endpoint asks for a sign-in first, so the parent's answer shows whether the session
+  // cookie travels with this kind of request at all: 401 would mean the proof proves nothing.
+  const privateApi = `${base}/api/centre-documents/e2e-no-such-document`;
+  const readPrivate = async (context) => {
+    const response = await context.request.get(privateApi).catch(() => null);
+    const body = response ? await response.text().catch(() => "") : "";
+    return { status: response ? response.status() : 0, body, refused: Boolean(response) && response.status() === 403 && body.trim() === "Not authorized" };
+  };
+  const parentPrivate = await readPrivate(parent);
+  const guestPrivate = await readPrivate(guest);
+  const govPrivate = await readPrivate(gov);
+  const brief = (answer) => `${answer.status} ${answer.body.slice(0, 48).replace(/\s+/g, " ")}`;
+  report("a signed-out visitor is asked to sign in on a private HTTP API", guestPrivate.status === 401, `guest=${brief(guestPrivate)}`);
   report(
-    "government session is refused on a private HTTP API",
-    govPrivate?.status() === 403 && /Not authorized/.test(govBody),
-    `gov=${govPrivate?.status() ?? "no response"} ${govBody.slice(0, 40).replace(/\s+/g, " ")}`,
+    "a parent's session reaches a private HTTP API and is not refused by the government block",
+    parentPrivate.status !== 0 && parentPrivate.status !== 401 && !parentPrivate.refused,
+    `parent=${brief(parentPrivate)}`,
   );
-  report(
-    "a parent is not refused by the government block",
-    Boolean(parentPrivate) && !(parentPrivate.status() === 403 && /Not authorized/.test(parentBody)),
-    `parent=${parentPrivate?.status() ?? "no response"}`,
-  );
+  report("government session is refused on a private HTTP API", govPrivate.refused, `gov=${brief(govPrivate)}`);
 
   await browser.close();
 } finally {
