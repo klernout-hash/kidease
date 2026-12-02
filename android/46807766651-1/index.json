@@ -1,0 +1,1871 @@
+{
+  "run": "46807766651-1",
+  "sha": "6158442",
+  "generatedAt": "2026-12-02T04:20:54.108Z",
+  "devices": [
+    {
+      "id": "small-phone-api34",
+      "flavor": "play",
+      "dir": "play/small-phone-api34",
+      "label": "Small phone 360x640dp",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-4a-api31",
+      "flavor": "play",
+      "dir": "play/pixel-4a-api31",
+      "label": "Pixel 4a",
+      "missing": false,
+      "device": {
+        "id": "pixel-4a-api31",
+        "label": "Pixel 4a",
+        "api": 31,
+        "release": "12",
+        "model": "sdk_gphone64_x86_64",
+        "locale": "en-US",
+        "size": {
+          "width": 1080,
+          "height": 2340
+        },
+        "density": 440,
+        "dpWidth": 393,
+        "dpHeight": 851,
+        "night": "Night mode: no",
+        "fontScale": "null",
+        "webview": {
+          "pkg": "com.google.android.webview",
+          "version": "91.0.4472.114"
+        },
+        "bars": {
+          "statusBottom": 136,
+          "navTop": 2208,
+          "imeTop": null,
+          "source": "dumpsys"
+        },
+        "webViewBounds": {
+          "left": 0,
+          "top": 136,
+          "right": 1080,
+          "bottom": 2072,
+          "source": "uiautomator"
+        },
+        "dpr": 2.75,
+        "launchUrl": "https://127.0.0.1:8443/"
+      },
+      "notes": [],
+      "desks": {
+        "guest": {
+          "cell": "pass; js 34, logcat 45",
+          "session": "",
+          "issues": [],
+          "keyboard": {
+            "path": "/login",
+            "field": "password",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1512,
+            "covered": false,
+            "detail": "",
+            "screenshot": "guest/keyboard.jpg"
+          },
+          "logcatErrors": 45,
+          "logcat": "play/pixel-4a-api31/logcat-guest.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/",
+              "screenshot": "play/pixel-4a-api31/guest/home.jpg",
+              "url": "https://127.0.0.1:8443/",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+                "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+                "console.error: [ke-dump before] / n=59 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos%2Fbuildin,imagesizes=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.1:84",
+                "console.error: [ke-dump after-error] / n=172 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=X+hLdEBYEOanHJJrkScg9g==} 2:script{nonce=X+hLdEBYEOanHJJrkSc",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.62
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "screenshot": "play/pixel-4a-api31/guest/search-q-winnipeg.jpg",
+              "url": "https://127.0.0.1:8443/search?q=Winnipeg",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103205.jpg)",
+                "network: Failed to load resource: the server responded with a status of 404 () (https://media.kidease.ca/photos/buildings/mb-103114.jpg)",
+                "console.error: [ke-dump before] /search n=174 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos%2Fbuildin,imag",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /search     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.",
+                "console.error: [ke-dump after-error] /search n=180 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=EBOrYjl+pPEEgrNexxfNSw==} 2:script{nonce=EBOrYjl+pPEEg",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.62
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "screenshot": "play/pixel-4a-api31/guest/daycare-e2e-qa-centre.jpg",
+              "url": "https://127.0.0.1:8443/daycare/e2e-qa-centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /daycare/e2e-qa-centre n=199 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /daycare/e2e-qa-centre     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at",
+                "console.error: [ke-dump after-error] /daycare/e2e-qa-centre n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=dNy/+L5aMKakQs/hj4C6ZQ==} 2:script{nonc",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/login",
+              "screenshot": "play/pixel-4a-api31/guest/login.jpg",
+              "url": "https://127.0.0.1:8443/login",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /login n=134 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /login     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /login n=142 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=Aay/WGvWQHhBwAnVWCUPEg==} 2:script{nonce=Aay/WGvWQHhBwA",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/help",
+              "screenshot": "play/pixel-4a-api31/guest/help.jpg",
+              "url": "https://127.0.0.1:8443/help",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /help n=131 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /help     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /help n=139 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=aUMiqZ1i8j34jXZQQqFD0Q==} 2:script{nonce=aUMiqZ1i8j34jXZ",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/guest/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=QuDgy2LwndwXKBnYn29lug==} 2:script{nonce=QuDgy2LwndwXKBn",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "parent": {
+          "cell": "pass; js 30, logcat 45",
+          "session": "e2e-parent@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/parent?tab=explore",
+            "field": "area-waitlist-place",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1512,
+            "covered": false,
+            "detail": "",
+            "screenshot": "parent/keyboard.jpg"
+          },
+          "logcatErrors": 45,
+          "logcat": "play/pixel-4a-api31/logcat-parent.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "screenshot": "play/pixel-4a-api31/parent/parent-tab-explore.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=explore",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=127 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /parent     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.",
+                "console.error: [ke-dump after-error] /parent n=134 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=bp2UhkaNnukSS5DefOmFBw==} 2:script{nonce=bp2UhkaNnukSS",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=saved",
+              "screenshot": "play/pixel-4a-api31/parent/parent-tab-saved.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=saved",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /parent     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.",
+                "console.error: [ke-dump after-error] /parent n=134 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=EiJu4JKKRuIz6PK4GBUhvQ==} 2:script{nonce=EiJu4JKKRuIz6",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=care",
+              "screenshot": "play/pixel-4a-api31/parent/parent-tab-care.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /parent     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.",
+                "console.error: [ke-dump after-error] /parent n=134 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=pgdesDyUfwdTz2ag3439gg==} 2:script{nonce=pgdesDyUfwdTz",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=children",
+              "screenshot": "play/pixel-4a-api31/parent/parent-tab-children.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=children",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /parent     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.",
+                "console.error: [ke-dump after-error] /parent n=134 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=wsW4yTjuYBUQdxN8hN41+A==} 2:script{nonce=wsW4yTjuYBUQd",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=family",
+              "screenshot": "play/pixel-4a-api31/parent/inbox-view-family.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=family",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /inbox     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /inbox n=155 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=3tcLS6mX/IeBEfcAvTUQJQ==} 2:script{nonce=3tcLS6mX/IeBEf",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.66
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/parent/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=7fSJCH/J9Nxf3avC0Oiywg==} 2:script{nonce=7fSJCH/J9Nxf3av",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.66
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "daycare": {
+          "cell": "pass; js 30, logcat 40",
+          "session": "e2e-provider@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/provider?desk=listings",
+            "field": "textarea",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1512,
+            "covered": false,
+            "detail": "",
+            "screenshot": "daycare/keyboard.jpg"
+          },
+          "logcatErrors": 40,
+          "logcat": "play/pixel-4a-api31/logcat-daycare.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "screenshot": "play/pixel-4a-api31/daycare/provider-desk-today.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=today",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=otQkNnSPo9LTyicTJFSz2w==} 2:script{nonce=otQkNnSPo9L",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.57
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=centre",
+              "screenshot": "play/pixel-4a-api31/daycare/inbox-view-centre.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /inbox     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /inbox n=155 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=pBmnkeDRTl1Jtq/iBES+rw==} 2:script{nonce=pBmnkeDRTl1Jtq",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.57
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=listings",
+              "screenshot": "play/pixel-4a-api31/daycare/provider-desk-listings.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=listings",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=rT2ZbdHQMoisNs+KDOvsJw==} 2:script{nonce=rT2ZbdHQMoi",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.57
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "screenshot": "play/pixel-4a-api31/daycare/provider-desk-calendar.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=calendar",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=LcEiKkDIQesLFS/flWJGiw==} 2:script{nonce=LcEiKkDIQes",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.62
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=care",
+              "screenshot": "play/pixel-4a-api31/daycare/provider-desk-care.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=b02SwyiCfPEbTlXTH4F9kg==} 2:script{nonce=b02SwyiCfPE",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/daycare/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=DFlzQQTNmnHhaujau3TOlw==} 2:script{nonce=DFlzQQTNmnHhauj",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "staff": {
+          "cell": "pass; js 25, logcat 35",
+          "session": "e2e-staff@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/menu?screen=account",
+            "field": "Search families, staff, tours",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1512,
+            "covered": false,
+            "detail": "",
+            "screenshot": "staff/keyboard.jpg"
+          },
+          "logcatErrors": 35,
+          "logcat": "play/pixel-4a-api31/logcat-staff.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "screenshot": "play/pixel-4a-api31/staff/provider-desk-today.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=today",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=WV3urq+jd0zLq7Zo8saNgw==} 2:script{nonce=WV3urq+jd0z",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=care",
+              "screenshot": "play/pixel-4a-api31/staff/provider-desk-care.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=qT6VxSKn7V1AhG0bjajAgg==} 2:script{nonce=qT6VxSKn7V1",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=centre",
+              "screenshot": "play/pixel-4a-api31/staff/inbox-view-centre.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /inbox     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /inbox n=155 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=I9DOIu/YuF2AseEiCBxHkQ==} 2:script{nonce=I9DOIu/YuF2Ase",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=shift",
+              "screenshot": "play/pixel-4a-api31/staff/provider-desk-shift.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=shift",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /provider     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.",
+                "console.error: [ke-dump after-error] /provider n=209 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=NhL4FYtNCeA64h8qu/OJYA==} 2:script{nonce=NhL4FYtNCeA",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/staff/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=+S8GmlwBbByu+3H2bJh3wg==} 2:script{nonce=+S8GmlwBbByu+3H",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "admin": {
+          "cell": "pass; js 25, logcat 35",
+          "session": "kyle@kidease.ca",
+          "issues": [],
+          "keyboard": {
+            "path": "/admin?tab=people",
+            "field": "Search name or email…",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1512,
+            "covered": false,
+            "detail": "",
+            "screenshot": "admin/keyboard.jpg"
+          },
+          "logcatErrors": 35,
+          "logcat": "play/pixel-4a-api31/logcat-admin.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "screenshot": "play/pixel-4a-api31/admin/admin-tab-queue.jpg",
+              "url": "https://127.0.0.1:8443/admin?tab=queue",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /admin n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /admin     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /admin n=111 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=VMeDQ8q72Vq50S7lRtJeLg==} 2:script{nonce=VMeDQ8q72Vq50S",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "screenshot": "play/pixel-4a-api31/admin/admin-tab-daycares.jpg",
+              "url": "https://127.0.0.1:8443/admin?tab=daycares",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /admin n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /admin     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /admin n=111 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=BKS2JbL+5dQ7RjdRHkbtaA==} 2:script{nonce=BKS2JbL+5dQ7Rj",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/admin?tab=people",
+              "screenshot": "play/pixel-4a-api31/admin/admin-tab-people.jpg",
+              "url": "https://127.0.0.1:8443/admin?tab=people",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /admin n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /admin     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0",
+                "console.error: [ke-dump after-error] /admin n=111 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=dCNIlJkDk3IQudyD8MXcbg==} 2:script{nonce=dCNIlJkDk3IQud",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/support",
+              "screenshot": "play/pixel-4a-api31/admin/support.jpg",
+              "url": "https://127.0.0.1:8443/support",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /support n=116 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=d",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /support     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0",
+                "console.error: [ke-dump after-error] /support n=122 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=rimztnd8uow30nTrHdGOqg==} 2:script{nonce=rimztnd8uow3",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/admin/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=hJbSDVUUQpQSb4JWyO2m6g==} 2:script{nonce=hJbSDVUUQpQSb4J",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "government": {
+          "cell": "pass; js 30, logcat 55",
+          "session": "e2e-government@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "skipped": true,
+            "detail": "no text field on /gov/centres, /gov, /gov/incidents, /gov/reports"
+          },
+          "logcatErrors": 55,
+          "logcat": "play/pixel-4a-api31/logcat-government.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/gov",
+              "screenshot": "play/pixel-4a-api31/government/gov.jpg",
+              "url": "https://127.0.0.1:8443/gov",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov n=125 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=mod",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /gov     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.1",
+                "console.error: [ke-dump after-error] /gov n=132 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=vjCb6FH1/TzdZpejtKk/ug==} 2:script{nonce=vjCb6FH1/TzdZpej",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#656565",
+                "ratio": 5.61
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/centres",
+              "screenshot": "play/pixel-4a-api31/government/gov-centres.jpg",
+              "url": "https://127.0.0.1:8443/gov/centres",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/centres n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /gov/centres     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://1",
+                "console.error: [ke-dump after-error] /gov/centres n=113 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=imD9Ew3FRbl2PcD7VJVGNg==} 2:script{nonce=imD9Ew3F",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.64
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/incidents",
+              "screenshot": "play/pixel-4a-api31/government/gov-incidents.jpg",
+              "url": "https://127.0.0.1:8443/gov/incidents",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/incidents n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:li",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /gov/incidents     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https:/",
+                "console.error: [ke-dump after-error] /gov/incidents n=113 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=1m+qiElbdx8VtfkF9nI4uQ==} 2:script{nonce=1m+qiE",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.64
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/reports",
+              "screenshot": "play/pixel-4a-api31/government/gov-reports.jpg",
+              "url": "https://127.0.0.1:8443/gov/reports",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/reports n=125 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /gov/reports     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://1",
+                "console.error: [ke-dump after-error] /gov/reports n=132 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=w2HZic6QuS++wdB5f19gmQ==} 2:script{nonce=w2HZic6Q",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.64
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/settings",
+              "screenshot": "play/pixel-4a-api31/government/gov-settings.jpg",
+              "url": "https://127.0.0.1:8443/gov/settings",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/settings n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:lin",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /gov/settings     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://",
+                "console.error: [ke-dump after-error] /gov/settings n=113 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=Yb07MXWpP6Sj2NtWU1w2xg==} 2:script{nonce=Yb07MXW",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.64
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-4a-api31/government/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa",
+                "console.error: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+                "console.error: [ke-hydration] /menu     at script (<anonymous>) <     at head (<anonymous>) <     at html (<anonymous>) <     at Gs (https://127.0.0.1:8443/assets/index-DCk7V85i.js:2:55572) <     at https://127.0.0.",
+                "console.error: [ke-dump after-error] /menu n=143 0:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default,data-ke-flat=1} 1:script{nonce=ECVJ1yUh906/3wBAGgoSww==} 2:script{nonce=ECVJ1yUh906/3wB",
+                "console.error: [ke-ua] Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 KidEaseNative msg=Mi"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pixel-7-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-api34",
+      "label": "Pixel 7",
+      "missing": false,
+      "device": {
+        "id": "pixel-7-api34",
+        "label": "Pixel 7",
+        "api": 34,
+        "release": "14",
+        "model": "sdk_gphone64_x86_64",
+        "locale": "en-US",
+        "size": {
+          "width": 1080,
+          "height": 2400
+        },
+        "density": 420,
+        "dpWidth": 411,
+        "dpHeight": 914,
+        "night": "Night mode: no",
+        "fontScale": "null",
+        "webview": {
+          "pkg": "com.google.android.webview",
+          "version": "113.0.5672.136"
+        },
+        "bars": {
+          "statusBottom": 136,
+          "navTop": 2337,
+          "imeTop": null,
+          "source": "dumpsys"
+        },
+        "webViewBounds": {
+          "left": 0,
+          "top": 136,
+          "right": 1080,
+          "bottom": 2337,
+          "source": "uiautomator"
+        },
+        "dpr": 2.625,
+        "launchUrl": "https://127.0.0.1:8443/"
+      },
+      "notes": [],
+      "desks": {
+        "guest": {
+          "cell": "pass; js 6, logcat 9",
+          "session": "",
+          "issues": [],
+          "keyboard": {
+            "path": "/login",
+            "field": "password",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1517,
+            "covered": false,
+            "detail": "",
+            "screenshot": "guest/keyboard.jpg"
+          },
+          "logcatErrors": 9,
+          "logcat": "play/pixel-7-api34/logcat-guest.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/",
+              "screenshot": "play/pixel-7-api34/guest/home.jpg",
+              "url": "https://127.0.0.1:8443/",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] / n=59 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos%2Fbuildin,imagesizes="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/search?q=Winnipeg",
+              "screenshot": "play/pixel-7-api34/guest/search-q-winnipeg.jpg",
+              "url": "https://127.0.0.1:8443/search?q=Winnipeg",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /search n=174 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos%2Fbuildin,imag"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/daycare/e2e-qa-centre",
+              "screenshot": "play/pixel-7-api34/guest/daycare-e2e-qa-centre.jpg",
+              "url": "https://127.0.0.1:8443/daycare/e2e-qa-centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /daycare/e2e-qa-centre n=199 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=preload,as=image,imagesrcset=/img?src=%2Fphotos"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/login",
+              "screenshot": "play/pixel-7-api34/guest/login.jpg",
+              "url": "https://127.0.0.1:8443/login",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /login n=134 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/help",
+              "screenshot": "play/pixel-7-api34/guest/help.jpg",
+              "url": "https://127.0.0.1:8443/help",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /help n=131 2:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 3:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/guest/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "parent": {
+          "cell": "pass; js 6, logcat 10",
+          "session": "e2e-parent@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/parent?tab=explore",
+            "field": "area-waitlist-place",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1517,
+            "covered": false,
+            "detail": "",
+            "screenshot": "parent/keyboard.jpg"
+          },
+          "logcatErrors": 10,
+          "logcat": "play/pixel-7-api34/logcat-parent.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/parent?tab=explore",
+              "screenshot": "play/pixel-7-api34/parent/parent-tab-explore.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=explore",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=127 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=modulepreload,h"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=saved",
+              "screenshot": "play/pixel-7-api34/parent/parent-tab-saved.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=saved",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=care",
+              "screenshot": "play/pixel-7-api34/parent/parent-tab-care.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/parent?tab=children",
+              "screenshot": "play/pixel-7-api34/parent/parent-tab-children.jpg",
+              "url": "https://127.0.0.1:8443/parent?tab=children",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /parent n=128 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=de"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=family",
+              "screenshot": "play/pixel-7-api34/parent/inbox-view-family.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=family",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/parent/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "daycare": {
+          "cell": "pass; js 6, logcat 11",
+          "session": "e2e-provider@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/provider?desk=today",
+            "field": "Search families, staff, tours",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1517,
+            "covered": false,
+            "detail": "",
+            "screenshot": "daycare/keyboard.jpg"
+          },
+          "logcatErrors": 11,
+          "logcat": "play/pixel-7-api34/logcat-daycare.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "screenshot": "play/pixel-7-api34/daycare/provider-desk-today.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=today",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=centre",
+              "screenshot": "play/pixel-7-api34/daycare/inbox-view-centre.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=listings",
+              "screenshot": "play/pixel-7-api34/daycare/provider-desk-listings.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=listings",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=calendar",
+              "screenshot": "play/pixel-7-api34/daycare/provider-desk-calendar.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=calendar",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=care",
+              "screenshot": "play/pixel-7-api34/daycare/provider-desk-care.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/daycare/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "staff": {
+          "cell": "pass; js 5, logcat 8",
+          "session": "e2e-staff@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "path": "/menu?screen=account",
+            "field": "Search families, staff, tours",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1517,
+            "covered": false,
+            "detail": "",
+            "screenshot": "staff/keyboard.jpg"
+          },
+          "logcatErrors": 8,
+          "logcat": "play/pixel-7-api34/logcat-staff.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/provider?desk=today",
+              "screenshot": "play/pixel-7-api34/staff/provider-desk-today.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=today",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=care",
+              "screenshot": "play/pixel-7-api34/staff/provider-desk-care.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=care",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/inbox?view=centre",
+              "screenshot": "play/pixel-7-api34/staff/inbox-view-centre.jpg",
+              "url": "https://127.0.0.1:8443/inbox?view=centre",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /inbox n=149 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=def"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/provider?desk=shift",
+              "screenshot": "play/pixel-7-api34/staff/provider-desk-shift.jpg",
+              "url": "https://127.0.0.1:8443/provider?desk=shift",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /provider n=203 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence="
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/staff/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "admin": {
+          "cell": "pass; js 5, logcat 12",
+          "session": "kyle@kidease.ca",
+          "issues": [],
+          "keyboard": {
+            "path": "/support",
+            "field": "KE-0000-0000",
+            "tapped": true,
+            "imeShown": true,
+            "focused": true,
+            "imeTop": 1517,
+            "covered": false,
+            "detail": "",
+            "screenshot": "admin/keyboard.jpg"
+          },
+          "logcatErrors": 12,
+          "logcat": "play/pixel-7-api34/logcat-admin.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/admin?tab=queue",
+              "screenshot": "play/pixel-7-api34/admin/admin-tab-queue.jpg",
+              "url": "https://127.0.0.1:8443/app-admin-unavailable",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /app-admin-unavailable n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,dat"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/admin?tab=daycares",
+              "screenshot": "play/pixel-7-api34/admin/admin-tab-daycares.jpg",
+              "url": "https://127.0.0.1:8443/app-admin-unavailable",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /app-admin-unavailable n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,dat"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/admin?tab=people",
+              "screenshot": "play/pixel-7-api34/admin/admin-tab-people.jpg",
+              "url": "https://127.0.0.1:8443/app-admin-unavailable",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /app-admin-unavailable n=107 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,dat"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/support",
+              "screenshot": "play/pixel-7-api34/admin/support.jpg",
+              "url": "https://127.0.0.1:8443/support",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /support n=116 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=d"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/admin/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        },
+        "government": {
+          "cell": "pass; js 6, logcat 12",
+          "session": "e2e-government@kidease.test",
+          "issues": [],
+          "keyboard": {
+            "skipped": true,
+            "detail": "no text field on /gov/centres, /gov, /gov/incidents, /gov/reports"
+          },
+          "logcatErrors": 12,
+          "logcat": "play/pixel-7-api34/logcat-government.txt",
+          "storeSdkLog": [],
+          "screens": [
+            {
+              "path": "/gov",
+              "screenshot": "play/pixel-7-api34/government/gov.jpg",
+              "url": "https://127.0.0.1:8443/gov",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov n=125 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=modulepreload,href"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/centres",
+              "screenshot": "play/pixel-7-api34/government/gov-centres.jpg",
+              "url": "https://127.0.0.1:8443/gov/centres",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/centres n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=moduleprel"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/incidents",
+              "screenshot": "play/pixel-7-api34/government/gov-incidents.jpg",
+              "url": "https://127.0.0.1:8443/gov/incidents",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/incidents n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=modulepr"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/reports",
+              "screenshot": "play/pixel-7-api34/government/gov-reports.jpg",
+              "url": "https://127.0.0.1:8443/gov/reports",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/reports n=125 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=moduleprel"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/gov/settings",
+              "screenshot": "play/pixel-7-api34/government/gov-settings.jpg",
+              "url": "https://127.0.0.1:8443/gov/settings",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /gov/settings n=106 4:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=default} 5:link{rel=preload,href=/assets/styles-BiQfoFJk.css,as=style} 15:link{rel=modulepre"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            },
+            {
+              "path": "/menu",
+              "screenshot": "play/pixel-7-api34/government/menu.jpg",
+              "url": "https://127.0.0.1:8443/menu",
+              "lang": "en-CA",
+              "issues": [],
+              "consoleErrors": [
+                "console.error: [ke-dump before] /menu n=137 4:link{rel=preload,as=image,href=/logo-transparent.svg?v=17,imagesizes=28px,fetchpriority=auto} 5:link{rel=stylesheet,href=/assets/styles-BiQfoFJk.css,data-precedence=defa"
+              ],
+              "statusBar": {
+                "bg": "#fafafa",
+                "fg": "#646464",
+                "ratio": 5.67
+              },
+              "systemDialog": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pixel-9-pro-xl-api35",
+      "flavor": "play",
+      "dir": "play/pixel-9-pro-xl-api35",
+      "label": "Pixel 9 Pro XL",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "galaxy-412-fr-api34",
+      "flavor": "play",
+      "dir": "play/galaxy-412-fr-api34",
+      "label": "Galaxy-size 412x915dp, French (fr-CA)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-fold-api34",
+      "flavor": "play",
+      "dir": "play/pixel-fold-api34",
+      "label": "Pixel Fold (unfolded)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "tablet-7in-api31",
+      "flavor": "play",
+      "dir": "play/tablet-7in-api31",
+      "label": "7\" tablet 600x960dp (Nexus 7 size)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-tablet-api35",
+      "flavor": "play",
+      "dir": "play/pixel-tablet-api35",
+      "label": "Pixel Tablet 10\"",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-3a-api28",
+      "flavor": "play",
+      "dir": "play/pixel-3a-api28",
+      "label": "Pixel 3a, Android 9 (stock old WebView)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-dark-api35",
+      "flavor": "play",
+      "dir": "play/pixel-7-dark-api35",
+      "label": "Pixel 7, system dark mode",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-font130-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-font130-api34",
+      "label": "Pixel 7, font scale 1.3",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "pixel-7-ar-api34",
+      "flavor": "play",
+      "dir": "play/pixel-7-ar-api34",
+      "label": "Pixel 7, Arabic (RTL)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-hd8-api34",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-hd8-api34",
+      "label": "Fire HD 8 size 800x1280 @189dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-hd10-api34",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-hd10-api34",
+      "label": "Fire HD 10 size 1200x1920 @224dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "amazon-fire-phone-aosp30",
+      "flavor": "amazon",
+      "dir": "amazon/amazon-fire-phone-aosp30",
+      "label": "Fire-like phone 1080x1920, AOSP Android 11 (no GMS, WebView 83)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "huawei-phone-api34",
+      "flavor": "huawei",
+      "dir": "huawei/huawei-phone-api34",
+      "label": "Huawei-size phone 1080x2340 @480dpi, GMS disabled",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "huawei-matepad-aosp31",
+      "flavor": "huawei",
+      "dir": "huawei/huawei-matepad-aosp31",
+      "label": "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-galaxy-s-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-galaxy-s-api34",
+      "label": "Galaxy S size 1080x2340 @420dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-z-fold-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-z-fold-api34",
+      "label": "Galaxy Z Fold unfolded 1812x2176 @420dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    },
+    {
+      "id": "samsung-galaxy-tab-api34",
+      "flavor": "samsung",
+      "dir": "samsung/samsung-galaxy-tab-api34",
+      "label": "Galaxy Tab size 1600x2560 @320dpi",
+      "missing": true,
+      "device": null,
+      "notes": [],
+      "desks": {
+        "guest": null,
+        "parent": null,
+        "daycare": null,
+        "staff": null,
+        "admin": null,
+        "government": null
+      }
+    }
+  ]
+}

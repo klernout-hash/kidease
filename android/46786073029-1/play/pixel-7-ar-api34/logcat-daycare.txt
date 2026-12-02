@@ -1,2 +1,0 @@
-12-02 01:30:43.606  6952  6952 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@ca.kidease.app>
-12-02 01:30:46.392  6952  6952 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@ca.kidease.app>

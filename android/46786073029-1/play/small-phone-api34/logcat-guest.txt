@@ -1,6 +1,0 @@
-12-02 01:41:11.644  4377  4467 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ca.kidease.app/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
-12-02 01:41:11.644  4377  4467 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
-12-02 01:41:11.645  4377  4474 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ca.kidease.app/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
-12-02 01:41:11.645  4377  4474 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
-12-02 01:41:13.188  4377  4377 E IPCThreadState: Binder transaction failure: 215442/29202/0
-12-02 01:41:13.188  4377  4377 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 116)
