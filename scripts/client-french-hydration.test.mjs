@@ -5,7 +5,6 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { localeFromSearch, readLocaleCookie } from "../src/lib/locale-geo.ts";
 import { afterBrowserInstrumentation } from "../src/lib/sentry-browser-start.ts";
-import { dropInjectedHeadScripts } from "../src/lib/hydration-prep.ts";
 
 // Execute the real client entry while controlling the French copy download.
 // No document requests, SDK initialization, or saved browser state.
@@ -36,8 +35,6 @@ function boot({
     "react/jsx-runtime": { jsx: () => null },
     "react-dom/client": { hydrateRoot: () => events.push("hydrate") },
     "./lib/server-fn-client": { installServerFnFetchGate: () => {} },
-    // The real helper: this fake document has no <head>, so it removes nothing.
-    "./lib/hydration-prep": { dropInjectedHeadScripts },
     "./lib/copy-runtime": {
       ensureFrenchCopy: () => {
         events.push("load french");
