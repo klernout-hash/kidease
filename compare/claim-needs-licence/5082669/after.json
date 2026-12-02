@@ -1,0 +1,53 @@
+{
+  "name": "claim-needs-licence",
+  "finishedAt": "2026-12-02T18:54:42.390Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "admin",
+      "id": "admin-approve",
+      "path": "/admin?tab=queue&stat=waiting",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "admin/admin-approve/1280-light.jpg",
+      "loadMs": 2083,
+      "ttcMs": 2168,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/admin?tab=queue&stat=waiting",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Overview",
+        "Queue",
+        "Centres",
+        "Users",
+        "Menu"
+      ],
+      "mainTextLength": 8914,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
