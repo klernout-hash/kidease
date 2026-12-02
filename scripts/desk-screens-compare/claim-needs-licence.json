@@ -1,5 +1,5 @@
 {
-  "$comment": "BEFORE (main) / AFTER for the claim requirement: an admin approves the seeded E2E QA Centre, which has a licence file and an approved expiry date. AFTER: the approval result lists two new checks, the licence document and the approved expiry date, both passed. The refused cases (no file, no date, date passed) are covered by scripts/approve-live-trust.test.mjs.",
+  "$comment": "BEFORE (main) / AFTER for the claim requirement. An admin approves the seeded E2E QA Centre, which has a licence file and an approved expiry date, then tries E2E Claim Centre, which has a date but no licence file. AFTER: the first approval lists the two new checks as passed; the second is refused with the licence document check failed. Other refused cases are covered by scripts/approve-live-trust.test.mjs.",
   "name": "claim-needs-licence",
   "themes": [
     "light"
@@ -7,7 +7,7 @@
   "screens": [
     {
       "role": "admin",
-      "id": "admin-approve",
+      "id": "admin-approve-qa",
       "path": "/admin?tab=queue&stat=waiting",
       "widths": [
         1280
@@ -15,6 +15,9 @@
       "steps": [
         {
           "wait": 3000
+        },
+        {
+          "acceptDialogs": true
         },
         {
           "click": "#admin-full-review > summary",
@@ -28,7 +31,75 @@
           "optional": true
         },
         {
-          "wait": 5000
+          "wait": 2000
+        },
+        {
+          "fill": "[role='dialog'] input[autocomplete='current-password']",
+          "value": "{fixturePassword}",
+          "optional": true
+        },
+        {
+          "click": "[role='dialog'] button:has-text('Confirm password')",
+          "optional": true
+        },
+        {
+          "wait": 7000
+        },
+        {
+          "click": "[data-ke='approval-health']",
+          "optional": true
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "id": "admin-approve-no-file",
+      "path": "/admin?tab=queue&stat=waiting",
+      "widths": [
+        1280
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "acceptDialogs": true
+        },
+        {
+          "click": "#admin-full-review > summary",
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "[data-ke='admin-review-card']:has-text('E2E Claim Centre') [data-ke='approve-button']:not([disabled])",
+          "optional": true
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "fill": "[role='dialog'] input[autocomplete='current-password']",
+          "value": "{fixturePassword}",
+          "optional": true
+        },
+        {
+          "click": "[role='dialog'] button:has-text('Confirm password')",
+          "optional": true
+        },
+        {
+          "wait": 7000
+        },
+        {
+          "click": "[data-ke='approval-health']",
+          "optional": true
+        },
+        {
+          "wait": 600
         }
       ]
     }

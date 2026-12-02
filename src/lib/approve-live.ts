@@ -472,10 +472,10 @@ export function licenceExpiryFact(
 ): { ok: boolean; detail: string } {
   const result = licenceCompliance({ licenseExpiry: centre.licenseExpiry }, now);
   if (!result.expiry) {
-    return { ok: false, detail: "No approved licence expiry date. Review the licence document under Trust first." };
+    return { ok: false, detail: "No approved licence expiry date: review the licence document under Trust first" };
   }
   if (result.state === "expired") {
-    return { ok: false, detail: `Licence expired on ${result.expiry}. The centre uploads its renewed licence.` };
+    return { ok: false, detail: `Licence expired on ${result.expiry}: the centre needs to upload its renewed licence` };
   }
   return { ok: true, detail: `Licence expiry date ${result.expiry} approved from the document` };
 }
@@ -552,7 +552,7 @@ export function planApproval(
         ? "QA fixture: a licence document was not required. This centre stays off public search."
         : licenceFileOk
           ? "Licence document is on file"
-          : "Licence document is missing. The centre uploads it on its Licence desk.",
+          : "Licence document is missing: ask the centre to upload its licence",
     },
     {
       id: "licence_expiry",
