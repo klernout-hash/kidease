@@ -1,0 +1,1 @@
+12-02 04:32:26.997  2392  2392 E Capacitor/BrowserPlugin: Error binding to custom tabs service

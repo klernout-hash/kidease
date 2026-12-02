@@ -1,0 +1,161 @@
+
+> preview
+> vite preview
+
+
+ >  [Build Info] 
+ > - Build Directory: [36m.vercel/output[39m
+ > - Date: 12/2/2026, 4:28:42 AM
+ > - Nitro Version: 3.0.260610-beta
+ > - Nitro Preset: vercel
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m8081[22m/[39m
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
+[2m2026-12-02T04:33:16.212Z[0m [33mWARN[0m [1m[Better Auth]:[0m Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header, then set `advanced.ipAddress.ipAddressHeaders` or `advanced.ipAddress.trustedProxies` so the address can be resolved.
+[kidease-mail] kyle@kidease.ca New daycare provider account reply_to e2e-provider@kidease.test 
+ New daycare provider account
+
+New daycare provider account
+
+Role: Daycare provider
+
+Name: E2E Daycare
+
+Email: e2e-provider@kidease.test
+
+Phone: —
+
+City / province: Winnipeg MB
+
+Daycare: E2E North Centre
+
+Signed in with: email/password
+
+When: Wednesday, December 2, 2026 at 4:35 a.m. UTC
+
+Open Admin: https://kidease.ca/admin?tab=people&role=provider
+
+Thanks,
+The KidEase team
+
+Help: https://www.kidease.ca/help
+Privacy: https://www.kidease.ca/privacy
+
+KidEase · Winnipeg, Manitoba, Canada
+support@kidease.ca
+kidease.ca
+[kidease-sms] admin_sms_unconfigured
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
+[kidease-mail] kyle@kidease.ca New daycare provider account reply_to e2e-staff@kidease.test 
+ New daycare provider account
+
+New daycare provider account
+
+Role: Daycare provider
+
+Name: E2E Staff
+
+Email: e2e-staff@kidease.test
+
+Phone: —
+
+City / province: —
+
+Signed in with: email/password
+
+When: Wednesday, December 2, 2026 at 4:36 a.m. UTC
+
+Open Admin: https://kidease.ca/admin?tab=people&role=provider
+
+Thanks,
+The KidEase team
+
+Help: https://www.kidease.ca/help
+Privacy: https://www.kidease.ca/privacy
+
+KidEase · Winnipeg, Manitoba, Canada
+support@kidease.ca
+kidease.ca
+[kidease-sms] admin_sms_unconfigured
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-alert] server-fn You do not have access to that.  Error: You do not have access to that.
+    at staffAreaError (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:320103:16)
+    at billsScope (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:392901:47)
+    at async Object.serverFn (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:392984:22)
+    at async server (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823733:20)
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823229:11
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async executeMiddleware$1 (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823685:10)
+    at async AsyncFunction.__executeServer (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:828487:22)
+[kidease-alert] server-fn Not your listing  Error: Not your listing
+    at assertCanEditSpaces (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:384851:8)
+    at async listListingSpacesForCentre (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:384890:2)
+    at async server (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823733:20)
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823229:11
+    at async callNextMiddleware (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823659:14)
+    at async executeMiddleware$1 (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:823685:10)
+    at async AsyncFunction.__executeServer (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:828487:22)
+    at async handleServerAction (file:///home/runner/work/kidease/kidease/.vercel/output/functions/__server.func/index.mjs:828603:11)
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-ghl] lead push skipped reason=flag-off trigger=provider_signup
+[kidease-ghl] no-webhook-url
+[kidease-ghl] no-api-token
+{"event":"crm_intake_skipped","role":"provider","reason":"ghl-not-confirmed"}
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
+[kidease-mail] purpose=verify_email event=logged via=logged reason=not_configured
