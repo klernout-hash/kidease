@@ -13,7 +13,7 @@
  *
  * Writes <out>/<profile>/<pass>/<desk>/<slug>.jpg and <out>/<profile>/result.json.
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -63,12 +63,27 @@ const outRoot = arg("out", "artifacts/ios");
 const deadline = Date.now() + Number(arg("budget-min", 32)) * 60000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function simctl(args, opts = {}) {
-  return execFileSync("xcrun", ["simctl", ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: opts.timeout ?? 120000, stdio: ["ignore", "pipe", "pipe"] });
+/**
+ * Never a synchronous child process here: this process also runs each simulator's TLS front
+ * (scripts/ios-sim-harness.mjs). A blocking `simctl` on one device froze the event loop, so
+ * the other devices' pages got no answer ("no harness hello") and their own calls timed out.
+ */
+function run(cmd, args, opts = {}) {
+  return new Promise((resolve, reject) => {
+    execFile(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: opts.timeout ?? 120000 }, (err, stdout, stderr) => {
+      if (err) {
+        err.stderr = stderr;
+        reject(err);
+      } else resolve(stdout);
+    });
+  });
 }
-function trySimctl(args, opts) {
+function simctl(args, opts = {}) {
+  return run("xcrun", ["simctl", ...args], opts);
+}
+async function trySimctl(args, opts) {
   try {
-    return simctl(args, opts);
+    return await simctl(args, opts);
   } catch (err) {
     return `ERR ${String(err?.stderr || err?.message || err).slice(0, 200)}`;
   }
@@ -87,7 +102,7 @@ async function seedShared() {
 }
 
 /** Copy the app and point its bundled config at this device's TLS front. */
-function appCopyFor(udid, origin) {
+async function appCopyFor(udid, origin) {
   const dir = join("/tmp", "ke-ios", udid);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -98,13 +113,13 @@ function appCopyFor(udid, origin) {
   cfg.server = { ...(cfg.server || {}), url: origin, hostname: "localhost", cleartext: false };
   cfg.ios = { ...(cfg.ios || {}), webContentsDebuggingEnabled: true };
   writeFileSync(cfgPath, `${JSON.stringify(cfg, null, "\t")}\n`);
-  spawnSync("codesign", ["--force", "--deep", "--sign", "-", "--timestamp=none", dest], { encoding: "utf8" });
+  await run("codesign", ["--force", "--deep", "--sign", "-", "--timestamp=none", dest]).catch(() => "");
   return dest;
 }
 
 async function screenshot(udid, file) {
   const png = `${file}.png`;
-  simctl(["io", udid, "screenshot", "--type=png", png], { timeout: 60000 });
+  await simctl(["io", udid, "screenshot", "--type=png", png], { timeout: 60000 });
   const buf = readFileSync(png);
   rmSync(png, { force: true });
   await sharp(buf).resize({ width: 1179, withoutEnlargement: true }).jpeg({ quality: 68, mozjpeg: true }).toFile(file);
@@ -164,8 +179,10 @@ async function keyboardCheck(ctx, desk, dir) {
   await sleep(300);
   let tapped = false;
   if (IDB) {
-    const r = spawnSync("idb", ["ui", "tap", "--udid", udid, String(Math.round(target.x)), String(Math.round(target.y))], { encoding: "utf8", timeout: 30000 });
-    tapped = r.status === 0;
+    tapped = await run("idb", ["ui", "tap", "--udid", udid, String(Math.round(target.x)), String(Math.round(target.y))], { timeout: 30000 }).then(
+      () => true,
+      () => false,
+    );
   }
   if (!tapped) await ch.evaluate("if (window.__keField) window.__keField.focus(); return true;");
   await sleep(1800);
@@ -223,13 +240,13 @@ async function waitSpinner(ch) {
 
 async function launchFresh(ctx, pass) {
   const { udid, origin } = ctx;
-  trySimctl(["terminate", udid, BUNDLE_ID]);
-  trySimctl(["uninstall", udid, BUNDLE_ID]);
-  simctl(["install", udid, ctx.app], { timeout: 180000 });
-  trySimctl(["ui", udid, "appearance", pass.dark ? "dark" : "light"]);
-  trySimctl(["ui", udid, "content_size", pass.xxxl ? "accessibility-extra-extra-extra-large" : "large"]);
+  await trySimctl(["terminate", udid, BUNDLE_ID]);
+  await trySimctl(["uninstall", udid, BUNDLE_ID]);
+  await simctl(["install", udid, ctx.app], { timeout: 300000 });
+  await trySimctl(["ui", udid, "appearance", pass.dark ? "dark" : "light"]);
+  await trySimctl(["ui", udid, "content_size", pass.xxxl ? "accessibility-extra-extra-extra-large" : "large"]);
   const before = ctx.ch.hellos;
-  simctl(["launch", udid, BUNDLE_ID], { timeout: 120000 });
+  await simctl(["launch", udid, BUNDLE_ID], { timeout: 180000 });
   await ctx.ch.waitHello(before, 90000);
   await ctx.ch.call(
     (lang) => {
@@ -334,13 +351,16 @@ async function runDevice(profile, index, list) {
     if (!pick) throw new Error(`no simulator device type on this runner for ${profile.want.join(" / ")}`);
     const port = 8443 + index;
     const front = await startFront({ port, target: base, cert, key });
-    const udid = simctl(["create", `ke-${profile.id}`, pick.typeId, pick.runtimeId]).trim();
+    const udid = (await simctl(["create", `ke-${profile.id}`, pick.typeId, pick.runtimeId])).trim();
     result.device = { ...pick, udid, port, tapTool: IDB ? "idb" : "js-focus" };
     console.log(`[ios ${profile.id}] ${pick.type} on ${pick.runtime} (${udid})${pick.exact ? "" : " - closest available"}`);
-    simctl(["boot", udid]);
-    simctl(["bootstatus", udid, "-b"], { timeout: 600000 });
-    simctl(["keychain", udid, "add-root-cert", ca]);
-    const app = appCopyFor(udid, front.publicOrigin);
+    await simctl(["boot", udid], { timeout: 300000 });
+    await simctl(["bootstatus", udid, "-b"], { timeout: 600000 });
+    // A simulator that has only just booted can be slow to take the certificate: one more try.
+    await simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 }).catch(() =>
+      sleep(5000).then(() => simctl(["keychain", udid, "add-root-cert", ca], { timeout: 240000 })),
+    );
+    const app = await appCopyFor(udid, front.publicOrigin);
     const ctx = { profile, udid, ch: front.channel, origin: front.publicOrigin, app };
     for (const pass of passesFor(profile)) {
       if (Date.now() > deadline) {
@@ -350,25 +370,30 @@ async function runDevice(profile, index, list) {
       await walkPass(ctx, pass, result);
       save();
     }
-    trySimctl(["shutdown", udid]);
+    await trySimctl(["shutdown", udid]);
   } catch (err) {
     result.notes.push(`run failed: ${String(err?.message || err).slice(0, 300)}`);
     console.log(`[ios ${profile.id}] ${err?.stack || err}`);
   }
   result.finishedAt = new Date().toISOString();
   save();
+  return result;
 }
 
 async function main() {
   mkdirSync(outRoot, { recursive: true });
   if (!existsSync(appPath)) throw new Error(`no app at ${appPath}`);
   await seedShared();
-  const list = JSON.parse(simctl(["list", "-j", "devicetypes", "runtimes"]));
+  const list = JSON.parse(await simctl(["list", "-j", "devicetypes", "runtimes"]));
   writeFileSync(join(outRoot, `simctl-${profiles.map((p) => p.id).join("_")}.json`), `${JSON.stringify({ devicetypes: list.devicetypes.map((t) => t.name), runtimes: list.runtimes.map((r) => `${r.name} ${r.isAvailable === false ? "(unavailable)" : ""}`) }, null, 2)}\n`);
   console.log(`[ios] tap tool: ${IDB ? "idb" : "none (JS focus only)"}`);
   // Three simulators at a time, staggered so the boots do not all fight for the disk at once.
-  await Promise.all(profiles.map((p, i) => sleep(i * 15000).then(() => runDevice(p, i, list))));
+  const results = await Promise.all(profiles.map((p, i) => sleep(i * 15000).then(() => runDevice(p, i, list))));
+  // A shard where no simulator got past launch tested nothing: say so with a red job,
+  // not a green one. The report and the artifacts are still written and uploaded.
+  return results.some((r) => Object.values(r.passes).some((pass) => !pass.error && Object.keys(pass.desks).length > 0));
 }
 
-await main();
-process.exit(0);
+const ranSomething = await main();
+if (!ranSomething) console.error("[ios] no simulator got past launch on this shard");
+process.exit(ranSomething ? 0 : 1);

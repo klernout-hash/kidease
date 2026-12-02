@@ -105,6 +105,17 @@ test("runner taps only text fields and never submits", () => {
   assert.match(runner, /assertLoopbackBase/);
 });
 
+test("runner never blocks the event loop that serves the simulators, and a shard that ran nothing is red", () => {
+  const runner = src("scripts/ios-sim-desks.mjs");
+  // The same process runs each device's TLS front, so a synchronous simctl starves the pages.
+  assert.doesNotMatch(runner, /execFileSync|execSync\(/);
+  assert.equal((runner.match(/spawnSync\(/g) || []).length, 1); // the one-off `idb --help` probe at start-up
+  for (const line of runner.split("\n")) {
+    if (/\b(simctl|trySimctl)\(\[/.test(line) && !/function /.test(line)) assert.match(line, /await |\.then\(|return run\(|=> simctl\(/, line.trim());
+  }
+  assert.match(runner, /process\.exit\(ranSomething \? 0 : 1\)/);
+});
+
 test("publish: billed minutes and cost, report, retention", () => {
   const jobs = [
     { name: "app", labels: ["macos-26"], started_at: "2026-12-01T10:00:00Z", completed_at: "2026-12-01T10:09:10Z" },
