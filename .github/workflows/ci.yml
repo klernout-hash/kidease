@@ -187,6 +187,20 @@ jobs:
           else
             npm run e2e:preview -- --shard "$shard"
           fi
+      # India pilot. The script starts its own loopback dev server and sets the
+      # India switch for that child process only; no other step or job has it.
+      - name: India pilot two-market proof (loopback, fake data)
+        if: matrix.shard == '2/8'
+        timeout-minutes: 8
+        run: node scripts/india-two-market.browser.mjs
+      - name: Retain India pilot screenshots
+        if: always() && matrix.shard == '2/8'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: india-pilot-screens
+          path: artifacts/india-screens/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Cross-desk reload proof
         if: matrix.shard == '8/8'
         timeout-minutes: 8

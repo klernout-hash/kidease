@@ -180,6 +180,57 @@ export async function listMemberCentreIds(sql: Sql, userId: string): Promise<str
   return rows.map((row) => row.centre_id);
 }
 
+// ---------------------------------------------------------- fake staging data
+
+export type SyntheticCentreInput = {
+  id: string;
+  cityId: string;
+  name: string;
+  centreType: CentreType;
+  locality: string;
+  pinCode: string;
+};
+
+/**
+ * Fake staging data only: add or refresh one centre marked is_synthetic, with
+ * a stand-in verification record so it can be listed outside production. A
+ * centre that is not synthetic is never changed. Returns true when a row was
+ * written.
+ */
+export async function upsertSyntheticCentre(sql: Sql, centre: SyntheticCentreInput): Promise<boolean> {
+  const rows = await sql.query<{ id: string }>(
+    `insert into in_centres
+       (id, city_id, name, centre_type, locality, pin_code, status, verified_at, verified_by,
+        evidence_source, is_synthetic)
+     values ($1, $2, $3, $4, $5, $6, 'active', now(), 'synthetic-fixture', 'synthetic-fixture', true)
+     on conflict (id) do update
+       set city_id = excluded.city_id, name = excluded.name, centre_type = excluded.centre_type,
+           locality = excluded.locality, pin_code = excluded.pin_code, status = 'active',
+           updated_at = now()
+       where in_centres.is_synthetic = true
+     returning id`,
+    [centre.id, centre.cityId, centre.name, centre.centreType, centre.locality, centre.pinCode],
+  );
+  return rows.length > 0;
+}
+
+/** Fake staging data only: let an account answer for a synthetic centre. */
+export async function addSyntheticCentreMember(
+  sql: Sql,
+  input: { centreId: string; userId: string },
+): Promise<boolean> {
+  const rows = await sql.query<{ centre_id: string }>(
+    `insert into in_centre_members (centre_id, user_id, role)
+     select c.id, $2, 'owner'
+     from in_centres c
+     where c.id = $1 and c.is_synthetic = true
+     on conflict (centre_id, user_id) do nothing
+     returning centre_id`,
+    [input.centreId, input.userId],
+  );
+  return rows.length > 0;
+}
+
 // ------------------------------------------------------------- tour requests
 
 export type TourRequestRecord = {

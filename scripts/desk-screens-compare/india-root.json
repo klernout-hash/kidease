@@ -1,0 +1,38 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the India pilot screens PR. The only shared-screen change is in src/routes/__root.tsx: the Canadian boots are skipped on a shown India screen. Every Canadian page must look the same on both sides. Canadian screens only; the India switch is closed in this capture, so /in is the normal 404 on both sides.",
+  "name": "india-root",
+  "themes": [
+    "light"
+  ],
+  "prep": [],
+  "screens": [
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "widths": [390, 1280],
+      "steps": [{ "wait": 3500 }]
+    },
+    {
+      "role": "parent",
+      "id": "parent-desk",
+      "path": "/parent",
+      "widths": [390, 1280],
+      "steps": [{ "wait": 3500 }]
+    },
+    {
+      "role": "daycare",
+      "id": "provider-desk",
+      "path": "/provider",
+      "widths": [390, 1280],
+      "steps": [{ "wait": 3500 }]
+    },
+    {
+      "role": "guest",
+      "id": "in-closed-404",
+      "path": "/in",
+      "widths": [390],
+      "steps": [{ "wait": 2500 }]
+    }
+  ]
+}

@@ -82,6 +82,7 @@ const EN_IN = {
   errAlreadyOpen: "You already have an open request with this centre.",
   errCentreNotListed: "This centre is not listed right now.",
   errGeneric: "Something went wrong. Please try again.",
+  errAdult: "Tick the box to confirm you are an adult.",
 
   // After sending.
   sentTitle: "Request sent",
@@ -105,6 +106,8 @@ const EN_IN = {
   deskEmpty: "No tour requests yet.",
   deskAsked: "{name} asked for {date}, {slot}.",
   deskContact: "Contact",
+  deskWaiting: "Waiting for your reply",
+  deskCancelled: "The family cancelled this request",
   deskNoChildData: "Do not ask families for a child's details through KidEase.",
   replyConfirm: "Confirm tour",
   replyDecline: "Decline",
@@ -188,6 +191,7 @@ const KN_IN: Readonly<Record<IndiaCopyKey, string>> = {
   errAlreadyOpen: "ಈ ಕೇಂದ್ರಕ್ಕೆ ನೀವು ಕಳುಹಿಸಿದ ಒಂದು ವಿನಂತಿ ಈಗಾಗಲೇ ತೆರೆದಿದೆ.",
   errCentreNotListed: "ಈ ಕೇಂದ್ರ ಸದ್ಯ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.",
   errGeneric: "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  errAdult: "ನೀವು ವಯಸ್ಕರು ಎಂದು ದೃಢೀಕರಿಸಲು ಚೌಕವನ್ನು ಗುರುತಿಸಿ.",
 
   sentTitle: "ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ",
   sentBody:
@@ -209,6 +213,8 @@ const KN_IN: Readonly<Record<IndiaCopyKey, string>> = {
   deskEmpty: "ಇನ್ನೂ ಯಾವುದೇ ಭೇಟಿ ವಿನಂತಿಗಳಿಲ್ಲ.",
   deskAsked: "{name} ಕೇಳಿದ್ದು: {date}, {slot}.",
   deskContact: "ಸಂಪರ್ಕ",
+  deskWaiting: "ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+  deskCancelled: "ಕುಟುಂಬವು ಈ ವಿನಂತಿಯನ್ನು ರದ್ದುಪಡಿಸಿದೆ",
   deskNoChildData: "KidEase ಮೂಲಕ ಕುಟುಂಬಗಳಿಂದ ಮಗುವಿನ ವಿವರಗಳನ್ನು ಕೇಳಬೇಡಿ.",
   replyConfirm: "ಭೇಟಿಯನ್ನು ದೃಢೀಕರಿಸಿ",
   replyDecline: "ನಿರಾಕರಿಸಿ",

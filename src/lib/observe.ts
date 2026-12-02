@@ -45,6 +45,8 @@ function isControlFlow(err: unknown) {
     name === "UnauthorizedError" ||
     name === "ClientInputError" ||
     name === "CrossSiteRequestError" ||
+    // The market guard refusing an account from another market (India pilot).
+    name === "MarketUnavailableError" ||
     message === "Unauthorized" ||
     message === "Not authorized"
   );

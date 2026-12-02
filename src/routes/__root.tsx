@@ -71,6 +71,7 @@ import { preferredMapProvider } from "@/lib/map-provider";
 import { SkipLink } from "@/components/skip-link";
 import { LiveChatSlot } from "@/components/help-launcher-shell";
 import appCss from "../styles.css?url";
+import { indiaScreenShown } from "@/lib/india/surface";
 
 const APP_NAME = "KidEase";
 const ICON_VER = "20";
@@ -371,6 +372,9 @@ function RootDocument() {
   const copy = useCopy();
   const { locale, t } = copy;
   const deskShell = isDeskShellPath(pathname);
+  // India screens (closed pilot): none of the Canadian boots below mount there.
+  // False for every Canadian page, and for the 404 at /in while India is off.
+  const indiaScreen = useRouterState({ select: (s) => indiaScreenShown(s.matches) });
   const lang =
     pathLocale(pathname) === "fr" || locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : localeTag(locale);
   return (
@@ -454,25 +458,26 @@ function RootDocument() {
         <AuthProvider>
           <ViewAsProvider>
           <ThemeBoot />
-          <LocaleChoiceSync />
-          <FrCaDeviceBoot />
+          {indiaScreen ? null : <LocaleChoiceSync />}
+          {indiaScreen ? null : <FrCaDeviceBoot />}
           <NativeBoot />
           <NativeFeelBoot />
           <Suspense fallback={null}>
-            <NativeCommerceStrip />
-            <PushRegistrationBoot />
-            {nativeShell ? null : <GetAlertsPrompt />}
+            {indiaScreen ? null : <NativeCommerceStrip />}
+            {indiaScreen ? null : <PushRegistrationBoot />}
+            {indiaScreen ? null : nativeShell ? null : <GetAlertsPrompt />}
           </Suspense>
-          <PostHogBoot captureExceptions={posthogErrors} />
-          <RoleBoot />
-          <AdultConfirmBoot />
+          {indiaScreen ? null : <PostHogBoot captureExceptions={posthogErrors} />}
+          {indiaScreen ? null : <RoleBoot />}
+          {indiaScreen ? null : <AdultConfirmBoot />}
           <RouteProgress />
           <ScreenHistoryRecorder />
           <div id="main-content" tabIndex={-1} className="flex w-full min-w-0 flex-1 flex-col outline-none">
-            <CookieConsentBanner />
+            {indiaScreen ? null : <CookieConsentBanner />}
             <Outlet />
           </div>
-          <LiveChatSlot />
+          {indiaScreen ? null : <LiveChatSlot />}
+          {indiaScreen ? null : (
           <AfterFirstPaint>
             <TimeZoneBoot />
             <OfflineBoot />
@@ -480,6 +485,7 @@ function RootDocument() {
             <IncomingCallListener />
             <IncomingVideoAlert />
           </AfterFirstPaint>
+          )}
           </ViewAsProvider>
           <Suspense fallback={null}>
             <KidEaseToaster />
