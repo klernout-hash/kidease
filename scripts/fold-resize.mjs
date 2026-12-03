@@ -414,7 +414,9 @@ export async function runDuoPass(browser, base) {
         } else if (hasTabs && !pose.web) {
           if (!m.bar || m.bar.height < 30) problems.push(`${label} bottom-bar hidden`);
           else if (m.bar.height > 200 || m.bar.bottom < m.H - pose.safe.bottom - 1) problems.push(`${label} bottom-bar ${Math.round(m.bar.top)}-${Math.round(m.bar.bottom)}`);
-          if (bare === "/search" && m.cardCount >= 2 && m.columns > 1) problems.push(`${label} columns ${m.columns}`);
+          // Explore look (Kyle, 3 Dec 2026): a phone shows search results three across, the
+          // home rows' card size, not one big card per row.
+          if (bare === "/search" && m.cardCount >= 3 && m.columns < 3) problems.push(`${label} columns ${m.columns}`);
         }
       } catch (err) {
         problems.push(`${label} ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
