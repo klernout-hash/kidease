@@ -9400,6 +9400,13 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
   border-bottom-color: var(--color-border);
   color: var(--color-fg);
 }
+/* On the website the bar lines up with the header's 48px margins. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .ke-guest-view-banner {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
 /* ke-guest-view-banner:end */
 
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
