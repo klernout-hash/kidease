@@ -52,19 +52,19 @@ export function ListingHeaderPills({
   return (
     <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 border-y border-border py-5 sm:grid-cols-2" data-listing-header-pills data-ke="listing-highlights">
       {agesLabel ? (
-        <div>
+        <div data-fact="ages">
           <dt className="text-sm text-muted">{loc === "fr" ? "Groupes d’âge" : "Age groups"}</dt>
           <dd className="mt-1 text-base font-medium">{agesLabel}</dd>
         </div>
       ) : null}
       {showHours ? (
-        <div>
+        <div data-fact="hours">
           <dt className="text-sm text-muted">{loc === "fr" ? "Heures" : "Hours"}</dt>
           <dd className="mt-1 text-base font-medium">{hoursText}</dd>
         </div>
       ) : null}
       {showAvailability ? (
-      <div>
+      <div data-fact="open">
         <dt className="text-sm text-muted">{t("availability")}</dt>
         <dd className="mt-1 text-base font-medium" data-ke="listing-availability">{availability}</dd>
         {provincial && provincialLabel && provincial.sourceUrl ? (
@@ -76,7 +76,7 @@ export function ListingHeaderPills({
       </div>
       ) : null}
       {showFee ? (
-      <div>
+      <div data-fact="fee">
         <dt className="text-sm text-muted">{loc === "fr" ? "Frais mensuels" : "Monthly fees"}</dt>
         <dd className={`mt-1 text-base font-medium ${feeFrom > 0 ? "text-fg" : "text-muted"}`}>
           <a href="#listing-fees" className="text-inherit underline decoration-border underline-offset-4 hover:decoration-primary">

@@ -39,6 +39,7 @@ export function SaveListingButton({
   nextPath,
   appearance = "photo",
   framed = true,
+  showLabel = false,
   className,
 }: {
   daycareId: string;
@@ -46,6 +47,8 @@ export function SaveListingButton({
   appearance?: SaveListingAppearance;
   /** White chip on listing photos. Listing hero keeps the plain overlay heart. */
   framed?: boolean;
+  /** Ghost only: write the word beside the heart (the listing title row on the website). */
+  showLabel?: boolean;
   className?: string;
 }) {
   const { t, locale } = useCopy();
@@ -162,6 +165,7 @@ export function SaveListingButton({
         )}
       >
         <Heart className={appearance === "photo" ? "size-7 text-current" : "size-4"} />
+        {showLabel && appearance !== "photo" ? <span className="ms-2">{label}</span> : null}
       </a>
       {sheet && typeof document !== "undefined"
         ? createPortal(
@@ -206,6 +210,7 @@ export function SaveListingButton({
         disabled={busy}
       >
         <Heart className={cn("size-4", saved && "fill-current text-danger")} aria-hidden />
+        {showLabel ? <span>{label}</span> : null}
       </Button>
     );
   }
