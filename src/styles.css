@@ -6874,6 +6874,82 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
   }
 }
 
+/* ke-paper-draft:start
+   DRAFT ONLY, NOT FOR MERGE (3 Dec 2026). Kyle asked to see the home page's look on
+   every page before anything ships: "Yes. Send drafts first no real UI changes".
+   This block is the paper only: white page, the phone's own font, normal word
+   spacing, one card edge, neutral greys for plain text and lines. Light theme only.
+   It does not touch a chart, a graph, a status colour (green, amber, red, navy),
+   a coloured dashboard tile, a badge colour or any layout. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f2;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-subtle: #6a6a6a;
+  --color-border: #dddddd;
+  --color-map: #f2f2f2;
+  --desk-bg: #ffffff;
+  --desk-ink: #222222;
+  --desk-muted: #6a6a6a;
+  --desk-line: #dddddd;
+  --ke-hairline: rgba(0, 0, 0, 0.08);
+  --ke-paper-line: #ebebeb;
+  --ke-paper-card: 0 0 0 1px var(--ke-paper-line), 0 2px 12px rgba(0, 0, 0, 0.08);
+  --desk-shadow: var(--ke-paper-card);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --shadow-3: 0 8px 18px rgba(0, 0, 0, 0.08), 0 18px 40px rgba(0, 0, 0, 0.12);
+  --shadow-card: var(--ke-paper-card);
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+/* The page itself. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) body {
+  background: #ffffff;
+  color: var(--color-fg);
+}
+/* The extra word space was a fix for the old font's narrow space. The phone's font does not need it. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li),
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(.ke-listing-page, [data-ke="host-listings"], [data-ke="host-editor"], [data-ke="host-section"]) {
+  word-spacing: normal;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is([data-ke="page"], [data-ke="menu-content"], [data-ke="help-page"], [data-ke="claim-page"], [data-ke="host-calendar"]) :is(h1, h2) {
+  letter-spacing: -0.01em;
+}
+/* Plain text and plain fills that were typed in as the old blue-greys. Status colours are not in this list. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) .text-\[\#0D1433\] {
+  color: #222222;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(.text-\[\#4B5675\], .text-\[\#565F78\], .text-\[\#636C86\]) {
+  color: #6a6a6a;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(.bg-\[\#F6F8FD\], .bg-\[\#EEF1F7\], .bg-\[\#F7F8FA\], .bg-\[\#f7f7f8\]) {
+  background-color: #f7f7f7;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) .border-\[\#E7EBF4\] {
+  border-color: #ebebeb;
+}
+/* One card: white, 24px corners, a hairline and the home page's soft shadow. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(
+  [data-ke="host-calendar"],
+  [data-ke="claim-page"],
+  [data-ke="help-page"],
+  [data-ke="menu-content"],
+  [data-ke="login-split"],
+  [data-ke="parent-home"],
+  [data-ke="page"]
+) :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl) {
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--ke-paper-card);
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) [class*="shadow-[0_1px_2px_rgba(13,20,51,.05)"] {
+  box-shadow: var(--ke-paper-card);
+}
+/* ke-paper-draft:end */
+
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets
   data-look="clean" on <html>. Without it, today's look is unchanged.
