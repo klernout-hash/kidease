@@ -13,6 +13,7 @@ import {
   type HomeSignals,
 } from "./home-address-privacy.ts";
 import type { MapCluster, MapPin, MapViewData } from "./map-cluster.ts";
+import { nodeBuiltin } from "./node-builtin.ts";
 
 const EARTH_M = 6_371_000;
 
@@ -66,32 +67,69 @@ const TEXT_KEYS = [
   "hoursFr",
 ] as const;
 
-function hash32(seed: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash ^= seed.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
 function roundCoord(value: number): number {
   return Math.round(value * 1e5) / 1e5;
 }
 
+type CryptoBuiltin = typeof import("node:crypto");
+
+let offsetKey: Buffer | null = null;
+
+function serverCrypto(): CryptoBuiltin {
+  const crypto = nodeBuiltin("node:crypto") as unknown as CryptoBuiltin | null;
+  if (!crypto) throw new Error("Home map offsets run on the server.");
+  return crypto;
+}
+
+/**
+ * Server-only key for the home pin offset. Anyone holding it can walk a public
+ * pin back to the door, so it must never reach the client bundle or the repo.
+ * Vercel deploys refuse to run without a stable key: a per-instance key would
+ * publish several different points for one home, and their average is the door.
+ */
+function homeOffsetKey(): Buffer {
+  if (offsetKey) return offsetKey;
+  const crypto = serverCrypto();
+  const env = globalThis.process?.env ?? {};
+  const dedicated = String(env.HOME_MAP_OFFSET_KEY || "").trim();
+  const auth = String(env.BETTER_AUTH_SECRET || "").trim();
+  if (dedicated) {
+    offsetKey = Buffer.from(dedicated, "utf8");
+  } else if (auth) {
+    offsetKey = crypto.createHmac("sha256", auth).update("kidease-home-map-offset:v1").digest();
+  } else if (env.VERCEL) {
+    throw new Error(
+      "Set HOME_MAP_OFFSET_KEY or BETTER_AUTH_SECRET before showing home daycare pins.",
+    );
+  } else {
+    offsetKey = crypto.randomBytes(32);
+  }
+  return offsetKey;
+}
+
+function homeOffsetParams(id: string): { radiusM: number; fraction: number; bearing: number } {
+  const digest = serverCrypto()
+    .createHmac("sha256", homeOffsetKey())
+    .update(`ke-home-offset:${id}`)
+    .digest();
+  return {
+    radiusM: 500 + (digest.readUInt32BE(0) % 501),
+    fraction: 0.35 + (digest.readUInt32BE(4) % 26) / 100,
+    bearing: ((digest.readUInt32BE(8) % 3600) / 10) * (Math.PI / 180),
+  };
+}
+
 /**
  * Stable point 35–60% of the way from the door to the edge of a 500–1000 m
- * circle. The same listing id always lands on the same point.
+ * circle. The same listing id always lands on the same point for one key.
  */
 export function approximateHomePoint(
   id: string,
   lat: number,
   lng: number,
 ): { lat: number; lng: number; radiusM: number } {
-  const radiusM = 500 + (hash32(`ke-home-radius:${id}`) % 501);
-  const fraction = 0.35 + (hash32(`ke-home-frac:${id}`) % 26) / 100;
+  const { radiusM, fraction, bearing } = homeOffsetParams(id);
   const offsetM = Math.round(radiusM * fraction);
-  const bearing = ((hash32(`ke-home-bearing:${id}`) % 3600) / 10) * (Math.PI / 180);
   const latR = (lat * Math.PI) / 180;
   const lngR = (lng * Math.PI) / 180;
   const ang = offsetM / EARTH_M;
@@ -106,7 +144,7 @@ export function approximateHomePoint(
     );
   return {
     lat: roundCoord((lat2 * 180) / Math.PI),
-    lng: roundCoord(((((lng2 * 180) / Math.PI + 540) % 360) - 180)),
+    lng: roundCoord((((lng2 * 180) / Math.PI + 540) % 360) - 180),
     radiusM,
   };
 }
@@ -149,7 +187,10 @@ function secretTokens(address: string, postal: string): string[] {
   return [address, postal, compact, spaced].filter((token) => token.trim().length >= 4);
 }
 
-export function viewerSeesHome(viewer: HomeViewer, row: HomeSignals & { id?: string | null }): boolean {
+export function viewerSeesHome(
+  viewer: HomeViewer,
+  row: HomeSignals & { id?: string | null },
+): boolean {
   const home = isHomeDaycare(row) || row.protectedHome === true;
   if (!home) return true;
   if (homeAddressIsPublic(row)) return true;
@@ -196,10 +237,19 @@ export function protectHomeRecord<T extends HomeRecord>(row: T, seeExact: boolea
 function isRecord(value: unknown): value is HomeRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const row = value as HomeRecord;
-  return typeof row.id === "string" && row.id.length > 0 && typeof row.lat === "number" && typeof row.lng === "number";
+  return (
+    typeof row.id === "string" &&
+    row.id.length > 0 &&
+    typeof row.lat === "number" &&
+    typeof row.lng === "number"
+  );
 }
 
-function collectSecrets(value: unknown, viewer: HomeViewer, out: Array<{ address: string; postal: string; lat: number; lng: number }>) {
+function collectSecrets(
+  value: unknown,
+  viewer: HomeViewer,
+  out: Array<{ address: string; postal: string; lat: number; lng: number }>,
+) {
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) {
     for (const item of value) collectSecrets(item, viewer, out);
@@ -220,7 +270,10 @@ function coordsMatch(lat: number, lng: number, secret: { lat: number; lng: numbe
   return Math.abs(lat - secret.lat) < 1e-4 && Math.abs(lng - secret.lng) < 1e-4;
 }
 
-function scrubNode(value: unknown, secrets: Array<{ address: string; postal: string; lat: number; lng: number }>): void {
+function scrubNode(
+  value: unknown,
+  secrets: Array<{ address: string; postal: string; lat: number; lng: number }>,
+): void {
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) {
     for (const item of value) scrubNode(item, secrets);
@@ -286,7 +339,13 @@ export function sealHomeRecords<T>(value: T, viewer: HomeViewer = GUEST_HOME_VIE
 }
 
 export function presentPin(pin: MapPin, viewer: HomeViewer): MapPin {
-  const { protectedHome: _home, showPublicAddress, facilityType: _type, amenities: _amenities, ...rest } = pin;
+  const {
+    protectedHome: _home,
+    showPublicAddress,
+    facilityType: _type,
+    amenities: _amenities,
+    ...rest
+  } = pin;
   const home = Boolean(pin.protectedHome) || isHomeDaycare(pin);
   if (!home || viewerSeesHome(viewer, { ...pin, showPublicAddress })) {
     return { ...rest, radiusM: undefined };
