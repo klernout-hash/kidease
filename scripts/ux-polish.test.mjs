@@ -83,7 +83,7 @@ test("listing nearby uses a rail; compare and missing listing use EmptyState cop
   assert.match(copy, /noCompare: "Rien à comparer pour l’instant."/);
 });
 
-test("home rows follow one sizing rule: cards across by screen width, photo ratio unchanged", () => {
+test("home rows match Airbnb: two big cards on a phone, three small in Recently viewed, seven on a laptop", () => {
   const css = src("src/styles.css");
   const start = css.indexOf("/* Home rows: one sizing rule for every screen");
   assert.ok(start > 0, "the home rows block exists");
@@ -91,22 +91,28 @@ test("home rows follow one sizing rule: cards across by screen width, photo rati
   // The card width comes from the row's own width, so it is right at any window size.
   assert.match(block, /container-type: inline-size/);
   assert.match(block, /--ke-card-w: calc\(\(100cqw - var\(--ke-row-gaps\) \* var\(--ke-row-gap\)\) \/ \(var\(--ke-row-n\) \+ var\(--ke-row-peek\)\)\)/);
+  // Every row: 2 and a peek on a phone, then 4, 5, 6, 7 on a laptop, 8 on a big monitor or TV.
+  assert.match(block, /\.ke-rail--visual \{\s*container-type: inline-size;\s*--ke-row-n: 2;\s*--ke-row-peek: 0\.12;/);
   const across = [...block.matchAll(/@media \(min-width: (\d+)px\) \{\s*\[data-ke="home-discovery-surface"\] \.ke-rail--visual \{ --ke-row-n: (\d+);/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  // Phone 3 (and a peek), tablet 5, laptop 7, big monitor or TV 8, then more.
-  assert.deepEqual(across, [[360, 3], [600, 5], [900, 6], [1200, 7], [1700, 8], [2400, 10], [2900, 12]]);
-  assert.match(block, /--ke-row-n: 2;/, "the smallest phones show two and a peek");
+  assert.deepEqual(across, [[600, 4], [900, 5], [1100, 6], [1200, 7], [1700, 8], [2400, 10], [2900, 12]]);
+  // Recently viewed is the one row of small cards on a phone: three and a peek.
+  assert.match(block, /@media \(min-width: 360px\) and \(max-width: 599px\) \{\s*\[data-ke="home-discovery-surface"\] \[data-ke="recently-viewed-cards"\] \.ke-rail--visual \{ --ke-row-n: 3; --ke-row-peek: 0\.1;/);
   assert.match(block, /aspect-ratio: var\(--ke-card-photo-ratio\)/);
   assert.match(css, /--ke-card-photo-ratio: 20 \/ 19;/);
-  // Narrow cards drop the word pills on the photo and the city before the distance.
-  assert.match(block, /@container \(max-width: 169px\) \{[^}]*card-spot-badge[^}]*card-photo-pills[^}]*card-licensed[^}]*card-area-place[^}]*display: none;/);
-  assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
-  // Narrow cards use Airbnb's scale: a 13px name that never splits a word, and a small heart
+  // A clean card at every size: no shadow, a name that never splits a word, a small heart
   // that still has a 44px tap area.
+  assert.match(block, /\.ke-visual-card \{\s*filter: none;/);
   assert.match(block, /h3 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: manual;/);
   assert.doesNotMatch(block, /overflow-wrap: anywhere/);
-  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
   assert.match(block, /\[data-ke="save-listing"\] \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
-  assert.match(block, /\[data-ke="save-listing"\]::before \{[^}]*inset: 7px;/);
+  assert.match(block, /\[data-ke="save-listing"\]::before \{[^}]*inset: 5px;/);
+  // Small cards use Airbnb's small scale and drop the word pills and the city.
+  assert.match(block, /@container \(max-width: 139px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
+  assert.match(block, /@container \(max-width: 139px\) \{[\s\S]*card-spot-badge[\s\S]*card-photo-pills[\s\S]*card-licensed[\s\S]*card-area-place[^}]*display: none;/);
+  assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
+  // Recently viewed is drawn before the other rows in both looks.
+  assert.match(block, /\.ke-home-app > section > \.ke-classic-only \{\s*order: 1;/);
+  assert.match(block, /\.ke-home-app > section > \[data-ke="home-rows"\] \{\s*order: 2;/);
   // The app shell keeps sideways rows on the home page; search results keep their grid.
   assert.match(block, /html\[data-channel="app"\] \[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*display: flex;/);
 });
