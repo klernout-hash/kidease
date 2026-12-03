@@ -23,7 +23,9 @@ const [visibility, live, approve, culture, parentListing, standardAges, times, t
   import("../src/lib/sort-time.ts"), import("../src/lib/tour-calendar.ts"), import("../src/lib/search-result-quality.ts"),
   import("../src/lib/provider-entitlements.ts"), import("../src/lib/utils.ts"), import("../src/lib/search-retrieval.ts"),
 ]);
-const { includeCardInRadius, cityPinForStrayListing } = await import("../src/lib/card-distance.ts");
+const { includeCardInRadius, cityPinForStrayListing, isDoorPin } = await import("../src/lib/card-distance.ts");
+// Protected-home search point (daycares.ts). These fixtures are centres, so the point is the stored one.
+const homeSearchPoint = (row) => ({ lat: row.lat, lng: row.lng, approximate: false });
 const { pinsWithinRadius } = await import("../src/lib/search-map-state.ts");
 
 const ORIGIN = { lat: 49.5, lng: -117.28 };
@@ -252,7 +254,7 @@ test("actual name mapper restores claimed vacancy proof before list/count/map pr
     applyLocalRegistryTrust: (row) => row, applyMasterCareType: (row) => row,
     isPlatformLive: (_id, isClaimed) => isClaimed, isAdminOnlyListing: () => false,
     hasLicenceEvidence: (row) => Boolean(row.licenseNumber), resolveListingTourTimezone: () => "America/Vancouver",
-    cardSortKm: geo.haversineKm, cityPinForStrayListing, catchmentMatch: proximity.catchmentMatch, listingThumb: photos.listingThumb, ownerUploadedPhotos: photos.ownerUploadedPhotos,
+    cardSortKm: geo.haversineKm, cityPinForStrayListing, isDoorPin, homeSearchPoint, catchmentMatch: proximity.catchmentMatch, listingThumb: photos.listingThumb, ownerUploadedPhotos: photos.ownerUploadedPhotos,
     filterByDaycareName: explore.filterByDaycareName,
     require: (name) => {
       assert.equal(name, "@/lib/server/catalog-neon");
@@ -317,7 +319,7 @@ function claimedPipelineHarness(sourceRows, claimedRows) {
     ...mapperDeps, ...mapper, ...anchors, ...locks, ...fit, ...care, ...quality, ...paid, ...utils,
     compareProximity: proximity.compareProximity, recommendedRank: proximity.recommendedRank,
     catchmentMatch: proximity.catchmentMatch, cardSortKm: geo.haversineKm, includeCardInRadius,
-    DEFAULT_SEARCH_RADIUS_KM: 25, cityPinForStrayListing,
+    DEFAULT_SEARCH_RADIUS_KM: 25, cityPinForStrayListing, isDoorPin, homeSearchPoint,
     withSearchRows, mergeSearchEvidence, searchEvidence,
     cityHubDefBySlug: () => null,
     nearbyListingsResult: async () => { state.builds++; return batch(sourceRows); },
