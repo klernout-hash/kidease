@@ -108,13 +108,30 @@ export function postalFsa(postal: string | null | undefined): string {
 }
 
 /** City, neighbourhood, and postal FSA. No street. */
+/**
+ * The town a home daycare may show in public. A few catalogue rows carry the street in
+ * the city field ("12 Example Cres, Regina"); a home's street is never public, so only
+ * the part that names the town is kept. A value that is all street gives an empty string.
+ */
+export function publicHomeCity(city: string | null | undefined): string {
+  const raw = text(city).replace(/\s+/g, " ").trim();
+  if (!raw || !/\d/.test(raw)) return raw;
+  const parts = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/\d/.test(part));
+  const towns = parts.filter((part) => !/^[A-Za-z]{2}$/.test(part));
+  const kept = towns.length > 0 ? towns : parts;
+  return kept.length > 0 ? kept[kept.length - 1]! : "";
+}
+
 export function publicHomePlace(input: {
   city?: string | null;
   neighbourhood?: string | null;
   postalCode?: string | null;
   province?: string | null;
 }): string {
-  const city = text(input.city).replace(/\s+/g, " ").trim();
+  const city = publicHomeCity(input.city);
   const hood = text(input.neighbourhood).replace(/\s+/g, " ").trim();
   const fsa = postalFsa(input.postalCode);
   return [city, hood, fsa].filter(Boolean).join(" · ");
