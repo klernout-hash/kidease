@@ -136,8 +136,9 @@ async function compactSurfaceSpacingSmoke(browser, base) {
             let end = node.getBoundingClientRect().bottom;
             if (!wideLogin && !visible(footer)) {
               // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
-              // The tab bar is a short bar along the bottom at every width.
-              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5) {
+              // The tab bar is a short bar along the bottom on phones and tablets. On the
+              // website it sits in the top header and never ends the surface.
+              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5) {
                 end = tabs.getBoundingClientRect().top;
               } else if (document.scrollingElement.scrollHeight <= innerHeight) {
                 end = innerHeight;
@@ -146,7 +147,7 @@ async function compactSurfaceSpacingSmoke(browser, base) {
               }
             }
             const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
-            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 ? 0 : safe) };
+            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5 ? 0 : safe) };
           }, path);
           if (layout.gap < -1 || layout.gap > layout.max + 1) {
             throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
@@ -851,7 +852,8 @@ async function runRoleFixture(page, base) {
       const box = bar.getBoundingClientRect();
       const pill = bar.querySelector(":scope > div");
       const display = pill ? getComputedStyle(pill).display : "";
-      return box.height < window.innerHeight * 0.5 && box.bottom >= window.innerHeight - 2 && box.width >= window.innerWidth * 0.8 && display === "grid";
+      // The website (a mouse, 1024 wide and up): the tabs are links in the top header, no bottom bar.
+      return box.top <= 8 && box.height <= 100 && display === "flex";
     }).catch(() => false);
     record("nav-desktop-shell", headerAvatar > 0 && switcherDesktop === 0 && oldSidebar === 0 && bottomBar && /^(\d+|99\+)$/.test(deskBadgeText), {
       note: `avatar=${headerAvatar} switcher=${switcherDesktop} sidebar=${oldSidebar} bottom=${bottomBar} explore=${homeHref} badge=${deskBadgeText}`,
