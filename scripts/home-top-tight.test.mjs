@@ -64,6 +64,6 @@ test("cards show Verified and the fee program as coloured words, only when earne
   for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) {
     assert.ok(JSON.parse(src(`src/lib/i18n/${lang}.json`)).badgeVerified, lang);
   }
-  assert.match(src("src/lib/copy-en.ts"), /\n    badgeVerified: "Verified",/);
-  assert.match(src("src/lib/copy-fr.ts"), /\n    badgeVerified: "Vérifié",/);
+  assert.match(src("src/lib/copy-en.ts"), /\n {4}badgeVerified: "Verified",/);
+  assert.match(src("src/lib/copy-fr.ts"), /\n {4}badgeVerified: "Vérifié",/);
 });

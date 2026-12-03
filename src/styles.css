@@ -2931,6 +2931,13 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   line-height: 1.15;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
+}
+/* Phones and tablets: the bubble runs the full width under the search bar, as drawn. */
+@media (max-width: 899px) {
+  [data-ke="home-discovery-surface"] .ke-home-bubble {
+    width: 100%;
+  }
 }
 /* A thin rule between the two halves, only when both are there. */
 [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="home-hero-dot"] {
