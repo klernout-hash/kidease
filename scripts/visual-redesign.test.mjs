@@ -105,12 +105,12 @@ test("guest visual cards use the compact photo layout and one details action", (
 test("guest detail drops the dominant claim, repeated unknown table, and floating role pill", () => {
   const page = src("src/routes/daycare.$slug.tsx");
   assert.match(page, /data-ke="fees-and-support"/);
-  assert.match(page, /Fees and support/);
+  assert.match(page, /t\("listingFeesTitle"\)/);
   const secondary = page.slice(page.indexOf("function ListingOverflowItems"), page.indexOf("function DirectionsButton"));
   assert.match(secondary, /offerClaim \? \(/);
   assert.match(secondary, /to="\/claim"/);
   assert.match(secondary, /claimFreeListing/);
-  assert.match(page, /<ListingMoreActions compact>/);
+  assert.match(page, /<ListingMoreActions>/);
   assert.doesNotMatch(page, /data-ke="listing-claim-button"/);
   assert.match(page, /compact/);
   assert.match(page, /hidden flex-wrap/);

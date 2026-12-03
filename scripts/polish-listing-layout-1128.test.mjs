@@ -5,6 +5,7 @@ import { test } from "node:test";
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const page = src("src/routes/daycare.$slug.tsx");
 const css = src("src/styles.css");
+const card = src("src/components/listing-action-card.tsx");
 
 test("P3-4: the hidden-from-public notice sits below the title row, full width", () => {
   const header = page.slice(page.indexOf('data-ke="listing-name"') - 200, page.indexOf('data-ke="listing-place-type"'));
@@ -40,7 +41,8 @@ test("P3-16: the listing goes two-column only from 1024px; portrait tablets get 
   assert.doesNotMatch(bar, /md:hidden/);
   assert.ok(bar.includes(":not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]"));
   assert.match(page, /data-ke="listing-next-step-lead"/);
-  assert.match(page, /text-muted lg:hidden" data-ke="listing-next-step-lead"/);
+  // The next-step line moved into the action card, which sits under the name on a phone.
+  assert.match(card, /data-ke="listing-next-step-lead"/);
   assert.match(page, /<div className="mt-4 lg:hidden">\s*<EarlyListingActions/);
 });
 
