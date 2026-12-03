@@ -1,0 +1,336 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the website home (Kyle, 3 Dec 2026): a visitor's header has no row of links (Airbnb's layout), the search stays with you while you scroll, no Messages tab before sign-in, and the lower half (video, sign-up chooser, why, quotes, footer) is back on the website. Phones and tablets get the pinned search pill and the four-tab visitor bar, nothing else.",
+  "name": "website-home",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "widths": [
+        440,
+        834,
+        1280,
+        1512,
+        1920
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-top",
+      "path": "/",
+      "widths": [
+        1024,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-scrolled",
+      "path": "/",
+      "widths": [
+        440,
+        834,
+        1024,
+        1280,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1200
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-bottom",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-scrolled-open",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1200
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "[data-ke='msv2-follow-pill']"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-fr",
+      "path": "/fr",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-fr-scrolled",
+      "path": "/fr",
+      "widths": [
+        1280
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1200
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "home-parent",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "home-parent-scrolled",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1200
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-touch-scrolled",
+      "path": "/",
+      "widths": [
+        1180
+      ],
+      "touch": true,
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1200
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "help-bottom",
+      "path": "/help",
+      "widths": [
+        440,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "claim-bottom",
+      "path": "/claim",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "for-daycares",
+      "path": "/for-daycares",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-desk",
+      "path": "/parent",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing-bottom",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        440
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    }
+  ]
+}

@@ -31,10 +31,12 @@ test("app tab bar uses one tab set per desk, including on Menu", () => {
   for (const key of ["todayHome", "deskNavListings", "navMenu", "navCalendar", "explore", "saved", "navTours", "navMe", "navMyRoom", "navOverview", "navQueue", "navCentres", "navUsers", "navInspections", "navReports", "profile", "messages"]) {
     assert.match(bar, new RegExp(`t\\("${key}"\\)`));
   }
-  // Guests: Explore, Saved, Tours, Messages, Profile (approved mock-up, 3 Dec 2026). Sign in, For daycares and Help live under Profile.
+  // Guests: Explore, Saved, Tours, Profile. No Messages before sign-in (Kyle, 3 Dec 2026). Sign in, For daycares and Help live under Profile.
   // The guest Tours tab is drawn under 900px only; wider screens keep the four tabs.
-  assert.match(bar, /search=\{\{ next: "\/parent\?tab=tours" \}\}\s*label=\{t\("navTours"\)\}\s*icon=\{Calendar\}\s*marker="bookings"\s*phoneOnly\s*active=\{false\}/);
-  assert.match(bar, /marker="messages"\s*active=\{false\}[\s\S]*?label=\{t\("profile"\)\}\s*icon=\{User\}\s*marker="profile"/);
+  assert.match(bar, /search=\{\{ next: "\/parent\?tab=tours" \}\}\s*label=\{t\("navTours"\)\}\s*icon=\{Calendar\}\s*marker="bookings"\s*active=\{false\}\s*\/>\s*<Tab\s*to=\{menuDeskPath\(pathname\)\}\s*label=\{t\("profile"\)\}\s*icon=\{User\}\s*marker="profile"/);
+  const guestTabs = bar.slice(bar.indexOf('{kind === "guest" && !storeTabs ? ('), bar.indexOf("export function tabInitials"));
+  assert.doesNotMatch(guestTabs, /marker="messages"/);
+  assert.doesNotMatch(guestTabs, /next: "\/inbox"/);
   // Signed-in parents: under 900px the last tab reads Profile and shows their initials; Messages gets a dot when unread.
   assert.match(bar, /label=\{t\("navMe"\)\} phoneLabel=\{t\("profile"\)\} icon=\{User\} marker="me" badge=\{notificationBadge\} initials=\{initials\}/);
   assert.match(bar, /icon=\{MessageCircle\}\s*phoneIcon=\{MessageSquare\}\s*marker="messages"\s*dot=\{messageDot\}/);

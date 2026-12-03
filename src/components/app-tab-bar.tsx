@@ -24,8 +24,10 @@ import { createAppTabOwnership } from "@/lib/app-tab-ownership";
 const tabOwnership = createAppTabOwnership();
 
 /**
- * One tab set per desk, on the bottom bar at every width.
- * Guest: Explore, Saved, For daycares, Help, Sign in.
+ * One tab set per desk. Phones and tablets show it as the bottom bar; the website (a laptop
+ * with a mouse) shows a signed-in account's tabs as links in the top header and shows a
+ * visitor none at all (Kyle, 3 Dec 2026: "Have it how airbnb has there layout").
+ * Guest: Explore, Saved, Tours, Profile. No Messages before sign-in.
  * Parent: Explore, Saved, Tours, Messages, Me.
  * Daycare: Today, Calendar, Listings, Messages, Menu.
  * Staff: Today, My room, Messages, Me.
@@ -116,7 +118,7 @@ export function AppTabBar() {
         <div
           className={cn(
             "mx-auto grid w-full max-w-none gap-x-[8px] px-1 pt-1",
-            // Guests: four tabs here; under 900px styles.css draws five (Tours is phone-only).
+            // Guests: four tabs. Messages is for signed-in accounts only.
             storeTabs || staffDesk || kind === "guest"
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5
@@ -257,24 +259,15 @@ export function AppTabBar() {
                 marker="saved"
                 active={false}
               />
-              {/* Explore, Saved, Tours, Messages, Profile (approved mock-up, 3 Dec 2026). Sign in,
-                  For daycares, Help and language all live under Profile, like Airbnb's last tab. */}
+              {/* Explore, Saved, Tours, Profile. Messages never shows for a visitor who is not
+                  signed in (Kyle, 3 Dec 2026). Sign in, For daycares, Help and language all live
+                  under Profile, like Airbnb's last tab. */}
               <Tab
                 to={localePath("/login", locale)}
                 search={{ next: "/parent?tab=tours" }}
                 label={t("navTours")}
                 icon={Calendar}
                 marker="bookings"
-                phoneOnly
-                active={false}
-              />
-              <Tab
-                to={localePath("/login", locale)}
-                search={{ next: "/inbox" }}
-                label={t("messages")}
-                icon={MessageCircle}
-                phoneIcon={MessageSquare}
-                marker="messages"
                 active={false}
               />
               <Tab

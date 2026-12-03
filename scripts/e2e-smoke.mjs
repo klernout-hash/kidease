@@ -728,16 +728,19 @@ async function runRoleFixture(page, base) {
       !/requests & tours/i.test(guestNav);
     record("menu-guest", guestOk, { note: guestOk ? "guest" : guestNav.slice(0, 180) });
     const guestBar = await appBarText(page, new URL("/", base).href);
+    // A visitor has Explore, Saved, Tours, Profile. Messages never shows before sign-in
+    // (Kyle, 3 Dec 2026).
     const guestOrder =
       guestBar.indexOf("Explore") >= 0 &&
       guestBar.indexOf("Saved") > guestBar.indexOf("Explore") &&
-      guestBar.indexOf("Messages") > guestBar.indexOf("Saved") &&
-      guestBar.indexOf("Profile") > guestBar.indexOf("Messages");
+      guestBar.indexOf("Tours") > guestBar.indexOf("Saved") &&
+      guestBar.indexOf("Profile") > guestBar.indexOf("Tours");
     record(
       "bottom-bar-guest",
       /\bExplore\b/.test(guestBar) &&
         /\bSaved\b/.test(guestBar) &&
-        /\bMessages\b/.test(guestBar) &&
+        /\bTours\b/.test(guestBar) &&
+        !/\bMessages\b/.test(guestBar) &&
         /\bProfile\b/.test(guestBar) &&
         // Sign in, For daycares and Help live under Profile (approved draft, 2 Dec 2026).
         !/\bFor daycares\b/.test(guestBar) &&
