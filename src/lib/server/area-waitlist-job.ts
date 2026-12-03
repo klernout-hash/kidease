@@ -14,6 +14,8 @@
  */
 import { getSql, type Sql } from "@/lib/db";
 import { geocode, haversineKm } from "@/lib/geo";
+import { isDoorPin } from "@/lib/card-distance";
+import { homeSearchPoint } from "@/lib/home-address-seal";
 import { PHOTON_USER_AGENT, photonSearchUrl, photonToPlace, type PhotonFeature } from "@/lib/photon";
 import { areaWaitlistAlertsEnabled } from "@/lib/features";
 import { isPublicListing, isAdminOnlyListing, listingVisibilityInputFromDb } from "@/lib/listing-visibility";
@@ -549,10 +551,13 @@ async function retryQuietMail(sql: Sql, now: Date) {
     city: string | null;
     lat: number | null;
     lng: number | null;
+    facility_type: string | null;
+    amenities: string | null;
+    show_public_address: boolean | number | null;
   }>`
     select s.id, s.user_id, s.daycare_id, s.age_group,
            w.center_label, w.center_lat, w.center_lng,
-           d.name, d.slug, d.city, d.lat, d.lng
+           d.name, d.slug, d.city, d.lat, d.lng, d.facility_type, d.amenities, d.show_public_address
     from area_waitlist_sends s
     join daycares d on d.id = s.daycare_id
     left join saved_searches w on w.id = s.saved_search_id
@@ -564,7 +569,10 @@ async function retryQuietMail(sql: Sql, now: Date) {
     const locale = await profileLocale(sql, row.user_id);
     let km = 0;
     if (row.center_lat != null && row.center_lng != null && row.lat != null && row.lng != null) {
-      km = Math.round(haversineKm({ lat: Number(row.center_lat), lng: Number(row.center_lng) }, { lat: Number(row.lat), lng: Number(row.lng) }) * 10) / 10;
+      // A protected home is measured from its map pin's approximate point, never the door.
+      const stored = { lat: Number(row.lat), lng: Number(row.lng) };
+      const point = isDoorPin(stored.lat, stored.lng) ? homeSearchPoint({ ...row, id: row.daycare_id, ...stored }) : stored;
+      km = Math.round(haversineKm({ lat: Number(row.center_lat), lng: Number(row.center_lng) }, { lat: point.lat, lng: point.lng }) * 10) / 10;
     }
     const zone = await familyZone(sql, row.user_id);
     if (isAlertQuietHours(now, zone)) continue;
