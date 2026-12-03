@@ -186,4 +186,4 @@ export function photoSrcSet(src: string, widths: readonly number[] = PHOTO_WIDTH
   return widths.map((w) => `${photoUrl(honest, w, env)} ${w}w`).join(", ");
 }
 
-export { listingThumb, LISTING_PLACEHOLDER, honestListingSrc } from "./listing-photo.ts";
+export { listingThumb, LISTING_PLACEHOLDER, honestListingSrc, ownerUploadedPhotos } from "./listing-photo.ts";
