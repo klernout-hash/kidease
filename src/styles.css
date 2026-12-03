@@ -6961,6 +6961,14 @@ html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :
   border-radius: 16px;
   box-shadow: 0 0 0 1px var(--ke-paper-line);
 }
+/* A small tile filled with the page colour used to show as pale blue on a white card.
+   On a white page it gets the light grey, so it still reads as a tile. Same for hover rows. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(.bg-surface, .bg-white, :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl)) :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full, [class*="rounded-["]).bg-bg:not(input):not(textarea):not(select) {
+  background-color: #f7f7f7;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) .hover\:bg-bg:hover {
+  background-color: #f7f7f7;
+}
 /* ke-paper-draft:end */
 
 /*
