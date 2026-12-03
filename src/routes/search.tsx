@@ -83,6 +83,7 @@ import { LocationConsentCard } from "@/components/location-consent";
 import { DualAnchorBar } from "@/components/dual-anchor-bar";
 import { MobileSearchResults, type SearchSheetPlace } from "@/components/mobile-search-sheet";
 import { LocationPrompt } from "@/components/location-prompt";
+import { autoPlaceSource, clearAutoPlace, noteAutoPlace } from "@/lib/location-prompt";
 import { useRoleChrome } from "@/components/role-chrome";
 import { draftFromParams, mergeMobileSearchParams, type MobileSearchParams } from "@/lib/mobile-search-v2";
 import { SmartMatchEntry } from "@/components/smart-match";
@@ -620,13 +621,16 @@ export function SearchScreen({
     const place = (incoming.q || "").trim() || (incoming.city || "").trim();
     let cancelled = false;
     if (!place) bootHoldUrl.current = true;
-    void bootSearchOrigin(place, boot.origin).finally(() => {
+    // A place this page wrote into its own address from a guess stays a guess when read back.
+    void bootSearchOrigin(place, boot.origin, { guess: place ? autoPlaceSource(place) : null }).finally(() => {
       if (cancelled) return;
       bootHoldUrl.current = false;
       const label = useAppStore.getState().origin.label.trim();
       // A care word stays in the URL so the heading keeps saying "near you".
       if (genericCare) return;
       if (!place && label && !(incoming.q || "").trim()) {
+        const settled = useAppStore.getState();
+        noteAutoPlace(label, settled.originSource, settled.originChosen);
         writeExploreSearch({ q: label, name: nameQuery, from: needBy, to: needUntil });
       }
     });
@@ -659,6 +663,10 @@ export function SearchScreen({
     }
   }, [incoming.sort, incoming.age, incoming.cat, incoming.care, incoming.favorites, incoming.start, incoming.openings, setSort, setAgeGroup]);
 
+  // Once the parent picks a place (typed, chosen, or their location) the guess note is dropped.
+  useEffect(() => {
+    if (originSource === "gps" || originSource === "manual") clearAutoPlace();
+  }, [originSource]);
   const memoryLoaded = useRef(false);
   // The "Use my location" prompt waits for a signed-in parent's remembered place.
   const [placeMemoryChecked, setPlaceMemoryChecked] = useState(false);

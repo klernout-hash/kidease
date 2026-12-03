@@ -121,3 +121,60 @@ export function openPlaceSearch(root: ParentNode | null = typeof document === "u
   entry.click();
   return true;
 }
+
+/**
+ * The search page writes the place it settled on into its own address ("?q=Regina, SK") so
+ * the page can be shared and reloaded. When that place was only a guess, reading it back
+ * from the address must not turn it into "a city the person chose". The page notes the
+ * guess it wrote (this tab only), and a matching place in the address stays a guess.
+ */
+export const AUTO_PLACE_KEY = "kidease-auto-place";
+
+function samePlace(a: string | null | undefined, b: string | null | undefined): boolean {
+  const left = (a || "").trim().toLowerCase();
+  return left.length > 0 && left === (b || "").trim().toLowerCase();
+}
+
+export function parseAutoPlace(raw: string | null | undefined, place: string | null | undefined): "ip" | "default" | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as { label?: unknown; source?: unknown };
+    if (typeof value.label !== "string" || !samePlace(value.label, place)) return null;
+    return value.source === "ip" || value.source === "default" ? value.source : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember (for this tab) that the page itself wrote this guessed place into the address. */
+export function noteAutoPlace(label: string, source: PlaceSource | null | undefined, chosen: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if ((source === "ip" || source === "default") && placeIsGuess(source, chosen) && label.trim()) {
+      window.sessionStorage.setItem(AUTO_PLACE_KEY, JSON.stringify({ label: label.trim(), source }));
+    } else {
+      window.sessionStorage.removeItem(AUTO_PLACE_KEY);
+    }
+  } catch {
+    /* no storage: a reload may treat the place as typed */
+  }
+}
+
+/** The guess behind a place in the address, or null when the person typed or picked it. */
+export function autoPlaceSource(place: string | null | undefined): "ip" | "default" | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return parseAutoPlace(window.sessionStorage.getItem(AUTO_PLACE_KEY), place);
+  } catch {
+    return null;
+  }
+}
+
+export function clearAutoPlace(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(AUTO_PLACE_KEY);
+  } catch {
+    /* ignore */
+  }
+}

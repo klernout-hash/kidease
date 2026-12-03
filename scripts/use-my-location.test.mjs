@@ -190,3 +190,32 @@ test("Quebec still opens in French: the language rule does not read the origin o
   assert.doesNotMatch(src("src/lib/location-prompt.ts"), /locale|setLocale|applyDocumentLocale/);
   assert.doesNotMatch(src("src/components/location-prompt.tsx"), /setLocale|applyDocumentLocale/);
 });
+
+// Found while building the prompt: the search page writes the place it settled on into its
+// own address, then read it back as if the person had typed it, and saved it as their
+// choice. One visit to Search turned the network's guess into "the city the parent chose".
+test("a guessed place the search page wrote into its address stays a guess", async () => {
+  const { parseAutoPlace } = await import("../src/lib/location-prompt.ts");
+  const noted = JSON.stringify({ label: "Regina, SK", source: "ip" });
+  assert.equal(parseAutoPlace(noted, "Regina, SK"), "ip");
+  assert.equal(parseAutoPlace(noted, "  regina, sk "), "ip");
+  assert.equal(parseAutoPlace(JSON.stringify({ label: "Winnipeg, MB", source: "default" }), "Winnipeg, MB"), "default");
+  // Another place in the address is one the person typed or picked.
+  assert.equal(parseAutoPlace(noted, "Winnipeg, MB"), null);
+  assert.equal(parseAutoPlace(noted, ""), null);
+  assert.equal(parseAutoPlace(null, "Regina, SK"), null);
+  assert.equal(parseAutoPlace("{broken", "Regina, SK"), null);
+  // Only a guess is ever noted.
+  assert.equal(parseAutoPlace(JSON.stringify({ label: "Regina, SK", source: "manual" }), "Regina, SK"), null);
+
+  const lib = src("src/lib/location-prompt.ts");
+  assert.match(lib, /window\.sessionStorage\.setItem\(AUTO_PLACE_KEY/);
+  const boot = src("src/lib/search-origin.ts");
+  assert.match(boot, /const source = opts\?\.guess \?\? "manual";/);
+  assert.match(boot, /setOrigin\(\{ \.\.\.local, \.\.\.\(postal \? \{ label: postal \} : \{\}\), explicit \}, source\)/);
+  const search = src("src/routes/search.tsx");
+  assert.match(search, /noteAutoPlace\(label, settled\.originSource, settled\.originChosen\);\s*writeExploreSearch\(\{ q: label/);
+  assert.match(search, /if \(originSource === "gps" \|\| originSource === "manual"\) clearAutoPlace\(\);/);
+  // A guess is never written to the device as the parent's place.
+  assert.match(src("src/lib/default-origin.ts"), /return \(source === "manual" \|\| source === "gps"\) && opts\?\.remember !== false;/);
+});
