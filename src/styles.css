@@ -3631,9 +3631,12 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
     min-height: calc(100cqw + var(--ke-card-text));
   }
+  /* The photo, and the plain box a listing without a photo gets, are the same square. */
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
     aspect-ratio: 1 / 1;
+    width: 100%;
     border-radius: 14px;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] {

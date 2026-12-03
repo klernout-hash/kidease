@@ -101,6 +101,31 @@
           "wait": 3500
         }
       ]
+    },
+    {
+      "role": "guest",
+      "id": "home-recent",
+      "path": "/search",
+      "widths": [
+        440
+      ],
+      "steps": [
+        {
+          "wait": 3500
+        },
+        {
+          "click": "article[data-slug] a[href*=\"/daycare/\"]"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[data-ke=\"app-tab\"][data-nav=\"explore\"]"
+        },
+        {
+          "wait": 3500
+        }
+      ]
     }
   ]
 }

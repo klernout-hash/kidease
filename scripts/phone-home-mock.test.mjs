@@ -98,7 +98,8 @@ test("cards are 150 wide with a square photo; the search-based row is wide", () 
   assert.match(block, /\.ke-rail--visual \.ke-rail-card \{\s*--ke-card-w: 150px;\s*contain-intrinsic-size: var\(--ke-card-w\) calc\(var\(--ke-card-w\) \+ var\(--ke-card-text\)\);/);
   assert.match(block, /\.ke-rail--visual\.ke-rail--wide \.ke-rail-card \{\s*--ke-card-w: min\(62vw, 242px\);/);
   assert.match(block, /\.ke-visual-card \{\s*min-height: calc\(100cqw \+ var\(--ke-card-text\)\);/);
-  assert.match(block, /\.ke-photo-frame,[^{]*\.ke-rail-more \.ke-card-photo \{\s*aspect-ratio: 1 \/ 1;\s*border-radius: 14px;/);
+  // A listing without a photo gets the same square box, so names in a row line up.
+  assert.match(block, /\.ke-rail-card \.ke-photo-frame,[^{]*\.ke-rail-card \.ke-card-photo,[^{]*\.ke-rail-more \.ke-card-photo \{\s*aspect-ratio: 1 \/ 1;\s*width: 100%;\s*border-radius: 14px;/);
   assert.match(block, /\.ke-rail-card h3 \{[^}]*font-size: 15px !important;\s*font-weight: 600;\s*line-height: 19px;/);
   const home = src("src/routes/index.tsx");
   assert.match(home, /\{basedOnCity && featuredReady \? \([\s\S]*?t\("homeRowBasedOn"\)\.replace\("\{city\}", basedOnCity\)[\s\S]*?visual\s*wide\s*showFees=\{false\}/);
