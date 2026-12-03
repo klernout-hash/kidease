@@ -22,6 +22,7 @@ test("the phone tab bar ends in Menu for every role", () => {
   assert.match(bar, /t\("navMenu"\)/);
   assert.match(bar, /t\("navCalendar"\)/);
   assert.match(bar, /t\("navMe"\)/);
-  assert.match(bar, /t\("signIn"\)/);
+  // Guests end in Profile, which opens the Menu with Sign in on it (approved draft, 2 Dec 2026).
+  assert.match(bar, /t\("profile"\)/);
   assert.doesNotMatch(bar, /coming soon/i);
 });

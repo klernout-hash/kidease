@@ -64,7 +64,7 @@ test("nothing restores the old desk chrome", () => {
   assert.match(frame, /<Shell>/);
   assert.match(tab, /navOverview/);
   assert.match(tab, /navMyRoom/);
-  assert.match(tab, /navForDaycares/);
+  assert.match(tab, /t\("profile"\)/);
   assert.doesNotMatch(tab, /localStorage/);
   assert.doesNotMatch(tab, /useAirbnbUi/);
   assert.doesNotMatch(read("src/components/shell.tsx"), /old-shell|legacy-nav|data-ui-fallback/);

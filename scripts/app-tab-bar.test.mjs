@@ -23,16 +23,18 @@ test("app tab bar uses one tab set per desk, including on Menu", () => {
   assert.match(bar, /icon=\{Home\}/);
   assert.match(bar, /icon=\{Building2\}/);
   assert.match(bar, /icon=\{ClipboardList\}/);
-  assert.match(bar, /icon=\{CircleHelp\}/);
   assert.match(bar, /icon=\{Calendar\}/);
   assert.match(bar, /icon=\{Menu\}/);
   assert.match(bar, /icon=\{User\}/);
   assert.match(bar, /icon=\{Users\}/);
   assert.match(bar, /icon=\{Smile\}/);
-  assert.match(bar, /icon=\{LogIn\}/);
-  for (const key of ["todayHome", "deskNavListings", "navMenu", "navCalendar", "explore", "saved", "navTours", "navMe", "navMyRoom", "navOverview", "navQueue", "navCentres", "navUsers", "navInspections", "navReports", "navHelp", "navForDaycares", "signIn", "messages"]) {
+  for (const key of ["todayHome", "deskNavListings", "navMenu", "navCalendar", "explore", "saved", "navTours", "navMe", "navMyRoom", "navOverview", "navQueue", "navCentres", "navUsers", "navInspections", "navReports", "profile", "messages"]) {
     assert.match(bar, new RegExp(`t\\("${key}"\\)`));
   }
+  // Guests: Explore, Saved, Messages, Profile (approved draft). Sign in, For daycares and Help live under Profile.
+  assert.match(bar, /marker="messages"\s*active=\{false\}[\s\S]*?label=\{t\("profile"\)\}\s*icon=\{User\}\s*marker="profile"/);
+  assert.doesNotMatch(bar, /marker="(for-daycares|help|sign-in)"/);
+  assert.match(bar, /storeTabs \|\| staffDesk \|\| kind === "guest"\s*\? "grid-cols-4"/);
   assert.match(bar, /search=\{\{ tab: "queue" \}\}/);
   assert.match(bar, /search=\{\{ tab: "queue", stat: "waiting" \}\}/);
   assert.match(bar, /search=\{\{ tab: "daycares" \}\}/);

@@ -2926,12 +2926,19 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   background: transparent;
   padding-inline: 0.875rem;
   color: #1a3790;
-  font-size: 0.875rem;
-  font-weight: 700;
+  /* Both halves read as one control: same size, weight and navy. !important because
+     each link brings its own text colour and size from elsewhere. */
+  font-size: 14px !important;
+  font-weight: 700 !important;
   line-height: 1.15;
   text-align: center;
-  text-decoration: none;
+  text-decoration: none !important;
   white-space: nowrap;
+}
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  color: #1a3790 !important;
 }
 /* Phones and tablets: the bubble runs the full width under the search bar, as drawn. */
 @media (max-width: 899px) {
@@ -2978,93 +2985,98 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   }
 }
 
-/* Phone and tablet home, as drawn in the approved draft: no header row (sign-in and the
-   rest live in the bottom tabs), the search bar first, then the bubble, then one
-   swipeable row of category chips with the KidEase category pictures. The age tiles are
-   not drawn, and the "Run a daycare?" line moves below the rows. */
-[data-ke="home-discovery-surface"] .ke-home-chips,
-[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
-  display: none;
+/* Laptops and up: the headline sits centred over the centred search bar, as drawn. */
+@media (min-width: 900px) {
+  [data-ke="home-discovery-surface"] .ke-desk-title,
+  [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center;
+  }
 }
+/* The home top, as drawn in the approved draft, on every screen: the search bar, then
+   the bubble, then one swipeable row of category chips with the KidEase category
+   pictures, then the rows. The age tiles are not drawn, and the "Run a daycare?" line
+   sits below the rows. Phones and tablets also drop the header row: sign-in and the
+   rest live under the Profile tab. */
 @media (max-width: 899px) {
-  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header:has([data-ke="header-login"]) {
+  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header {
     display: none;
   }
-  html[data-channel="app"]:has(.ke-site-header [data-ke="header-login"]) [data-ke="home-discovery-surface"] {
+  [data-ke="home-discovery-surface"] {
     padding-top: var(--ke-safe-top, env(safe-area-inset-top, 0px));
   }
-  [data-ke="home-discovery-surface"] .ke-home-chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0.625rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
-    display: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
-    width: auto;
-    flex: 0 0 auto;
-    gap: 8px;
-    overflow: visible;
-    padding: 0;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
-    display: inline-flex;
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    padding: 0 14px 0 8px;
-    color: var(--color-muted);
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
-    font-size: 13.5px;
-    text-decoration: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
-    border-color: #c9d4f2;
-    background: #ebf0ff;
-    color: var(--color-fg);
-    font-weight: 800;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
-    display: block;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
-  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
-    display: none !important;
-  }
-  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
-    display: block;
-    order: 3;
-    padding-top: 1rem;
-  }
 }
-
+[data-ke="home-discovery-surface"] .ke-home-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.625rem auto 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
+  display: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0 14px 0 8px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+  font-size: 13.5px;
+  text-decoration: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+  border-color: #c9d4f2;
+  background: #ebf0ff;
+  color: var(--color-fg);
+  font-weight: 800;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
+  display: none !important;
+}
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+  display: block;
+  order: 3;
+  padding-top: 1rem;
+}
 /* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
    This is the approved draft. The baseline was measured from Airbnb: three cards and a
    peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
@@ -3160,19 +3172,73 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   width: 18px;
   height: 18px;
 }
-/* Small cards (phones and tablets, under 170 wide), as drawn in the draft: a 13px name,
-   12px lines, a 30px heart, no word pills on the photo, the distance without the city,
-   and no ages line. */
-@container (max-width: 169px) {
+/* The card on the home page, as drawn in the draft: a clean photo with the heart, a
+   name of up to two lines, the distance, then one coloured line the centre has earned
+   (open spots first, otherwise Verified and the fee program). Word pills on the photo,
+   ages, amenity chips and detour pills stay on the listing page. The text follows the
+   name directly, and every card is the same height, so the rows keep an even rhythm
+   down the page, like Airbnb.
+   --ke-card-text is the height of the text under the photo. It follows the screen
+   width, not the card, so the placeholder the browser holds for off-screen cards is
+   exactly the size of a real card and nothing jumps while scrolling. (The old
+   placeholder was 16rem tall and made every row about 50px taller.) Checked on the
+   live listings: every row is the same height. */
+[data-ke="home-discovery-surface"] .ke-rail--visual {
+  --ke-card-text: 7.25rem;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+  contain-intrinsic-size: var(--ke-card-w) calc(var(--ke-card-w) * 0.95 + var(--ke-card-text));
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+  min-height: calc(100cqw * 0.95 + var(--ke-card-text));
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3,
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
+  min-height: 0;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] {
+  flex: 0 0 auto;
+}
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
+  /* !important: an older desk rule forces the ages line to show. */
+  display: none !important;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"] {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card:has([data-ke="card-open-spots"]) [data-ke="card-badges"] {
+  display: none;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-open-spots"] {
+  color: var(--color-ok);
+  font-weight: 700;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more {
+  height: auto;
+  min-height: 0;
+  align-self: flex-start;
+  justify-content: flex-start;
+}
+/* Small cards (phones, tablets and small laptops: cards under about 180 wide), as drawn
+   in the draft: a 13px name, 12px lines, a 30px heart, the distance without the city,
+   and one coloured word. */
+@media (max-width: 1359px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual {
+    --ke-card-text: 4.75rem;
+  }
   [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
-    min-height: 2rem;
     font-size: 13px;
     line-height: 1rem;
   }
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
-    min-height: 2rem;
-  }
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] p {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] p,
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-open-spots"] {
     min-height: 1rem;
     font-size: 12px;
     line-height: 1rem;
@@ -3184,11 +3250,9 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
     width: 16px;
     height: 16px;
   }
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"] > span + span {
     display: none;
   }
 }
@@ -5707,10 +5771,13 @@ html[data-desk="1"] [data-ke="today-room-bars"] > div {
     height: 16px;
   }
 }
-/* "For daycares" shows in one place per width: the guest tab bar carries it on
-   every desk width, so the header copy hides when that tab is on screen. */
-html[data-desk="1"]:has([data-ke="app-tab-bar"] [data-nav="for-daycares"]) header [data-ke="list-your-daycare"] {
-  display: none !important;
+/* "For daycares" shows in one place per width. Guests' bottom tabs are Explore, Saved,
+   Messages and Profile (approved draft), so on phones and tablets it lives under Profile
+   and in the "Run a daycare?" line on the home page; laptops keep the header link. */
+@media (max-width: 899px) {
+  html[data-desk="1"] header [data-ke="list-your-daycare"] {
+    display: none !important;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   html[data-desk="1"] [data-ke="app-tab"]:not([aria-current="page"]):hover {

@@ -39,12 +39,14 @@ test("phones and tablets follow the approved draft: chips with the category pict
   const home = src("src/routes/index.tsx");
   assert.match(home, /data-ke="home-chips" className="ke-home-chips"[\s\S]*?<CareCategoryIcon id="all" \/>[\s\S]*?<CareCategoryIcon id="open" index=\{1\} \/>[\s\S]*?<HomeCareTypeRow compact toSearch /);
   const css = src("src/styles.css");
-  const start = css.indexOf("/* Phone and tablet home, as drawn in the approved draft");
+  const start = css.indexOf("/* The home top, as drawn in the approved draft, on every screen");
   const block = css.slice(start, css.indexOf("/* Home rows: one sizing rule", start));
   assert.ok(start > 0);
-  // Guests only: a signed-in header carries the notification bell, so it stays for now.
-  assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header:has\(\[data-ke="header-login"\]\) \{\s*display: none;/);
-  assert.match(src("scripts/desk-shell-viewports.mjs"), /guestPhoneHome[\s\S]*home account tab missing/);
+  // No header row on the phone and tablet home for anyone. A signed-in parent's unread
+  // notifications count rides on the Me tab, and Me opens the Menu with the bell on top.
+  assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header \{\s*display: none;/);
+  assert.match(src("scripts/desk-shell-viewports.mjs"), /phoneHome[\s\S]*home account tab missing/);
+  assert.match(src("src/components/app-tab-bar.tsx"), /marker="me" badge=\{notificationBadge\}/);
   assert.match(block, /\.ke-home-chips \.ke-floating-category \{[^}]*flex-direction: row;[^}]*min-height: 44px;[^}]*border-radius: 999px;/);
   assert.match(block, /\[data-ke="explore-age-tiles"\],\s*\[data-ke="home-discovery-surface"\] \[data-ke="home-claim-strip"\]\[data-place="hero"\] \{\s*display: none !important;/);
   // The bubble says "Continue", as drawn; the full sentence is the hover title. No aria-label:
@@ -70,4 +72,11 @@ test("cards show Verified and the fee program as coloured words, only when earne
   }
   assert.match(src("src/lib/copy-en.ts"), /\n {4}badgeVerified: "Verified",/);
   assert.match(src("src/lib/copy-fr.ts"), /\n {4}badgeVerified: "Vérifié",/);
+});
+
+test("photos in rows of cards stay still unless someone taps a dot", () => {
+  const carousel = src("src/components/photo-carousel.tsx");
+  assert.match(carousel, /if \(still \|\| list\.length < 2 \|\| !onScreen\) return;/);
+  assert.match(carousel, /useOnScreen\(frame, list\.length > 1 && !still\)/);
+  assert.match(src("src/components/daycare-card.tsx"), /className="ke-card-photo"\s*still\s*\/>/);
 });

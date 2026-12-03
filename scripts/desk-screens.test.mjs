@@ -102,7 +102,7 @@ test("every tab bar and Menu row in the JSX has a screen", () => {
   // Staff tab bar: Today, My room, Messages, Me.
   for (const [k, v] of [["desk", "today"], ["desk", "care"], ["view", "centre"]]) assert.ok(covers(["staff"], null, k, v), `staff ${k}=${v}`);
   assert.ok(keys("staff").has("/menu"));
-  // Guest tab bar: Explore, Saved (sign-in), For daycares, Help, Sign in.
+  // Guest tab bar: Explore, Saved (sign-in), Messages (sign-in), Profile (Menu). The other pages hang off Profile.
   for (const p of ["/", "/claim", "/help", "/login"]) assert.ok(keys("guest").has(p), `guest ${p}`);
 });
 

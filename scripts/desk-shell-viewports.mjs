@@ -72,12 +72,12 @@ export async function runDeskShellPass(browser, base) {
           }
           const headerLang = document.querySelector("header select.ke-lang-select");
           if (shown(headerLang)) notes.push("old header language");
-          // The guest home on a phone or tablet has no header row (approved draft, 2 Dec 2026):
-          // sign-in and the Menu live in the bottom tabs there, like Airbnb's Profile tab.
-          const guestPhoneHome = Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900 && !document.querySelector("header [data-ke='header-avatar']");
+          // The home page on a phone or tablet has no header row (approved draft, 2 Dec 2026):
+          // sign-in, the account and the Menu live in the last bottom tab, like Airbnb's Profile tab.
+          const phoneHome = Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900;
           const menuButton = document.querySelector("header [data-ke='desk-menu-button']");
-          if (guestPhoneHome) {
-            const accountTab = bar ? bar.querySelector("[data-nav='profile'], [data-nav='sign-in']") : null;
+          if (phoneHome) {
+            const accountTab = bar ? bar.querySelector("[data-nav='profile'], [data-nav='me'], [data-nav='menu']") : null;
             if (!shown(accountTab)) notes.push("home account tab missing");
           } else {
             const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");

@@ -1,10 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Calendar, CircleHelp, ClipboardCheck, ClipboardList, Heart, Home, LogIn, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
+import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
 import { useRoleChrome } from "@/components/role-chrome";
 import { attentionForItem } from "@/lib/attention";
+import { failClosedUnread } from "@/lib/notifications";
 import { highlightDesk, parseDeskQuery } from "@/lib/desks";
 import { bottomBarKindInShell } from "@/lib/native-admin";
 import { bottomBarKind } from "@/lib/role-access";
@@ -94,6 +95,7 @@ export function AppTabBar() {
   const daycareGrants = session?.centreOwner ? null : session?.centreGrants;
   const daycareTabs = kind === "daycare" && !staffDesk && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
   const requestBadge = attentionForItem(session?.attention, "bookings");
+  const notificationBadge = failClosedUnread(session?.notificationUnread);
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
 
   if (!primary) return null;
@@ -108,7 +110,7 @@ export function AppTabBar() {
         <div
           className={cn(
             "mx-auto grid w-full max-w-none gap-x-[8px] px-1 pt-1",
-            storeTabs || staffDesk
+            storeTabs || staffDesk || kind === "guest"
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5
                 ? "grid-cols-[repeat(var(--ke-tab-cols),minmax(0,1fr))]"
@@ -205,7 +207,9 @@ export function AppTabBar() {
                 marker="messages"
                 active={bare.startsWith("/inbox")}
               />
-              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" active={menuActive || bare.startsWith("/account")} />
+              {/* The phone home has no header row, so the unread notifications count rides on Me.
+                  Me opens the Menu, where the bell sits at the top. */}
+              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" badge={notificationBadge} active={menuActive || bare.startsWith("/account")} />
             </>
           ) : null}
           {kind === "admin" && !storeTabs ? (
@@ -243,26 +247,22 @@ export function AppTabBar() {
                 marker="saved"
                 active={false}
               />
-              <Tab
-                to={localePath("/claim", locale)}
-                label={t("navForDaycares")}
-                icon={Building2}
-                marker="for-daycares"
-                active={bare.startsWith("/claim") || bare.startsWith("/for-daycares")}
-              />
-              <Tab
-                to={localePath("/help", locale)}
-                label={t("navHelp")}
-                icon={CircleHelp}
-                marker="help"
-                active={bare === "/help" || bare.startsWith("/help/")}
-              />
+              {/* Explore, Saved, Messages, Profile (approved draft, 2 Dec 2026). Sign in, For
+                  daycares, Help and language all live under Profile, like Airbnb's last tab. */}
               <Tab
                 to={localePath("/login", locale)}
-                label={t("signIn")}
-                icon={LogIn}
-                marker="sign-in"
-                active={bare === "/login" || bare.startsWith("/login/")}
+                search={{ next: "/inbox" }}
+                label={t("messages")}
+                icon={MessageCircle}
+                marker="messages"
+                active={false}
+              />
+              <Tab
+                to={menuDeskPath(pathname)}
+                label={t("profile")}
+                icon={User}
+                marker="profile"
+                active={menuActive || bare === "/login" || bare.startsWith("/login/")}
               />
             </>
           ) : null}

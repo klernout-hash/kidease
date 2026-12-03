@@ -730,16 +730,17 @@ async function runRoleFixture(page, base) {
     const guestOrder =
       guestBar.indexOf("Explore") >= 0 &&
       guestBar.indexOf("Saved") > guestBar.indexOf("Explore") &&
-      guestBar.indexOf("For daycares") > guestBar.indexOf("Saved") &&
-      guestBar.indexOf("Help") > guestBar.indexOf("For daycares") &&
-      guestBar.indexOf("Sign in") > guestBar.indexOf("Help");
+      guestBar.indexOf("Messages") > guestBar.indexOf("Saved") &&
+      guestBar.indexOf("Profile") > guestBar.indexOf("Messages");
     record(
       "bottom-bar-guest",
       /\bExplore\b/.test(guestBar) &&
         /\bSaved\b/.test(guestBar) &&
-        /\bFor daycares\b/.test(guestBar) &&
-        /\bHelp\b/.test(guestBar) &&
-        /\bSign in\b/.test(guestBar) &&
+        /\bMessages\b/.test(guestBar) &&
+        /\bProfile\b/.test(guestBar) &&
+        // Sign in, For daycares and Help live under Profile (approved draft, 2 Dec 2026).
+        !/\bFor daycares\b/.test(guestBar) &&
+        !/\bSign in\b/.test(guestBar) &&
         guestOrder &&
         !/\bMenu\b/.test(guestBar) &&
         !/\bHome\b/.test(guestBar) &&
