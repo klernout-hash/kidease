@@ -58,7 +58,8 @@
       "id": "home-returning",
       "path": "/",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {
@@ -110,7 +111,8 @@
       "id": "home-recent",
       "path": "/search",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {

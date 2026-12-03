@@ -3954,6 +3954,11 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     background: var(--color-surface);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   }
+  /* One pill, not a pill inside a pill. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
+    background: transparent;
+    box-shadow: none;
+  }
 
   /* Category chips: white pills with a soft shadow; the chosen one is light grey. */
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips {
@@ -4112,7 +4117,7 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-see-all {
     margin: 0;
-    padding: 0 8px;
+    padding: 0;
     color: var(--color-fg);
     font-size: 15px !important;
     font-weight: 600;
