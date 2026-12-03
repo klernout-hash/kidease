@@ -48,6 +48,8 @@ import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
+import { loadSearchMemory } from "@/lib/server/search-memory";
+import { ChangePlaceLink, LocationPrompt } from "@/components/location-prompt";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { readLiveSearchFlag } from "@/lib/explore-search";
 import { compactSearchRadius } from "@/lib/search-radius";
@@ -204,6 +206,32 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
     setOrigin({ lat: next.lat, lng: next.lng, label: next.label }, next.source);
   }, [boot.origin.lat, boot.origin.lng, boot.origin.label, boot.origin.source, setOrigin]);
 
+  // A signed-in parent may have picked a place on another device. Their account remembers it
+  // (the search page already uses it); the home page now does too, so the network's guess
+  // never stands in for a city the parent chose. Until that is known, no "Use my location"
+  // prompt is shown to them.
+  const parentAccount = chrome.role === "parent" && !chrome.guestView;
+  const [accountPlaceChecked, setAccountPlaceChecked] = useState(false);
+  useEffect(() => {
+    if (!parentAccount) return;
+    let live = true;
+    void loadSearchMemory()
+      .catch(() => null)
+      .then((result) => {
+        if (!live) return;
+        const memory = result?.memory;
+        const state = useAppStore.getState();
+        const picked = state.originSource === "gps" || state.originSource === "manual" || state.originChosen;
+        if (memory?.chosen && !picked && !isChosenSavedOrigin(readSavedOrigin())) {
+          setOrigin({ lat: memory.lat, lng: memory.lng, label: memory.label, explicit: true }, "manual");
+        }
+        setAccountPlaceChecked(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [parentAccount, setOrigin]);
+
   useEffect(() => {
     const loc = originSource ? origin : boot.origin;
     let cancelled = false;
@@ -324,6 +352,14 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </a>
         <HomeCareTypeRow compact toSearch selected={homeType} onSelect={setHomeCareType} city={spotsOrigin.label} />
       </div>
+      {/* The city may be only the network's guess (a Winnipeg connection that opens on
+          Regina): one small card offers the device's location or a city of their choice. */}
+      <LocationPrompt
+        bootSource={boot.origin.source}
+        bootLabel={boot.origin.label}
+        role={chrome.pending ? "other" : chrome.role === "guest" ? "guest" : chrome.role === "parent" ? "parent" : "other"}
+        accountPending={parentAccount && !accountPlaceChecked}
+      />
       {/* Phones and tablets (approved mock-up, 3 Dec 2026): the "Continue your search" card. */}
       <HomeContinueCard />
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
@@ -376,7 +412,10 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <DeskHomeTitle
         guest={
           <>
-            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{spotsCity ? t("exploreEyebrowIn").replace("{city}", spotsCity) : t("exploreEyebrow")}</p>
+            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">
+              {spotsCity ? t("exploreEyebrowIn").replace("{city}", spotsCity) : t("exploreEyebrow")}
+              {spotsCity ? <ChangePlaceLink /> : null}
+            </p>
             <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
               <span data-ke="home-tagline">{t("tagline")}</span>
               <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
