@@ -84,7 +84,8 @@ export function ListingHeroGallery({
     <HistoryBack
       fallbackHref={backHref}
       fallbackLabel={t("search")}
-      fallbackAria={t("backToExplore")}
+      // The spoken name starts with the words on the button ("Search"), then says where it goes.
+      fallbackAria={`${t("search")}: ${t("backToExplore")}`}
       marker="listing-back"
       className={count ? overlayControl : "text-fg"}
     />
