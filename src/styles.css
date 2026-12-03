@@ -5830,6 +5830,10 @@ html[data-desk="1"] [data-ke="search-page"] .ke-search-map-float {
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* Not over the Filters sheet. */
+html[data-desk="1"] [data-ke="search-page"]:has(#search-filters) .ke-search-map-float {
+  display: none;
+}
 html[data-desk="1"] [data-ke="search-page"] .ke-search-map-pill {
   display: inline-flex;
   min-height: 48px;
