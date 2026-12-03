@@ -331,7 +331,14 @@ export type StoredOrigin = LatLng & {
   label: string;
   explicit?: boolean;
   source?: "gps" | "manual" | "saved" | "ip" | "default";
+  /** 2 on every place saved after 3 Dec 2026. Older saves have no marker and may be guesses. */
+  v?: number;
+  /** True only when the parent picked the place (typed it, chose it, or tapped Near me). */
+  chosen?: boolean;
 };
+
+/** Format marker for a saved place. Keep in step with SAVED_ORIGIN_VERSION in default-origin.ts. */
+export const STORED_ORIGIN_VERSION = 2;
 
 export function readSavedOrigin(): StoredOrigin | null {
   if (typeof window === "undefined") return null;
@@ -346,6 +353,7 @@ export function readSavedOrigin(): StoredOrigin | null {
         label: v.label,
         explicit: v.explicit === true,
         source: v.source,
+        ...(v.v === STORED_ORIGIN_VERSION ? { v: STORED_ORIGIN_VERSION, chosen: v.chosen === true } : {}),
       };
     }
   } catch {
@@ -365,6 +373,9 @@ export function writeSavedOrigin(origin: StoredOrigin) {
         label: origin.label,
         explicit: origin.explicit === true,
         source: origin.source,
+        // Every new save carries the marker. Only a real pick is marked chosen.
+        v: STORED_ORIGIN_VERSION,
+        chosen: origin.chosen === true,
       }),
     );
   } catch {

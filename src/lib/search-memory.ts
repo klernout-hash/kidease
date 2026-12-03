@@ -17,6 +17,12 @@ export type SearchMemory = {
   lng: number;
   age: SearchMemoryAge;
   budgetMonthly: number | null;
+  /**
+   * True only when the parent picked this place (typed it, chose it, or tapped Near me).
+   * Missing on memories saved before 3 Dec 2026, when the place was whatever city the
+   * search opened on, including an IP guess.
+   */
+  chosen?: boolean;
 };
 
 function cleanLabel(value: unknown): string {
@@ -35,12 +41,19 @@ function budgetOf(value: unknown): number | null {
 
 export function parseSearchMemory(value: unknown): SearchMemory | null {
   if (!value || typeof value !== "object") return null;
-  const row = value as { label?: unknown; lat?: unknown; lng?: unknown; age?: unknown; budgetMonthly?: unknown };
+  const row = value as { label?: unknown; lat?: unknown; lng?: unknown; age?: unknown; budgetMonthly?: unknown; chosen?: unknown };
   const lat = Number(row.lat);
   const lng = Number(row.lng);
   const label = cleanLabel(row.label);
   if (!label || !isInCanada(lat, lng)) return null;
-  return { label, lat, lng, age: ageOf(row.age), budgetMonthly: budgetOf(row.budgetMonthly) };
+  return {
+    label,
+    lat,
+    lng,
+    age: ageOf(row.age),
+    budgetMonthly: budgetOf(row.budgetMonthly),
+    ...(row.chosen === true ? { chosen: true } : {}),
+  };
 }
 
 export function readSearchMemory(raw: string | null): SearchMemory | null {

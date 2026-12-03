@@ -24,12 +24,14 @@ import { featuredDaycares } from "@/lib/server/daycares";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
 import { BootPending } from "@/components/boot-pending";
 import { HOME_PAINT_BUDGET_MS, ORIGIN_BUDGET_MS, withPaintBudget, withTimeoutFallback } from "@/lib/timeout";
-import { readSavedOrigin } from "@/lib/geo";
+import { clearSavedOrigin, readSavedOrigin } from "@/lib/geo";
 import {
   coerceDirectoryOrigin,
+  isChosenSavedOrigin,
   productHomeOrigin,
   readClientTimeZone,
   searchOriginOrWinnipeg,
+  shouldForgetSavedOrigin,
   trustedSavedOrigin,
 } from "@/lib/default-origin";
 import { resolveRequestSearchOrigin } from "@/lib/server/request-origin";
@@ -182,13 +184,23 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
 
   useEffect(() => {
     const timeZone = readClientTimeZone();
-    if (trustedSavedOrigin(readSavedOrigin(), { timeZone })) return;
+    const rawSaved = readSavedOrigin();
+    const saved = trustedSavedOrigin(rawSaved, { timeZone });
+    // A place the parent picked stays put. NativeBoot has already applied it.
+    if (saved && isChosenSavedOrigin(rawSaved)) return;
     const source = useAppStore.getState().originSource;
     if (source === "gps" || source === "manual") return;
     const next = coerceDirectoryOrigin(
       { lat: boot.origin.lat, lng: boot.origin.lng, label: boot.origin.label, source: boot.origin.source },
       timeZone,
     );
+    if (saved) {
+      // Saved before 3 Dec 2026, so it may be a guess that stuck (Vancouver shown in Winnipeg).
+      // Where the visitor is wins once the IP names a Canadian city, and the old save is dropped.
+      // With no IP city the old place stays in use.
+      if (!shouldForgetSavedOrigin(rawSaved, next)) return;
+      clearSavedOrigin();
+    }
     setOrigin({ lat: next.lat, lng: next.lng, label: next.label }, next.source);
   }, [boot.origin.lat, boot.origin.lng, boot.origin.label, boot.origin.source, setOrigin]);
 
