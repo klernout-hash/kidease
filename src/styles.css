@@ -214,6 +214,52 @@
   html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
     display: none !important;
   }
+  /* The website (a laptop or desktop browser with a mouse, 1024 wide and up) has no
+     bottom bar: "This is a website." (Kyle, 3 Dec 2026). The same tabs sit in the middle
+     of the top header as plain links, like Airbnb's site, and the header shows on every
+     page, the listing page included. Phones, tablets and the store apps keep the
+     floating bottom bar. These rules live in this layer so they win over the
+     "every width" rules above. ke-website-nav:start */
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+      top: var(--ke-view-as-h, 0px) !important;
+      bottom: auto !important;
+      left: 50% !important;
+      right: auto !important;
+      height: 72px !important;
+      display: flex !important;
+      align-items: center !important;
+      padding: 0 !important;
+      transform: translateX(-50%) !important;
+      /* Just above the header (40) and under every sheet and dialog (50 and up). */
+      z-index: 41 !important;
+    }
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+      display: flex !important;
+    }
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+      display: flex !important;
+    }
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-frame"] {
+      padding-bottom: 0 !important;
+    }
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]):has(.ke-listing-page) header.ke-site-header {
+      display: block !important;
+    }
+    /* The listing's request bar no longer leaves room for a bottom bar under it. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
+      margin-bottom: 12px !important;
+    }
+  }
+  /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
+     so they can never run into the buttons on the right in any language. */
+  @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+      left: 200px !important;
+      transform: none !important;
+    }
+  }
+  /* ke-website-nav:end */
   html[data-desk="1"] .ke-home-app.ke-app-only {
     display: block !important;
     pointer-events: auto !important;
@@ -6665,6 +6711,112 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
   display: none;
 }
 
+
+/* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
+   logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
+   MacBook's width: their logo is about 32px tall, the header about 80px, the search bar
+   about 850 x 66 and the side margins about 48px. Ours were 28px, 58px, 572 x 57 and 24px.
+   Kyle approved, 3 Dec 2026: the four links in the middle of the top header, logo 36px
+   with a 22px name, header 72px, search bar 850 x 66, side margins 48px. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    gap: 4px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+    flex: 0 0 auto;
+    width: auto;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    overflow: visible;
+    color: var(--color-muted);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+  }
+  /* !important on the sizes: an older desk rule pins small text to the caption size. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
+    width: auto;
+    font-size: 15px !important;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
+    background: var(--color-soft);
+    color: var(--color-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
+    font-weight: 800;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header .ke-gutter {
+    min-height: 72px;
+  }
+  /* !important: the logo's size and stacking are set inline on the element. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] {
+    flex-direction: row !important;
+    gap: 10px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] img {
+    width: 36px !important;
+    height: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] > span:last-child {
+    margin-top: 0;
+    font-size: 22px !important;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-gutter {
+    padding-left: max(48px, env(safe-area-inset-left, 0px));
+    padding-right: max(48px, env(safe-area-inset-right, 0px));
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-title,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-home"] {
+    max-width: 850px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
+    min-height: 66px;
+    gap: 16px;
+    padding-inline: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] > span:first-child {
+    width: 50px;
+    height: 50px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] .truncate {
+    font-size: 17px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill-hint"] {
+    font-size: 14.5px;
+  }
+}
+/* On a narrow laptop window the links are a little tighter. */
+@media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+    gap: 6px;
+    padding: 0 10px;
+  }
+}
 
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets

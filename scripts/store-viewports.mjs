@@ -175,7 +175,10 @@ async function sweepSizes(page, base, viewports, problems) {
               const pad = Math.max(barPad, innerPad);
               if (pad + 1 < safe.bottom) notes.push(`tab-bottom ${Math.round(pad)}<${safe.bottom}`);
               const box = bar.getBoundingClientRect();
-              if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
+              // On the website (a mouse, 1024 wide and up) the tabs are links in the top header.
+              const websiteNav = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+              if (!websiteNav && box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
+              if (websiteNav && box.top > 8) notes.push(`top-nav-low ${Math.round(box.top)}`);
             }
             const h1 = document.querySelector("h1");
             // A headline kept only for screen readers (clipped away) is not drawn, so it cannot clip.
