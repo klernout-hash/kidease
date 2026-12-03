@@ -1,0 +1,407 @@
+{
+  "name": "listing-look",
+  "finishedAt": "2026-12-03T16:18:53.080Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing/390-light.jpg",
+      "loadMs": 6626,
+      "ttcMs": 7694,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/listing/440-light.jpg",
+      "loadMs": 7387,
+      "ttcMs": 7963,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/listing/834-light.jpg",
+      "loadMs": 7221,
+      "ttcMs": 7748,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing/1512-light.jpg",
+      "loadMs": 3997,
+      "ttcMs": 5388,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 3296,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-not-joined",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-not-joined/390-light.jpg",
+      "loadMs": 4405,
+      "ttcMs": 5208,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2770,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-not-joined",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/listing-not-joined/834-light.jpg",
+      "loadMs": 5405,
+      "ttcMs": 5682,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2770,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-not-joined",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-not-joined/1512-light.jpg",
+      "loadMs": 4141,
+      "ttcMs": 5675,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 2822,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-fr",
+      "path": "/fr/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-fr/390-light.jpg",
+      "loadMs": 5219,
+      "ttcMs": 6334,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3777,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "listing-parent",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/listing-parent/390-light.jpg",
+      "loadMs": 4848,
+      "ttcMs": 5275,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3319,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "listing-parent",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "parent/listing-parent/1512-light.jpg",
+      "loadMs": 2556,
+      "ttcMs": 2853,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 3420,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
