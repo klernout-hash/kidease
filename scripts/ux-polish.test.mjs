@@ -108,7 +108,7 @@ test("home rows follow the approved draft: three and a peek on a phone, five on 
   assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
   assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*card-spot-badge[\s\S]*card-photo-pills[\s\S]*card-licensed[\s\S]*card-area-place[^}]*display: none;/);
   // Ages, amenity chips and detour pills are not on the home card at any size (they are on the listing page).
-  assert.match(block, /\[data-ke="card-age-range"\],\s*\[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-micro-pills"\],\s*\[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-amenity-chips"\] \{\s*display: none;/);
+  assert.match(block, /\[data-ke="card-age-range"\],\s*html \[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-micro-pills"\],\s*html \[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-amenity-chips"\] \{[^}]*display: none !important;/);
   assert.match(block, /\.ke-visual-card \{\s*min-height: calc\(100cqw \* 0\.95 \+ 7\.25rem\);/);
   assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
   // Small cards are all the same height, so rows keep an even rhythm.

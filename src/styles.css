@@ -2926,12 +2926,19 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   background: transparent;
   padding-inline: 0.875rem;
   color: #1a3790;
-  font-size: 0.875rem;
-  font-weight: 700;
+  /* Both halves read as one control: same size, weight and navy. !important because
+     each link brings its own text colour and size from elsewhere. */
+  font-size: 14px !important;
+  font-weight: 700 !important;
   line-height: 1.15;
   text-align: center;
-  text-decoration: none;
+  text-decoration: none !important;
   white-space: nowrap;
+}
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+html:not([data-resolved-theme="dark"]) [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  color: #1a3790 !important;
 }
 /* Phones and tablets: the bubble runs the full width under the search bar, as drawn. */
 @media (max-width: 899px) {
@@ -3167,10 +3174,11 @@ html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-til
 [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
   min-height: 0;
 }
-[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
-[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
-[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
-  display: none;
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
+html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
+  /* !important: an older desk rule forces the ages line to show. */
+  display: none !important;
 }
 [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
   min-height: calc(100cqw * 0.95 + 7.25rem);
