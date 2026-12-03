@@ -372,13 +372,17 @@ export function Listing() {
     }
   }, [data, user, isPending, search.ask]);
 
-  // A tap on "Message the centre" while the page was still loading is kept and opened once it has.
-  const [queuedMessage, setQueuedMessage] = useState(false);
+  // A tap on a request button while the page was still loading is kept, and runs through the
+  // loaded page's own handler (sign-in prompts included) once the page has loaded.
+  const [queuedAsk, setQueuedAsk] = useState<"tour" | "info" | "message" | null>(null);
   useEffect(() => {
-    if (!data || !queuedMessage) return;
-    setQueuedMessage(false);
-    onMessage();
-  }, [data, queuedMessage]);
+    if (!data || !queuedAsk) return;
+    const kind = queuedAsk;
+    setQueuedAsk(null);
+    if (kind === "message") onMessage();
+    else if (kind === "tour") onTour();
+    else onInfo();
+  }, [data, queuedAsk]);
 
   useEffect(() => {
     if (!data) return;
@@ -436,7 +440,7 @@ export function Listing() {
   // First paint: the server sent the listing itself, so the page opens in its real layout.
   // Reviews, openings by month and nearby centres fill in when the full read lands.
   if (!data && seo?.preview) {
-    return <ListingFirstPaint d={seo.preview} joined={seo.joined ?? null} slug={slug} onMessage={() => setQueuedMessage(true)} />;
+    return <ListingFirstPaint d={seo.preview} joined={seo.joined ?? null} slug={slug} onAsk={setQueuedAsk} />;
   }
 
   if (!data) {
@@ -1713,17 +1717,17 @@ function ListingFirstPaint({
   d,
   joined,
   slug,
-  onMessage,
+  onAsk,
 }: {
   d: Daycare;
   /** Null when the server could not tell in time: the card is a placeholder, not a guess. */
   joined: boolean | null;
   slug: string;
-  onMessage: () => void;
+  /** Keeps a tap made while loading; the loaded page runs it. */
+  onAsk: (kind: "tour" | "info" | "message") => void;
 }) {
   const { t, locale } = useCopy();
   const chrome = useRoleChrome();
-  const navigate = useNavigate();
   const [photo, setPhoto] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const fr = locale === "fr";
@@ -1782,8 +1786,8 @@ function ListingFirstPaint({
     province: d.province,
     postalCode: d.addressProtected ? "" : d.postalCode,
   };
-  // The request opens itself once the page has loaded (the same ?ask= the old loading buttons used).
-  const ask = (kind: ListingAsk) => () => void navigate({ to: ".", search: { ask: kind }, replace: true });
+  const ask = (kind: "tour" | "info" | "message") => () => onAsk(kind);
+  const onMessage = ask("message");
   const noop = () => undefined;
   // The same line the loaded page prints under the map. A home daycare gets its area, never a street.
   const whereLine = d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${address}, ${d.city}, ${d.province} ${d.postalCode}`;
@@ -1795,7 +1799,7 @@ function ListingFirstPaint({
 
   return (
     <Shell>
-      <article
+      <main
         data-ke="listing-desk"
         data-first-paint="true"
         aria-busy="true"
@@ -1945,7 +1949,7 @@ function ListingFirstPaint({
             </div>
           </div>
         </div>
-      </article>
+      </main>
 
       {galleryOpen ? null : (
         <div className={LISTING_BAR_CLASS} data-ke="listing-sticky-bar" data-first-paint="true">

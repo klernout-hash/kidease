@@ -33,9 +33,10 @@ test("the server sends the listing itself, sealed, with whether the centre has j
 
 test("the first paint is the real page's frame, pieces and order", () => {
   assert.ok(start > 0);
-  assert.match(page, /if \(!data && seo\?\.preview\) \{\s*return <ListingFirstPaint d=\{seo\.preview\} joined=\{seo\.joined \?\? null\}/);
+  assert.match(page, /if \(!data && seo\?\.preview\) \{\s*return <ListingFirstPaint d=\{seo\.preview\} joined=\{seo\.joined \?\? null\} slug=\{slug\} onAsk=\{setQueuedAsk\} \/>;/);
   // Same frame: the look's styles and the hidden app tabs key on these.
-  assert.match(first, /<article\s+data-ke="listing-desk"\s+data-first-paint="true"/);
+  // While loading it is the page's main landmark (the loaded page's frame is an article).
+  assert.match(first, /<main\s+data-ke="listing-desk"\s+data-first-paint="true"/);
   assert.match(first, /className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none/);
   assert.match(first, /<div className=\{LISTING_BAR_CLASS\} data-ke="listing-sticky-bar" data-first-paint="true">/);
   // Same pieces as the loaded page.
@@ -64,9 +65,9 @@ test("the first paint never shows a different button than the loaded page", () =
   assert.doesNotMatch(first, /Request a spot|listing-early-spot|EarlyListingActions/);
   // Unknown is a placeholder card, not a guess.
   assert.match(first, /joined === null \? \(\s*<div className="ke-listing-action" data-ke="listing-action-card" data-joined="unknown" aria-hidden="true">/);
-  // A tap made while loading is kept: the request opens once the page has loaded.
-  assert.match(first, /navigate\(\{ to: "\.", search: \{ ask: kind \}, replace: true \}\)/);
-  assert.match(page, /if \(!data \|\| !queuedMessage\) return;\s*setQueuedMessage\(false\);\s*onMessage\(\);/);
+  // A tap made while loading is kept and runs through the loaded page's own handlers.
+  assert.match(first, /const ask = \(kind: "tour" \| "info" \| "message"\) => \(\) => onAsk\(kind\);/);
+  assert.match(page, /if \(!data \|\| !queuedAsk\) return;[\s\S]{0,120}if \(kind === "message"\) onMessage\(\);\s*else if \(kind === "tour"\) onTour\(\);\s*else onInfo\(\);/);
   // What only the full read knows is a placeholder, never made-up content.
   assert.doesNotMatch(first, /Not confirmed|Fees not confirmed/);
   assert.ok((first.match(/\{later\("h-/g) ?? []).length >= 4);
