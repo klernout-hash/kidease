@@ -16,7 +16,6 @@ import {
   publicSitemapSlugs,
   renderSitemapXml,
   sitemapPublicPaths,
-  SITEMAP_LASTMOD,
   SITEMAP_LISTING_CAP,
 } from "../src/lib/sitemap.ts";
 
@@ -28,10 +27,14 @@ const slugs = publicSitemapSlugs(rows, SITEMAP_LISTING_CAP);
 const listingSlugs = publicSitemapSlugs(rows, LISTING_SITEMAP_TOTAL_CAP);
 const hubs = buildCityHubSnapshots(rows);
 const hubPaths = sitemapCityHubPaths(hubs);
+// Pages carry the day this file was regenerated. Listings here have no known change date
+// (the live /sitemap-listings.xml has real ones from the database), so they get none
+// rather than a made-up one.
 const xml = renderSitemapXml({
   paths: sitemapPublicPaths(hubPaths),
   listingSlugs: slugs,
-  lastmod: SITEMAP_LASTMOD,
+  lastmod: process.env.SITEMAP_DAY || new Date().toISOString().slice(0, 10),
+  listingLastmods: new Map(),
 });
 writeFileSync(join(root, "public/sitemap.xml"), xml);
 writeFileSync(join(root, "src/lib/data/sitemap-listing-slugs.json"), `${JSON.stringify(listingSlugs)}\n`);
