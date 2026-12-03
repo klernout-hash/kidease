@@ -1,0 +1,741 @@
+{
+  "name": "search-look",
+  "finishedAt": "2026-12-03T20:42:59.613Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/search/834-light.jpg",
+      "loadMs": 6816,
+      "ttcMs": 6885,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 2100,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1194
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/search/390-light.jpg",
+      "loadMs": 7100,
+      "ttcMs": 7165,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1321,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search/440-light.jpg",
+      "loadMs": 7089,
+      "ttcMs": 7171,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1321,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1024,
+      "height": 1366,
+      "theme": "light",
+      "file": "guest/search/1024-light.jpg",
+      "loadMs": 5042,
+      "ttcMs": 5082,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1237,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1366
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/search/1512-light.jpg",
+      "loadMs": 5336,
+      "ttcMs": 5397,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1867,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "guest/search/1280-light.jpg",
+      "loadMs": 5492,
+      "ttcMs": 5582,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1867,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "file": "guest/search/1920-light.jpg",
+      "loadMs": 4565,
+      "ttcMs": 4673,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1867,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1080
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-full",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-full/440-light.jpg",
+      "loadMs": 5360,
+      "ttcMs": 6227,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1321,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-full",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/search-full/1512-light.jpg",
+      "loadMs": 5391,
+      "ttcMs": 5435,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1867,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-category",
+      "path": "/search?q=Winnipeg%2C+MB&fac=family_home",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-category/440-light.jpg",
+      "loadMs": 4006,
+      "ttcMs": 4056,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB&fac=family_home",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 894,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-category",
+      "path": "/search?q=Winnipeg%2C+MB&fac=family_home",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/search-category/1512-light.jpg",
+      "loadMs": 4528,
+      "ttcMs": 4568,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB&fac=family_home",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 810,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-filters",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-filters/440-light.jpg",
+      "loadMs": 4032,
+      "ttcMs": 4063,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='msv2-filters']\"}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1321,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-filters-web",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/search-filters-web/1512-light.jpg",
+      "loadMs": 2731,
+      "ttcMs": 2795,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2779,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-map",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-map/440-light.jpg",
+      "loadMs": 3200,
+      "ttcMs": 3232,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 737,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-map",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/search-map/1512-light.jpg",
+      "loadMs": 3260,
+      "ttcMs": 3362,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 612,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-empty",
+      "path": "/search?q=Winnipeg%2C+MB&name=zzzzqqqq",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-empty/440-light.jpg",
+      "loadMs": 5219,
+      "ttcMs": 5256,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB&name=zzzzqqqq",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 874,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search-fr",
+      "path": "/fr/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search-fr/440-light.jpg",
+      "loadMs": 4816,
+      "ttcMs": 4834,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explorer",
+        "Favoris",
+        "Profil"
+      ],
+      "mainTextLength": 1427,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "search-parent",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "parent/search-parent/440-light.jpg",
+      "loadMs": 3229,
+      "ttcMs": 3324,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 1379,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "search-parent",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "parent/search-parent/1512-light.jpg",
+      "loadMs": 3210,
+      "ttcMs": 3240,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 1926,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
