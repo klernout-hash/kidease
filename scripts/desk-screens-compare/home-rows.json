@@ -12,6 +12,7 @@
       "widths": [
         375,
         440,
+        768,
         834,
         1024,
         1280,
@@ -129,6 +130,38 @@
         },
         {
           "wait": 3500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-dark",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "themes": [
+        "dark"
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-touch",
+      "path": "/",
+      "widths": [
+        1024,
+        1180
+      ],
+      "touch": true,
+      "steps": [
+        {
+          "wait": 2500
         }
       ]
     }

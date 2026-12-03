@@ -3775,11 +3775,11 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 /* ke-phone-home:end */
 
 /* ke-flat-tabs:start
-   The flat five-tab bar from the approved mock-up, on every page. It was phones and
-   small tablets only; it now runs up to 1023px so a larger tablet or a phone on its
-   side gets the same bar as a phone. From 1024px a laptop has the links in the top
-   header (ke-website-nav) and a large tablet keeps its own bar. */
-@media (max-width: 1023px) {
+   The flat five-tab bar from the approved mock-up, on every page: phones and tablets
+   share it (Kyle, 3 Dec 2026). It applies under 1024px, and at any width on a touch
+   screen. A laptop with a mouse, 1024px and wider, has the links in the top header
+   instead (ke-website-nav), and those rules need a mouse, so the two never meet. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
   /* Bottom tabs on phones and tablets, on every page: a flat bar with a hairline on
         top, five equal tabs, a 26px icon over an 11px label. The page you are on is navy. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] {
@@ -3899,14 +3899,42 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 /* ke-flat-tabs:end */
 
 /* ke-wide-home:start
-   Tablet and laptop home (900px and up): the approved phone layout, scaled up (Kyle,
-   3 Dec 2026: "Yes they should. Same scale / aspect ratio as airbnb."). The same white
-   page, system font, section titles, cards, Continue card, promo cards and search-based
-   row as the phone block above, in the same order. What stays from the wide layout: the
-   number of cards across (six from 900px, seven from 1200px, eight from 1700px, with
-   the 20:19 photo), the website header with its links, the headline and the 850 x 66
-   search bar. With a mouse, each row keeps its two paging arrows next to "See all"; on
-   a touch screen the row has the one round arrow, as on the phone. */
+   Tablet and laptop home: the approved phone layout at Airbnb's scale (Kyle, 3 Dec 2026:
+   "Yes they should. Same scale / aspect ratio as airbnb. Test airbnb on a tablet /
+   laptop"). The same white page, system font, section titles, cards, Continue card,
+   promo cards and search-based row as the phone block above, in the same order.
+   Cards across were measured on airbnb.ca (CSS px, 12px gaps, 20:19 photo): 4 and a
+   peek at 834 (188 wide), 5 and a peek at 1024 (182), 6 and a peek at 1280 (193), 7 and
+   a peek at 1512 (182) and still 7 at 1920 (250). From 600px every row runs to the
+   right edge of the screen and shows a sliver of the next card, with a mouse or a
+   finger. Ours: 3 from 600px, 4 from 744px, 5 from 1024px, 6 from 1200px, 7 from 1440px,
+   then one more card for every 262px past 1920. Cards stay between about 176 and 288
+   wide (165 on a 744 tablet). The text sizes and the 14px photo corners are ours, from
+   the approved mock-up. The website keeps its header, headline, 48px margins and the
+   850 x 66 search bar. With a mouse each row keeps its two paging arrows next to "See
+   all"; on a touch screen the row has the one round arrow, as on the phone. */
+/* Tablets under 900px keep the phone block above; only the card size follows the table. */
+@media (min-width: 600px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 24px) / 3);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    contain-intrinsic-size: var(--ke-card-w) calc(var(--ke-card-w) * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+    min-height: calc(100cqw * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
+    aspect-ratio: var(--ke-card-photo-ratio);
+  }
+}
+@media (min-width: 744px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 36px) / 4);
+  }
+}
 @media (min-width: 900px) {
   /* White page, near-black text and the system font, on the home page. Light theme only. */
   html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="home-discovery-surface"]) {
@@ -3931,6 +3959,12 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     background: var(--color-bg);
     color: var(--color-fg);
     letter-spacing: normal;
+    /* The side margin of the page. The rows use it to run to the right edge. */
+    --ke-home-m: 24px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
+    padding-left: max(var(--ke-home-m), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(var(--ke-home-m), env(safe-area-inset-right, 0px)) !important;
   }
   /* The extra word space is a fix for the old font's narrow space. The system font does
      not need it, in the header or on the page. */
@@ -4136,8 +4170,17 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual {
     --ke-row-gap: 12px;
     --ke-card-text: 88px;
-    padding-inline-start: 0;
-    scroll-padding-inline: 0;
+    --ke-row-n: 4;
+    --ke-row-wide-n: 3;
+    --ke-row-peek-px: 12px;
+    margin-inline: calc(-1 * var(--ke-home-m));
+    padding-inline: var(--ke-home-m);
+    scroll-padding-inline: var(--ke-home-m);
+  }
+  /* width = (screen from the left margin to the right edge - gaps - the peek) / cards across.
+     100cqw is the row between the two margins, so one margin is added back. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-n));
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
@@ -4268,24 +4311,57 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     object-fit: contain;
   }
 
-  /* The search-based row, in wide cards, about one and a half times an ordinary card:
-     four across, five from 1200px, six from 1700px. The "Run a daycare?" line is in the
-     promo card. */
+  /* The search-based row, in wide cards, about one and a half times an ordinary card.
+     The "Run a daycare?" line is in the promo card. */
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-based-on {
     display: block;
     order: 1;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 3 * var(--ke-row-gap)) / 4);
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-wide-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-wide-n));
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
     display: none;
   }
 }
+/* Cards across, wider and wider. Ordinary rows, then the search-based row. */
+@media (min-width: 1024px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] { --ke-home-m: 32px; }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-wide-n: 3; --ke-row-peek-px: 20px; }
+}
+/* The website keeps the 48px margins Kyle approved for it. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] { --ke-home-m: 48px; }
+}
 @media (min-width: 1200px) {
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 4 * var(--ke-row-gap)) / 5);
-  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-wide-n: 4; }
+}
+@media (min-width: 1440px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 7; --ke-row-wide-n: 5; --ke-row-peek-px: 72px; }
+}
+@media (min-width: 1700px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-peek-px: 36px; }
+}
+@media (min-width: 2182px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 8; --ke-row-wide-n: 6; }
+}
+@media (min-width: 2444px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 9; --ke-row-wide-n: 7; }
+}
+@media (min-width: 2706px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 10; --ke-row-wide-n: 8; }
+}
+@media (min-width: 2968px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 11; --ke-row-wide-n: 9; }
+}
+@media (min-width: 3230px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 12; --ke-row-wide-n: 10; }
+}
+@media (min-width: 3492px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 13; --ke-row-wide-n: 11; }
+}
+@media (min-width: 3754px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 14; --ke-row-wide-n: 12; }
 }
 /* A small laptop: the eight category chips are a little tighter so they fit on one line
    from about 1280px. Narrower than that, the row scrolls sideways. */
@@ -4302,14 +4378,6 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
     font-size: 14px !important;
-  }
-}
-@media (min-width: 1700px) {
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual {
-    --ke-row-gap: 16px;
-  }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 5 * var(--ke-row-gap)) / 6);
   }
 }
 /* A touch screen at these widths (a large tablet): one round arrow per row, as on the
@@ -4340,13 +4408,6 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow svg {
     display: none;
-  }
-}
-/* A tablet between 900px and 1023px keeps the phone's 24px side margins. */
-@media (min-width: 900px) and (max-width: 1023px) {
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
-    padding-left: max(24px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(24px, env(safe-area-inset-right, 0px)) !important;
   }
 }
 /* ke-wide-home:end */

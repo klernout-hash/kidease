@@ -11,7 +11,7 @@ const src = (rel) => readFileSync(join(root, rel), "utf8");
 // Kyle, 3 Dec 2026, on the mock-up: "This is amazing and how we want the app to look like!
 // Don't shift from this UI." These guards pin that layout for phones and tablets.
 
-// The flat tab bar runs up to 1023px (tablets too); it has its own block.
+// The flat tab bar is for phones and tablets at any width; it has its own block.
 function tabsBlock() {
   const css = src("src/styles.css");
   const start = css.indexOf("/* ke-flat-tabs:start");
@@ -138,7 +138,8 @@ test("five flat tabs on phones: Explore, Saved, Tours, Messages, Profile", () =>
   assert.deepEqual(order, ["explore", "saved", "bookings", "messages", "profile"]);
   const block = phoneBlock();
   const tabs = tabsBlock();
-  assert.deepEqual(tabs.match(/@media [^{]+\{/g), ["@media (max-width: 1023px) {"]);
+  // Phones and tablets share the bar: under 1024px, and any touch screen. Laptops with a mouse use the top header.
+  assert.deepEqual(tabs.match(/@media [^{]+\{/g), ["@media (max-width: 1023px), (hover: none), (pointer: coarse) {"]);
   assert.match(tabs, /\[data-ke="app-tab-bar"\]\[data-bar\] > div \{[^}]*border-top: 1px solid var\(--color-border\);\s*border-radius: 0;\s*background: var\(--color-surface\);/);
   assert.match(tabs, /\[data-ke="app-tab"\]\[aria-current="page"\] \{\s*color: var\(--color-primary\);/);
   assert.match(tabs, /\[data-ke="tab-dot"\] \{[^}]*background: #e11d48;/);
