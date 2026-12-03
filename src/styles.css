@@ -5452,6 +5452,772 @@ html[data-desk="1"] [data-ke="profile-health-card"] {
 html[data-desk="1"] [data-ke="help-page"] {
   padding-bottom: 1.5rem;
 }
+/* ke-help-look:start
+   Help and Claim pages in the look Kyle approved for the whole app ("The listing, help
+   and claim drafts are now fully approved to ship live!", 3 Dec 2026). White page, the
+   phone's own font, normal word spacing, one card (24px corners, a hairline and a soft
+   shadow), a search pill, 44px chips, 22px section titles and navy pill buttons. The
+   sizes are in px because the root font on these pages is 14px. Light theme sets the
+   white paper; dark keeps its own colours and only takes the layout. This first block
+   is the shared pieces and the Help page; the Claim page's own pieces follow it. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]):has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f2;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-subtle: #6a6a6a;
+  --color-border: #dddddd;
+  --desk-bg: #ffffff;
+  --desk-ink: #222222;
+  --desk-muted: #6a6a6a;
+  --desk-line: #dddddd;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]):has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) body {
+  background: #ffffff;
+}
+html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) {
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+  --nl-ink: var(--color-fg);
+  --nl-grey: var(--color-muted);
+  --nl-line: color-mix(in srgb, var(--color-fg) 9%, transparent);
+  --nl-card-line: color-mix(in srgb, var(--color-fg) 7%, transparent);
+  --nl-fill: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  --nl-tint: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  background: var(--color-bg);
+  color: var(--nl-ink);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  padding-top: 24px;
+  padding-left: max(24px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(24px, env(safe-area-inset-right, 0px)) !important;
+}
+/* The extra word space was a fix for the old font's narrow space. The phone's font does not need it. */
+html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, summary) {
+  word-spacing: normal;
+}
+/* Words stay whole in English and French; other languages keep the app's automatic breaks for long words. */
+html[data-desk="1"]:is([lang^="en"], [lang^="fr"]) :is([data-ke="help-page"], [data-ke="claim-page"]) :is(h1, h2, h3, p, li, label, summary, span, b, input, textarea) {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+/* The tab bar already has its own room under the page; the old 8rem gap is not needed. */
+@media (max-width: 899px) {
+  html[data-desk="1"] main[data-ke="claim-page"] {
+    padding-bottom: 24px;
+  }
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px !important;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--nl-ink);
+  text-wrap: balance;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-sub {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h2 {
+  margin: 36px 0 14px;
+  font-family: var(--font-display);
+  font-size: 22px !important;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px !important;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-card {
+  background: var(--color-surface);
+  border: 1px solid var(--nl-card-line);
+  border-radius: 24px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pad {
+  padding: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pad > p {
+  margin: 0;
+  font-size: 16px;
+}
+/* The search pill. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill {
+  margin-top: 20px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--nl-line);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  cursor: text;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font: inherit;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill input::placeholder,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find::placeholder {
+  color: var(--nl-grey);
+  opacity: 1;
+}
+/* Chips. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chip {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  border: 1px solid var(--nl-line);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chip[aria-pressed="true"] {
+  background: var(--nl-fill);
+  border-color: transparent;
+}
+/* A list of questions inside one card. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows {
+  padding: 4px 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row {
+  display: block;
+  border-top: 1px solid var(--nl-line);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows > .ke-nl-row:first-child,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows > h3 + .ke-nl-row {
+  border-top: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row > summary,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+  text-align: start;
+  cursor: pointer;
+  list-style: none;
+  background: transparent;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) :is(.ke-nl-row > summary, .ke-nl-row-link, .ke-nl-wide) > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+  color: var(--nl-grey);
+  transition: transform 0.15s ease;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row[open] > summary > svg {
+  transform: rotate(90deg);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-body {
+  padding: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-body p {
+  margin: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-link:hover {
+  text-decoration: underline;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-empty {
+  margin: 0;
+  padding: 20px;
+  font-size: 15px;
+  color: var(--nl-grey);
+}
+/* Topic cards. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 132px;
+  text-align: start;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic[aria-expanded="true"] {
+  border-color: var(--color-primary);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--nl-tint);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon svg {
+  width: 22px;
+  height: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon-lg {
+  flex-basis: 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon-lg svg {
+  width: 26px;
+  height: 26px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic b {
+  font-size: 16px !important;
+  font-weight: 700;
+  line-height: 1.2;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic > span:last-child {
+  font-size: 13.5px !important;
+  line-height: 1.35;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic-panel {
+  margin-top: 12px;
+  padding-top: 18px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic-panel > h3 {
+  margin: 0 0 4px;
+  font-size: 17px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+/* A wide card: icon, two lines, an arrow or a button. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-cols {
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: start;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text b {
+  display: block;
+  font-size: 17px !important;
+  font-weight: 700;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-helper {
+  margin-top: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-helper > section {
+  margin-top: 0;
+}
+/* Buttons. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  font-size: 15.5px !important;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn svg {
+  width: 18px;
+  height: 18px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn:disabled {
+  opacity: 0.6;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn-soft {
+  background: var(--color-surface);
+  color: var(--nl-ink);
+  border-color: var(--color-border);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn-sm {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-actions .ke-nl-btn {
+  max-width: 100%;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--nl-line);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-thanks {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-ok) 12%, var(--color-surface));
+  font-weight: 600;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--nl-fill);
+  color: var(--nl-grey);
+  font-size: 12.5px !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Report a safety concern keeps its red: it is a status colour. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety {
+  margin-top: 12px;
+  padding: 16px 20px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 24px;
+  background: #fdecec;
+  color: #a11919;
+  font-size: 16px !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+html[data-desk="1"]:is([data-resolved-theme="dark"], [data-theme="dark"]) :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety {
+  background: color-mix(in srgb, #ff6b6b 16%, var(--color-surface));
+  color: #ffb4b4;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fine {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fine .ke-nl-link {
+  display: inline;
+  min-height: 0;
+  padding-block: 12px;
+  font-size: 14px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts > h2 {
+  margin-bottom: 8px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts {
+  margin-top: 12px;
+  scroll-margin-top: calc(var(--ke-header-h, 4.5rem) + 12px);
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+    padding-top: 32px;
+    padding-left: 48px !important;
+    padding-right: 48px !important;
+    padding-bottom: 64px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h1 {
+    font-size: 40px !important;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center {
+    text-align: center;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center .ke-nl-pill {
+    max-width: 680px;
+    height: 66px;
+    border-radius: 33px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 26px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center .ke-nl-chips {
+    justify-content: center;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+}
+/* ke-help-look:end */
+/* ke-claim-look:start
+   The Claim page's own pieces: the hero with its search pill (and a KidEase picture on
+   the website), result cards, the "Can't find your centre?" card, three steps, the six
+   reasons and the "Want a hand?" card. The search box and its results stay siblings in
+   one container, so the page can lay them out as a grid. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find {
+  margin-top: 20px;
+  width: 100%;
+  height: 56px !important;
+  min-height: 56px !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--nl-line) !important;
+  background-color: var(--color-surface) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 20px center;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08) !important;
+  padding: 0 20px 0 52px !important;
+  font: inherit;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+  text-overflow: ellipsis !important;
+  outline: none;
+}
+html[dir="rtl"][data-desk="1"] [data-ke="claim-page"] .ke-claim-find {
+  background-position: calc(100% - 20px) center;
+  padding: 0 52px 0 20px !important;
+}
+html[data-desk="1"]:is([data-resolved-theme="dark"], [data-theme="dark"]) [data-ke="claim-page"] .ke-claim-find {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hero-pic {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-results-title {
+  margin-top: 32px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-photo {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text b {
+  display: block;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px !important;
+  line-height: 1.35;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act {
+  flex: 1 0 100%;
+  display: flex;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act .ke-nl-btn {
+  flex: 1 1 auto;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-note {
+  padding: 20px;
+  font-size: 15px;
+  color: var(--nl-grey);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-note p {
+  margin: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-selected {
+  margin-top: 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-selected .ke-nl-btn {
+  margin-top: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing .ke-nl-btn {
+  flex: 1 0 100%;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step {
+  padding: 18px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step-n {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  font-size: 15px !important;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step b {
+  display: block;
+  font-size: 16px !important;
+  font-weight: 700;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step b + span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks {
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--nl-line);
+  font-size: 15.5px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li:first-child {
+  border-top: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--color-ok);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand-lead {
+  font-size: 16px !important;
+  color: var(--nl-ink);
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top {
+    grid-template-columns: minmax(0, 1fr) 520px;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 56px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > :is(.ke-nl-h1, .ke-nl-sub, .ke-claim-find, .ke-nl-hint, label) {
+    grid-column: 1;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > .ke-nl-h1 {
+    align-self: end;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > .ke-nl-hint {
+    align-self: start;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hero-pic {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: 520px;
+    height: 400px;
+    border-radius: 24px;
+    object-fit: cover;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > :is(.ke-claim-results-title, .ke-claim-hits) {
+    grid-column: 1 / -1;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit {
+    flex-wrap: nowrap;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act .ke-nl-btn {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing {
+    flex-wrap: nowrap;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing .ke-nl-btn {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step {
+    flex-direction: column;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li:nth-child(-n + 3) {
+    border-top: 0;
+  }
+}
+/* ke-claim-look:end */
 html[data-desk="1"] [data-ke="menu-content"] {
   padding-bottom: 1.15rem;
 }
