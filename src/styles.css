@@ -3047,9 +3047,9 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
     height: 100%;
     object-fit: contain;
   }
-  [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
   [data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
-    display: none;
+    display: none !important;
   }
   [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
     display: block;

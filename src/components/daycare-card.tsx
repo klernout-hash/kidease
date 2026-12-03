@@ -356,7 +356,7 @@ export const DaycareCard = memo(function DaycareCard({
   const photoText = photosAge.kind === "unknown" ? "" : photosAge.text;
   const spotsKnown =
     vacancy.kind === "open"
-      ? `${vacancy.spots} ${t("spots")}`
+      ? `${vacancy.spots} ${vacancy.spots === 1 ? t("spotOne") : t("spots")}`
       : vacancy.kind === "waitlist"
         ? t("waitlist")
         : t(vacancy.labelKey);

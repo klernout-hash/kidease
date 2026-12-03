@@ -277,13 +277,14 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         <span aria-hidden="true" data-ke="home-hero-dot" className="hidden text-muted">
           ·
         </span>
-        <ResumeVisitCard quiet />
+        <ResumeVisitCard quiet short />
         <a
           href={localePath("/search", locale)}
           data-ke="desk-continue"
+          aria-label={t("resumeVisitPill")}
           className="hidden min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 [[data-desk=1]_&]:inline-flex"
         >
-          {t("resumeVisitPill")}
+          {t("homeContinue")}
         </a>
       </div>
       {/* Phones and tablets: one swipeable row of category chips with the KidEase category
