@@ -962,7 +962,7 @@ export function Listing() {
             )}
             <div className="ke-listing-title-actions" data-ke="listing-title-actions">
               <ShareListingButton slug={d.slug} name={name} appearance="labeled" />
-              {parentActions ? <SaveListingButton daycareId={d.id} nextPath={localePath(`/daycare/${slug}`, locale)} appearance="ghost" /> : null}
+              {parentActions ? <SaveListingButton daycareId={d.id} nextPath={localePath(`/daycare/${slug}`, locale)} appearance="ghost" showLabel /> : null}
             </div>
           </div>
           {/* P3-4: below the title row, full width. Inside the row it squeezed the title to one letter per line. */}
