@@ -365,3 +365,18 @@ test("unsubscribe stays off the footer and remains on Privacy and account prefs"
   assert.match(src("src/routes/account.tsx"), /to="\/unsubscribe"/);
   assert.match(src("src/lib/server/search-alerts.ts"), /Unsubscribe/);
 });
+
+test("the Google Play badge in the footer is the same size as the badges beside it", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-ke="footer-store-play"\] \.ke-footer-store-art \{\s*position: relative;\s*overflow: hidden;\s*aspect-ratio: 646 \/ 192;/);
+  assert.match(css, /:has\(img\[src\$="play-en\.png"\], img\[src\$="play-ar\.png"\]\) \{\s*aspect-ratio: 564 \/ 168;/);
+  // The numbers above come from the badge files: read each PNG's size from its header so a
+  // replaced file with another canvas is noticed here.
+  const dir = new URL("../public/store/badges/", import.meta.url);
+  for (const name of readdirSync(dir).filter((file) => /^play-.*\.png$/.test(file))) {
+    const bytes = readFileSync(new URL(name, dir));
+    assert.equal(bytes.readUInt32BE(16), 646, `${name} width`);
+    assert.equal(bytes.readUInt32BE(20), 250, `${name} height`);
+  }
+});

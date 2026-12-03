@@ -12,7 +12,10 @@
       "widths": [
         375,
         440,
+        768,
         834,
+        1024,
+        1280,
         1512,
         1920
       ],
@@ -42,6 +45,7 @@
       "path": "/",
       "widths": [
         440,
+        834,
         1512
       ],
       "steps": [
@@ -55,7 +59,8 @@
       "id": "home-returning",
       "path": "/",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {
@@ -107,7 +112,8 @@
       "id": "home-recent",
       "path": "/search",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {
@@ -124,6 +130,21 @@
         },
         {
           "wait": 3500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-touch",
+      "path": "/",
+      "widths": [
+        1024,
+        1180
+      ],
+      "touch": true,
+      "steps": [
+        {
+          "wait": 2500
         }
       ]
     }

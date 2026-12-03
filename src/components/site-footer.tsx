@@ -1,8 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { companyOperatorLine } from "@/lib/company";
 import { localePath } from "@/lib/locale-path";
+import { isWebsiteFooterPath } from "@/lib/desk-shell-path";
 import type { CopyKey } from "@/lib/copy";
 import { useCopy } from "@/lib/use-copy";
 import { openCookieSettings } from "@/lib/prompt-manager";
@@ -136,6 +137,9 @@ export function SiteFooter() {
   const hideCommerce = useInNativeShell();
   const hidePlans = chrome.subscriptionsEnabled !== true;
   const fr = locale === "fr";
+  // Public pages show this footer again in a laptop browser (styles.css, ke-website-nav).
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const webFooter = isWebsiteFooterPath(pathname);
   const staffJobs = withStaffJobLinks(
     {
       daycares: withBackgroundCheckLink(FOOTER_COLUMNS.daycares, chrome.bgCheckGuide === true),
@@ -147,7 +151,7 @@ export function SiteFooter() {
   const helpAndKidEase = staffJobs.support;
 
   return (
-    <footer className="ke-site-footer mt-auto">
+    <footer className="ke-site-footer mt-auto" data-web-footer={webFooter ? "" : undefined}>
       <div className="ke-gutter">
         <div className="ke-footer-inner">
           <nav className="ke-footer-cols" aria-label="KidEase">

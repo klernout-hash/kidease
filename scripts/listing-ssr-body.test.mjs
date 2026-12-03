@@ -11,7 +11,7 @@ const seo = readFileSync(join(root, "src/lib/server/daycares.ts"), "utf8");
 
 test("listing first paint includes overview text and one ChildCare JSON-LD", () => {
   assert.match(route, /id="listing-overview"/);
-  assert.match(route, /t\("about"\)/);
+  assert.match(route, /t\("listingAboutCentre"\)/);
   assert.match(route, /earlyAddress/);
   assert.doesNotMatch(route, /PageSkeleton/);
   assert.doesNotMatch(route, /photoPending/);

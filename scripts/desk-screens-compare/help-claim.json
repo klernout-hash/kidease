@@ -1,0 +1,54 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the Help and Claim pages in the layouts Kyle approved on 3 Dec 2026 (white page, system font, one card style, search pill, topic cards, three claim steps).",
+  "name": "help-claim",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "help", "path": "/help", "widths": [390, 834, 1512], "steps": [{ "wait": 2500 }] },
+    { "role": "guest", "id": "help-fr", "path": "/fr/help", "widths": [390], "steps": [{ "wait": 2500 }] },
+    {
+      "role": "guest",
+      "id": "help-topic",
+      "path": "/help",
+      "widths": [390, 1512],
+      "steps": [{ "wait": 2500 }, { "click": "[data-ke='help-topic'][data-topic='daycares']", "optional": true }, { "wait": 500 }, { "click": "[data-ke='help-topic-panel'] [data-ke='help-article'] > summary", "optional": true }, { "wait": 500 }]
+    },
+    {
+      "role": "guest",
+      "id": "help-search",
+      "path": "/help",
+      "widths": [390],
+      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='help-guide-search']", "value": "tour", "optional": true }, { "wait": 600 }, { "click": "[data-ke='help-guide'] [data-ke='help-article'] > summary", "optional": true }, { "wait": 400 }]
+    },
+    {
+      "role": "guest",
+      "id": "help-message",
+      "path": "/help",
+      "widths": [390],
+      "steps": [{ "wait": 2500 }, { "click": "[data-ke='help-message-open']", "optional": true }, { "wait": 1500 }, { "click": "[aria-controls='safety-contacts']", "optional": true }, { "wait": 800 }]
+    },
+    { "role": "guest", "id": "claim", "path": "/claim", "widths": [390, 834, 1512], "steps": [{ "wait": 2500 }] },
+    { "role": "guest", "id": "claim-fr", "path": "/fr/claim", "widths": [390], "steps": [{ "wait": 2500 }] },
+    {
+      "role": "guest",
+      "id": "claim-search",
+      "path": "/claim",
+      "widths": [390, 1512],
+      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "E2E" }, { "wait": 9000 }]
+    },
+    {
+      "role": "guest",
+      "id": "claim-no-match",
+      "path": "/claim",
+      "widths": [390],
+      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "zzqqxx" }, { "wait": 9000 }]
+    },
+    {
+      "role": "guest",
+      "id": "claim-hand",
+      "path": "/claim",
+      "widths": [390],
+      "steps": [{ "wait": 2500 }, { "click": "#enroll > summary" }, { "wait": 1200 }]
+    },
+    { "role": "daycare", "id": "claim-daycare", "path": "/claim", "widths": [390], "steps": [{ "wait": 2500 }] }
+  ]
+}

@@ -586,8 +586,9 @@ async function runCross(browser) {
 
 /** Viewport heights and shells for the fixed widths a compare spec names. */
 const COMPARE_HEIGHTS = { 320: 640, 360: 740, 390: 844, 393: 852, 768: 1024, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
-export function compareDevice(width) {
-  const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
+export function compareDevice(width, touch = false) {
+  // A screen may ask for a touch tablet at a wide width (touch: true), where the default is a laptop with a mouse.
+  const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 || touch ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
   const height = COMPARE_HEIGHTS[width] || Math.round(width * (width < 960 ? 1.43 : 0.625));
   // Plain web shells: no store token, so BEFORE and AFTER are the website a reviewer opens.
   const ua = base.ua.replace(/\s*KidEase\S*/g, "");
@@ -614,6 +615,23 @@ async function runCompareSteps(page, steps) {
       // A file from the repo (step.file is relative to the repo root) into a file input.
       else if (step.upload) await page.locator(step.upload).first().setInputFiles(join(root, String(step.file || "")), { timeout: 6000 });
       else if (step.press) await page.locator(step.press).first().press(step.key || "Enter", { timeout: 6000 });
+      // Scroll the page: a number of CSS pixels from the top, "end" for the bottom, or
+      // "end-900" for 900px above the bottom.
+      // Pair it with viewportOnly on the screen to capture what a reader sees there.
+      else if (step.scroll !== undefined) {
+        await page.evaluate((to) => {
+          // Desk pages scroll inside the shell, not the document: move whichever hides the most.
+          const scrollers = [document.scrollingElement, ...document.querySelectorAll("[data-ke='shell-content'], [data-ke='page'], main")].filter(
+            (el) => el && el.scrollHeight > el.clientHeight + 4 && (el === document.scrollingElement || /auto|scroll/.test(getComputedStyle(el).overflowY)),
+          );
+          const target = scrollers.sort((a, b) => b.scrollHeight - b.clientHeight - (a.scrollHeight - a.clientHeight))[0];
+          if (!target) return;
+          // "end" is the bottom; "end-900" is 900px above it.
+          const back = /^end-(\d+)$/.exec(String(to));
+          const y = to === "end" ? target.scrollHeight : back ? target.scrollHeight - target.clientHeight - Number(back[1]) : Number(to) || 0;
+          target.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+        }, step.scroll);
+      }
     } catch (err) {
       errors.push(`${JSON.stringify(step).slice(0, 80)}: ${String(err?.message || err).split("\n")[0].slice(0, 120)}`);
       if (!step.optional) break;
@@ -659,7 +677,8 @@ async function runCompare(browser, specFile) {
   for (const role of roles) states[role] = await signedInState(browser, role);
   const tasks = [];
   for (const screen of spec.screens) {
-    for (const width of screen.widths) for (const theme of themes) tasks.push({ screen, width, theme });
+    // A screen may name its own themes (a dark capture of one screen, say); otherwise the spec's list.
+    for (const width of screen.widths) for (const theme of screen.themes || themes) tasks.push({ screen, width, theme });
   }
   // Prep: short visits through the real screens before any capture, one at a time,
   // so both builds hold the same data (a two-way message thread, for example).
@@ -687,7 +706,7 @@ async function runCompare(browser, specFile) {
   const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
     while (queue.length) {
       const { screen, width, theme } = queue.shift();
-      const device = compareDevice(width);
+      const device = compareDevice(width, screen.touch === true);
       // A screen may name one language (default English); its id carries it so pairs stay unique.
       const lang = ALL_LANGS.includes(screen.lang) ? screen.lang : "en";
       const meta = LANG_META[lang] || LANG_META.en;
