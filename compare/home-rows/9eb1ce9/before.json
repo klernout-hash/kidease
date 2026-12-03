@@ -1,0 +1,1116 @@
+{
+  "name": "home-rows",
+  "finishedAt": "2026-12-03T22:08:54.358Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "file": "guest/home/768-light.jpg",
+      "loadMs": 5795,
+      "ttcMs": 5865,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1878,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2681,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home/440-light.jpg",
+      "loadMs": 6246,
+      "ttcMs": 7169,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 571,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2607,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 375,
+      "height": 536,
+      "theme": "light",
+      "file": "guest/home/375-light.jpg",
+      "loadMs": 6149,
+      "ttcMs": 7044,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 484,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2655,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/home/834-light.jpg",
+      "loadMs": 4951,
+      "ttcMs": 5009,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1878,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2776,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 1024,
+      "height": 1366,
+      "theme": "light",
+      "file": "guest/home/1024-light.jpg",
+      "loadMs": 5008,
+      "ttcMs": 5169,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3895,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "file": "guest/home/1280-light.jpg",
+      "loadMs": 5047,
+      "ttcMs": 5123,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2460,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home/1512-light.jpg",
+      "loadMs": 4624,
+      "ttcMs": 4692,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2415,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "file": "guest/home/1920-light.jpg",
+      "loadMs": 4673,
+      "ttcMs": 4747,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2415,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-fr",
+      "path": "/fr",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-fr/440-light.jpg",
+      "loadMs": 4737,
+      "ttcMs": 4759,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explorer",
+        "Favoris",
+        "Profil"
+      ],
+      "mainTextLength": 582,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2657,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-fr",
+      "path": "/fr",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-fr/1512-light.jpg",
+      "loadMs": 4347,
+      "ttcMs": 4369,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2929,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "home-parent",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "parent/home-parent/440-light.jpg",
+      "loadMs": 4444,
+      "ttcMs": 4553,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 455,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2664,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "home-parent",
+      "path": "/",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "parent/home-parent/834-light.jpg",
+      "loadMs": 4750,
+      "ttcMs": 4818,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 1849,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2833,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "home-parent",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "parent/home-parent/1512-light.jpg",
+      "loadMs": 4258,
+      "ttcMs": 4337,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 2386,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-returning",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-returning/440-light.jpg",
+      "loadMs": 4193,
+      "ttcMs": 4243,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1063,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-returning",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-returning/1512-light.jpg",
+      "loadMs": 4709,
+      "ttcMs": 4782,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [
+        "{\"click\":\"[data-ke=\\\"app-tab\\\"][data-nav=\\\"explore\\\"]\"}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 1867,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-recent",
+      "path": "/search",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-recent/440-light.jpg",
+      "loadMs": 3642,
+      "ttcMs": 3674,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [
+        "{\"click\":\"[data-ke=\\\"app-tab\\\"][data-nav=\\\"explore\\\"]\"}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3246,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-touch",
+      "path": "/",
+      "lang": "en",
+      "width": 1024,
+      "height": 1366,
+      "theme": "light",
+      "file": "guest/home-touch/1024-light.jpg",
+      "loadMs": 3024,
+      "ttcMs": 3082,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 2120,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2953,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-touch",
+      "path": "/",
+      "lang": "en",
+      "width": 1180,
+      "height": 738,
+      "theme": "light",
+      "file": "guest/home-touch/1180-light.jpg",
+      "loadMs": 3062,
+      "ttcMs": 3112,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 598,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-recent",
+      "path": "/search",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-recent/1512-light.jpg",
+      "loadMs": 2427,
+      "ttcMs": 2454,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [
+        "{\"click\":\"[data-ke=\\\"app-tab\\\"][data-nav=\\\"explore\\\"]\"}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3270,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-2",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-rows-2/440-light.jpg",
+      "loadMs": 2836,
+      "ttcMs": 2871,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1593,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-2",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-rows-2/1512-light.jpg",
+      "loadMs": 2684,
+      "ttcMs": 2745,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3736,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-3",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-rows-3/440-light.jpg",
+      "loadMs": 3539,
+      "ttcMs": 3579,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 698,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-3",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-rows-3/1512-light.jpg",
+      "loadMs": 3296,
+      "ttcMs": 3364,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2431,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-4",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-rows-4/440-light.jpg",
+      "loadMs": 2659,
+      "ttcMs": 2710,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 698,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-4",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-rows-4/1512-light.jpg",
+      "loadMs": 3309,
+      "ttcMs": 3362,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2328,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-5",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home-rows-5/440-light.jpg",
+      "loadMs": 3366,
+      "ttcMs": 3426,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 698,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 629
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-5",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home-rows-5/1512-light.jpg",
+      "loadMs": 2686,
+      "ttcMs": 2739,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2328,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
