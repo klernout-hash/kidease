@@ -2898,6 +2898,79 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   }
 }
 
+/* Home top, tight like Airbnb (Kyle, 2 Dec 2026). On his phone the rows started more
+   than halfway down the screen. Two changes bring them up:
+   1. One bubble under the search bar holds "Find my match with AI" and "Continue where
+      you left off", side by side, on every screen.
+   2. On phones and tablets the big headline is kept for screen readers and search
+      engines but not drawn, and the space under the search area is trimmed. */
+[data-ke="home-discovery-surface"] .ke-home-bubble {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 999px;
+  background: #e7eeff;
+  padding: 4px;
+}
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  min-height: 44px;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: transparent;
+  padding-inline: 0.875rem;
+  color: #1a3790;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+/* A thin rule between the two halves, only when both are there. */
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="home-hero-dot"] {
+  align-self: center;
+  width: 1px;
+  height: 1.5rem;
+  flex: 0 0 1px;
+  overflow: hidden;
+  background: #c9d4f2;
+  color: transparent;
+}
+[data-ke="home-discovery-surface"] .ke-home-bubble:has([data-ke="smart-match-open"]):has([data-ke="desk-continue"]) [data-ke="home-hero-dot"] {
+  display: inline;
+}
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble {
+  background: #1c2a52;
+}
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  color: #dbe5ff;
+}
+@media (max-width: 899px) {
+  [data-ke="home-discovery-surface"] .ke-desk-title,
+  [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-ke="home-discovery-surface"] [data-ke="home-search-hero"] > div {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
 /* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
    Baseline measured from Airbnb: three cards and a peek of the fourth on a phone,
    exactly seven on a laptop. The photo keeps --ke-card-photo-ratio (20:19) everywhere,
