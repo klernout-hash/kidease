@@ -7128,11 +7128,16 @@ html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glan
 html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) {
   display: none;
 }
+/* With no facts to show, the next section starts the page: no rule above it. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) + * {
+  border-top: 0;
+  margin-top: 6px !important;
+}
 html[data-desk="1"] .ke-listing-page #listing-overview > section.sr-only {
   padding: 0 !important;
   border: 0 !important;
 }
-html[data-desk="1"] .ke-listing-page #listing-overview h2 {
+html[data-desk="1"] .ke-listing-page #listing-overview h2:not(.ke-action-title) {
   margin: 0 0 14px;
   font-size: 20px !important;
   line-height: 1.2;
@@ -7500,7 +7505,7 @@ html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview > section.ke-listing-glance {
     margin-top: 32px !important;
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview h2 {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview h2:not(.ke-action-title) {
     font-size: 22px !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(section, .ke-listing-rail, [data-ke="listing-rail"]) {
