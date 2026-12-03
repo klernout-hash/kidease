@@ -92,7 +92,7 @@ test("the website layout needs a laptop with a mouse; phones and tablets keep on
   assert.ok(website.length >= 1);
   for (const media of website) assert.match(media, /\(min-width: 1024px\) and \(hover: hover\) and \(pointer: fine\)/);
   const wide = block.slice(block.indexOf("@media (min-width: 1024px) and (hover: hover) and (pointer: fine)"));
-  assert.match(wide, /grid-template-columns: minmax\(0, 1fr\) 372px;/);
+  assert.match(wide, /grid-template-columns: minmax\(0, 1fr\) 372px !important;/);
   assert.match(wide, /\[data-ke="listing-sticky-bar"\] \{\s*display: none !important;/);
   assert.match(wide, /position: sticky;/);
   for (const line of wide.match(/^\s*html[^{\n]*[{,]$/gm) ?? []) assert.match(line, /:not\(\[data-runtime="ios"\]\):not\(\[data-runtime="android"\]\)/, line.trim());

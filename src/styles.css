@@ -6948,7 +6948,6 @@ html[data-desk="1"] .ke-listing-page .ke-action-status-title {
 html[data-desk="1"] .ke-listing-page .ke-action-status-note {
   margin: 2px 0 0;
   font-size: 13.5px !important;
-  opacity: 0.85;
 }
 html[data-desk="1"] .ke-listing-page .ke-action-fee {
   display: flex;
@@ -6999,16 +6998,25 @@ html[data-desk="1"] .ke-listing-page :is(.ke-action-primary, .ke-action-soft) {
   touch-action: manipulation;
 }
 html[data-desk="1"] .ke-listing-page .ke-action-primary {
-  background: var(--kl-navy);
-  color: #ffffff;
-  border: 1px solid var(--kl-navy);
-  box-shadow: none;
+  background: var(--kl-navy) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--kl-navy) !important;
+  box-shadow: none !important;
 }
 html[data-desk="1"] .ke-listing-page .ke-action-soft {
-  background: var(--color-surface);
-  color: var(--color-fg);
-  border: 1px solid #dddddd;
-  box-shadow: none;
+  background: var(--color-surface) !important;
+  color: var(--color-fg) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: none !important;
+}
+/* The More menu reads as a quiet text button under the main actions. */
+html[data-desk="1"] .ke-listing-page .ke-action-more [data-ke="listing-more"] > summary {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--color-muted) !important;
+  font-size: 14px !important;
+  font-weight: 600;
 }
 html[data-desk="1"] .ke-listing-page .ke-action-stack {
   display: flex;
@@ -7081,7 +7089,7 @@ html[data-desk="1"] .ke-listing-page .ke-claim-strip-body {
   display: block;
   margin-top: 2px;
   font-size: 14px !important;
-  color: var(--color-muted);
+  color: color-mix(in srgb, var(--color-fg) 78%, transparent);
 }
 
 /* Sections: plain blocks under a hairline, not a card each. */
@@ -7310,7 +7318,7 @@ html[data-desk="1"] [data-ke="listing-sticky-bar"] [data-ke="listing-sticky-cta"
 /* One column until the website's laptop layout: the map is a section like the rest. */
 @media (min-width: 900px) {
   html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
     column-gap: 0;
   }
   html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-location {
@@ -7335,7 +7343,7 @@ html[data-desk="1"] [data-ke="listing-sticky-bar"] [data-ke="listing-sticky-cta"
 /* The website on a laptop or desktop. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
-    grid-template-columns: minmax(0, 1fr) 372px;
+    grid-template-columns: minmax(0, 1fr) 372px !important;
     column-gap: 64px;
     padding: 14px max(48px, calc((100% - 1184px) / 2)) 48px !important;
   }

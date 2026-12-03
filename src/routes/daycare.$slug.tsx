@@ -82,6 +82,7 @@ import { useAppStore } from "@/lib/store";
 import { parentMatchScore } from "@/lib/parent-match";
 import { parentUrgencyScore } from "@/lib/parent-urgency";
 import { doorDistanceKm } from "@/lib/card-distance";
+import { parentDistanceLabel } from "@/lib/distance-label";
 import { ListingBadges } from "@/components/listing-badges";
 import { SponsoredMark } from "@/components/sponsored-mark";
 import { CompletenessBanner } from "@/components/listing-completeness";
@@ -690,13 +691,22 @@ export function Listing() {
 
   // What is open and what it costs, said once on the action card and once on the phone's bottom bar.
   // Only a fresh, confirmed vacancy makes a status line; only a posted fee or a fee program makes a fee line.
+  const distanceLabel = parentDistanceLabel({
+    km,
+    away: t("kmAway"),
+    about: t("homeAddressAbout"),
+    locale,
+    show: located,
+    approximate: Boolean(d.addressProtected),
+  });
+  const spotsLine = (count: number) => `${count} ${count === 1 ? t("spotOne") : t("spots")}`;
   const vacancy = honestVacancy(d);
   const vacancyNote = vacancyLine(d, t, locale);
   const actionStatus =
     vacancy.kind === "open" || vacancy.kind === "waitlist"
       ? {
           tone: vacancy.kind === "open" ? ("open" as const) : ("wait" as const),
-          title: vacancy.kind === "open" ? `${vacancy.spots} ${t("spots")}` : t("waitlist"),
+          title: vacancy.kind === "open" ? spotsLine(vacancy.spots) : t("waitlist"),
           note: vacancyNote.kind !== "unknown" ? vacancyNote.text : undefined,
         }
       : null;
@@ -984,7 +994,7 @@ export function Listing() {
           ) : null}
           <p className="mt-2 text-base text-muted" data-ke="listing-place-type">
             {facilityLabel} · {publicPlace}
-            {located && km != null ? ` · ${km < 10 ? km.toFixed(1) : Math.round(km)} ${t("kmAway")}` : ""}
+            {distanceLabel ? ` · ${distanceLabel}` : ""}
           </p>
           {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
             <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
@@ -1172,7 +1182,7 @@ export function Listing() {
                     .map(([group, count]) => (
                       <li key={group}>
                         <span className="ke-opening-group">{t(group)}</span>
-                        <span className="ke-opening-pill">{count} {t("spots")}</span>
+                        <span className="ke-opening-pill">{spotsLine(count)}</span>
                       </li>
                     ))}
                 </ul>
