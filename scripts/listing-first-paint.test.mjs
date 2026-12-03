@@ -93,3 +93,28 @@ test("a home daycare has no street in the first paint", () => {
   assert.ok(!line.includes("Example Cres"), line);
   assert.ok(!JSON.stringify(sealed).includes("Example Cres"));
 });
+
+test("one seal hides a home's street in both the head data and the first paint", async () => {
+  const { sealHomeRecords } = await import("../src/lib/home-address-seal.ts");
+  // Made-up home daycare. The description repeats the street, as some catalogue rows do.
+  const row = {
+    id: "sample-home-2",
+    slug: "sample-home-2",
+    name: "Sample Home Care",
+    facilityType: "family_home",
+    amenities: ["home"],
+    address: "48 Example Drive",
+    city: "Sampletown",
+    province: "MB",
+    postalCode: "R0R 0R0",
+    description: "A home daycare at 48 Example Drive, Sampletown.",
+    lat: 49.9,
+    lng: -97.1,
+  };
+  const sealed = sealHomeRecords({ base: { ...row }, preview: { ...row } });
+  const text = JSON.stringify(sealed);
+  assert.ok(!text.includes("48 Example Drive"), "the street must not reach the page");
+  assert.ok(!text.includes("R0R 0R0"), "the full postal code must not reach the page");
+  assert.equal(sealed.preview.addressProtected, true);
+  assert.notEqual(sealed.preview.lat, row.lat);
+});
