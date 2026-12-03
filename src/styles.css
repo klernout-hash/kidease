@@ -3782,9 +3782,9 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell] {
     padding-bottom: calc(52px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
   }
-  /* Menu, sign-in and sign-up pages already end with 2.5rem of their own space. */
+  /* Menu, sign-in and sign-up pages already end with about 2.5rem of their own space. */
   html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell][data-ke-compact] {
-    padding-bottom: calc(17px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
+    padding-bottom: calc(22px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
   }
   /* The same greys on every page, as drawn. Dark mode keeps its own. */
   html[data-desk="1"]:not([data-resolved-theme="dark"]) [data-ke="app-tab-bar"][data-bar] {

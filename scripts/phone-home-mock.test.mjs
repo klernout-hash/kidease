@@ -141,7 +141,7 @@ test("five flat tabs on phones: Explore, Saved, Tours, Messages, Profile", () =>
   assert.match(bar, /data-phone-only=\{phoneOnly \? "" : undefined\}/);
   // Pages leave exactly the bar's height at the bottom, so nothing hides under it and no blank band sits above it.
   assert.match(block, /\[data-ke="shell-frame"\]\[data-ke-shell\] \{\s*padding-bottom: calc\(52px \+ max\(8px, var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\)\);/);
-  assert.match(block, /\[data-ke="shell-frame"\]\[data-ke-shell\]\[data-ke-compact\] \{\s*padding-bottom: calc\(17px \+ max\(8px,/);
+  assert.match(block, /\[data-ke="shell-frame"\]\[data-ke-shell\]\[data-ke-compact\] \{\s*padding-bottom: calc\(22px \+ max\(8px,/);
   // The page title is kept for screen readers in a 1px box; the 24px gutter must not widen it.
   assert.match(block, /\.ke-gutter:not\(\.ke-desk-title\):not\(\.ke-desk-eyebrow\) \{\s*padding-left: max\(24px,/);
   // The bar never sits inside the home indicator area.
