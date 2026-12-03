@@ -680,6 +680,7 @@ export const en = {
     homePromoClaim: "Run a daycare? Claim your free listing",
     homePromoClaimCta: "Claim now",
     homePromoStart: "Start",
+    listingKidEasePhotoNote: "This centre hasn’t added its own photos yet.",
     homeContinue: "Continue",
     spotOne: "spot open",
     how: "How it works",
@@ -1621,7 +1622,7 @@ export const en = {
     featGps: "True GPS radius",
     featGpsBody: "Search licensed centres within the kilometres you set: from the phone’s location or a postal code.",
     featCentres: "Canada-wide directory",
-    featCentresBody: "Licensed centres in every province and territory. Each listing uses a storefront photo of the building when one can be verified.",
+    featCentresBody: "Licensed centres in every province and territory. Each listing shows the centre’s own photos once the centre adds them.",
     featPay: "Bills in-app",
     featPayBody:
       "Centres send bills. Parents pay with Stripe Checkout. A parent can note an Interac e-Transfer on the pay page. That note stays waiting. The pay page cannot mark it paid. Parent Plus is a separate KidEase subscription: not centre tuition.",
@@ -2158,7 +2159,7 @@ export const en = {
     filterCatchment: "Serves my area",
     trustWhyTitle: "Why parents trust KidEase",
     trustWhy1: "We only list provincially licensed daycares across Canada.",
-    trustWhy2: "A photo is shown when the centre has one on file, so you can recognise the building when a picture is there.",
+    trustWhy2: "A centre’s own photos appear once the centre adds them. Until then the listing shows a KidEase picture and says so.",
     trustWhy3: "KidEase verifies licences and who owns a listing. Screening on file means verified by KidEase — not that KidEase ran a police Vulnerable Sector Check.",
     trustWhy4: "Your searches stay private. We do not sell your data.",
     trustWhyLocal:
@@ -2166,7 +2167,7 @@ export const en = {
     quotesTitle: "How to read a listing",
     quotesLead:
       "Parent reviews are gated to confirmed enrolment. Until those exist, KidEase does not invent testimonials or star ratings.",
-    quote1: "Search licensed care by distance, with a real photo of the building when we have one.",
+    quote1: "Search licensed care by distance, and see each centre’s own photos once it adds them.",
     quote1By: "What KidEase shows",
     quote2: "A Licensed or Registry-checked badge is a KidEase check — not a live government certificate.",
     quote2By: "How badges work",
@@ -2273,13 +2274,13 @@ export const en = {
     aboutHero:
       "KidEase is a Canada-wide app that helps parents find licensed daycare near them: quickly, clearly, and with confidence.",
     aboutIntro:
-      "We created KidEase because searching for child care can feel overwhelming. Parents need reliable information, real photos of the actual locations, and a simple way to see what’s closest to home or work. That’s exactly what we set out to deliver.",
+      "We created KidEase because searching for child care can feel overwhelming. Parents need reliable information, photos from the centres themselves, and a simple way to see what’s closest to home or work. That’s exactly what we set out to deliver.",
     aboutMissionT: "Our Mission",
     aboutMission:
       "To make finding quality, licensed daycare across Canada easier and less stressful for families.",
     aboutDifferentT: "What Makes KidEase Different",
     aboutDiff1: "We only list provincially licensed daycares",
-    aboutDiff2: "A photo of the building shows only when the centre has one on file, so you can recognise the location",
+    aboutDiff2: "A centre’s own photos show once the centre adds them. Until then the listing shows a KidEase picture and says so",
     aboutDiff3: "Search is built around proximity: see what’s actually near you",
     aboutDiff4: "Information is kept clear and transparent",
     aboutLocalT: "Built for Canadian families",
@@ -2290,7 +2291,7 @@ export const en = {
     aboutCommitT: "Our Commitment",
     aboutCommit1: "Accuracy and transparency",
     aboutCommit2: "Only licensed facilities",
-    aboutCommit3: "A building photo only when the centre has one",
+    aboutCommit3: "A centre’s own photos once it adds them",
     aboutCommit4: "A clean, easy-to-use experience",
     aboutCommit5: "Respect for your privacy",
     aboutClose: "KidEase is here to support Canadian families in one of the most important decisions they make.",
@@ -2388,7 +2389,7 @@ export const en = {
       "As Co-Founder, Kevin helps guide the direction of KidEase with a focus on reliability, Canada-wide coverage, and creating a platform parents can trust.",
     teamGoalT: "Our Shared Goal",
     teamGoal:
-      "Together, Kyle and Kevin built KidEase as a Canada-wide, trustworthy tool for finding licensed daycare: with real information, real photos, and real proximity.",
+      "Together, Kyle and Kevin built KidEase as a Canada-wide, trustworthy tool for finding licensed daycare: with real information, photos from the centres themselves, and real proximity.",
     contact: "Contact",
     contactTitle: "Contact us",
     contactIntro: "Have a question, suggestion, or need help using KidEase? We’d love to hear from you.",

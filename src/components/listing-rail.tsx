@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, House, School, ToyBrick } from "lucide-react
 import type { DaycareCard as Card } from "@/lib/types";
 import { ListingShadowArt } from "@/components/building-photo";
 import { DaycareCard } from "@/components/daycare-card";
-import { listingThumb } from "@/lib/listing-photo";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
@@ -157,10 +156,8 @@ export function ListingRail({
       <div className="ke-listing-rail-port">
         <div ref={scroller} className={cn("ke-rail", visual && "ke-rail--visual", wide && "ke-rail--wide")}>
           {(() => {
-            const firstWithPhoto = shown.findIndex((row) => {
-              const thumb = listingThumb(row.photos);
-              return Boolean(thumb && !thumb.includes("storefront-placeholder"));
-            });
+            // Every card has a picture now (the centre's own or a KidEase one), so the first card leads.
+            const firstWithPhoto = shown.length ? 0 : -1;
             return shown.map((item, i) => {
             const lead = eagerThumbs && firstWithPhoto >= 0 && i === firstWithPhoto;
             const nearLead = eagerThumbs && firstWithPhoto >= 0 && i >= firstWithPhoto && i < firstWithPhoto + 2;

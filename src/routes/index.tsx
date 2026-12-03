@@ -18,7 +18,8 @@ import {
   FeelPhoto,
 } from "@/components/building-photo";
 import { ChipButton } from "@/components/chip";
-import { CARD_SIZES, CARD_WIDTHS, STEP_SIZES, photoSrcSet, photoUrl, listingThumb } from "@/lib/photo";
+import { CARD_SIZES, CARD_WIDTHS, STEP_SIZES, photoSrcSet, photoUrl } from "@/lib/photo";
+import { explorePhotoSlides } from "@/components/photo-carousel";
 import { featuredDaycares } from "@/lib/server/daycares";
 import { QUERY_STALE_MS, dedupedQuery } from "@/lib/fn-query";
 import { BootPending } from "@/components/boot-pending";
@@ -108,9 +109,9 @@ function homeLcpPhoto(rows: Card[]): string | undefined {
     homeRailItems(liveLookingOnly(rows)).filter((row) => honestVacancy(row).kind === "open"),
   ).slice(0, 18);
   const pool = open.length ? open : rows;
-  return pool
-    .map((row) => listingThumb(row.photos))
-    .find((photo) => Boolean(photo && !photo.includes("storefront-placeholder")));
+  // The first card's own photo, or the KidEase picture it shows until the centre adds one.
+  const first = pool[0];
+  return first ? explorePhotoSlides(first.id, first.photos)[0] : undefined;
 }
 
 export const Route = createFileRoute("/")({

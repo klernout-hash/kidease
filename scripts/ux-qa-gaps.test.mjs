@@ -78,8 +78,7 @@ test("bare /pay is an empty-state hub, not a missing route", () => {
 
 test("home/about marketing copy uses Canadian recognise", () => {
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
-  assert.match(copy, /so you can recognise the location/);
-  assert.match(copy, /so you can recognise the location/);
+  // The photo lines were reworded on 3 Dec 2026 and no longer use the word; neither spelling may come back as "recognize".
   assert.doesNotMatch(copy, /trustWhy2: ".*recognize/);
   assert.doesNotMatch(copy, /aboutDiff2: ".*recognize/);
 });

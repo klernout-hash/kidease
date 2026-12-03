@@ -683,6 +683,7 @@ export const fr = {
     homePromoClaim: "Vous gérez une garderie? Réclamez votre fiche gratuite",
     homePromoClaimCta: "Réclamer",
     homePromoStart: "Commencer",
+    listingKidEasePhotoNote: "Ce centre n’a pas encore ajouté ses propres photos.",
     homeContinue: "Continuer",
     spotOne: "place ouverte",
     how: "Comment ça fonctionne",
@@ -1503,7 +1504,7 @@ export const fr = {
     statusCancelled: "Annulée",
     statusDeclined: "Refusée",
     heroCta: "Chercher des garderies près de moi",
-    heroSub: "Uniquement des établissements permis par la province. De vraies photos de la devanture. Des infos claires pour choisir en confiance.",
+    heroSub: "Voyez les tarifs mensuels et les places ouvertes avant de visiter.",
     heroTrust: "Conçu pour les familles canadiennes • Établissements permis seulement • Nous vérifions les fiches : KidEase ne fait pas de contrôle policier",
     heroPopular: "Populaires",
     trustLicensedOnly: "Permis seulement",
@@ -1627,7 +1628,7 @@ export const fr = {
     featGps: "Rayon GPS réel",
     featGpsBody: "Cherchez des centres permis dans les kilomètres que vous fixez : depuis la position du téléphone ou un code postal.",
     featCentres: "Répertoire pancanadien",
-    featCentresBody: "Centres permis dans chaque province et territoire. Chaque fiche utilise une photo de la devanture lorsqu’elle peut être vérifiée.",
+    featCentresBody: "Centres permis dans chaque province et territoire. Chaque fiche montre les photos du centre dès qu’il les ajoute.",
     featPay: "Factures dans l’appli",
     featPayBody:
       "Les centres envoient des factures. Les parents paient avec Stripe Checkout. Un parent peut noter un virement Interac sur la page de paiement. Cette note reste en attente. La page ne peut pas la marquer payée. Plus parents est un abonnement KidEase distinct : pas les frais de garde.",
@@ -2164,7 +2165,7 @@ export const fr = {
     filterCatchment: "Sert mon secteur",
     trustWhyTitle: "Pourquoi les parents font confiance à KidEase",
     trustWhy1: "Nous n’inscrivons que des garderies permises par la province, partout au Canada.",
-    trustWhy2: "Une photo s’affiche lorsque le centre en a une au dossier, pour que vous reconnaissiez le bâtiment quand elle est là.",
+    trustWhy2: "Les photos d’un centre s’affichent dès qu’il les ajoute. D’ici là, la fiche montre une image KidEase et l’indique.",
     trustWhy3: "KidEase vérifie les permis et qui possède une fiche. Dossier de filtrage signifie vérifié par KidEase : pas que KidEase a fait une vérification policière du secteur vulnérable.",
     trustWhy4: "Vos recherches restent privées. Nous ne vendons pas vos données.",
     trustWhyLocal:
@@ -2172,7 +2173,7 @@ export const fr = {
     quotesTitle: "Comment lire une fiche",
     quotesLead:
       "Les avis parents sont réservés aux inscriptions confirmées. Tant qu’ils n’existent pas, KidEase n’invente ni témoignages ni notes.",
-    quote1: "Cherchez une garde permise par distance, avec une vraie photo du bâtiment quand nous en avons une.",
+    quote1: "Cherchez une garde permise par distance et voyez les photos de chaque centre dès qu’il les ajoute.",
     quote1By: "Ce que KidEase montre",
     quote2: "Un badge Permis ou Vérifié au registre est une vérification KidEase : pas un certificat gouvernemental en direct.",
     quote2By: "Fonctionnement des badges",
@@ -2279,13 +2280,13 @@ export const fr = {
     aboutHero:
       "KidEase est une appli pancanadienne qui aide les parents à trouver une garderie permise près de chez eux : rapidement, clairement et en confiance.",
     aboutIntro:
-      "Nous avons créé KidEase parce que chercher une place en garde peut sembler lourd. Les parents ont besoin d’infos fiables, de vraies photos des lieux et d’un moyen simple de voir ce qui est proche de la maison ou du travail. C’est exactement ce que nous voulions offrir.",
+      "Nous avons créé KidEase parce que chercher une place en garde peut sembler lourd. Les parents ont besoin d’infos fiables, des photos fournies par les centres et d’un moyen simple de voir ce qui est proche de la maison ou du travail. C’est exactement ce que nous voulions offrir.",
     aboutMissionT: "Notre mission",
     aboutMission:
       "Rendre plus simple et moins stressante la recherche d’une garderie permise de qualité partout au Canada.",
     aboutDifferentT: "Ce qui distingue KidEase",
     aboutDiff1: "Nous n’inscrivons que des garderies permises par la province",
-    aboutDiff2: "Une photo du bâtiment s’affiche seulement si le centre en a une au dossier, pour reconnaître le lieu",
+    aboutDiff2: "Les photos d’un centre s’affichent dès qu’il les ajoute. D’ici là, la fiche montre une image KidEase et l’indique",
     aboutDiff3: "La recherche est basée sur la proximité : voyez ce qui est vraiment près de vous",
     aboutDiff4: "Les informations restent claires et transparentes",
     aboutLocalT: "Conçu pour les familles canadiennes",
@@ -2296,7 +2297,7 @@ export const fr = {
     aboutCommitT: "Notre engagement",
     aboutCommit1: "Exactitude et transparence",
     aboutCommit2: "Uniquement des établissements permis",
-    aboutCommit3: "Une photo du bâtiment seulement si le centre en a une",
+    aboutCommit3: "Les photos du centre dès qu’il les ajoute",
     aboutCommit4: "Une expérience simple et claire",
     aboutCommit5: "Le respect de votre vie privée",
     aboutClose: "KidEase est là pour accompagner les familles canadiennes dans l’une des décisions les plus importantes.",
@@ -2395,7 +2396,7 @@ export const fr = {
       "Comme cofondateur, Kevin oriente KidEase vers la fiabilité, la couverture pancanadienne et une plateforme en laquelle les parents peuvent avoir confiance.",
     teamGoalT: "Notre objectif commun",
     teamGoal:
-      "Ensemble, Kyle et Kevin ont créé KidEase : un outil pancanadien, clair et digne de confiance pour trouver une garderie permise : avec de vraies infos, de vraies photos et une vraie proximité.",
+      "Ensemble, Kyle et Kevin ont créé KidEase : un outil pancanadien, clair et digne de confiance pour trouver une garderie permise : avec de vraies infos, des photos fournies par les centres et une vraie proximité.",
     contact: "Contact",
     contactTitle: "Nous joindre",
     contactIntro: "Une question, une suggestion, ou besoin d’aide avec KidEase ? Écrivez-nous.",

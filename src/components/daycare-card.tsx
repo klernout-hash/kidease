@@ -43,7 +43,6 @@ import {
   honestVacancy,
   liveLookingGaps,
 } from "@/lib/now-loops";
-import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { MIN_REVIEW_COUNT } from "@/lib/quality";
 import { parentRatingShown } from "@/lib/review-reports";
 import { listingSubsidy } from "@/lib/fee-program";
@@ -337,7 +336,9 @@ export const DaycareCard = memo(function DaycareCard({
   });
   const listedPhotos = Array.isArray(item.photos) ? item.photos : [];
   const photos = explorePhotoSlides(item.id, listedPhotos);
-  const hollowPhoto = !photos.some((p) => isRealListingPhoto(p) && !p.includes("/photos/wpg/"));
+  // Every card paints a picture now (the centre's own, or a KidEase one), so the licence
+  // warning and badges on the photo always have a photo to sit on.
+  const hollowPhoto = photos.length === 0;
   const provinceCode = (item.province || "").trim().toUpperCase();
   const licensedHere =
     Boolean(provinceCode && item.licenseNumber) &&
