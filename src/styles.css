@@ -3188,8 +3188,25 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
     display: none;
+  }
+  /* Every small card is the same height, so every row is the same height and the
+     page keeps an even rhythm, like Airbnb: photo, a name of up to two lines, the
+     distance, and one coloured line (open spots first, otherwise the earned badges). */
+  [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+    min-height: calc(100cqw * 0.95 + 4.75rem);
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card:has([data-ke="card-open-spots"]) [data-ke="card-badges"] {
+    display: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-open-spots"] {
+    color: var(--color-ok);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1rem;
   }
 }
 /* Recently viewed comes first, as on Airbnb, in both looks. The markup keeps its place

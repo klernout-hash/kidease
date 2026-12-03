@@ -108,6 +108,9 @@ test("home rows follow the approved draft: three and a peek on a phone, five on 
   assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
   assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*card-spot-badge[\s\S]*card-photo-pills[\s\S]*card-licensed[\s\S]*card-area-place[\s\S]*card-age-range[^}]*display: none;/);
   assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
+  // Small cards are all the same height, so rows keep an even rhythm.
+  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*\.ke-visual-card \{\s*min-height: calc\(100cqw \* 0\.95 \+ 4\.75rem\);/);
+  assert.match(block, /\.ke-visual-card:has\(\[data-ke="card-open-spots"\]\) \[data-ke="card-badges"\] \{\s*display: none;/);
   // Recently viewed is drawn before the other rows in both looks.
   assert.match(block, /\.ke-home-app > section > \.ke-classic-only \{\s*order: 1;/);
   assert.match(block, /\.ke-home-app > section > \[data-ke="home-rows"\] \{\s*order: 2;/);
