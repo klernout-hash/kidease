@@ -222,26 +222,64 @@ function header(headers: HeaderReader | null | undefined, name: string) {
 }
 
 function headerNumber(headers: HeaderReader | null | undefined, name: string) {
-  const n = Number(header(headers, name));
+  // A missing header is unknown, not zero: Number("") is 0, which used to stand in for a latitude.
+  const raw = header(headers, name);
+  if (!raw) return undefined;
+  const n = Number(raw);
   return Number.isFinite(n) ? n : undefined;
 }
 
-/** Vercel + Cloudflare request geo. Missing headers → null (treat as unknown). */
+/**
+ * True when Cloudflare handed this request to the host. kidease.ca sits behind Cloudflare,
+ * so on the live site this is every visitor.
+ */
+export function requestCameThroughCloudflare(headers: HeaderReader | null | undefined): boolean {
+  return Boolean(header(headers, "cf-ray") || header(headers, "cf-connecting-ip"));
+}
+
+/**
+ * The visitor's country and province codes, for the Québec French default and French
+ * sign-in mail. Same rule as parseIpGeoHeaders: behind Cloudflare only Cloudflare's
+ * visitor headers count, because the host's own describe the Cloudflare server.
+ */
+export function visitorCountryRegion(headers: HeaderReader | null | undefined): {
+  country: string | null;
+  region: string | null;
+} {
+  if (!headers) return { country: null, region: null };
+  if (requestCameThroughCloudflare(headers)) {
+    return { country: header(headers, "cf-ipcountry") || null, region: header(headers, "cf-region-code") || null };
+  }
+  return {
+    country: header(headers, "x-vercel-ip-country") || null,
+    region: header(headers, "x-vercel-ip-country-region") || null,
+  };
+}
+
+/**
+ * Request geo. Missing headers → null (treat as unknown).
+ *
+ * Behind Cloudflare the host's own `x-vercel-ip-*` headers describe the Cloudflare
+ * server that forwarded the request, not the visitor: on Dec 2 2026 a parent in
+ * Winnipeg was shown Vancouver. So once a request has come through Cloudflare, only
+ * Cloudflare's visitor headers (`cf-ip*`, `cf-region-code`, `cf-timezone`) count. If
+ * Cloudflare sent no city, the visitor's city is unknown and the caller falls back
+ * to its honest default; a wrong city is never guessed from the server's location.
+ */
 export function parseIpGeoHeaders(headers: HeaderReader | null | undefined): IpGeoHint | null {
   if (!headers) return null;
-  const country = normalizeCountry(
-    header(headers, "x-vercel-ip-country") || header(headers, "cf-ipcountry"),
-  );
+  const viaCloudflare = requestCameThroughCloudflare(headers);
+  const host = (name: string) => (viaCloudflare ? "" : header(headers, name));
+  const hostNumber = (name: string) => (viaCloudflare ? undefined : headerNumber(headers, name));
+  const country = normalizeCountry(host("x-vercel-ip-country") || header(headers, "cf-ipcountry"));
   const region =
-    normalizeRegion(header(headers, "x-vercel-ip-country-region")) ||
+    normalizeRegion(host("x-vercel-ip-country-region")) ||
     normalizeRegion(header(headers, "cf-region-code")) ||
     normalizeRegion(header(headers, "cf-region"));
-  const city = header(headers, "x-vercel-ip-city") || header(headers, "cf-ipcity");
-  const lat =
-    headerNumber(headers, "x-vercel-ip-latitude") ?? headerNumber(headers, "cf-iplatitude");
-  const lng =
-    headerNumber(headers, "x-vercel-ip-longitude") ?? headerNumber(headers, "cf-iplongitude");
-  const timeZone = header(headers, "x-vercel-ip-timezone") || header(headers, "cf-timezone");
+  const city = host("x-vercel-ip-city") || header(headers, "cf-ipcity");
+  const lat = hostNumber("x-vercel-ip-latitude") ?? headerNumber(headers, "cf-iplatitude");
+  const lng = hostNumber("x-vercel-ip-longitude") ?? headerNumber(headers, "cf-iplongitude");
+  const timeZone = host("x-vercel-ip-timezone") || header(headers, "cf-timezone");
   const colo = parseCfColo(header(headers, "cf-ray"));
   if (!country && !region && !city && lat == null && lng == null && !timeZone && !colo) return null;
   return {

@@ -1,3 +1,4 @@
+import { visitorCountryRegion } from "@/lib/default-origin";
 import { frAuthQcEnabled } from "@/lib/features";
 import { authMailFrench } from "@/lib/fr-auth-qc";
 import { readLocaleCookie } from "@/lib/locale-geo";
@@ -42,8 +43,9 @@ export async function frenchAuthMailForEmail(email: string): Promise<boolean> {
   return authMailFrench({
     flagOn: true,
     locale: saved,
-    province: headers?.get("x-vercel-ip-country-region"),
-    country: headers?.get("x-vercel-ip-country"),
+    // The visitor's province, not the relaying server's (see visitorCountryRegion).
+    province: visitorCountryRegion(headers).region,
+    country: visitorCountryRegion(headers).country,
     acceptLanguage: explicit ? null : headers?.get("accept-language"),
   });
 }
