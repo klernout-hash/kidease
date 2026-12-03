@@ -314,7 +314,7 @@ function claimedPipelineHarness(sourceRows, claimedRows) {
     },
   });
   const api = declarations("server/daycares.ts", [
-    "toDaycare", "toCard", "mergeClaimedCard", "slimCard", "smartQuery", "runSearch", "searchByName", "liveCardsForSearchResult",
+    "toDaycare", "toCard", "searchPointCard", "mergeClaimedCard", "slimCard", "smartQuery", "runSearch", "searchByName", "liveCardsForSearchResult",
   ], {
     ...mapperDeps, ...mapper, ...anchors, ...locks, ...fit, ...care, ...quality, ...paid, ...utils,
     compareProximity: proximity.compareProximity, recommendedRank: proximity.recommendedRank,
