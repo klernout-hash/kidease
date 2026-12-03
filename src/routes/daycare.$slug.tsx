@@ -1089,28 +1089,7 @@ export function Listing() {
               ) : null}
             </section>
 
-            {(desc || tagline || "").trim() ? (
-              <section data-ke="listing-about">
-                <h2 className="font-display text-2xl">{t("listingAboutCentre")}</h2>
-                {tagline.trim() && tagline !== desc ? <p className="mt-2 max-w-prose text-base leading-7">{tagline}</p> : null}
-                {desc.length > 180 ? (
-                  <details className="group mt-2">
-                    <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                      <span className="block max-w-prose text-base font-normal leading-7 text-fg line-clamp-4 group-open:hidden">{desc}</span>
-                      <span className="inline-flex min-h-11 items-center text-sm font-semibold">
-                        {locale === "fr" ? "Voir plus" : "Show more"}
-                      </span>
-                    </summary>
-                    <p className="ke-listing-expand mt-2 hidden max-w-prose text-base leading-7 text-fg group-open:block">{desc}</p>
-                  </details>
-                ) : (
-                  <p className="mt-2 max-w-prose text-base leading-7 text-fg">{desc}</p>
-                )}
-                {!hasPublicFees ? (
-                  <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
-                ) : null}
-              </section>
-            ) : null}
+            <ListingAbout desc={desc} tagline={tagline} aidNote={!hasPublicFees} />
 
             {(data.spaces?.spaces ?? []).some((space) => space.photos.length) ? (
               <section id="listing-photos" className="scroll-mt-24" data-ke="public-room-photos">
@@ -1673,6 +1652,34 @@ function PriceRow({ label, value, extra }: { label: string; value: string; extra
   );
 }
 
+/** About this centre: the same block in the loaded page and in its first paint. */
+function ListingAbout({ desc, tagline, aidNote }: { desc: string; tagline: string; aidNote: boolean }) {
+  const { t, locale } = useCopy();
+  if (!(desc || tagline || "").trim()) return null;
+  return (
+    <section data-ke="listing-about">
+      <h2 className="font-display text-2xl">{t("listingAboutCentre")}</h2>
+      {tagline.trim() && tagline !== desc ? <p className="mt-2 max-w-prose text-base leading-7">{tagline}</p> : null}
+      {desc.length > 180 ? (
+        <details className="group mt-2">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span className="block max-w-prose text-base font-normal leading-7 text-fg line-clamp-4 group-open:hidden">{desc}</span>
+            <span className="inline-flex min-h-11 items-center text-sm font-semibold">
+              {locale === "fr" ? "Voir plus" : "Show more"}
+            </span>
+          </summary>
+          <p className="ke-listing-expand mt-2 hidden max-w-prose text-base leading-7 text-fg group-open:block">{desc}</p>
+        </details>
+      ) : (
+        <p className="mt-2 max-w-prose text-base leading-7 text-fg">{desc}</p>
+      )}
+      {aidNote ? (
+        <p className="mt-3 text-sm text-muted">{t("feesAndSubsidies")}: {t("aidOnListing")}</p>
+      ) : null}
+    </section>
+  );
+}
+
 /** Wording the loaded page and its first paint share, so the two can never say different things. */
 function listingNextStepLead(tourReady: boolean, locale: string): string {
   return tourReady
@@ -1729,7 +1736,12 @@ function ListingFirstPaint({
   const name = displayCentreName(fr ? d.nameFr : d.name);
   const desc = displayListingText(fr ? d.descriptionFr : d.description);
   const hours = displayListingText(fr ? d.hoursFr : d.hours);
+  const tagline = displayListingText(fr ? d.taglineFr : d.tagline);
   const address = displayListingText(d.address);
+  const showCentreFees = listingFeeNotes(d).priceList;
+  const hasPublicFees =
+    showCentreFees &&
+    [d.infantMonthly, d.toddlerMonthly, d.preschoolMonthly, d.partTimeMonthly].some((amount) => publicMonthlyFee(amount, d) != null);
   const classified = classifyListingPhotos(d.photos);
   const photos = [classified.storefront, ...classified.interiors].filter(Boolean);
   photos.sort((a, b) => Number(isOfficialBuildingPhoto(b)) - Number(isOfficialBuildingPhoto(a)));
@@ -1900,12 +1912,7 @@ function ListingFirstPaint({
                 <ListingHeaderPills item={d} agesLabel={agesLabel} hours={hours} feeFrom={0} />
               </section>
 
-              {desc ? (
-                <section data-ke="listing-about">
-                  <h2 className="font-display text-2xl">{t("listingAboutCentre")}</h2>
-                  <p className="mt-2 max-w-prose text-muted line-clamp-4">{desc}</p>
-                </section>
-              ) : null}
+              <ListingAbout desc={desc} tagline={tagline} aidNote={!hasPublicFees} />
 
               <section id="listing-availability-details" className="scroll-mt-24">
                 <h2 className="font-display text-2xl">{t("listingOpenings")}</h2>

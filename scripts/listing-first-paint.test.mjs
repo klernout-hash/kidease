@@ -39,12 +39,12 @@ test("the first paint is the real page's frame, pieces and order", () => {
   assert.match(first, /className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none/);
   assert.match(first, /<div className=\{LISTING_BAR_CLASS\} data-ke="listing-sticky-bar" data-first-paint="true">/);
   // Same pieces as the loaded page.
-  for (const piece of ["<ListingHeroGallery", "<ListingCategoryChips", "<ListingBadges", "<ListingActionCard", "<ListingHeaderPills", "<ListingMoreActions", 'data-ke="listing-kidease-photo-note"', 'data-ke="listing-place-type"', 'data-ke="listing-backlink"']) {
+  for (const piece of ["<ListingHeroGallery", "<ListingCategoryChips", "<ListingBadges", "<ListingActionCard", "<ListingHeaderPills", "<ListingMoreActions", "<ListingAbout desc={desc} tagline={tagline} aidNote={!hasPublicFees} />", 'data-ke="listing-kidease-photo-note"', 'data-ke="listing-place-type"', 'data-ke="listing-backlink"']) {
     assert.ok(first.includes(piece), `first paint has ${piece}`);
     assert.ok(loaded.includes(piece), `loaded page has ${piece}`);
   }
   // Same section order.
-  const order = ['<ListingActionCard', 'data-ke="listing-glance"', 'data-ke="listing-about"', 'id="listing-availability-details"', 'id="listing-subsidies"', 'id="listing-licence"', 'id="listing-reviews"', 'id="listing-location"'];
+  const order = ['<ListingActionCard', 'data-ke="listing-glance"', '<ListingAbout ', 'id="listing-availability-details"', 'id="listing-subsidies"', 'id="listing-licence"', 'id="listing-reviews"', 'id="listing-location"'];
   for (const where of [first, loaded]) {
     let at = -1;
     for (const mark of order) {
