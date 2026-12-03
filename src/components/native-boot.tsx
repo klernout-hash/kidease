@@ -326,6 +326,9 @@ export function NativeBoot() {
       setLocated(true);
       return;
     }
+    // Re-apply the remembered place for this visit. This never writes storage, so the flags it
+    // was saved with stay as they are. A place saved before 3 Dec 2026 may be a guess: it is
+    // still used here, and the home and search pages replace it once the IP names a city.
     if (saved) setOrigin({ ...saved, explicit: rawSaved?.explicit === true }, "saved");
     setLocated(true);
     let cancelled = false;
@@ -368,7 +371,8 @@ export function NativeBoot() {
           "gps",
         );
       } else if (resolved.source === "saved" && saved) {
-        setOrigin({ ...resolved, explicit: true }, "saved");
+        // Still the remembered place. Its flags are not upgraded: only a real pick is "chosen".
+        setOrigin({ ...resolved, explicit: saved.explicit === true, chosen: saved.chosen === true }, "saved");
       }
       setLocated(true);
     });

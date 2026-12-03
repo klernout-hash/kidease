@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { CANADA_CAMERA } from "./canada-origin";
+import { originPickIsRemembered } from "./default-origin";
 import { writeSavedOrigin, type StoredOrigin } from "./geo";
 import type { OriginSource } from "./presence";
 import { applyDocumentLocale } from "./languages";
@@ -15,7 +16,8 @@ import { DEFAULT_SEARCH_SORT } from "./search-sort";
 
 export type SortKey = "distance" | "price" | "rating" | "availability" | "recommended" | "match" | "urgency" | "best";
 
-type Origin = { lat: number; lng: number; label: string; explicit?: boolean };
+type Origin = { lat: number; lng: number; label: string; explicit?: boolean; chosen?: boolean };
+
 
 type SearchState = {
   locale: Locale;
@@ -23,7 +25,10 @@ type SearchState = {
   localeLocked: boolean;
   setLocale: (locale: Locale, opts?: { lock?: boolean }) => void;
   origin: Origin;
-  setOrigin: (origin: Origin, source?: OriginSource) => void;
+  /** `remember: false` applies a place for this visit without saving it as the parent's choice. */
+  setOrigin: (origin: Origin, source?: OriginSource, opts?: { remember?: boolean }) => void;
+  /** True while the current origin is a place the parent picked (now, or remembered from before). */
+  originChosen: boolean;
   workOrigin: Origin | null;
   setWorkOrigin: (origin: Origin | null) => void;
   anchorMode: AnchorMode;
@@ -77,18 +82,18 @@ export const useAppStore = create<SearchState>()((set) => ({
     }));
   },
   origin: { lat: CANADA_CAMERA.lat, lng: CANADA_CAMERA.lng, label: "" },
-  setOrigin: (origin, source = "manual") => {
+  setOrigin: (origin, source = "manual", opts) => {
     const next = { lat: origin.lat, lng: origin.lng, label: origin.label };
-    if (source === "manual" || source === "gps" || source === "saved") {
-      const stored: StoredOrigin = {
-        ...next,
-        explicit: source === "manual" || source === "gps" || origin.explicit === true,
-        source,
-      };
+    const picked = originPickIsRemembered(source, opts);
+    if (picked) {
+      const stored: StoredOrigin = { ...next, explicit: true, source, chosen: true };
       writeSavedOrigin(stored);
     }
-    set({ origin: next, located: source !== "default", originSource: source, originAt: Date.now() });
+    // A remembered place keeps the flag it was saved with; re-applying it never rewrites storage.
+    const originChosen = picked || (source === "saved" && origin.chosen === true);
+    set({ origin: next, located: source !== "default", originSource: source, originAt: Date.now(), originChosen });
   },
+  originChosen: false,
   workOrigin: null,
   setWorkOrigin: (workOrigin) => {
     set((state) => {
@@ -116,6 +121,7 @@ export const useAppStore = create<SearchState>()((set) => ({
       located: true,
       originSource: "gps",
       originAt: Date.now(),
+      originChosen: true,
     });
   },
   touchGps: () => set({ located: true, originSource: "gps", originAt: Date.now() }),

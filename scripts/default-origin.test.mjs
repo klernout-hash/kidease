@@ -199,7 +199,8 @@ describe("GPS and saved origin still allow multi-city search", () => {
     assert.notEqual(resolved.label, "Winnipeg, MB");
   });
 
-  it("keeps a saved Toronto origin, including one without an explicit flag", () => {
+  it("keeps a saved Toronto origin the parent picked; an older save gives way to the IP city", () => {
+    // Saved before 3 Dec 2026 (no marker): it may be a guess, so the IP's city answers.
     const inferred = resolveDefaultSearchOrigin({
       saved: { lat: 43.6532, lng: -79.3832, label: "Toronto, ON" },
       ip: {
@@ -211,10 +212,14 @@ describe("GPS and saved origin still allow multi-city search", () => {
       },
     });
     assert.equal(inferred.label, "Toronto, ON");
-    assert.equal(inferred.source, "saved");
+    assert.equal(inferred.source, "ip");
+    // With no IP city the older save is still used.
+    const alone = resolveDefaultSearchOrigin({ saved: { lat: 43.6532, lng: -79.3832, label: "Toronto, ON" } });
+    assert.equal(alone.label, "Toronto, ON");
+    assert.equal(alone.source, "saved");
 
     const resolved = resolveDefaultSearchOrigin({
-      saved: { lat: 43.6532, lng: -79.3832, label: "Toronto, ON", explicit: true },
+      saved: { lat: 43.6532, lng: -79.3832, label: "Toronto, ON", explicit: true, v: 2, chosen: true },
       ip: {
         country: "CA",
         region: "ON",
@@ -278,7 +283,11 @@ describe("wiring keeps explicit search and documents the fallback", () => {
 
   it("default origin is not written as a saved choice", () => {
     const store = read("src/lib/store.ts");
-    assert.match(store, /source === "manual" \|\| source === "gps" \|\| source === "saved"/);
+    // Only a real pick (typed, chosen, or Near me) is written. A remembered place being
+    // re-applied ("saved"), an IP city and the default are never written.
+    assert.match(store, /const picked = originPickIsRemembered\(source, opts\);\s*if \(picked\) \{/);
+    assert.doesNotMatch(store, /source === "saved"\) \{\s*const stored/);
+    assert.match(read("src/lib/default-origin.ts"), /return \(source === "manual" \|\| source === "gps"\) && opts\?\.remember !== false;/);
     assert.match(read("src/components/native-boot.tsx"), /resolveDefaultSearchOrigin/);
   });
 });

@@ -249,7 +249,8 @@ describe("Canada-wide Explore never falls back to Winnipeg", () => {
     assert.match(boot, /clearSavedOrigin/);
     assert.match(boot, /trustedSavedOrigin/);
     assert.match(boot, /readClientTimeZone/);
-    assert.match(store, /explicit: source === "manual" \|\| source === "gps" \|\| origin.explicit === true/);
+    // Only a real pick is written, always marked explicit and chosen.
+    assert.match(store, /const stored: StoredOrigin = \{ \.\.\.next, explicit: true, source, chosen: true \};/);
     assert.match(search, /explicit: true/);
     assert.match(search, /writeExploreSearch\(\{ q: place.label/);
     assert.match(native, /trustedSavedOrigin/);
