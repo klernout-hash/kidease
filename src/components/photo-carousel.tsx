@@ -75,8 +75,12 @@ export function PhotoCarousel({
   className,
   rounded = "rounded-[14px]",
   claim = false,
+  still = false,
 }: {
   photos: string[];
+  /** Rows of cards: the photo changes only when someone taps a dot. Many cards turning
+   *  their photos at once made the home page feel jumpy on phones. */
+  still?: boolean;
   eager?: boolean;
   priority?: boolean;
   className?: string;
@@ -106,13 +110,13 @@ export function PhotoCarousel({
   // Perf: a search page holds up to 96 cards. Only a carousel on screen turns
   // its photos; off-screen ones used to re-render and load photos every 4.2 s.
   const frame = useRef<HTMLDivElement>(null);
-  const onScreen = useOnScreen(frame, list.length > 1);
+  const onScreen = useOnScreen(frame, list.length > 1 && !still);
 
   useEffect(() => {
-    if (list.length < 2 || !onScreen) return;
+    if (still || list.length < 2 || !onScreen) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % list.length), 4200);
     return () => window.clearInterval(t);
-  }, [list.length, onScreen]);
+  }, [list.length, onScreen, still]);
 
   if (!list.length) {
     return <ListingPhotoFallback claim={claim} className={cn("relative overflow-hidden", rounded, className)} />;
@@ -128,7 +132,7 @@ export function PhotoCarousel({
         className="size-full object-cover object-center"
       />
       {list.length > 1 ? (
-        <div className="absolute inset-x-0 bottom-2 z-[1] flex justify-center gap-1">
+        <div data-ke="photo-dots" className="absolute inset-x-0 bottom-2 z-[1] flex justify-center gap-1">
           {list.map((_, n) => (
             <button
               key={n}

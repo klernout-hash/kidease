@@ -75,8 +75,9 @@ test("search keeps unchanged result rows and builds only the rail it shows", () 
 
 test("off-screen card photos do not turn; parent home holds room for open spots", () => {
   const carousel = read("src/components/photo-carousel.tsx");
-  assert.match(carousel, /const onScreen = useOnScreen\(frame, list\.length > 1\);/);
-  assert.match(carousel, /if \(list\.length < 2 \|\| !onScreen\) return;/);
+  // Cards in rows pass "still": their photos never turn on a timer at all.
+  assert.match(carousel, /const onScreen = useOnScreen\(frame, list\.length > 1 && !still\);/);
+  assert.match(carousel, /if \(still \|\| list\.length < 2 \|\| !onScreen\) return;/);
   assert.match(carousel, /<div ref=\{frame\} className=\{cn\("ke-photo-frame/);
   const desk = read("src/components/parent-desk.tsx");
   assert.match(desk, /\{explore\.length \? null : <OpenSpotsPlaceholder \/>\}/);

@@ -67,3 +67,10 @@ test("cards show Verified and the fee program as coloured words, only when earne
   assert.match(src("src/lib/copy-en.ts"), /\n {4}badgeVerified: "Verified",/);
   assert.match(src("src/lib/copy-fr.ts"), /\n {4}badgeVerified: "Vérifié",/);
 });
+
+test("photos in rows of cards stay still unless someone taps a dot", () => {
+  const carousel = src("src/components/photo-carousel.tsx");
+  assert.match(carousel, /if \(still \|\| list\.length < 2 \|\| !onScreen\) return;/);
+  assert.match(carousel, /useOnScreen\(frame, list\.length > 1 && !still\)/);
+  assert.match(src("src/components/daycare-card.tsx"), /className="ke-card-photo"\s*still\s*\/>/);
+});

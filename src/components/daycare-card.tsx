@@ -407,6 +407,7 @@ export const DaycareCard = memo(function DaycareCard({
               claim={offerClaim}
               rounded="rounded-2xl"
               className="ke-card-photo"
+              still
             />
           </ListingAnchor>
           <CardPhotoBadges

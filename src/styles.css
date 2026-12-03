@@ -3190,7 +3190,8 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"] {
     display: none;
   }
   /* Every small card is the same height, so every row is the same height and the
