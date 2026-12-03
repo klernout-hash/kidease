@@ -45,9 +45,11 @@ test("phones and tablets follow the approved draft: chips with the category pict
   assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header \{\s*display: none;/);
   assert.match(block, /\.ke-home-chips \.ke-floating-category \{[^}]*flex-direction: row;[^}]*min-height: 44px;[^}]*border-radius: 999px;/);
   assert.match(block, /\[data-ke="explore-age-tiles"\],\s*\[data-ke="home-discovery-surface"\] \[data-ke="home-claim-strip"\]\[data-place="hero"\] \{\s*display: none !important;/);
-  // The bubble says "Continue", as drawn; the full sentence stays for screen readers.
+  // The bubble says "Continue", as drawn; the full sentence is the hover title. No aria-label:
+  // a label that differs from the visible word fails the accessibility check.
   assert.match(home, /<ResumeVisitCard quiet short \/>/);
-  assert.match(home, /data-ke="desk-continue"\s*aria-label=\{t\("resumeVisitPill"\)\}[\s\S]*?\{t\("homeContinue"\)\}/);
+  assert.match(home, /data-ke="desk-continue"\s*title=\{t\("resumeVisitPill"\)\}[\s\S]*?\{t\("homeContinue"\)\}/);
+  assert.doesNotMatch(home, /data-ke="desk-continue"\s*aria-label/);
   // One spot is "1 spot open", not "1 spots open".
   assert.match(src("src/components/daycare-card.tsx"), /vacancy\.spots === 1 \? t\("spotOne"\) : t\("spots"\)/);
   // The "Run a daycare?" line is still there for guests, below the rows.

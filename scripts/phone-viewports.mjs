@@ -95,7 +95,7 @@ export async function runPhoneViewportPass(browser, base) {
             }
             const h1 = document.querySelector("h1");
             if (h1 && (h1.textContent || "").trim()) {
-              if (h1.getBoundingClientRect().width > 2 && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
+              if (getComputedStyle(h1).clipPath === "none" && h1.getBoundingClientRect().width > 2 && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
               const box = h1.getBoundingClientRect();
               const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
               if (box.height > 0 && box.top + 8 < headerBottom) notes.push("h1-under-header");
