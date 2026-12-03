@@ -4,7 +4,7 @@
  * No @/ imports so Node tests can load this file.
  */
 
-import { suppressCount } from "../gov/k-anonymity.ts";
+import { releasedTotal, suppressCount } from "../gov/k-anonymity.ts";
 
 export const PROVINCE_CODES = ["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU"] as const;
 export type ProvinceCode = (typeof PROVINCE_CODES)[number];
@@ -859,13 +859,14 @@ export function coverageReport(input: { province: ProvinceCode; children: readon
 }
 
 export function anonymiseCoverage(input: { province: ProvinceCode; coveredCounts: readonly { goalId: string; children: number }[]; childCount: number }) {
+  const goals = input.coveredCounts.map((row) => ({
+    goalId: row.goalId,
+    children: suppressCount(row.children),
+  }));
   return {
     province: input.province,
-    childCount: suppressCount(input.childCount),
-    goals: input.coveredCounts.map((row) => ({
-      goalId: row.goalId,
-      children: suppressCount(row.children),
-    })),
+    childCount: releasedTotal(input.childCount, goals.map((goal) => ({ n: goal.children }))),
+    goals,
   };
 }
 
