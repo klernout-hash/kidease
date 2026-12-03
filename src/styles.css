@@ -3382,7 +3382,7 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     word-spacing: normal;
   }
   /* 24px side margins, as drawn. */
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
     padding-left: max(24px, env(safe-area-inset-left, 0px)) !important;
     padding-right: max(24px, env(safe-area-inset-right, 0px)) !important;
   }
@@ -3684,7 +3684,8 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-size: 14px !important;
     font-weight: 400;
     line-height: 18px;
-    -webkit-line-clamp: 1;
+    /* A long place or a French fact ("1 place disponible") wraps, as drawn, and is never cut mid-fact. */
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-facts"] {
@@ -3775,6 +3776,15 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
         top, five equal tabs, a 26px icon over an 11px label. The page you are on is navy. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] {
     padding: 0;
+  }
+  /* The flat bar is shorter than the old floating one, so pages leave exactly its height
+     at the bottom: 52px of tabs plus the safe area. The page scrolls right up to the hairline. */
+  html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell] {
+    padding-bottom: calc(52px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
+  }
+  /* Menu, sign-in and sign-up pages already end with 2.5rem of their own space. */
+  html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell][data-ke-compact] {
+    padding-bottom: calc(17px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
   }
   /* The same greys on every page, as drawn. Dark mode keeps its own. */
   html[data-desk="1"]:not([data-resolved-theme="dark"]) [data-ke="app-tab-bar"][data-bar] {
