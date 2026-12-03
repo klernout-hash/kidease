@@ -220,6 +220,10 @@ try {
   await waitHydrated(cta).catch(() => undefined);
   const ctaLabel = (await cta.innerText().catch(() => "")).trim();
   await cta.click().catch(() => undefined);
+  // The main button now sits at the very bottom right. Park the pointer so it is not left hovering
+  // a button of the sheet that opens over the same spot (a hovered button lifts by 1px, which
+  // reads as "not stable" to the next click).
+  await parent.mouse.move(2, 2).catch(() => undefined);
   const requestNote = `First visit question ${run}`;
   // Claimed, no tour times yet: the tour sheet offers Request info.
   const dialog = parent.locator("[role=dialog]").last();
@@ -275,6 +279,7 @@ try {
   const tourLabel = (await tourCta.innerText().catch(() => "")).trim();
   await waitHydrated(tourCta);
   await tourCta.click().catch(() => undefined);
+  await parent.mouse.move(2, 2).catch(() => undefined);
   const tourDialog = parent.locator("[role=dialog]").last();
   await tourDialog.waitFor({ timeout: 15000 }).catch(() => undefined);
   await parent
