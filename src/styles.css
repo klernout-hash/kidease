@@ -4969,7 +4969,9 @@ html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
 html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, summary) {
   word-spacing: normal;
 }
-html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+/* Words stay whole in English and French; other languages keep the app's automatic breaks for long words. */
+html[data-desk="1"]:is([lang^="en"], [lang^="fr"]) :is([data-ke="help-page"], [data-ke="claim-page"]) :is(h1, h2, h3, p, li, label, summary, span, b, input, textarea) {
+  -webkit-hyphens: manual;
   hyphens: manual;
 }
 html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wrap {
