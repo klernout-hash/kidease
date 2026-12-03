@@ -2208,7 +2208,7 @@ export const fr = {
       "Seul un service de police local ou la GRC (ou le Programme de vérification des casiers judiciaires de la Colombie-Britannique) peut délivrer une vérification du secteur vulnérable. Les entreprises privées et KidEase ne le peuvent pas.",
     reqMbTitle: "Ce qui varie selon la province",
     reqMbBody:
-      "Les documents requis suivent chaque province ou territoire. Une vérification du secteur vulnérable est le point de départ habituel. Certaines provinces exigent aussi d’autres vérifications de registre : par exemple le registre des mauvais traitements du Manitoba et les contacts antérieurs pour les rôles en milieu familial. Les autres provinces commencent par une exigence VSC provisoire sur KidEase.",
+      "Les documents requis suivent chaque province ou territoire. Une vérification du secteur vulnérable est le point de départ habituel. Certaines provinces exigent aussi d’autres vérifications de registre : par exemple le registre des mauvais traitements du Manitoba et les contacts antérieurs pour les rôles en milieu familial. Pour les autres provinces et territoires, KidEase commence par la vérification du secteur vulnérable et en ajoutera d’autres.",
     reqPrivacyBody:
       "Les dossiers de filtrage sont sensibles au sens de la LPRPDE. Ils restent à la garderie et à l’équipe KidEase. Les invités et les parents ne voient jamais le PDF, le nom de la personne, ni le nom d’une vérification individuelle sur une fiche.",
     listingsVerify: "Fiches et vérification",
@@ -2224,11 +2224,11 @@ export const fr = {
     verifyParentSafetyEmail:
       "Quand vous créez un compte avec un courriel et un mot de passe, KidEase envoie un lien pour confirmer cette boîte. Vous pouvez quand même vous connecter si le courriel tarde. Nous ne bloquons pas le compte tant que le lien n’est pas ouvert.",
     verifyParentSafetyRate:
-      "La connexion par courriel est limitée à 30 essais par minute. La création de compte par courriel est limitée à 15 essais par minute. La réinitialisation du mot de passe est limitée à 8 essais par minute. Les essais en trop sont mis en pause.",
+      "Les essais répétés de connexion, de création de compte et de réinitialisation du mot de passe sont limités. Les essais en trop sont mis en pause.",
     verifyParentSafetyBot:
-      "Quand les clés Cloudflare Turnstile sont réglées en production, la connexion, la création de compte et un avis parent demandent une vérification de sécurité avant l’envoi. Si ces clés manquent, cette vérification est désactivée.",
+      "La connexion, la création de compte et un avis parent demandent une vérification de sécurité avant l’envoi.",
     verifyParentSafetySpam:
-      "Quand le filtre de pourriel est activé, un nouveau compte et un avis en attente peuvent être notés et mis en file pour le personnel. Le filtre ne bloque pas le compte à lui seul. Il ne fait rien quand cet interrupteur est éteint.",
+      "Un nouveau compte et un avis en attente peuvent être notés et mis en file pour le personnel. Le filtre ne bloque pas le compte à lui seul.",
     verifyParentSafetyReviews:
       "Un parent peut écrire un avis seulement avec une inscription confirmée à ce centre. L’avis est enregistré en attente du personnel. Il n’est pas publié tout seul. KidEase signale un avis si l’auteur n’est pas inscrit, si le même réseau ou le même appareil envoie plusieurs avis en dix minutes, ou si le même texte est envoyé de nouveau.",
     verifyLicenceChecked:

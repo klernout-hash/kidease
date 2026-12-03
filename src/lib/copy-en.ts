@@ -2202,7 +2202,7 @@ export const en = {
       "Only a local police service or the RCMP (or British Columbia’s Criminal Records Review Program) can issue a Vulnerable Sector Check. Private companies and KidEase cannot.",
     reqMbTitle: "What varies by province",
     reqMbBody:
-      "Required documents follow each province or territory. A Vulnerable Sector Check is the common starting point. Some provinces also require extra registry checks: for example Manitoba’s Child Abuse Registry and Prior Contact for home-based roles. Other jurisdictions start with a VSC stub on KidEase and will expand.",
+      "Required documents follow each province or territory. A Vulnerable Sector Check is the common starting point. Some provinces also require extra registry checks: for example Manitoba’s Child Abuse Registry and Prior Contact for home-based roles. For other provinces and territories, KidEase starts with the Vulnerable Sector Check and will add more.",
     reqPrivacyBody:
       "Screening files are PIPEDA-sensitive. They stay with the daycare and the KidEase team. Guests and parents never see the PDF, the person’s name, or the name of an individual check on a listing.",
     listingsVerify: "Listings & verification",
@@ -2218,11 +2218,11 @@ export const en = {
     verifyParentSafetyEmail:
       "When you create an account with email and a password, KidEase emails a link to confirm that mailbox. You can still sign in if the email is slow. We do not lock the account until the link is opened.",
     verifyParentSafetyRate:
-      "Email sign-in is limited to 30 tries a minute. Email sign-up is limited to 15 tries a minute. Password reset is limited to 8 tries a minute. Extra tries are paused.",
+      "Repeated sign-in, sign-up and password reset attempts are limited. Extra tries are paused.",
     verifyParentSafetyBot:
-      "When Cloudflare Turnstile keys are set in production, sign-in, sign-up, and a parent review ask for a security check before the form is sent. If those keys are missing, that check is off.",
+      "Sign-in, sign-up, and a parent review ask for a security check before the form is sent.",
     verifyParentSafetySpam:
-      "When the spam filter is turned on, a new account and a waiting review can be scored and queued for staff. The filter does not block the account by itself. It does nothing when that switch is off.",
+      "A new account and a waiting review can be scored and queued for staff. The filter does not block the account by itself.",
     verifyParentSafetyReviews:
       "A parent can write a review only with a confirmed enrolment at that centre. The review is saved as waiting for staff. It is not published by itself. KidEase flags a review when the writer is not enrolled, when the same network or device sends several reviews within ten minutes, or when the same text is sent again.",
     verifyLicenceChecked:
