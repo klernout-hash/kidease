@@ -1,5 +1,6 @@
 import { readSessionTokenFromHeader, unsignedSessionToken } from "@/lib/auth/cookies";
 import { withTimeout } from "@/lib/timeout";
+import { visitorCountryRegion } from "@/lib/default-origin";
 import { applyFrCaDecision, frCaRedirectExtras, frCaRedirectInput } from "@/lib/fr-ca";
 import { frAuthQcEnabled } from "@/lib/features";
 import {
@@ -93,9 +94,11 @@ function pageUrl(request: Request, pathname: string, search: string): URL {
 async function computeHint(request: Request, url: URL, asDocument: boolean): Promise<VisitorLocaleHint> {
   const profile = await profileChoice(request);
   const search = `${url.search || ""}${url.hash || ""}`;
+  // The visitor's province, not the relaying server's (see visitorCountryRegion).
+  const place = visitorCountryRegion(request.headers);
   const shared = {
-    country: request.headers.get("x-vercel-ip-country"),
-    region: request.headers.get("x-vercel-ip-country-region"),
+    country: place.country,
+    region: place.region,
     cookie: readLocaleCookie(request.headers.get("cookie")),
     profileLocale: profile.profileLocale,
     profileChosen: profile.profileChosen,

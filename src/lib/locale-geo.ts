@@ -302,7 +302,7 @@ export function localeRedirectHeaders(target: string): Record<string, string> {
   return {
     Location: target,
     "Cache-Control": "private, no-store",
-    Vary: "Cookie, Accept-Language, x-vercel-ip-country, x-vercel-ip-country-region",
+    Vary: "Cookie, Accept-Language, x-vercel-ip-country, x-vercel-ip-country-region, cf-ipcountry, cf-region-code",
   };
 }
 
