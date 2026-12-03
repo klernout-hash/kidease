@@ -1,16 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Building2,
-  CalendarDays,
+  Calendar,
   ChevronRight,
-  CircleDollarSign,
   Mail,
   MessageCircle,
-  PlayCircle,
+  Play,
   Search,
   ShieldCheck,
   TriangleAlert,
   User,
+  Wallet,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -45,8 +45,8 @@ import { MARKETING_PAGE_SEO, pageSeoHead } from "@/lib/page-seo";
 
 const TOPIC_ICONS: Record<HelpTopicId, typeof Search> = {
   finding: Search,
-  tours: CalendarDays,
-  fees: CircleDollarSign,
+  tours: Calendar,
+  fees: Wallet,
   account: User,
   daycares: Building2,
   safety: ShieldCheck,
@@ -317,7 +317,7 @@ export function Help() {
                     onClick={() => requestReplay(tourKey)}
                   >
                     <span className="ke-nl-icon ke-nl-icon-lg" aria-hidden="true">
-                      <PlayCircle />
+                      <Play />
                     </span>
                     <span className="ke-nl-wide-text">
                       <b>{t("helpTourTitle")}</b>
