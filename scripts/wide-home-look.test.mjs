@@ -23,6 +23,7 @@ test("the wide look starts at 900px and sits before the clean-look rules", () =>
   assert.deepEqual(medias, [
     "@media (min-width: 900px) {",
     "@media (min-width: 1200px) {",
+    "@media (min-width: 900px) and (max-width: 1359px) {",
     "@media (min-width: 1700px) {",
     "@media (min-width: 900px) and (hover: none) {",
     "@media (min-width: 900px) and (max-width: 1023px) {",
@@ -69,10 +70,10 @@ test("the same sections as the phone: Continue card, promo cards, the search-bas
   assert.match(block, /\.ke-home-promo \{\s*display: flex;\s*flex: 0 0 380px;[^}]*border-radius: 24px;/);
   assert.match(block, /\.ke-home-based-on \{\s*display: block;\s*order: 1;/);
   assert.match(block, /\[data-ke="home-claim-strip-lower"\] \{\s*display: none;/);
-  // Wide cards: three and a peek, four from 1200px, five from 1700px.
-  assert.match(block, /\.ke-rail--wide \.ke-rail-card \{\s*--ke-card-w: calc\(\(100cqw - 3 \* var\(--ke-row-gap\)\) \/ 3\.25\);/);
+  // Wide cards: four across, five from 1200px, six from 1700px.
   assert.match(block, /\.ke-rail--wide \.ke-rail-card \{\s*--ke-card-w: calc\(\(100cqw - 3 \* var\(--ke-row-gap\)\) \/ 4\);/);
   assert.match(block, /\.ke-rail--wide \.ke-rail-card \{\s*--ke-card-w: calc\(\(100cqw - 4 \* var\(--ke-row-gap\)\) \/ 5\);/);
+  assert.match(block, /\.ke-rail--wide \.ke-rail-card \{\s*--ke-card-w: calc\(\(100cqw - 5 \* var\(--ke-row-gap\)\) \/ 6\);/);
 });
 
 test("section titles are 22px; round 36px controls; one arrow per row on touch", () => {

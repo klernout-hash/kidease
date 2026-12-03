@@ -4268,14 +4268,15 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     object-fit: contain;
   }
 
-  /* The search-based row, in wide cards: four across (three and a peek on a small laptop
-     or tablet). The "Run a daycare?" line is in the promo card. */
+  /* The search-based row, in wide cards, about one and a half times an ordinary card:
+     four across, five from 1200px, six from 1700px. The "Run a daycare?" line is in the
+     promo card. */
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-based-on {
     display: block;
     order: 1;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 3 * var(--ke-row-gap)) / 3.25);
+    --ke-card-w: calc((100cqw - 3 * var(--ke-row-gap)) / 4);
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
     display: none;
@@ -4283,7 +4284,24 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 }
 @media (min-width: 1200px) {
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 3 * var(--ke-row-gap)) / 4);
+    --ke-card-w: calc((100cqw - 4 * var(--ke-row-gap)) / 5);
+  }
+}
+/* A small laptop: the eight category chips are a little tighter so they fit on one line
+   from about 1280px. Narrower than that, the row scrolls sideways. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+    gap: 6px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    gap: 6px;
+    padding: 0 12px 0 8px;
+    font-size: 14px !important;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    font-size: 14px !important;
   }
 }
 @media (min-width: 1700px) {
@@ -4291,7 +4309,7 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     --ke-row-gap: 16px;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
-    --ke-card-w: calc((100cqw - 4 * var(--ke-row-gap)) / 5);
+    --ke-card-w: calc((100cqw - 5 * var(--ke-row-gap)) / 6);
   }
 }
 /* A touch screen at these widths (a large tablet): one round arrow per row, as on the
