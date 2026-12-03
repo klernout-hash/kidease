@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as InRouteImport } from './routes/in'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -30,8 +31,8 @@ import { Route as AdminGovFundingRouteImport } from './routes/admin-gov-funding'
 import { Route as AdminGovIncidentsRouteImport } from './routes/admin-gov-incidents'
 import { Route as AdminGovRatiosRouteImport } from './routes/admin-gov-ratios'
 import { Route as AdminGovScreeningRouteImport } from './routes/admin-gov-screening'
-import { Route as AdminListingSuppressionsRouteImport } from './routes/admin-listing-suppressions'
 import { Route as AdminQcHomeRouteImport } from './routes/admin-qc-home'
+import { Route as AdminListingSuppressionsRouteImport } from './routes/admin-listing-suppressions'
 import { Route as AdminRankingRouteImport } from './routes/admin-ranking'
 import { Route as AdminSpamRouteImport } from './routes/admin-spam'
 import { Route as AdminSupportRouteImport } from './routes/admin-support'
@@ -80,7 +81,6 @@ import { Route as GuidesRouteImport } from './routes/guides'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ImgRouteImport } from './routes/img'
-import { Route as InRouteImport } from './routes/in'
 import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as JobsRouteImport } from './routes/jobs'
@@ -106,7 +106,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SignupRouteImport } from './routes/signup'
-import { Route as StaffRouteImport } from './routes/staff'
 import { Route as StartADaycareRouteImport } from './routes/start-a-daycare'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
@@ -119,12 +118,13 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UseTheWebsiteRouteImport } from './routes/use-the-website'
 import { Route as VacancyIndexRouteImport } from './routes/vacancy-index'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as Verify2faRouteImport } from './routes/verify-2fa'
 import { Route as WaitlistRouteImport } from './routes/waitlist'
-import { Route as AdminDemoRouteImport } from './routes/admin.demo'
 import { Route as AdminFeaturesRouteImport } from './routes/admin.features'
 import { Route as AdminGovernmentRouteImport } from './routes/admin.government'
 import { Route as AdminOutboundRouteImport } from './routes/admin.outbound'
+import { Route as AdminDemoRouteImport } from './routes/admin.demo'
 import { Route as AdminDataRequestsRouteImport } from './routes/admin_.data-requests'
 import { Route as AdminEscalationsRouteImport } from './routes/admin_.escalations'
 import { Route as ApiAccountPurgeRouteImport } from './routes/api/account-purge'
@@ -152,6 +152,8 @@ import { Route as ApiTourHoldsRouteImport } from './routes/api/tour-holds'
 import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
 import { Route as BackgroundChecksCodeRouteImport } from './routes/background-checks.$code'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
+import { Route as InToursRouteImport } from './routes/in_.tours'
+import { Route as InCentresCentreIdRouteImport } from './routes/in_.centres.$centreId'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as CallConversationIdRouteImport } from './routes/call.$conversationId'
@@ -254,7 +256,6 @@ import { Route as GovSubsidyRouteImport } from './routes/gov_.subsidy'
 import { Route as GovVacanciesRouteImport } from './routes/gov_.vacancies'
 import { Route as GuidesCodeRouteImport } from './routes/guides.$code'
 import { Route as HelpArticlesRouteImport } from './routes/help.articles'
-import { Route as InToursRouteImport } from './routes/in_.tours'
 import { Route as InboxIdRouteImport } from './routes/inbox.$id'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as InvoicesIdRouteImport } from './routes/invoices.$id'
@@ -382,7 +383,6 @@ import { Route as FrProviderSubsidyRouteImport } from './routes/fr.provider_.sub
 import { Route as FrRCodeRouteImport } from './routes/fr.r.$code'
 import { Route as FrSupportCaseIdRouteImport } from './routes/fr.support_.$caseId'
 import { Route as FrWelcomeCodeRouteImport } from './routes/fr.welcome.$code'
-import { Route as InCentresCentreIdRouteImport } from './routes/in_.centres.$centreId'
 import { Route as PayBillBillIdRouteImport } from './routes/pay.bill.$billId'
 import { Route as ApiContractsIdPdfRouteImport } from './routes/api/contracts.$id.pdf'
 import { Route as ApiInvoicesIdPdfRouteImport } from './routes/api/invoices.$id.pdf'
@@ -401,6 +401,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InRoute = InRouteImport.update({
+  id: '/in',
+  path: '/in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccessibilityRoute = AccessibilityRouteImport.update({
@@ -498,15 +503,14 @@ const AdminGovScreeningRoute = AdminGovScreeningRouteImport.update({
   path: '/admin-gov-screening',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminListingSuppressionsRoute =
-  AdminListingSuppressionsRouteImport.update({
-    id: '/admin-listing-suppressions',
-    path: '/admin-listing-suppressions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AdminQcHomeRoute = AdminQcHomeRouteImport.update({
   id: '/admin-qc-home',
   path: '/admin-qc-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminListingSuppressionsRoute = AdminListingSuppressionsRouteImport.update({
+  id: '/admin-listing-suppressions',
+  path: '/admin-listing-suppressions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRankingRoute = AdminRankingRouteImport.update({
@@ -750,11 +754,6 @@ const ImgRoute = ImgRouteImport.update({
   path: '/img',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InRoute = InRouteImport.update({
-  id: '/in',
-  path: '/in',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const InboxRoute = InboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -880,11 +879,6 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffRoute = StaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StartADaycareRoute = StartADaycareRouteImport.update({
   id: '/start-a-daycare',
   path: '/start-a-daycare',
@@ -945,6 +939,11 @@ const VerifyRoute = VerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Verify2faRoute = Verify2faRouteImport.update({
   id: '/verify-2fa',
   path: '/verify-2fa',
@@ -954,11 +953,6 @@ const WaitlistRoute = WaitlistRouteImport.update({
   id: '/waitlist',
   path: '/waitlist',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminDemoRoute = AdminDemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
-  getParentRoute: () => AdminRoute,
 } as any)
 const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
   id: '/features',
@@ -973,6 +967,11 @@ const AdminGovernmentRoute = AdminGovernmentRouteImport.update({
 const AdminOutboundRoute = AdminOutboundRouteImport.update({
   id: '/outbound',
   path: '/outbound',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDemoRoute = AdminDemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminDataRequestsRoute = AdminDataRequestsRouteImport.update({
@@ -1108,6 +1107,16 @@ const BackgroundChecksCodeRoute = BackgroundChecksCodeRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog_/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InToursRoute = InToursRouteImport.update({
+  id: '/in_/tours',
+  path: '/in/tours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InCentresCentreIdRoute = InCentresCentreIdRouteImport.update({
+  id: '/in_/centres/$centreId',
+  path: '/in/centres/$centreId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookSlugRoute = BookSlugRouteImport.update({
@@ -1620,11 +1629,6 @@ const HelpArticlesRoute = HelpArticlesRouteImport.update({
   id: '/articles',
   path: '/articles',
   getParentRoute: () => HelpRoute,
-} as any)
-const InToursRoute = InToursRouteImport.update({
-  id: '/in_/tours',
-  path: '/in/tours',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const InboxIdRoute = InboxIdRouteImport.update({
   id: '/$id',
@@ -2265,11 +2269,6 @@ const FrWelcomeCodeRoute = FrWelcomeCodeRouteImport.update({
   path: '/welcome/$code',
   getParentRoute: () => FrRoute,
 } as any)
-const InCentresCentreIdRoute = InCentresCentreIdRouteImport.update({
-  id: '/in_/centres/$centreId',
-  path: '/in/centres/$centreId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PayBillBillIdRoute = PayBillBillIdRouteImport.update({
   id: '/bill/$billId',
   path: '/bill/$billId',
@@ -2319,6 +2318,7 @@ const ApiV1CentreLeadsIdNotesRoute = ApiV1CentreLeadsIdNotesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -2338,8 +2338,8 @@ export interface FileRoutesByFullPath {
   '/admin-gov-incidents': typeof AdminGovIncidentsRoute
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -2388,7 +2388,6 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/img': typeof ImgRoute
-  '/in': typeof InRoute
   '/inbox': typeof InboxRouteWithChildren
   '/invoices': typeof InvoicesRouteWithChildren
   '/jobs': typeof JobsRoute
@@ -2414,7 +2413,6 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
-  '/staff': typeof StaffRoute
   '/start-a-daycare': typeof StartADaycareRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
@@ -2427,12 +2425,13 @@ export interface FileRoutesByFullPath {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
-  '/admin/demo': typeof AdminDemoRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/government': typeof AdminGovernmentRoute
   '/admin/outbound': typeof AdminOutboundRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin/data-requests': typeof AdminDataRequestsRoute
   '/admin/escalations': typeof AdminEscalationsRoute
   '/api/account-purge': typeof ApiAccountPurgeRoute
@@ -2460,6 +2459,8 @@ export interface FileRoutesByFullPath {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/in/tours': typeof InToursRoute
+  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -2561,7 +2562,6 @@ export interface FileRoutesByFullPath {
   '/gov/vacancies': typeof GovVacanciesRoute
   '/guides/$code': typeof GuidesCodeRoute
   '/help/articles': typeof HelpArticlesRoute
-  '/in/tours': typeof InToursRoute
   '/inbox/$id': typeof InboxIdRoute
   '/invite/$token': typeof InviteTokenRoute
   '/invoices/$id': typeof InvoicesIdRoute
@@ -2690,7 +2690,6 @@ export interface FileRoutesByFullPath {
   '/fr/r/$code': typeof FrRCodeRoute
   '/fr/support/$caseId': typeof FrSupportCaseIdRoute
   '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/pay/bill/$billId': typeof PayBillBillIdRoute
   '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
@@ -2704,6 +2703,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -2723,8 +2723,8 @@ export interface FileRoutesByTo {
   '/admin-gov-incidents': typeof AdminGovIncidentsRoute
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -2772,7 +2772,6 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/img': typeof ImgRoute
-  '/in': typeof InRoute
   '/inbox': typeof InboxRouteWithChildren
   '/invoices': typeof InvoicesRouteWithChildren
   '/jobs': typeof JobsRoute
@@ -2797,7 +2796,6 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
-  '/staff': typeof StaffRoute
   '/start-a-daycare': typeof StartADaycareRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
@@ -2810,12 +2808,13 @@ export interface FileRoutesByTo {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
-  '/admin/demo': typeof AdminDemoRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/government': typeof AdminGovernmentRoute
   '/admin/outbound': typeof AdminOutboundRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin/data-requests': typeof AdminDataRequestsRoute
   '/admin/escalations': typeof AdminEscalationsRoute
   '/api/account-purge': typeof ApiAccountPurgeRoute
@@ -2843,6 +2842,8 @@ export interface FileRoutesByTo {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/in/tours': typeof InToursRoute
+  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -2944,7 +2945,6 @@ export interface FileRoutesByTo {
   '/gov/vacancies': typeof GovVacanciesRoute
   '/guides/$code': typeof GuidesCodeRoute
   '/help/articles': typeof HelpArticlesRoute
-  '/in/tours': typeof InToursRoute
   '/inbox/$id': typeof InboxIdRoute
   '/invite/$token': typeof InviteTokenRoute
   '/invoices/$id': typeof InvoicesIdRoute
@@ -3073,7 +3073,6 @@ export interface FileRoutesByTo {
   '/fr/r/$code': typeof FrRCodeRoute
   '/fr/support/$caseId': typeof FrSupportCaseIdRoute
   '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/in/centres/$centreId': typeof InCentresCentreIdRoute
   '/pay/bill/$billId': typeof PayBillBillIdRoute
   '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
@@ -3088,6 +3087,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
@@ -3107,8 +3107,8 @@ export interface FileRoutesById {
   '/admin-gov-incidents': typeof AdminGovIncidentsRoute
   '/admin-gov-ratios': typeof AdminGovRatiosRoute
   '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-qc-home': typeof AdminQcHomeRoute
+  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
   '/admin-ranking': typeof AdminRankingRoute
   '/admin-spam': typeof AdminSpamRoute
   '/admin-support': typeof AdminSupportRoute
@@ -3157,7 +3157,6 @@ export interface FileRoutesById {
   '/help': typeof HelpRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/img': typeof ImgRoute
-  '/in': typeof InRoute
   '/inbox': typeof InboxRouteWithChildren
   '/invoices': typeof InvoicesRouteWithChildren
   '/jobs': typeof JobsRoute
@@ -3183,7 +3182,6 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
-  '/staff': typeof StaffRoute
   '/start-a-daycare': typeof StartADaycareRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
@@ -3196,12 +3194,13 @@ export interface FileRoutesById {
   '/use-the-website': typeof UseTheWebsiteRoute
   '/vacancy-index': typeof VacancyIndexRoute
   '/verify': typeof VerifyRoute
+  '/staff': typeof StaffRoute
   '/verify-2fa': typeof Verify2faRoute
   '/waitlist': typeof WaitlistRoute
-  '/admin/demo': typeof AdminDemoRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/government': typeof AdminGovernmentRoute
   '/admin/outbound': typeof AdminOutboundRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin_/data-requests': typeof AdminDataRequestsRoute
   '/admin_/escalations': typeof AdminEscalationsRoute
   '/api/account-purge': typeof ApiAccountPurgeRoute
@@ -3229,6 +3228,8 @@ export interface FileRoutesById {
   '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/background-checks/$code': typeof BackgroundChecksCodeRoute
   '/blog_/$slug': typeof BlogSlugRoute
+  '/in_/tours': typeof InToursRoute
+  '/in_/centres/$centreId': typeof InCentresCentreIdRoute
   '/book/$slug': typeof BookSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/call/$conversationId': typeof CallConversationIdRoute
@@ -3330,7 +3331,6 @@ export interface FileRoutesById {
   '/gov_/vacancies': typeof GovVacanciesRoute
   '/guides/$code': typeof GuidesCodeRoute
   '/help/articles': typeof HelpArticlesRoute
-  '/in_/tours': typeof InToursRoute
   '/inbox/$id': typeof InboxIdRoute
   '/invite/$token': typeof InviteTokenRoute
   '/invoices/$id': typeof InvoicesIdRoute
@@ -3459,7 +3459,6 @@ export interface FileRoutesById {
   '/fr/r/$code': typeof FrRCodeRoute
   '/fr/support_/$caseId': typeof FrSupportCaseIdRoute
   '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/in_/centres/$centreId': typeof InCentresCentreIdRoute
   '/pay/bill/$billId': typeof PayBillBillIdRoute
   '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
@@ -3475,6 +3474,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -3494,8 +3494,8 @@ export interface FileRouteTypes {
     | '/admin-gov-incidents'
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
-    | '/admin-listing-suppressions'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -3544,7 +3544,6 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/img'
-    | '/in'
     | '/inbox'
     | '/invoices'
     | '/jobs'
@@ -3570,7 +3569,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/signup'
-    | '/staff'
     | '/start-a-daycare'
     | '/status'
     | '/support'
@@ -3583,12 +3581,13 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
-    | '/admin/demo'
     | '/admin/features'
     | '/admin/government'
     | '/admin/outbound'
+    | '/admin/demo'
     | '/admin/data-requests'
     | '/admin/escalations'
     | '/api/account-purge'
@@ -3616,6 +3615,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog/$slug'
+    | '/in/tours'
+    | '/in/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -3717,7 +3718,6 @@ export interface FileRouteTypes {
     | '/gov/vacancies'
     | '/guides/$code'
     | '/help/articles'
-    | '/in/tours'
     | '/inbox/$id'
     | '/invite/$token'
     | '/invoices/$id'
@@ -3846,7 +3846,6 @@ export interface FileRouteTypes {
     | '/fr/r/$code'
     | '/fr/support/$caseId'
     | '/fr/welcome/$code'
-    | '/in/centres/$centreId'
     | '/pay/bill/$billId'
     | '/api/contracts/$id/pdf'
     | '/api/invoices/$id/pdf'
@@ -3860,6 +3859,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -3879,8 +3879,8 @@ export interface FileRouteTypes {
     | '/admin-gov-incidents'
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
-    | '/admin-listing-suppressions'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -3928,7 +3928,6 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/img'
-    | '/in'
     | '/inbox'
     | '/invoices'
     | '/jobs'
@@ -3953,7 +3952,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/signup'
-    | '/staff'
     | '/start-a-daycare'
     | '/status'
     | '/support'
@@ -3966,12 +3964,13 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
-    | '/admin/demo'
     | '/admin/features'
     | '/admin/government'
     | '/admin/outbound'
+    | '/admin/demo'
     | '/admin/data-requests'
     | '/admin/escalations'
     | '/api/account-purge'
@@ -3999,6 +3998,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog/$slug'
+    | '/in/tours'
+    | '/in/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -4100,7 +4101,6 @@ export interface FileRouteTypes {
     | '/gov/vacancies'
     | '/guides/$code'
     | '/help/articles'
-    | '/in/tours'
     | '/inbox/$id'
     | '/invite/$token'
     | '/invoices/$id'
@@ -4229,7 +4229,6 @@ export interface FileRouteTypes {
     | '/fr/r/$code'
     | '/fr/support/$caseId'
     | '/fr/welcome/$code'
-    | '/in/centres/$centreId'
     | '/pay/bill/$billId'
     | '/api/contracts/$id/pdf'
     | '/api/invoices/$id/pdf'
@@ -4243,6 +4242,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/in'
     | '/accessibility'
     | '/account'
     | '/admin'
@@ -4262,8 +4262,8 @@ export interface FileRouteTypes {
     | '/admin-gov-incidents'
     | '/admin-gov-ratios'
     | '/admin-gov-screening'
-    | '/admin-listing-suppressions'
     | '/admin-qc-home'
+    | '/admin-listing-suppressions'
     | '/admin-ranking'
     | '/admin-spam'
     | '/admin-support'
@@ -4312,7 +4312,6 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/img'
-    | '/in'
     | '/inbox'
     | '/invoices'
     | '/jobs'
@@ -4338,7 +4337,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/signup'
-    | '/staff'
     | '/start-a-daycare'
     | '/status'
     | '/support'
@@ -4351,12 +4349,13 @@ export interface FileRouteTypes {
     | '/use-the-website'
     | '/vacancy-index'
     | '/verify'
+    | '/staff'
     | '/verify-2fa'
     | '/waitlist'
-    | '/admin/demo'
     | '/admin/features'
     | '/admin/government'
     | '/admin/outbound'
+    | '/admin/demo'
     | '/admin_/data-requests'
     | '/admin_/escalations'
     | '/api/account-purge'
@@ -4384,6 +4383,8 @@ export interface FileRouteTypes {
     | '/api/unsubscribe'
     | '/background-checks/$code'
     | '/blog_/$slug'
+    | '/in_/tours'
+    | '/in_/centres/$centreId'
     | '/book/$slug'
     | '/c/$slug'
     | '/call/$conversationId'
@@ -4485,7 +4486,6 @@ export interface FileRouteTypes {
     | '/gov_/vacancies'
     | '/guides/$code'
     | '/help/articles'
-    | '/in_/tours'
     | '/inbox/$id'
     | '/invite/$token'
     | '/invoices/$id'
@@ -4614,7 +4614,6 @@ export interface FileRouteTypes {
     | '/fr/r/$code'
     | '/fr/support_/$caseId'
     | '/fr/welcome/$code'
-    | '/in_/centres/$centreId'
     | '/pay/bill/$billId'
     | '/api/contracts/$id/pdf'
     | '/api/invoices/$id/pdf'
@@ -4629,6 +4628,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  InRoute: typeof InRoute
   AccessibilityRoute: typeof AccessibilityRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -4648,8 +4648,8 @@ export interface RootRouteChildren {
   AdminGovIncidentsRoute: typeof AdminGovIncidentsRoute
   AdminGovRatiosRoute: typeof AdminGovRatiosRoute
   AdminGovScreeningRoute: typeof AdminGovScreeningRoute
-  AdminListingSuppressionsRoute: typeof AdminListingSuppressionsRoute
   AdminQcHomeRoute: typeof AdminQcHomeRoute
+  AdminListingSuppressionsRoute: typeof AdminListingSuppressionsRoute
   AdminRankingRoute: typeof AdminRankingRoute
   AdminSpamRoute: typeof AdminSpamRoute
   AdminSupportRoute: typeof AdminSupportRoute
@@ -4698,7 +4698,6 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
   ImgRoute: typeof ImgRoute
-  InRoute: typeof InRoute
   InboxRoute: typeof InboxRouteWithChildren
   InvoicesRoute: typeof InvoicesRouteWithChildren
   JobsRoute: typeof JobsRoute
@@ -4724,7 +4723,6 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
-  StaffRoute: typeof StaffRoute
   StartADaycareRoute: typeof StartADaycareRoute
   StatusRoute: typeof StatusRoute
   SupportRoute: typeof SupportRoute
@@ -4737,6 +4735,7 @@ export interface RootRouteChildren {
   UseTheWebsiteRoute: typeof UseTheWebsiteRoute
   VacancyIndexRoute: typeof VacancyIndexRoute
   VerifyRoute: typeof VerifyRoute
+  StaffRoute: typeof StaffRoute
   Verify2faRoute: typeof Verify2faRoute
   WaitlistRoute: typeof WaitlistRoute
   AdminDataRequestsRoute: typeof AdminDataRequestsRoute
@@ -4765,6 +4764,8 @@ export interface RootRouteChildren {
   ApiTourHoldsRoute: typeof ApiTourHoldsRoute
   ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  InToursRoute: typeof InToursRoute
+  InCentresCentreIdRoute: typeof InCentresCentreIdRoute
   BookSlugRoute: typeof BookSlugRoute
   CSlugRoute: typeof CSlugRoute
   CallConversationIdRoute: typeof CallConversationIdRoute
@@ -4799,7 +4800,6 @@ export interface RootRouteChildren {
   GovSettingsRoute: typeof GovSettingsRoute
   GovSubsidyRoute: typeof GovSubsidyRoute
   GovVacanciesRoute: typeof GovVacanciesRoute
-  InToursRoute: typeof InToursRoute
   InviteTokenRoute: typeof InviteTokenRoute
   JobsPostRoute: typeof JobsPostRoute
   ListingSlugRoute: typeof ListingSlugRoute
@@ -4868,7 +4868,6 @@ export interface RootRouteChildren {
   DaycareCityAgeRoute: typeof DaycareCityAgeRoute
   DaycareCityCityRoute: typeof DaycareCityCityRoute
   DaycaresCityAgeRoute: typeof DaycaresCityAgeRoute
-  InCentresCentreIdRoute: typeof InCentresCentreIdRoute
   ApiContractsIdPdfRoute: typeof ApiContractsIdPdfRoute
   ApiInvoicesIdPdfRoute: typeof ApiInvoicesIdPdfRoute
   ApiV1CentreLeadsRoute: typeof ApiV1CentreLeadsRouteWithChildren
@@ -4888,6 +4887,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in': {
+      id: '/in'
+      path: '/in'
+      fullPath: '/in'
+      preLoaderRoute: typeof InRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accessibility': {
@@ -5023,18 +5029,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGovScreeningRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin-listing-suppressions': {
-      id: '/admin-listing-suppressions'
-      path: '/admin-listing-suppressions'
-      fullPath: '/admin-listing-suppressions'
-      preLoaderRoute: typeof AdminListingSuppressionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin-qc-home': {
       id: '/admin-qc-home'
       path: '/admin-qc-home'
       fullPath: '/admin-qc-home'
       preLoaderRoute: typeof AdminQcHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-listing-suppressions': {
+      id: '/admin-listing-suppressions'
+      path: '/admin-listing-suppressions'
+      fullPath: '/admin-listing-suppressions'
+      preLoaderRoute: typeof AdminListingSuppressionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-ranking': {
@@ -5373,13 +5379,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImgRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/in': {
-      id: '/in'
-      path: '/in'
-      fullPath: '/in'
-      preLoaderRoute: typeof InRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/inbox': {
       id: '/inbox'
       path: '/inbox'
@@ -5555,13 +5554,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/staff': {
-      id: '/staff'
-      path: '/staff'
-      fullPath: '/staff'
-      preLoaderRoute: typeof StaffRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/start-a-daycare': {
       id: '/start-a-daycare'
       path: '/start-a-daycare'
@@ -5646,6 +5638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-2fa': {
       id: '/verify-2fa'
       path: '/verify-2fa'
@@ -5659,13 +5658,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/waitlist'
       preLoaderRoute: typeof WaitlistRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin/demo': {
-      id: '/admin/demo'
-      path: '/demo'
-      fullPath: '/admin/demo'
-      preLoaderRoute: typeof AdminDemoRouteImport
-      parentRoute: typeof AdminRoute
     }
     '/admin/features': {
       id: '/admin/features'
@@ -5686,6 +5678,13 @@ declare module '@tanstack/react-router' {
       path: '/outbound'
       fullPath: '/admin/outbound'
       preLoaderRoute: typeof AdminOutboundRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/demo': {
+      id: '/admin/demo'
+      path: '/demo'
+      fullPath: '/admin/demo'
+      preLoaderRoute: typeof AdminDemoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin_/data-requests': {
@@ -5875,6 +5874,20 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in_/tours': {
+      id: '/in_/tours'
+      path: '/in/tours'
+      fullPath: '/in/tours'
+      preLoaderRoute: typeof InToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/in_/centres/$centreId': {
+      id: '/in_/centres/$centreId'
+      path: '/in/centres/$centreId'
+      fullPath: '/in/centres/$centreId'
+      preLoaderRoute: typeof InCentresCentreIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book/$slug': {
@@ -6590,13 +6603,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/help/articles'
       preLoaderRoute: typeof HelpArticlesRouteImport
       parentRoute: typeof HelpRoute
-    }
-    '/in_/tours': {
-      id: '/in_/tours'
-      path: '/in/tours'
-      fullPath: '/in/tours'
-      preLoaderRoute: typeof InToursRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/inbox/$id': {
       id: '/inbox/$id'
@@ -7487,13 +7493,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrWelcomeCodeRouteImport
       parentRoute: typeof FrRoute
     }
-    '/in_/centres/$centreId': {
-      id: '/in_/centres/$centreId'
-      path: '/in/centres/$centreId'
-      fullPath: '/in/centres/$centreId'
-      preLoaderRoute: typeof InCentresCentreIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pay/bill/$billId': {
       id: '/pay/bill/$billId'
       path: '/bill/$billId'
@@ -7561,17 +7560,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
-  AdminDemoRoute: typeof AdminDemoRoute
   AdminFeaturesRoute: typeof AdminFeaturesRoute
   AdminGovernmentRoute: typeof AdminGovernmentRoute
   AdminOutboundRoute: typeof AdminOutboundRoute
+  AdminDemoRoute: typeof AdminDemoRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminDemoRoute: AdminDemoRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
   AdminGovernmentRoute: AdminGovernmentRoute,
   AdminOutboundRoute: AdminOutboundRoute,
+  AdminDemoRoute: AdminDemoRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -8033,6 +8032,7 @@ const ApiV1CentreLeadsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  InRoute: InRoute,
   AccessibilityRoute: AccessibilityRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -8052,8 +8052,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminGovIncidentsRoute: AdminGovIncidentsRoute,
   AdminGovRatiosRoute: AdminGovRatiosRoute,
   AdminGovScreeningRoute: AdminGovScreeningRoute,
-  AdminListingSuppressionsRoute: AdminListingSuppressionsRoute,
   AdminQcHomeRoute: AdminQcHomeRoute,
+  AdminListingSuppressionsRoute: AdminListingSuppressionsRoute,
   AdminRankingRoute: AdminRankingRoute,
   AdminSpamRoute: AdminSpamRoute,
   AdminSupportRoute: AdminSupportRoute,
@@ -8102,7 +8102,6 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
   ImgRoute: ImgRoute,
-  InRoute: InRoute,
   InboxRoute: InboxRouteWithChildren,
   InvoicesRoute: InvoicesRouteWithChildren,
   JobsRoute: JobsRoute,
@@ -8128,7 +8127,6 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
-  StaffRoute: StaffRoute,
   StartADaycareRoute: StartADaycareRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
@@ -8141,6 +8139,7 @@ const rootRouteChildren: RootRouteChildren = {
   UseTheWebsiteRoute: UseTheWebsiteRoute,
   VacancyIndexRoute: VacancyIndexRoute,
   VerifyRoute: VerifyRoute,
+  StaffRoute: StaffRoute,
   Verify2faRoute: Verify2faRoute,
   WaitlistRoute: WaitlistRoute,
   AdminDataRequestsRoute: AdminDataRequestsRoute,
@@ -8169,6 +8168,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTourHoldsRoute: ApiTourHoldsRoute,
   ApiUnsubscribeRoute: ApiUnsubscribeRoute,
   BlogSlugRoute: BlogSlugRoute,
+  InToursRoute: InToursRoute,
+  InCentresCentreIdRoute: InCentresCentreIdRoute,
   BookSlugRoute: BookSlugRoute,
   CSlugRoute: CSlugRoute,
   CallConversationIdRoute: CallConversationIdRoute,
@@ -8203,7 +8204,6 @@ const rootRouteChildren: RootRouteChildren = {
   GovSettingsRoute: GovSettingsRoute,
   GovSubsidyRoute: GovSubsidyRoute,
   GovVacanciesRoute: GovVacanciesRoute,
-  InToursRoute: InToursRoute,
   InviteTokenRoute: InviteTokenRoute,
   JobsPostRoute: JobsPostRoute,
   ListingSlugRoute: ListingSlugRoute,
@@ -8272,7 +8272,6 @@ const rootRouteChildren: RootRouteChildren = {
   DaycareCityAgeRoute: DaycareCityAgeRoute,
   DaycareCityCityRoute: DaycareCityCityRoute,
   DaycaresCityAgeRoute: DaycaresCityAgeRoute,
-  InCentresCentreIdRoute: InCentresCentreIdRoute,
   ApiContractsIdPdfRoute: ApiContractsIdPdfRoute,
   ApiInvoicesIdPdfRoute: ApiInvoicesIdPdfRoute,
   ApiV1CentreLeadsRoute: ApiV1CentreLeadsRouteWithChildren,
