@@ -1213,6 +1213,8 @@ async function runRoleFixture(page, base) {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
+    // Explore look (3 Dec 2026): the quick filters live inside the Filters sheet.
+    await page.locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible').first().click({ timeout: timeoutMs });
     const liveChip = page.locator('[data-ke="live-on-kidease"]').first();
     await liveChip.waitFor({ state: "visible", timeout: timeoutMs });
     await liveChip.click();
