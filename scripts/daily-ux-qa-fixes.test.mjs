@@ -48,7 +48,11 @@ test("q=Winnipeg geocodes locally and does not match an Edmonton origin", () => 
   assert.match(search, /searchQueryFromUnknown\(location\.search\)/);
   assert.match(src("src/components/native-boot.tsx"), /urlHasGeocodableSearchQuery/);
   // A typed postal code keeps its own label ("R3C 0A1"), not the FSA city.
-  assert.match(src("src/lib/search-origin.ts"), /setOrigin\(\{ \.\.\.local, \.\.\.\(postal \? \{ label: postal \} : \{\}\), explicit: true \}, "manual"\)/);
+  // A typed place is the parent's pick ("manual"); a guess the page wrote into its own address
+  // stays a guess (use-my-location, 3 Dec 2026).
+  const boot = src("src/lib/search-origin.ts");
+  assert.match(boot, /setOrigin\(\{ \.\.\.local, \.\.\.\(postal \? \{ label: postal \} : \{\}\), explicit \}, source\)/);
+  assert.match(boot, /const source = opts\?\.guess \?\? "manual";/);
 });
 
 test("Edmonton search keeps the map circle off a Manitoba device pin", () => {
