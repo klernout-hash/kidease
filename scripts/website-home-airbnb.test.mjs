@@ -69,11 +69,15 @@ test("a visitor's website header has no row of links; signed-in accounts keep th
   assert.match(bar, /data-bar=\{storeTabs \? "store" : kind\}/);
 });
 
-test("Messages never shows before sign-in", () => {
+test("Tours and Messages never show before sign-in", () => {
   const guest = bar.slice(bar.indexOf('{kind === "guest" && !storeTabs ? ('), bar.indexOf("export function tabInitials"));
-  assert.deepEqual([...guest.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]), ["explore", "saved", "bookings", "profile"]);
-  assert.doesNotMatch(guest, /t\("messages"\)|\/inbox/);
-  assert.match(block("ke-flat-tabs"), /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+  assert.deepEqual([...guest.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]), ["explore", "saved", "profile"]);
+  assert.doesNotMatch(guest, /t\("messages"\)|\/inbox|t\("navTours"\)|tab=tours/);
+  assert.match(bar, /kind === "guest" && !storeTabs\s*\? "grid-cols-3"/);
+  assert.match(block("ke-flat-tabs"), /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  // A signed-in parent keeps five.
+  const parent = bar.slice(bar.indexOf('{kind === "parent" && !storeTabs ? ('), bar.indexOf('{kind === "guest" && !storeTabs ? ('));
+  assert.deepEqual([...parent.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 5), ["explore", "saved", "bookings", "messages", "me"]);
 });
 
 test("the search stays with you: a small pill appears only while the real bar is out of view", () => {

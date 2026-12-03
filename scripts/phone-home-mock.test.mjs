@@ -131,12 +131,12 @@ test("section titles are 22px with a round arrow", () => {
   assert.match(block, /\.ke-see-all,[^{]*\.ke-listing-rail-arrow \{\s*width: 44px;[^}]*radial-gradient\(circle at center, #f7f7f7 0 18px, transparent 18\.5px\);/);
 });
 
-test("flat tabs on phones: a visitor has Explore, Saved, Tours, Profile; a parent has five", () => {
+test("flat tabs on phones: a visitor has Explore, Saved, Profile; a parent has five", () => {
   const bar = src("src/components/app-tab-bar.tsx");
   const guest = bar.slice(bar.indexOf('{kind === "guest" && !storeTabs ? ('));
-  const order = [...guest.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 4);
-  // Messages never shows before sign-in (Kyle, 3 Dec 2026).
-  assert.deepEqual(order, ["explore", "saved", "bookings", "profile"]);
+  const order = [...guest.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 3);
+  // Tours and Messages never show before sign-in (Kyle, 3 Dec 2026).
+  assert.deepEqual(order, ["explore", "saved", "profile"]);
   const parent = bar.slice(bar.indexOf('{kind === "parent" && !storeTabs ? ('), bar.indexOf('{kind === "guest" && !storeTabs ? ('));
   assert.deepEqual([...parent.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 5), ["explore", "saved", "bookings", "messages", "me"]);
   const block = phoneBlock();
@@ -151,7 +151,7 @@ test("flat tabs on phones: a visitor has Explore, Saved, Tours, Profile; a paren
   assert.match(block, /\.ke-floating-category span \{\s*color: inherit;\s*font-size: 15px !important;/);
   // Wider screens keep what they had: four guest tabs, "Me", the round speech bubble.
   assert.match(block, /\n\[data-ke="app-tab-bar"\] \[data-ke="app-tab"\]\[data-phone-only\] \{\s*display: none !important;/);
-  assert.match(tabs, /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+  assert.match(tabs, /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(tabs, /\[data-ke="tab-label-wide"\] \{\s*display: none;/);
   assert.match(bar, /data-phone-only=\{phoneOnly \? "" : undefined\}/);
   // Pages leave exactly the bar's height at the bottom, so nothing hides under it and no blank band sits above it.
