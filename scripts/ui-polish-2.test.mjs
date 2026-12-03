@@ -45,7 +45,9 @@ test("/staff opens the staff desk", () => {
 
 test("For daycares shows in one place per width, and store checks follow it", () => {
   const css = read("src/styles.css");
-  assert.match(css, /:has\(\[data-ke="app-tab-bar"\] \[data-nav="for-daycares"\]\) header \[data-ke="list-your-daycare"\] \{\s*display: none !important;/);
+  // Guests' tabs are Explore, Saved, Messages, Profile; phones and tablets reach For daycares under Profile.
+  assert.match(css, /@media \(max-width: 899px\) \{\s*html\[data-desk="1"\] header \[data-ke="list-your-daycare"\] \{\s*display: none !important;/);
+  assert.doesNotMatch(read("src/components/app-tab-bar.tsx"), /marker="for-daycares"/);
   const viewports = read("scripts/store-viewports.mjs");
   assert.match(viewports, /\[data-ke='app-tab-bar'\] \[data-nav='for-daycares'\]/);
   // The hover and touch checks still run on the one visible control.

@@ -5707,10 +5707,13 @@ html[data-desk="1"] [data-ke="today-room-bars"] > div {
     height: 16px;
   }
 }
-/* "For daycares" shows in one place per width: the guest tab bar carries it on
-   every desk width, so the header copy hides when that tab is on screen. */
-html[data-desk="1"]:has([data-ke="app-tab-bar"] [data-nav="for-daycares"]) header [data-ke="list-your-daycare"] {
-  display: none !important;
+/* "For daycares" shows in one place per width. Guests' bottom tabs are Explore, Saved,
+   Messages and Profile (approved draft), so on phones and tablets it lives under Profile
+   and in the "Run a daycare?" line on the home page; laptops keep the header link. */
+@media (max-width: 899px) {
+  html[data-desk="1"] header [data-ke="list-your-daycare"] {
+    display: none !important;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   html[data-desk="1"] [data-ke="app-tab"]:not([aria-current="page"]):hover {
