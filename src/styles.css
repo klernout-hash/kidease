@@ -4521,6 +4521,29 @@ html {
   object-fit: contain;
   object-position: center;
 }
+/* Google's badge file carries its own empty margin (646 x 250 with the black badge
+   inset 41px all round in English and Arabic, and 29px top and bottom in the other
+   languages), so at the same height it looked smaller than the Amazon and AppGallery
+   badges beside it. The footer shows only the black badge, at the same size as theirs. */
+[data-ke="footer-store-play"] .ke-footer-store-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 646 / 192;
+}
+[data-ke="footer-store-play"] .ke-footer-store-art img {
+  position: absolute;
+  top: calc(-29 / 192 * 100%);
+  left: 0;
+  height: calc(250 / 192 * 100%);
+}
+[data-ke="footer-store-play"] .ke-footer-store-art:has(img[src$="play-en.png"], img[src$="play-ar.png"]) {
+  aspect-ratio: 564 / 168;
+}
+[data-ke="footer-store-play"] .ke-footer-store-art img:is([src$="play-en.png"], [src$="play-ar.png"]) {
+  top: calc(-41 / 168 * 100%);
+  left: calc(-41 / 564 * 100%);
+  height: calc(250 / 168 * 100%);
+}
 
 /*
   Light cards that ignore the theme token. In dark mode their text follows
