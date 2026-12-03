@@ -110,7 +110,9 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.doesNotMatch(search, /ke-explore-filter-strip relative z-10/);
   const stripStart = search.indexOf('className="ke-explore-filter-strip');
   const stripBlock = search.slice(stripStart, search.indexOf("PioneerFilterRail", stripStart));
-  assert.match(stripBlock, /ExploreFilterBar/);
+  // Explore look (3 Dec 2026): the strip draws the Filters part of the one filter bar.
+  assert.match(stripBlock, /renderFilterBar\(/);
+  assert.match(search.slice(search.indexOf("const renderFilterBar")), /^const renderFilterBar[^\n]*\n\s*<ExploreFilterBar/);
   assert.doesNotMatch(stripBlock, /CommuteDetourBar/);
   assert.match(search, /<CommuteDetourBar/);
   assert.doesNotMatch(css, /\.ke-explore-filter-strip \{[^}]*position:\s*(sticky|fixed)/);
