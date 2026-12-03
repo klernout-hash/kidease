@@ -699,9 +699,7 @@ export function Listing() {
   const tourReady = Boolean(live || claimed);
   const primaryLabel = tourReady ? t("requestTour") : t("requestInfo");
   const primaryAction = tourReady ? onTour : onInfo;
-  const nextStepLead = tourReady
-    ? locale === "fr" ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
-    : locale === "fr" ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
+  const nextStepLead = listingNextStepLead(tourReady, locale);
 
   // What is open and what it costs, said once on the action card and once on the phone's bottom bar.
   // Only a fresh, confirmed vacancy makes a status line; only a posted fee or a fee program makes a fee line.
@@ -964,9 +962,7 @@ export function Listing() {
             data-ke="listing-backlink"
           >
             <ChevronLeft className="size-[18px]" aria-hidden />
-            {cityHub
-              ? locale === "fr" ? `Garderies à ${cityHubCityName(cityHub, "fr")}` : `Daycare in ${cityHubCityName(cityHub, "en")}`
-              : t("backToExplore")}
+            {cityHub ? listingCityBackLabel(cityHub, locale) : t("backToExplore")}
           </Link>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1" data-ke="listing-name">
@@ -1012,7 +1008,7 @@ export function Listing() {
           </p>
           {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
             <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
-              {locale === "fr" ? "Permis" : "Licensed"} · {d.province}
+              {listingLicensedWord(locale)} · {d.province}
             </p>
           ) : null}
           <ListingCategoryChips listing={d} />
@@ -1063,7 +1059,7 @@ export function Listing() {
               primary={parentActions ? { label: primaryLabel, onClick: primaryAction, tour: tourReady } : null}
               onMessage={parentActions && tourReady ? onMessage : null}
               waitlistHref={parentActions && tourReady ? "#listing-availability-details" : null}
-              secondary={parentActions ? { label: tourReady ? t("requestInfo") : locale === "fr" ? "Demander une visite" : "Ask about a visit", onClick: tourReady ? onInfo : onTour } : null}
+              secondary={parentActions ? { label: tourReady ? t("requestInfo") : listingAskVisitLabel(locale), onClick: tourReady ? onInfo : onTour } : null}
               call={callHref ? { href: callHref, onClick: trackCall } : null}
               website={siteHref ? { href: siteHref, onClick: trackWebsite } : null}
               onDirections={() => void openDirections(d.lat, d.lng, name, directionsPlace)}
@@ -1677,6 +1673,22 @@ function PriceRow({ label, value, extra }: { label: string; value: string; extra
   );
 }
 
+/** Wording the loaded page and its first paint share, so the two can never say different things. */
+function listingNextStepLead(tourReady: boolean, locale: string): string {
+  return tourReady
+    ? locale === "fr" ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
+    : locale === "fr" ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
+}
+function listingAskVisitLabel(locale: string): string {
+  return locale === "fr" ? "Demander une visite" : "Ask about a visit";
+}
+function listingLicensedWord(locale: string): string {
+  return locale === "fr" ? "Permis" : "Licensed";
+}
+function listingCityBackLabel(cityHub: NonNullable<ReturnType<typeof cityHubDefForPlace>>, locale: string): string {
+  return locale === "fr" ? `Garderies à ${cityHubCityName(cityHub, "fr")}` : `Daycare in ${cityHubCityName(cityHub, "en")}`;
+}
+
 const LISTING_BAR_CLASS = `ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]:not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]`;
 
 /**
@@ -1739,9 +1751,7 @@ function ListingFirstPaint({
   const offerClaim = chrome.role !== "government" && showPublicClaimPrompt(d);
   const tourReady = joined === true;
   const primaryLabel = tourReady ? t("requestTour") : t("requestInfo");
-  const nextStepLead = tourReady
-    ? fr ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
-    : fr ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
+  const nextStepLead = listingNextStepLead(tourReady, locale);
   const vacancy = honestVacancy(d);
   const vacancyNote = vacancyLine(d, t, locale);
   const actionStatus =
@@ -1809,9 +1819,7 @@ function ListingFirstPaint({
               data-ke="listing-backlink"
             >
               <ChevronLeft className="size-[18px]" aria-hidden />
-              {cityHub
-                ? fr ? `Garderies à ${cityHubCityName(cityHub, "fr")}` : `Daycare in ${cityHubCityName(cityHub, "en")}`
-                : t("backToExplore")}
+              {cityHub ? listingCityBackLabel(cityHub, locale) : t("backToExplore")}
             </Link>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1" data-ke="listing-name">
@@ -1833,7 +1841,7 @@ function ListingFirstPaint({
             </p>
             {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
               <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
-                {fr ? "Permis" : "Licensed"} · {d.province}
+                {listingLicensedWord(locale)} · {d.province}
               </p>
             ) : null}
             <ListingCategoryChips listing={d} />
@@ -1872,7 +1880,7 @@ function ListingFirstPaint({
                   primary={parentActions ? { label: primaryLabel, onClick: ask(tourReady ? "tour" : "info"), tour: tourReady } : null}
                   onMessage={parentActions && tourReady ? onMessage : null}
                   waitlistHref={parentActions && tourReady ? "#listing-availability-details" : null}
-                  secondary={parentActions ? { label: tourReady ? t("requestInfo") : fr ? "Demander une visite" : "Ask about a visit", onClick: ask(tourReady ? "info" : "tour") } : null}
+                  secondary={parentActions ? { label: tourReady ? t("requestInfo") : listingAskVisitLabel(locale), onClick: ask(tourReady ? "info" : "tour") } : null}
                   call={callHref ? { href: callHref, onClick: noop } : null}
                   website={siteHref ? { href: siteHref, onClick: noop } : null}
                   onDirections={() => void openDirections(d.lat, d.lng, name, directionsPlace)}
