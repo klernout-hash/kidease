@@ -1,0 +1,732 @@
+{
+  "name": "help-claim",
+  "finishedAt": "2026-12-03T15:40:04.918Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "help",
+      "path": "/help",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/help/834-light.jpg",
+      "loadMs": 4383,
+      "ttcMs": 4633,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 798,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1809,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help",
+      "path": "/help",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/help/390-light.jpg",
+      "loadMs": 4481,
+      "ttcMs": 4683,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 798,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2048,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help",
+      "path": "/help",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/help/1512-light.jpg",
+      "loadMs": 4710,
+      "ttcMs": 4756,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 798,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1688,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help-fr",
+      "path": "/fr/help",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/help-fr/390-light.jpg",
+      "loadMs": 4291,
+      "ttcMs": 4313,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/help",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explorer",
+        "Favoris",
+        "Visites",
+        "Messagerie",
+        "Profil"
+      ],
+      "mainTextLength": 972,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2149,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help-topic",
+      "path": "/help",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/help-topic/390-light.jpg",
+      "loadMs": 4440,
+      "ttcMs": 4474,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 1129,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2576,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help-topic",
+      "path": "/help",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/help-topic/1512-light.jpg",
+      "loadMs": 4684,
+      "ttcMs": 4988,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 1129,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2151,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help-search",
+      "path": "/help",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/help-search/390-light.jpg",
+      "loadMs": 3493,
+      "ttcMs": 3548,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 785,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1879,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim",
+      "path": "/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/claim/390-light.jpg",
+      "loadMs": 4050,
+      "ttcMs": 4161,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 863,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1886,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "help-message",
+      "path": "/help",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/help-message/390-light.jpg",
+      "loadMs": 3673,
+      "ttcMs": 3714,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/help",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 1317,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2909,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim",
+      "path": "/claim",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/claim/834-light.jpg",
+      "loadMs": 3820,
+      "ttcMs": 3887,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 863,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1675,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim",
+      "path": "/claim",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/claim/1512-light.jpg",
+      "loadMs": 4144,
+      "ttcMs": 4187,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 863,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1487,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim-fr",
+      "path": "/fr/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/claim-fr/390-light.jpg",
+      "loadMs": 3500,
+      "ttcMs": 3515,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explorer",
+        "Favoris",
+        "Visites",
+        "Messagerie",
+        "Profil"
+      ],
+      "mainTextLength": 1092,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2056,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim-search",
+      "path": "/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/claim-search/390-light.jpg",
+      "loadMs": 3588,
+      "ttcMs": 3623,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 2123,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim-search",
+      "path": "/claim",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/claim-search/1512-light.jpg",
+      "loadMs": 3405,
+      "ttcMs": 3611,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 1,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 889,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1623,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim-no-match",
+      "path": "/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/claim-no-match/390-light.jpg",
+      "loadMs": 3885,
+      "ttcMs": 3910,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 1,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 892,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2023,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "claim-daycare",
+      "path": "/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/claim-daycare/390-light.jpg",
+      "loadMs": 6453,
+      "ttcMs": 6486,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 863,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1888,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "claim-hand",
+      "path": "/claim",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/claim-hand/390-light.jpg",
+      "loadMs": 6645,
+      "ttcMs": 6670,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/claim",
+      "stepErrors": [],
+      "problems": [],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 1243,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 2791,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
