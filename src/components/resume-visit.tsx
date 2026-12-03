@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { readResumePath } from "@/lib/retention";
 import { readRecentSearches } from "@/lib/recent-searches";
-import { KIDEASE_CARD_PHOTOS } from "@/lib/home-phone";
+import { readMobileSearches } from "@/lib/mobile-search-v2";
+import { KIDEASE_CARD_PHOTOS, continueSearchLine, lastSearchOnDevice, type LastSearch } from "@/lib/home-phone";
+import type { CopyKey } from "@/lib/copy";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
@@ -48,17 +50,27 @@ export function ResumeVisitCard({ className, quiet = false, short = false }: { c
  * title is the last place searched on this device, when there is one. Nothing is invented:
  * the device does not store the age or start date of a past search, so they are not shown.
  */
+/** The age-group words the site already uses. */
+const AGE_WORD: Record<string, CopyKey> = {
+  infant: "infant",
+  toddler: "toddler",
+  preschool: "preschool",
+  "school-age": "schoolAge",
+};
+
 export function HomeContinueCard() {
-  const { t } = useCopy();
+  const { t, locale } = useCopy();
   const [href, setHref] = useState<string | null>(null);
-  const [place, setPlace] = useState("");
+  const [search, setSearch] = useState<LastSearch | null>(null);
 
   useEffect(() => {
     setHref(readResumePath());
-    setPlace(readRecentSearches()[0]?.label ?? "");
+    setSearch(lastSearchOnDevice(readMobileSearches()[0], readRecentSearches()[0]));
   }, []);
 
   if (!href) return null;
+  // The place, then the ages and the start month this device remembers. Nothing is guessed.
+  const place = continueSearchLine(search, (search?.ages ?? []).map((band) => (AGE_WORD[band] ? t(AGE_WORD[band]) : "")), locale);
 
   return (
     <a href={href} data-ke="home-continue" className="ke-home-continue">

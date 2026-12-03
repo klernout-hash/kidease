@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { KIDEASE_CARD_PHOTOS, basedOnSearchCity, cardPlaceLine, cityOfLabel } from "../src/lib/home-phone.ts";
+import { KIDEASE_CARD_PHOTOS, basedOnSearchCity, cardPlaceLine, cityOfLabel, continueSearchLine, lastSearchOnDevice, monthYearLabel } from "../src/lib/home-phone.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = (rel) => readFileSync(join(root, rel), "utf8");
@@ -39,6 +39,29 @@ test("the place line is the neighbourhood and city when a neighbourhood is known
   assert.equal(KIDEASE_CARD_PHOTOS.length, 2);
 });
 
+test("the Continue card says only what this device remembers about the last search", () => {
+  const counts = { infant: 1, toddler: 0, preschool: 0, "school-age": 0 };
+  const sheet = { where: "Winnipeg, MB", from: "2027-01-04", counts, at: "2026-12-03T02:00:00.000Z" };
+  const last = lastSearchOnDevice(sheet, { label: "Brandon, MB", at: "2026-12-01T00:00:00.000Z" });
+  assert.deepEqual(last, { where: "Winnipeg, MB", ages: ["infant"], from: "2027-01-04" });
+  assert.equal(continueSearchLine(last, ["Infant"], "en"), "Winnipeg · Infant · Jan 2027");
+  assert.equal(monthYearLabel("2027-01-04", "en"), "Jan 2027");
+  assert.equal(monthYearLabel("", "en"), "");
+  assert.equal(monthYearLabel("soon", "en"), "");
+  // The newer of the two wins; a place alone shows the place alone.
+  const recent = lastSearchOnDevice(sheet, { label: "Brandon, MB", at: "2026-12-03T03:00:00.000Z" });
+  assert.deepEqual(recent, { where: "Brandon, MB", ages: [], from: "" });
+  assert.equal(continueSearchLine(recent, [], "en"), "Brandon");
+  assert.equal(continueSearchLine(lastSearchOnDevice({ ...sheet, from: "", counts: { ...counts, infant: 0 } }, null), [], "fr"), "Winnipeg");
+  assert.equal(lastSearchOnDevice(null, null), null);
+  assert.equal(continueSearchLine(null, [], "en"), "");
+  // A postal code is shown as typed.
+  assert.equal(continueSearchLine({ where: "R3G 0N4", ages: [], from: "" }, [], "en"), "R3G 0N4");
+  const card = src("src/components/resume-visit.tsx");
+  assert.match(card, /lastSearchOnDevice\(readMobileSearches\(\)\[0\], readRecentSearches\(\)\[0\]\)/);
+  assert.match(src("src/routes/index.tsx"), /lastSearchOnDevice\(readMobileSearches\(\)\[0\], readRecentSearches\(\)\[0\]\)\?\.where/);
+});
+
 test("everything in the phone layout stays under 900px", () => {
   const block = phoneBlock();
   const medias = block.match(/@media [^{]+\{/g) ?? [];
@@ -64,7 +87,7 @@ test("the Continue card and the promo cards replace the blue bubble on phones", 
   assert.match(home, /data-ke="home-promos"[\s\S]*?data-ke="home-promo-claim"[\s\S]*?<SmartMatchEntry promo \/>/);
   const resume = src("src/components/resume-visit.tsx");
   // Only when there is something to go back to, and only facts this device has.
-  assert.match(resume, /if \(!href\) return null;\s*return \(\s*<a href=\{href\} data-ke="home-continue"/);
+  assert.match(resume, /if \(!href\) return null;[\s\S]{0,400}?return \(\s*<a href=\{href\} data-ke="home-continue"/);
   assert.match(resume, /\{place \? <span className="ke-home-continue-place">\{place\} ›<\/span> : null\}/);
   assert.match(block, /\.ke-home-continue \{\s*display: flex;[^}]*border-radius: 24px;/);
   assert.match(block, /\.ke-home-promo \{\s*display: flex;\s*flex: 0 0 min\(85vw, 332px\);[^}]*border-radius: 24px;/);
@@ -107,6 +130,16 @@ test("five flat tabs on phones: Explore, Saved, Tours, Messages, Profile", () =>
   assert.match(block, /\[data-ke="app-tab-bar"\]\[data-bar\] > div \{[^}]*border-top: 1px solid var\(--color-border\);\s*border-radius: 0;\s*background: var\(--color-surface\);/);
   assert.match(block, /\[data-ke="app-tab"\]\[aria-current="page"\] \{\s*color: var\(--color-primary\);/);
   assert.match(block, /\[data-ke="tab-dot"\] \{[^}]*background: #e11d48;/);
+  // The label and the chip text take their own colour, not the desk kit's caption grey.
+  assert.match(block, /\[data-ke="app-tab"\] > span:last-child \{\s*color: inherit;\s*font-size: 11px !important;/);
+  assert.match(block, /\.ke-floating-category span \{\s*color: inherit;\s*font-size: 15px !important;/);
+  // Wider screens keep what they had: four guest tabs, "Me", the round speech bubble.
+  assert.match(block, /\n\[data-ke="app-tab-bar"\] \[data-ke="app-tab"\]\[data-phone-only\] \{\s*display: none !important;/);
+  assert.match(block, /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/);
+  assert.match(block, /\[data-ke="tab-label-wide"\] \{\s*display: none;/);
+  assert.match(bar, /data-phone-only=\{phoneOnly \? "" : undefined\}/);
+  // The bar never sits inside the home indicator area.
+  assert.match(block, /padding: 9px 6px max\(8px, var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\);/);
 });
 
 test("the new labels exist in all ten languages", () => {

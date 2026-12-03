@@ -821,12 +821,12 @@ async function runRoleFixture(page, base) {
         parentBar.indexOf("Saved") > parentBar.indexOf("Explore") &&
         parentBar.indexOf("Tours") > parentBar.indexOf("Saved") &&
         parentBar.indexOf("Messages") > parentBar.indexOf("Tours") &&
-        parentBar.lastIndexOf("Profile") > parentBar.indexOf("Messages") &&
+        /Messages[\s\S]*\b(Me|Profile)\b/.test(parentBar) &&
         /\bSaved\b/.test(parentBar) &&
         /\bTours\b/.test(parentBar) &&
         /\bMessages\b/.test(parentBar) &&
-        // The last tab reads "Profile" (approved mock-up, 3 Dec 2026).
-        /\bProfile\b/.test(parentBar) &&
+        // The last tab reads "Profile" under 900px (approved mock-up, 3 Dec 2026) and "Me" on wider screens.
+        /\b(Me|Profile)\b/.test(parentBar) &&
         !/\bUpgrade\b/.test(parentBar) &&
         !/\bMy plan\b/.test(parentBar) &&
         !/\bSubscription\b/.test(parentBar) &&
@@ -867,7 +867,7 @@ async function runRoleFixture(page, base) {
         /\bSaved\b/.test(parentTabs) &&
         /\bTours\b/.test(parentTabs) &&
         /\bMessages\b/.test(parentTabs) &&
-        /\bProfile\b/.test(parentTabs) &&
+        /\b(Me|Profile)\b/.test(parentTabs) &&
         !/Find care/i.test(parentTabs) &&
         !/My shortlist/i.test(parentTabs),
       { note: parentTabs.slice(0, 200) },
@@ -876,7 +876,7 @@ async function runRoleFixture(page, base) {
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
     const phoneMenuButton = page.locator(HEADER_MENU_SELECTOR);
     const oldHeaderMenu = await phoneMenuButton.isVisible().catch(() => false);
-    const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^Profile$|^Profil$/ }).isVisible().catch(() => false);
+    const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^(Me|Moi|Profile|Profil)$/ }).isVisible().catch(() => false);
     const tabPinned = await page.locator("[data-ke='app-tab-bar']").evaluate((bar) => {
       const box = bar.getBoundingClientRect();
       return box.height > 40 && box.bottom >= window.innerHeight - 8;

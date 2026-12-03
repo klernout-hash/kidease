@@ -51,7 +51,8 @@ import { compactSearchRadius } from "@/lib/search-radius";
 import { HomeContinueCard, ResumeVisitCard } from "@/components/resume-visit";
 import { ListingRail } from "@/components/listing-rail";
 import { readRecentSearches } from "@/lib/recent-searches";
-import { basedOnSearchCity } from "@/lib/home-phone";
+import { readMobileSearches } from "@/lib/mobile-search-v2";
+import { basedOnSearchCity, lastSearchOnDevice } from "@/lib/home-phone";
 import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { featuredHomeAgreement, homeLiveStrip } from "@/lib/home-live-strip";
 import type { DaycareCard as Card } from "@/lib/types";
@@ -262,7 +263,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   // The last place searched on this device, read after mount so the first HTML stays the same.
   const [lastSearch, setLastSearch] = useState("");
   useEffect(() => {
-    setLastSearch(readRecentSearches()[0]?.label ?? "");
+    setLastSearch(lastSearchOnDevice(readMobileSearches()[0], readRecentSearches()[0])?.where ?? "");
   }, []);
   const basedOnCity = basedOnSearchCity(lastSearch, spotsOrigin.label);
 

@@ -3348,6 +3348,10 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 [data-ke="home-discovery-surface"] .ke-home-based-on {
   display: none;
 }
+/* A tab that exists on phones only (the guest Tours tab). */
+[data-ke="app-tab-bar"] [data-ke="app-tab"][data-phone-only] {
+  display: none !important;
+}
 @media (max-width: 899px) {
   /* White page, near-black text and the phone's own font, on the home page only for now.
      The tokens are set on the page so the tabs and the search sheet match. */
@@ -3360,6 +3364,9 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     --color-subtle: #6a6a6a;
     --color-border: #dddddd;
     --desk-bg: #ffffff;
+    --desk-ink: #222222;
+    --desk-muted: #6a6a6a;
+    --desk-line: #dddddd;
   }
   html[data-desk="1"]:has([data-ke="home-discovery-surface"]) {
     --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -3450,8 +3457,10 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-weight: 500;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    color: inherit;
     font-size: 15px !important;
     font-weight: 500;
+    line-height: 1;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
@@ -3764,11 +3773,17 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] {
     padding: 0;
   }
+  /* The same greys on every page, as drawn. Dark mode keeps its own. */
+  html[data-desk="1"]:not([data-resolved-theme="dark"]) [data-ke="app-tab-bar"][data-bar] {
+    --color-surface: #ffffff;
+    --color-muted: #6a6a6a;
+    --color-border: #e6e6e6;
+  }
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] > div {
     height: auto;
     min-height: 0;
     gap: 0;
-    padding: 9px 6px calc(8px + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding: 9px 6px max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
     border-top: 1px solid var(--color-border);
     border-radius: 0;
     background: var(--color-surface);
@@ -3795,9 +3810,37 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     height: 26px;
   }
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"] > span:last-child {
+    color: inherit;
     font-size: 11px !important;
     font-weight: 400;
     line-height: 13px;
+  }
+  /* Guests get the same five tabs as parents; Tours sends them to sign in. */
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar="guest"] > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"][data-phone-only] {
+    display: flex !important;
+  }
+  /* A word or an icon that is different on phones (Profile for Me, the square speech bubble). */
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="tab-label-wide"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="tab-label-phone"] {
+    display: inline;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="tab-icon-phone"] {
+    display: block;
+    width: 26px;
+    height: 26px;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="tab-icon-phone"] > svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+  }
+  html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"] > span:first-child:has(> [data-ke="tab-icon-phone"]) > svg {
+    display: none;
   }
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"][aria-current="page"] {
     color: var(--color-primary);

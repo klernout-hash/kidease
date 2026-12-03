@@ -32,14 +32,14 @@ test("app tab bar uses one tab set per desk, including on Menu", () => {
     assert.match(bar, new RegExp(`t\\("${key}"\\)`));
   }
   // Guests: Explore, Saved, Tours, Messages, Profile (approved mock-up, 3 Dec 2026). Sign in, For daycares and Help live under Profile.
-  assert.match(bar, /search=\{\{ next: "\/parent\?tab=tours" \}\}\s*label=\{t\("navTours"\)\}\s*icon=\{Calendar\}\s*marker="bookings"\s*active=\{false\}/);
+  // The guest Tours tab is drawn under 900px only; wider screens keep the four tabs.
+  assert.match(bar, /search=\{\{ next: "\/parent\?tab=tours" \}\}\s*label=\{t\("navTours"\)\}\s*icon=\{Calendar\}\s*marker="bookings"\s*phoneOnly\s*active=\{false\}/);
   assert.match(bar, /marker="messages"\s*active=\{false\}[\s\S]*?label=\{t\("profile"\)\}\s*icon=\{User\}\s*marker="profile"/);
-  // Signed-in parents: the last tab reads Profile and shows their initials on phones; Messages gets a dot when unread.
-  assert.match(bar, /label=\{t\("profile"\)\} icon=\{User\} marker="me" badge=\{notificationBadge\} initials=\{initials\}/);
-  assert.match(bar, /marker="messages"\s*dot=\{messageDot\}/);
+  // Signed-in parents: under 900px the last tab reads Profile and shows their initials; Messages gets a dot when unread.
+  assert.match(bar, /label=\{t\("navMe"\)\} phoneLabel=\{t\("profile"\)\} icon=\{User\} marker="me" badge=\{notificationBadge\} initials=\{initials\}/);
+  assert.match(bar, /icon=\{MessageCircle\}\s*phoneIcon=\{MessageSquare\}\s*marker="messages"\s*dot=\{messageDot\}/);
   assert.doesNotMatch(bar, /marker="(for-daycares|help|sign-in)"/);
-  // Five guest tabs again, so guests use the five-column grid.
-  assert.doesNotMatch(bar, /staffDesk \|\| kind === "guest"/);
+  assert.match(bar, /storeTabs \|\| staffDesk \|\| kind === "guest"\s*\? "grid-cols-4"/);
   assert.match(bar, /search=\{\{ tab: "queue" \}\}/);
   assert.match(bar, /search=\{\{ tab: "queue", stat: "waiting" \}\}/);
   assert.match(bar, /search=\{\{ tab: "daycares" \}\}/);
