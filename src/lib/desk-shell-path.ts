@@ -47,9 +47,10 @@ export function isDeskShellPath(pathname: string | null | undefined): boolean {
  * Public pages that end with the website footer (link columns, app badges, legal links)
  * in a laptop or desktop browser. The home page became a desk page at every width on
  * 30 Nov 2026 and lost its footer; Kyle asked for it back on 3 Dec. Signed-in desks,
- * sign-in pages and the full-height search and map page never have it.
+ * sign-in pages, and the pages that fill the screen and scroll inside it (search with
+ * its map, a listing with its request bar) never have it.
  */
-const WEBSITE_FOOTER_PREFIXES = ["/help", "/claim", "/for-daycares", "/daycare"] as const;
+const WEBSITE_FOOTER_PREFIXES = ["/help", "/claim", "/for-daycares"] as const;
 
 export function isWebsiteFooterPath(pathname: string | null | undefined): boolean {
   const bare = bareDeskPath(pathname || "/");

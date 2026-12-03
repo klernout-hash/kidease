@@ -8096,8 +8096,8 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
    browser with a mouse, 1024px and wider, the home page ends again with: how KidEase
    works (the video and three steps), the sign-up chooser, why families trust KidEase,
    what people say, and the last call to sign up; then the footer with its link columns,
-   app badges and legal links. The footer is also back on Help, Claim, For daycares and
-   listing pages (isWebsiteFooterPath). Phones, tablets and the store apps are unchanged:
+   app badges and legal links. The footer is also back on Help, Claim and For daycares
+   (isWebsiteFooterPath). Phones, tablets and the store apps are unchanged:
    they show none of this. Drawn in the approved look: white page, system font, 22px
    section titles, white cards with 24px corners and the soft shadow. */
 [data-ke="home-web-bottom"] {
@@ -8146,21 +8146,37 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] blockquote footer {
     font-size: 15px !important;
     line-height: 1.5;
+    /* No words broken across lines ("re-quest"). */
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
-  /* One card style: white, 24px corners, a hairline and the soft shadow. */
+  /* One card style: white, 24px corners, a hairline and the soft shadow.
+     !important: the desk kit sets its own corners and shadow on every card that way. */
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
-    border-radius: 24px;
-    box-shadow: 0 0 0 1px #eeeeee, 0 2px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 24px !important;
+    box-shadow: 0 0 0 1px #eeeeee, 0 2px 12px rgba(0, 0, 0, 0.08) !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-resolved-theme="dark"] [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
-    box-shadow: 0 0 0 1px var(--color-border);
+    box-shadow: 0 0 0 1px var(--color-border) !important;
+  }
+  /* The daycare card in the sign-up chooser stays navy with white text (the desk kit
+     paints every card white). */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary {
+    background: var(--color-primary) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary :is(h3, h4) {
+    color: var(--color-primary-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary p {
+    color: color-mix(in srgb, var(--color-primary-fg) 85%, transparent);
   }
   /* The sign-up chooser is two cards side by side, not a card inside a card. */
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div.rounded-xl {
     padding: 0;
-    border-radius: 0;
+    border-radius: 0 !important;
     background: transparent;
-    box-shadow: none;
+    box-shadow: none !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll h2 {
     text-align: center;
@@ -8195,6 +8211,13 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
     --color-border: #ebebeb;
     background: #ffffff;
     color: #222222;
+  }
+  /* The footer is the end of the page: no blank band for a bottom bar under it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has(> .ke-site-footer[data-web-footer])::after {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-content"]:has(> [data-ke="page"] > .ke-site-footer[data-web-footer]) {
+    padding-bottom: 0;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] > .ke-gutter {
     padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
@@ -8245,6 +8268,12 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
 }
 .ke-search-follow[data-under-header] {
   padding-top: 8px;
+}
+/* Two classes, so the desk rule that widens word gaps on every button does not reach it. */
+.ke-search-follow .ke-search-follow-pill,
+.ke-search-follow .ke-search-follow-pill span {
+  letter-spacing: normal;
+  word-spacing: normal;
 }
 .ke-search-follow-pill {
   display: flex;

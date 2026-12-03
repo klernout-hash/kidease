@@ -44,11 +44,11 @@ test("the website's lower half sits after the rows, once, and shows on the websi
 });
 
 test("the footer is back on the public website pages and nowhere else", () => {
-  for (const path of ["/", "/fr", "/help", "/fr/help", "/claim", "/for-daycares", "/daycare/sample-centre", "/fr/daycare/sample-centre"]) {
+  for (const path of ["/", "/fr", "/help", "/fr/help", "/claim", "/fr/claim", "/for-daycares"]) {
     assert.equal(isWebsiteFooterPath(path), true, path);
     assert.equal(isDeskShellPath(path), true, path);
   }
-  for (const path of ["/parent", "/provider", "/admin", "/gov", "/support", "/inbox", "/menu", "/account", "/search", "/login", "/signup", "/saved", "/notifications", "/helpful"]) {
+  for (const path of ["/parent", "/provider", "/admin", "/gov", "/support", "/inbox", "/menu", "/account", "/search", "/daycare/sample-centre", "/login", "/signup", "/saved", "/notifications", "/helpful"]) {
     assert.equal(isWebsiteFooterPath(path), false, path);
   }
   assert.match(src("src/components/site-footer.tsx"), /<footer className="ke-site-footer mt-auto" data-web-footer=\{webFooter \? "" : undefined\}>/);
