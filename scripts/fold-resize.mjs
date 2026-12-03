@@ -385,7 +385,13 @@ export async function runDuoPass(browser, base) {
         }
         const inner = isInner(pose) && !pose.web;
         if (inner && bare === "/search") {
-          await page.waitForSelector("[data-ke='search-split-map']", { state: "attached", timeout: 10000 }).catch(() => undefined);
+          // Map on request (Kyle, 3 Dec 2026): the Map pill opens the split view. Tap it
+          // (again after hydration if needed), then check the crease lands in the gap.
+          for (let attempt = 0; attempt < 6; attempt += 1) {
+            if (await page.locator("[data-ke='search-split-map']").count()) break;
+            await page.locator("[data-ke='explore-map-toggle']").first().click({ timeout: 4000 }).catch(() => undefined);
+            await page.waitForSelector("[data-ke='search-split-map']", { state: "attached", timeout: 3000 }).catch(() => undefined);
+          }
         }
         await page.waitForTimeout(250);
         const m = await measureDuo(page, pose.safe);
