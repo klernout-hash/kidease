@@ -252,7 +252,7 @@ test("actual name mapper restores claimed vacancy proof before list/count/map pr
     applyLocalRegistryTrust: (row) => row, applyMasterCareType: (row) => row,
     isPlatformLive: (_id, isClaimed) => isClaimed, isAdminOnlyListing: () => false,
     hasLicenceEvidence: (row) => Boolean(row.licenseNumber), resolveListingTourTimezone: () => "America/Vancouver",
-    cardSortKm: geo.haversineKm, cityPinForStrayListing, catchmentMatch: proximity.catchmentMatch, listingThumb: photos.listingThumb,
+    cardSortKm: geo.haversineKm, cityPinForStrayListing, catchmentMatch: proximity.catchmentMatch, listingThumb: photos.listingThumb, ownerUploadedPhotos: photos.ownerUploadedPhotos,
     filterByDaycareName: explore.filterByDaycareName,
     require: (name) => {
       assert.equal(name, "@/lib/server/catalog-neon");
@@ -328,7 +328,7 @@ function claimedPipelineHarness(sourceRows, claimedRows) {
     overlayQuality: async (items) => items, overlayParentRank: async (items) => items,
     overlayFeaturedCity: async (items) => items, sponsoredPinsFirst: () => false,
     rankingV2Enabled: () => false, withProvincial: async (items) => items,
-    listingThumb: photos.listingThumb, filterByDaycareName: explore.filterByDaycareName,
+    listingThumb: photos.listingThumb, ownerUploadedPhotos: photos.ownerUploadedPhotos, filterByDaycareName: explore.filterByDaycareName,
     stampPaidPlacement: async (items) => items,
     require: (name) => {
       assert.equal(name, "@/lib/server/catalog-neon");

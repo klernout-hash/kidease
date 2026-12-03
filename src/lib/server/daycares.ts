@@ -63,7 +63,7 @@ import { hasLicenceEvidence } from "@/lib/approve-live";
 import { isPlatformLive } from "@/lib/live";
 import { defaultTrustFields, isClaimVerified, normalizeLicenseStatus, normalizeMatchState } from "@/lib/trust";
 import { applyLocalRegistryTrust } from "@/lib/server/license-match";
-import { listingThumb } from "@/lib/photo";
+import { listingThumb, ownerUploadedPhotos } from "@/lib/photo";
 import { uniqueById } from "@/lib/utils";
 import { LOADER_SETTLE_MS, withTimeoutFallback } from "@/lib/timeout";
 import { pageFromSearch, sliceSearchPage } from "@/lib/search-page";
@@ -438,7 +438,8 @@ function slimCard(card: DaycareCard): DaycareCard {
     phone: null,
     hoursFr: "",
     contactEmail: null,
-    photos: [listingThumb(card.photos)],
+    // The centre's own first photo when it has uploaded one; cards show a KidEase picture otherwise.
+    photos: [ownerUploadedPhotos(card.photos)[0] ?? listingThumb(card.photos)],
   };
 }
 

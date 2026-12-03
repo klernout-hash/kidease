@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
 import { catalogueBuildingOnDisk, isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
-import { healMediaUrl, isFailedPhotoUrl, isStockListingPhoto, liveBuildingPhoto } from "@/lib/listing-photo";
+import { KIDEASE_LISTING_PHOTOS, healMediaUrl, isFailedPhotoUrl, isOwnerUploadedPhoto, isStockListingPhoto, kidEaseListingPhoto, ownerUploadedPhotos } from "@/lib/listing-photo";
 import { R2_PUBLIC_MEDIA_ORIGIN } from "@/lib/photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { cn } from "@/lib/utils";
@@ -47,25 +47,14 @@ export function cardPhotoSrc(src: string): string {
 }
 
 /**
- * The slides Explore cards paint. Guest and signed-in parent use this same
- * list, including a buildings JPEG that is not in the local checkout.
+ * The slides a card or listing paints. The centre's own photos when it has uploaded any;
+ * otherwise one KidEase picture, the same one for that listing every time. Guest and
+ * signed-in parent use this same list.
  */
 export function explorePhotoSlides(id: string | null | undefined, photos: readonly string[] | undefined): string[] {
-  const listed = (photos ?? []).filter((p) => p && !p.includes("-logo"));
-  const building = liveBuildingPhoto(id, listed);
-  const merged = building && !listed.includes(building) ? [building, ...listed] : listed;
-  return merged
-    .map((p) => healMediaUrl(p))
-    .filter(
-      (p) =>
-        p &&
-        !p.includes("-logo") &&
-        !p.includes("/photos/wpg/") &&
-        isRealListingPhoto(p) &&
-        !isStockListingPhoto(p) &&
-        !isFailedPhotoUrl(p),
-    )
-    .map(cardPhotoSrc);
+  const own = ownerUploadedPhotos(photos).filter((p) => !isFailedPhotoUrl(p));
+  if (own.length) return own.map(cardPhotoSrc);
+  return [kidEaseListingPhoto(id)];
 }
 
 export function PhotoCarousel({
@@ -95,7 +84,7 @@ export function PhotoCarousel({
         p &&
         !p.includes("-logo") &&
         !p.includes("/photos/wpg/") &&
-        isRealListingPhoto(p) &&
+        (KIDEASE_LISTING_PHOTOS.includes(p) || isRealListingPhoto(p) || isOwnerUploadedPhoto(p)) &&
         !isStockListingPhoto(p) &&
         !isFailedPhotoUrl(p),
     )
