@@ -42,7 +42,9 @@ test("phones and tablets follow the approved draft: chips with the category pict
   const start = css.indexOf("/* Phone and tablet home, as drawn in the approved draft");
   const block = css.slice(start, css.indexOf("/* Home rows: one sizing rule", start));
   assert.ok(start > 0);
-  assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header \{\s*display: none;/);
+  // Guests only: a signed-in header carries the notification bell, so it stays for now.
+  assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header:has\(\[data-ke="header-login"\]\) \{\s*display: none;/);
+  assert.match(src("scripts/desk-shell-viewports.mjs"), /guestPhoneHome[\s\S]*home account tab missing/);
   assert.match(block, /\.ke-home-chips \.ke-floating-category \{[^}]*flex-direction: row;[^}]*min-height: 44px;[^}]*border-radius: 999px;/);
   assert.match(block, /\[data-ke="explore-age-tiles"\],\s*\[data-ke="home-discovery-surface"\] \[data-ke="home-claim-strip"\]\[data-place="hero"\] \{\s*display: none !important;/);
   // The bubble says "Continue", as drawn; the full sentence is the hover title. No aria-label:
