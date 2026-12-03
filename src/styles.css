@@ -7288,16 +7288,30 @@ html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky
   color: var(--color-muted) !important;
 }
 html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-round {
-  background: var(--color-surface);
-  border: 1px solid #dddddd;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: var(--color-fg);
+  background: var(--color-surface) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  color: var(--color-fg) !important;
 }
 html[data-desk="1"] [data-ke="listing-sticky-bar"] [data-ke="listing-sticky-cta"] {
   flex: 0 1 auto;
   min-height: 48px;
   font-size: 15.5px !important;
   font-weight: 700;
+  background: var(--kl-navy, #1a3790) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+/* With no fee to show, the status is the bar's main line. */
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status:first-child {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+/* One button style on this page: a flat navy pill. */
+html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
+  background: var(--kl-navy) !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
 
 /* Everywhere except the website on a laptop: this page owns the bottom edge, so the app tabs step aside. */

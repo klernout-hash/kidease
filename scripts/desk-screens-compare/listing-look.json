@@ -4,8 +4,7 @@
   "themes": ["light"],
   "screens": [
     { "role": "guest", "id": "listing", "path": "/daycare/e2e-qa-centre", "widths": [390, 440, 834, 1512], "steps": [{ "wait": 3000 }] },
-    { "role": "guest", "id": "listing-river-park", "path": "/daycare/river-park", "widths": [390, 1512], "steps": [{ "wait": 3000 }] },
-    { "role": "guest", "id": "listing-maple-grove", "path": "/daycare/maple-grove", "widths": [390], "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "listing-not-joined", "path": "/daycare/provincial-employee-day-care-portage-1255", "widths": [390, 834, 1512], "steps": [{ "wait": 3000 }] },
     { "role": "guest", "id": "listing-fr", "path": "/fr/daycare/e2e-qa-centre", "widths": [390], "steps": [{ "wait": 3000 }] },
     { "role": "parent", "id": "listing-parent", "path": "/daycare/e2e-qa-centre", "widths": [390, 1512], "steps": [{ "wait": 3000 }] }
   ]
