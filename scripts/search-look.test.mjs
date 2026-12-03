@@ -55,3 +55,8 @@ test("the website map choice is one line, and the pill opens the split view", ()
 test("phones and tablets drop the logo row; the website keeps its header", () => {
   assert.match(block, /@media \(max-width: 1023px\), \(hover: none\), \(pointer: coarse\) \{\s*html\[data-desk="1"\]:has\(\[data-ke="search-page"\]\) \.ke-site-header \{\s*display: none !important;/);
 });
+
+test("the Map pill is not drawn over an empty search", () => {
+  const route = readFileSync(new URL("../src/routes/search.tsx", import.meta.url), "utf8");
+  assert.match(route, /\(!mapShown && items !== null && resultCount === 0\) \? null :/);
+});

@@ -2975,7 +2975,9 @@ export function SearchScreen({
           <AreaWaitlistForm returnTo={localePath("/search", locale)} />
         </details>
         {/* Map and List, as on Airbnb: one dark pill floating above the bottom bar. */}
-        {storeChannel === "huawei" && !splitMap ? null : (
+        {/* No pill over an empty or failed search: there is nothing to put on a map, and the
+            pill covered the empty state's Retry button on a phone. */}
+        {(storeChannel === "huawei" && !splitMap) || (!mapShown && items !== null && resultCount === 0) ? null : (
           <div className="ke-search-map-float" data-ke="search-map-float">
             <button
               type="button"
