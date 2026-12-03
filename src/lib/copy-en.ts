@@ -19,7 +19,7 @@ export const en = {
     benefitsSectionCwelcc: "CWELCC",
     benefitsSectionProvincial: "Provincial fee subsidies",
     benefitsProvincialLead:
-      "Fee subsidies are income-tested programs run by each province or territory. They are separate from CWELCC reduced fees and from the Canada Child Benefit. Amounts vary: use the official page or estimator. KidEase does not invent a calculator.",
+      "Fee subsidies are income-tested programs run by each province or territory. They are separate from CWELCC reduced fees and from the Canada Child Benefit. Amounts vary: use the official page or estimator. The cost estimate on a KidEase listing is a rough guide, not your official amount.",
     benefitsApply: "Official program page",
     benefitsBcT: "British Columbia",
     benefitsBc:
