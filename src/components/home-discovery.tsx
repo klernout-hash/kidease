@@ -4,6 +4,7 @@ import type { BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
 import { EmptyState } from "@/components/empty-state";
 import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
+import { infantCareRows, newOnKidEaseRows, verifiedCentreRows } from "@/lib/home-rows";
 import { localePath } from "@/lib/locale-path";
 import type { DaycareCard as Card } from "@/lib/types";
 import { uniqueById } from "@/lib/utils";
@@ -47,6 +48,10 @@ export function HomeDiscovery({
     const top = new Set(availableNow.slice(0, 6).map((row) => row.id));
     return shown.filter((row) => honestVacancy(row).kind === "open" && !top.has(row.id)).slice(0, 18);
   }, [availableNow, shown]);
+  // Three more ways to browse. Each row appears only when real centres back it.
+  const infantCare = useMemo(() => infantCareRows(shown), [shown]);
+  const verifiedCentres = useMemo(() => verifiedCentreRows(shown), [shown]);
+  const newOnKidEase = useMemo(() => newOnKidEaseRows(shown), [shown]);
   if (!ready && shown.length === 0) return <HomeCardSkeleton />;
   if (shown.length === 0) {
     return (
@@ -78,6 +83,9 @@ export function HomeDiscovery({
         city={city}
         eagerThumbs={priorityFirst && availableNow.length === 0}
       />
+      <ListingRail title={t("homeRowInfant")} items={infantCare} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
     </>
   );
 }
