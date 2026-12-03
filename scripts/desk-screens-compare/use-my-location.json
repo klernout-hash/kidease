@@ -1,0 +1,19 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the 'Use my location' prompt (Kyle, 3 Dec 2026): when the city on screen is only a guess, the home and search pages show one small card under the search with Use my location, Choose a city and a quiet close. The capture machine has no location permission, so tapping Use my location shows the plain failure line.",
+  "name": "use-my-location",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "home", "path": "/", "widths": [440, 834, 1512], "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "home-top", "path": "/", "widths": [375, 440, 834, 1024, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "home-closed", "path": "/", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='place-prompt-close']" }, { "wait": 800 }] },
+    { "role": "guest", "id": "home-denied", "path": "/", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='place-prompt-use']" }, { "wait": 2500 }] },
+    { "role": "guest", "id": "home-choose", "path": "/", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='place-prompt-choose']" }, { "wait": 1500 }] },
+    { "role": "guest", "id": "home-change", "path": "/", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='place-change']" }, { "wait": 1500 }] },
+    { "role": "guest", "id": "home-fr", "path": "/fr", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }] },
+    { "role": "parent", "id": "home-parent", "path": "/", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "daycare", "id": "home-daycare", "path": "/", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search", "path": "/search", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search-typed", "path": "/search?q=Winnipeg", "widths": [440], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "home-touch", "path": "/", "widths": [1180], "touch": true, "viewportOnly": true, "steps": [{ "wait": 3000 }] }
+  ]
+}

@@ -130,7 +130,7 @@ test("the browser is asked for location only after the tap", () => {
   const card = src("src/components/location-prompt.tsx");
   // One call, inside the click handler, and nothing in an effect.
   assert.equal(card.match(/getDeviceLocation\(/g)?.length, 1);
-  const handler = card.slice(card.indexOf("async function useMyLocation()"), card.indexOf("function notNow()"));
+  const handler = card.slice(card.indexOf("async function locateMe()"), card.indexOf("function notNow()"));
   assert.match(handler, /await getDeviceLocation\(\{ precise: true \}\)/);
   const effects = card.match(/useEffect\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/g) ?? [];
   assert.equal(effects.length, 1);

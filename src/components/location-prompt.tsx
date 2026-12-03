@@ -63,7 +63,7 @@ export function LocationPrompt({
     return null;
   }
 
-  async function useMyLocation() {
+  async function locateMe() {
     if (busy) return;
     setBusy(true);
     setFailed(false);
@@ -102,7 +102,7 @@ export function LocationPrompt({
             data-ke="place-prompt-use"
             aria-busy={busy}
             disabled={busy}
-            onClick={() => void useMyLocation()}
+            onClick={() => void locateMe()}
           >
             <LocateFixed className="size-[18px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
             {busy ? t("locating") : t("useLocation")}
