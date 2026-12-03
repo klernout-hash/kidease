@@ -183,7 +183,7 @@ export function ShotHome() {
             <Pill solid>{t("shotAll")} · 12</Pill>
           </div>
           <p className="mt-2 text-[8px]" style={{ color: SUBTLE }}>
-            Winnipeg \u00b7 15 km
+            Winnipeg · 15 km
           </p>
           <h2 className="mt-1 font-display text-[13px]">{t("shotAvailable")}</h2>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
