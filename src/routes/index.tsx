@@ -9,6 +9,7 @@ import { HeroClaimStrip } from "@/components/hero-claim-strip";
 const HomeHowVideo = lazyNamed(() => import("@/components/home-how-video"), "HomeHowVideo");
 import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
+import { CareCategoryIcon } from "@/components/care-category-icon";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
 import { HomeDiscovery } from "@/components/home-discovery";
 import { RecentlyViewedRow } from "@/components/recently-viewed-row";
@@ -266,22 +267,38 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
         }}
       />
-      <SmartMatchEntry card />
+      {/* One bubble under the search bar: "Find my match with AI" beside "Continue where
+          you left off" (Kyle, 2 Dec 2026). It saves a row, so listings start higher. */}
       <div
         data-ke="home-hero-pills"
-        className="mx-auto mt-2 flex min-h-11 w-full max-w-[960px] flex-wrap items-center justify-center gap-x-2.5 [&:has([data-ke=smart-match-open]):has([data-ke=resume-visit])_[data-ke=home-hero-dot]]:inline"
+        className="ke-home-bubble mx-auto mt-2 flex min-h-11 w-full max-w-[960px] flex-wrap items-center justify-center gap-x-2.5 [&:has([data-ke=smart-match-open]):has([data-ke=resume-visit])_[data-ke=home-hero-dot]]:inline"
       >
+        <SmartMatchEntry card />
         <span aria-hidden="true" data-ke="home-hero-dot" className="hidden text-muted">
           ·
         </span>
-        <ResumeVisitCard quiet />
+        <ResumeVisitCard quiet short />
         <a
           href={localePath("/search", locale)}
           data-ke="desk-continue"
+          title={t("resumeVisitPill")}
           className="hidden min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 [[data-desk=1]_&]:inline-flex"
         >
-          {t("resumeVisitPill")}
+          {t("homeContinue")}
         </a>
+      </div>
+      {/* Phones and tablets: one swipeable row of category chips with the KidEase category
+          pictures (approved draft). Laptops keep the category row in the header. */}
+      <div data-ke="home-chips" className="ke-home-chips" role="group" aria-label={t("railByCare")}>
+        <span data-ke="home-chip" className="ke-home-chip" aria-current="page">
+          <CareCategoryIcon id="all" />
+          {t("catAll")}
+        </span>
+        <a href={`${localePath("/search", locale)}?openings=1`} data-ke="home-chip" className="ke-home-chip">
+          <CareCategoryIcon id="open" index={1} />
+          {t("sortOpen")}
+        </a>
+        <HomeCareTypeRow compact toSearch selected={homeType} onSelect={setHomeCareType} city={spotsOrigin.label} />
       </div>
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
       {/* No "Claim it free" for an account that already runs a centre. */}
@@ -483,6 +500,11 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
+          {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
+            <div data-ke="home-claim-strip-lower">
+              <HeroClaimStrip lower />
+            </div>
+          )}
         </section>
       </div>
       </div>

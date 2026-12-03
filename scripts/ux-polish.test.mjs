@@ -83,7 +83,7 @@ test("listing nearby uses a rail; compare and missing listing use EmptyState cop
   assert.match(copy, /noCompare: "Rien à comparer pour l’instant."/);
 });
 
-test("home rows follow one sizing rule: cards across by screen width, photo ratio unchanged", () => {
+test("home rows follow the approved draft: three and a peek on a phone, five on a tablet, seven on a laptop", () => {
   const css = src("src/styles.css");
   const start = css.indexOf("/* Home rows: one sizing rule for every screen");
   assert.ok(start > 0, "the home rows block exists");
@@ -97,9 +97,20 @@ test("home rows follow one sizing rule: cards across by screen width, photo rati
   assert.match(block, /--ke-row-n: 2;/, "the smallest phones show two and a peek");
   assert.match(block, /aspect-ratio: var\(--ke-card-photo-ratio\)/);
   assert.match(css, /--ke-card-photo-ratio: 20 \/ 19;/);
-  // Narrow cards drop the word pills on the photo and the city before the distance.
-  assert.match(block, /@container \(max-width: 169px\) \{[^}]*card-spot-badge[^}]*card-photo-pills[^}]*card-licensed[^}]*card-area-place[^}]*display: none;/);
+  // A clean card at every size: no shadow, a name that never splits a word, a small heart
+  // that still has a 44px tap area.
+  assert.match(block, /\.ke-visual-card \{\s*filter: none;/);
+  assert.match(block, /h3 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: manual;/);
+  assert.doesNotMatch(block, /overflow-wrap: anywhere/);
+  assert.match(block, /\[data-ke="save-listing"\] \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
+  assert.match(block, /\[data-ke="save-listing"\]::before \{[^}]*inset: 5px;/);
+  // Phone and tablet cards use the draft's small scale and drop the word pills, the city and the ages line.
+  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
+  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*card-spot-badge[\s\S]*card-photo-pills[\s\S]*card-licensed[\s\S]*card-area-place[\s\S]*card-age-range[^}]*display: none;/);
   assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
+  // Recently viewed is drawn before the other rows in both looks.
+  assert.match(block, /\.ke-home-app > section > \.ke-classic-only \{\s*order: 1;/);
+  assert.match(block, /\.ke-home-app > section > \[data-ke="home-rows"\] \{\s*order: 2;/);
   // The app shell keeps sideways rows on the home page; search results keep their grid.
   assert.match(block, /html\[data-channel="app"\] \[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*display: flex;/);
 });

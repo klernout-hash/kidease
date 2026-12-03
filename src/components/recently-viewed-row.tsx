@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BuildingPhoto } from "@/components/building-photo";
+import { ListingRail } from "@/components/listing-rail";
 import { primaryListingPhoto } from "@/lib/listing-photo";
 import { localePath } from "@/lib/locale-path";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
@@ -18,37 +19,11 @@ export function RecentlyViewedRow({ items, cards = false }: { items: Card[]; car
   if (!rows.length) return null;
 
   if (cards) {
+    // The same card and the same row as every other row on the home page, so the name,
+    // the lines under it and the photo size all match (Kyle, 2 Dec 2026).
     return (
       <section data-ke="recently-viewed-cards" aria-label={t("recentlyViewed")}>
-        <h2 className="text-lg font-semibold tracking-[-0.03em] md:text-xl">{t("recentlyViewed")}</h2>
-        <div className="ke-chip-carousel mt-3">
-          <ul className="ke-chip-carousel-track list-none gap-3">
-            {rows.map((item) => {
-              const name = displayCentreName(locale === "fr" && item.nameFr ? item.nameFr : item.name);
-              const photo = primaryListingPhoto((item.photos ?? []).filter((src) => src && !src.includes("-logo")));
-              return (
-                <li key={item.id} className="ke-rail-card">
-                  <Link
-                    to={localePath(`/daycare/${item.slug}`, locale)}
-                    data-ke="recent-card"
-                    className="block min-h-11 w-full min-w-0 touch-manipulation rounded-2xl text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <BuildingPhoto
-                      src={photo}
-                      alt=""
-                      width={336}
-                      height={320}
-                      sizes="(max-width: 767px) 42vw, 168px"
-                      className="ke-card-photo w-full overflow-hidden rounded-2xl"
-                    />
-                    <span className="mt-2 line-clamp-2 block text-sm font-semibold leading-5 text-fg">{name}</span>
-                    <span className="block truncate text-[13px] font-normal leading-5 text-muted">{item.city}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <ListingRail title={t("recentlyViewed")} items={rows} eagerThumbs={false} visual showFees={false} />
       </section>
     );
   }

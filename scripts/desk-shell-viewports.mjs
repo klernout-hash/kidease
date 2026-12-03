@@ -72,16 +72,24 @@ export async function runDeskShellPass(browser, base) {
           }
           const headerLang = document.querySelector("header select.ke-lang-select");
           if (shown(headerLang)) notes.push("old header language");
-          const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");
-          if (!shown(signIn)) notes.push("header sign-in missing");
-          // Item 1: a top-right Menu button on every desk and width, opening /menu.
+          // The guest home on a phone or tablet has no header row (approved draft, 2 Dec 2026):
+          // sign-in and the Menu live in the bottom tabs there, like Airbnb's Profile tab.
+          const guestPhoneHome = Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900 && !document.querySelector("header [data-ke='header-avatar']");
           const menuButton = document.querySelector("header [data-ke='desk-menu-button']");
-          if (!shown(menuButton)) notes.push("header menu button missing");
-          else {
-            const box = menuButton.getBoundingClientRect();
-            if (box.right < window.innerWidth - 120 || box.top > 120) notes.push(`menu button not top right ${Math.round(box.right)}`);
-            if (box.width < 43.5 || box.height < 43.5) notes.push(`menu button small ${Math.round(box.width)}x${Math.round(box.height)}`);
-            if (!/\/menu(?:$|\?)/.test(menuButton.getAttribute("href") || "")) notes.push("menu button href");
+          if (guestPhoneHome) {
+            const accountTab = bar ? bar.querySelector("[data-nav='profile'], [data-nav='sign-in']") : null;
+            if (!shown(accountTab)) notes.push("home account tab missing");
+          } else {
+            const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");
+            if (!shown(signIn)) notes.push("header sign-in missing");
+            // Item 1: a top-right Menu button on every desk and width, opening /menu.
+            if (!shown(menuButton)) notes.push("header menu button missing");
+            else {
+              const box = menuButton.getBoundingClientRect();
+              if (box.right < window.innerWidth - 120 || box.top > 120) notes.push(`menu button not top right ${Math.round(box.right)}`);
+              if (box.width < 43.5 || box.height < 43.5) notes.push(`menu button small ${Math.round(box.width)}x${Math.round(box.height)}`);
+              if (!/\/menu(?:$|\?)/.test(menuButton.getAttribute("href") || "")) notes.push("menu button href");
+            }
           }
           const overlaps = (a, b) => {
             if (!shown(a) || !shown(b)) return false;

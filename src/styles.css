@@ -2898,10 +2898,178 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   }
 }
 
+/* Home top, tight like Airbnb (Kyle, 2 Dec 2026). On his phone the rows started more
+   than halfway down the screen. Two changes bring them up:
+   1. One bubble under the search bar holds "Find my match with AI" and "Continue where
+      you left off", side by side, on every screen.
+   2. On phones and tablets the big headline is kept for screen readers and search
+      engines but not drawn, and the space under the search area is trimmed. */
+[data-ke="home-discovery-surface"] .ke-home-bubble {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 999px;
+  background: #e7eeff;
+  padding: 4px;
+}
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  min-height: 44px;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: transparent;
+  padding-inline: 0.875rem;
+  color: #1a3790;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Phones and tablets: the bubble runs the full width under the search bar, as drawn. */
+@media (max-width: 899px) {
+  [data-ke="home-discovery-surface"] .ke-home-bubble {
+    width: 100%;
+  }
+}
+/* A thin rule between the two halves, only when both are there. */
+[data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="home-hero-dot"] {
+  align-self: center;
+  width: 1px;
+  height: 1.5rem;
+  flex: 0 0 1px;
+  overflow: hidden;
+  background: #c9d4f2;
+  color: transparent;
+}
+[data-ke="home-discovery-surface"] .ke-home-bubble:has([data-ke="smart-match-open"]):has([data-ke="desk-continue"]) [data-ke="home-hero-dot"] {
+  display: inline;
+}
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble {
+  background: #1c2a52;
+}
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="smart-match-open"],
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="resume-visit"],
+html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bubble [data-ke="desk-continue"] {
+  color: #dbe5ff;
+}
+@media (max-width: 899px) {
+  [data-ke="home-discovery-surface"] .ke-desk-title,
+  [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    position: absolute;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px;
+    padding: 0 !important;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-ke="home-discovery-surface"] [data-ke="home-search-hero"] > div {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* Phone and tablet home, as drawn in the approved draft: no header row (sign-in and the
+   rest live in the bottom tabs), the search bar first, then the bubble, then one
+   swipeable row of category chips with the KidEase category pictures. The age tiles are
+   not drawn, and the "Run a daycare?" line moves below the rows. */
+[data-ke="home-discovery-surface"] .ke-home-chips,
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+  display: none;
+}
+@media (max-width: 899px) {
+  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header:has([data-ke="header-login"]) {
+    display: none;
+  }
+  html[data-channel="app"]:has(.ke-site-header [data-ke="header-login"]) [data-ke="home-discovery-surface"] {
+    padding-top: var(--ke-safe-top, env(safe-area-inset-top, 0px));
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.625rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
+    display: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+    width: auto;
+    flex: 0 0 auto;
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    padding: 0 14px 0 8px;
+    color: var(--color-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+    border-color: #c9d4f2;
+    background: #ebf0ff;
+    color: var(--color-fg);
+    font-weight: 800;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
+    display: block;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
+  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
+    display: none !important;
+  }
+  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+    display: block;
+    order: 3;
+    padding-top: 1rem;
+  }
+}
+
 /* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
-   Baseline measured from Airbnb: three cards and a peek of the fourth on a phone,
-   exactly seven on a laptop. The photo keeps --ke-card-photo-ratio (20:19) everywhere,
-   so only the card width changes. It is worked out from the row's own width:
+   This is the approved draft. The baseline was measured from Airbnb: three cards and a
+   peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
+   (182 x 172 on a MacBook Pro 14). The photo keeps --ke-card-photo-ratio (20:19)
+   everywhere, so only the card width changes. It is worked out from the row's own width:
      width = (row width - visible gaps) / (cards across + peek)
    Touch screens keep a sliver of the next card so people can see the row scrolls. */
 [data-ke="home-discovery-surface"] .ke-rail--visual {
@@ -2940,32 +3108,102 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   max-width: var(--ke-card-w);
   min-width: 0;
   overflow: hidden;
+  container-type: inline-size;
 }
 [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame {
   aspect-ratio: var(--ke-card-photo-ratio);
   width: 100%;
 }
-/* A narrow card (a phone shows three across) has no room for word pills on the photo
-   or for the city before the distance. The opening still shows in the line under the name. */
-[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
-  container-type: inline-size;
+/* A clean card at every size: no shadow behind it (a shadow on every card also made
+   the page scroll badly on iPhones), a name of at most two lines that wraps between
+   words and is never split with a hyphen, and one line for the ages. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+  filter: none;
 }
-@container (max-width: 169px) {
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"] {
-    display: none;
-  }
-}
-/* A title never takes more than two lines, so every card in a row lines up. */
 [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual;
+  hyphens: manual;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* One line. A line clamp is used because a guard keeps the other truncation style out of this file. */
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* The heart keeps its 44px tap area. Only the white circle and the icon get smaller,
+   so the heart stops covering the photo. */
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] {
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"]::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(13, 20, 51, 0.18);
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] svg {
+  width: 18px;
+  height: 18px;
+}
+/* Small cards (phones and tablets, under 170 wide), as drawn in the draft: a 13px name,
+   12px lines, a 30px heart, no word pills on the photo, the distance without the city,
+   and no ages line. */
+@container (max-width: 169px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
+    min-height: 2rem;
+    font-size: 13px;
+    line-height: 1rem;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
+    min-height: 2rem;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] p {
+    min-height: 1rem;
+    font-size: 12px;
+    line-height: 1rem;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"]::before {
+    inset: 7px;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] svg {
+    width: 16px;
+    height: 16px;
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
+    display: none;
+  }
+}
+/* Recently viewed comes first, as on Airbnb, in both looks. The markup keeps its place
+   so the clean and classic looks stay in step; only the drawing order changes. */
+[data-ke="home-discovery-surface"] .ke-home-app > section {
+  display: flex;
+  flex-direction: column;
+}
+[data-ke="home-discovery-surface"] .ke-home-app > section > .ke-classic-only {
+  order: 1;
+  padding-bottom: 1.25rem;
+}
+[data-ke="home-discovery-surface"] .ke-home-app > section > [data-ke="home-rows"] {
+  order: 2;
 }
 /* The home page keeps sideways rows in the app shell too. The two- and three-column
    card grid above still applies to search results. */

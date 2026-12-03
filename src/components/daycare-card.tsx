@@ -1,3 +1,4 @@
+import { showLicenceVerifiedBadge } from "@/lib/license-status";
 import { Link } from "@tanstack/react-router";
 import { Check, Star } from "lucide-react";
 import { memo, type ReactNode } from "react";
@@ -355,7 +356,7 @@ export const DaycareCard = memo(function DaycareCard({
   const photoText = photosAge.kind === "unknown" ? "" : photosAge.text;
   const spotsKnown =
     vacancy.kind === "open"
-      ? `${vacancy.spots} ${t("spots")}`
+      ? `${vacancy.spots} ${vacancy.spots === 1 ? t("spotOne") : t("spots")}`
       : vacancy.kind === "waitlist"
         ? t("waitlist")
         : t(vacancy.labelKey);
@@ -388,6 +389,8 @@ export const DaycareCard = memo(function DaycareCard({
   const placeLine = [item.city, away];
   if (presentation === "visual") {
     const areaPlace = cardArea(item);
+    const cardVerified = showLicenceVerifiedBadge(item);
+    const cardFeeProgram = subsidy ? (locale === "fr" ? subsidy.subsidy_label_fr : subsidy.subsidy_label) : "";
     const areaLine = [areaPlace, away].filter(Boolean).join(" · ");
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
@@ -450,6 +453,15 @@ export const DaycareCard = memo(function DaycareCard({
               areaLine || "\u00a0"
             )}
           </p>
+          {/* Coloured badges, each shown only when the centre has earned it (approved draft):
+              Verified (navy) when KidEase approved the licence document, and the cited fee
+              program (green), for example CA$10 / Day. */}
+          {cardVerified || cardFeeProgram ? (
+            <p className="mt-0.5 flex min-h-5 flex-wrap gap-x-2 text-[13px] font-bold leading-5" data-ke="card-badges">
+              {cardVerified ? <span className="text-primary" data-ke="card-badge-verified">{t("badgeVerified")}</span> : null}
+              {cardFeeProgram ? <span className="text-ok" data-ke="card-badge-fee">{cardFeeProgram}</span> : null}
+            </p>
+          ) : null}
           <CardMicroPills item={item} detourOnly />
           {ages ? (
             <p className="mt-0.5 whitespace-normal break-words text-[13px] font-medium leading-5 text-fg" data-ke="card-age-range" title={ages}>

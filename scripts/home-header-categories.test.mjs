@@ -44,7 +44,9 @@ test("default home supplies the shared category navigation inside Shell without 
   assert.match(branch.whenFalse.getText(source), /<HomeCareTypeRow\s+compact\s+toSearch/);
   assert.match(branch.whenFalse.getText(source), /city=\{origin\.label\}/);
   assert.doesNotMatch(branch.whenFalse.getText(source), /\bfit\b/);
-  assert.equal((home.match(/<HomeCareTypeRow\b/g) ?? []).length, 1);
+  // One in the header (laptops) and one in the phone and tablet chip row (approved draft, 2 Dec 2026).
+  assert.equal((home.match(/<HomeCareTypeRow\b/g) ?? []).length, 2);
+  assert.match(home, /data-ke="home-chips"[\s\S]*?<HomeCareTypeRow compact toSearch selected=\{homeType\}/);
   // Facility browsing stays in the header and on the website home.
   // Resting desk Explore uses the spot map, not a second care-type rail.
   assert.equal((home.match(/careType=\{homeType\}/g) ?? []).length, 1);
