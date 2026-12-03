@@ -157,8 +157,6 @@ jobs:
           path: artifacts/ci-build
       - name: Restore Vite build
         run: sh scripts/restore-ci-build.sh
-      - name: DRAFT ONLY - a stand-in for the iPhone and Mac system font
-        run: apt-get update -qq && apt-get install -y -qq fonts-inter && fc-cache -f && fc-list | grep -ci inter
       - name: Capture screens on the local preview
         timeout-minutes: 65
         env:
@@ -315,6 +313,8 @@ jobs:
           cache-dependency-path: |
             app-before/package-lock.json
             app-after/package-lock.json
+      - name: DRAFT ONLY - a stand-in for the iPhone and Mac system font
+        run: apt-get update -qq && apt-get install -y -qq fonts-inter && fc-cache -f && fc-list | grep -ci inter
       - name: Install and build both refs
         run: |
           set -euo pipefail
