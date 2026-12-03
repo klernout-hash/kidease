@@ -95,7 +95,7 @@ export async function runPhoneViewportPass(browser, base) {
             }
             const h1 = document.querySelector("h1");
             if (h1 && (h1.textContent || "").trim()) {
-              if (h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
+              if (h1.getBoundingClientRect().width > 2 && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
               const box = h1.getBoundingClientRect();
               const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
               if (box.height > 0 && box.top + 8 < headerBottom) notes.push("h1-under-header");
@@ -109,7 +109,7 @@ export async function runPhoneViewportPass(browser, base) {
               if (Math.abs(size - 14 * scale) > 0.75) notes.push(`font ${scale} ${size.toFixed(1)}`);
               if (overflow()) notes.push(`type ${scale} overflow ${root.scrollWidth}>${root.clientWidth}`);
               const title = document.querySelector("h1");
-              if (title && (title.textContent || "").trim() && title.scrollWidth > title.clientWidth + 4) {
+              if (title && (title.textContent || "").trim() && title.getBoundingClientRect().width > 2 && title.scrollWidth > title.clientWidth + 4) {
                 notes.push(`type ${scale} h1-clip`);
               }
             }

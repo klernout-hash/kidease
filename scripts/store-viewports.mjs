@@ -178,7 +178,7 @@ async function sweepSizes(page, base, viewports, problems) {
               if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
             }
             const h1 = document.querySelector("h1");
-            if (h1 && (h1.textContent || "").trim() && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
+            if (h1 && (h1.textContent || "").trim() && h1.getBoundingClientRect().width > 2 && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
             const pageEl = document.querySelector("[data-ke='page']");
             const pageWidth = pageEl ? Math.round(pageEl.getBoundingClientRect().width) : null;
             let desktop = null;

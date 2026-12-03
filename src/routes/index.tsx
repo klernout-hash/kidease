@@ -266,11 +266,13 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
         }}
       />
-      <SmartMatchEntry card />
+      {/* One bubble under the search bar: "Find my match with AI" beside "Continue where
+          you left off" (Kyle, 2 Dec 2026). It saves a row, so listings start higher. */}
       <div
         data-ke="home-hero-pills"
-        className="mx-auto mt-2 flex min-h-11 w-full max-w-[960px] flex-wrap items-center justify-center gap-x-2.5 [&:has([data-ke=smart-match-open]):has([data-ke=resume-visit])_[data-ke=home-hero-dot]]:inline"
+        className="ke-home-bubble mx-auto mt-2 flex min-h-11 w-full max-w-[960px] flex-wrap items-center justify-center gap-x-2.5 [&:has([data-ke=smart-match-open]):has([data-ke=resume-visit])_[data-ke=home-hero-dot]]:inline"
       >
+        <SmartMatchEntry card />
         <span aria-hidden="true" data-ke="home-hero-dot" className="hidden text-muted">
           ·
         </span>
