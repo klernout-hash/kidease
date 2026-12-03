@@ -104,18 +104,17 @@ test("home rows follow the approved draft: three and a peek on a phone, five on 
   assert.doesNotMatch(block, /overflow-wrap: anywhere/);
   assert.match(block, /\[data-ke="save-listing"\] \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
   assert.match(block, /\[data-ke="save-listing"\]::before \{[^}]*inset: 5px;/);
-  // Phone and tablet cards use the draft's small scale and drop the word pills, the city and the ages line.
-  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
-  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*card-spot-badge[\s\S]*card-photo-pills[\s\S]*card-licensed[\s\S]*card-area-place[^}]*display: none;/);
-  // Ages, amenity chips and detour pills are not on the home card at any size (they are on the listing page).
-  assert.match(block, /\[data-ke="card-age-range"\],\s*html \[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-micro-pills"\],\s*html \[data-ke="home-discovery-surface"\] \.ke-rail--visual \[data-ke="card-amenity-chips"\] \{[^}]*display: none !important;/);
-  assert.match(block, /\.ke-visual-card \{\s*min-height: calc\(100cqw \* 0\.95 \+ 7\.25rem\);/);
-  // Off-screen cards hold a placeholder no taller than a real card, or rows grow.
-  assert.match(block, /\.ke-rail-card \{\s*contain-intrinsic-size: var\(--ke-card-w\) calc\(var\(--ke-card-w\) \* 0\.95 \+ 4\.75rem\);/);
+  // Small cards (phones, tablets, small laptops) use the draft's small scale. The switch
+  // follows the screen width so the off-screen placeholder matches a real card.
+  assert.match(block, /@media \(max-width: 1359px\) \{\s*\[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*--ke-card-text: 4\.75rem;[\s\S]*?h3 \{\s*font-size: 13px;/);
+  assert.doesNotMatch(block, /@container \(max-width: 1[36]9px\)/);
   assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
-  // Small cards are all the same height, so rows keep an even rhythm.
-  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*\.ke-visual-card \{\s*min-height: calc\(100cqw \* 0\.95 \+ 4\.75rem\);/);
+  // The home card at every size: a clean photo, no ages, chips or pills, one coloured line.
+  assert.match(block, /card-spot-badge[\s\S]*?card-photo-pills[\s\S]*?card-licensed[\s\S]*?card-age-range[\s\S]*?card-micro-pills[\s\S]*?card-amenity-chips"\] \{[^}]*display: none !important;/);
   assert.match(block, /\.ke-visual-card:has\(\[data-ke="card-open-spots"\]\) \[data-ke="card-badges"\] \{\s*display: none;/);
+  // Every card is the same height, and the placeholder for off-screen cards is that height too.
+  assert.match(block, /\.ke-visual-card \{\s*min-height: calc\(100cqw \* 0\.95 \+ var\(--ke-card-text\)\);/);
+  assert.match(block, /\.ke-rail-card \{\s*contain-intrinsic-size: var\(--ke-card-w\) calc\(var\(--ke-card-w\) \* 0\.95 \+ var\(--ke-card-text\)\);/);
   // Recently viewed is drawn before the other rows in both looks.
   assert.match(block, /\.ke-home-app > section > \.ke-classic-only \{\s*order: 1;/);
   assert.match(block, /\.ke-home-app > section > \[data-ke="home-rows"\] \{\s*order: 2;/);
