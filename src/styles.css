@@ -3186,6 +3186,20 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] {
   flex: 0 0 auto;
 }
+/* Cards that are off screen are not drawn until they scroll in; the browser holds a
+   placeholder box for them. The old placeholder was 16rem tall, taller than a real home
+   card, so every row with off-screen cards grew by about 50px. The placeholder is now
+   the size of the smallest real card, and the "See more listings" card takes the photo
+   shape instead of stretching. Checked on the live data: every row is the same height. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+  contain-intrinsic-size: var(--ke-card-w) calc(var(--ke-card-w) * 0.95 + 4.75rem);
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more {
+  height: auto;
+  min-height: 0;
+  align-self: flex-start;
+  justify-content: flex-start;
+}
 /* Small cards (phones and tablets, under 170 wide), as drawn in the draft: a 13px name,
    12px lines, a 30px heart, no word pills on the photo, the distance without the city,
    and no ages line. */
