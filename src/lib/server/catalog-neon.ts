@@ -561,10 +561,6 @@ export async function neonCatalogBySlug(slug: string): Promise<CatalogDaycare | 
 }
 
 /**
- * Slug of a hidden possible-second-site row. Does not follow merged_into.
- * A PEI name fault and a merged duplicate return null here.
- */
-/**
  * A listing hidden as a duplicate (listing_suppression reason `duplicate_of:<kept id>`,
  * migration 0239) answers with the kept listing's slug, so its old URL can 301 there
  * instead of 404. Only when the kept listing is public and not hidden itself. Read-only.
@@ -595,6 +591,10 @@ export async function neonSuppressedDuplicateKeeper(slug: string): Promise<strin
   }
 }
 
+/**
+ * Slug of a hidden possible-second-site row. Does not follow merged_into.
+ * A PEI name fault and a merged duplicate return null here.
+ */
 export async function neonHiddenReviewPlace(slug: string): Promise<{ city: string; province: string } | null> {
   const keys = listingSlugLookupKeys(slug);
   if (keys.length === 0) return null;
