@@ -1,0 +1,356 @@
+{
+  "name": "listing-first-paint",
+  "finishedAt": "2026-12-03T19:04:56.601Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "joined-first",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/joined-first/390-light.jpg",
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "guest",
+      "id": "joined-first",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/joined-first/1512-light.jpg",
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "guest",
+      "id": "not-joined-first",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/not-joined-first/390-light.jpg",
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "guest",
+      "id": "not-joined-first",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 1512,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/not-joined-first/1512-light.jpg",
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "guest",
+      "id": "joined-loaded",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/joined-loaded/390-light.jpg",
+      "loadMs": 7565,
+      "ttcMs": 8621,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "joined-loaded",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/joined-loaded/1512-light.jpg",
+      "loadMs": 4993,
+      "ttcMs": 5481,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 3296,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "joined-first-fr",
+      "path": "/fr/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/joined-first-fr/390-light.jpg",
+      "status": 200,
+      "finalUrl": "/fr/daycare/e2e-qa-centre",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "parent",
+      "id": "joined-first-parent",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "parent/joined-first-parent/390-light.jpg",
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "noJs": true,
+      "capture": {
+        "mode": "viewport-no-js",
+        "height": 1800
+      },
+      "problems": [],
+      "consoleErrors": [],
+      "failedRequests": [
+        "GET /assets/index-BnJx7QBt.js csp",
+        "GET /assets/rolldown-runtime-BCiCTKAo.js csp",
+        "GET /assets/startup-shared-BZAvGxgP.js csp",
+        "GET /assets/useNavigate-CDW_NXJN.js csp",
+        "GET /assets/empty-state-CkCmB5m1.js csp",
+        "GET /assets/search-BpKr4bjL.js csp",
+        "GET /assets/button-CFIQQCjk.js csp",
+        "GET /assets/dist-DWIWL4bD.js csp",
+        "GET /assets/role-chrome-BShl5dgr.js csp",
+        "GET /assets/shell-CVPfvgfZ.js csp"
+      ],
+      "themeSavesBlocked": 0
+    },
+    {
+      "role": "guest",
+      "id": "not-joined-loaded",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 390,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/not-joined-loaded/390-light.jpg",
+      "loadMs": 3843,
+      "ttcMs": 4643,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 2770,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "not-joined-loaded",
+      "path": "/daycare/provincial-employee-day-care-portage-1255",
+      "lang": "en",
+      "width": 1512,
+      "height": 1800,
+      "theme": "light",
+      "file": "guest/not-joined-loaded/1512-light.jpg",
+      "loadMs": 4220,
+      "ttcMs": 4699,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/provincial-employee-day-care-portage-1255",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 2822,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 1800
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
