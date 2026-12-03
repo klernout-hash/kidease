@@ -121,7 +121,9 @@ export async function runDeskShellPass(browser, base) {
           }
           if (!login && bar) {
             const box = bar.getBoundingClientRect();
-            if (box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
+            // On the website the tabs are links in the top header, so there is nothing to pin to the bottom.
+            const websiteNav = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+            if (!websiteNav && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");
