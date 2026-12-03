@@ -100,6 +100,13 @@ test("home rows follow one sizing rule: cards across by screen width, photo rati
   // Narrow cards drop the word pills on the photo and the city before the distance.
   assert.match(block, /@container \(max-width: 169px\) \{[^}]*card-spot-badge[^}]*card-photo-pills[^}]*card-licensed[^}]*card-area-place[^}]*display: none;/);
   assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
+  // Narrow cards use Airbnb's scale: a 13px name that never splits a word, and a small heart
+  // that still has a 44px tap area.
+  assert.match(block, /h3 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: manual;/);
+  assert.doesNotMatch(block, /overflow-wrap: anywhere/);
+  assert.match(block, /@container \(max-width: 169px\) \{[\s\S]*h3 \{[^}]*font-size: 13px;/);
+  assert.match(block, /\[data-ke="save-listing"\] \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
+  assert.match(block, /\[data-ke="save-listing"\]::before \{[^}]*inset: 7px;/);
   // The app shell keeps sideways rows on the home page; search results keep their grid.
   assert.match(block, /html\[data-channel="app"\] \[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*display: flex;/);
 });
