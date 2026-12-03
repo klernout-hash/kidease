@@ -5798,6 +5798,13 @@ html[data-desk="1"] [data-ke="search-page"] .ke-result-stack :is([data-ke="card-
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* As on the home rows: a fact that does not fit wraps to a second line, never cut mid-word. */
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-facts"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
 html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-fact"] {
   color: var(--color-ok);
   font-size: 14px !important;
@@ -5879,6 +5886,15 @@ html[data-desk="1"] body:has(.ke-search-map-float) [data-ke="compare-bar"] {
   html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-count"] {
     display: none;
   }
+  /* Map view on a phone: only the search bar, the chips and the map. */
+  html[data-desk="1"] [data-ke="search-page"]:has(.ke-search-map-pill[aria-pressed="true"]) :is(
+    [data-ke="search-coverage"],
+    :has(> div > [data-search-h1]),
+    :has(> [data-ke="recent-searches"])
+  ),
+  html[data-desk="1"] [data-ke="search-page"]:has(.ke-search-map-pill[aria-pressed="true"]) > div:has([data-ke="smart-match-open"]):not(:has([data-ke="search-chip-row"])) {
+    display: none !important;
+  }
   /* Map on a phone or tablet: the whole screen between the search bar and the bottom bar. */
   html[data-desk="1"] [data-ke="search-page"] .ke-search-map-frame {
     height: calc(100dvh - 190px - var(--ke-safe-top, env(safe-area-inset-top, 0px)) - var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
@@ -5893,6 +5909,12 @@ html[data-desk="1"] body:has(.ke-search-map-float) [data-ke="compare-bar"] {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] {
     max-width: none;
     padding-inline: 48px;
+  }
+  /* The search pill sits centred under the header, in the page flow: as a sticky bar it
+     was held below the fixed header and covered the row under it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="msv2-results"] {
+    position: static;
+    padding-top: 8px;
   }
   /* The search pill sits centred under the header; Filters is in the chip row. */
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-search-filters-round {
