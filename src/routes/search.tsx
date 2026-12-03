@@ -2,7 +2,7 @@ import { useSplitMap } from "@/lib/use-split-map";
 import { keepUnchangedRows } from "@/lib/stable-rows";
 import { useAppChannel } from "@/lib/use-app-channel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { List, Map as MapIcon, Sparkles } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { confirmAction } from "@/lib/success-confirm";
@@ -11,7 +11,8 @@ import { ParentHelperPanel } from "@/components/parent-helper";
 import { Button } from "@/components/ui/button";
 import { listedDaycareTypeFromSearch } from "@/lib/care-type";
 import { DaycareTypeRails } from "@/components/facility-type-rail-list";
-import { BROWSE_RAIL_COPY, type BrowseDaycareType } from "@/components/facility-type-rails";
+import { BROWSE_RAIL_COPY, HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
+import { CareCategoryIcon } from "@/components/care-category-icon";
 import { ExploreCategoryChips } from "@/components/explore-category-chips";
 import { ExploreFilterBar } from "@/components/explore-filter-bar";
 import { ExploreFilterChips } from "@/components/explore-filter-chips";
@@ -399,6 +400,9 @@ export function searchPageHead(
   return { ...seo, links: [...seo.links, ...image] };
 }
 
+
+/** How the website shows the map beside search results. See websiteMapOpen. */
+const WEBSITE_SEARCH_MAP: "pill" | "split" = "pill";
 export const Route = createFileRoute("/search")({
   loader: searchLoader,
   staleTime: 60_000,
@@ -607,7 +611,11 @@ export function SearchScreen({
   useLivePresence(locationConsent === "granted", locationPermissionRevision);
 
   const splitMap = useSplitMap() && storeChannel !== "huawei";
-  const showSplitMap = splitMap && view !== "map";
+  // The website map (3 Dec 2026, Explore look). "pill": the results use the whole width
+  // at the home rows' card size and the floating Map pill opens the split view (list left,
+  // map right). "split": the split view from the draft is always open. Kyle is choosing.
+  const [websiteMapOpen, setWebsiteMapOpen] = useState(WEBSITE_SEARCH_MAP === "split");
+  const showSplitMap = splitMap && view !== "map" && websiteMapOpen;
 
   useEffect(() => {
     if (view === "map" || showSplitMap) setMapEnabled(true);
@@ -2172,18 +2180,94 @@ export function SearchScreen({
     </nav>
   ) : null;
 
+  const browseSelected: BrowseDaycareType | undefined =
+    parentFilters.fac.length === 1
+      ? parentFilters.fac[0]
+      : incoming.cat === "before-after"
+        ? "before_after"
+        : undefined;
+  // One filter bar, drawn in two parts: the Filters button in the category row, and the
+  // quick filters inside the Filters sheet. Every marker is drawn once.
+  const renderFilterBar = (parts: { showChips?: boolean; showFilters?: boolean; showMap?: boolean; className?: string }) => (
+    <ExploreFilterBar
+      {...parts}
+          listingCount={items !== null ? resultCount : undefined}
+          liveOn={liveOn}
+          onLive={() => writeLiveClaimed(!liveOn)}
+          liveSearch={{ ...exploreSearchPatch({}), live: liveSearchParam(!liveOn) }}
+          ageChips={
+            <>
+            {boot.mobileSearchV2 && appChannel ? (
+              // The same two chips as the phone sheet, in this one wide row, so a filter
+              // that is on can always be seen and turned off.
+              <>
+                <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
+                  {t("msv2Licensed")}
+                </ChipButton>
+                <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
+                  {t("msv2TopRated")}
+                </ChipButton>
+              </>
+            ) : null}
+            <ExploreCategoryChips
+              selected={selectedAges}
+              counts={exploreCatCounts}
+              searchFor={(cat) =>
+                cat
+                  ? exploreSearchPatch({ ages: toggleExploreRailAge(selectedAges, cat) })
+                  : exploreSearchPatch({
+                      ages: [],
+                      openings: false,
+                      cat: isFacilityExploreCategory(incoming.cat) ? incoming.cat : undefined,
+                    })
+              }
+              onSelect={(cat) => writeAgeSearch(cat && isRailAge(cat) ? cat : undefined)}
+            />
+            </>
+          }
+          nearMeOn={originSource === "gps" && anchorMode === "home"}
+          onNearMe={() => {
+            setAnchorMode("home");
+            void geo();
+          }}
+          openSpotsOn={openingsOn}
+          openSpotsSearch={exploreSearchPatch({ openings: !openingsOn })}
+          onOpenSpots={() => writeRailSelection({ openings: !openingsOn })}
+          tenOn={ten}
+          onTen={() => setTen((v) => !v)}
+          filtersOpen={filters}
+          filterCount={sheetFilterCount}
+          onFilters={() => setFilters((v) => !v)}
+          mapOn={view === "map"}
+          onMap={() => {
+            dismissPopovers();
+            setView(view === "map" ? "list" : "map");
+          }}
+    />
+  );
+  const toggleMap = () => {
+    dismissPopovers();
+    if (splitMap && view !== "map") {
+      setWebsiteMapOpen((open) => !open);
+      return;
+    }
+    setView(view === "map" ? "list" : "map");
+  };
+  const mapShown = view === "map" || showSplitMap;
+
   return (
     <SearchCardOriginProvider value={cardOrigin}>
     <SearchCardAgesProvider ages={selectedAges}>
     <SearchCardWorkProvider value={commuteAnchorOn ? workForSearch : null}>
     <Shell>
-      <div className="ke-dense ke-gutter mx-auto max-w-7xl pb-6 pt-2">
+      <div className="ke-dense ke-gutter mx-auto max-w-7xl pb-6 pt-2" data-ke="search-page">
         <MobileSearchResults
           draft={mobileDraft}
           origin={origin}
           nearYou={nearYou}
           countLabel={boot.mobileSearchV2 ? (items === null || refreshing ? t("searchCountLoading") : searchCountLine) : ""}
           showMobileActions={boot.mobileSearchV2}
+          exploreLook
           onCommit={commitMobileSearch}
           onFilters={() => setFilters((open) => !open)}
           filtersOpen={filters}
@@ -2325,13 +2409,6 @@ export function SearchScreen({
               )}
             </p>
           </div>
-          <Link
-            to="/need-care-fast"
-            search={{ q: locationKnown ? String(city || "").trim().slice(0, 80) : "" }}
-            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            {t("needCareFast")}
-          </Link>
         </div>
         {saveOpen ? (
           <div className="mt-3 rounded-xl bg-surface p-4 ring-1 ring-border">
@@ -2382,61 +2459,35 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        <div className="ke-explore-filter-strip mt-3" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
-        <ExploreFilterBar
-          listingCount={items !== null ? resultCount : undefined}
-          liveOn={liveOn}
-          onLive={() => writeLiveClaimed(!liveOn)}
-          liveSearch={{ ...exploreSearchPatch({}), live: liveSearchParam(!liveOn) }}
-          ageChips={
-            <>
-            {boot.mobileSearchV2 && appChannel ? (
-              // The same two chips as the phone sheet, in this one wide row, so a filter
-              // that is on can always be seen and turned off.
-              <>
-                <ChipButton on={licensedChip} aria-pressed={licensedChip} data-ke="msv2-wide-licensed" onClick={() => setLicensedChip((on) => !on)}>
-                  {t("msv2Licensed")}
-                </ChipButton>
-                <ChipButton on={topRatedChip} aria-pressed={topRatedChip} data-ke="msv2-wide-top" onClick={() => setTopRatedChip((on) => !on)}>
-                  {t("msv2TopRated")}
-                </ChipButton>
-              </>
-            ) : null}
-            <ExploreCategoryChips
-              selected={selectedAges}
-              counts={exploreCatCounts}
-              searchFor={(cat) =>
-                cat
-                  ? exploreSearchPatch({ ages: toggleExploreRailAge(selectedAges, cat) })
-                  : exploreSearchPatch({
-                      ages: [],
-                      openings: false,
-                      cat: isFacilityExploreCategory(incoming.cat) ? incoming.cat : undefined,
-                    })
-              }
-              onSelect={(cat) => writeAgeSearch(cat && isRailAge(cat) ? cat : undefined)}
-            />
-            </>
-          }
-          nearMeOn={originSource === "gps" && anchorMode === "home"}
-          onNearMe={() => {
-            setAnchorMode("home");
-            void geo();
-          }}
-          openSpotsOn={openingsOn}
-          openSpotsSearch={exploreSearchPatch({ openings: !openingsOn })}
-          onOpenSpots={() => writeRailSelection({ openings: !openingsOn })}
-          tenOn={ten}
-          onTen={() => setTen((v) => !v)}
-          filtersOpen={filters}
-          filterCount={sheetFilterCount}
-          onFilters={() => setFilters((v) => !v)}
-          mapOn={view === "map"}
-          onMap={() => {
-            dismissPopovers();
-            setView(view === "map" ? "list" : "map");
-          }}
-        />
+        <div className="ke-search-chip-row" data-ke="search-chip-row">
+          {/* The Explore look (3 Dec 2026): the home page's category chips with their
+              pictures; the quick filters live inside Filters; Map is the floating pill. */}
+          <div data-ke="search-chips" className="ke-home-chips ke-search-chips" role="group" aria-label={t("railByCare")}>
+            <button
+              type="button"
+              data-ke="search-chip-all"
+              className="ke-home-chip"
+              aria-pressed={!browseSelected}
+              onClick={() => writeBrowseType(undefined)}
+            >
+              <CareCategoryIcon id="all" />
+              {t("catAll")}
+            </button>
+            <button
+              type="button"
+              data-ke="search-chip-open"
+              className="ke-home-chip"
+              aria-pressed={openingsOn}
+              onClick={() => writeRailSelection({ openings: !openingsOn })}
+            >
+              <CareCategoryIcon id="open" index={1} />
+              {t("sortOpen")}
+            </button>
+            <HomeCareTypeRow compact selected={browseSelected} onSelect={writeBrowseType} />
+          </div>
+          <div className="ke-explore-filter-strip" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
+            {renderFilterBar({ showChips: false, showMap: false })}
+          </div>
         </div>
         {!filters && commuteAnchorOn && workForSearch?.label ? (
           <p className="mt-2 text-sm" data-ke="search-commute-chip">
@@ -2496,6 +2547,17 @@ export function SearchScreen({
                 <ChipButton onClick={closeFilters}>{t("close")}</ChipButton>
               </div>
             </div>
+            {/* Need care fast first, then the quick filters that used to sit on the page. */}
+            <div className="ke-search-sheet-fast" data-ke="search-sheet-fast">
+              <Link
+                to="/need-care-fast"
+                search={{ q: locationKnown ? String(city || "").trim().slice(0, 80) : "" }}
+                className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {t("needCareFast")}
+              </Link>
+            </div>
+            {renderFilterBar({ showFilters: false, showMap: false, className: "ke-search-sheet-quick" })}
             <PioneerFilterRail value={parsePioneerSearch(incoming as Record<string, unknown>)} onChange={writePioneer} />
             <CommuteDetourBar
               onWorkSet={(place) => {
@@ -2883,6 +2945,21 @@ export function SearchScreen({
           </summary>
           <AreaWaitlistForm returnTo={localePath("/search", locale)} />
         </details>
+        {/* Map and List, as on Airbnb: one dark pill floating above the bottom bar. */}
+        {storeChannel === "huawei" && !splitMap ? null : (
+          <div className="ke-search-map-float" data-ke="search-map-float">
+            <button
+              type="button"
+              data-ke="explore-map-toggle"
+              className="ke-search-map-pill"
+              aria-pressed={mapShown}
+              onClick={toggleMap}
+            >
+              {mapShown ? t("list") : t("map")}
+              {mapShown ? <List className="size-[18px] shrink-0" aria-hidden="true" /> : <MapIcon className="size-[18px] shrink-0" aria-hidden="true" />}
+            </button>
+          </div>
+        )}
       </div>
       <Suspense fallback={null}>
         <CompareBar />

@@ -1,0 +1,16 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the search results page in the Explore look (3 Dec 2026): no logo row on phones, the search pill, the picture category chips, quick filters inside Filters, home-size cards (three across on a phone, seven at 1512), a floating Map pill. Website map: full-width results, the Map pill opens the split view.",
+  "name": "search-look",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "search", "path": "/search?q=Winnipeg%2C+MB", "widths": [390, 440, 834, 1024, 1280, 1512, 1920], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search-full", "path": "/search?q=Winnipeg%2C+MB", "widths": [440, 1512], "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search-category", "path": "/search?q=Winnipeg%2C+MB&fac=family_home", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search-filters", "path": "/search?q=Winnipeg%2C+MB", "widths": [440], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='msv2-filters']" }, { "wait": 1200 }] },
+    { "role": "guest", "id": "search-filters-web", "path": "/search?q=Winnipeg%2C+MB", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='explore-filters-toggle']" }, { "wait": 1200 }] },
+    { "role": "guest", "id": "search-map", "path": "/search?q=Winnipeg%2C+MB", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-ke='explore-map-toggle']" }, { "wait": 2500 }] },
+    { "role": "guest", "id": "search-empty", "path": "/search?q=Winnipeg%2C+MB&name=zzzzqqqq", "widths": [440], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "guest", "id": "search-fr", "path": "/fr/search?q=Winnipeg%2C+MB", "widths": [440], "viewportOnly": true, "steps": [{ "wait": 3500 }] },
+    { "role": "parent", "id": "search-parent", "path": "/search?q=Winnipeg%2C+MB", "widths": [440, 1512], "viewportOnly": true, "steps": [{ "wait": 3500 }] }
+  ]
+}
