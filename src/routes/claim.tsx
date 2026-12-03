@@ -1,10 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useShowPayCtas } from "@/components/pay-chrome";
 import { useEffect, useRef, useState } from "react";
-import { CalendarCheck, Globe, MapPin, Megaphone, MessageCircle, Smartphone, TrendingUp, Users, Wallet } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Globe, Mail, MapPin, Megaphone, MessageCircle, Plus, Smartphone, TrendingUp, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { confirmAction, confirmSuccess } from "@/lib/success-confirm";
-import { FeelBanner } from "@/components/building-photo";
 import { officialLicenceNumber } from "@/lib/licensing";
 import { LISTING_PLACEHOLDER, isFailedPhotoUrl, rememberFailedPhoto } from "@/lib/listing-photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
@@ -37,7 +36,7 @@ function claimPhotoSrc(photo: string) {
 }
 
 function ClaimHitPhoto({ photo, name, compact = false }: { photo: string; name: string; compact?: boolean }) {
-  const size = compact ? 40 : 48;
+  const size = compact ? 40 : 76;
   const [src, setSrc] = useState(() => claimPhotoSrc(photo));
   return (
     <img
@@ -45,7 +44,7 @@ function ClaimHitPhoto({ photo, name, compact = false }: { photo: string; name: 
       alt={name}
       width={size}
       height={size}
-      className={`mt-0.5 shrink-0 rounded-md object-cover ${compact ? "size-10" : "size-12"}`}
+      className={compact ? "mt-0.5 size-10 shrink-0 rounded-md object-cover" : "ke-claim-hit-photo"}
       onError={() => {
         if (src === LISTING_PLACEHOLDER) return;
         rememberFailedPhoto(src);
@@ -106,7 +105,6 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
   const [enrollHits, setEnrollHits] = useState<ClaimHit[]>([]);
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [enrollManual, setEnrollManual] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
   const enrollBox = useRef<HTMLDivElement>(null);
   const enrollFileRef = useRef<HTMLInputElement>(null);
   const claimChallenge = useTurnstileToken();
@@ -162,14 +160,6 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
     return () => window.clearTimeout(tmr);
-  }, []);
-
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
   }, []);
 
   useEffect(() => {
@@ -389,71 +379,42 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
     );
   }
 
+  // The six reasons Kyle approved for this page (3 Dec 2026), in the approved order.
+  const pagePerks = (["perkPage", "perkNear", "perkSpots", "perkChat", "perkMobile", "perkGrow"] as const).filter((key) =>
+    partnerPerks.some((entry) => entry[1] === key),
+  );
+  const wizardOpen = Boolean(pending || previewWizard);
+  const resultsOpen = open && q.trim().length >= 2;
+
   return (
     <Shell>
-      <main className="mx-auto w-full max-w-none px-4 py-10" data-ke="claim-page" data-commerce={nativeShell ? "hidden" : "web"}>
-        <h1 className="font-display text-4xl">{t("claimFindTitle")}</h1>
-        <p className="mt-3 max-w-xl text-muted">{t("claimFindLead")}</p>
-        {!pending && !previewWizard ? (
-          // Clean look: say what a centre gets and the three steps before the search box.
-          <div className="ke-clean-only mt-5 space-y-4" data-ke="claim-why-steps">
-            <ul className="grid gap-2 sm:grid-cols-3">
-              {partnerPerks.slice(0, 3).map(([Icon, key]) => (
-                <li key={key} className="flex gap-2 rounded-xl bg-surface p-3 text-sm leading-5 ring-1 ring-border">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  {t(key)}
-                </li>
-              ))}
-            </ul>
-            <ol className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted" aria-label={locale === "fr" ? "Étapes" : "Steps"}>
-              {(locale === "fr"
-                ? ["Trouvez votre centre", "Confirmez que vous le gérez", "Publiez votre fiche"]
-                : ["Find your centre", "Confirm you run it", "Publish your listing"]
-              ).map((step, i) => (
-                <li key={step} className="flex items-center gap-2">
-                  <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-fg" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-        {pending || previewWizard ? (
-          <ClaimVerifyWizard
-            centreName={pending?.name || (locale === "fr" ? "Centre exemple" : "Example centre")}
-            delivery={pending?.delivery || { kind: "manual", reason: "no_verified_contact" }}
-            busy={busy}
-            error={claimError}
-            submitted={submitted}
-            feesNote={feesNote}
-            startStep={previewWizard || undefined}
-            challenge={<TurnstileField onToken={claimChallenge.onToken} />}
-            onResend={() => {
-              if (pending) void begin(pending.daycareId, pending.name);
-            }}
-            onSubmit={(input) => void verify(input)}
-            onSaveFees={(fees) => void saveFees(fees)}
-          />
+      <main className="ke-gutter mx-auto w-full max-w-none" data-ke="claim-page" data-commerce={nativeShell ? "hidden" : "web"}>
+        <div className="ke-nl-wrap">
+        {wizardOpen ? (
+          <>
+            <h1 className="ke-nl-h1">{t("claimFindTitle")}</h1>
+            <ClaimVerifyWizard
+              centreName={pending?.name || (locale === "fr" ? "Centre exemple" : "Example centre")}
+              delivery={pending?.delivery || { kind: "manual", reason: "no_verified_contact" }}
+              busy={busy}
+              error={claimError}
+              submitted={submitted}
+              feesNote={feesNote}
+              startStep={previewWizard || undefined}
+              challenge={<TurnstileField onToken={claimChallenge.onToken} />}
+              onResend={() => {
+                if (pending) void begin(pending.daycareId, pending.name);
+              }}
+              onSubmit={(input) => void verify(input)}
+              onSaveFees={(fees) => void saveFees(fees)}
+            />
+          </>
         ) : (
           <>
-            {selected && !user ? (
-              <section className="mt-6 rounded-xl bg-surface p-4 ring-1 ring-border" data-ke="claim-selected">
-                <h2 className="font-display text-2xl">{selected.name}</h2>
-                <p className="mt-1 text-sm text-muted">{[selected.city, selected.province].filter(Boolean).join(", ")}</p>
-                <Button className="mt-4 min-h-11" type="button" onClick={() => void begin(selected.id, selected.name)}>
-                  {t("claimThis")}
-                </Button>
-              </section>
-            ) : null}
-            {selectedMiss && !user ? (
-              <p className="mt-4 text-sm text-muted" role="status" data-ke="claim-selected-miss">
-                {t("claimNoMatch")}
-              </p>
-            ) : null}
-            <div ref={box} className="relative mt-6">
-              <label htmlFor="claim-find" className="mb-2 block text-sm font-medium">
+            <div className="ke-claim-top">
+              <h1 className="ke-nl-h1">{t("claimFindTitle")}</h1>
+              <p className="ke-nl-sub">{t("claimSub")}</p>
+              <label htmlFor="claim-find" className="sr-only">
                 {t("claimSearchPh")}
               </label>
               <input
@@ -467,16 +428,25 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                 placeholder={t("claimSearchPh")}
                 autoComplete="off"
                 data-ke="claim-find"
-                aria-describedby={open && !lookupBusy && lookup.status === "error" ? "claim-lookup-error" : undefined}
-                className="h-12 min-h-[44px] w-full rounded-full bg-surface px-5 shadow-card ring-1 ring-border outline-none focus:ring-2 focus:ring-primary"
+                aria-describedby={open && !lookupBusy && lookup.status === "error" ? "claim-lookup-error" : "claim-find-hint"}
+                className="ke-claim-find"
               />
-              {open && q.trim().length >= 2 ? (
-                <ul aria-busy={lookupBusy} className="z-20 mt-2 max-h-[min(60vh,28rem)] w-full overflow-y-auto rounded-xl bg-surface py-1 shadow-card ring-1 ring-border">
+              <p id="claim-find-hint" className="ke-nl-hint">
+                {t("claimFindLead")}
+              </p>
+              <img className="ke-claim-hero-pic" src="/photos/demo/daycare-03.webp" alt="" width={520} height={400} loading="lazy" decoding="async" />
+              {resultsOpen ? (
+                <h2 className="ke-nl-h2 ke-claim-results-title" data-ke="claim-results-title">
+                  {t("claimResultsFor").replace("{q}", q.trim())}
+                </h2>
+              ) : null}
+              {resultsOpen ? (
+                <ul aria-busy={lookupBusy} className="ke-claim-hits" data-ke="claim-hits">
                   {lookupBusy ? (
-                    <li className="px-4 py-6 text-center text-sm text-muted" role="status">{t("loading")}</li>
+                    <li className="ke-nl-card ke-claim-note" role="status">{t("loading")}</li>
                   ) : lookup.status === "error" ? (
-                    <li className="space-y-3 px-4 py-4">
-                      <p id="claim-lookup-error" role="alert" className="text-sm text-muted" data-ke="claim-lookup-error">
+                    <li className="ke-nl-card ke-claim-note">
+                      <p id="claim-lookup-error" role="alert" data-ke="claim-lookup-error">
                         {locale === "fr"
                           ? "La recherche n’a pas abouti. Réessayez pour trouver votre centre."
                           : "We couldn’t search for your centre. Try again."}
@@ -486,69 +456,122 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                       </Button>
                     </li>
                   ) : lookup.status === "ready" && hits.length === 0 ? (
-                    <li className="px-4 py-6 text-center text-sm text-muted" role="status">{t("claimNoMatch")}</li>
+                    <li className="ke-nl-card ke-claim-note" role="status">{t("claimNoMatch")}</li>
                   ) : (
                     hits.map((h) => (
-                      <li key={h.id}>
-                        <button
-                          type="button"
-                          disabled={h.claimed || busy || lookupBusy || isPending}
-                          onClick={() => void begin(h.id, h.name)}
-                          className="flex w-full items-start gap-3 px-3 py-2.5 text-start hover:bg-bg disabled:opacity-60"
-                        >
-                          <ClaimHitPhoto photo={h.photo} name={h.name} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{h.name}</span>
-                            <span className="mt-0.5 block truncate text-sm text-muted">
-                              {h.address}, {h.city} {h.province} {h.postalCode}
-                            </span>
-                            {officialLicenceNumber(h.licenseNumber, h.id) ? (
-                              <span className="mt-0.5 block text-xs text-subtle">
-                                {t("licenceNo")} {officialLicenceNumber(h.licenseNumber, h.id)}
-                              </span>
-                            ) : null}
+                      <li key={h.id} className="ke-nl-card ke-claim-hit" data-claimed={h.claimed ? "true" : undefined}>
+                        <ClaimHitPhoto photo={h.photo} name={h.name} />
+                        <span className="ke-claim-hit-text">
+                          <b>{h.name}</b>
+                          <span>
+                            {h.address}, {h.city} {h.province} {h.postalCode}
                           </span>
+                          {officialLicenceNumber(h.licenseNumber, h.id) ? (
+                            <span>
+                              {t("licenceNo")} {officialLicenceNumber(h.licenseNumber, h.id)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="ke-claim-hit-act">
                           {h.claimed ? (
-                            <span className="shrink-0 pt-1 text-xs text-muted">{t("alreadyClaimed")}</span>
+                            <span className="ke-nl-tag">{t("alreadyClaimed")}</span>
                           ) : (
-                            <span className="shrink-0 pt-1 text-xs font-medium text-primary">{t("claimThis")}</span>
+                            <button
+                              type="button"
+                              className="ke-nl-btn ke-nl-btn-sm"
+                              disabled={busy || lookupBusy || isPending}
+                              aria-label={`${t("claimThis")}: ${h.name}`}
+                              onClick={() => void begin(h.id, h.name)}
+                            >
+                              {t("claimHitCta")}
+                            </button>
                           )}
-                        </button>
+                        </span>
                       </li>
                     ))
                   )}
                 </ul>
               ) : null}
             </div>
-            {q.trim().length < 2 ? <p className="mt-3 text-sm text-muted">{t("claimEmpty")}</p> : null}
-            <p className="mt-6 text-sm font-medium">{t("claimCtaSupport")}</p>
-            <p className="mt-6 text-sm text-muted">
-              {t("claimMissing")}{" "}
-              <Link to="/provider" search={{ desk: "listings" }} hash="list-new" className="text-primary underline-offset-4 hover:underline">
+            {selected && !user ? (
+              <section className="ke-nl-card ke-nl-pad ke-claim-selected" data-ke="claim-selected">
+                <h2 className="ke-nl-h3">{selected.name}</h2>
+                <p className="ke-nl-hint">{[selected.city, selected.province].filter(Boolean).join(", ")}</p>
+                <button type="button" className="ke-nl-btn" onClick={() => void begin(selected.id, selected.name)}>
+                  {t("claimThis")}
+                </button>
+              </section>
+            ) : null}
+            {selectedMiss && !user ? (
+              <p className="ke-nl-hint" role="status" data-ke="claim-selected-miss">
+                {t("claimNoMatch")}
+              </p>
+            ) : null}
+            <div className="ke-nl-card ke-nl-wide ke-claim-missing" data-ke="claim-missing">
+              <span className="ke-nl-icon ke-nl-icon-lg" aria-hidden="true">
+                <Plus />
+              </span>
+              <span className="ke-nl-wide-text">
+                <b>{t("claimMissing")}</b>
+                <span>{t("claimMissingSub")}</span>
+              </span>
+              <Link to="/provider" search={{ desk: "listings" }} hash="list-new" className="ke-nl-btn ke-nl-btn-soft ke-nl-btn-sm">
                 {t("listCentre")}
               </Link>
-            </p>
+            </div>
+
+            <section aria-labelledby="claim-how-title" data-ke="claim-why-steps">
+              <h2 id="claim-how-title" className="ke-nl-h2">
+                {t("claimHowTitle")}
+              </h2>
+              <ol className="ke-claim-steps">
+                {(
+                  [
+                    ["claimStep1", "claimStep1Body"],
+                    ["claimStep2", "claimStep2Body"],
+                    ["claimStep3", "claimStep3Body"],
+                  ] as const
+                ).map(([title, body], i) => (
+                  <li key={title} className="ke-nl-card ke-claim-step">
+                    <span className="ke-claim-step-n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <b>{t(title)}</b>
+                      <span>{t(body)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           </>
         )}
 
-        <details className="mt-8 rounded-xl bg-surface p-4 ring-1 ring-border">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t("partnerPerksTitle")}</summary>
-          <FeelBanner src="/photos/brick.jpg" className="mt-4" />
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {partnerPerks.map(([Icon, key]) => (
-              <li key={key} className="flex gap-3 text-sm font-medium leading-6">
-                <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                {t(key)}
+        <section aria-labelledby="claim-perks-title" data-ke="claim-perks">
+          <h2 id="claim-perks-title" className="ke-nl-h2">
+            {t("partnerPerksTitle")}
+          </h2>
+          <ul className="ke-nl-card ke-claim-perks">
+            {pagePerks.map((key) => (
+              <li key={key}>
+                <CheckCircle2 aria-hidden="true" />
+                <span>{t(key)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-muted">{t("providerTrustBody")}</p>
-        </details>
+        </section>
 
-        <details id="enroll" className="mt-12 scroll-mt-24 rounded-xl bg-surface ring-1 ring-border">
-          <summary className="flex min-h-11 cursor-pointer items-center px-5 py-3 text-sm font-semibold">{t("enrollFormTitle")}</summary>
-        <form onSubmit={sendEnroll} className="space-y-3 px-5 pb-5">
-          <h2 className="font-display text-2xl">{t("enrollFormTitle")}</h2>
+        <h2 className="ke-nl-h2">{t("claimHandTitle")}</h2>
+        <details id="enroll" className="ke-nl-card ke-nl-pad ke-claim-hand scroll-mt-24">
+          <summary>
+            <span className="ke-claim-hand-lead">{t("claimHandBody")}</span>
+            <span className="ke-nl-btn">
+              <Mail aria-hidden="true" />
+              {t("claimHandCta")}
+            </span>
+          </summary>
+        <form onSubmit={sendEnroll} className="ke-nl-form space-y-3">
+          <h3 className="ke-nl-h3">{t("enrollFormTitle")}</h3>
           <p className="text-sm text-muted">{t("enrollFormLead")}</p>
           <p className="text-sm font-semibold">{t("daycareEnrollLead")}</p>
           <label className="block text-sm font-medium">
@@ -666,6 +689,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
           </Button>
         </form>
         </details>
+        </div>
       </main>
     </Shell>
   );
