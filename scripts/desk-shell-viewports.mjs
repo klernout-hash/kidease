@@ -1,6 +1,7 @@
 /**
  * Desk routes keep one shell at phone, tablet, and wide landscape sizes.
- * The five tabs stay a bottom bar at every width. Old header chrome must not show.
+ * The tabs are a bottom bar on phones and tablets and links in the top header on the
+ * website (a mouse, 1024 wide and up). Old header chrome must not show.
  */
 
 const VIEWPORTS = [
@@ -53,8 +54,20 @@ export async function runDeskShellPass(browser, base) {
           else if (bar && !login) {
             const box = bar.getBoundingClientRect();
             const style = getComputedStyle(bar);
+            // The website (a mouse, 1024 wide and up) has no bottom bar: the same tabs are
+            // links in the top header (Kyle, 3 Dec 2026). Phones and tablets keep the bottom bar.
+            const website = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
             if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
-            else if (box.height > window.innerHeight * 0.5 || box.bottom < window.innerHeight - 2 || box.width < window.innerWidth * 0.8) {
+            else if (website) {
+              if (box.top > 8 || box.height > 100) notes.push(`not a top nav top=${Math.round(box.top)} height=${Math.round(box.height)}`);
+              const first = bar.querySelector("[data-ke='app-tab']");
+              const mark = document.querySelector("header [data-ke-mark]");
+              if (first && mark && first.getBoundingClientRect().left < mark.getBoundingClientRect().right) notes.push("top nav over the logo");
+              const rightButtons = [...document.querySelectorAll("header [data-ke='list-your-daycare'], header [data-ke='header-login'], header [data-ke='header-avatar'], header [data-ke='notification-bell'], header [data-ke='desk-menu-button']")]
+                .filter((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0);
+              const rightEdge = Math.min(...rightButtons.map((el) => el.getBoundingClientRect().left), window.innerWidth);
+              if (box.right > rightEdge + 1) notes.push(`top nav over the header buttons ${Math.round(box.right)}>${Math.round(rightEdge)}`);
+            } else if (box.height > window.innerHeight * 0.5 || box.bottom < window.innerHeight - 2 || box.width < window.innerWidth * 0.8) {
               notes.push(`not a bottom bar bottom=${Math.round(box.bottom)} width=${Math.round(box.width)} height=${Math.round(box.height)}`);
             }
           }
@@ -108,7 +121,9 @@ export async function runDeskShellPass(browser, base) {
           }
           if (!login && bar) {
             const box = bar.getBoundingClientRect();
-            if (box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
+            // On the website the tabs are links in the top header, so there is nothing to pin to the bottom.
+            const websiteNav = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+            if (!websiteNav && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");
