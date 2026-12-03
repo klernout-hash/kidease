@@ -69,7 +69,10 @@ test("KB-55: Ask the centre copy in English and Canadian French; no fee pills on
   assert.match(card, /t\("feeAskCentre"\)/);
   assert.doesNotMatch(card, /live \|\| Boolean\(item\.feeConfirmed\) \|\| Boolean\(subsidy\)/);
   const home = src("src/components/home-discovery.tsx");
-  assert.equal((home.match(/showFees=\{false\}/g) || []).length, 3);
+  // Every row on the home page hides fee pills, however many rows there are.
+  const homeRows = (home.match(/<(ListingRail|FacilityTypeRails)\b/g) || []).length;
+  assert.equal(homeRows, 6);
+  assert.equal((home.match(/showFees=\{false\}/g) || []).length, homeRows);
   assert.match(src("src/routes/daycare.$slug.tsx"), /feeAskCentre/);
 });
 
