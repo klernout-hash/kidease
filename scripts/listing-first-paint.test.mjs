@@ -33,7 +33,7 @@ test("the server sends the listing itself, sealed, with whether the centre has j
 
 test("the first paint is the real page's frame, pieces and order", () => {
   assert.ok(start > 0);
-  assert.match(page, /if \(!data && seo\?\.preview\) \{\s*return <ListingFirstPaint d=\{seo\.preview\} joined=\{seo\.joined \?\? null\} slug=\{slug\} onAsk=\{setQueuedAsk\} \/>;/);
+  assert.match(page, /if \(!data && seo\?\.preview\) \{\s*return \(\s*<ListingFirstPaint\s*d=\{seo\.preview\}\s*joined=\{seo\.joined \?\? null\}\s*slug=\{slug\}\s*onAsk=\{setQueuedAsk\}/);
   // Same frame: the look's styles and the hidden app tabs key on these.
   // While loading it is the page's main landmark (the loaded page's frame is an article).
   assert.match(first, /<main\s+data-ke="listing-desk"\s+data-first-paint="true"/);
@@ -66,8 +66,14 @@ test("the first paint never shows a different button than the loaded page", () =
   // Unknown is a placeholder card, not a guess.
   assert.match(first, /joined === null \? \(\s*<div className="ke-listing-action" data-ke="listing-action-card" data-joined="unknown" aria-hidden="true">/);
   // A tap made while loading is kept and runs through the loaded page's own handlers.
-  assert.match(first, /const ask = \(kind: "tour" \| "info" \| "message"\) => \(\) => onAsk\(kind\);/);
-  assert.match(page, /if \(!data \|\| !queuedAsk\) return;[\s\S]{0,120}if \(kind === "message"\) onMessage\(\);\s*else if \(kind === "tour"\) onTour\(\);\s*else onInfo\(\);/);
+  assert.match(page, /type FirstPaintAsk = "tour" \| "info" \| "message" \| "save";/);
+  assert.match(first, /const ask = \(kind: FirstPaintAsk\) => \(\) => onAsk\(kind\);/);
+  assert.match(page, /if \(!data \|\| !queuedAsk\) return;[\s\S]{0,120}if \(kind === "message"\) onMessage\(\);\s*else if \(kind === "tour"\) onTour\(\);\s*else if \(kind === "info"\) onInfo\(\);/);
+  // Save has its own sheet and state: a press on the first paint goes to the loaded page's button.
+  assert.match(first, /onClickCapture=\{\(event\) => \{\s*if \(!\(event\.target as HTMLElement\)\.closest\('\[data-ke="save-listing"\]'\)\) return;\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*onAsk\("save"\);/);
+  assert.match(page, /querySelectorAll<HTMLElement>\('\.ke-listing-page \[data-ke="save-listing"\]'\)/);
+  // The photo viewer's state lives in the page, so it survives the swap.
+  assert.match(page, /photo=\{photo\}\s*onPhoto=\{setPhoto\}\s*galleryOpen=\{galleryOpen\}\s*onGalleryOpen=\{setGalleryOpen\}/);
   // What only the full read knows is a placeholder, never made-up content.
   assert.doesNotMatch(first, /Not confirmed|Fees not confirmed/);
   assert.ok((first.match(/\{later\("h-/g) ?? []).length >= 4);

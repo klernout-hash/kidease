@@ -374,14 +374,20 @@ export function Listing() {
 
   // A tap on a request button while the page was still loading is kept, and runs through the
   // loaded page's own handler (sign-in prompts included) once the page has loaded.
-  const [queuedAsk, setQueuedAsk] = useState<"tour" | "info" | "message" | null>(null);
+  const [queuedAsk, setQueuedAsk] = useState<FirstPaintAsk | null>(null);
   useEffect(() => {
     if (!data || !queuedAsk) return;
     const kind = queuedAsk;
     setQueuedAsk(null);
     if (kind === "message") onMessage();
     else if (kind === "tour") onTour();
-    else onInfo();
+    else if (kind === "info") onInfo();
+    else {
+      // Save keeps its own state (the saved heart, the sign-in sheet for a visitor): press the
+      // loaded page's button, so what it opens is not thrown away with the first paint.
+      const buttons = Array.from(document.querySelectorAll<HTMLElement>('.ke-listing-page [data-ke="save-listing"]'));
+      (buttons.find((button) => button.offsetParent !== null) ?? buttons[0])?.click();
+    }
   }, [data, queuedAsk]);
 
   useEffect(() => {
@@ -440,7 +446,18 @@ export function Listing() {
   // First paint: the server sent the listing itself, so the page opens in its real layout.
   // Reviews, openings by month and nearby centres fill in when the full read lands.
   if (!data && seo?.preview) {
-    return <ListingFirstPaint d={seo.preview} joined={seo.joined ?? null} slug={slug} onAsk={setQueuedAsk} />;
+    return (
+      <ListingFirstPaint
+        d={seo.preview}
+        joined={seo.joined ?? null}
+        slug={slug}
+        onAsk={setQueuedAsk}
+        photo={photo}
+        onPhoto={setPhoto}
+        galleryOpen={galleryOpen}
+        onGalleryOpen={setGalleryOpen}
+      />
+    );
   }
 
   if (!data) {
@@ -1656,6 +1673,9 @@ function PriceRow({ label, value, extra }: { label: string; value: string; extra
   );
 }
 
+/** A press made on the first paint that the loaded page carries out. */
+type FirstPaintAsk = "tour" | "info" | "message" | "save";
+
 /** About this centre: the same block in the loaded page and in its first paint. */
 function ListingAbout({ desc, tagline, aidNote }: { desc: string; tagline: string; aidNote: boolean }) {
   const { t, locale } = useCopy();
@@ -1718,18 +1738,25 @@ function ListingFirstPaint({
   joined,
   slug,
   onAsk,
+  photo,
+  onPhoto,
+  galleryOpen,
+  onGalleryOpen,
 }: {
   d: Daycare;
   /** Null when the server could not tell in time: the card is a placeholder, not a guess. */
   joined: boolean | null;
   slug: string;
   /** Keeps a tap made while loading; the loaded page runs it. */
-  onAsk: (kind: "tour" | "info" | "message") => void;
+  onAsk: (kind: FirstPaintAsk) => void;
+  /** The photo viewer's state lives in the page, so an open viewer stays open when the page loads. */
+  photo: number;
+  onPhoto: (index: number) => void;
+  galleryOpen: boolean;
+  onGalleryOpen: (open: boolean) => void;
 }) {
   const { t, locale } = useCopy();
   const chrome = useRoleChrome();
-  const [photo, setPhoto] = useState(0);
-  const [galleryOpen, setGalleryOpen] = useState(false);
   const fr = locale === "fr";
   const ownsListing = chrome.ownedSlugs.includes(d.slug);
   const actionMode = listingActionMode({
@@ -1786,7 +1813,7 @@ function ListingFirstPaint({
     province: d.province,
     postalCode: d.addressProtected ? "" : d.postalCode,
   };
-  const ask = (kind: "tour" | "info" | "message") => () => onAsk(kind);
+  const ask = (kind: FirstPaintAsk) => () => onAsk(kind);
   const onMessage = ask("message");
   const noop = () => undefined;
   // The same line the loaded page prints under the map. A home daycare gets its area, never a street.
@@ -1803,15 +1830,23 @@ function ListingFirstPaint({
         data-ke="listing-desk"
         data-first-paint="true"
         aria-busy="true"
+        // Save opens its own sheet and keeps its own state. Pressed here, it would be thrown away
+        // a moment later with the first paint, so the press is kept for the loaded page's button.
+        onClickCapture={(event) => {
+          if (!(event.target as HTMLElement).closest('[data-ke="save-listing"]')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onAsk("save");
+        }}
         className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]"
       >
         <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
             index={photo}
-            onIndex={setPhoto}
+            onIndex={onPhoto}
             open={galleryOpen}
-            onOpenChange={setGalleryOpen}
+            onOpenChange={onGalleryOpen}
             back={heroBack}
             slug={d.slug}
             name={name}
