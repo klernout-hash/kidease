@@ -3160,17 +3160,33 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   width: 18px;
   height: 18px;
 }
+/* The card on the home page, as drawn in the draft: photo, heart, a name of up to two
+   lines, the distance, then the coloured lines a centre has earned. Ages, amenity chips
+   and detour pills stay on the listing page. The text follows the name directly (no
+   blank line under a short name) and every card in a row keeps the same height, so the
+   rows keep an even rhythm down the page. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3,
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
+  min-height: 0;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"] {
+  display: none;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+  min-height: calc(100cqw * 0.95 + 7.25rem);
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] {
+  flex: 0 0 auto;
+}
 /* Small cards (phones and tablets, under 170 wide), as drawn in the draft: a 13px name,
    12px lines, a 30px heart, no word pills on the photo, the distance without the city,
    and no ages line. */
 @container (max-width: 169px) {
   [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
-    min-height: 2rem;
     font-size: 13px;
     line-height: 1rem;
-  }
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
-    min-height: 2rem;
   }
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] p {
     min-height: 1rem;
@@ -3188,10 +3204,8 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-micro-pills"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-chips"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"] {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"] > span + span {
     display: none;
   }
   /* Every small card is the same height, so every row is the same height and the
@@ -3199,6 +3213,11 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
      distance, and one coloured line (open spots first, otherwise the earned badges). */
   [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
     min-height: calc(100cqw * 0.95 + 4.75rem);
+  }
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"] {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
   }
   [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card:has([data-ke="card-open-spots"]) [data-ke="card-badges"] {
     display: none;
