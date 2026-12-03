@@ -38,15 +38,30 @@ function placeKeys(hit: (typeof CITIES)[number]) {
 export function claimCityKeys(query: string): string[] {
   const q = normalizeCityKey(query);
   if (q.length < 3) return [];
+  // One claim search scores every listing in the catalogue against the same query.
+  // The answer depends only on the query, so work it out once, not once per listing.
+  const known = cityKeysByQuery.get(q);
+  if (known) return known;
   const keys = new Set<string>([q]);
-  for (const hit of CITIES) {
-    const local = placeKeys(hit);
-    const label = normalizeCityKey(hit.label);
-    const mentions = local.some((key) => key === q) || label.split(" ").includes(q);
+  for (const place of cityPlaces()) {
+    const mentions = place.local.some((key) => key === q) || place.labelWords.includes(q);
     if (!mentions) continue;
-    for (const key of local) keys.add(key);
+    for (const key of place.local) keys.add(key);
   }
-  return [...keys];
+  const out = [...keys];
+  if (cityKeysByQuery.size >= CITY_KEYS_CACHE_MAX) cityKeysByQuery.clear();
+  cityKeysByQuery.set(q, out);
+  return out;
+}
+
+const CITY_KEYS_CACHE_MAX = 200;
+const cityKeysByQuery = new Map<string, string[]>();
+let cityPlaceCache: Array<{ local: string[]; labelWords: string[] }> | null = null;
+
+/** The city list never changes while the server runs: normalise it once. */
+function cityPlaces() {
+  cityPlaceCache ??= CITIES.map((hit) => ({ local: placeKeys(hit), labelWords: normalizeCityKey(hit.label).split(" ") }));
+  return cityPlaceCache;
 }
 
 /** Drop spaces and apostrophes so "DayCare" matches "Day Care". */
