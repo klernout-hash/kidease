@@ -765,7 +765,7 @@ export const fr = {
     parentHelperWorking: "Vérification des guides…",
     parentHelperUnknown: "Je ne le sais pas d’après les guides KidEase.",
     parentHelperCite: "Source {path}",
-    parentHelperTour: "Questions à poser lors d’une visite",
+    parentHelperTour: "À vérifier sur une fiche",
     parentHelperQ1: "Quels âges sont indiqués sur la fiche ?",
     parentHelperQ2: "Quels horaires sont indiqués ?",
     parentHelperQ3: "Un tarif mensuel est-il indiqué, ou est-il marqué non confirmé ?",

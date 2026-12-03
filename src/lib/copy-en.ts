@@ -762,7 +762,7 @@ export const en = {
     parentHelperWorking: "Checking the guides…",
     parentHelperUnknown: "I don't know that from KidEase guides.",
     parentHelperCite: "From {path}",
-    parentHelperTour: "Questions to ask on a tour",
+    parentHelperTour: "Things to check on a listing",
     parentHelperQ1: "Which ages are posted on the listing?",
     parentHelperQ2: "Which hours are posted?",
     parentHelperQ3: "Is a monthly fee posted, or does it say not confirmed?",
