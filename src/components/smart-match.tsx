@@ -12,13 +12,22 @@ import { useCopy } from "@/lib/use-copy";
 
 const SmartMatchChat = lazyNamed(() => import("@/components/smart-match-chat"), "SmartMatchChat");
 
-export function SmartMatchEntry({ inline = false, quiet = false, card = false }: { inline?: boolean; quiet?: boolean; card?: boolean }) {
+export function SmartMatchEntry({ inline = false, quiet = false, card = false, promo = false }: { inline?: boolean; quiet?: boolean; card?: boolean; promo?: boolean }) {
   const { user } = useCurrentUserState();
   const { t } = useCopy();
   const on = useAiFeatureFlag(AI_FLAGS.smartMatch);
   const [open, setOpen] = useState(false);
 
-  const button = card ? (
+  // Phone and tablet home (approved mock-up, 3 Dec 2026): a wide promo card that opens the same dialog.
+  const button = promo ? (
+    <button type="button" className="ke-home-promo" data-ke="smart-match-promo" data-flag={on ? "on" : "off"}>
+      <span className="ke-home-promo-text">
+        <span className="ke-home-promo-title">{t("smartMatchCta")}</span>
+        <span className="ke-home-promo-cta">{t("homePromoStart")}</span>
+      </span>
+      <img src="/photos/care-icons/KidEase_All.png" alt="" width={104} height={104} loading="lazy" decoding="async" />
+    </button>
+  ) : card ? (
     <button
       type="button"
       className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#E7EEFF] px-4 text-sm font-semibold text-[#1A3790] touch-manipulation"
@@ -56,7 +65,7 @@ export function SmartMatchEntry({ inline = false, quiet = false, card = false }:
         <div data-ke="smart-match-card" className="mx-auto mt-3 flex w-full justify-center">
           {trigger}
         </div>
-      ) : inline ? trigger : <div className="mt-3 flex justify-center">{trigger}</div>}
+      ) : inline || promo ? trigger : <div className="mt-3 flex justify-center">{trigger}</div>}
       {open ? <SmartMatchDialog onClose={() => setOpen(false)} signedIn={Boolean(user)} visitorId={user?.id} /> : null}
     </Dialog.Root>
   );

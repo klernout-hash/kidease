@@ -25,6 +25,7 @@ export function ListingRail({
   showDistance = true,
   ratingFloor,
   showFees = true,
+  wide = false,
 }: {
   title: string;
   items: Card[];
@@ -51,6 +52,8 @@ export function ListingRail({
   ratingFloor?: number;
   /** Off on home cards: no fee pills there (KB-55). */
   showFees?: boolean;
+  /** Phone home: the wide cards of the "Based on your search" row (approved mock-up). */
+  wide?: boolean;
 }) {
   const { t } = useCopy();
   const scroller = useRef<HTMLDivElement>(null);
@@ -152,7 +155,7 @@ export function ListingRail({
         </div>
       )}
       <div className="ke-listing-rail-port">
-        <div ref={scroller} className={cn("ke-rail", visual && "ke-rail--visual")}>
+        <div ref={scroller} className={cn("ke-rail", visual && "ke-rail--visual", wide && "ke-rail--wide")}>
           {(() => {
             const firstWithPhoto = shown.findIndex((row) => {
               const thumb = listingThumb(row.photos);
@@ -177,6 +180,7 @@ export function ListingRail({
                 showDistance={showDistance}
                 ratingFloor={ratingFloor}
                 showFees={showFees}
+                wide={wide}
               />
             </div>
             );

@@ -232,7 +232,13 @@ export function MobileSearchHome({
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1A3790] text-white" aria-hidden="true">
               <Search className="size-5" strokeWidth={2.4} />
             </span>
-            <span className="min-w-0 flex-1">
+            {/* Phone and tablet home (approved mock-up, 3 Dec 2026): one centred line,
+                magnifier and "Start your search". Shown by styles.css; hidden elsewhere. */}
+            <span data-ke="msv2-pill-start" className="hidden min-w-0 flex-1 items-center justify-center gap-2.5">
+              <Search className="size-[18px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
+              <span className="min-w-0 truncate">{filled || t("homeStartSearch")}</span>
+            </span>
+            <span data-ke="msv2-pill-text" className="min-w-0 flex-1">
               <span className="sr-only">{t("msv2FindNear")}</span>
               {filled ? (
                 <span className="block truncate text-[15px] font-bold leading-tight text-fg">{filled}</span>
