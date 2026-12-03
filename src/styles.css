@@ -8370,6 +8370,752 @@ html[data-resolved-theme="dark"] .ke-search-follow-pill {
   }
 }
 /* ke-search-follow:end */
+/* ke-listing-look:start
+   Listing page: the layout Kyle approved on 3 Dec 2026 ("The listing, help and claim drafts
+   are now fully approved to ship live!"), in the look of the approved home page: white paper,
+   the phone's own font, near-black text, one card style.
+   Phone and tablet: photo edge to edge, name, the action card first, then At a glance, About,
+   Openings, Fees, Licence and safety, Reviews, Where it is, Also nearby, and one bottom bar
+   with the fee, the status and the main button. The app tabs step aside on this page.
+   Website on a laptop: back link and name above a photo grid, sections at the left and the
+   action card sticky at the right (372px). No bottom bar.
+   Light theme sets the paper colours; dark mode keeps its own colours and gets the layout. */
+html[data-desk="1"]:has(.ke-listing-page) {
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --kl-line: var(--color-border);
+  --kl-card-line: var(--color-border);
+  --kl-shadow: none;
+  --kl-tint: #dfe7ff;
+  --kl-ok: var(--color-ok, #0c7a54);
+  --kl-ok-tint: color-mix(in srgb, var(--color-ok, #0c7a54) 16%, transparent);
+  --kl-navy: var(--color-primary, #1a3790);
+  --kl-navy-tint: color-mix(in srgb, var(--color-primary, #1a3790) 14%, transparent);
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):has(.ke-listing-page) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f2;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-subtle: #6a6a6a;
+  --color-border: #ebebeb;
+  --desk-bg: #ffffff;
+  --desk-ink: #222222;
+  --desk-muted: #6a6a6a;
+  --desk-line: #ebebeb;
+  --kl-line: #ebebeb;
+  --kl-card-line: #eeeeee;
+  --kl-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --kl-tint: #ebf0ff;
+  --kl-ok: #0c7a54;
+  --kl-ok-tint: #e4f5ee;
+  --kl-navy: #1a3790;
+  --kl-navy-tint: #ebf0ff;
+}
+html[data-desk="1"] .ke-listing-page {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+/* Words are not split mid-word ("re-cords"); a long word wraps whole. */
+html[data-desk="1"] .ke-listing-page :where(p, li, dd, dt, span, h1, h2, h3, a, button) {
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+/* The type chips under the name are plain, not a card. */
+html[data-desk="1"] .ke-listing-page .ke-listing-head section {
+  margin-top: 10px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* The extra word space was a fix for the old font's narrow space. The system font does not need it. */
+html[data-desk="1"] .ke-listing-page :where(button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, dt, dd, summary),
+html[data-desk="1"] [data-ke="listing-sticky-bar"] :where(button, a, p, span) {
+  word-spacing: normal;
+}
+
+/* Page frame: the photo runs edge to edge, the text keeps a 20px margin. */
+html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) {
+  padding: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] > div:first-child {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-gutter {
+  padding-left: max(20px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(20px, env(safe-area-inset-right, 0px)) !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-listing-hero,
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] [data-ke="listing-hero"] {
+  aspect-ratio: 100 / 78 !important;
+  max-height: 420px !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  background: #f2f2f2;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-gallery"] {
+  display: block;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-gallery-thumbnails"],
+html[data-desk="1"] .ke-listing-page [data-ke="listing-show-all"] {
+  display: none !important;
+}
+/* "1 / 18" sits at the bottom right of the photo, and only when there is more than one. */
+html[data-desk="1"] .ke-listing-page .ke-listing-hero > div:has(> [data-ke="listing-photo-pager"]) {
+  justify-content: flex-end;
+  padding-right: 12px;
+  bottom: 12px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] {
+  background: rgba(34, 34, 34, 0.72);
+  color: #ffffff;
+  padding: 0 10px;
+  min-height: 28px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] > button {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] > p {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  padding: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-kidease-photo-note"] {
+  margin: 12px 0 0;
+  padding: 0 20px;
+  font-size: 13.5px !important;
+  color: var(--color-muted);
+}
+
+/* Name, where it is, badges. */
+html[data-desk="1"] .ke-listing-page .ke-listing-head {
+  margin-top: 18px;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head h1 {
+  font-size: 26px !important;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-place-type"] {
+  margin-top: 6px;
+  font-size: 14.5px !important;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-backlink,
+html[data-desk="1"] .ke-listing-page .ke-listing-title-actions {
+  display: none;
+}
+
+/* The action card. */
+html[data-desk="1"] .ke-listing-page .ke-listing-action {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--kl-card-line);
+  box-shadow: var(--kl-shadow);
+}
+html[data-desk="1"] .ke-listing-page #listing-overview .ke-action-title {
+  margin: 0;
+  font-size: 17px !important;
+  line-height: 1.25;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-note {
+  margin: 6px 0 0;
+  font-size: 14.5px !important;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--kl-ok-tint);
+  color: var(--kl-ok);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status[data-tone="wait"] {
+  background: var(--kl-navy-tint);
+  color: var(--kl-navy);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status-title {
+  margin: 0;
+  font-size: 16px !important;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status-note {
+  margin: 2px 0 0;
+  font-size: 13.5px !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-fee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+/* The fee program reads as the price, not as a small pill. */
+html[data-desk="1"] .ke-listing-page :is(.ke-action-fee, .ke-fee-program) > :not(.ke-action-price) {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-fee-program > * {
+  font-size: 26px !important;
+  color: var(--kl-ok) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-fee-program:empty {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-price {
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+html[data-desk="1"] .ke-listing-page :is(.ke-action-primary, .ke-action-soft) {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px !important;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  white-space: normal;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-primary {
+  background: var(--kl-navy) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--kl-navy) !important;
+  box-shadow: none !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-soft {
+  background: var(--color-surface) !important;
+  color: var(--color-fg) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: none !important;
+}
+/* The More menu reads as a quiet text button under the main actions. */
+html[data-desk="1"] .ke-listing-page .ke-action-more [data-ke="listing-more"] > summary {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--color-muted) !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-pair {
+  display: flex;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-pair > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-ask {
+  border-top: 1px solid var(--kl-line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-ask .ke-action-note {
+  margin: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  font-size: 15px !important;
+  font-weight: 700;
+  color: var(--kl-navy);
+  text-decoration: none;
+  cursor: pointer;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-foot {
+  margin: 0;
+  text-align: center;
+  font-size: 13.5px !important;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 1px solid var(--kl-line);
+  padding-top: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--kl-navy-tint);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip-title {
+  display: block;
+  font-size: 15.5px !important;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip-body {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: color-mix(in srgb, var(--color-fg) 78%, transparent);
+}
+
+/* Sections: plain blocks under a hairline, not a card each. */
+html[data-desk="1"] .ke-listing-page #listing-overview > :is(section, [data-ke="listing-about"], [data-ke="listing-meals"]),
+html[data-desk="1"] .ke-listing-page #listing-overview > section section {
+  margin: 0 !important;
+  padding: 26px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0;
+  border-top: 1px solid var(--kl-line);
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section section {
+  padding: 16px 0 0 !important;
+  margin-top: 16px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance {
+  border-top: 0;
+  padding-top: 0 !important;
+  margin-top: 24px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) {
+  display: none;
+}
+/* With no facts to show, the next section starts the page: no rule above it. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) + * {
+  border-top: 0;
+  margin-top: 6px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.sr-only {
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview h2:not(.ke-action-title) {
+  margin: 0 0 14px;
+  font-size: 20px !important;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview :is(p, li, dd, dt, td, th) {
+  line-height: 1.5;
+}
+/* A block inside a section gets a smaller title than the section itself. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section section h2 {
+  margin-bottom: 8px;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+/* Fees: the fee program and the subsidy note read as one section. */
+html[data-desk="1"] .ke-listing-page #listing-fees:not(.sr-only) + #listing-subsidies {
+  border-top: 0;
+  padding-top: 0 !important;
+  margin-top: -10px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-fees:not(.sr-only) + #listing-subsidies > h2 {
+  display: none;
+}
+
+/* At a glance: a tinted icon square, a small label, the fact. Two across on a phone. */
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--kl-tint);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div > * {
+  grid-column: 2;
+  min-width: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="ages"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="hours"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="open"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="fee"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] dt {
+  font-size: 13.5px !important;
+  line-height: 1.3;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] dd {
+  margin-top: 2px;
+  font-size: 15.5px !important;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* Openings: one card, a row for each age group with a confirmed open spot. */
+html[data-desk="1"] .ke-listing-page .ke-openings-card {
+  margin: 0 0 12px;
+  padding: 6px 20px;
+  list-style: none;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--kl-card-line);
+  box-shadow: var(--kl-shadow);
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card:empty {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--kl-line);
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card > li:first-child {
+  border-top: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-opening-group {
+  font-size: 15.5px !important;
+  font-weight: 700;
+}
+html[data-desk="1"] .ke-listing-page .ke-opening-pill {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--kl-ok-tint);
+  color: var(--kl-ok);
+  font-size: 13.5px !important;
+  font-weight: 700;
+}
+
+/* Where it is. */
+html[data-desk="1"] .ke-listing-page [data-ke="listing-map-frame"] {
+  border-radius: 18px;
+  box-shadow: none;
+  border: 1px solid var(--kl-line);
+}
+
+/* Bottom bar: what it costs and what is open at the left, Message and the main button at the right. */
+html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+  border-radius: 0;
+  border-top: 1px solid var(--kl-line, #ebebeb);
+  background: var(--color-surface);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+  padding-top: 10px !important;
+  padding-bottom: calc(14px + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(20px, env(safe-area-inset-right, 0px)) !important;
+  backdrop-filter: none;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] > div {
+  max-width: none;
+  gap: 8px;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > * {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--kl-ok, #0c7a54) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status[data-tone="wait"] {
+  color: var(--kl-navy, #1a3790) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-kind {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--color-muted) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-round {
+  background: var(--color-surface) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] [data-ke="listing-sticky-cta"] {
+  flex: 0 1 auto;
+  min-height: 48px;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  background: var(--kl-navy, #1a3790) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+/* With no fee to show, the status is the bar's main line. */
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status:first-child {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+/* One button style on this page: a flat navy pill. */
+html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
+  background: var(--kl-navy) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Everywhere except the website on a laptop: this page owns the bottom edge, so the app tabs step aside. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+    margin-bottom: 0 !important;
+  }
+}
+@layer base {
+  @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="app-tab-bar"].ke-app-only,
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="app-tab-bar"] {
+      display: none !important;
+    }
+  }
+}
+
+/* One column until the website's laptop layout: the map is a section like the rest. */
+@media (min-width: 900px) {
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0;
+  }
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-location {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0 !important;
+  }
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(.ke-listing-head, section, .ke-listing-rail),
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-overview > * {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
+/* A tablet: wider margins and the facts four across. */
+@media (min-width: 700px) {
+  html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* The website on a laptop or desktop. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
+    grid-template-columns: minmax(0, 1fr) 372px !important;
+    column-gap: 64px;
+    padding: 14px max(48px, calc((100% - 1184px) / 2)) 48px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="listing-sticky-bar"] {
+    display: none !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(.ke-listing-head, section, .ke-listing-rail),
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] #listing-overview > * {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  /* Back link and name first, then the photos across both columns. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] .ke-listing-head {
+    order: -1;
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > div:first-child {
+    grid-column: 1 / -1;
+    margin-top: 18px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-backlink {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 4px;
+    margin-left: -6px;
+    font-size: 15px !important;
+    font-weight: 700;
+    color: var(--kl-navy);
+    text-decoration: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-title-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-title-actions > * {
+    min-height: 44px;
+    width: auto;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #dddddd;
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: none;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-share-bare {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-head h1 {
+    font-size: 32px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-place-type"] {
+    font-size: 16px !important;
+  }
+  /* Photos: one large and four small in a rounded frame, or the single picture in the same frame. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"] {
+    height: 436px;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"]:has(> [data-ke="listing-gallery-thumbnails"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] [data-ke="listing-hero"] {
+    aspect-ratio: auto !important;
+    height: 100% !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery-thumbnails"] {
+    display: grid !important;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery-thumbnails"] > button {
+    border-radius: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"]:has(> [data-ke="listing-gallery-thumbnails"]) [data-ke="listing-show-all"] {
+    display: inline-flex !important;
+    right: 16px;
+    bottom: 16px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--color-fg);
+    background: var(--color-surface);
+    box-shadow: none;
+    font-size: 14.5px !important;
+    font-weight: 700;
+  }
+  /* With the name above the photos, Back, Share and Save live beside the name, not on the photo. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div:has([data-ke="listing-back"]),
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div.pointer-events-none,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div:has(> [data-ke="listing-photo-pager"]) {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-kidease-photo-note"] {
+    padding: 0;
+  }
+  /* Sections at the left, the action card sticky at the right. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview > .ke-listing-action:not(#listing-location) {
+    grid-column: 2;
+    grid-row: 3 / span 60;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    margin-top: 32px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-action-card {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview > section.ke-listing-glance {
+    margin-top: 32px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview h2:not(.ke-action-title) {
+    font-size: 22px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(section, .ke-listing-rail, [data-ke="listing-rail"]) {
+    grid-column: 1 / -1;
+  }
+}
+/* ke-listing-look:end */
+
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar

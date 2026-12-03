@@ -1,0 +1,11 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the listing page in the layout Kyle approved on 3 Dec 2026: photo, name, the action card, At a glance, About, Openings, Fees, Licence and safety, Reviews, Where it is, Also nearby; one bottom bar on phones and tablets; photo grid, two columns and a sticky action card on the website.",
+  "name": "listing-look",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "listing", "path": "/daycare/e2e-qa-centre", "widths": [390, 440, 834, 1512], "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "listing-not-joined", "path": "/daycare/provincial-employee-day-care-portage-1255", "widths": [390, 834, 1512], "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "listing-fr", "path": "/fr/daycare/e2e-qa-centre", "widths": [390], "steps": [{ "wait": 3000 }] },
+    { "role": "parent", "id": "listing-parent", "path": "/daycare/e2e-qa-centre", "widths": [390, 1512], "steps": [{ "wait": 3000 }] }
+  ]
+}
