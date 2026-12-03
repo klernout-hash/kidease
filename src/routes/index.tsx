@@ -285,6 +285,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <MobileSearchHome
         origin={originSource ? origin : boot.origin}
         radiusKm={radiusKm}
+        follow={chrome.role === "guest" && !chrome.pending ? "guest" : "account"}
         onCommit={({ km, ...params }, place) => {
           if (place) setOrigin({ ...place, explicit: true }, place.source);
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
@@ -397,38 +398,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         {/* The rows by category now live once, in the block below, for every screen.
             A second copy here was built and hidden, which doubled the page for no one. */}
 
-        <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
-          <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
-            {t("howVideoTitle")}
-          </h2>
-          <Suspense fallback={null}>
-            <HomeHowVideo />
-          </Suspense>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Step
-              n="1"
-              icon={MapPin}
-              title={t("how1t")}
-              body={t("how1")}
-              photo="/photos/cottage.jpg"
-            />
-            <Step
-              n="2"
-              icon={ListChecks}
-              title={t("how2t")}
-              body={t("how2")}
-              photo="/photos/playroom.jpg"
-            />
-            <Step
-              n="3"
-              icon={MessageCircle}
-              title={t("how3t")}
-              body={t("how3")}
-              photo="/photos/kitchen.jpg"
-            />
-          </div>
-        </section>
-
         {/* Clean look: the claim line sits here, below the listings, instead of in the hero. */}
         <div className="ke-clean-only ke-gutter mx-auto w-full pb-8">
           <HeroClaimStrip lower />
@@ -437,63 +406,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         <div className="ke-classic-only ke-gutter mx-auto w-full">
           <RecentlyViewedRow items={recentPublic} cards />
         </div>
-
-        <section className="bg-surface">
-          <div className="ke-gutter mx-auto w-full py-16">
-            <div id="enroll">
-              <Suspense fallback={<div className="min-h-64" aria-hidden="true" />}>
-                <RoleEnrollChooser
-                  heading="h2"
-                  className="rounded-xl bg-bg p-5 ring-1 ring-border sm:p-8"
-                />
-              </Suspense>
-            </div>
-
-          </div>
-        </section>
-
-        <section className="ke-gutter mx-auto w-full py-16">
-          <h2 className="text-3xl md:text-4xl">{t("trustWhyTitle")}</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            <Why icon={BadgeCheck} text={t("trustWhy1")} />
-            <Why icon={Camera} text={t("trustWhy2")} />
-            <Why icon={ListChecks} text={t("trustWhy3")} />
-            <Why icon={Lock} text={t("trustWhy4")} />
-          </ul>
-          <p className="mt-8 max-w-2xl text-muted">{t("trustWhyLocal")}</p>
-        </section>
-
-        <section className="bg-surface">
-          <div className="ke-gutter mx-auto w-full py-16">
-            <h2 className="text-3xl md:text-4xl">{t("quotesTitle")}</h2>
-            <p className="mt-4 max-w-2xl text-muted">{t("quotesLead")}</p>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              <Quote body={t("quote1")} by={t("quote1By")} />
-              <Quote body={t("quote2")} by={t("quote2By")} />
-              <Quote body={t("quote3")} by={t("quote3By")} />
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-primary text-primary-fg">
-          <div className="ke-gutter mx-auto max-w-3xl py-16 text-center">
-            <h2 className="text-3xl text-primary-fg md:text-4xl">{t("finalCtaTitle")}</h2>
-            <p className="mx-auto mt-4 max-w-xl text-primary-fg/90">{t("finalCtaBody")}</p>
-            <Button
-              size="lg"
-              variant="secondary"
-              className="mt-8 h-14 min-h-14 px-7 text-base"
-              onClick={() => {
-                setEnrollOpen(true);
-                document
-                  .getElementById("enroll")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              {t("enrollNow")}
-            </Button>
-          </div>
-        </section>
 
       </div>
 
@@ -556,6 +468,101 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
               <HeroClaimStrip lower />
             </div>
           )}
+        </section>
+      </div>
+      {/* The website's lower half (a laptop or desktop browser with a mouse): how KidEase
+          works with the video, the sign-up chooser, why families trust it, what people
+          say, and the last call to sign up. It had been hidden since the home page became
+          a desk page at every width (30 Nov 2026); Kyle asked for it back on 3 Dec.
+          styles.css (ke-website-bottom) shows it on the website only. */}
+      <div data-ke="home-web-bottom" className="ke-home-web-bottom w-full">
+        <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
+          <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
+            {t("howVideoTitle")}
+          </h2>
+          <Suspense fallback={null}>
+            <HomeHowVideo />
+          </Suspense>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Step
+              n="1"
+              icon={MapPin}
+              title={t("how1t")}
+              body={t("how1")}
+              photo="/photos/cottage.jpg"
+            />
+            <Step
+              n="2"
+              icon={ListChecks}
+              title={t("how2t")}
+              body={t("how2")}
+              photo="/photos/playroom.jpg"
+            />
+            <Step
+              n="3"
+              icon={MessageCircle}
+              title={t("how3t")}
+              body={t("how3")}
+              photo="/photos/kitchen.jpg"
+            />
+          </div>
+        </section>
+
+        <section className="bg-surface">
+          <div className="ke-gutter mx-auto w-full py-16">
+            <div id="enroll">
+              <Suspense fallback={<div className="min-h-64" aria-hidden="true" />}>
+                <RoleEnrollChooser
+                  heading="h2"
+                  className="rounded-xl bg-bg p-5 ring-1 ring-border sm:p-8"
+                />
+              </Suspense>
+            </div>
+
+          </div>
+        </section>
+
+        <section className="ke-gutter mx-auto w-full py-16">
+          <h2 className="text-3xl md:text-4xl">{t("trustWhyTitle")}</h2>
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            <Why icon={BadgeCheck} text={t("trustWhy1")} />
+            <Why icon={Camera} text={t("trustWhy2")} />
+            <Why icon={ListChecks} text={t("trustWhy3")} />
+            <Why icon={Lock} text={t("trustWhy4")} />
+          </ul>
+          <p className="mt-8 max-w-2xl text-muted">{t("trustWhyLocal")}</p>
+        </section>
+
+        <section className="bg-surface">
+          <div className="ke-gutter mx-auto w-full py-16">
+            <h2 className="text-3xl md:text-4xl">{t("quotesTitle")}</h2>
+            <p className="mt-4 max-w-2xl text-muted">{t("quotesLead")}</p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              <Quote body={t("quote1")} by={t("quote1By")} />
+              <Quote body={t("quote2")} by={t("quote2By")} />
+              <Quote body={t("quote3")} by={t("quote3By")} />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-primary text-primary-fg">
+          <div className="ke-gutter mx-auto max-w-3xl py-16 text-center">
+            <h2 className="text-3xl text-primary-fg md:text-4xl">{t("finalCtaTitle")}</h2>
+            <p className="mx-auto mt-4 max-w-xl text-primary-fg/90">{t("finalCtaBody")}</p>
+            <Button
+              size="lg"
+              variant="secondary"
+              className="mt-8 h-14 min-h-14 px-7 text-base"
+              onClick={() => {
+                setEnrollOpen(true);
+                document
+                  .getElementById("enroll")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            >
+              {t("enrollNow")}
+            </Button>
+          </div>
         </section>
       </div>
       </div>

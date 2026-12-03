@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { List, Map, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { isInCanada } from "@/lib/canada-origin";
@@ -201,10 +201,13 @@ export function MobileSearchHome({
   origin,
   radiusKm,
   onCommit,
+  follow,
 }: {
   origin?: { lat: number; lng: number; label?: string | null };
   radiusKm: number;
   onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
+  /** Home page only: keep a small search pill on screen once this bar has scrolled away. */
+  follow?: "guest" | "account";
 }) {
   const { t, locale } = useCopy();
   const [draft, setDraft] = useState<MobileSearchDraft>(emptyMobileSearch);
@@ -213,10 +216,44 @@ export function MobileSearchHome({
     setDraft((current) => ({ ...current, km: radiusKm }));
     setOpen(true);
   };
+  // The search stays with the reader (Kyle, 3 Dec 2026, "as Airbnb does"): when the bar
+  // has scrolled out of view a small pill takes its place at the top of the screen, and
+  // leaves again when the bar is back. Nothing is shown twice, and nothing moves on scroll.
+  const barRef = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  const [coveredTop, setCoveredTop] = useState(0);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!follow || !bar || typeof IntersectionObserver === "undefined") return;
+    let watch: IntersectionObserver | null = null;
+    const start = () => {
+      watch?.disconnect();
+      // Whatever is pinned over the top of the page (the header, when this screen has one).
+      const header = document.querySelector<HTMLElement>("header.ke-site-header");
+      const covered = header && getComputedStyle(header).display !== "none" ? Math.round(header.getBoundingClientRect().bottom) : 0;
+      const top = Math.max(0, covered);
+      setCoveredTop(top);
+      watch = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) return;
+          // Only a bar that left through the top counts; one still below the fold does not.
+          setAway(!entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1);
+        },
+        { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
+      );
+      watch.observe(bar);
+    };
+    start();
+    window.addEventListener("resize", start);
+    return () => {
+      window.removeEventListener("resize", start);
+      watch?.disconnect();
+    };
+  }, [follow]);
   const filled = [whereAnswer(draft), whenAnswer(draft, locale), whoAnswer(draft, locale)].filter(Boolean).join(" · ");
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
-      <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
+      <div ref={barRef} className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
         <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
           <button
             type="button"
@@ -284,6 +321,33 @@ export function MobileSearchHome({
           })}
         </div>
       </div>
+      {follow && away && !open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              data-ke="msv2-follow"
+              data-follow={follow}
+              data-under-header={coveredTop > 0 ? "" : undefined}
+              className="ke-search-follow"
+              style={{ "--ke-follow-top": `${coveredTop}px` } as CSSProperties}
+            >
+              <button
+                type="button"
+                data-ke="msv2-follow-pill"
+                data-search-entry=""
+                className="ke-search-follow-pill touch-manipulation"
+                aria-label={filled ? `${t("msv2FindNear")}: ${filled}` : t("msv2FindNear")}
+                onClick={openSheet}
+              >
+                <span className="ke-search-follow-icon" aria-hidden="true">
+                  <Search className="size-[18px]" strokeWidth={2.4} />
+                </span>
+                <span className="ke-search-follow-wide min-w-0 truncate">{filled || t("msv2PillTitle")}</span>
+                <span className="ke-search-follow-phone min-w-0 truncate">{filled || t("homeStartSearch")}</span>
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
       {open ? (
         <SearchSheet
           draft={draft}
