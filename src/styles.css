@@ -6948,6 +6948,19 @@ html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :
 html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) [class*="shadow-[0_1px_2px_rgba(13,20,51,.05)"] {
   box-shadow: var(--ke-paper-card);
 }
+/* A card inside a card keeps the hairline and drops the second shadow, so the page stays flat. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]) :is(
+  [data-ke="host-calendar"],
+  [data-ke="claim-page"],
+  [data-ke="help-page"],
+  [data-ke="menu-content"],
+  [data-ke="login-split"],
+  [data-ke="parent-home"],
+  [data-ke="page"]
+) :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl) :is(section, article, form):is(.ring-1, .shadow-card, .rounded-xl) {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--ke-paper-line);
+}
 /* ke-paper-draft:end */
 
 /*

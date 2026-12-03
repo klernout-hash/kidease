@@ -1,17 +1,182 @@
 {
   "$comment": "DRAFT, not for merge. BEFORE (main) / AFTER for the every-page look Kyle asked to see first (3 Dec 2026): white page, the phone's own font, normal word spacing, one card edge. Charts, graphs, status colours and layout must be the same on both sides.",
   "name": "paper",
-  "themes": ["light"],
+  "themes": [
+    "light"
+  ],
   "screens": [
-    { "role": "guest", "id": "help", "path": "/help", "widths": [390], "steps": [{ "wait": 2000 }] },
-    { "role": "guest", "id": "claim", "path": "/claim", "widths": [390], "steps": [{ "wait": 2000 }] },
-    { "role": "guest", "id": "listing", "path": "/daycare/e2e-qa-centre", "widths": [390, 1512], "steps": [{ "wait": 2500 }] },
-    { "role": "guest", "id": "search", "path": "/search?q=Winnipeg", "widths": [390, 1512], "steps": [{ "wait": 3000 }] },
-    { "role": "guest", "id": "menu", "path": "/menu", "widths": [390], "steps": [{ "wait": 1500 }] },
-    { "role": "parent", "id": "parent-desk", "path": "/parent", "widths": [390, 1512], "steps": [{ "wait": 2500 }] },
-    { "role": "daycare", "id": "daycare-today", "path": "/provider?desk=today", "widths": [390, 1512], "steps": [{ "wait": 2500 }] },
-    { "role": "daycare", "id": "daycare-insights", "path": "/provider?desk=insights", "widths": [1512], "steps": [{ "wait": 3000 }] },
-    { "role": "daycare", "id": "daycare-money", "path": "/provider?desk=money", "widths": [1512], "steps": [{ "wait": 3000 }] },
-    { "role": "admin", "id": "admin-overview", "path": "/admin", "widths": [1512], "steps": [{ "wait": 3000 }] }
+    {
+      "role": "guest",
+      "id": "help",
+      "path": "/help",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "claim",
+      "path": "/claim",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "menu",
+      "path": "/menu",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "parent-desk",
+      "path": "/parent",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-today",
+      "path": "/provider?desk=today",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-money",
+      "path": "/provider?desk=money",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "id": "admin-overview",
+      "path": "/admin",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-listings",
+      "path": "/provider?desk=listings",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "daycare-sites",
+      "path": "/provider?desk=sites",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "government",
+      "id": "gov-home",
+      "path": "/gov",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "government",
+      "id": "gov-analytics",
+      "path": "/gov/analytics",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    }
   ]
 }
