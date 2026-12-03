@@ -2964,10 +2964,10 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] .ke-desk-title,
   [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    width: 1px !important;
+    height: 1px !important;
     margin: -1px;
-    padding: 0;
+    padding: 0 !important;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;

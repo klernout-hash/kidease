@@ -281,7 +281,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         <a
           href={localePath("/search", locale)}
           data-ke="desk-continue"
-          aria-label={t("resumeVisitPill")}
+          title={t("resumeVisitPill")}
           className="hidden min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 [[data-desk=1]_&]:inline-flex"
         >
           {t("homeContinue")}
