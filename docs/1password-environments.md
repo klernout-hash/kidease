@@ -62,6 +62,7 @@ See `docs/catalog-source.md`.
 | Name | Conceal | Vercel | Notes |
 | --- | --- | --- | --- |
 | `CHILD_HEALTH_KEY` | yes | Production | AES-256-GCM key for child health notes. Already set. Do not rotate without a re-encrypt step. |
+| `HOME_MAP_OFFSET_KEY` | yes | both | Keys the home daycare map circle offset. `openssl rand -hex 32`. Unset = derived from `BETTER_AUTH_SECRET`. Set once and keep it: a change moves every home pin, and an old and a new pin together narrow the door. |
 | `MESSAGE_BODY_KEY` | yes | Production | AES-256-GCM key for parent ↔ daycare message bodies. `openssl rand -hex 32`. Separate from `CHILD_HEALTH_KEY`. Unset = plaintext as before. Once set, keep it: sealed rows read blank without it. |
 
 ### Stripe
