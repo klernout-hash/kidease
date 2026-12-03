@@ -16,7 +16,14 @@ import { CITIES, PROVINCES, WINNIPEG, haversineKm, type LatLng } from "./geo.ts"
  *  5. A neutral Canada-wide view. Empty label. No city query.
  */
 
-export type SearchOrigin = LatLng & { label: string; explicit?: boolean };
+export type SearchOrigin = LatLng & {
+  label: string;
+  explicit?: boolean;
+  /** True only for a place the parent picked themselves (typed, chose from the list, or Near me). */
+  chosen?: boolean;
+  /** Storage format of the saved place this came from. 2 = written after 3 Dec 2026. */
+  v?: number;
+};
 
 export type OriginResolveSource = "gps" | "manual" | "saved" | "ip" | "default";
 
@@ -40,7 +47,14 @@ export type SavedOriginHint = Partial<LatLng> & {
   label?: string;
   explicit?: boolean;
   source?: OriginResolveSource | string;
+  /** Written with every saved place from format 2 on. Missing on older saves. */
+  v?: number;
+  /** True only when the parent picked the place themselves. */
+  chosen?: boolean;
 };
+
+/** Saved places written from this version on carry this marker. */
+export const SAVED_ORIGIN_VERSION = 2;
 
 /** Neutral Canada camera. Empty label so nothing writes ?q= to a city. */
 export const PRODUCT_HOME: SearchOrigin = {
@@ -422,6 +436,48 @@ export function isExplicitSavedOrigin(saved: SavedOriginHint | null | undefined)
   return saved?.explicit === true;
 }
 
+/**
+ * A saved place the parent really picked. Until 3 Dec 2026 a guessed city (the IP guess,
+ * the last search's place) could be saved with `explicit: true`, so a wrong guess stuck
+ * on that device for good ("It still shows Vancouver when I open the app in Winnipeg").
+ * Saves from this version on carry `v: 2`, and `chosen: true` only for a real pick. An
+ * older save cannot be told apart from a guess, so it is never treated as a choice.
+ */
+export function isChosenSavedOrigin(saved: SavedOriginHint | null | undefined) {
+  return saved?.v === SAVED_ORIGIN_VERSION && saved.chosen === true;
+}
+
+/**
+ * Whether setting an origin is the parent picking a place. Only a real pick is written to
+ * the device. A guess (the IP city, the directory default, a match result) and a remembered
+ * place being re-applied on load are never written, so a guess can never turn into "the
+ * city the parent chose" and a remembered pick is never rewritten.
+ */
+export function originPickIsRemembered(
+  source: OriginResolveSource | string | null | undefined,
+  opts?: { remember?: boolean },
+): boolean {
+  return (source === "manual" || source === "gps") && opts?.remember !== false;
+}
+
+/** A Canadian city from the visitor's IP. A bare pin or the neutral Canada view is not one. */
+export function isIpCityOrigin(origin: { label?: string | null; source?: string | null } | null | undefined) {
+  return Boolean(origin && origin.source === "ip" && (origin.label || "").trim());
+}
+
+/**
+ * An older saved place is dropped once the visitor's IP names a Canadian city: where
+ * they are wins over a guess saved earlier. A real pick is never dropped, and with no
+ * IP city the older place stays in use.
+ */
+export function shouldForgetSavedOrigin(
+  saved: SavedOriginHint | null | undefined,
+  ipOrigin: { label?: string | null; source?: string | null } | null | undefined,
+) {
+  if (!saved || isChosenSavedOrigin(saved)) return false;
+  return isIpCityOrigin(ipOrigin);
+}
+
 export function trustedSavedOrigin(
   saved: SavedOriginHint | null | undefined,
   _locale: { timeZone?: string | null; ip?: IpGeoHint | null } = {},
@@ -432,11 +488,14 @@ export function trustedSavedOrigin(
   if (!label) return null;
   // Drop pins that came from geocoding a generic care word (e.g. daycare → Lower South River).
   if (isTaintedCareOriginLabel(label)) return null;
+  const chosen = isChosenSavedOrigin(saved);
   return {
     lat: saved.lat,
     lng: saved.lng,
     label,
     explicit: saved.explicit === true,
+    // Carried through so a later pass still knows whether the parent picked this place.
+    ...(chosen ? { chosen: true, v: SAVED_ORIGIN_VERSION } : {}),
   };
 }
 
@@ -455,7 +514,8 @@ export function resolveDefaultSearchOrigin(input: {
   gps?: DeviceFix | null;
   gpsAllowed?: boolean;
   ip?: IpGeoHint | null;
-  fallback?: SearchOrigin | null;
+  /** The city the server resolved for this request. Pass its `source` so an IP city is told apart from the directory default. */
+  fallback?: (SearchOrigin & { source?: OriginResolveSource | string }) | null;
   timeZone?: string | null;
 }): ResolvedOrigin {
   const locale = { timeZone: input.timeZone, ip: input.ip };
@@ -465,24 +525,41 @@ export function resolveDefaultSearchOrigin(input: {
   }
 
   const saved = trustedSavedOrigin(input.saved, locale);
+  // A place the parent picked wins over where the IP says they are.
+  if (saved && isChosenSavedOrigin(input.saved)) {
+    return { ...saved, source: "saved" };
+  }
+
+  const fromIp = input.ip
+    ? originFromIpHint({
+        ...input.ip,
+        timeZone: input.ip.timeZone || input.timeZone || undefined,
+      })
+    : null;
+  const fallback =
+    input.fallback &&
+    (input.fallback.label || "").trim() &&
+    isInCanada(input.fallback.lat, input.fallback.lng)
+      ? input.fallback
+      : null;
+  // A fallback with no source is the server's IP city (older callers). "default" is the directory default.
+  const fallbackIsIpCity = Boolean(fallback && (fallback.source === undefined || fallback.source === "ip"));
+
+  // An older saved place may be a guess. The IP's Canadian city wins over it.
+  if (fromIp && isIpCityOrigin(fromIp)) return fromIp;
+  if (saved && fallback && fallbackIsIpCity) {
+    return { lat: fallback.lat, lng: fallback.lng, label: fallback.label, source: "ip" };
+  }
+
+  // No IP city: keep using the older saved place.
   if (saved) {
     return { ...saved, source: "saved" };
   }
 
-  if (input.ip) {
-    const fromIp = originFromIpHint({
-      ...input.ip,
-      timeZone: input.ip.timeZone || input.timeZone || undefined,
-    });
-    if (fromIp.source === "ip") return fromIp;
-  }
+  if (fromIp?.source === "ip") return fromIp;
 
-  if (
-    input.fallback &&
-    (input.fallback.label || "").trim() &&
-    isInCanada(input.fallback.lat, input.fallback.lng)
-  ) {
-    return { ...input.fallback, label: input.fallback.label, source: "ip" };
+  if (fallback) {
+    return { lat: fallback.lat, lng: fallback.lng, label: fallback.label, source: "ip" };
   }
 
   return productHomeOrigin();

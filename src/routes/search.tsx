@@ -37,7 +37,7 @@ import { createSearchLoaderRead, createSearchRequestGate, searchCoverageCopy, se
 import type { MapPin } from "@/lib/map-cluster";
 import { matchCentres } from "@/lib/server/ai";
 import { isIqaluitQuery, postalSearchLabel, reverseGeocode } from "@/lib/geo";
-import { originFromDeviceFix, productHomeOrigin, readClientTimeZone, searchOriginOrWinnipeg } from "@/lib/default-origin";
+import { isIpCityOrigin, originFromDeviceFix, productHomeOrigin, readClientTimeZone, searchOriginOrWinnipeg } from "@/lib/default-origin";
 import { BootPending } from "@/components/boot-pending";
 import { CARD_SIZES, CARD_WIDTHS, photoSrcSet, photoUrl } from "@/lib/photo";
 import { ORIGIN_BUDGET_MS, PAINT_BUDGET_MS, SQL_SETTLE_MS, withPaintBudget, withTimeoutFallback } from "@/lib/timeout";
@@ -450,6 +450,7 @@ export function SearchScreen({
   }
   const origin = useAppStore((s) => s.origin);
   const originSource = useAppStore((s) => s.originSource);
+  const originChosen = useAppStore((s) => s.originChosen);
   const cardOrigin = useMemo(() => resolveSearchCardOrigin({
     storedOrigin: origin,
     storedSource: originSource,
@@ -672,13 +673,21 @@ export function SearchScreen({
       if (!memory) return;
       setBudgetMonthly(memory.budgetMonthly ? String(memory.budgetMonthly) : "");
       setAgeGroup(memory.age);
-      setOrigin({ lat: memory.lat, lng: memory.lng, label: memory.label, explicit: true }, "manual");
-      setQuery(memory.label);
+      if (memory.chosen) {
+        // A place the parent picked in an earlier search.
+        setOrigin({ lat: memory.lat, lng: memory.lng, label: memory.label, explicit: true }, "manual");
+        setQuery(memory.label);
+      } else if (!isIpCityOrigin(boot.origin)) {
+        // The remembered place may be a guess (it was saved from wherever the search opened).
+        // With no IP city to go on it is still used for this visit, but never saved as a choice.
+        setOrigin({ lat: memory.lat, lng: memory.lng, label: memory.label }, "manual", { remember: false });
+        setQuery(memory.label);
+      }
     })();
     return () => {
       live = false;
     };
-  }, [userPending, user?.id, incoming, setAgeGroup, setOrigin, setQuery]);
+  }, [userPending, user?.id, incoming, boot.origin, setAgeGroup, setOrigin, setQuery]);
 
   useEffect(() => {
     if (!memoryLoaded.current || userPending) return;
@@ -688,11 +697,13 @@ export function SearchScreen({
       lng: origin.lng,
       age: ageGroup,
       budgetMonthly: Number(budgetMonthly) || null,
+      // Only a place the parent picked is remembered as their place. A guess is saved unmarked.
+      chosen: originChosen,
     });
     if (!memory) return;
     if (user?.id) void saveSearchMemory({ data: memory }).catch(() => undefined);
     else window.localStorage.setItem(SEARCH_MEMORY_KEY, JSON.stringify(memory));
-  }, [origin.label, origin.lat, origin.lng, ageGroup, budgetMonthly, user?.id, userPending]);
+  }, [origin.label, origin.lat, origin.lng, originChosen, ageGroup, budgetMonthly, user?.id, userPending]);
 
   useEffect(() => {
     if (readLiveSearchFlag(incoming.live)) setClaimVerifiedOnly(true);
@@ -1587,7 +1598,8 @@ export function SearchScreen({
       if (res.picks[0]) {
         setActive(res.picks[0].slug);
         const first = items?.find((i) => res.picks.some((p) => p.slug === i.slug));
-        if (first) setOrigin({ lat: first.lat, lng: first.lng, label: first.city });
+        // The map moves to the first match. That is not the parent picking a city, so it is not saved.
+        if (first) setOrigin({ lat: first.lat, lng: first.lng, label: first.city }, "manual", { remember: false });
       }
     } catch {
       setMatchNote(t("aiUnavailable"));
