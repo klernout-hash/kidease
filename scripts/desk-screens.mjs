@@ -606,6 +606,10 @@ async function runCompareSteps(page, steps) {
         page.on("dialog", (d) => d.accept().catch(() => undefined));
       }
       else if (step.click) await page.locator(step.click).first().click({ timeout: 6000 });
+      // Open another page on the same site (keeps cookies), e.g. a listing after a click set one.
+      else if (step.goto) {
+        await page.goto(new URL(String(step.goto), page.url()).toString(), { waitUntil: "domcontentloaded", timeout: 20000 });
+      }
       // {fixturePassword} is the loopback role fixture's password, read from the seed route.
       // It answers the admin "Confirm it's you" prompt on the local preview only.
       else if (step.fill) {
