@@ -2978,14 +2978,11 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   }
 }
 
-/* Phone and tablet home, as drawn in the approved draft: no header row (sign-in and the
-   rest live in the bottom tabs), the search bar first, then the bubble, then one
-   swipeable row of category chips with the KidEase category pictures. The age tiles are
-   not drawn, and the "Run a daycare?" line moves below the rows. */
-[data-ke="home-discovery-surface"] .ke-home-chips,
-[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
-  display: none;
-}
+/* The home top, as drawn in the approved draft, on every screen: the search bar, then
+   the bubble, then one swipeable row of category chips with the KidEase category
+   pictures, then the rows. The age tiles are not drawn, and the "Run a daycare?" line
+   sits below the rows. Phones and tablets also drop the header row: sign-in and the
+   rest live under the Profile tab. */
 @media (max-width: 899px) {
   html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header {
     display: none;
@@ -2993,78 +2990,79 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] {
     padding-top: var(--ke-safe-top, env(safe-area-inset-top, 0px));
   }
-  [data-ke="home-discovery-surface"] .ke-home-chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0.625rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
-    display: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
-    width: auto;
-    flex: 0 0 auto;
-    gap: 8px;
-    overflow: visible;
-    padding: 0;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
-    display: inline-flex;
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    padding: 0 14px 0 8px;
-    color: var(--color-muted);
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
-    font-size: 13.5px;
-    text-decoration: none;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
-    border-color: #c9d4f2;
-    background: #ebf0ff;
-    color: var(--color-fg);
-    font-weight: 800;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
-    display: block;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-  }
-  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
-  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
-    display: none !important;
-  }
-  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
-    display: block;
-    order: 3;
-    padding-top: 1rem;
-  }
 }
-
+[data-ke="home-discovery-surface"] .ke-home-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.625rem auto 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
+  display: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0 14px 0 8px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+  font-size: 13.5px;
+  text-decoration: none;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+  border-color: #c9d4f2;
+  background: #ebf0ff;
+  color: var(--color-fg);
+  font-weight: 800;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+[data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
+  display: none !important;
+}
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+  display: block;
+  order: 3;
+  padding-top: 1rem;
+}
 /* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
    This is the approved draft. The baseline was measured from Airbnb: three cards and a
    peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop

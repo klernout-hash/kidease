@@ -39,7 +39,7 @@ test("phones and tablets follow the approved draft: chips with the category pict
   const home = src("src/routes/index.tsx");
   assert.match(home, /data-ke="home-chips" className="ke-home-chips"[\s\S]*?<CareCategoryIcon id="all" \/>[\s\S]*?<CareCategoryIcon id="open" index=\{1\} \/>[\s\S]*?<HomeCareTypeRow compact toSearch /);
   const css = src("src/styles.css");
-  const start = css.indexOf("/* Phone and tablet home, as drawn in the approved draft");
+  const start = css.indexOf("/* The home top, as drawn in the approved draft, on every screen");
   const block = css.slice(start, css.indexOf("/* Home rows: one sizing rule", start));
   assert.ok(start > 0);
   assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header \{\s*display: none;/);
