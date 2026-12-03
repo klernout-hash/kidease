@@ -1,0 +1,428 @@
+{
+  "name": "listing-look",
+  "finishedAt": "2026-12-03T15:53:32.831Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing/390-light.jpg",
+      "loadMs": 6910,
+      "ttcMs": 7916,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/listing/440-light.jpg",
+      "loadMs": 6874,
+      "ttcMs": 7784,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "file": "guest/listing/834-light.jpg",
+      "loadMs": 7573,
+      "ttcMs": 8093,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3240,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-river-park",
+      "path": "/daycare/river-park",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-river-park/390-light.jpg",
+      "loadMs": 4646,
+      "ttcMs": 4700,
+      "skeletonCleared": true,
+      "status": 404,
+      "finalUrl": "/daycare/river-park",
+      "stepErrors": [],
+      "problems": [
+        "http-404"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 91,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844,
+        "capped": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "themeSavesBlocked": 0,
+      "failedRequests": [
+        "GET /daycare/river-park HTTP 404"
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing-river-park",
+      "path": "/daycare/river-park",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-river-park/1512-light.jpg",
+      "loadMs": 4955,
+      "ttcMs": 5171,
+      "skeletonCleared": true,
+      "status": 404,
+      "finalUrl": "/daycare/river-park",
+      "stepErrors": [],
+      "problems": [
+        "http-404",
+        "fixed-bar-overlap"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 91,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945,
+        "capped": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "themeSavesBlocked": 0,
+      "failedRequests": [
+        "GET /daycare/river-park HTTP 404"
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing/1512-light.jpg",
+      "loadMs": 4376,
+      "ttcMs": 5640,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 3296,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-maple-grove",
+      "path": "/daycare/maple-grove",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-maple-grove/390-light.jpg",
+      "loadMs": 4425,
+      "ttcMs": 4477,
+      "skeletonCleared": true,
+      "status": 404,
+      "finalUrl": "/daycare/maple-grove",
+      "stepErrors": [],
+      "problems": [
+        "http-404"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "Profile"
+      ],
+      "mainTextLength": 91,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844,
+        "capped": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 ()"
+      ],
+      "themeSavesBlocked": 0,
+      "failedRequests": [
+        "GET /daycare/maple-grove HTTP 404"
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing-fr",
+      "path": "/fr/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-fr/390-light.jpg",
+      "loadMs": 4654,
+      "ttcMs": 5933,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3777,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "listing-parent",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "parent/listing-parent/390-light.jpg",
+      "loadMs": 5197,
+      "ttcMs": 5762,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3319,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "parent",
+      "id": "listing-parent",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "parent/listing-parent/1512-light.jpg",
+      "loadMs": 2588,
+      "ttcMs": 2892,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Tours",
+        "Messages",
+        "EPMeProfile"
+      ],
+      "mainTextLength": 3420,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
