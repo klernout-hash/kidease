@@ -2973,8 +2973,8 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-name"] {
     min-height: 2rem;
   }
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
+  /* Every line under the name, including the open-spots line, is 12px. */
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] p {
     min-height: 1rem;
     font-size: 12px;
     line-height: 1rem;
