@@ -99,3 +99,19 @@ test("the website layout needs a laptop with a mouse; phones and tablets keep on
   // Everywhere else the app tabs step aside for the page's own bar.
   assert.match(block, /@media \(max-width: 1023px\), \(hover: none\), \(pointer: coarse\) \{\s*html\[data-desk="1"\]:has\(\.ke-listing-page\[data-ke="listing-desk"\]\):has\(\[data-ke="listing-sticky-bar"\]\) \[data-ke="app-tab-bar"\]/);
 });
+
+test("live fixes: no blank band under the listing, Back and Share above the photo, green fee", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const block = css.slice(css.indexOf("ke-listing-look:start"), css.indexOf("ke-listing-look:end"));
+  // Phones and tablets: the hidden app tabs leave no room behind, and the bar sits on the bottom edge.
+  assert.match(block, /:has\(\[data-ke="listing-sticky-bar"\]\) \[data-ke="shell-frame"\] \{\s*padding-bottom: 0 !important;/);
+  assert.match(block, /> \[data-ke="listing-sticky-bar"\] \{\s*bottom: 0 !important;\s*margin-bottom: 0 !important;/);
+  // The website: the bottom-bar spacer is gone from the listing page.
+  assert.match(block, /\[data-ke="page"\]:has\(> \.ke-listing-page\[data-ke="listing-desk"\]\)::after \{\s*content: none !important;/);
+  // Back and Share are painted above the photo.
+  assert.match(block, /div:has\(> \[data-ke="listing-back"\]\) \{\s*z-index: 21 !important;/);
+  // One fact takes the full row; four still fit four across.
+  assert.match(block, /\[data-ke="listing-highlights"\] \{\s*grid-template-columns: repeat\(auto-fit, minmax\(150px, 1fr\)\) !important;/);
+  // The fee program is green, as in the approved draft.
+  assert.match(block, /\.ke-listing-head \[data-ke="subsidy-tag"\] \{[^}]*background: #0c7a54 !important;/);
+});
