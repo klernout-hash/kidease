@@ -8166,7 +8166,7 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
     text-align: center;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div > .grid {
-    max-width: 880px;
+    max-width: 864px;
     margin-inline: auto;
   }
   /* The last call to sign up: a navy card inside the page margins, not a full-width band. */

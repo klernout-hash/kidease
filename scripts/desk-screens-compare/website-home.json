@@ -331,6 +331,136 @@
           "wait": 1500
         }
       ]
+    },
+    {
+      "role": "guest",
+      "id": "home-lower-1",
+      "path": "/",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end-2550"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-lower-2",
+      "path": "/",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end-1700"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-lower-3",
+      "path": "/",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end-850"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-lower-1280",
+      "path": "/",
+      "widths": [
+        1280
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end-1500"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-fr-lower",
+      "path": "/fr",
+      "widths": [
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end-1700"
+        },
+        {
+          "wait": 1500
+        }
+      ]
     }
   ]
 }
