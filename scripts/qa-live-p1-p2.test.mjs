@@ -95,5 +95,7 @@ test("a 404 photo is flagged and the next render skips it", () => {
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.doesNotMatch(copy, /Every listing shows a real photo/);
   assert.doesNotMatch(copy, /Chaque fiche montre une vraie photo du lieu/);
-  assert.match(copy, /so you can recognise the location/);
+  // 3 Dec 2026: listings show the centre's own photos or a KidEase picture, and the copy says so.
+  assert.doesNotMatch(copy, /A photo of the building shows only when/);
+  assert.match(copy, /aboutDiff2: "A centre’s own photos show once the centre adds them\./);
 });
