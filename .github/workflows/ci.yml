@@ -28,7 +28,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -42,8 +42,42 @@ jobs:
         run: npm run format:check
       - name: Typecheck
         run: npx tsc --noEmit
+      - name: Playwright version
+        id: playwright-version
+        uses: ./.github/actions/playwright-version
+      # The browser and the apt packages it needs are cached by Playwright version. A slow
+      # or unreachable Ubuntu mirror used to cancel this job at its time limit (3 Dec 2026).
+      - name: Cache Playwright Chromium and its apt packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            /tmp/playwright-apt
+          key: playwright-check-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium
       - name: Install Chromium for component tests
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf >/dev/null
+          fi
+          mkdir -p /tmp/playwright-apt
+          shopt -s nullglob
+          debs=(/tmp/playwright-apt/*.deb)
+          if [ "${#debs[@]}" -gt 0 ]; then
+            sudo dpkg -i "${debs[@]}" >/dev/null 2>&1 || sudo apt-get install -y -f
+          fi
+          for attempt in 1 2 3; do
+            if timeout 240 npx playwright install-deps chromium && timeout 180 npx playwright install chromium; then
+              sudo bash -c 'cp -n /var/cache/apt/archives/*.deb /tmp/playwright-apt/ 2>/dev/null || true'
+              sudo chmod -R a+rX /tmp/playwright-apt || true
+              exit 0
+            fi
+            echo "::warning::Playwright Chromium install failed (attempt ${attempt})."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Playwright Chromium did not install after 3 attempts."
+          exit 1
       - name: Unit tests
         run: npm test
 
@@ -58,8 +92,42 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Playwright version
+        id: playwright-version
+        uses: ./.github/actions/playwright-version
+      # The browser and the apt packages it needs are cached by Playwright version. A slow
+      # or unreachable Ubuntu mirror used to cancel this job at its time limit (3 Dec 2026).
+      - name: Cache Playwright Chromium and its apt packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            /tmp/playwright-apt
+          key: playwright-check-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium
       - name: Install Chromium for component tests
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf >/dev/null
+          fi
+          mkdir -p /tmp/playwright-apt
+          shopt -s nullglob
+          debs=(/tmp/playwright-apt/*.deb)
+          if [ "${#debs[@]}" -gt 0 ]; then
+            sudo dpkg -i "${debs[@]}" >/dev/null 2>&1 || sudo apt-get install -y -f
+          fi
+          for attempt in 1 2 3; do
+            if timeout 240 npx playwright install-deps chromium && timeout 180 npx playwright install chromium; then
+              sudo bash -c 'cp -n /var/cache/apt/archives/*.deb /tmp/playwright-apt/ 2>/dev/null || true'
+              sudo chmod -R a+rX /tmp/playwright-apt || true
+              exit 0
+            fi
+            echo "::warning::Playwright Chromium install failed (attempt ${attempt})."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Playwright Chromium did not install after 3 attempts."
+          exit 1
       - name: Coverage report
         run: npm run test:coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
