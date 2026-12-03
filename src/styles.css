@@ -5513,6 +5513,9 @@ html[data-desk="1"] [data-ke="help-page"] {
 html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="search-page"]) {
   --color-bg: #ffffff;
 }
+html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="search-page"]) :is(body, [data-ke="shell-frame"], [data-ke="shell-content"], [data-ke="page"], [data-ke="search-page"], [data-ke="msv2-results"], [data-ke="msv2-list"]) {
+  background-color: #ffffff !important;
+}
 html[data-desk="1"]:has([data-ke="search-page"]) [data-ke="search-page"] {
   font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: normal;
@@ -5735,6 +5738,10 @@ html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-list
 html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"]::before {
   display: none;
 }
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
 html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"] svg {
   width: 22px;
   height: 22px;
@@ -5914,10 +5921,6 @@ html[data-desk="1"] body:has(.ke-search-map-float) [data-ke="compare-bar"] {
     color: var(--color-fg);
     font-size: 14.5px;
     font-weight: 600;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="explore-filters-toggle"]::before {
-    content: attr(title);
-    order: 2;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-search-map-float {
     bottom: 32px;

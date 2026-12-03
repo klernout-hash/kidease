@@ -2347,6 +2347,36 @@ export function SearchScreen({
             }] : []),
           ]}
         />
+        <div className="ke-search-chip-row" data-ke="search-chip-row">
+          {/* The Explore look (3 Dec 2026): the home page's category chips with their
+              pictures; the quick filters live inside Filters; Map is the floating pill. */}
+          <div data-ke="search-chips" className="ke-home-chips ke-search-chips" role="group" aria-label={t("railByCare")}>
+            <button
+              type="button"
+              data-ke="search-chip-all"
+              className="ke-home-chip"
+              aria-pressed={!browseSelected}
+              onClick={() => writeBrowseType(undefined)}
+            >
+              <CareCategoryIcon id="all" />
+              {t("catAll")}
+            </button>
+            <button
+              type="button"
+              data-ke="search-chip-open"
+              className="ke-home-chip"
+              aria-pressed={openingsOn}
+              onClick={() => writeRailSelection({ openings: !openingsOn })}
+            >
+              <CareCategoryIcon id="open" index={1} />
+              {t("sortOpen")}
+            </button>
+            <HomeCareTypeRow compact selected={browseSelected} onSelect={writeBrowseType} />
+          </div>
+          <div className="ke-explore-filter-strip" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
+            {renderFilterBar({ showChips: false, showMap: false })}
+          </div>
+        </div>
         <div className="mt-1 flex flex-wrap items-start gap-x-4">
         {recentSearches.length ? (
           <details data-ke="recent-searches">
@@ -2459,36 +2489,6 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        <div className="ke-search-chip-row" data-ke="search-chip-row">
-          {/* The Explore look (3 Dec 2026): the home page's category chips with their
-              pictures; the quick filters live inside Filters; Map is the floating pill. */}
-          <div data-ke="search-chips" className="ke-home-chips ke-search-chips" role="group" aria-label={t("railByCare")}>
-            <button
-              type="button"
-              data-ke="search-chip-all"
-              className="ke-home-chip"
-              aria-pressed={!browseSelected}
-              onClick={() => writeBrowseType(undefined)}
-            >
-              <CareCategoryIcon id="all" />
-              {t("catAll")}
-            </button>
-            <button
-              type="button"
-              data-ke="search-chip-open"
-              className="ke-home-chip"
-              aria-pressed={openingsOn}
-              onClick={() => writeRailSelection({ openings: !openingsOn })}
-            >
-              <CareCategoryIcon id="open" index={1} />
-              {t("sortOpen")}
-            </button>
-            <HomeCareTypeRow compact selected={browseSelected} onSelect={writeBrowseType} />
-          </div>
-          <div className="ke-explore-filter-strip" data-msv2-hide={boot.mobileSearchV2 ? "mobile" : undefined}>
-            {renderFilterBar({ showChips: false, showMap: false })}
-          </div>
-        </div>
         {!filters && commuteAnchorOn && workForSearch?.label ? (
           <p className="mt-2 text-sm" data-ke="search-commute-chip">
             <span className="inline-flex min-h-11 max-w-full items-center truncate rounded-full bg-surface-2 px-3 font-medium ring-1 ring-inset ring-border">
