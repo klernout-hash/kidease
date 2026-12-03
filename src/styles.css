@@ -4292,12 +4292,12 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
 @media (min-width: 900px) and (max-width: 1359px) {
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips,
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
-    gap: 6px;
+    gap: 5px;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
-    gap: 6px;
-    padding: 0 12px 0 8px;
+    gap: 5px;
+    padding: 0 10px 0 7px;
     font-size: 14px !important;
   }
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
