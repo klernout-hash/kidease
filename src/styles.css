@@ -3123,7 +3123,9 @@ html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-til
   order: 3;
   padding-top: 1rem;
 }
-/* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
+/* Home rows: the first sizing rule (Kyle, 2 Dec 2026). It still sets the row and the
+   card for phones. From 600px the cards across come from the ke-wide-home block below,
+   measured on Airbnb's own site on 3 Dec 2026; the counts in this block are overridden there.
    This is the approved draft. The baseline was measured from Airbnb: three cards and a
    peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
    (182 x 172 on a MacBook Pro 14). The photo keeps --ke-card-photo-ratio (20:19)
@@ -3965,6 +3967,12 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
     padding-left: max(var(--ke-home-m), env(safe-area-inset-left, 0px)) !important;
     padding-right: max(var(--ke-home-m), env(safe-area-inset-right, 0px)) !important;
+  }
+  /* The headline sits centred over the centred search bar, on a tablet as on the website.
+     !important: an older desk rule starts the headline at the left edge. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-title,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center !important;
   }
   /* The extra word space is a fix for the old font's narrow space. The system font does
      not need it, in the header or on the page. */

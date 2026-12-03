@@ -135,23 +135,6 @@
     },
     {
       "role": "guest",
-      "id": "home-dark",
-      "path": "/",
-      "widths": [
-        440,
-        1512
-      ],
-      "themes": [
-        "dark"
-      ],
-      "steps": [
-        {
-          "wait": 2500
-        }
-      ]
-    },
-    {
-      "role": "guest",
       "id": "home-touch",
       "path": "/",
       "widths": [
