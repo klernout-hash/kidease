@@ -372,6 +372,14 @@ export function Listing() {
     }
   }, [data, user, isPending, search.ask]);
 
+  // A tap on "Message the centre" while the page was still loading is kept and opened once it has.
+  const [queuedMessage, setQueuedMessage] = useState(false);
+  useEffect(() => {
+    if (!data || !queuedMessage) return;
+    setQueuedMessage(false);
+    onMessage();
+  }, [data, queuedMessage]);
+
   useEffect(() => {
     if (!data) return;
     const d = data.daycare;
@@ -423,6 +431,12 @@ export function Listing() {
         </main>
       </Shell>
     );
+  }
+
+  // First paint: the server sent the listing itself, so the page opens in its real layout.
+  // Reviews, openings by month and nearby centres fill in when the full read lands.
+  if (!data && seo?.preview) {
+    return <ListingFirstPaint d={seo.preview} joined={seo.joined ?? null} slug={slug} onMessage={() => setQueuedMessage(true)} />;
   }
 
   if (!data) {
@@ -1518,7 +1532,7 @@ export function Listing() {
       </article>
 
       {!requestOpen && !tourOpen && !infoOpen && !messageOpen && !galleryOpen ? (
-      <div className={`ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]:not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]`} data-ke="listing-sticky-bar">
+      <div className={LISTING_BAR_CLASS} data-ke="listing-sticky-bar">
         <div className="mx-auto flex max-w-lg items-center gap-2" data-ke={parentActions ? "listing-parent-actions" : undefined}>
           <div className="ke-sticky-facts min-w-0 flex-1" data-ke="listing-sticky-facts">
             {subsidy ? <ListingBadges item={ranked} compact feeOnly /> : feeFromLine ? <p className="ke-sticky-fee">{feeFromLine}</p> : null}
@@ -1660,6 +1674,306 @@ function PriceRow({ label, value, extra }: { label: string; value: string; extra
         {extra ? <span className="ml-2 text-xs text-muted">{extra}</span> : null}
       </span>
     </li>
+  );
+}
+
+const LISTING_BAR_CLASS = `ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]:not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]`;
+
+/**
+ * A listing before its reviews, openings by month and nearby centres have arrived
+ * (Kyle approved this on 3 Dec 2026: "the loading version matches the real page").
+ *
+ * It is built from the same pieces as the loaded page, in the same order, from the listing
+ * the server already sent: the photo with Back, Share and Save, the name and place, the
+ * chips, the action card with the same buttons, At a glance and About. What only the full
+ * read knows (openings by month, fees table, inspections, reviews, the map, nearby centres)
+ * keeps its heading and a quiet placeholder, so nothing below changes shape when it lands.
+ * The server sealed this listing for the viewer: a home daycare has no street here.
+ */
+function ListingFirstPaint({
+  d,
+  joined,
+  slug,
+  onMessage,
+}: {
+  d: Daycare;
+  /** Null when the server could not tell in time: the card is a placeholder, not a guess. */
+  joined: boolean | null;
+  slug: string;
+  onMessage: () => void;
+}) {
+  const { t, locale } = useCopy();
+  const chrome = useRoleChrome();
+  const navigate = useNavigate();
+  const [photo, setPhoto] = useState(0);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const fr = locale === "fr";
+  const ownsListing = chrome.ownedSlugs.includes(d.slug);
+  const actionMode = listingActionMode({
+    role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest",
+    ownsListing,
+  });
+  const parentActions = showsParentListingActions(actionMode);
+  const name = displayCentreName(fr ? d.nameFr : d.name);
+  const desc = displayListingText(fr ? d.descriptionFr : d.description);
+  const hours = displayListingText(fr ? d.hoursFr : d.hours);
+  const address = displayListingText(d.address);
+  const classified = classifyListingPhotos(d.photos);
+  const photos = [classified.storefront, ...classified.interiors].filter(Boolean);
+  photos.sort((a, b) => Number(isOfficialBuildingPhoto(b)) - Number(isOfficialBuildingPhoto(a)));
+  const ownPhotos = ownerUploadedPhotos(photos).filter((src) => !isFailedPhotoUrl(src));
+  const showsKidEasePhoto = ownPhotos.length === 0;
+  const gallery = showsKidEasePhoto ? explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER)) : ownPhotos;
+  const cityHub = cityHubDefForPlace(d.city, d.province);
+  const heroBack = cityHub ? { to: "/daycare/city/$city" as const, city: cityHub.slug } : { to: "/search" as const };
+  const facilityLabel = t(facilityTypeLabelKey(classifyFacilityType(d).type));
+  const neighbourhood = (d.addressPlace || "")
+    .split(/[·,]/)
+    .map((part) => part.trim())
+    .find((part) => part && part.toLowerCase() !== d.city.toLowerCase() && !/\d/.test(part));
+  const publicPlace = neighbourhood ? `${neighbourhood} · ${d.city}, ${d.province}` : `${d.city}, ${d.province}`;
+  const agesLabel = standardAgeLabelsForListing(d, fr ? "fr" : "en").join(" · ");
+  const licensed = publicLicenseBadge(d);
+  const approved = publicApprovalEligible(d);
+  const subsidy = listingSubsidy(d);
+  const offerClaim = chrome.role !== "government" && showPublicClaimPrompt(d);
+  const tourReady = joined === true;
+  const primaryLabel = tourReady ? t("requestTour") : t("requestInfo");
+  const nextStepLead = tourReady
+    ? fr ? "Consultez les heures de visite ou demandez au centre de vous renseigner." : "See posted tour times, or ask the daycare about a visit."
+    : fr ? "Demandez des renseignements à cette garderie. Le centre vous répond dès qu’il le peut." : "Ask this daycare for information. The centre replies when it can.";
+  const vacancy = honestVacancy(d);
+  const vacancyNote = vacancyLine(d, t, locale);
+  const actionStatus =
+    joined !== null && (vacancy.kind === "open" || vacancy.kind === "waitlist")
+      ? {
+          tone: vacancy.kind === "open" ? ("open" as const) : ("wait" as const),
+          title: vacancy.kind === "open" ? `${vacancy.spots} ${vacancy.spots === 1 ? t("spotOne") : t("spots")}` : t("waitlist"),
+          note: vacancyNote.kind !== "unknown" ? vacancyNote.text : undefined,
+        }
+      : null;
+  const callHref = publicTelHref(d.phone);
+  const siteHref = publicWebsiteHref(d.website);
+  const directionsPlace = {
+    address: d.addressProtected ? "" : address,
+    city: d.city,
+    province: d.province,
+    postalCode: d.addressProtected ? "" : d.postalCode,
+  };
+  // The request opens itself once the page has loaded (the same ?ask= the old loading buttons used).
+  const ask = (kind: ListingAsk) => () => void navigate({ to: ".", search: { ask: kind }, replace: true });
+  const noop = () => undefined;
+  // The same line the loaded page prints under the map. A home daycare gets its area, never a street.
+  const whereLine = d.addressProtected ? d.addressPlace || `${d.city}, ${d.province}` : `${address}, ${d.city}, ${d.province} ${d.postalCode}`;
+  const later = (lines: string) => (
+    <div className="ke-first-paint-later mt-3 space-y-2" aria-hidden="true">
+      <div className={`ke-skel w-full rounded-xl ${lines}`} />
+    </div>
+  );
+
+  return (
+    <Shell>
+      <article
+        data-ke="listing-desk"
+        data-first-paint="true"
+        aria-busy="true"
+        className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
+          <ListingHeroGallery
+            photos={gallery}
+            index={photo}
+            onIndex={setPhoto}
+            open={galleryOpen}
+            onOpenChange={setGalleryOpen}
+            back={heroBack}
+            slug={d.slug}
+            name={name}
+            daycareId={d.id}
+            nextPath={localePath(`/daycare/${slug}`, locale)}
+            photoId="listing-photos"
+            claim={offerClaim}
+            showSave={parentActions}
+          />
+          {showsKidEasePhoto ? (
+            <p className="mt-2 px-4 text-sm text-muted md:px-0" data-ke="listing-kidease-photo-note">
+              {t("listingKidEasePhotoNote")}
+            </p>
+          ) : null}
+        </div>
+        <div className="ke-gutter">
+          <header className="ke-listing-head mt-1">
+            <Link
+              to={cityHub ? localePath(`/daycare/city/${cityHub.slug}`, locale) : localePath("/search", locale)}
+              className="ke-listing-backlink"
+              data-ke="listing-backlink"
+            >
+              <ChevronLeft className="size-[18px]" aria-hidden />
+              {cityHub
+                ? fr ? `Garderies à ${cityHubCityName(cityHub, "fr")}` : `Daycare in ${cityHubCityName(cityHub, "en")}`
+                : t("backToExplore")}
+            </Link>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1" data-ke="listing-name">
+                <div className="flex flex-wrap items-start gap-x-1">
+                  <h1 className="min-w-0 font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] md:text-[2rem]">{name}</h1>
+                  {showVerifiedCheck(d) ? <VerifiedCheck className="mt-1 shrink-0" /> : null}
+                </div>
+              </div>
+              {gallery.length ? null : (
+                <ShareListingButton slug={d.slug} name={name} appearance="icon" className="ke-listing-share-bare shrink-0" />
+              )}
+              <div className="ke-listing-title-actions" data-ke="listing-title-actions">
+                <ShareListingButton slug={d.slug} name={name} appearance="labeled" />
+                {parentActions ? <SaveListingButton daycareId={d.id} nextPath={localePath(`/daycare/${slug}`, locale)} appearance="ghost" showLabel /> : null}
+              </div>
+            </div>
+            <p className="mt-2 text-base text-muted" data-ke="listing-place-type">
+              {facilityLabel} · {publicPlace}
+            </p>
+            {d.province && d.licenseNumber && (d.licenseStatus === "matched" || d.registryMatchState === "matched") && String(d.amenities || "").toLowerCase().includes("licensed") ? (
+              <p className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-[#e8eeff] px-3 text-sm font-bold text-[#1A3790]" data-ke="listing-licensed-pill">
+                {fr ? "Permis" : "Licensed"} · {d.province}
+              </p>
+            ) : null}
+            <ListingCategoryChips listing={d} />
+            {d.addressProtected ? (
+              <p className="mt-2 max-w-prose text-sm" data-ke="home-address-note">{t("homeAddressNote")}</p>
+            ) : null}
+            {approved || licensed ? (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" data-ke="listing-trust-line">
+                {approved ? (
+                  <KidEaseApprovalStrip eligible={publicApprovalEligible(d)} variant="inline" />
+                ) : licensed ? (
+                  <TrustBadge badge={licensed} compact />
+                ) : null}
+              </p>
+            ) : null}
+            <ListingBadges item={d} compact feeOnly />
+          </header>
+          <ListingJumpNav />
+          <div className="mt-6">
+            <div id="listing-overview" className="ke-listing-sections min-w-0 scroll-mt-24">
+              {joined === null ? (
+                <div className="ke-listing-action" data-ke="listing-action-card" data-joined="unknown" aria-hidden="true">
+                  <div className="ke-action-card">
+                    <div className="ke-skel h-12 w-full rounded-full" />
+                    <div className="ke-skel h-12 w-full rounded-full" />
+                    <div className="ke-skel h-6 w-2/3 rounded-full" />
+                  </div>
+                </div>
+              ) : (
+                <ListingActionCard
+                  joined={tourReady}
+                  parent={parentActions}
+                  status={actionStatus}
+                  fee={subsidy ? <ListingBadges item={d} compact feeOnly /> : null}
+                  lead={parentActions ? nextStepLead : undefined}
+                  primary={parentActions ? { label: primaryLabel, onClick: ask(tourReady ? "tour" : "info"), tour: tourReady } : null}
+                  onMessage={parentActions && tourReady ? onMessage : null}
+                  waitlistHref={parentActions && tourReady ? "#listing-availability-details" : null}
+                  secondary={parentActions ? { label: tourReady ? t("requestInfo") : fr ? "Demander une visite" : "Ask about a visit", onClick: ask(tourReady ? "info" : "tour") } : null}
+                  call={callHref ? { href: callHref, onClick: noop } : null}
+                  website={siteHref ? { href: siteHref, onClick: noop } : null}
+                  onDirections={() => void openDirections(d.lat, d.lng, name, directionsPlace)}
+                  claim={offerClaim ? { id: d.id, q: name } : null}
+                  more={
+                    <ListingMoreActions>
+                      <div className="px-1 py-1">
+                        <ShareListingButton slug={d.slug} name={name} appearance="labeled" className="w-full" />
+                      </div>
+                    </ListingMoreActions>
+                  }
+                />
+              )}
+
+              <section className="ke-listing-glance" data-ke="listing-glance">
+                <h2 className="font-display text-2xl">{t("listingGlance")}</h2>
+                <ListingHeaderPills item={d} agesLabel={agesLabel} hours={hours} feeFrom={0} />
+              </section>
+
+              {desc ? (
+                <section data-ke="listing-about">
+                  <h2 className="font-display text-2xl">{t("listingAboutCentre")}</h2>
+                  <p className="mt-2 max-w-prose text-muted line-clamp-4">{desc}</p>
+                </section>
+              ) : null}
+
+              <section id="listing-availability-details" className="scroll-mt-24">
+                <h2 className="font-display text-2xl">{t("listingOpenings")}</h2>
+                {later("h-28")}
+              </section>
+
+              <section id="listing-subsidies" className="ke-listing-subsidies scroll-mt-24" aria-label={t("feesAndSubsidies")}>
+                <h2 className="font-display text-2xl">{t("listingFeesTitle")}</h2>
+                {subsidy ? <div className="ke-fee-program" data-ke="listing-fee-program"><ListingBadges item={d} compact feeOnly /></div> : null}
+                {later("h-10")}
+              </section>
+
+              <section id="listing-licence" className="scroll-mt-24" data-ke="listing-things">
+                <h2 className="font-display text-[1.375rem] font-semibold leading-snug">{t("listingLicenceSafety")}</h2>
+                {later("h-24")}
+              </section>
+
+              <section id="listing-reviews" className="scroll-mt-24">
+                <h2 className="font-display text-2xl">{t("listingReviewsTitle")}</h2>
+                <p className="mt-2 max-w-prose text-sm text-muted" data-ke="verified-review-note">
+                  {t("verifiedReviewNote")}
+                </p>
+              </section>
+
+              <section id="listing-location" className="scroll-mt-24" data-ke="listing-location">
+                <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{t("listingWhere")}</h2>
+                {later("h-44")}
+                <p className="mt-3 text-sm text-muted" data-ke="listing-address">{whereLine}</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {galleryOpen ? null : (
+        <div className={LISTING_BAR_CLASS} data-ke="listing-sticky-bar" data-first-paint="true">
+          <div className="mx-auto flex max-w-lg items-center gap-2" data-ke={parentActions ? "listing-parent-actions" : undefined}>
+            <div className="ke-sticky-facts min-w-0 flex-1" data-ke="listing-sticky-facts">
+              {subsidy ? <ListingBadges item={d} compact feeOnly /> : null}
+              {actionStatus ? (
+                <p className="ke-sticky-status" data-tone={actionStatus.tone}>{actionStatus.title}</p>
+              ) : subsidy ? null : (
+                <p className="ke-sticky-kind">{facilityLabel}</p>
+              )}
+            </div>
+            {parentActions && joined !== null ? (
+              <>
+                {tourReady ? (
+                  <Button
+                    variant="secondary"
+                    className="ke-sticky-round size-11 min-h-11 min-w-11 shrink-0 rounded-full p-0 touch-manipulation"
+                    aria-label={t("listingMessageCentre")}
+                    data-ke="listing-sticky-message-button"
+                    onClick={onMessage}
+                  >
+                    <MessageSquare className="size-5" aria-hidden />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    className="ke-sticky-round size-11 min-h-11 min-w-11 shrink-0 rounded-full p-0 touch-manipulation"
+                    aria-label={t("getDirections")}
+                    onClick={() => void openDirections(d.lat, d.lng, name, directionsPlace)}
+                  >
+                    <MapPinned className="size-5" aria-hidden />
+                  </Button>
+                )}
+                <Button className="min-h-11 min-w-0 shrink whitespace-normal rounded-full px-5 touch-manipulation" data-ke="listing-sticky-cta" onClick={ask(tourReady ? "tour" : "info")}>
+                  {primaryLabel}
+                </Button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </Shell>
   );
 }
 

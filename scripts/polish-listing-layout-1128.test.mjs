@@ -36,7 +36,9 @@ test("P3-16: the listing goes two-column only from 1024px; portrait tablets get 
     assert.match(aside, /lg:block/);
     assert.doesNotMatch(aside, /md:block/);
   }
-  const bar = page.slice(page.lastIndexOf("<div", page.indexOf('data-ke="listing-sticky-bar"')), page.indexOf('data-ke="listing-sticky-bar"'));
+  // The loaded page and its first paint share one bar class, so they can never drift apart.
+  assert.equal((page.match(/<div className=\{LISTING_BAR_CLASS\} data-ke="listing-sticky-bar"/g) ?? []).length, 2);
+  const bar = page.slice(page.indexOf("const LISTING_BAR_CLASS = "), page.indexOf("\n", page.indexOf("const LISTING_BAR_CLASS = ")));
   assert.match(bar, /lg:hidden/);
   assert.doesNotMatch(bar, /md:hidden/);
   assert.ok(bar.includes(":not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]"));

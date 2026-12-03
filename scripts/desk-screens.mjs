@@ -204,9 +204,11 @@ async function signedInState(browser, role) {
   return state;
 }
 
-async function newDeskContext(browser, { device, theme, lang, state }) {
+async function newDeskContext(browser, { device, theme, lang, state, noJs = false }) {
   const meta = LANG_META[lang] || LANG_META.en;
   const ctx = await browser.newContext({
+    // noJs: the page as the server sent it, before any script runs (a compare screen's first paint).
+    javaScriptEnabled: !noJs,
     viewport: { width: device.width, height: device.height },
     deviceScaleFactor: device.dpr,
     isMobile: device.mobile,
@@ -689,7 +691,8 @@ async function runCompare(browser, specFile) {
   const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
     while (queue.length) {
       const { screen, width, theme } = queue.shift();
-      const device = compareDevice(width, screen.touch === true);
+      // A screen may ask for a taller viewport (height) to show more of a page that scrolls inside the app shell.
+      const device = { ...compareDevice(width, screen.touch === true), ...(Number(screen.height) > 0 ? { height: Number(screen.height) } : {}) };
       // A screen may name one language (default English); its id carries it so pairs stay unique.
       const lang = ALL_LANGS.includes(screen.lang) ? screen.lang : "en";
       const meta = LANG_META[lang] || LANG_META.en;
@@ -697,11 +700,31 @@ async function runCompare(browser, specFile) {
       const path = localisedPath(screen.path, lang);
       const file = join(args.out, screen.role, id, `${width}-${theme}.jpg`);
       const rec = { role: screen.role, id, path, lang, width, height: device.height, theme, file: relative(args.out, file) };
-      const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang, state: states[screen.role] });
+      const { ctx, blocked } = await newDeskContext(browser, { device, theme, lang, state: states[screen.role], noJs: screen.noJs === true });
       let box = null;
       try {
         const page = await ctx.newPage();
         box = attachCollectors(page);
+        if (screen.noJs === true) {
+          // First paint: no script runs, so there is nothing to settle or audit. Load, let the
+          // photo and fonts arrive, and keep what the viewport shows.
+          const first = await page.goto(base + path, { waitUntil: "load", timeout: 25000 });
+          rec.status = first?.status() ?? 0;
+          rec.finalUrl = page.url().replace(base, "");
+          rec.noJs = true;
+          await page.waitForTimeout(Number(screen.wait) > 0 ? Number(screen.wait) : 1200);
+          mkdirSync(dirname(file), { recursive: true });
+          await page.screenshot({ path: file, type: "jpeg", quality: args.quality, scale: "css" });
+          rec.capture = { mode: "viewport-no-js", height: device.height };
+          rec.problems = [];
+          rec.consoleErrors = [...box.consoleErrors];
+          rec.failedRequests = [...box.failedRequests];
+          rec.themeSavesBlocked = blocked.themeSaves || 0;
+          records.push(rec);
+          console.log(`[desk-screens] compare ${records.length}/${tasks.length} ${rec.role} ${rec.id} ${width} ${theme} (no JS)`);
+          await ctx.close();
+          continue;
+        }
         const res = await settle(page, base + path);
         Object.assign(rec, lastSettle.get(page) || {});
         rec.status = res?.status() ?? 0;

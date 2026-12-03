@@ -1,0 +1,88 @@
+// Kyle approved on 3 Dec 2026: "the loading version matches the real page". Before this, a
+// listing opened for a second or two as a plainer page (two different buttons, a five-tab
+// bar for a visitor) and then jumped to the real layout.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { protectHomeRecord } from "../src/lib/home-address-seal.ts";
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const page = read("src/routes/daycare.$slug.tsx");
+const server = read("src/lib/server/daycares.ts");
+const seo = read("src/lib/listing-seo.ts");
+const start = page.indexOf("function ListingFirstPaint(");
+const first = page.slice(start, page.indexOf("function EarlyListingActions("));
+const loaded = page.slice(page.indexOf("  const d = data.daycare;"), page.indexOf("const LISTING_BAR_CLASS = "));
+
+test("the server sends the listing itself, sealed, with whether the centre has joined", () => {
+  assert.match(seo, /preview\?: Daycare \| null;/);
+  assert.match(seo, /joined\?: boolean \| null;/);
+  const handler = server.slice(server.indexOf("export const getListingSeo"), server.indexOf("export const getDaycaresByIds"));
+  // Hidden listings are refused before anything is read for the first paint.
+  assert.ok(handler.indexOf("hideListingFromPublicPage") < handler.indexOf("listingFirstPaintDaycare(found)"));
+  // One seal covers the head data and the first paint, with this viewer's rights.
+  assert.match(handler, /await sealPublicHomes\(\{ base: toDaycare\(found\), preview: previewDaycare \}\)/);
+  assert.match(handler, /preview,\s*joined,/);
+  const helper = server.slice(server.indexOf("async function listingFirstPaintDaycare"), server.indexOf("/** Slim catalogue snapshot"));
+  // The same row choice as the full read, a short limit, and no guess when the database is slow.
+  assert.match(helper, /d\.claimed_at is not null/);
+  assert.match(helper, /rejectAfter\(1500, "listing-first-paint-timeout"\)/);
+  assert.match(helper, /return \{ joined: null, daycare: stamp\(catalogue\) \};/);
+  assert.match(helper, /joined: Boolean\(daycare\.live\) \|\| listingHasOwnerClaim\(daycare\)/);
+});
+
+test("the first paint is the real page's frame, pieces and order", () => {
+  assert.ok(start > 0);
+  assert.match(page, /if \(!data && seo\?\.preview\) \{\s*return <ListingFirstPaint d=\{seo\.preview\} joined=\{seo\.joined \?\? null\}/);
+  // Same frame: the look's styles and the hidden app tabs key on these.
+  assert.match(first, /<article\s+data-ke="listing-desk"\s+data-first-paint="true"/);
+  assert.match(first, /className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none/);
+  assert.match(first, /<div className=\{LISTING_BAR_CLASS\} data-ke="listing-sticky-bar" data-first-paint="true">/);
+  // Same pieces as the loaded page.
+  for (const piece of ["<ListingHeroGallery", "<ListingCategoryChips", "<ListingBadges", "<ListingActionCard", "<ListingHeaderPills", "<ListingMoreActions", 'data-ke="listing-kidease-photo-note"', 'data-ke="listing-place-type"', 'data-ke="listing-backlink"']) {
+    assert.ok(first.includes(piece), `first paint has ${piece}`);
+    assert.ok(loaded.includes(piece), `loaded page has ${piece}`);
+  }
+  // Same section order.
+  const order = ['<ListingActionCard', 'data-ke="listing-glance"', 'data-ke="listing-about"', 'id="listing-availability-details"', 'id="listing-subsidies"', 'id="listing-licence"', 'id="listing-reviews"', 'id="listing-location"'];
+  for (const where of [first, loaded]) {
+    let at = -1;
+    for (const mark of order) {
+      const next = where.indexOf(mark, at + 1);
+      assert.ok(next > at, `${mark} comes in order`);
+      at = next;
+    }
+  }
+});
+
+test("the first paint never shows a different button than the loaded page", () => {
+  // The loaded page: Request a tour once the centre has joined, otherwise Request info.
+  assert.match(loaded, /const primaryLabel = tourReady \? t\("requestTour"\) : t\("requestInfo"\);/);
+  assert.match(first, /const tourReady = joined === true;/);
+  assert.match(first, /const primaryLabel = tourReady \? t\("requestTour"\) : t\("requestInfo"\);/);
+  // The old loading buttons are not part of it.
+  assert.doesNotMatch(first, /Request a spot|listing-early-spot|EarlyListingActions/);
+  // Unknown is a placeholder card, not a guess.
+  assert.match(first, /joined === null \? \(\s*<div className="ke-listing-action" data-ke="listing-action-card" data-joined="unknown" aria-hidden="true">/);
+  // A tap made while loading is kept: the request opens once the page has loaded.
+  assert.match(first, /navigate\(\{ to: "\.", search: \{ ask: kind \}, replace: true \}\)/);
+  assert.match(page, /if \(!data \|\| !queuedMessage\) return;\s*setQueuedMessage\(false\);\s*onMessage\(\);/);
+  // What only the full read knows is a placeholder, never made-up content.
+  assert.doesNotMatch(first, /Not confirmed|Fees not confirmed/);
+  assert.ok((first.match(/\{later\("h-/g) ?? []).length >= 4);
+});
+
+test("a home daycare has no street in the first paint", () => {
+  // The line under "Where it is" is the loaded page's own rule.
+  assert.match(first, /const whereLine = d\.addressProtected \? d\.addressPlace \|\| `\$\{d\.city\}, \$\{d\.province\}` : /);
+  // Made-up address. The server seals the listing before the page gets it.
+  const sealed = protectHomeRecord(
+    { id: "sample-home-1", name: "Sample Home", facilityType: "family_home", amenities: ["home"], address: "12 Example Cres", city: "12 Example Cres, Sampletown", postalCode: "S0S 0S0", lat: 50.45, lng: -104.6 },
+    false,
+  );
+  assert.equal(sealed.addressProtected, true);
+  assert.equal(sealed.address, "");
+  const line = sealed.addressProtected ? sealed.addressPlace || `${sealed.city}, ${sealed.province}` : "street";
+  assert.ok(!line.includes("Example Cres"), line);
+  assert.ok(!JSON.stringify(sealed).includes("Example Cres"));
+});

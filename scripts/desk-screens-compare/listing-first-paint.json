@@ -1,0 +1,13 @@
+{
+  "$comment": "The listing page's first paint next to the loaded page (Kyle approved on 3 Dec 2026: the loading version matches the real page). Each listing is captured twice: 'first' with no JavaScript (the page exactly as the server sends it, before any script runs) and 'loaded' the normal way. BEFORE (main): the first paint is a plainer page with 'Request a spot' and 'Join the waitlist' and the app tabs. AFTER: the first paint has the real page's photo block, name, chips, action card with the same buttons, section headings in the same order and the request bar; only reviews, openings by month, fees table, inspections, the map and nearby centres are placeholders. A tall viewport shows more of the page, which scrolls inside the app shell.",
+  "name": "listing-first-paint",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "joined-first", "path": "/daycare/e2e-qa-centre", "widths": [390, 1512], "height": 1800, "noJs": true },
+    { "role": "guest", "id": "joined-loaded", "path": "/daycare/e2e-qa-centre", "widths": [390, 1512], "height": 1800, "viewportOnly": true, "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "not-joined-first", "path": "/daycare/provincial-employee-day-care-portage-1255", "widths": [390, 1512], "height": 1800, "noJs": true },
+    { "role": "guest", "id": "not-joined-loaded", "path": "/daycare/provincial-employee-day-care-portage-1255", "widths": [390, 1512], "height": 1800, "viewportOnly": true, "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "joined-first-fr", "path": "/fr/daycare/e2e-qa-centre", "widths": [390], "height": 1800, "noJs": true },
+    { "role": "parent", "id": "joined-first-parent", "path": "/daycare/e2e-qa-centre", "widths": [390], "height": 1800, "noJs": true }
+  ]
+}
