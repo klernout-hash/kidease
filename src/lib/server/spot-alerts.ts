@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { isDoorPin } from "@/lib/card-distance";
+import { homeSearchPoint } from "@/lib/home-address-seal";
 import { createServerFn } from "@tanstack/react-start";
 import { callAi } from "@/lib/ai/client";
 import { AI_FLAGS } from "@/lib/ai/flags";
@@ -42,6 +44,9 @@ type DaycareSpotRow = {
   slug: string | null;
   visibility: string | null;
   is_test: number | null;
+  facility_type?: string | null;
+  amenities?: string | null;
+  show_public_address?: boolean | number | null;
 };
 
 export type SpotAlertDraft = {
@@ -78,7 +83,8 @@ async function flagOn(userId: string): Promise<boolean> {
 async function loadDaycare(daycareId: string): Promise<DaycareSpotRow | null> {
   const sql = await getSql();
   const rows = await sql<DaycareSpotRow>`
-    select id, name, city, lat, lng, spots_infant, spots_toddler, spots_preschool, slug, visibility, is_test
+    select id, name, city, lat, lng, spots_infant, spots_toddler, spots_preschool, slug, visibility, is_test,
+      facility_type, amenities, show_public_address
     from daycares
     where id = ${daycareId}
     limit 1
@@ -125,7 +131,10 @@ async function loadParentFacts(daycare: DaycareSpotRow): Promise<SpotParentFact[
     from saved_searches
     where alerts_enabled = 1
   `.catch(() => [] as Array<{ user_id: string; center_lat: number; center_lng: number; radius_km: number; age_band: string }>);
-  const origin = { lat: Number(daycare.lat), lng: Number(daycare.lng) };
+  // A home daycare with a protected street is matched to saved searches from its map pin's
+  // approximate point, never the door.
+  const stored = { lat: Number(daycare.lat), lng: Number(daycare.lng) };
+  const origin = isDoorPin(stored.lat, stored.lng) ? homeSearchPoint({ ...daycare, ...stored }) : stored;
   for (const row of searches) {
     const point = { lat: Number(row.center_lat), lng: Number(row.center_lng) };
     const km =
