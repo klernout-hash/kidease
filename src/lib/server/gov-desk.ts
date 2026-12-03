@@ -17,7 +17,7 @@ import { nid } from "@/lib/utils";
 import { assertGovWritable, type GovActor } from "@/lib/server/gov-actor.server";
 import { readScope } from "@/lib/server/compliance-common";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
-import { suppressRows, suppressCount } from "@/lib/gov/k-anonymity";
+import { releasedTotal, suppressRows, suppressCount } from "@/lib/gov/k-anonymity";
 import {
   broadcastDraftOk,
   broadcastTargets,
@@ -643,8 +643,8 @@ async function fundingPage(sql: Sql, page: GovDeskPageData) {
   const totalClean = periods.reduce((s, p) => s + count(p, false), 0);
   const totalBlocked = periods.reduce((s, p) => s + count(p, true), 0);
   page.stats = [
-    { key: "clean", label: t(L, "Clean reports", "Rapports sans écart"), value: suppressCount(totalClean), tone: "ok" },
-    { key: "blocked", label: t(L, "Reports with a mismatch", "Rapports avec écart"), value: suppressCount(totalBlocked), tone: "warn" },
+    { key: "clean", label: t(L, "Clean reports", "Rapports sans écart"), value: releasedTotal(totalClean, cells.filter((c) => c.kind === "clean")), tone: "ok" },
+    { key: "blocked", label: t(L, "Reports with a mismatch", "Rapports avec écart"), value: releasedTotal(totalBlocked, cells.filter((c) => c.kind === "blocked")), tone: "warn" },
   ];
   page.table = {
     headers: [t(L, "Month", "Mois"), t(L, "Clean", "Sans écart"), t(L, "Mismatch", "Écart")],
@@ -674,7 +674,7 @@ async function demandPage(sql: Sql, page: GovDeskPageData) {
   const cells = suppressRows(rows.map((row) => ({ fsa: row.fsa, age: row.age_band || "any", n: Number(row.n) || 0 })));
   const total = rows.reduce((s, r) => s + Number(r.n || 0), 0);
   page.stats = [
-    { key: "searches", label: t(L, "Saved searches", "Recherches enregistrées"), value: suppressCount(total) },
+    { key: "searches", label: t(L, "Saved searches", "Recherches enregistrées"), value: releasedTotal(total, cells) },
     { key: "areas", label: t(L, "Postal areas", "Secteurs postaux"), value: new Set(rows.map((r) => r.fsa)).size },
   ];
   page.table = {
@@ -896,7 +896,7 @@ async function dataRequestsPage(sql: Sql, page: GovDeskPageData) {
     select kind, status, count(*)::int as n from dsr_requests where upper(province) = ${page.province} group by kind, status order by kind, status
   `.catch(() => []);
   const cells = suppressRows(rows.map((row) => ({ kind: row.kind, status: row.status, n: Number(row.n) || 0 })));
-  page.stats = [{ key: "requests", label: t(L, "Requests", "Demandes"), value: suppressCount(rows.reduce((s, r) => s + Number(r.n || 0), 0)) }];
+  page.stats = [{ key: "requests", label: t(L, "Requests", "Demandes"), value: releasedTotal(rows.reduce((s, r) => s + Number(r.n || 0), 0), cells) }];
   page.table = { headers: [t(L, "Kind", "Type"), t(L, "Status", "Statut"), t(L, "Requests", "Demandes")], countColumns: [2], rows: cells.map((row) => ({ id: `${row.kind}:${row.status}`, cells: [row.kind, row.status, row.n] })) };
   page.notes.push(t(L, "KidEase answers these requests. Your desk sees the totals only.", "KidEase répond à ces demandes. Votre bureau voit seulement les totaux."));
   if (!rows.length) page.state = "empty";
