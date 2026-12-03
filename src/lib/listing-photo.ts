@@ -333,6 +333,58 @@ export function isCentreListingPhoto(src: string | null | undefined): boolean {
   return p.startsWith("/") && !p.startsWith("//") && !p.includes("..");
 }
 
+/**
+ * KidEase's own pictures. Every listing shows one of these until the centre uploads its
+ * own photos (Kyle, 2 and 3 Dec 2026: "Use the photos in your draft until [centres] upload
+ * theirs at least the app will look clean"). The collected street views and building
+ * photos are no longer shown to parents: some were photos of documents, some showed
+ * children. The listing page says plainly when a centre has not added its own photos.
+ */
+export const KIDEASE_LISTING_PHOTOS: readonly string[] = [
+  "/photos/demo/daycare-01.webp",
+  "/photos/demo/daycare-02.webp",
+  "/photos/demo/daycare-03.webp",
+  "/photos/demo/daycare-04.webp",
+  "/photos/demo/daycare-05.webp",
+  "/photos/demo/daycare-06.webp",
+  "/photos/demo/daycare-07.webp",
+  "/photos/demo/daycare-08.webp",
+  "/photos/demo/daycare-09.webp",
+  "/photos/demo/daycare-10.webp",
+];
+
+/** The same listing always gets the same KidEase picture, so a card does not change between visits. */
+export function kidEaseListingPhoto(id: string | null | undefined): string {
+  const key = String(id ?? "");
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return KIDEASE_LISTING_PHOTOS[hash % KIDEASE_LISTING_PHOTOS.length] ?? KIDEASE_LISTING_PHOTOS[0]!;
+}
+
+/**
+ * A photo the centre itself put on its listing. Collected photos (the catalogue's
+ * /photos/buildings/ and /photos/wpg/ files), stock, logos and placeholders are not.
+ */
+export function isOwnerUploadedPhoto(src: string | null | undefined): boolean {
+  const p = healMediaUrl(src).trim();
+  if (!p || !isCentreListingPhoto(p) || isStockListingPhoto(p)) return false;
+  if (p.startsWith("data:image")) return true;
+  const path = (p.replace(/^https?:\/\/[^/]+/i, "").split("?")[0] ?? "").toLowerCase();
+  if (path.startsWith("/photos/buildings/") || path.startsWith("/photos/wpg/")) return false;
+  if (path.startsWith("/img")) return !/photos%2f(buildings|wpg)%2f|photos\/(buildings|wpg)\//i.test(p);
+  return true;
+}
+
+/** The centre's own photos, in order, without repeats. Empty when it has not added any. */
+export function ownerUploadedPhotos(photos: readonly (string | null | undefined)[] | null | undefined): string[] {
+  const own: string[] = [];
+  for (const src of photos ?? []) {
+    const p = healMediaUrl(src);
+    if (p && isOwnerUploadedPhoto(p) && !own.includes(p)) own.push(p);
+  }
+  return own;
+}
+
 /** The photos the centre manages and the counts everyone shows: Photo tour, the photo manager
  *  and Profile health all use this, so "1 photo" and "No photos" can't disagree. */
 export function realManagedListingPhotos(raw: string | string[] | null | undefined): string[] {

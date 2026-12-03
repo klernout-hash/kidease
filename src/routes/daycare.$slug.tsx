@@ -25,7 +25,7 @@ import { JoinWaitlist } from "@/components/join-waitlist";
 import { getListingPipelineState } from "@/lib/server/spot-offers";
 import { GoogleRating } from "@/components/google-rating";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
-import { LISTING_PLACEHOLDER, classifyListingPhotos, isOfficialBuildingPhoto, isStockListingPhoto, primaryListingPhoto } from "@/lib/listing-photo";
+import { LISTING_PLACEHOLDER, classifyListingPhotos, isFailedPhotoUrl, isOfficialBuildingPhoto, isOwnerUploadedPhoto, ownerUploadedPhotos, primaryListingPhoto } from "@/lib/listing-photo";
 import { explorePhotoSlides } from "@/components/photo-carousel";
 import { isMissingCatalogueBuilding } from "@/lib/catalogue-buildings";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
@@ -560,13 +560,16 @@ export function Listing() {
     list.sort((a, b) => Number(isOfficialBuildingPhoto(b)) - Number(isOfficialBuildingPhoto(a)));
     return list.length ? list : [LISTING_PLACEHOLDER];
   })();
-  const cardSlides = explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER));
-  const gallery = [...new Set([
-    ...cardSlides,
+  // The centre's own uploads, wherever they sit on the listing. With none, the page shows one
+  // KidEase picture and says the centre has not added its own photos yet (Kyle, 3 Dec 2026).
+  const ownPhotos = ownerUploadedPhotos([
     ...photos,
     ...(data.spaces?.spaces ?? []).flatMap((space) => space.photos),
-  ])].filter((src) => src && src !== LISTING_PLACEHOLDER && isRealListingPhoto(src) && !isStockListingPhoto(src) && !src.includes("/photos/wpg/") && (cardSlides.includes(src) || !isMissingCatalogueBuilding(src)));
-  const roomPhotos = interiors.filter((src) => isRealListingPhoto(src) && !isMissingCatalogueBuilding(src));
+  ]).filter((src) => !isFailedPhotoUrl(src));
+  const showsKidEasePhoto = ownPhotos.length === 0;
+  const cardSlides = explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER));
+  const gallery = showsKidEasePhoto ? cardSlides : ownPhotos;
+  const roomPhotos = interiors.filter((src) => isOwnerUploadedPhoto(src));
   const prices = [d.infantMonthly, d.toddlerMonthly, d.preschoolMonthly]
     .map((amount) => publicMonthlyFee(amount, d))
     .filter((n): n is number => n != null && n > 0);
@@ -860,6 +863,11 @@ export function Listing() {
             claim={offerClaim}
             showSave={parentActions}
           />
+          {showsKidEasePhoto ? (
+            <p className="mt-2 px-4 text-sm text-muted md:px-0" data-ke="listing-kidease-photo-note">
+              {t("listingKidEasePhotoNote")}
+            </p>
+          ) : null}
         </div>
         <div className="ke-gutter">
         <nav className="ke-listing-crumb relative z-10 mt-3 hidden flex-wrap items-center gap-x-1.5 gap-y-0 bg-bg text-muted md:flex">
