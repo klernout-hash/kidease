@@ -83,6 +83,9 @@ import { EmptyState } from "@/components/empty-state";
 import { LocationConsentCard } from "@/components/location-consent";
 import { DualAnchorBar } from "@/components/dual-anchor-bar";
 import { MobileSearchResults, type SearchSheetPlace } from "@/components/mobile-search-sheet";
+import { LocationPrompt } from "@/components/location-prompt";
+import { autoPlaceSource, clearAutoPlace, noteAutoPlace } from "@/lib/location-prompt";
+import { useRoleChrome } from "@/components/role-chrome";
 import { draftFromParams, mergeMobileSearchParams, type MobileSearchParams } from "@/lib/mobile-search-v2";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { resolveLocationQuery } from "@/components/place-search";
@@ -439,6 +442,7 @@ export function SearchScreen({
   }, [incomingRaw]);
   const { t, locale } = useCopy();
   const { user, isPending: userPending } = useCurrentUserState();
+  const roleChrome = useRoleChrome();
   const fitFacts = useParentFitFacts();
   const [budgetMonthly, setBudgetMonthly] = useState("");
   const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
@@ -625,13 +629,16 @@ export function SearchScreen({
     const place = (incoming.q || "").trim() || (incoming.city || "").trim();
     let cancelled = false;
     if (!place) bootHoldUrl.current = true;
-    void bootSearchOrigin(place, boot.origin).finally(() => {
+    // A place this page wrote into its own address from a guess stays a guess when read back.
+    void bootSearchOrigin(place, boot.origin, { guess: place ? autoPlaceSource(place) : null }).finally(() => {
       if (cancelled) return;
       bootHoldUrl.current = false;
       const label = useAppStore.getState().origin.label.trim();
       // A care word stays in the URL so the heading keeps saying "near you".
       if (genericCare) return;
       if (!place && label && !(incoming.q || "").trim()) {
+        const settled = useAppStore.getState();
+        noteAutoPlace(label, settled.originSource, settled.originChosen);
         writeExploreSearch({ q: label, name: nameQuery, from: needBy, to: needUntil });
       }
     });
@@ -664,13 +671,20 @@ export function SearchScreen({
     }
   }, [incoming.sort, incoming.age, incoming.cat, incoming.care, incoming.favorites, incoming.start, incoming.openings, setSort, setAgeGroup]);
 
+  // Once the parent picks a place (typed, chosen, or their location) the guess note is dropped.
+  useEffect(() => {
+    if (originSource === "gps" || originSource === "manual") clearAutoPlace();
+  }, [originSource]);
   const memoryLoaded = useRef(false);
+  // The "Use my location" prompt waits for a signed-in parent's remembered place.
+  const [placeMemoryChecked, setPlaceMemoryChecked] = useState(false);
   useEffect(() => {
     if (memoryLoaded.current || userPending) return;
     let live = true;
     void (async () => {
       if (searchUrlOwnsMemory(incoming)) {
         memoryLoaded.current = true;
+        setPlaceMemoryChecked(true);
         return;
       }
       const memory = user?.id
@@ -678,6 +692,7 @@ export function SearchScreen({
         : readSearchMemory(window.localStorage.getItem(SEARCH_MEMORY_KEY));
       if (!live) return;
       memoryLoaded.current = true;
+      setPlaceMemoryChecked(true);
       if (!memory) return;
       setBudgetMonthly(memory.budgetMonthly ? String(memory.budgetMonthly) : "");
       setAgeGroup(memory.age);
@@ -2522,6 +2537,20 @@ export function SearchScreen({
             </button>
           </div>
         ) : null}
+
+        {/* The place may be only the network's guess: offer the device's location or a city. */}
+        {askLocation ? null : (
+          <LocationPrompt
+            bootSource={typedPlace ? "manual" : boot.origin.source}
+            bootLabel={boot.origin.label}
+            role={roleChrome.pending ? "other" : roleChrome.role === "guest" ? "guest" : roleChrome.role === "parent" ? "parent" : "other"}
+            accountPending={userPending || (Boolean(user?.id) && !placeMemoryChecked)}
+            locate={(fix) => {
+              refreshLocationPermission((revision) => revision + 1);
+              followDevice(fix);
+            }}
+          />
+        )}
 
         {askLocation ? (
           <div className="mt-3">

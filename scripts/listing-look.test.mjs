@@ -16,7 +16,8 @@ test("the page reads in the approved order", () => {
   const order = [
     "<ListingActionCard",
     'data-ke="listing-glance"',
-    'data-ke="listing-about"',
+    // About is one block shared with the page's first paint (the section itself carries data-ke="listing-about").
+    "<ListingAbout ",
     'id="listing-availability-details"',
     'id="listing-fees"',
     'id="listing-licence"',
@@ -25,6 +26,7 @@ test("the page reads in the approved order", () => {
     't("similar")',
   ].map((mark) => [mark, body.indexOf(mark)]);
   for (const [mark, at] of order) assert.ok(at >= 0, `${mark} is on the page`);
+  assert.match(page, /function ListingAbout\([\s\S]{0,400}<section data-ke="listing-about">/);
   for (let i = 1; i < order.length; i += 1) assert.ok(order[i - 1][1] < order[i][1], `${order[i - 1][0]} comes before ${order[i][0]}`);
 });
 

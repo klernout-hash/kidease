@@ -8574,6 +8574,162 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
 }
 
 
+/* ke-place-prompt:start
+   "Use my location" (Kyle, 3 Dec 2026). When the city on screen is only a guess (the
+   network's city or the default), the home and search pages show one small card under
+   the search: "Showing daycares near {city}." with Use my location, Choose a city and a
+   quiet close. Approved look: white card, 24px corners, hairline and soft shadow, the
+   system font, navy pill button. public/look-boot.js sets data-place-prompt="off" before
+   first paint on a device that already picked a place or said "not now". */
+html[data-place-prompt="off"] [data-ke="place-prompt"] {
+  display: none !important;
+}
+.ke-place-prompt {
+  width: 100%;
+  max-width: 560px;
+  margin: 12px auto 4px;
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.ke-place-prompt-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 16px 52px 14px 20px;
+  border: 1px solid #eeeeee;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  text-align: start;
+}
+.ke-place-prompt-text {
+  margin: 0;
+  font-size: 15px !important;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #222222;
+  overflow-wrap: anywhere;
+}
+.ke-place-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.ke-place-prompt-use {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #1a3790;
+  color: #ffffff;
+  font-size: 15px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+.ke-place-prompt-use[disabled] {
+  opacity: 0.75;
+}
+.ke-place-prompt-choose,
+.ke-place-change {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #1a3790;
+  font-size: 15px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+.ke-place-prompt-choose:hover,
+.ke-place-change:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ke-place-prompt-status {
+  margin: 0;
+  font-size: 14px !important;
+  line-height: 1.4;
+  color: #6a6a6a;
+}
+/* Empty until a location read fails. Kept in the page (not display:none) so the line is
+   announced when it fills; it takes no room while empty. */
+.ke-place-prompt-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ke-place-prompt-close {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6a6a6a;
+  touch-action: manipulation;
+}
+.ke-place-prompt-close:hover {
+  background: #f7f7f7;
+  color: #222222;
+}
+.ke-place-prompt :is(button):focus-visible,
+.ke-place-change:focus-visible {
+  outline: 2px solid #1a3790;
+  outline-offset: 2px;
+}
+/* "Change" sits on the city line of the website headline; it is one word, not a button box. */
+.ke-place-change {
+  position: relative;
+  display: inline;
+  min-height: 0;
+  margin-inline-start: 6px;
+  padding: 0;
+  font-size: inherit !important;
+  font-weight: 600;
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  vertical-align: baseline;
+}
+/* A 44px target without making the headline line taller. */
+.ke-place-change::after {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+html[data-resolved-theme="dark"] .ke-place-prompt-card {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+html[data-resolved-theme="dark"] .ke-place-prompt-text {
+  color: var(--color-fg);
+}
+html[data-resolved-theme="dark"] .ke-place-prompt-status,
+html[data-resolved-theme="dark"] .ke-place-prompt-close {
+  color: var(--color-muted);
+}
+html[data-resolved-theme="dark"] :is(.ke-place-prompt-choose, .ke-place-change) {
+  color: var(--color-primary);
+}
+/* ke-place-prompt:end */
+
 /* ke-website-bottom:start
    The lower half of the website home page and the website footer (Kyle, 3 Dec 2026:
    "At the bottom of the site the old website layout is gone (kidease video, create a
