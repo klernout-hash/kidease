@@ -12,7 +12,7 @@ function read(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-describe("Google Maps is the default and OpenFreeMap stays the backup", () => {
+describe("OpenFreeMap is the default; Google Maps only when turned on on purpose", () => {
   it("keeps OpenFreeMap tiles in the backup with no key", () => {
     const src = read("src/lib/osm-map.ts");
     assert.match(src, /tiles\.openfreemap\.org\/styles\/liberty/);
@@ -97,9 +97,14 @@ describe("Google Maps is the default and OpenFreeMap stays the backup", () => {
   it("ships the browser key only when the provider is google", () => {
     const fake = `AIza${"UnitTestKeyValueNotReal000000"}`;
     const held = { VITE_GOOGLE_MAPS_API_KEY: fake, GOOGLE_MAPS_API_KEY: fake };
-    assert.equal(googleMapsBrowserEnabled({}), true);
-    assert.equal(googleMapsBrowserEnabled(held), true);
-    assert.equal(googleMapsBrowserKey(held), fake);
+    // No switch: OpenFreeMap, even with a key in the environment.
+    assert.equal(googleMapsBrowserEnabled({}), false);
+    assert.equal(googleMapsBrowserEnabled(held), false);
+    assert.equal(googleMapsBrowserKey(held), "");
+    // The switch alone is not enough: Google also needs a key.
+    assert.equal(googleMapsBrowserEnabled({ VITE_MAP_PROVIDER: "google" }), false);
+    assert.equal(googleMapsBrowserKey({ VITE_MAP_PROVIDER: "goggle", VITE_GOOGLE_MAPS_API_KEY: fake }), "");
+    assert.equal(googleMapsBrowserEnabled({ ...held, VITE_MAP_PROVIDER: "google" }), true);
     assert.equal(googleMapsBrowserKey({ ...held, VITE_MAP_PROVIDER: "openfreemap" }), "");
     assert.equal(googleMapsBrowserKey({ ...held, NEXT_PUBLIC_MAP_PROVIDER: "osm" }), "");
     assert.equal(googleMapsBrowserKey({ ...held, VITE_MAP_PROVIDER: "google" }), fake);

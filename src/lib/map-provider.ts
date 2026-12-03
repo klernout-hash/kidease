@@ -1,11 +1,12 @@
 /**
  * Which basemap the website and the native WebViews use.
  *
- * `VITE_MAP_PROVIDER=google|openfreemap` (default google).
- * `NEXT_PUBLIC_MAP_PROVIDER` is the same switch for hosts that use that name.
- * OpenFreeMap stays in the bundle. Set the switch to `openfreemap` and rebuild
- * to stop shipping the Google browser key. A failed Google script or
- * `gm_authFailure` forces OpenFreeMap for the rest of the page session.
+ * OpenFreeMap is the default. Google Maps runs only when it is turned on on
+ * purpose: `VITE_MAP_PROVIDER=google` (or the `NEXT_PUBLIC_MAP_PROVIDER` alias)
+ * AND a browser key in `VITE_GOOGLE_MAPS_API_KEY`. A missing, empty or unknown
+ * switch, or a missing key, means OpenFreeMap, so a lost setting can never
+ * start Google billing again (Oct 2026 Places spike). A failed Google script or
+ * `gm_authFailure` still forces OpenFreeMap for the rest of the page session.
  */
 
 export type MapProviderName = "google" | "openfreemap";
@@ -15,6 +16,7 @@ const OPENFREE_MAP = new Set(["openfreemap", "osm", "maplibre", "openstreetmap"]
 type ProviderEnv = {
   VITE_MAP_PROVIDER?: string | null;
   NEXT_PUBLIC_MAP_PROVIDER?: string | null;
+  VITE_GOOGLE_MAPS_API_KEY?: string | null;
 };
 
 export function mapProviderFromEnv(env: ProviderEnv = {}): MapProviderName {
@@ -22,7 +24,8 @@ export function mapProviderFromEnv(env: ProviderEnv = {}): MapProviderName {
     .trim()
     .toLowerCase();
   if (OPENFREE_MAP.has(raw)) return "openfreemap";
-  return "google";
+  const key = String(env.VITE_GOOGLE_MAPS_API_KEY ?? "").trim();
+  return raw === "google" && key ? "google" : "openfreemap";
 }
 
 let forced: MapProviderName | null = null;
@@ -36,8 +39,8 @@ export function resetMapProviderForTests() {
   forced = null;
 }
 
-function clientEnv(): ProviderEnv & { VITE_GOOGLE_MAPS_API_KEY?: string } {
-  const env = (import.meta as { env?: ProviderEnv & { VITE_GOOGLE_MAPS_API_KEY?: string } }).env;
+function clientEnv(): ProviderEnv {
+  const env = (import.meta as { env?: ProviderEnv }).env;
   return env ?? {};
 }
 

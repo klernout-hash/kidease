@@ -1,9 +1,10 @@
 /**
  * Browser Google Maps key.
  *
- * Public JavaScript receives VITE_GOOGLE_MAPS_API_KEY only when the map
- * provider is google (the default). VITE_MAP_PROVIDER=openfreemap, or the
- * NEXT_PUBLIC_MAP_PROVIDER alias, keeps the key out of the client bundle.
+ * Public JavaScript receives VITE_GOOGLE_MAPS_API_KEY only when Google Maps is
+ * turned on on purpose: VITE_MAP_PROVIDER=google (or the NEXT_PUBLIC_MAP_PROVIDER
+ * alias) AND a key. OpenFreeMap is the default; anything else keeps the key out
+ * of the client bundle.
  * The value is never logged.
  */
 
@@ -14,7 +15,8 @@ export function mapProviderFromEnv(env = {}) {
     .trim()
     .toLowerCase();
   if (OPENFREE_MAP.has(raw)) return "openfreemap";
-  return "google";
+  const key = String(env.VITE_GOOGLE_MAPS_API_KEY || env.GOOGLE_MAPS_API_KEY || "").trim();
+  return raw === "google" && key ? "google" : "openfreemap";
 }
 
 export function googleMapsBrowserEnabled(env = {}) {
