@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, Menu, MessageCircle, Search, Smile, User, Users } from "lucide-react";
+import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, Menu, MessageCircle, MessageSquare, Search, Smile, User, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
 import { useRoleChrome } from "@/components/role-chrome";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { attentionForItem } from "@/lib/attention";
 import { failClosedUnread } from "@/lib/notifications";
 import { highlightDesk, parseDeskQuery } from "@/lib/desks";
@@ -96,6 +97,11 @@ export function AppTabBar() {
   const daycareTabs = kind === "daycare" && !staffDesk && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
   const requestBadge = attentionForItem(session?.attention, "bookings");
   const notificationBadge = failClosedUnread(session?.notificationUnread);
+  // Phone tabs (approved mock-up, 3 Dec 2026): a red dot on Messages when there are unread
+  // messages, and the signed-in person's initials on the last tab.
+  const messageDot = attentionForItem(session?.attention, "messages") > 0;
+  const { user } = useCurrentUserState();
+  const initials = tabInitials(chrome.guestView ? null : user?.displayName);
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
 
   if (!primary) return null;
@@ -110,6 +116,7 @@ export function AppTabBar() {
         <div
           className={cn(
             "mx-auto grid w-full max-w-none gap-x-[8px] px-1 pt-1",
+            // Guests: four tabs here; under 900px styles.css draws five (Tours is phone-only).
             storeTabs || staffDesk || kind === "guest"
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5
@@ -204,12 +211,15 @@ export function AppTabBar() {
                 search={{ view: "family" }}
                 label={t("messages")}
                 icon={MessageCircle}
+                phoneIcon={MessageSquare}
                 marker="messages"
+                dot={messageDot}
                 active={bare.startsWith("/inbox")}
               />
-              {/* The phone home has no header row, so the unread notifications count rides on Me.
-                  Me opens the Menu, where the bell sits at the top. */}
-              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" badge={notificationBadge} active={menuActive || bare.startsWith("/account")} />
+              {/* The phone home has no header row, so the unread notifications count rides on the
+                  last tab. It opens the Menu, where the bell sits at the top. Under 900px the tab
+                  reads "Profile", as in the approved mock-up; wider screens keep "Me". */}
+              <Tab to={menuDeskPath(pathname)} label={t("navMe")} phoneLabel={t("profile")} icon={User} marker="me" badge={notificationBadge} initials={initials} active={menuActive || bare.startsWith("/account")} />
             </>
           ) : null}
           {kind === "admin" && !storeTabs ? (
@@ -247,13 +257,23 @@ export function AppTabBar() {
                 marker="saved"
                 active={false}
               />
-              {/* Explore, Saved, Messages, Profile (approved draft, 2 Dec 2026). Sign in, For
-                  daycares, Help and language all live under Profile, like Airbnb's last tab. */}
+              {/* Explore, Saved, Tours, Messages, Profile (approved mock-up, 3 Dec 2026). Sign in,
+                  For daycares, Help and language all live under Profile, like Airbnb's last tab. */}
+              <Tab
+                to={localePath("/login", locale)}
+                search={{ next: "/parent?tab=tours" }}
+                label={t("navTours")}
+                icon={Calendar}
+                marker="bookings"
+                phoneOnly
+                active={false}
+              />
               <Tab
                 to={localePath("/login", locale)}
                 search={{ next: "/inbox" }}
                 label={t("messages")}
                 icon={MessageCircle}
+                phoneIcon={MessageSquare}
                 marker="messages"
                 active={false}
               />
@@ -270,6 +290,17 @@ export function AppTabBar() {
       </nav>
     </>
   );
+}
+
+/** Up to two initials from a display name: "Jonny Doe" gives "JD". Empty when there is no name. */
+export function tabInitials(name: string | null | undefined): string {
+  return (name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 function daycareTabCount(grants: StaffGrants | null | undefined, hostListing: boolean): number {
@@ -381,6 +412,11 @@ function Tab({
   search,
   marker,
   badge = 0,
+  dot = false,
+  initials = "",
+  phoneLabel,
+  phoneIcon: PhoneIcon,
+  phoneOnly = false,
   onClick,
   includeSearch = false,
 }: {
@@ -391,6 +427,16 @@ function Tab({
   search?: Record<string, string>;
   marker?: string;
   badge?: number;
+  /** A small red dot, drawn on phones only (styles.css), for unread messages. */
+  dot?: boolean;
+  /** Initials for the signed-in person, drawn on phones only in place of the icon. */
+  initials?: string;
+  /** A different word under 900px (styles.css). Wider screens keep `label`. */
+  phoneLabel?: string;
+  /** A different icon under 900px (styles.css). Wider screens keep `icon`. */
+  phoneIcon?: typeof Search;
+  /** A tab that exists under 900px only (styles.css hides it on wider screens). */
+  phoneOnly?: boolean;
   onClick?: () => void;
   includeSearch?: boolean;
 }) {
@@ -404,6 +450,7 @@ function Tab({
       activeOptions={includeSearch ? { includeSearch: true, exact: false } : undefined}
       data-ke="app-tab"
       data-nav={marker}
+      data-phone-only={phoneOnly ? "" : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
         "ke-press relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 text-center text-[0.72rem] font-medium leading-[1.15] tracking-[-0.01em] touch-manipulation",
@@ -417,9 +464,31 @@ function Tab({
           fill={active && Icon === Heart ? "currentColor" : "none"}
           aria-hidden
         />
+        {PhoneIcon ? (
+          <span data-ke="tab-icon-phone" className="hidden" aria-hidden="true">
+            <PhoneIcon strokeWidth={active ? 2.2 : 1.7} aria-hidden />
+          </span>
+        ) : null}
+        {initials ? (
+          <span data-ke="tab-avatar" className="hidden" aria-hidden="true">
+            {initials}
+          </span>
+        ) : null}
+        {dot ? <span data-ke="tab-dot" className="hidden" aria-hidden="true" /> : null}
         <CountBadge count={badge} className="absolute -end-1.5 -top-1.5" />
       </span>
-      <span className="w-full break-words text-[11px] font-semibold leading-tight">{label}</span>
+      <span className="w-full break-words text-[11px] font-semibold leading-tight">
+        {phoneLabel && phoneLabel !== label ? (
+          <>
+            <span data-ke="tab-label-wide">{label}</span>
+            <span data-ke="tab-label-phone" className="hidden">
+              {phoneLabel}
+            </span>
+          </>
+        ) : (
+          label
+        )}
+      </span>
     </Link>
   );
 }

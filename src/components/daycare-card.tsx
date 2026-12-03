@@ -19,6 +19,7 @@ import { useAppStore } from "@/lib/store";
 import { useSearchCardOrigin } from "@/components/search-card-context";
 import type { CopyKey } from "@/lib/copy";
 import { parentDistanceLabel } from "@/lib/distance-label";
+import { cardPlaceLine } from "@/lib/home-phone";
 import { originIsParentLocation } from "@/lib/presence";
 import { honestCardDistance } from "@/lib/plausible-distance";
 import { listingAgeChips, parentAgeLabel } from "@/lib/parent-listing";
@@ -257,6 +258,7 @@ export const DaycareCard = memo(function DaycareCard({
   labelFar = false,
   ratingFloor = MIN_REVIEW_COUNT,
   showFees = true,
+  wide = false,
 }: {
   item: Card;
   showDistance?: boolean;
@@ -273,6 +275,8 @@ export const DaycareCard = memo(function DaycareCard({
   ratingFloor?: number;
   /** Saved and compare hide dollar amounts unless paid plans are on. */
   showFees?: boolean;
+  /** Phone home: the wide card of the "Based on your search" row (approved mock-up). */
+  wide?: boolean;
 }) {
   const { t, locale } = useCopy();
   const role = useRoleChrome().role;
@@ -393,6 +397,20 @@ export const DaycareCard = memo(function DaycareCard({
     const cardVerified = showLicenceVerifiedBadge(item);
     const cardFeeProgram = subsidy ? (locale === "fr" ? subsidy.subsidy_label_fr : subsidy.subsidy_label) : "";
     const areaLine = [areaPlace, away].filter(Boolean).join(" · ");
+    // Phone and tablet home (approved mock-up, 3 Dec 2026). Two grey lines under the name:
+    // the place ("St. Vital, Winnipeg" when a neighbourhood is known, otherwise the city),
+    // then the distance and one green fact the listing has earned (open spots first,
+    // otherwise the cited fee program). A wide card puts the distance beside the place.
+    const phonePlace = cardPlaceLine(areaPlace, item.city);
+    const awayShort = parentDistanceLabel({
+      km: distanceKm,
+      away: "km",
+      locale,
+      approximate: Boolean(item.addressProtected),
+      about: t("homeAddressAbout"),
+      show: Boolean(away),
+    });
+    const phoneFact = openSpotsLine || cardFeeProgram;
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
     // The photo already shows the $10/day pill: do not print the same price twice.
@@ -455,6 +473,24 @@ export const DaycareCard = memo(function DaycareCard({
               areaLine || "\u00a0"
             )}
           </p>
+          <span data-ke="card-phone-lines" className="hidden">
+            <span data-ke="card-phone-place">
+              {wide ? [phonePlace, awayShort].filter(Boolean).join(" · ") : phonePlace || "\u00a0"}
+            </span>
+            <span data-ke="card-phone-facts">
+              {wide ? null : awayShort}
+              {!wide && awayShort && (phoneFact || cardVerified) ? " · " : null}
+              {phoneFact ? <b data-ke="card-phone-fact">{phoneFact}</b> : null}
+              {cardVerified ? (
+                <span data-ke="card-phone-verified">
+                  {phoneFact ? " · " : null}
+                  {t("badgeVerified")}
+                </span>
+              ) : null}
+              {!wide && !awayShort && !phoneFact && !cardVerified ? "\u00a0" : null}
+              {wide && !phoneFact && !cardVerified ? "\u00a0" : null}
+            </span>
+          </span>
           {/* Coloured badges, each shown only when the centre has earned it (approved draft):
               Verified (navy) when KidEase approved the licence document, and the cited fee
               program (green), for example CA$10 / Day. */}

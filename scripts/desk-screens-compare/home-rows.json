@@ -49,6 +49,83 @@
           "wait": 2500
         }
       ]
+    },
+    {
+      "role": "guest",
+      "id": "home-returning",
+      "path": "/",
+      "widths": [
+        440
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "click": "[data-ke=\"msv2-pill\"]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "fill": "[data-ke=\"msv2-where-input\"] input",
+          "value": "Winnipeg"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "[data-ke=\"msv2-next\"]",
+          "optional": true
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "[data-ke=\"msv2-next\"]",
+          "optional": true
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "[data-ke=\"msv2-search\"]"
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "click": "[data-ke=\"app-tab\"][data-nav=\"explore\"]"
+        },
+        {
+          "wait": 3500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-recent",
+      "path": "/search",
+      "widths": [
+        440
+      ],
+      "steps": [
+        {
+          "wait": 3500
+        },
+        {
+          "click": "article[data-slug] a[href*=\"/daycare/\"]"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[data-ke=\"app-tab\"][data-nav=\"explore\"]"
+        },
+        {
+          "wait": 3500
+        }
+      ]
     }
   ]
 }

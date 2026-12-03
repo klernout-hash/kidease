@@ -51,7 +51,11 @@ import { MobileSearchHome } from "@/components/mobile-search-sheet";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { readLiveSearchFlag } from "@/lib/explore-search";
 import { compactSearchRadius } from "@/lib/search-radius";
-import { ResumeVisitCard } from "@/components/resume-visit";
+import { HomeContinueCard, ResumeVisitCard } from "@/components/resume-visit";
+import { ListingRail } from "@/components/listing-rail";
+import { readRecentSearches } from "@/lib/recent-searches";
+import { readMobileSearches } from "@/lib/mobile-search-v2";
+import { basedOnSearchCity, lastSearchOnDevice } from "@/lib/home-phone";
 import { captureMarketplaceFunnel } from "@/lib/marketplace-funnel";
 import { featuredHomeAgreement, homeLiveStrip } from "@/lib/home-live-strip";
 import type { DaycareCard as Card } from "@/lib/types";
@@ -269,6 +273,12 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
     () => publicListings(recent).filter((row) => isSafeSitemapSlug(row.slug)),
     [recent],
   );
+  // The last place searched on this device, read after mount so the first HTML stays the same.
+  const [lastSearch, setLastSearch] = useState("");
+  useEffect(() => {
+    setLastSearch(lastSearchOnDevice(readMobileSearches()[0], readRecentSearches()[0])?.where ?? "");
+  }, []);
+  const basedOnCity = basedOnSearchCity(lastSearch, spotsOrigin.label);
 
   const featuredSearch = (
     <>
@@ -313,6 +323,8 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </a>
         <HomeCareTypeRow compact toSearch selected={homeType} onSelect={setHomeCareType} city={spotsOrigin.label} />
       </div>
+      {/* Phones and tablets (approved mock-up, 3 Dec 2026): the "Continue your search" card. */}
+      <HomeContinueCard />
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
       {/* No "Claim it free" for an account that already runs a centre. */}
       {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : <HeroClaimStrip />}
@@ -513,6 +525,32 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
+          {/* Phones and tablets (approved mock-up, 3 Dec 2026): the promo cards, then the
+              "Based on your <city> search" row. styles.css shows them under 900px only. */}
+          <div data-ke="home-promos" className="ke-home-promos">
+            {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
+              <a href={localePath("/claim", locale)} className="ke-home-promo" data-ke="home-promo-claim">
+                <span className="ke-home-promo-text">
+                  <span className="ke-home-promo-title">{t("homePromoClaim")}</span>
+                  <span className="ke-home-promo-cta">{t("homePromoClaimCta")}</span>
+                </span>
+                <img src="/photos/care-icons/KidEase_Centres.png" alt="" width={104} height={104} loading="lazy" decoding="async" />
+              </a>
+            )}
+            <SmartMatchEntry promo />
+          </div>
+          {basedOnCity && featuredReady ? (
+            <div data-ke="home-based-on" className="ke-home-based-on">
+              <ListingRail
+                title={t("homeRowBasedOn").replace("{city}", basedOnCity)}
+                items={(liveClaimed ? claimedLive : shown).slice(0, 8)}
+                eagerThumbs={false}
+                visual
+                wide
+                showFees={false}
+              />
+            </div>
+          ) : null}
           {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
             <div data-ke="home-claim-strip-lower">
               <HeroClaimStrip lower />
