@@ -250,6 +250,28 @@
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
       margin-bottom: 12px !important;
     }
+    /* A visitor who is not signed in gets Airbnb's header: the logo on the left, For
+       daycares, Sign in and the menu on the right, and no row of links (Kyle, 3 Dec 2026).
+       Signed-in accounts keep their links. The same wins while a text field has focus. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"][data-bar="guest"],
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"][data-bar="guest"].ke-app-only {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    /* The website footer is back on the public pages (ke-website-bottom, further down).
+       It sits in this layer so it wins over the rule that hides the footer in the app. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]):not([data-runtime="native"]):not([data-native="1"]) .ke-site-footer[data-web-footer] {
+      display: block !important;
+      visibility: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      margin: auto 0 0 !important;
+      padding: 40px 0 28px !important;
+      border: 0 !important;
+      border-top: 1px solid #ebebeb !important;
+      pointer-events: auto !important;
+    }
   }
   /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
      so they can never run into the buttons on the right in any language. */
@@ -3838,9 +3860,10 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-weight: 400;
     line-height: 13px;
   }
-  /* Guests get the same five tabs as parents; Tours sends them to sign in. */
+  /* A visitor has three tabs: Explore, Saved, Profile. Tours and Messages are for
+     signed-in accounts only (Kyle, 3 Dec 2026). Saved sends a visitor to sign in. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar="guest"] > div {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"][data-phone-only] {
     display: flex !important;
@@ -8065,6 +8088,288 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
 }
 
 
+/* ke-website-bottom:start
+   The lower half of the website home page and the website footer (Kyle, 3 Dec 2026:
+   "At the bottom of the site the old website layout is gone (kidease video, create a
+   daycare / parent account / footer menu with all tabs)"). They had been hidden since
+   the home page became a desk page at every width (30 Nov 2026). On a laptop or desktop
+   browser with a mouse, 1024px and wider, the home page ends again with: how KidEase
+   works (the video and three steps), the sign-up chooser, why families trust KidEase,
+   what people say, and the last call to sign up; then the footer with its link columns,
+   app badges and legal links. The footer is also back on Help, Claim and For daycares
+   (isWebsiteFooterPath). Phones, tablets and the store apps are unchanged:
+   they show none of this. Drawn in the approved look: white page, system font, 22px
+   section titles, white cards with 24px corners and the soft shadow. */
+[data-ke="home-web-bottom"] {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] {
+    display: block;
+    margin-top: 32px;
+    border-top: 1px solid var(--color-border, #ebebeb);
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section {
+    background: transparent;
+    border: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section > .ke-gutter {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section:has(> .ke-gutter) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section + section {
+    border-top: 1px solid var(--color-border, #ebebeb);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: start;
+    color: var(--color-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] h3 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] p,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] blockquote footer {
+    font-size: 15px !important;
+    line-height: 1.5;
+    /* No words broken across lines ("re-quest"). */
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+  /* One card style: white, 24px corners, a hairline and the soft shadow.
+     !important: the desk kit sets its own corners and shadow on every card that way. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
+    border-radius: 24px !important;
+    box-shadow: 0 0 0 1px #eeeeee, 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-resolved-theme="dark"] [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
+    box-shadow: 0 0 0 1px var(--color-border) !important;
+  }
+  /* The daycare card in the sign-up chooser stays navy with white text (the desk kit
+     paints every card white). */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary {
+    background: var(--color-primary) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary :is(h3, h4) {
+    color: var(--color-primary-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary p {
+    color: color-mix(in srgb, var(--color-primary-fg) 85%, transparent);
+  }
+  /* The sign-up chooser is two cards side by side, not a card inside a card. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div.rounded-xl {
+    padding: 0;
+    border-radius: 0 !important;
+    background: transparent;
+    box-shadow: none !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll h2 {
+    text-align: center;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div > .grid {
+    max-width: 864px;
+    margin-inline: auto;
+  }
+  /* The last call to sign up: a navy card inside the page margins, not a full-width band. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section.bg-primary {
+    margin: 40px var(--ke-home-m, 48px) 56px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--color-primary);
+    padding: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section.bg-primary h2 {
+    text-align: center;
+    font-size: 26px;
+    color: var(--color-primary-fg);
+  }
+  /* The footer, on the public pages that carry it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] {
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]):not([data-resolved-theme="dark"]) .ke-site-footer[data-web-footer] {
+    --color-surface: #ffffff;
+    --color-fg: #222222;
+    --color-muted: #6a6a6a;
+    --color-border: #ebebeb;
+    background: #ffffff;
+    color: #222222;
+  }
+  /* The footer is the end of the page: no blank band for a bottom bar under it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has(> .ke-site-footer[data-web-footer])::after {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-content"]:has(> [data-ke="page"] > .ke-site-footer[data-web-footer]) {
+    padding-bottom: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] > .ke-gutter {
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-inner {
+    max-width: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-title {
+    font-family: inherit;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-link {
+    font-size: 14px !important;
+  }
+}
+/* ke-website-bottom:end */
+/* ke-search-follow:start
+   The search stays with you while you scroll (Kyle, 3 Dec 2026: "make our search bar
+   frozen when you scroll... the search bar follows you down the screen"), the way
+   Airbnb's does. When the home page's search bar has scrolled out of view, a small pill
+   takes its place at the top of the screen and opens the same search:
+   - a visitor on the website, 1280px and wider: the pill sits in the middle of the
+     header, where Airbnb puts it (a visitor's header has no row of links);
+   - a signed-in account on the website, and any narrower website window: a slim white
+     strip right under the header, because the middle of the header holds the links;
+   - phones and tablets: a white strip pinned to the top of the screen with the
+     "Start your search" pill.
+   It is drawn only while the real bar is out of view, so there is never a second one. */
+.ke-search-follow {
+  position: fixed;
+  top: max(var(--ke-follow-top, 0px), var(--ke-view-as-h, 0px));
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding-top: calc(8px + var(--ke-safe-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: 8px;
+  padding-left: max(16px, var(--ke-safe-left, env(safe-area-inset-left, 0px)));
+  padding-right: max(16px, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+  border-bottom: 1px solid var(--color-border, #ebebeb);
+  background: var(--color-bg, #ffffff);
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.ke-search-follow[data-under-header] {
+  padding-top: 8px;
+}
+/* Two classes, so the desk rule that widens word gaps on every button does not reach it. */
+.ke-search-follow .ke-search-follow-pill,
+.ke-search-follow .ke-search-follow-pill span {
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.ke-search-follow-pill {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  height: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid #dddddd;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: #222222;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+html[data-resolved-theme="dark"] .ke-search-follow-pill {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+.ke-search-follow-pill:focus-visible {
+  outline: 2px solid #1a3790;
+  outline-offset: 2px;
+}
+.ke-search-follow-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+.ke-search-follow-wide {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ke-search-follow {
+    animation: ke-search-follow-in 140ms ease-out;
+  }
+}
+@keyframes ke-search-follow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-pill {
+    max-width: 400px;
+    justify-content: flex-start;
+    padding: 0 16px 0 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #1a3790;
+    color: #ffffff;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-wide {
+    display: block;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-phone {
+    display: none;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  /* Above the header (40) and its links (41), under every sheet and dialog (50 and up). */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow[data-follow="guest"] {
+    top: var(--ke-view-as-h, 0px);
+    left: 50%;
+    right: auto;
+    z-index: 42;
+    width: 400px;
+    height: 72px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+  }
+}
+/* ke-search-follow:end */
 /* ke-listing-look:start
    Listing page: the layout Kyle approved on 3 Dec 2026 ("The listing, help and claim drafts
    are now fully approved to ship live!"), in the look of the approved home page: white paper,

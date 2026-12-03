@@ -57,7 +57,12 @@ export async function runDeskShellPass(browser, base) {
             // The website (a mouse, 1024 wide and up) has no bottom bar: the same tabs are
             // links in the top header (Kyle, 3 Dec 2026). Phones and tablets keep the bottom bar.
             const website = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-            if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
+            // A visitor who is not signed in has no row of links in the website header,
+            // like Airbnb's (Kyle, 3 Dec 2026). Signed-in accounts keep theirs.
+            const guestBar = bar.getAttribute("data-bar") === "guest";
+            if (website && guestBar) {
+              if (style.display !== "none" && box.height >= 8) notes.push("guest links in the website header");
+            } else if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
             else if (website) {
               if (box.top > 8 || box.height > 100) notes.push(`not a top nav top=${Math.round(box.top)} height=${Math.round(box.height)}`);
               const first = bar.querySelector("[data-ke='app-tab']");
@@ -127,6 +132,23 @@ export async function runDeskShellPass(browser, base) {
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");
+          // The website's lower half (video, sign-up chooser, footer) shows on the website
+          // only; phones, tablets and the apps never get it (Kyle, 3 Dec 2026).
+          const onWebsite = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+          const lower = document.querySelector("[data-ke='home-web-bottom']");
+          const footer = document.querySelector("footer.ke-site-footer[data-web-footer]");
+          const lowerShown = Boolean(lower) && getComputedStyle(lower).display !== "none";
+          const footerShown = Boolean(footer) && getComputedStyle(footer).display !== "none" && footer.getBoundingClientRect().height > 40;
+          if (path === "/") {
+            if (onWebsite && !lowerShown) notes.push("website home: lower half missing");
+            if (!onWebsite && lowerShown) notes.push("website lower half on a phone or tablet");
+          }
+          if (path === "/" || path === "/help" || path === "/claim") {
+            if (onWebsite && !footerShown) notes.push("website footer missing");
+            if (!onWebsite && footerShown) notes.push("website footer on a phone or tablet");
+          }
+          const anyFooter = document.querySelector("footer.ke-site-footer");
+          if (anyFooter && !anyFooter.hasAttribute("data-web-footer") && getComputedStyle(anyFooter).display !== "none") notes.push("footer on a desk page");
           return notes;
         });
         for (const note of found) problems.push(`${label} ${note}`);

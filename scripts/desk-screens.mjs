@@ -617,6 +617,23 @@ async function runCompareSteps(page, steps) {
       // A file from the repo (step.file is relative to the repo root) into a file input.
       else if (step.upload) await page.locator(step.upload).first().setInputFiles(join(root, String(step.file || "")), { timeout: 6000 });
       else if (step.press) await page.locator(step.press).first().press(step.key || "Enter", { timeout: 6000 });
+      // Scroll the page: a number of CSS pixels from the top, "end" for the bottom, or
+      // "end-900" for 900px above the bottom.
+      // Pair it with viewportOnly on the screen to capture what a reader sees there.
+      else if (step.scroll !== undefined) {
+        await page.evaluate((to) => {
+          // Desk pages scroll inside the shell, not the document: move whichever hides the most.
+          const scrollers = [document.scrollingElement, ...document.querySelectorAll("[data-ke='shell-content'], [data-ke='page'], main")].filter(
+            (el) => el && el.scrollHeight > el.clientHeight + 4 && (el === document.scrollingElement || /auto|scroll/.test(getComputedStyle(el).overflowY)),
+          );
+          const target = scrollers.sort((a, b) => b.scrollHeight - b.clientHeight - (a.scrollHeight - a.clientHeight))[0];
+          if (!target) return;
+          // "end" is the bottom; "end-900" is 900px above it.
+          const back = /^end-(\d+)$/.exec(String(to));
+          const y = to === "end" ? target.scrollHeight : back ? target.scrollHeight - target.clientHeight - Number(back[1]) : Number(to) || 0;
+          target.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+        }, step.scroll);
+      }
     } catch (err) {
       errors.push(`${JSON.stringify(step).slice(0, 80)}: ${String(err?.message || err).split("\n")[0].slice(0, 120)}`);
       if (!step.optional) break;

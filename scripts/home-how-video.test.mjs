@@ -17,7 +17,9 @@ test("home explainer is desktop website only and lazy; the rows by category are 
   const css = src("src/styles.css");
   assert.equal((home.match(/<HomeHowVideo \/>/g) ?? []).length, 1);
 
-  const web = home.slice(home.indexOf("ke-web-only"), home.indexOf("ke-app-only"));
+  // The website's lower half sits after the shared rows (3 Dec 2026), not in the old hidden block.
+  const web = home.slice(home.indexOf('data-ke="home-web-bottom"'));
+  assert.ok(home.indexOf('data-ke="home-web-bottom"') > home.indexOf("ke-home-app ke-app-only"));
   const howAt = web.indexOf('id="how"');
   const videoAt = web.indexOf("<HomeHowVideo />");
   const stepsAt = web.indexOf('photo="/photos/cottage.jpg"');
@@ -32,7 +34,7 @@ test("home explainer is desktop website only and lazy; the rows by category are 
   assert.doesNotMatch(howBlock, /howStressFree/);
   assert.doesNotMatch(video, /<h2/);
 
-  const app = home.slice(home.indexOf("ke-home-app"));
+  const app = home.slice(home.indexOf("ke-home-app"), home.indexOf('data-ke="home-web-bottom"'));
   assert.doesNotMatch(app, /HomeHowVideo/);
 
   assert.match(css, /\.ke-how-video \{\n\s*display: none !important;/);
