@@ -369,7 +369,9 @@ function RootDocument() {
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
   // The signed-in account the server saw for this request: desks paint on the first render.
   const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
-  const guestView = Route.useRouteContext({ select: (s) => s.roleChrome?.guestView === true });
+  const guestView = Route.useRouteContext({
+    select: (s) => Boolean(s.roleChrome && "guestView" in s.roleChrome && s.roleChrome.guestView === true),
+  });
   const copy = useCopy();
   const { locale, t } = copy;
   const deskShell = isDeskShellPath(pathname);
