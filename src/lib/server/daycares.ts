@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { sealPublicHomes } from "@/lib/server/home-address-privacy";
+import { homeSearchPoint } from "@/lib/home-address-seal";
 import { eceJobsEnabled, hostListingEnabled, inclusiveFiltersEnabled, reviewReportsEnabled } from "@/lib/features";
 import { patchAvailabilityMonth } from "@/lib/host-calendar";
 import { filterByLocationLock, resolveLocationLock } from "@/lib/location-lock";
-import { cardSortKm, cityPinForStrayListing, includeCardInRadius } from "@/lib/card-distance";
+import { cardSortKm, cityPinForStrayListing, includeCardInRadius, isDoorPin } from "@/lib/card-distance";
 import { DEFAULT_SEARCH_RADIUS_KM } from "@/lib/search-radius";
 import { pinsWithinRadius } from "@/lib/search-map-state";
 import { catchmentMatch, clampRadiusKm, compareProximity, recommendedRank } from "@/lib/proximity";
@@ -282,10 +283,20 @@ function toDaycare(d: CatalogDaycare): Daycare {
   });
 }
 
+/** The card as the radius filter sees it: a protected home at its approximate point. */
+function searchPointCard<T extends DaycareCard>(card: T): T {
+  // A city-centre stand-in pin is not a door: nothing to protect, keep it as is.
+  if (!isDoorPin(card.lat, card.lng)) return card;
+  const point = homeSearchPoint(card);
+  return point.approximate ? { ...card, lat: point.lat, lng: point.lng } : card;
+}
+
 function toCard(d: NearbyListing, origin: { lat: number; lng: number }, originFsa?: string): DaycareCard {
   // A regional stand-in pin far from the listing's own city moves to that city's centre.
   const stray = cityPinForStrayListing(d);
-  const point = stray ?? { lat: d.lat, lng: d.lng };
+  // A home daycare with a protected street is measured from its map pin's approximate
+  // point, never its door: distance and the radius filter must not reveal the door.
+  const point = stray ?? (isDoorPin(d.lat, d.lng) ? homeSearchPoint(d) : { lat: d.lat, lng: d.lng });
   const daycare = stray ? { ...toDaycare(d), lat: stray.lat, lng: stray.lng } : toDaycare(d);
   const km = cardSortKm(origin, point);
   const catchm = catchmentMatch(origin, { lat: point.lat, lng: point.lng, postalCode: d.postalCode }, km, originFsa);
@@ -479,7 +490,7 @@ async function liveCardsForSearchResult(data: SearchInput): Promise<SearchCandid
     label: data.label || data.q,
   }, { refresh: data.refresh });
   const listed = publicListings(uniqueById(batch.rows.map((row) => toCard(row, origin, data.fsa)))).filter((card) =>
-    includeCardInRadius(card, origin, data.radiusKm),
+    includeCardInRadius(searchPointCard(card), origin, data.radiusKm),
   );
   const claimed = await overlayClaimedSearchResult(listed, mergeClaimedCard);
   const pinned = await stampPaidPlacement(publicListings(claimed.rows));
@@ -651,7 +662,7 @@ async function runSearch(data: SearchInput): Promise<SearchCandidates> {
   // A city hub lists the whole city. A tighter radius ("Within 5 km") must
   // still narrow it, or the radius chips never change the count.
   else if (data.radiusKm < DEFAULT_SEARCH_RADIUS_KM) {
-    cards = cards.filter((card) => includeCardInRadius(card, origin, data.radiusKm));
+    cards = cards.filter((card) => includeCardInRadius(searchPointCard(card), origin, data.radiusKm));
   }
   if (corridor?.rows.length) {
     const kept = new Set(cards.map((card) => card.id));
@@ -964,7 +975,7 @@ async function loadFeatured(
     ? await overlayFeaturedCity(await overlayPriority(scored))
     : await overlayFeaturedCity(scored);
   const ranked = (sponsoredPinsFirst() ? sortFeaturedCityAfterPriority(withPins) : withPins).filter((card) =>
-    includeCardInRadius(card, origin, radius),
+    includeCardInRadius(searchPointCard(card), origin, radius),
   );
   return withProvincial(publicListings(uniqueById(filterByLocationLock(ranked, lock))).slice(0, HOME_TYPE_POOL)).then((rows) => rows.map(slimCard));
 }

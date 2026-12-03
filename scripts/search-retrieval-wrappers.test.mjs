@@ -36,6 +36,10 @@ async function wrappers(file, overrides = {}) {
     directoryCountsFromGroups: () => ({}), directoryCountsFromRows: () => ({}),
     queryNeonDirectoryGroups: async () => [], CITY_HUB_MIN_LISTINGS: 1,
     searchEvidence, withSearchRows,
+    // Protected-home search point (nearby.ts): rows here carry no coordinates, so they pass.
+    HOME_SEARCH_WIDEN_KM: 1, MAX_SEARCH_RADIUS_KM: 50,
+    homeSearchPoint: (row) => ({ lat: row.lat, lng: row.lng, approximate: false }),
+    isDoorPin: () => false, haversineKm: () => 0,
     ...overrides,
   };
   const key = `__searchWrapperTest${sequence++}`;

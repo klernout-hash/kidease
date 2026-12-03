@@ -21,7 +21,9 @@ import { lookupUser } from "@/lib/server/notify";
 import { resetMailConfigured } from "@/lib/server/reset-mail-config";
 import { nearbyListings } from "@/lib/server/nearby";
 import { overlayClaimed } from "@/lib/server/claims";
-import { catchmentMatch, clampRadiusKm, distanceKm } from "@/lib/proximity";
+import { catchmentMatch, clampRadiusKm, distanceKm, MAX_SEARCH_RADIUS_KM } from "@/lib/proximity";
+import { isDoorPin } from "@/lib/card-distance";
+import { HOME_SEARCH_WIDEN_KM, homeSearchPoint } from "@/lib/home-address-seal";
 import { isPublicListing, listingVisibilityInputFromDb, PUBLIC_LISTING_SQL } from "@/lib/listing-visibility";
 import { LISTING_DISTANCE_KM_SQL, LISTING_WITHIN_RADIUS_SQL } from "@/lib/server/listing-geo-sql";
 import { applyListingReadiness } from "@/lib/listing-readiness";
@@ -93,6 +95,8 @@ type MatchRow = {
   lng: number;
   hours: string | null;
   amenities: string | null;
+  facility_type?: string | null;
+  show_public_address?: boolean | number | null;
   age_min_months: number;
   age_max_months: number;
   spots_infant: number;
@@ -112,7 +116,7 @@ export const SEARCH_ALERT_MATCH_SQL = `
 select id, slug, name, city, province, postal_code, lat, lng, hours, amenities,
   age_min_months, age_max_months, spots_infant, spots_toddler, spots_preschool,
   claimed_at, claim_status, ages_confirmed, last_vacancy_updated_at, created_at,
-  visibility, is_test,
+  visibility, is_test, facility_type, show_public_address,
   ${LISTING_DISTANCE_KM_SQL} as distance_km
 from daycares
 where ${PUBLIC_LISTING_SQL}
@@ -125,7 +129,7 @@ export const SEARCH_ALERT_FALLBACK_SQL = `
 select id, slug, name, city, province, postal_code, lat, lng, hours, amenities,
   age_min_months, age_max_months, spots_infant, spots_toddler, spots_preschool,
   claimed_at, claim_status, ages_confirmed, last_vacancy_updated_at, created_at,
-  visibility, is_test,
+  visibility, is_test, facility_type, show_public_address,
   0::float as distance_km
 from daycares
 where lat is not null and lng is not null
@@ -162,7 +166,7 @@ async function postgisReady(sql: Sql): Promise<boolean> {
  * Centres inside the saved-search radius. Caller must pass a validated origin.
  * $1 = lng, $2 = lat — same as nearby.ts. Never substitutes Winnipeg or any default.
  */
-export async function queryCentresInRadius(
+async function queryCentresInRadiusRaw(
   origin: { lat: number; lng: number },
   radiusKm: number,
 ): Promise<MatchRow[]> {
@@ -1136,4 +1140,29 @@ export async function sendSearchAlertEmail(payload: {
 
   console.info("[kidease-search-alerts] email stub — no RESEND_API_KEY / SENDGRID_API_KEY", ...mailStubLogArgs({ to, subject, text }));
   return { ok: true as const, via: "stub" as const };
+}
+
+/**
+ * Centres inside the saved-search radius. A home daycare with a protected street is kept
+ * or dropped by its map pin's approximate point, and its distance is measured to that
+ * point, so alerts cannot be used to walk back to the door. The query is widened first.
+ */
+export async function queryCentresInRadius(
+  origin: { lat: number; lng: number },
+  radiusKm: number,
+): Promise<MatchRow[]> {
+  if (!isValidSearchOrigin(origin.lat, origin.lng)) return [];
+  const radius = Math.min(clampRadiusKm(radiusKm), MAX_SEARCH_RADIUS_KM - HOME_SEARCH_WIDEN_KM);
+  const rows = await queryCentresInRadiusRaw(origin, radius + HOME_SEARCH_WIDEN_KM);
+  const kept: MatchRow[] = [];
+  for (const row of rows) {
+    const lat = Number(row.lat);
+    const lng = Number(row.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    const point = isDoorPin(lat, lng) ? homeSearchPoint({ ...row, lat, lng }) : { lat, lng, approximate: false };
+    const km = distanceKm(origin, point);
+    if (km > radius) continue;
+    kept.push(point.approximate ? { ...row, distance_km: Math.round(km * 10) / 10 } : row);
+  }
+  return kept;
 }
