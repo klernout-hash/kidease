@@ -32,13 +32,17 @@ test("phone menu can open pay, documents, tours, family, daycare notes, and aler
 });
 
 
-test("listing phone bar keeps one primary, Save, and a secondary disclosure", () => {
+test("listing phone bar keeps one primary beside the fee and the status", () => {
   const page = src("src/routes/daycare.$slug.tsx");
   const start = page.indexOf('data-ke="listing-sticky-bar"');
-  const bar = page.slice(start, start + 1600);
+  const bar = page.slice(start, start + 2600);
   assert.match(bar, /data-ke="listing-sticky-cta"/);
-  assert.match(bar, /SaveListingButton/);
-  assert.match(bar, /ListingMoreActions compact/);
+  // Approved layout, 3 Dec 2026: the bar says the fee and the status, then Message and the main
+  // button. Save stays on the photo and More moved into the action card.
+  assert.match(bar, /data-ke="listing-sticky-facts"/);
+  assert.match(bar, /data-ke="listing-sticky-message-button"/);
+  assert.doesNotMatch(bar, /SaveListingButton|ListingMoreActions/);
+  assert.match(page, /more=\{\s*<ListingMoreActions>/);
   assert.doesNotMatch(bar, /ListingCtaSnippet/);
   assert.match(src("src/components/listing-parent-pack.tsx"), /data-ke="listing-availability"/);
 });

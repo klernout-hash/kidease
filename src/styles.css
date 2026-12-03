@@ -250,6 +250,28 @@
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
       margin-bottom: 12px !important;
     }
+    /* A visitor who is not signed in gets Airbnb's header: the logo on the left, For
+       daycares, Sign in and the menu on the right, and no row of links (Kyle, 3 Dec 2026).
+       Signed-in accounts keep their links. The same wins while a text field has focus. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"][data-bar="guest"],
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"][data-bar="guest"].ke-app-only {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    /* The website footer is back on the public pages (ke-website-bottom, further down).
+       It sits in this layer so it wins over the rule that hides the footer in the app. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]):not([data-runtime="native"]):not([data-native="1"]) .ke-site-footer[data-web-footer] {
+      display: block !important;
+      visibility: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      margin: auto 0 0 !important;
+      padding: 40px 0 28px !important;
+      border: 0 !important;
+      border-top: 1px solid #ebebeb !important;
+      pointer-events: auto !important;
+    }
   }
   /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
      so they can never run into the buttons on the right in any language. */
@@ -3123,7 +3145,9 @@ html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-til
   order: 3;
   padding-top: 1rem;
 }
-/* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
+/* Home rows: the first sizing rule (Kyle, 2 Dec 2026). It still sets the row and the
+   card for phones. From 600px the cards across come from the ke-wide-home block below,
+   measured on Airbnb's own site on 3 Dec 2026; the counts in this block are overridden there.
    This is the approved draft. The baseline was measured from Airbnb: three cards and a
    peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
    (182 x 172 on a MacBook Pro 14). The photo keeps --ke-card-photo-ratio (20:19)
@@ -3771,8 +3795,16 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
     display: none;
   }
+}
+/* ke-phone-home:end */
 
-  /* 9. Bottom tabs on phones and tablets, on every page: a flat bar with a hairline on
+/* ke-flat-tabs:start
+   The flat five-tab bar from the approved mock-up, on every page: phones and tablets
+   share it (Kyle, 3 Dec 2026). It applies under 1024px, and at any width on a touch
+   screen. A laptop with a mouse, 1024px and wider, has the links in the top header
+   instead (ke-website-nav), and those rules need a mouse, so the two never meet. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  /* Bottom tabs on phones and tablets, on every page: a flat bar with a hairline on
         top, five equal tabs, a 26px icon over an 11px label. The page you are on is navy. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] {
     padding: 0;
@@ -3828,9 +3860,10 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-weight: 400;
     line-height: 13px;
   }
-  /* Guests get the same five tabs as parents; Tours sends them to sign in. */
+  /* A visitor has three tabs: Explore, Saved, Profile. Tours and Messages are for
+     signed-in accounts only (Kyle, 3 Dec 2026). Saved sends a visitor to sign in. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar="guest"] > div {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"][data-phone-only] {
     display: flex !important;
@@ -3888,7 +3921,528 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     background: #e11d48;
   }
 }
-/* ke-phone-home:end */
+/* ke-flat-tabs:end */
+
+/* ke-wide-home:start
+   Tablet and laptop home: the approved phone layout at Airbnb's scale (Kyle, 3 Dec 2026:
+   "Yes they should. Same scale / aspect ratio as airbnb. Test airbnb on a tablet /
+   laptop"). The same white page, system font, section titles, cards, Continue card,
+   promo cards and search-based row as the phone block above, in the same order.
+   Cards across were measured on airbnb.ca (CSS px, 12px gaps, 20:19 photo): 4 and a
+   peek at 834 (188 wide), 5 and a peek at 1024 (182), 6 and a peek at 1280 (193), 7 and
+   a peek at 1512 (182) and still 7 at 1920 (250). From 600px every row runs to the
+   right edge of the screen and shows a sliver of the next card, with a mouse or a
+   finger. Ours: 3 from 600px, 4 from 744px, 5 from 1024px, 6 from 1200px, 7 from 1440px,
+   then one more card for every 262px past 1920. Cards stay between about 176 and 288
+   wide (165 on a 744 tablet). The text sizes and the 14px photo corners are ours, from
+   the approved mock-up. The website keeps its header, headline, 48px margins and the
+   850 x 66 search bar. With a mouse each row keeps its two paging arrows next to "See
+   all"; on a touch screen the row has the one round arrow, as on the phone. */
+/* Tablets under 900px keep the phone block above; only the card size follows the table. */
+@media (min-width: 600px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 24px) / 3);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    contain-intrinsic-size: var(--ke-card-w) calc(var(--ke-card-w) * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+    min-height: calc(100cqw * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
+    aspect-ratio: var(--ke-card-photo-ratio);
+  }
+}
+@media (min-width: 744px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 36px) / 4);
+  }
+}
+@media (min-width: 900px) {
+  /* White page, near-black text and the system font, on the home page. Light theme only. */
+  html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="home-discovery-surface"]) {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f2f2;
+    --color-fg: #222222;
+    --color-muted: #6a6a6a;
+    --color-subtle: #6a6a6a;
+    --color-border: #dddddd;
+    --desk-bg: #ffffff;
+    --desk-ink: #222222;
+    --desk-muted: #6a6a6a;
+    --desk-line: #dddddd;
+    --ke-round-btn: #f7f7f7;
+  }
+  html[data-desk="1"]:has([data-ke="home-discovery-surface"]) {
+    --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    letter-spacing: normal;
+    /* The side margin of the page. The rows use it to run to the right edge. */
+    --ke-home-m: 24px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
+    padding-left: max(var(--ke-home-m), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(var(--ke-home-m), env(safe-area-inset-right, 0px)) !important;
+  }
+  /* The headline sits centred over the centred search bar, on a tablet as on the website.
+     !important: an older desk rule starts the headline at the left edge. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-title,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center !important;
+  }
+  /* The extra word space is a fix for the old font's narrow space. The system font does
+     not need it, in the header or on the page. */
+  html[data-desk="1"]:has([data-ke="home-discovery-surface"]) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li) {
+    word-spacing: normal;
+  }
+
+  /* Search: the same bar, drawn like the phone's pill (white, hairline, soft shadow),
+     with no tinted band behind it. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-search-hero"] {
+    border: 0;
+    background: transparent;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-home"] > div:first-child {
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-home"] > div:first-child > div:first-child {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+  /* One pill, not a pill inside a pill. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Category chips: white pills with a soft shadow; the chosen one is light grey. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips {
+    margin-top: 18px;
+    padding: 4px 4px 6px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 500;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    color: inherit;
+    font-size: 15px !important;
+    font-weight: 500;
+    line-height: 1;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+    border-color: var(--color-surface-2);
+    background: var(--color-surface-2);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  /* The old blue bubble is replaced by the Continue card and the promo cards. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-bubble {
+    display: none;
+  }
+
+  /* "Continue your search" card, centred under the chips like the search bar. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+    margin: 22px auto 0;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-muted);
+    font-size: 14px !important;
+    line-height: 18px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-kind svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-title {
+    margin-top: 6px;
+    font-size: 19px !important;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-place {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 15px !important;
+    line-height: 20px;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack {
+    position: relative;
+    height: 78px;
+    flex: 0 0 88px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    border: 3px solid var(--color-surface);
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img:first-child {
+    top: 10px;
+    right: 0;
+    transform: rotate(4deg);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img:last-child {
+    top: 2px;
+    left: 0;
+    transform: rotate(-3deg);
+  }
+
+  /* Section titles: 22px bold. The round controls on the right are 36px light-grey circles. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail {
+    margin-top: 36px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-app > section > .ke-classic-only {
+    padding-bottom: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-head {
+    margin-bottom: 8px;
+    padding-inline-end: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-title {
+    color: var(--color-fg);
+    font-size: 22px !important;
+    font-weight: 700;
+    line-height: 26px;
+    letter-spacing: -0.02em;
+    text-wrap: wrap;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, var(--ke-round-btn, var(--color-surface-2)) 0 18px, transparent 18.5px);
+    box-shadow: none;
+    color: var(--color-fg);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrows {
+    gap: 0;
+    margin-inline-end: -4px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-see-all {
+    margin: 0;
+    padding: 0;
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Cards: the phone card at the wide sizes. The photo keeps the 20:19 shape and the
+     cards-across rule; corners, heart, name and the two grey lines are the phone's. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-port {
+    padding-inline-start: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-port::after {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual {
+    --ke-row-gap: 12px;
+    --ke-card-text: 88px;
+    --ke-row-n: 4;
+    --ke-row-wide-n: 3;
+    --ke-row-peek-px: 12px;
+    margin-inline: calc(-1 * var(--ke-home-m));
+    padding-inline: var(--ke-home-m);
+    scroll-padding-inline: var(--ke-home-m);
+  }
+  /* width = (screen from the left margin to the right edge - gaps - the peek) / cards across.
+     100cqw is the row between the two margins, so one margin is added back. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-n));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
+    border-radius: 14px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] {
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"]::before {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] svg {
+    width: 24px;
+    height: 24px;
+    fill: rgba(0, 0, 0, 0.35);
+    stroke: #ffffff;
+    stroke-width: 2;
+    filter: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"][aria-pressed="true"] svg {
+    fill: #e11d48;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] {
+    margin-top: 10px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 600;
+    line-height: 19px;
+    letter-spacing: normal;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-open-spots"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-lines"] {
+    display: block;
+    margin-top: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-place"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-facts"] {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 14px !important;
+    font-weight: 400;
+    line-height: 18px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-facts"] {
+    margin-top: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-fact"] {
+    color: var(--color-ok);
+    font-size: 14px !important;
+    font-weight: 600;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-verified"] {
+    font-size: 14px !important;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more-label {
+    font-size: 14px !important;
+    line-height: 18px;
+  }
+
+  /* Promo cards, after Recently viewed. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promos {
+    display: flex;
+    order: 1;
+    gap: 16px;
+    margin-top: 36px;
+    padding: 4px 4px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promos::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo {
+    display: flex;
+    flex: 0 0 380px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    text-align: start;
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-title {
+    font-size: 20px !important;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-cta {
+    display: inline-flex;
+    height: 38px;
+    align-items: center;
+    margin-top: 14px;
+    padding: 0 16px;
+    border-radius: 19px;
+    background: var(--color-surface-2);
+    font-size: 14px !important;
+    font-weight: 600;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo img {
+    width: 104px;
+    height: 104px;
+    flex: 0 0 104px;
+    object-fit: contain;
+  }
+
+  /* The search-based row, in wide cards, about one and a half times an ordinary card.
+     The "Run a daycare?" line is in the promo card. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-based-on {
+    display: block;
+    order: 1;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-wide-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-wide-n));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+    display: none;
+  }
+}
+/* Cards across, wider and wider. Ordinary rows, then the search-based row. */
+@media (min-width: 1024px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] { --ke-home-m: 32px; }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-wide-n: 3; --ke-row-peek-px: 20px; }
+}
+/* The website keeps the 48px margins Kyle approved for it. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] { --ke-home-m: 48px; }
+}
+@media (min-width: 1200px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-wide-n: 4; }
+}
+@media (min-width: 1440px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 7; --ke-row-wide-n: 5; --ke-row-peek-px: 72px; }
+}
+@media (min-width: 1700px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-peek-px: 36px; }
+}
+@media (min-width: 2182px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 8; --ke-row-wide-n: 6; }
+}
+@media (min-width: 2444px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 9; --ke-row-wide-n: 7; }
+}
+@media (min-width: 2706px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 10; --ke-row-wide-n: 8; }
+}
+@media (min-width: 2968px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 11; --ke-row-wide-n: 9; }
+}
+@media (min-width: 3230px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 12; --ke-row-wide-n: 10; }
+}
+@media (min-width: 3492px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 13; --ke-row-wide-n: 11; }
+}
+@media (min-width: 3754px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 14; --ke-row-wide-n: 12; }
+}
+/* A small laptop: the eight category chips are a little tighter so they fit on one line
+   from about 1280px. Narrower than that, the row scrolls sideways. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+    gap: 5px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    gap: 5px;
+    padding: 0 10px 0 7px;
+    font-size: 14px !important;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    font-size: 14px !important;
+  }
+}
+/* A touch screen at these widths (a large tablet): one round arrow per row, as on the
+   phone. It opens the row's "See all" page, or moves the row along when there is none. */
+@media (min-width: 900px) and (hover: none) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-head:has(.ke-see-all) .ke-listing-rail-arrows,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrows > button:first-child {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-see-all,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    margin-inline-end: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat,
+      radial-gradient(circle at center, #f7f7f7 0 18px, transparent 18.5px);
+    box-shadow: none;
+    color: transparent;
+    font-size: 0 !important;
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow svg {
+    display: none;
+  }
+}
+/* ke-wide-home:end */
+
 
 /* Search map sheet: a side panel in the app, not on the website. */
 @media (min-width: 768px) {
@@ -3966,6 +4520,29 @@ html {
   max-height: none;
   object-fit: contain;
   object-position: center;
+}
+/* Google's badge file carries its own empty margin (646 x 250 with the black badge
+   inset 41px all round in English and Arabic, and 29px top and bottom in the other
+   languages), so at the same height it looked smaller than the Amazon and AppGallery
+   badges beside it. The footer shows only the black badge, at the same size as theirs. */
+[data-ke="footer-store-play"] .ke-footer-store-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 646 / 192;
+}
+[data-ke="footer-store-play"] .ke-footer-store-art img {
+  position: absolute;
+  top: calc(-29 / 192 * 100%);
+  left: 0;
+  height: calc(250 / 192 * 100%);
+}
+[data-ke="footer-store-play"] .ke-footer-store-art:has(img[src$="play-en.png"], img[src$="play-ar.png"]) {
+  aspect-ratio: 564 / 168;
+}
+[data-ke="footer-store-play"] .ke-footer-store-art img:is([src$="play-en.png"], [src$="play-ar.png"]) {
+  top: calc(-41 / 168 * 100%);
+  left: calc(-41 / 564 * 100%);
+  height: calc(250 / 168 * 100%);
 }
 
 /*
@@ -4921,6 +5498,772 @@ html[data-desk="1"] [data-ke="profile-health-card"] {
 html[data-desk="1"] [data-ke="help-page"] {
   padding-bottom: 1.5rem;
 }
+/* ke-help-look:start
+   Help and Claim pages in the look Kyle approved for the whole app ("The listing, help
+   and claim drafts are now fully approved to ship live!", 3 Dec 2026). White page, the
+   phone's own font, normal word spacing, one card (24px corners, a hairline and a soft
+   shadow), a search pill, 44px chips, 22px section titles and navy pill buttons. The
+   sizes are in px because the root font on these pages is 14px. Light theme sets the
+   white paper; dark keeps its own colours and only takes the layout. This first block
+   is the shared pieces and the Help page; the Claim page's own pieces follow it. */
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]):has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f2;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-subtle: #6a6a6a;
+  --color-border: #dddddd;
+  --desk-bg: #ffffff;
+  --desk-ink: #222222;
+  --desk-muted: #6a6a6a;
+  --desk-line: #dddddd;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):not([data-theme="dark"]):has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) body {
+  background: #ffffff;
+}
+html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) {
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+  --nl-ink: var(--color-fg);
+  --nl-grey: var(--color-muted);
+  --nl-line: color-mix(in srgb, var(--color-fg) 9%, transparent);
+  --nl-card-line: color-mix(in srgb, var(--color-fg) 7%, transparent);
+  --nl-fill: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  --nl-tint: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  background: var(--color-bg);
+  color: var(--nl-ink);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  padding-top: 24px;
+  padding-left: max(24px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(24px, env(safe-area-inset-right, 0px)) !important;
+}
+/* The extra word space was a fix for the old font's narrow space. The phone's font does not need it. */
+html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, summary) {
+  word-spacing: normal;
+}
+/* Words stay whole in English and French; other languages keep the app's automatic breaks for long words. */
+html[data-desk="1"]:is([lang^="en"], [lang^="fr"]) :is([data-ke="help-page"], [data-ke="claim-page"]) :is(h1, h2, h3, p, li, label, summary, span, b, input, textarea) {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+/* The tab bar already has its own room under the page; the old 8rem gap is not needed. */
+@media (max-width: 899px) {
+  html[data-desk="1"] main[data-ke="claim-page"] {
+    padding-bottom: 24px;
+  }
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px !important;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--nl-ink);
+  text-wrap: balance;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-sub {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h2 {
+  margin: 36px 0 14px;
+  font-family: var(--font-display);
+  font-size: 22px !important;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px !important;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-card {
+  background: var(--color-surface);
+  border: 1px solid var(--nl-card-line);
+  border-radius: 24px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pad {
+  padding: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pad > p {
+  margin: 0;
+  font-size: 16px;
+}
+/* The search pill. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill {
+  margin-top: 20px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--nl-line);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  cursor: text;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font: inherit;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-pill input::placeholder,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find::placeholder {
+  color: var(--nl-grey);
+  opacity: 1;
+}
+/* Chips. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chip {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  border: 1px solid var(--nl-line);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-chip[aria-pressed="true"] {
+  background: var(--nl-fill);
+  border-color: transparent;
+}
+/* A list of questions inside one card. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows {
+  padding: 4px 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row {
+  display: block;
+  border-top: 1px solid var(--nl-line);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows > .ke-nl-row:first-child,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-rows > h3 + .ke-nl-row {
+  border-top: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row > summary,
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+  text-align: start;
+  cursor: pointer;
+  list-style: none;
+  background: transparent;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) :is(.ke-nl-row > summary, .ke-nl-row-link, .ke-nl-wide) > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+  color: var(--nl-grey);
+  transition: transform 0.15s ease;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row[open] > summary > svg {
+  transform: rotate(90deg);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-body {
+  padding: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-row-body p {
+  margin: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-link:hover {
+  text-decoration: underline;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-empty {
+  margin: 0;
+  padding: 20px;
+  font-size: 15px;
+  color: var(--nl-grey);
+}
+/* Topic cards. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 132px;
+  text-align: start;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic[aria-expanded="true"] {
+  border-color: var(--color-primary);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--nl-tint);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon svg {
+  width: 22px;
+  height: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon-lg {
+  flex-basis: 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-icon-lg svg {
+  width: 26px;
+  height: 26px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic b {
+  font-size: 16px !important;
+  font-weight: 700;
+  line-height: 1.2;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic > span:last-child {
+  font-size: 13.5px !important;
+  line-height: 1.35;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic-panel {
+  margin-top: 12px;
+  padding-top: 18px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-topic-panel > h3 {
+  margin: 0 0 4px;
+  font-size: 17px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+/* A wide card: icon, two lines, an arrow or a button. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-cols {
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: start;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text b {
+  display: block;
+  font-size: 17px !important;
+  font-weight: 700;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wide-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-helper {
+  margin-top: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-helper > section {
+  margin-top: 0;
+}
+/* Buttons. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  font-size: 15.5px !important;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn svg {
+  width: 18px;
+  height: 18px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn:disabled {
+  opacity: 0.6;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn-soft {
+  background: var(--color-surface);
+  color: var(--nl-ink);
+  border-color: var(--color-border);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-btn-sm {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-actions .ke-nl-btn {
+  max-width: 100%;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--nl-line);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-thanks {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-ok) 12%, var(--color-surface));
+  font-weight: 600;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--nl-fill);
+  color: var(--nl-grey);
+  font-size: 12.5px !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Report a safety concern keeps its red: it is a status colour. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety {
+  margin-top: 12px;
+  padding: 16px 20px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 24px;
+  background: #fdecec;
+  color: #a11919;
+  font-size: 16px !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+html[data-desk="1"]:is([data-resolved-theme="dark"], [data-theme="dark"]) :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety {
+  background: color-mix(in srgb, #ff6b6b 16%, var(--color-surface));
+  color: #ffb4b4;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-safety > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fine {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fine .ke-nl-link {
+  display: inline;
+  min-height: 0;
+  padding-block: 12px;
+  font-size: 14px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts > h2 {
+  margin-bottom: 8px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts {
+  margin-top: 12px;
+  scroll-margin-top: calc(var(--ke-header-h, 4.5rem) + 12px);
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+    padding-top: 32px;
+    padding-left: 48px !important;
+    padding-right: 48px !important;
+    padding-bottom: 64px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h1 {
+    font-size: 40px !important;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center {
+    text-align: center;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center .ke-nl-pill {
+    max-width: 680px;
+    height: 66px;
+    border-radius: 33px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 26px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-center .ke-nl-chips {
+    justify-content: center;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+}
+/* ke-help-look:end */
+/* ke-claim-look:start
+   The Claim page's own pieces: the hero with its search pill (and a KidEase picture on
+   the website), result cards, the "Can't find your centre?" card, three steps, the six
+   reasons and the "Want a hand?" card. The search box and its results stay siblings in
+   one container, so the page can lay them out as a grid. */
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find {
+  margin-top: 20px;
+  width: 100%;
+  height: 56px !important;
+  min-height: 56px !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--nl-line) !important;
+  background-color: var(--color-surface) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 20px center;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08) !important;
+  padding: 0 20px 0 52px !important;
+  font: inherit;
+  font-size: 16px !important;
+  font-weight: 500;
+  color: var(--nl-ink);
+  text-overflow: ellipsis !important;
+  outline: none;
+}
+html[dir="rtl"][data-desk="1"] [data-ke="claim-page"] .ke-claim-find {
+  background-position: calc(100% - 20px) center;
+  padding: 0 52px 0 20px !important;
+}
+html[data-desk="1"]:is([data-resolved-theme="dark"], [data-theme="dark"]) [data-ke="claim-page"] .ke-claim-find {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-find:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hero-pic {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-results-title {
+  margin-top: 32px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-photo {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text b {
+  display: block;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px !important;
+  line-height: 1.35;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act {
+  flex: 1 0 100%;
+  display: flex;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act .ke-nl-btn {
+  flex: 1 1 auto;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-note {
+  padding: 20px;
+  font-size: 15px;
+  color: var(--nl-grey);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-note p {
+  margin: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-selected {
+  margin-top: 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-selected .ke-nl-btn {
+  margin-top: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing .ke-nl-btn {
+  flex: 1 0 100%;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step {
+  padding: 18px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step-n {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  font-size: 15px !important;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step b {
+  display: block;
+  font-size: 16px !important;
+  font-weight: 700;
+  color: var(--nl-ink);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step b + span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: var(--nl-grey);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks {
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--nl-line);
+  font-size: 15.5px !important;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li:first-child {
+  border-top: 0;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--color-ok);
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hand-lead {
+  font-size: 16px !important;
+  color: var(--nl-ink);
+}
+@media (min-width: 900px) {
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top {
+    grid-template-columns: minmax(0, 1fr) 520px;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 56px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > :is(.ke-nl-h1, .ke-nl-sub, .ke-claim-find, .ke-nl-hint, label) {
+    grid-column: 1;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > .ke-nl-h1 {
+    align-self: end;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > .ke-nl-hint {
+    align-self: start;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hero-pic {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: 520px;
+    height: 400px;
+    border-radius: 24px;
+    object-fit: cover;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-top > :is(.ke-claim-results-title, .ke-claim-hits) {
+    grid-column: 1 / -1;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit {
+    flex-wrap: nowrap;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-hit-act .ke-nl-btn {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing {
+    flex-wrap: nowrap;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-missing .ke-nl-btn {
+    flex: 0 0 auto;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-step {
+    flex-direction: column;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim-perks li:nth-child(-n + 3) {
+    border-top: 0;
+  }
+}
+/* ke-claim-look:end */
 html[data-desk="1"] [data-ke="menu-content"] {
   padding-bottom: 1.15rem;
 }
@@ -6767,6 +8110,1095 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
   display: none;
 }
 
+
+/* ke-website-bottom:start
+   The lower half of the website home page and the website footer (Kyle, 3 Dec 2026:
+   "At the bottom of the site the old website layout is gone (kidease video, create a
+   daycare / parent account / footer menu with all tabs)"). They had been hidden since
+   the home page became a desk page at every width (30 Nov 2026). On a laptop or desktop
+   browser with a mouse, 1024px and wider, the home page ends again with: how KidEase
+   works (the video and three steps), the sign-up chooser, why families trust KidEase,
+   what people say, and the last call to sign up; then the footer with its link columns,
+   app badges and legal links. The footer is also back on Help, Claim and For daycares
+   (isWebsiteFooterPath). Phones, tablets and the store apps are unchanged:
+   they show none of this. Drawn in the approved look: white page, system font, 22px
+   section titles, white cards with 24px corners and the soft shadow. */
+[data-ke="home-web-bottom"] {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] {
+    display: block;
+    margin-top: 32px;
+    border-top: 1px solid var(--color-border, #ebebeb);
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section {
+    background: transparent;
+    border: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section > .ke-gutter {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section:has(> .ke-gutter) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section + section {
+    border-top: 1px solid var(--color-border, #ebebeb);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: start;
+    color: var(--color-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] h3 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] p,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] blockquote footer {
+    font-size: 15px !important;
+    line-height: 1.5;
+    /* No words broken across lines ("re-quest"). */
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+  /* One card style: white, 24px corners, a hairline and the soft shadow.
+     !important: the desk kit sets its own corners and shadow on every card that way. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
+    border-radius: 24px !important;
+    box-shadow: 0 0 0 1px #eeeeee, 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-resolved-theme="dark"] [data-ke="home-web-bottom"] :is(li, blockquote, article, div).rounded-xl {
+    box-shadow: 0 0 0 1px var(--color-border) !important;
+  }
+  /* The daycare card in the sign-up chooser stays navy with white text (the desk kit
+     paints every card white). */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary {
+    background: var(--color-primary) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary :is(h3, h4) {
+    color: var(--color-primary-fg);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll article.bg-primary p {
+    color: color-mix(in srgb, var(--color-primary-fg) 85%, transparent);
+  }
+  /* The sign-up chooser is two cards side by side, not a card inside a card. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div.rounded-xl {
+    padding: 0;
+    border-radius: 0 !important;
+    background: transparent;
+    box-shadow: none !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll h2 {
+    text-align: center;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] #enroll > div > .grid {
+    max-width: 864px;
+    margin-inline: auto;
+  }
+  /* The last call to sign up: a navy card inside the page margins, not a full-width band. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section.bg-primary {
+    margin: 40px var(--ke-home-m, 48px) 56px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--color-primary);
+    padding: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-web-bottom"] > section.bg-primary h2 {
+    text-align: center;
+    font-size: 26px;
+    color: var(--color-primary-fg);
+  }
+  /* The footer, on the public pages that carry it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] {
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]):not([data-resolved-theme="dark"]) .ke-site-footer[data-web-footer] {
+    --color-surface: #ffffff;
+    --color-fg: #222222;
+    --color-muted: #6a6a6a;
+    --color-border: #ebebeb;
+    background: #ffffff;
+    color: #222222;
+  }
+  /* The footer is the end of the page: no blank band for a bottom bar under it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has(> .ke-site-footer[data-web-footer])::after {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-content"]:has(> [data-ke="page"] > .ke-site-footer[data-web-footer]) {
+    padding-bottom: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] > .ke-gutter {
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-inner {
+    max-width: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-title {
+    font-family: inherit;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-footer[data-web-footer] .ke-footer-link {
+    font-size: 14px !important;
+  }
+}
+/* ke-website-bottom:end */
+/* ke-search-follow:start
+   The search stays with you while you scroll (Kyle, 3 Dec 2026: "make our search bar
+   frozen when you scroll... the search bar follows you down the screen"), the way
+   Airbnb's does. When the home page's search bar has scrolled out of view, a small pill
+   takes its place at the top of the screen and opens the same search:
+   - a visitor on the website, 1280px and wider: the pill sits in the middle of the
+     header, where Airbnb puts it (a visitor's header has no row of links);
+   - a signed-in account on the website, and any narrower website window: a slim white
+     strip right under the header, because the middle of the header holds the links;
+   - phones and tablets: a white strip pinned to the top of the screen with the
+     "Start your search" pill.
+   It is drawn only while the real bar is out of view, so there is never a second one. */
+.ke-search-follow {
+  position: fixed;
+  top: max(var(--ke-follow-top, 0px), var(--ke-view-as-h, 0px));
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding-top: calc(8px + var(--ke-safe-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: 8px;
+  padding-left: max(16px, var(--ke-safe-left, env(safe-area-inset-left, 0px)));
+  padding-right: max(16px, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+  border-bottom: 1px solid var(--color-border, #ebebeb);
+  background: var(--color-bg, #ffffff);
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.ke-search-follow[data-under-header] {
+  padding-top: 8px;
+}
+/* Two classes, so the desk rule that widens word gaps on every button does not reach it. */
+.ke-search-follow .ke-search-follow-pill,
+.ke-search-follow .ke-search-follow-pill span {
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.ke-search-follow-pill {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  height: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid #dddddd;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: #222222;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+html[data-resolved-theme="dark"] .ke-search-follow-pill {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+.ke-search-follow-pill:focus-visible {
+  outline: 2px solid #1a3790;
+  outline-offset: 2px;
+}
+.ke-search-follow-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+.ke-search-follow-wide {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ke-search-follow {
+    animation: ke-search-follow-in 140ms ease-out;
+  }
+}
+@keyframes ke-search-follow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-pill {
+    max-width: 400px;
+    justify-content: flex-start;
+    padding: 0 16px 0 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #1a3790;
+    color: #ffffff;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-wide {
+    display: block;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow-phone {
+    display: none;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  /* Above the header (40) and its links (41), under every sheet and dialog (50 and up). */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-search-follow[data-follow="guest"] {
+    top: var(--ke-view-as-h, 0px);
+    left: 50%;
+    right: auto;
+    z-index: 42;
+    width: 400px;
+    height: 72px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+  }
+}
+/* ke-search-follow:end */
+/* ke-listing-look:start
+   Listing page: the layout Kyle approved on 3 Dec 2026 ("The listing, help and claim drafts
+   are now fully approved to ship live!"), in the look of the approved home page: white paper,
+   the phone's own font, near-black text, one card style.
+   Phone and tablet: photo edge to edge, name, the action card first, then At a glance, About,
+   Openings, Fees, Licence and safety, Reviews, Where it is, Also nearby, and one bottom bar
+   with the fee, the status and the main button. The app tabs step aside on this page.
+   Website on a laptop: back link and name above a photo grid, sections at the left and the
+   action card sticky at the right (372px). No bottom bar.
+   Light theme sets the paper colours; dark mode keeps its own colours and gets the layout. */
+html[data-desk="1"]:has(.ke-listing-page) {
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --kl-line: var(--color-border);
+  --kl-card-line: var(--color-border);
+  --kl-shadow: none;
+  --kl-tint: #dfe7ff;
+  --kl-ok: var(--color-ok, #0c7a54);
+  --kl-ok-tint: color-mix(in srgb, var(--color-ok, #0c7a54) 16%, transparent);
+  --kl-navy: var(--color-primary, #1a3790);
+  --kl-navy-tint: color-mix(in srgb, var(--color-primary, #1a3790) 14%, transparent);
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):has(.ke-listing-page) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f2;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-subtle: #6a6a6a;
+  --color-border: #ebebeb;
+  --desk-bg: #ffffff;
+  --desk-ink: #222222;
+  --desk-muted: #6a6a6a;
+  --desk-line: #ebebeb;
+  --kl-line: #ebebeb;
+  --kl-card-line: #eeeeee;
+  --kl-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --kl-tint: #ebf0ff;
+  --kl-ok: #0c7a54;
+  --kl-ok-tint: #e4f5ee;
+  --kl-navy: #1a3790;
+  --kl-navy-tint: #ebf0ff;
+}
+html[data-desk="1"] .ke-listing-page {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+/* Words are not split mid-word ("re-cords"); a long word wraps whole. */
+html[data-desk="1"] .ke-listing-page :where(p, li, dd, dt, span, h1, h2, h3, a, button) {
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+/* The type chips under the name are plain, not a card. */
+html[data-desk="1"] .ke-listing-page .ke-listing-head section {
+  margin-top: 10px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* The extra word space was a fix for the old font's narrow space. The system font does not need it. */
+html[data-desk="1"] .ke-listing-page :where(button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, dt, dd, summary),
+html[data-desk="1"] [data-ke="listing-sticky-bar"] :where(button, a, p, span) {
+  word-spacing: normal;
+}
+
+/* Page frame: the photo runs edge to edge, the text keeps a 20px margin. */
+html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) {
+  padding: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] > div:first-child {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-gutter {
+  padding-left: max(20px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(20px, env(safe-area-inset-right, 0px)) !important;
+}
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-listing-hero,
+html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] [data-ke="listing-hero"] {
+  aspect-ratio: 100 / 78 !important;
+  max-height: 420px !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  background: #f2f2f2;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-gallery"] {
+  display: block;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-gallery-thumbnails"],
+html[data-desk="1"] .ke-listing-page [data-ke="listing-show-all"] {
+  display: none !important;
+}
+/* "1 / 18" sits at the bottom right of the photo, and only when there is more than one. */
+html[data-desk="1"] .ke-listing-page .ke-listing-hero > div:has(> [data-ke="listing-photo-pager"]) {
+  justify-content: flex-end;
+  padding-right: 12px;
+  bottom: 12px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] {
+  background: rgba(34, 34, 34, 0.72);
+  color: #ffffff;
+  padding: 0 10px;
+  min-height: 28px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] > button {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pager"] > p {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  padding: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-kidease-photo-note"] {
+  margin: 12px 0 0;
+  padding: 0 20px;
+  font-size: 13.5px !important;
+  color: var(--color-muted);
+}
+
+/* Name, where it is, badges. */
+html[data-desk="1"] .ke-listing-page .ke-listing-head {
+  margin-top: 18px;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head h1 {
+  font-size: 26px !important;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-place-type"] {
+  margin-top: 6px;
+  font-size: 14.5px !important;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-backlink,
+html[data-desk="1"] .ke-listing-page .ke-listing-title-actions {
+  display: none;
+}
+
+/* The action card. */
+html[data-desk="1"] .ke-listing-page .ke-listing-action {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--kl-card-line);
+  box-shadow: var(--kl-shadow);
+}
+html[data-desk="1"] .ke-listing-page #listing-overview .ke-action-title {
+  margin: 0;
+  font-size: 17px !important;
+  line-height: 1.25;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-note {
+  margin: 6px 0 0;
+  font-size: 14.5px !important;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--kl-ok-tint);
+  color: var(--kl-ok);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status[data-tone="wait"] {
+  background: var(--kl-navy-tint);
+  color: var(--kl-navy);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status-title {
+  margin: 0;
+  font-size: 16px !important;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-status-note {
+  margin: 2px 0 0;
+  font-size: 13.5px !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-fee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+/* The fee program reads as the price, not as a small pill. */
+html[data-desk="1"] .ke-listing-page :is(.ke-action-fee, .ke-fee-program) > :not(.ke-action-price) {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-fee-program > * {
+  font-size: 26px !important;
+  color: var(--kl-ok) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-fee-program:empty {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-price {
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+html[data-desk="1"] .ke-listing-page :is(.ke-action-primary, .ke-action-soft) {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px !important;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  white-space: normal;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-primary {
+  background: var(--kl-navy) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--kl-navy) !important;
+  box-shadow: none !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-soft {
+  background: var(--color-surface) !important;
+  color: var(--color-fg) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: none !important;
+}
+/* The More menu reads as a quiet text button under the main actions. */
+html[data-desk="1"] .ke-listing-page .ke-action-more [data-ke="listing-more"] > summary {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--color-muted) !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-pair {
+  display: flex;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-pair > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-ask {
+  border-top: 1px solid var(--kl-line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-ask .ke-action-note {
+  margin: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  font-size: 15px !important;
+  font-weight: 700;
+  color: var(--kl-navy);
+  text-decoration: none;
+  cursor: pointer;
+}
+html[data-desk="1"] .ke-listing-page .ke-action-foot {
+  margin: 0;
+  text-align: center;
+  font-size: 13.5px !important;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page .ke-action-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 1px solid var(--kl-line);
+  padding-top: 10px;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--kl-navy-tint);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip-title {
+  display: block;
+  font-size: 15.5px !important;
+  font-weight: 800;
+}
+html[data-desk="1"] .ke-listing-page .ke-claim-strip-body {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px !important;
+  color: color-mix(in srgb, var(--color-fg) 78%, transparent);
+}
+
+/* Sections: plain blocks under a hairline, not a card each. */
+html[data-desk="1"] .ke-listing-page #listing-overview > :is(section, [data-ke="listing-about"], [data-ke="listing-meals"]),
+html[data-desk="1"] .ke-listing-page #listing-overview > section section {
+  margin: 0 !important;
+  padding: 26px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0;
+  border-top: 1px solid var(--kl-line);
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section section {
+  padding: 16px 0 0 !important;
+  margin-top: 16px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance {
+  border-top: 0;
+  padding-top: 0 !important;
+  margin-top: 24px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) {
+  display: none;
+}
+/* With no facts to show, the next section starts the page: no rule above it. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section.ke-listing-glance:not(:has([data-ke="listing-highlights"] > div)) + * {
+  border-top: 0;
+  margin-top: 6px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview > section.sr-only {
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview h2:not(.ke-action-title) {
+  margin: 0 0 14px;
+  font-size: 20px !important;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"] .ke-listing-page #listing-overview :is(p, li, dd, dt, td, th) {
+  line-height: 1.5;
+}
+/* A block inside a section gets a smaller title than the section itself. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section section h2 {
+  margin-bottom: 8px;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+/* Fees: the fee program and the subsidy note read as one section. */
+html[data-desk="1"] .ke-listing-page #listing-fees:not(.sr-only) + #listing-subsidies {
+  border-top: 0;
+  padding-top: 0 !important;
+  margin-top: -10px !important;
+}
+html[data-desk="1"] .ke-listing-page #listing-fees:not(.sr-only) + #listing-subsidies > h2 {
+  display: none;
+}
+
+/* At a glance: a tinted icon square, a small label, the fact. Two across on a phone. */
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--kl-tint);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div > * {
+  grid-column: 2;
+  min-width: 0;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="ages"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="hours"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="open"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] > div[data-fact="fee"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a3790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2'/%3E%3C/svg%3E");
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] dt {
+  font-size: 13.5px !important;
+  line-height: 1.3;
+  color: var(--color-muted);
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] dd {
+  margin-top: 2px;
+  font-size: 15.5px !important;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* Openings: one card, a row for each age group with a confirmed open spot. */
+html[data-desk="1"] .ke-listing-page .ke-openings-card {
+  margin: 0 0 12px;
+  padding: 6px 20px;
+  list-style: none;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--kl-card-line);
+  box-shadow: var(--kl-shadow);
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card:empty {
+  display: none;
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--kl-line);
+}
+html[data-desk="1"] .ke-listing-page .ke-openings-card > li:first-child {
+  border-top: 0;
+}
+html[data-desk="1"] .ke-listing-page .ke-opening-group {
+  font-size: 15.5px !important;
+  font-weight: 700;
+}
+html[data-desk="1"] .ke-listing-page .ke-opening-pill {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--kl-ok-tint);
+  color: var(--kl-ok);
+  font-size: 13.5px !important;
+  font-weight: 700;
+}
+
+/* Where it is. */
+html[data-desk="1"] .ke-listing-page [data-ke="listing-map-frame"] {
+  border-radius: 18px;
+  box-shadow: none;
+  border: 1px solid var(--kl-line);
+}
+
+/* Bottom bar: what it costs and what is open at the left, Message and the main button at the right. */
+html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+  border-radius: 0;
+  border-top: 1px solid var(--kl-line, #ebebeb);
+  background: var(--color-surface);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+  padding-top: 10px !important;
+  padding-bottom: calc(14px + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(20px, env(safe-area-inset-right, 0px)) !important;
+  backdrop-filter: none;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] > div {
+  max-width: none;
+  gap: 8px;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > * {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--kl-ok, #0c7a54) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status[data-tone="wait"] {
+  color: var(--kl-navy, #1a3790) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-kind {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--color-muted) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-round {
+  background: var(--color-surface) !important;
+  border: 1px solid #dddddd !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  color: var(--color-fg) !important;
+}
+html[data-desk="1"] [data-ke="listing-sticky-bar"] [data-ke="listing-sticky-cta"] {
+  flex: 0 1 auto;
+  min-height: 48px;
+  font-size: 15.5px !important;
+  font-weight: 700;
+  background: var(--kl-navy, #1a3790) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+/* With no fee to show, the status is the bar's main line. */
+html[data-desk="1"] [data-ke="listing-sticky-bar"] .ke-sticky-facts > .ke-sticky-status:first-child {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+/* One button style on this page: a flat navy pill. */
+html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
+  background: var(--kl-navy) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Everywhere except the website on a laptop: this page owns the bottom edge, so the app tabs step aside. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+    margin-bottom: 0 !important;
+  }
+}
+@layer base {
+  @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="app-tab-bar"].ke-app-only,
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="app-tab-bar"] {
+      display: none !important;
+    }
+  }
+}
+
+/* One column until the website's laptop layout: the map is a section like the rest. */
+@media (min-width: 900px) {
+  html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0;
+  }
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-location {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0 !important;
+  }
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(.ke-listing-head, section, .ke-listing-rail),
+  html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-overview > * {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
+/* A tablet: wider margins and the facts four across. */
+@media (min-width: 700px) {
+  html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Seen on the live site after the listing page shipped (3 Dec 2026), fixed here:
+   1. Phones and tablets: the app tabs are hidden on a listing, but the frame still kept
+      their 60px and the request bar still sat 5rem up, so a blank band showed under it.
+   2. The website: the page's bottom-bar spacer took the request bar's empty row and left
+      a 140px blank band under the listing.
+   3. Back and Share on the photo were painted under the photo.
+   4. One long fact (age groups) was squeezed into a quarter-width column.
+   5. The fee program read as a small grey chip; the approved draft shows it in green. */
+@layer base {
+  @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="shell-frame"] {
+      padding-bottom: 0 !important;
+    }
+    html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+      bottom: 0 !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}
+html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"])::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-hero"] div:has(> [data-ke="listing-back"]) {
+  z-index: 21 !important;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head [data-ke="card-fee-pill"],
+html[data-desk="1"]:has(.ke-listing-page) :is(.ke-action-fee, [data-ke="listing-sticky-facts"], .ke-fee-program) [data-ke="card-fee-pill"] {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head [data-ke="subsidy-tag"] {
+  height: 28px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #0c7a54 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+html[data-desk="1"]:has(.ke-listing-page) :is(.ke-action-fee, [data-ke="listing-sticky-facts"], .ke-fee-program) [data-ke="subsidy-tag"] {
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0c7a54 !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"] {
+  font-size: 22px !important;
+}
+/* The website on a laptop or desktop. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
+    grid-template-columns: minmax(0, 1fr) 372px !important;
+    column-gap: 64px;
+    padding: 14px max(48px, calc((100% - 1184px) / 2)) 48px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="listing-sticky-bar"] {
+    display: none !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(.ke-listing-head, section, .ke-listing-rail),
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] #listing-overview > * {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  /* Back link and name first, then the photos across both columns. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] .ke-listing-head {
+    order: -1;
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > div:first-child {
+    grid-column: 1 / -1;
+    margin-top: 18px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-backlink {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 4px;
+    margin-left: -6px;
+    font-size: 15px !important;
+    font-weight: 700;
+    color: var(--kl-navy);
+    text-decoration: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-title-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-title-actions > * {
+    min-height: 44px;
+    width: auto;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #dddddd;
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: none;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-share-bare {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-head h1 {
+    font-size: 32px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-place-type"] {
+    font-size: 16px !important;
+  }
+  /* Photos: one large and four small in a rounded frame, or the single picture in the same frame. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"] {
+    height: 436px;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"]:has(> [data-ke="listing-gallery-thumbnails"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] [data-ke="listing-hero"] {
+    aspect-ratio: auto !important;
+    height: 100% !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery-thumbnails"] {
+    display: grid !important;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery-thumbnails"] > button {
+    border-radius: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"]:has(> [data-ke="listing-gallery-thumbnails"]) [data-ke="listing-show-all"] {
+    display: inline-flex !important;
+    right: 16px;
+    bottom: 16px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--color-fg);
+    background: var(--color-surface);
+    box-shadow: none;
+    font-size: 14.5px !important;
+    font-weight: 700;
+  }
+  /* With the name above the photos, Back, Share and Save live beside the name, not on the photo. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div:has([data-ke="listing-back"]),
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div.pointer-events-none,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-hero"] > div:has(> [data-ke="listing-photo-pager"]) {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-kidease-photo-note"] {
+    padding: 0;
+  }
+  /* Sections at the left, the action card sticky at the right. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview > .ke-listing-action:not(#listing-location) {
+    grid-column: 2;
+    grid-row: 3 / span 60;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    margin-top: 32px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-action-card {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview > section.ke-listing-glance {
+    margin-top: 32px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page #listing-overview h2:not(.ke-action-title) {
+    font-size: 22px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > .ke-gutter > :is(section, .ke-listing-rail, [data-ke="listing-rail"]) {
+    grid-column: 1 / -1;
+  }
+}
+/* ke-listing-look:end */
 
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a

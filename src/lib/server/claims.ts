@@ -26,7 +26,7 @@ import {
   MAX_LISTING_PHOTOS,
 } from "@/lib/listing-photo";
 import { claimListingScore } from "@/lib/claim-search";
-import { isHomeDaycare, postalFsa } from "@/lib/home-address-privacy";
+import { isHomeDaycare, postalFsa, publicHomeCity } from "@/lib/home-address-privacy";
 import { applyMasterCareType } from "@/lib/server/master-care-type";
 import { officialLicenceNumber } from "@/lib/licensing";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
@@ -189,7 +189,7 @@ export const searchClaimable = createServerFn({ method: "POST" })
         slug: d.slug,
         name: d.name,
         address: hideStreet ? "" : d.address,
-        city: d.city,
+        city: hideStreet ? publicHomeCity(d.city) : d.city,
         province: d.province,
         postalCode: hideStreet ? postalFsa(d.postalCode) : d.postalCode,
         phone: d.phone,

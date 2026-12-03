@@ -8,6 +8,7 @@ import {
   homeAddressIsPublic,
   isHomeDaycare,
   postalFsa,
+  publicHomeCity,
   publicHomePlace,
   type HomeSignals,
 } from "./home-address-privacy.ts";
@@ -213,6 +214,8 @@ export function protectHomeRecord<T extends HomeRecord>(row: T, seeExact: boolea
   next.lat = approx.lat;
   next.lng = approx.lng;
   next.addressProtected = true;
+  // The street sometimes sits in the city field too: a home never shows it.
+  if (typeof row.city === "string") next.city = publicHomeCity(row.city);
   next.mapRadiusM = approx.radiusM;
   next.addressPlace = publicHomePlace({
     city: row.city,

@@ -267,7 +267,10 @@ test("help search finds French and English articles", () => {
   assert.equal(searchGuide("payout", "provider").some((article) => article.id === "provider-payouts"), true);
   assert.equal(searchGuide("zzzz-nope").length, 0);
   const help = read("src/routes/help.tsx");
-  assert.match(help, /HelpGuide/);
+  // The Help page searches the same articles itself now (the approved layout, 3 Dec 2026).
+  assert.match(help, /searchHelpEntries/);
+  assert.match(help, /data-ke="help-guide-search"/);
+  assert.match(help, /data-ke="replay-welcome"/);
   const logic = read("src/lib/first-run.ts");
   assert.match(logic, /calendly\.com\/kidease\/kidease-demo/);
   assert.match(logic, /Want a hand/);
