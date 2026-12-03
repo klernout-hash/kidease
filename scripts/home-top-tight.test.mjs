@@ -34,3 +34,31 @@ test("phones and tablets do not draw the headline, but it stays in the page", ()
   // The h1 is still rendered for screen readers and search engines.
   assert.match(src("src/routes/index.tsx"), /<h1 className="ke-desk-title /);
 });
+
+test("phones and tablets follow the approved draft: chips with the category pictures, no header, no age tiles", () => {
+  const home = src("src/routes/index.tsx");
+  assert.match(home, /data-ke="home-chips" className="ke-home-chips"[\s\S]*?<CareCategoryIcon id="all" \/>[\s\S]*?<CareCategoryIcon id="open" index=\{1\} \/>[\s\S]*?<HomeCareTypeRow compact toSearch /);
+  const css = src("src/styles.css");
+  const start = css.indexOf("/* Phone and tablet home, as drawn in the approved draft");
+  const block = css.slice(start, css.indexOf("/* Home rows: one sizing rule", start));
+  assert.ok(start > 0);
+  assert.match(block, /@media \(max-width: 899px\) \{\s*html\[data-channel="app"\]:has\(\[data-ke="home-discovery-surface"\]\) \.ke-site-header \{\s*display: none;/);
+  assert.match(block, /\.ke-home-chips \.ke-floating-category \{[^}]*flex-direction: row;[^}]*min-height: 44px;[^}]*border-radius: 999px;/);
+  assert.match(block, /\[data-ke="explore-age-tiles"\],\s*\[data-ke="home-discovery-surface"\] \[data-ke="home-claim-strip"\]\[data-place="hero"\] \{\s*display: none;/);
+  // The "Run a daycare?" line is still there for guests, below the rows.
+  assert.match(home, /<div data-ke="home-claim-strip-lower">\s*<HeroClaimStrip lower \/>/);
+});
+
+test("cards show Verified and the fee program as coloured words, only when earned", () => {
+  const card = src("src/components/daycare-card.tsx");
+  assert.match(card, /const cardVerified = showLicenceVerifiedBadge\(item\);/);
+  assert.match(card, /const cardFeeProgram = subsidy \? /);
+  assert.match(card, /\{cardVerified \|\| cardFeeProgram \? \(\s*<p [^>]*data-ke="card-badges">/);
+  assert.match(card, /text-primary" data-ke="card-badge-verified">\{t\("badgeVerified"\)\}/);
+  assert.match(card, /text-ok" data-ke="card-badge-fee">\{cardFeeProgram\}/);
+  for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) {
+    assert.ok(JSON.parse(src(`src/lib/i18n/${lang}.json`)).badgeVerified, lang);
+  }
+  assert.match(src("src/lib/copy-en.ts"), /\n    badgeVerified: "Verified",/);
+  assert.match(src("src/lib/copy-fr.ts"), /\n    badgeVerified: "Vérifié",/);
+});

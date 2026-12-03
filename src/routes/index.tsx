@@ -9,6 +9,7 @@ import { HeroClaimStrip } from "@/components/hero-claim-strip";
 const HomeHowVideo = lazyNamed(() => import("@/components/home-how-video"), "HomeHowVideo");
 import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
+import { CareCategoryIcon } from "@/components/care-category-icon";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
 import { HomeDiscovery } from "@/components/home-discovery";
 import { RecentlyViewedRow } from "@/components/recently-viewed-row";
@@ -285,6 +286,19 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           {t("resumeVisitPill")}
         </a>
       </div>
+      {/* Phones and tablets: one swipeable row of category chips with the KidEase category
+          pictures (approved draft). Laptops keep the category row in the header. */}
+      <div data-ke="home-chips" className="ke-home-chips" role="group" aria-label={t("railByCare")}>
+        <span data-ke="home-chip" className="ke-home-chip" aria-current="page">
+          <CareCategoryIcon id="all" />
+          {t("catAll")}
+        </span>
+        <a href={`${localePath("/search", locale)}?openings=1`} data-ke="home-chip" className="ke-home-chip">
+          <CareCategoryIcon id="open" index={1} />
+          {t("sortOpen")}
+        </a>
+        <HomeCareTypeRow compact toSearch selected={homeType} onSelect={setHomeCareType} city={spotsOrigin.label} />
+      </div>
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
       {/* No "Claim it free" for an account that already runs a centre. */}
       {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : <HeroClaimStrip />}
@@ -485,6 +499,11 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
+          {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
+            <div data-ke="home-claim-strip-lower">
+              <HeroClaimStrip lower />
+            </div>
+          )}
         </section>
       </div>
       </div>

@@ -676,6 +676,7 @@ export const fr = {
     homeRowInfant: "Poupons",
     homeRowVerified: "Garderies vérifiées",
     homeRowNew: "Nouveau sur KidEase",
+    badgeVerified: "Vérifié",
     how: "Comment ça fonctionne",
     how1t: "Cherchez par lieu",
     how1: "Entrez une adresse, une ville ou un code postal, ou utilisez votre position. Ajoutez le travail ou l’école pour voir les centres qui conviennent aux deux. Les résultats sont triés par distance, en kilomètres.",

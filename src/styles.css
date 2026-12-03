@@ -2971,31 +2971,116 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   }
 }
 
+/* Phone and tablet home, as drawn in the approved draft: no header row (sign-in and the
+   rest live in the bottom tabs), the search bar first, then the bubble, then one
+   swipeable row of category chips with the KidEase category pictures. The age tiles are
+   not drawn, and the "Run a daycare?" line moves below the rows. */
+[data-ke="home-discovery-surface"] .ke-home-chips,
+[data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+  display: none;
+}
+@media (max-width: 899px) {
+  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header {
+    display: none;
+  }
+  [data-ke="home-discovery-surface"] {
+    padding-top: var(--ke-safe-top, env(safe-area-inset-top, 0px));
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.625rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips::-webkit-scrollbar {
+    display: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+    width: auto;
+    flex: 0 0 auto;
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    padding: 0 14px 0 8px;
+    color: var(--color-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+    border-color: #c9d4f2;
+    background: #ebf0ff;
+    color: var(--color-fg);
+    font-weight: 800;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art {
+    display: block;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  [data-ke="home-discovery-surface"] .ke-home-chips .ke-category-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  [data-ke="home-discovery-surface"] [data-ke="explore-age-tiles"],
+  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip"][data-place="hero"] {
+    display: none;
+  }
+  [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+    display: block;
+    order: 3;
+    padding-top: 1rem;
+  }
+}
+
 /* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
-   Matched to Airbnb, measured from Kyle's screenshots:
-     phone  - "Recently viewed" is three small cards and a peek (124 x 118 on a 440 screen);
-              every other row is two big cards and a peek (191 wide).
-     laptop - every row is exactly seven cards (182 x 172 on a MacBook Pro 14).
-   The photo keeps --ke-card-photo-ratio (20:19) everywhere, so only the width changes.
-   It is worked out from the row's own width:
+   This is the approved draft. The baseline was measured from Airbnb: three cards and a
+   peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
+   (182 x 172 on a MacBook Pro 14). The photo keeps --ke-card-photo-ratio (20:19)
+   everywhere, so only the card width changes. It is worked out from the row's own width:
      width = (row width - visible gaps) / (cards across + peek)
    Touch screens keep a sliver of the next card so people can see the row scrolls. */
 [data-ke="home-discovery-surface"] .ke-rail--visual {
   container-type: inline-size;
   --ke-row-n: 2;
-  --ke-row-peek: 0.12;
+  --ke-row-peek: 0.1;
   --ke-row-gaps: 2;
-  --ke-row-gap: 0.75rem;
+  --ke-row-gap: 0.625rem;
   gap: var(--ke-row-gap);
 }
+@media (min-width: 360px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 3; --ke-row-gaps: 3; }
+}
 @media (min-width: 600px) {
-  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 4; --ke-row-peek: 0.25; --ke-row-gaps: 4; }
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-peek: 0.25; --ke-row-gaps: 5; --ke-row-gap: 0.75rem; }
 }
 @media (min-width: 900px) {
-  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-peek: 0; --ke-row-gaps: 4; }
-}
-@media (min-width: 1100px) {
-  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-gaps: 5; }
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-peek: 0; --ke-row-gaps: 5; }
 }
 @media (min-width: 1200px) {
   [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 7; --ke-row-gaps: 6; }
@@ -3008,13 +3093,6 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
 }
 @media (min-width: 2900px) {
   [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 12; --ke-row-gaps: 11; }
-}
-/* Recently viewed is the one row of small cards on a phone or tablet, as on Airbnb. */
-@media (min-width: 360px) and (max-width: 599px) {
-  [data-ke="home-discovery-surface"] [data-ke="recently-viewed-cards"] .ke-rail--visual { --ke-row-n: 3; --ke-row-peek: 0.1; --ke-row-gaps: 3; --ke-row-gap: 0.625rem; }
-}
-@media (min-width: 600px) and (max-width: 899px) {
-  [data-ke="home-discovery-surface"] [data-ke="recently-viewed-cards"] .ke-rail--visual { --ke-row-n: 5; --ke-row-gaps: 5; }
 }
 [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
   --ke-card-w: calc((100cqw - var(--ke-row-gaps) * var(--ke-row-gap)) / (var(--ke-row-n) + var(--ke-row-peek)));
@@ -3075,10 +3153,10 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   width: 18px;
   height: 18px;
 }
-/* Small cards (the Recently viewed row on a phone, about 110 to 125 wide): Airbnb's
-   small-card scale. A 13px name, 12px lines, a 30px heart, no word pills on the photo
-   and the distance without the city. */
-@container (max-width: 139px) {
+/* Small cards (phones and tablets, under 170 wide), as drawn in the draft: a 13px name,
+   12px lines, a 30px heart, no word pills on the photo, the distance without the city,
+   and no ages line. */
+@container (max-width: 169px) {
   [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
     min-height: 2rem;
     font-size: 13px;
@@ -3102,7 +3180,8 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
   [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
-  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"] {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-age-range"] {
     display: none;
   }
 }

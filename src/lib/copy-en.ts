@@ -673,6 +673,7 @@ export const en = {
     homeRowInfant: "Infant care",
     homeRowVerified: "Verified centres",
     homeRowNew: "New on KidEase",
+    badgeVerified: "Verified",
     how: "How it works",
     how1t: "Search by address or GPS",
     how1: "Enter an address, city, or postal code, or use your location. Add work or school to see centres that work for both. Results sort by distance in kilometres.",
