@@ -3123,7 +3123,9 @@ html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="explore-age-til
   order: 3;
   padding-top: 1rem;
 }
-/* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
+/* Home rows: the first sizing rule (Kyle, 2 Dec 2026). It still sets the row and the
+   card for phones. From 600px the cards across come from the ke-wide-home block below,
+   measured on Airbnb's own site on 3 Dec 2026; the counts in this block are overridden there.
    This is the approved draft. The baseline was measured from Airbnb: three cards and a
    peek of the fourth on a phone (124 x 118 on a 440 screen), exactly seven on a laptop
    (182 x 172 on a MacBook Pro 14). The photo keeps --ke-card-photo-ratio (20:19)
@@ -3771,8 +3773,16 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
     display: none;
   }
+}
+/* ke-phone-home:end */
 
-  /* 9. Bottom tabs on phones and tablets, on every page: a flat bar with a hairline on
+/* ke-flat-tabs:start
+   The flat five-tab bar from the approved mock-up, on every page: phones and tablets
+   share it (Kyle, 3 Dec 2026). It applies under 1024px, and at any width on a touch
+   screen. A laptop with a mouse, 1024px and wider, has the links in the top header
+   instead (ke-website-nav), and those rules need a mouse, so the two never meet. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  /* Bottom tabs on phones and tablets, on every page: a flat bar with a hairline on
         top, five equal tabs, a 26px icon over an 11px label. The page you are on is navy. */
   html[data-desk="1"] [data-ke="app-tab-bar"][data-bar] {
     padding: 0;
@@ -3888,7 +3898,528 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     background: #e11d48;
   }
 }
-/* ke-phone-home:end */
+/* ke-flat-tabs:end */
+
+/* ke-wide-home:start
+   Tablet and laptop home: the approved phone layout at Airbnb's scale (Kyle, 3 Dec 2026:
+   "Yes they should. Same scale / aspect ratio as airbnb. Test airbnb on a tablet /
+   laptop"). The same white page, system font, section titles, cards, Continue card,
+   promo cards and search-based row as the phone block above, in the same order.
+   Cards across were measured on airbnb.ca (CSS px, 12px gaps, 20:19 photo): 4 and a
+   peek at 834 (188 wide), 5 and a peek at 1024 (182), 6 and a peek at 1280 (193), 7 and
+   a peek at 1512 (182) and still 7 at 1920 (250). From 600px every row runs to the
+   right edge of the screen and shows a sliver of the next card, with a mouse or a
+   finger. Ours: 3 from 600px, 4 from 744px, 5 from 1024px, 6 from 1200px, 7 from 1440px,
+   then one more card for every 262px past 1920. Cards stay between about 176 and 288
+   wide (165 on a 744 tablet). The text sizes and the 14px photo corners are ours, from
+   the approved mock-up. The website keeps its header, headline, 48px margins and the
+   850 x 66 search bar. With a mouse each row keeps its two paging arrows next to "See
+   all"; on a touch screen the row has the one round arrow, as on the phone. */
+/* Tablets under 900px keep the phone block above; only the card size follows the table. */
+@media (min-width: 600px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 24px) / 3);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    contain-intrinsic-size: var(--ke-card-w) calc(var(--ke-card-w) * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-visual-card {
+    min-height: calc(100cqw * 0.95 + var(--ke-card-text));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
+    aspect-ratio: var(--ke-card-photo-ratio);
+  }
+}
+@media (min-width: 744px) and (max-width: 899px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual:not(.ke-rail--wide) .ke-rail-card {
+    --ke-card-w: calc((100cqw - 36px) / 4);
+  }
+}
+@media (min-width: 900px) {
+  /* White page, near-black text and the system font, on the home page. Light theme only. */
+  html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="home-discovery-surface"]) {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f2f2;
+    --color-fg: #222222;
+    --color-muted: #6a6a6a;
+    --color-subtle: #6a6a6a;
+    --color-border: #dddddd;
+    --desk-bg: #ffffff;
+    --desk-ink: #222222;
+    --desk-muted: #6a6a6a;
+    --desk-line: #dddddd;
+    --ke-round-btn: #f7f7f7;
+  }
+  html[data-desk="1"]:has([data-ke="home-discovery-surface"]) {
+    --font-sans: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    letter-spacing: normal;
+    /* The side margin of the page. The rows use it to run to the right edge. */
+    --ke-home-m: 24px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-gutter:not(.ke-desk-title):not(.ke-desk-eyebrow) {
+    padding-left: max(var(--ke-home-m), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(var(--ke-home-m), env(safe-area-inset-right, 0px)) !important;
+  }
+  /* The headline sits centred over the centred search bar, on a tablet as on the website.
+     !important: an older desk rule starts the headline at the left edge. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-title,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center !important;
+  }
+  /* The extra word space is a fix for the old font's narrow space. The system font does
+     not need it, in the header or on the page. */
+  html[data-desk="1"]:has([data-ke="home-discovery-surface"]) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li) {
+    word-spacing: normal;
+  }
+
+  /* Search: the same bar, drawn like the phone's pill (white, hairline, soft shadow),
+     with no tinted band behind it. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-search-hero"] {
+    border: 0;
+    background: transparent;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-home"] > div:first-child {
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-home"] > div:first-child > div:first-child {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+  /* One pill, not a pill inside a pill. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Category chips: white pills with a soft shadow; the chosen one is light grey. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips {
+    margin-top: 18px;
+    padding: 4px 4px 6px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 500;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    color: inherit;
+    font-size: 15px !important;
+    font-weight: 500;
+    line-height: 1;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+    border-color: var(--color-surface-2);
+    background: var(--color-surface-2);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  /* The old blue bubble is replaced by the Continue card and the promo cards. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-bubble {
+    display: none;
+  }
+
+  /* "Continue your search" card, centred under the chips like the search bar. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+    margin: 22px auto 0;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-muted);
+    font-size: 14px !important;
+    line-height: 18px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-kind svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-title {
+    margin-top: 6px;
+    font-size: 19px !important;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-place {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 15px !important;
+    line-height: 20px;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack {
+    position: relative;
+    height: 78px;
+    flex: 0 0 88px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    border: 3px solid var(--color-surface);
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img:first-child {
+    top: 10px;
+    right: 0;
+    transform: rotate(4deg);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-continue-stack img:last-child {
+    top: 2px;
+    left: 0;
+    transform: rotate(-3deg);
+  }
+
+  /* Section titles: 22px bold. The round controls on the right are 36px light-grey circles. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail {
+    margin-top: 36px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-app > section > .ke-classic-only {
+    padding-bottom: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-head {
+    margin-bottom: 8px;
+    padding-inline-end: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-title {
+    color: var(--color-fg);
+    font-size: 22px !important;
+    font-weight: 700;
+    line-height: 26px;
+    letter-spacing: -0.02em;
+    text-wrap: wrap;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, var(--ke-round-btn, var(--color-surface-2)) 0 18px, transparent 18.5px);
+    box-shadow: none;
+    color: var(--color-fg);
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrows {
+    gap: 0;
+    margin-inline-end: -4px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-see-all {
+    margin: 0;
+    padding: 0;
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Cards: the phone card at the wide sizes. The photo keeps the 20:19 shape and the
+     cards-across rule; corners, heart, name and the two grey lines are the phone's. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-port {
+    padding-inline-start: 0;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-port::after {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual {
+    --ke-row-gap: 12px;
+    --ke-card-text: 88px;
+    --ke-row-n: 4;
+    --ke-row-wide-n: 3;
+    --ke-row-peek-px: 12px;
+    margin-inline: calc(-1 * var(--ke-home-m));
+    padding-inline: var(--ke-home-m);
+    scroll-padding-inline: var(--ke-home-m);
+  }
+  /* width = (screen from the left margin to the right edge - gaps - the peek) / cards across.
+     100cqw is the row between the two margins, so one margin is added back. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-n));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-card-photo,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more .ke-card-photo {
+    border-radius: 14px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] {
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"]::before {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"] svg {
+    width: 24px;
+    height: 24px;
+    fill: rgba(0, 0, 0, 0.35);
+    stroke: #ffffff;
+    stroke-width: 2;
+    filter: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="save-listing"][aria-pressed="true"] svg {
+    fill: #e11d48;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-view-details"] {
+    margin-top: 10px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
+    color: var(--color-fg);
+    font-size: 15px !important;
+    font-weight: 600;
+    line-height: 19px;
+    letter-spacing: normal;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-badges"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-open-spots"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="photo-dots"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-lines"] {
+    display: block;
+    margin-top: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-place"],
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-facts"] {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 14px !important;
+    font-weight: 400;
+    line-height: 18px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-facts"] {
+    margin-top: 2px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-fact"] {
+    color: var(--color-ok);
+    font-size: 14px !important;
+    font-weight: 600;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-phone-verified"] {
+    font-size: 14px !important;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-more-label {
+    font-size: 14px !important;
+    line-height: 18px;
+  }
+
+  /* Promo cards, after Recently viewed. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promos {
+    display: flex;
+    order: 1;
+    gap: 16px;
+    margin-top: 36px;
+    padding: 4px 4px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promos::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo {
+    display: flex;
+    flex: 0 0 380px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    color: var(--color-fg);
+    text-align: start;
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-title {
+    font-size: 20px !important;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo-cta {
+    display: inline-flex;
+    height: 38px;
+    align-items: center;
+    margin-top: 14px;
+    padding: 0 16px;
+    border-radius: 19px;
+    background: var(--color-surface-2);
+    font-size: 14px !important;
+    font-weight: 600;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promo img {
+    width: 104px;
+    height: 104px;
+    flex: 0 0 104px;
+    object-fit: contain;
+  }
+
+  /* The search-based row, in wide cards, about one and a half times an ordinary card.
+     The "Run a daycare?" line is in the promo card. */
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-based-on {
+    display: block;
+    order: 1;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual.ke-rail--wide .ke-rail-card {
+    --ke-card-w: calc((100cqw + var(--ke-home-m) - var(--ke-row-wide-n) * var(--ke-row-gap) - var(--ke-row-peek-px)) / var(--ke-row-wide-n));
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] [data-ke="home-claim-strip-lower"] {
+    display: none;
+  }
+}
+/* Cards across, wider and wider. Ordinary rows, then the search-based row. */
+@media (min-width: 1024px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] { --ke-home-m: 32px; }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-wide-n: 3; --ke-row-peek-px: 20px; }
+}
+/* The website keeps the 48px margins Kyle approved for it. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] { --ke-home-m: 48px; }
+}
+@media (min-width: 1200px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-wide-n: 4; }
+}
+@media (min-width: 1440px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 7; --ke-row-wide-n: 5; --ke-row-peek-px: 72px; }
+}
+@media (min-width: 1700px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-peek-px: 36px; }
+}
+@media (min-width: 2182px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 8; --ke-row-wide-n: 6; }
+}
+@media (min-width: 2444px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 9; --ke-row-wide-n: 7; }
+}
+@media (min-width: 2706px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 10; --ke-row-wide-n: 8; }
+}
+@media (min-width: 2968px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 11; --ke-row-wide-n: 9; }
+}
+@media (min-width: 3230px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 12; --ke-row-wide-n: 10; }
+}
+@media (min-width: 3492px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 13; --ke-row-wide-n: 11; }
+}
+@media (min-width: 3754px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 14; --ke-row-wide-n: 12; }
+}
+/* A small laptop: the eight category chips are a little tighter so they fit on one line
+   from about 1280px. Narrower than that, the row scrolls sideways. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips [data-ke="home-care-types"] {
+    gap: 5px;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+    gap: 5px;
+    padding: 0 10px 0 7px;
+    font-size: 14px !important;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+    font-size: 14px !important;
+  }
+}
+/* A touch screen at these widths (a large tablet): one round arrow per row, as on the
+   phone. It opens the row's "See all" page, or moves the row along when there is none. */
+@media (min-width: 900px) and (hover: none) {
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-head:has(.ke-see-all) .ke-listing-rail-arrows,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrows > button:first-child {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-see-all,
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    margin-inline-end: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat,
+      radial-gradient(circle at center, #f7f7f7 0 18px, transparent 18.5px);
+    box-shadow: none;
+    color: transparent;
+    font-size: 0 !important;
+    text-decoration: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-listing-rail-arrow svg {
+    display: none;
+  }
+}
+/* ke-wide-home:end */
+
 
 /* Search map sheet: a side panel in the app, not on the website. */
 @media (min-width: 768px) {
