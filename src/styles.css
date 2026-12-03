@@ -8675,6 +8675,67 @@ html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
   }
 }
 
+/* Seen on the live site after the listing page shipped (3 Dec 2026), fixed here:
+   1. Phones and tablets: the app tabs are hidden on a listing, but the frame still kept
+      their 60px and the request bar still sat 5rem up, so a blank band showed under it.
+   2. The website: the page's bottom-bar spacer took the request bar's empty row and left
+      a 140px blank band under the listing.
+   3. Back and Share on the photo were painted under the photo.
+   4. One long fact (age groups) was squeezed into a quarter-width column.
+   5. The fee program read as a small grey chip; the approved draft shows it in green. */
+@layer base {
+  @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+    html[data-desk="1"]:has(.ke-listing-page[data-ke="listing-desk"]):has([data-ke="listing-sticky-bar"]) [data-ke="shell-frame"] {
+      padding-bottom: 0 !important;
+    }
+    html[data-desk="1"] [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+      bottom: 0 !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}
+html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has(> .ke-listing-page[data-ke="listing-desk"])::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-hero"] div:has(> [data-ke="listing-back"]) {
+  z-index: 21 !important;
+}
+html[data-desk="1"] .ke-listing-page [data-ke="listing-highlights"] {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head [data-ke="card-fee-pill"],
+html[data-desk="1"]:has(.ke-listing-page) :is(.ke-action-fee, [data-ke="listing-sticky-facts"], .ke-fee-program) [data-ke="card-fee-pill"] {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-desk="1"] .ke-listing-page .ke-listing-head [data-ke="subsidy-tag"] {
+  height: 28px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #0c7a54 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+html[data-desk="1"]:has(.ke-listing-page) :is(.ke-action-fee, [data-ke="listing-sticky-facts"], .ke-fee-program) [data-ke="subsidy-tag"] {
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0c7a54 !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+}
+html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"] {
+  font-size: 22px !important;
+}
 /* The website on a laptop or desktop. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
