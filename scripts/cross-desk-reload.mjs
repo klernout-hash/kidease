@@ -296,6 +296,32 @@ try {
   const headline = Number((govText.match(/Open spaces now\s+(\d+)/) || [])[1] || opens[0] || 0);
   report("gov open spaces match the age bars", headline > 0 && (headline === ageSum || opens.includes(headline)), `headline=${headline} bars=${opens.join("+")}`);
 
+  // A signed-in government account is stopped in front of every private HTTP API
+  // (govHttpIsolation in src/start.ts), before the endpoint runs. Proven here on the real
+  // server, from inside each person's own page so the request carries exactly what a browser
+  // sends. /api/referrals answers 401 to a signed-out visitor and 200 to a signed-in parent,
+  // so the three answers together show the session arrived and what the block did with it.
+  const readPrivate = async (page) =>
+    page
+      .evaluate(async () => {
+        const response = await fetch("/api/referrals", { credentials: "include", headers: { accept: "application/json" } });
+        return { status: response.status, body: (await response.text()).slice(0, 200) };
+      })
+      .catch((error) => ({ status: 0, body: String(error?.message || error).slice(0, 80) }));
+  const brief = (answer) => `${answer.status} ${answer.body.slice(0, 48).replace(/\s+/g, " ")}`;
+  const guestProbe = await guest.newPage();
+  await guestProbe.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  const guestPrivate = await readPrivate(guestProbe);
+  const parentPrivate = await readPrivate(parentPage);
+  const govPrivate = await readPrivate(govPage);
+  report("a signed-out visitor is asked to sign in on a private HTTP API", guestPrivate.status === 401, `guest=${brief(guestPrivate)}`);
+  report("a parent's session reaches a private HTTP API", parentPrivate.status === 200 && /"ok":true/.test(parentPrivate.body), `parent=${brief(parentPrivate)}`);
+  report(
+    "government session is refused on a private HTTP API",
+    govPrivate.status === 403 && govPrivate.body.trim() === "Not authorized",
+    `gov=${brief(govPrivate)}`,
+  );
+
   await browser.close();
 } finally {
   if (child) {
