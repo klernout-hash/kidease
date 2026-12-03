@@ -81,8 +81,9 @@ test("Recently Viewed, both card presentations, and show-more share one photo ra
   assert.match(css, /\.ke-card-photo \{[^}]*aspect-ratio: var\(--ke-card-photo-ratio\);/);
   assert.match(css, /\.ke-photo-frame \{[^}]*aspect-ratio: var\(--ke-card-photo-ratio\);/);
   assert.match(css, /\.ke-card-photo > img \{[^}]*object-fit: cover;/);
-  assert.match(recent, /className="ke-rail-card"/);
-  assert.match(recent, /className="ke-card-photo /);
+  // Recently Viewed draws through the shared row, so it gets the shared card and photo ratio.
+  assert.match(recent, /<ListingRail [^>]*\bvisual\b/);
+  assert.match(rail, /"ke-rail-card"/);
   assert.match(rail, /"ke-card-photo"/);
   assert.doesNotMatch(css, /min\(85vw, 18\.5rem\)|flex-basis: 17\.5rem|flex: 0 0 86%/);
 });
