@@ -11,20 +11,18 @@ function src(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("home explainer is desktop website only and lazy; the rows by category are built once", () => {
+test("home explainer is desktop website only, lazy, and below featured centres", () => {
   const home = src("src/routes/index.tsx");
   const video = src("src/components/home-how-video.tsx");
   const css = src("src/styles.css");
   assert.equal((home.match(/<HomeHowVideo \/>/g) ?? []).length, 1);
 
   const web = home.slice(home.indexOf("ke-web-only"), home.indexOf("ke-app-only"));
+  const featuredAt = web.indexOf('id="featured"');
   const howAt = web.indexOf('id="how"');
   const videoAt = web.indexOf("<HomeHowVideo />");
   const stepsAt = web.indexOf('photo="/photos/cottage.jpg"');
-  assert.ok(howAt >= 0 && videoAt > howAt && stepsAt > videoAt);
-  // The rows by category are built once, in the shared block, and keep the #featured anchor.
-  assert.equal(web.indexOf('id="featured"'), -1);
-  assert.equal((home.match(/id="featured"/g) ?? []).length, 1);
+  assert.ok(featuredAt >= 0 && howAt > featuredAt && videoAt > howAt && stepsAt > videoAt);
   assert.equal((web.match(/howVideoTitle/g) ?? []).length, 1);
   const howBlock = web.slice(howAt, web.indexOf('id="enroll"'));
   assert.equal((howBlock.match(/<h2/g) ?? []).length, 1);

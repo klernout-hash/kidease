@@ -74,11 +74,8 @@ export async function runIpadViewportPass(browser, base) {
         if (vp.width >= 1024 && (path === "/login" || path === "/fr/login") && metrics.appleWidth != null && metrics.appleWidth > 376) {
           problems.push(`${label} apple ${metrics.appleWidth}`);
         }
-        // The home page keeps sideways rows by category on a tablet (Kyle, 2 Dec 2026).
-        // Search results and the other pages keep the card grid.
-        const wantRail = path === "/" || path === "/fr" ? "flex" : "grid";
-        if (vp.width >= 768 && metrics.railDisplay && metrics.railDisplay !== wantRail) {
-          problems.push(`${label} rail ${metrics.railDisplay}, expected ${wantRail}`);
+        if (vp.width >= 768 && metrics.railDisplay && metrics.railDisplay !== "grid") {
+          problems.push(`${label} rail ${metrics.railDisplay}`);
         }
       } catch (err) {
         problems.push(`${label} ${err instanceof Error ? err.message : String(err)}`);

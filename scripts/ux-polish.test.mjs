@@ -48,15 +48,13 @@ test("app home uses one location bar; website does not stack rails and the featu
   assert.doesNotMatch(appBlock, /locationForm/);
   assert.doesNotMatch(appBlock, /useLocation\(\)/);
   assert.doesNotMatch(home, /ParentDeskRails/);
-  // The app home shows rows by category, not the map and big-card grid (Kyle, 2 Dec 2026).
-  assert.match(appBlock, /<HomeDiscovery/);
-  assert.doesNotMatch(appBlock, /<DeskOpenSpots/);
+  assert.match(appBlock, /<DeskOpenSpots/);
+  assert.doesNotMatch(appBlock, /<HomeDiscovery/);
   assert.doesNotMatch(webBlock, /featuredSearch/);
   assert.match(home, /data-ke="home-search-hero"[\s\S]*?\{featuredSearch\}/);
   assert.doesNotMatch(webBlock, /heroCityBrowse/);
   assert.doesNotMatch(webBlock, /HomePopularCities/);
-  assert.doesNotMatch(webBlock, /<HomeDiscovery/, "the rows are built once, not once per layout");
-  assert.equal((home.match(/<HomeDiscovery/g) ?? []).length, 1);
+  assert.match(webBlock, /<HomeDiscovery/);
   assert.match(src("src/components/home-discovery.tsx"), /FacilityTypeRails[\s\S]*items=\{shown\}[\s\S]*visual/);
   assert.doesNotMatch(webBlock, /ke-web-grid/);
   assert.doesNotMatch(home, /const locationForm/);
@@ -81,25 +79,4 @@ test("listing nearby uses a rail; compare and missing listing use EmptyState cop
   assert.match(copy, /listingMissing: "Fiche indisponible"/);
   assert.match(copy, /noCompare: "Nothing to compare yet."/);
   assert.match(copy, /noCompare: "Rien à comparer pour l’instant."/);
-});
-
-test("home rows follow one sizing rule: cards across by screen width, photo ratio unchanged", () => {
-  const css = src("src/styles.css");
-  const start = css.indexOf("/* Home rows: one sizing rule for every screen");
-  assert.ok(start > 0, "the home rows block exists");
-  const block = css.slice(start, css.indexOf("/* Search map sheet", start));
-  // The card width comes from the row's own width, so it is right at any window size.
-  assert.match(block, /container-type: inline-size/);
-  assert.match(block, /--ke-card-w: calc\(\(100cqw - var\(--ke-row-gaps\) \* var\(--ke-row-gap\)\) \/ \(var\(--ke-row-n\) \+ var\(--ke-row-peek\)\)\)/);
-  const across = [...block.matchAll(/@media \(min-width: (\d+)px\) \{\s*\[data-ke="home-discovery-surface"\] \.ke-rail--visual \{ --ke-row-n: (\d+);/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  // Phone 3 (and a peek), tablet 5, laptop 7, big monitor or TV 8, then more.
-  assert.deepEqual(across, [[360, 3], [600, 5], [900, 6], [1200, 7], [1700, 8], [2400, 10], [2900, 12]]);
-  assert.match(block, /--ke-row-n: 2;/, "the smallest phones show two and a peek");
-  assert.match(block, /aspect-ratio: var\(--ke-card-photo-ratio\)/);
-  assert.match(css, /--ke-card-photo-ratio: 20 \/ 19;/);
-  // Narrow cards drop the word pills on the photo and the city before the distance.
-  assert.match(block, /@container \(max-width: 169px\) \{[^}]*card-spot-badge[^}]*card-photo-pills[^}]*card-licensed[^}]*card-area-place[^}]*display: none;/);
-  assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
-  // The app shell keeps sideways rows on the home page; search results keep their grid.
-  assert.match(block, /html\[data-channel="app"\] \[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*display: flex;/);
 });

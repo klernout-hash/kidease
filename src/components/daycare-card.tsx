@@ -387,8 +387,7 @@ export const DaycareCard = memo(function DaycareCard({
 
   const placeLine = [item.city, away];
   if (presentation === "visual") {
-    const areaPlace = cardArea(item);
-    const areaLine = [areaPlace, away].filter(Boolean).join(" · ");
+    const areaLine = [cardArea(item), away].filter(Boolean).join(" · ");
     const spotLabel = spotBadgeLabel(item, locale);
     const amenityChips = lockedAmenityChips(item, locale);
     // The photo already shows the $10/day pill: do not print the same price twice.
@@ -440,15 +439,7 @@ export const DaycareCard = memo(function DaycareCard({
           </div>
           <FoundingMemberBadge show={item.foundingMember} className="mt-1" />
           <p className="mt-0.5 min-h-5 truncate text-[13px] leading-5 text-muted" data-ke="card-area" data-far={farAway ? "1" : undefined}>
-            {/* The place sits in its own span so a narrow card can show the distance alone. */}
-            {areaPlace && away ? (
-              <>
-                <span data-ke="card-area-place">{areaPlace} · </span>
-                {away}
-              </>
-            ) : (
-              areaLine || "\u00a0"
-            )}
+            {areaLine || "\u00a0"}
           </p>
           <CardMicroPills item={item} detourOnly />
           {ages ? (
