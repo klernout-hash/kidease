@@ -8198,8 +8198,14 @@ html[data-place-prompt="off"] [data-ke="place-prompt"] {
   line-height: 1.4;
   color: #6a6a6a;
 }
+/* Empty until a location read fails. Kept in the page (not display:none) so the line is
+   announced when it fills; it takes no room while empty. */
 .ke-place-prompt-status:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .ke-place-prompt-close {
   position: absolute;
@@ -8226,12 +8232,23 @@ html[data-place-prompt="off"] [data-ke="place-prompt"] {
 }
 /* "Change" sits on the city line of the website headline; it is one word, not a button box. */
 .ke-place-change {
-  min-height: 44px;
-  margin-inline-start: 4px;
-  padding: 0 6px;
+  position: relative;
+  display: inline;
+  min-height: 0;
+  margin-inline-start: 6px;
+  padding: 0;
   font-size: inherit !important;
   font-weight: 600;
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   vertical-align: baseline;
+}
+/* A 44px target without making the headline line taller. */
+.ke-place-change::after {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
 }
 html[data-resolved-theme="dark"] .ke-place-prompt-card {
   border-color: var(--color-border);
