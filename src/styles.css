@@ -2984,10 +2984,10 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
    sits below the rows. Phones and tablets also drop the header row: sign-in and the
    rest live under the Profile tab. */
 @media (max-width: 899px) {
-  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header:has([data-ke="header-login"]) {
+  html[data-channel="app"]:has([data-ke="home-discovery-surface"]) .ke-site-header {
     display: none;
   }
-  html[data-channel="app"]:has(.ke-site-header [data-ke="header-login"]) [data-ke="home-discovery-surface"] {
+  [data-ke="home-discovery-surface"] {
     padding-top: var(--ke-safe-top, env(safe-area-inset-top, 0px));
   }
 }

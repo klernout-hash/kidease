@@ -5,6 +5,7 @@ import { CountBadge } from "@/components/count-badge";
 import { useSessionDesks } from "@/components/session-desks";
 import { useRoleChrome } from "@/components/role-chrome";
 import { attentionForItem } from "@/lib/attention";
+import { failClosedUnread } from "@/lib/notifications";
 import { highlightDesk, parseDeskQuery } from "@/lib/desks";
 import { bottomBarKindInShell } from "@/lib/native-admin";
 import { bottomBarKind } from "@/lib/role-access";
@@ -94,6 +95,7 @@ export function AppTabBar() {
   const daycareGrants = session?.centreOwner ? null : session?.centreGrants;
   const daycareTabs = kind === "daycare" && !staffDesk && !storeTabs ? daycareTabCount(daycareGrants, session?.hostListing === true) : 0;
   const requestBadge = attentionForItem(session?.attention, "bookings");
+  const notificationBadge = failClosedUnread(session?.notificationUnread);
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
 
   if (!primary) return null;
@@ -205,7 +207,9 @@ export function AppTabBar() {
                 marker="messages"
                 active={bare.startsWith("/inbox")}
               />
-              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" active={menuActive || bare.startsWith("/account")} />
+              {/* The phone home has no header row, so the unread notifications count rides on Me.
+                  Me opens the Menu, where the bell sits at the top. */}
+              <Tab to={menuDeskPath(pathname)} label={t("navMe")} icon={User} marker="me" badge={notificationBadge} active={menuActive || bare.startsWith("/account")} />
             </>
           ) : null}
           {kind === "admin" && !storeTabs ? (
