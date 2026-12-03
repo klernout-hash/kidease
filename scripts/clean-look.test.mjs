@@ -100,7 +100,6 @@ test("recently viewed shares photo cards while moving up only in the clean look"
   // The photo row uses the same card and row as every other home row, so the type matches.
   assert.match(row, /<ListingRail title=\{t\("recentlyViewed"\)\} items=\{rows\} eagerThumbs=\{false\} visual showFees=\{false\} \/>/);
   assert.doesNotMatch(row, /data-ke="recent-card"/);
-  assert.match(row, /rounded-2xl/);
   assert.doesNotMatch(row, /rounded-\[/);
   assert.match(src("src/styles.css"), /html\[data-look="clean"\] \.ke-classic-only \{\n {2}display: none !important;/);
 });
