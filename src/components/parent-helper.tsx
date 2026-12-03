@@ -130,13 +130,13 @@ export function ParentHelperPanel({ collapsed = false }: { collapsed?: boolean }
       <h3 className="mt-4 text-sm font-semibold">{t("parentHelperSubsidy")}</h3>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button type="button" variant="secondary" className="min-h-11" disabled={busy} onClick={() => estimate("AB")}>
-          AB
+          Alberta
         </Button>
         <Button type="button" variant="secondary" className="min-h-11" disabled={busy} onClick={() => estimate("CA")}>
-          CA
+          Canada
         </Button>
         <Button type="button" variant="secondary" className="min-h-11" disabled={busy} onClick={() => estimate("MB")}>
-          MB
+          Manitoba
         </Button>
       </div>
       {subsidy ? <p className="mt-2 text-sm">{subsidy}</p> : null}
