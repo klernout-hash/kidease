@@ -6817,6 +6817,19 @@ html[data-desk="1"] .ke-listing-page {
   letter-spacing: normal;
   word-spacing: normal;
 }
+/* Words are not split mid-word ("re-cords"); a long word wraps whole. */
+html[data-desk="1"] .ke-listing-page :where(p, li, dd, dt, span, h1, h2, h3, a, button) {
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+/* The type chips under the name are plain, not a card. */
+html[data-desk="1"] .ke-listing-page .ke-listing-head section {
+  margin-top: 10px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 /* The extra word space was a fix for the old font's narrow space. The system font does not need it. */
 html[data-desk="1"] .ke-listing-page :where(button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, dt, dd, summary),
 html[data-desk="1"] [data-ke="listing-sticky-bar"] :where(button, a, p, span) {
@@ -7128,6 +7141,12 @@ html[data-desk="1"] .ke-listing-page #listing-overview h2 {
 }
 html[data-desk="1"] .ke-listing-page #listing-overview :is(p, li, dd, dt, td, th) {
   line-height: 1.5;
+}
+/* A block inside a section gets a smaller title than the section itself. */
+html[data-desk="1"] .ke-listing-page #listing-overview > section section h2 {
+  margin-bottom: 8px;
+  font-size: 16px !important;
+  font-weight: 700;
 }
 /* Fees: the fee program and the subsidy note read as one section. */
 html[data-desk="1"] .ke-listing-page #listing-fees:not(.sr-only) + #listing-subsidies {
