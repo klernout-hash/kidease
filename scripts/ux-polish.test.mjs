@@ -97,6 +97,9 @@ test("home rows follow one sizing rule: cards across by screen width, photo rati
   assert.match(block, /--ke-row-n: 2;/, "the smallest phones show two and a peek");
   assert.match(block, /aspect-ratio: var\(--ke-card-photo-ratio\)/);
   assert.match(css, /--ke-card-photo-ratio: 20 \/ 19;/);
+  // Narrow cards drop the word pills on the photo and the city before the distance.
+  assert.match(block, /@container \(max-width: 169px\) \{[^}]*card-spot-badge[^}]*card-photo-pills[^}]*card-licensed[^}]*card-area-place[^}]*display: none;/);
+  assert.match(src("src/components/daycare-card.tsx"), /<span data-ke="card-area-place">\{areaPlace\} · <\/span>/);
   // The app shell keeps sideways rows on the home page; search results keep their grid.
   assert.match(block, /html\[data-channel="app"\] \[data-ke="home-discovery-surface"\] \.ke-rail--visual \{\s*display: flex;/);
 });

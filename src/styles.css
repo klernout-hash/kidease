@@ -2945,6 +2945,19 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   aspect-ratio: var(--ke-card-photo-ratio);
   width: 100%;
 }
+/* A narrow card (a phone shows three across) has no room for word pills on the photo
+   or for the city before the distance. The opening still shows in the line under the name. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+  container-type: inline-size;
+}
+@container (max-width: 169px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"] {
+    display: none;
+  }
+}
 /* A title never takes more than two lines, so every card in a row lines up. */
 [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
   white-space: normal;
