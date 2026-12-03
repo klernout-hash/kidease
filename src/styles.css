@@ -2898,6 +2898,95 @@ html[data-channel="app"] [data-ke="care-split"] .ke-child-rest {
   }
 }
 
+/* Home rows: one sizing rule for every screen, phone to TV (Kyle, 2 Dec 2026).
+   Baseline measured from Airbnb: three cards and a peek of the fourth on a phone,
+   exactly seven on a laptop. The photo keeps --ke-card-photo-ratio (20:19) everywhere,
+   so only the card width changes. It is worked out from the row's own width:
+     width = (row width - visible gaps) / (cards across + peek)
+   Touch screens keep a sliver of the next card so people can see the row scrolls. */
+[data-ke="home-discovery-surface"] .ke-rail--visual {
+  container-type: inline-size;
+  --ke-row-n: 2;
+  --ke-row-peek: 0.1;
+  --ke-row-gaps: 2;
+  --ke-row-gap: 0.625rem;
+  gap: var(--ke-row-gap);
+}
+@media (min-width: 360px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 3; --ke-row-gaps: 3; }
+}
+@media (min-width: 600px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 5; --ke-row-peek: 0.25; --ke-row-gaps: 5; --ke-row-gap: 0.75rem; }
+}
+@media (min-width: 900px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 6; --ke-row-peek: 0; --ke-row-gaps: 5; }
+}
+@media (min-width: 1200px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 7; --ke-row-gaps: 6; }
+}
+@media (min-width: 1700px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 8; --ke-row-gaps: 7; --ke-row-gap: 1rem; }
+}
+@media (min-width: 2400px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 10; --ke-row-gaps: 9; }
+}
+@media (min-width: 2900px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual { --ke-row-n: 12; --ke-row-gaps: 11; }
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+  --ke-card-w: calc((100cqw - var(--ke-row-gaps) * var(--ke-row-gap)) / (var(--ke-row-n) + var(--ke-row-peek)));
+  flex: 0 0 var(--ke-card-w);
+  width: var(--ke-card-w);
+  max-width: var(--ke-card-w);
+  min-width: 0;
+  overflow: hidden;
+}
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card .ke-photo-frame {
+  aspect-ratio: var(--ke-card-photo-ratio);
+  width: 100%;
+}
+/* A narrow card (a phone shows three across) has no room for word pills on the photo
+   or for the city before the distance. The opening still shows in the line under the name. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+  container-type: inline-size;
+}
+@container (max-width: 169px) {
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-spot-badge"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-photo-pills"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-licensed"],
+  [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-area-place"] {
+    display: none;
+  }
+}
+/* A title never takes more than two lines, so every card in a row lines up. */
+[data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card h3 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* The home page keeps sideways rows in the app shell too. The two- and three-column
+   card grid above still applies to search results. */
+@media (min-width: 768px) and (min-height: 600px) {
+  html[data-channel="app"] [data-ke="home-discovery-surface"] .ke-rail--visual {
+    display: flex;
+    width: auto;
+    overflow-x: auto;
+    overflow-y: clip;
+    scroll-snap-type: x proximity;
+  }
+  html[data-channel="app"] [data-ke="home-discovery-surface"] .ke-rail--visual .ke-rail-card {
+    flex: 0 0 var(--ke-card-w);
+    width: var(--ke-card-w);
+    max-width: var(--ke-card-w);
+  }
+  html[data-channel="app"] [data-ke="home-discovery-surface"] .ke-listing-rail:has(.ke-rail--visual) .ke-listing-rail-arrows {
+    display: flex;
+  }
+}
+
 /* Search map sheet: a side panel in the app, not on the website. */
 @media (min-width: 768px) {
   html[data-channel="app"] .ke-sheet {
