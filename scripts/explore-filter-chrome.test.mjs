@@ -68,7 +68,8 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.match(chips, /localePath\("\/search", locale\)/);
   assert.doesNotMatch(chips, /ChipCarousel/);
 
-  const chrome = search.slice(search.indexOf("<MobileSearchResults"), search.indexOf("{askLocation"));
+  // The filter bar is drawn by renderFilterBar (Explore look, 3 Dec 2026): read it with the chrome.
+  const chrome = search.slice(search.indexOf("const renderFilterBar"), search.indexOf("{askLocation"));
   assert.match(chrome, /ExploreFilterBar/);
   assert.match(chrome, /ExploreCategoryChips/);
   assert.doesNotMatch(chrome, /onLiveOnly=\{setLiveOnly\}/);

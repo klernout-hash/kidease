@@ -5804,6 +5804,16 @@ html[data-desk="1"] [data-ke="search-page"] .ke-result-stack[aria-busy="true"] .
   aspect-ratio: 20 / 19;
 }
 
+/* Map open on the website (Kyle, 3 Dec 2026, option a): the list keeps two or three
+   cards across beside the map. */
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+@container (min-width: 600px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
 /* Map and List: one dark pill floating above the bottom bar. */
 html[data-desk="1"] [data-ke="search-page"] .ke-search-map-float {
   position: fixed;
@@ -5857,6 +5867,12 @@ html[data-desk="1"] body:has(.ke-search-map-float) [data-ke="compare-bar"] {
   }
   html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-count"] {
     display: none;
+  }
+  /* Map on a phone or tablet: the whole screen between the search bar and the bottom bar. */
+  html[data-desk="1"] [data-ke="search-page"] .ke-search-map-frame {
+    height: calc(100dvh - 190px - var(--ke-safe-top, env(safe-area-inset-top, 0px)) - var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    max-height: none;
+    border-radius: 16px;
   }
 }
 

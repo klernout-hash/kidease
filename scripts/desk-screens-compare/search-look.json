@@ -1,5 +1,5 @@
 {
-  "$comment": "BEFORE (main) / AFTER for the search results page in the Explore look (3 Dec 2026): no logo row on phones, the search pill, the picture category chips, quick filters inside Filters, home-size cards (three across on a phone, seven at 1512), a floating Map pill. Website map: full-width results, the Map pill opens the split view.",
+  "$comment": "BEFORE (main) / AFTER for the search results page in the Explore look (3 Dec 2026): no logo row on phones, the search pill, the picture category chips, quick filters inside Filters, home-size cards (three across on a phone, seven at 1512), a floating Map pill. Website map (Kyle 15:30, option a): full-width results, the Map pill opens the split view with two or three cards across; on phones the Map pill opens a full-screen map. search-map shows map view at 440 and 1512.",
   "name": "search-look",
   "themes": ["light"],
   "screens": [

@@ -25,7 +25,11 @@ test("the look is one scoped block before the clean-look rules", () => {
 test("cards follow the home rows' scale: 3 on a phone, 4, 5, 6, then 7 from 1440", () => {
   assert.match(block, /\.ke-result-stack \{\s*display: grid !important;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\) !important;/);
   const steps = [...block.matchAll(/@container \(min-width: (\d+)px\)[^@]*?repeat\((\d+), minmax/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  assert.deepEqual(steps, [[560, 4], [860, 5], [1100, 6], [1300, 7], [2100, 8], [2362, 9]]);
+  assert.deepEqual(steps, [[560, 4], [860, 5], [1100, 6], [1300, 7], [2100, 8], [2362, 9], [600, 3]]);
+  // Map open on the website: two or three across beside it.
+  assert.match(block, /:has\(> \[data-ke="search-split-map"\]\) \.ke-result-stack \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important;/);
+  // Map on a phone: full screen.
+  assert.match(block, /\.ke-search-map-frame \{\s*height: calc\(100dvh - 190px/);
   assert.match(block, /\.ke-search-results \{\s*container-type: inline-size;/);
   assert.match(block, /aspect-ratio: 20 \/ 19;/);
 });
