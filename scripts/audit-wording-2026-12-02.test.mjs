@@ -63,3 +63,13 @@ test("the app page shows a dot, not its escape code", () => {
   // In JSX text a backslash-u sequence is printed as typed, so it must not appear there.
   assert.doesNotMatch(shots, />\s*[^<{]*\\u00b7[^<{]*</);
 });
+
+test("the help block is named for what it lists, and the subsidy buttons use names, not codes", () => {
+  // The four lines are things to look for on a listing, not questions for a tour.
+  const heading = everyLanguage("parentHelperTour");
+  assert.equal(heading.en, "Things to check on a listing");
+  assert.equal(heading.fr, "À vérifier sur une fiche");
+  const helper = src("src/components/parent-helper.tsx");
+  for (const name of ["Alberta", "Canada", "Manitoba"]) assert.match(helper, new RegExp(`>\\s*${name}\\s*<`));
+  assert.doesNotMatch(helper, />\s*(AB|CA|MB)\s*</);
+});

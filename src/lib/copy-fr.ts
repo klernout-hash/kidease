@@ -20,7 +20,7 @@ export const fr = {
     benefitsSectionCwelcc: "AGJE / CWELCC",
     benefitsSectionProvincial: "Subventions provinciales",
     benefitsProvincialLead:
-      "Les subventions selon le revenu sont gérées par chaque province ou territoire. Elles sont distinctes des tarifs réduits AGJE et de l’Allocation canadienne pour enfants. Les montants varient : utilisez la page ou l’estimateur officiel. KidEase n’invente pas de calculateur.",
+      "Les subventions selon le revenu sont gérées par chaque province ou territoire. Elles sont distinctes des tarifs réduits AGJE et de l’Allocation canadienne pour enfants. Les montants varient : utilisez la page ou l’estimateur officiel. L’estimation du coût sur une fiche KidEase est un guide approximatif, pas votre montant officiel.",
     benefitsApply: "Page officielle du programme",
     benefitsBcT: "Colombie-Britannique",
     benefitsBc:
@@ -768,7 +768,7 @@ export const fr = {
     parentHelperWorking: "Vérification des guides…",
     parentHelperUnknown: "Je ne le sais pas d’après les guides KidEase.",
     parentHelperCite: "Source {path}",
-    parentHelperTour: "Questions à poser lors d’une visite",
+    parentHelperTour: "À vérifier sur une fiche",
     parentHelperQ1: "Quels âges sont indiqués sur la fiche ?",
     parentHelperQ2: "Quels horaires sont indiqués ?",
     parentHelperQ3: "Un tarif mensuel est-il indiqué, ou est-il marqué non confirmé ?",
