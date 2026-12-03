@@ -586,8 +586,9 @@ async function runCross(browser) {
 
 /** Viewport heights and shells for the fixed widths a compare spec names. */
 const COMPARE_HEIGHTS = { 320: 640, 360: 740, 390: 844, 393: 852, 768: 1024, 834: 1194, 960: 1200, 1024: 1366, 1280: 800, 1366: 768, 1440: 900, 1920: 1080 };
-export function compareDevice(width) {
-  const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
+export function compareDevice(width, touch = false) {
+  // A screen may ask for a touch tablet at a wide width (touch: true), where the default is a laptop with a mouse.
+  const base = width <= 480 ? DEVICES.find((d) => d.id === "iphone-15") : width < 960 || touch ? DEVICES.find((d) => d.id === "ipad-air") : DEVICES.find((d) => d.id === "win-1280");
   const height = COMPARE_HEIGHTS[width] || Math.round(width * (width < 960 ? 1.43 : 0.625));
   // Plain web shells: no store token, so BEFORE and AFTER are the website a reviewer opens.
   const ua = base.ua.replace(/\s*KidEase\S*/g, "");
@@ -659,7 +660,8 @@ async function runCompare(browser, specFile) {
   for (const role of roles) states[role] = await signedInState(browser, role);
   const tasks = [];
   for (const screen of spec.screens) {
-    for (const width of screen.widths) for (const theme of themes) tasks.push({ screen, width, theme });
+    // A screen may name its own themes (a dark capture of one screen, say); otherwise the spec's list.
+    for (const width of screen.widths) for (const theme of screen.themes || themes) tasks.push({ screen, width, theme });
   }
   // Prep: short visits through the real screens before any capture, one at a time,
   // so both builds hold the same data (a two-way message thread, for example).
@@ -687,7 +689,7 @@ async function runCompare(browser, specFile) {
   const workers = Array.from({ length: Math.max(1, Math.min(args.concurrency, queue.length)) }, async () => {
     while (queue.length) {
       const { screen, width, theme } = queue.shift();
-      const device = compareDevice(width);
+      const device = compareDevice(width, screen.touch === true);
       // A screen may name one language (default English); its id carries it so pairs stay unique.
       const lang = ALL_LANGS.includes(screen.lang) ? screen.lang : "en";
       const meta = LANG_META[lang] || LANG_META.en;
