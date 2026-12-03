@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { lazyNamed } from "@/lib/lazy-retry";
-import { BadgeCheck, Camera, Lock, MapPin, MessageCircle, Search, ListChecks } from "lucide-react";
+import { BadgeCheck, Camera, Lock, MapPin, MessageCircle, ListChecks } from "lucide-react";
 import { HeroClaimStrip } from "@/components/hero-claim-strip";
 const HomeHowVideo = lazyNamed(() => import("@/components/home-how-video"), "HomeHowVideo");
 import { Shell } from "@/components/shell";
@@ -39,7 +39,6 @@ import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { localePath } from "@/lib/locale-path";
-import { DeskOpenSpots } from "@/components/desk-open-spots";
 import { ParentNextTour } from "@/components/parent-next-tour";
 import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -232,11 +231,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
     };
   }, [origin, originSource, radiusKm, boot.origin, boot.featuredReady]);
 
-  function goSearch(label?: string) {
-    const search = { q: label, ...compactSearchRadius({ km: radiusKm }) };
-    void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search });
-  }
-
   useEffect(() => {
     function sync() {
       setRecent(readRecent());
@@ -358,30 +352,8 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <RecentlyViewedRow items={recentPublic} cards />
         </div>
 
-        {!featuredReady || featuredAgreement.showSection ? (
-        <section id="featured" className="ke-gutter mx-auto w-full pb-8 pt-4 md:pb-12 md:pt-5">
-          <h2 className="scroll-mb-32 text-xl tracking-[-0.03em] max-lg:sr-only md:text-2xl">{t(strip.featuredTitleKey)}</h2>
-          <HomeDiscovery
-            ready={featuredReady}
-            shown={liveClaimed ? claimedLive : shown}
-            publicFeatured={publicFeatured}
-            placeLabel={origin.label}
-            priorityFirst
-            liveOnly={liveOnly}
-            hasPublic={publicFeatured.length > 0}
-            onShowAll={() => setLiveOnly(false)}
-            careType={homeType}
-            onCareType={(type) => setHomeCareType(type)}
-            city={origin.label}
-          />
-          <div className="mt-6">
-            <Button size="md" variant="secondary" className="rounded-[14px]" onClick={() => goSearch(origin.label)}>
-              <Search className="size-5" />
-              {t("heroCta")}
-            </Button>
-          </div>
-        </section>
-        ) : null}
+        {/* The rows by category now live once, in the block below, for every screen.
+            A second copy here was built and hidden, which doubled the page for no one. */}
 
         <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
           <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
@@ -489,13 +461,25 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
           <ParentNextTour />
-          <DeskOpenSpots
-            items={shown}
-            origin={spotsOrigin}
-            radiusKm={radiusKm}
-            placeLabel={spotsOrigin.label}
-            heading={chrome.role === "parent" ? (locale === "fr" ? "Places ouvertes près de vous" : "Open spots near you") : undefined}
-          />
+          {/* Rows by category on every screen, phone to TV. Each row scrolls sideways;
+              the card size follows the sizing rule in styles.css ("Home rows"). */}
+          {!featuredReady || featuredAgreement.showSection ? (
+          <div id="featured" data-ke="home-rows">
+            <HomeDiscovery
+              ready={featuredReady}
+              shown={liveClaimed ? claimedLive : shown}
+              publicFeatured={publicFeatured}
+              placeLabel={spotsOrigin.label}
+              priorityFirst
+              liveOnly={liveOnly}
+              hasPublic={publicFeatured.length > 0}
+              onShowAll={() => setLiveOnly(false)}
+              careType={homeType}
+              onCareType={(type) => setHomeCareType(type)}
+              city={spotsOrigin.label}
+            />
+          </div>
+          ) : null}
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>

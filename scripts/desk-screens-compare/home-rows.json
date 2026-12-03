@@ -1,0 +1,54 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the home page rows. AFTER: the home page shows rows by category that scroll sideways on every screen, and the card size follows one rule: 3 cards and a peek on a phone, 5 and a peek on a tablet, 7 on a laptop, 8 on a big monitor or TV. BEFORE: a map and a grid of large cards.",
+  "name": "home-rows",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "widths": [
+        375,
+        440,
+        834,
+        1512,
+        1920
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-fr",
+      "path": "/fr",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "parent",
+      "id": "home-parent",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    }
+  ]
+}
