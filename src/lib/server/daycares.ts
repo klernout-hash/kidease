@@ -1204,6 +1204,50 @@ export const getHiddenReviewRedirect = createServerFn({ method: "GET" })
     return hiddenReviewRedirectTarget(place.city, place.province);
   });
 
+/**
+ * The listing as the page will first draw it, before reviews, openings by month and nearby
+ * centres arrive. Same row choice as getDaycare: the centre's own row once it has joined,
+ * otherwise the catalogue row. One short read; if the database is slow the catalogue row is
+ * used and `joined` stays null, so the page draws a placeholder card instead of guessing.
+ */
+async function listingFirstPaintDaycare(found: CatalogDaycare): Promise<{ joined: boolean | null; daycare: Daycare }> {
+  const stamp = (daycare: Daycare): Daycare => ({
+    ...daycare,
+    visibility: found.visibility,
+    isTest: found.isTest,
+    suppressionReason: found.suppressionReason ?? null,
+  });
+  const catalogue = toDaycare(found);
+  try {
+    const sql = await Promise.race([getSql(), rejectAfter(1500, "listing-first-paint-timeout")]);
+    const rows = await Promise.race([
+      sql<DaycareRow & { has_owner: boolean }>`
+        select d.*, exists (select 1 from provider_daycares pd where pd.daycare_id = d.id) as has_owner
+        from daycares d
+        where d.id = ${found.id}
+          and (
+            d.claimed_at is not null
+            or exists (select 1 from provider_daycares pd where pd.daycare_id = d.id)
+            or exists (select 1 from listing_claims lc where lc.daycare_id = d.id)
+          )
+        limit 1
+      `,
+      rejectAfter(1500, "listing-first-paint-timeout"),
+    ]);
+    const row = rows[0];
+    const daycare = row ? mapDaycare(row) : catalogue;
+    if (row?.has_owner || listingHasOwnerClaim(daycare)) daycare.claimed = true;
+    if (!daycare.reviewCount) {
+      daycare.ratingX10 = found.ratingX10;
+      daycare.reviewCount = found.reviewCount;
+    }
+    daycare.googlePlaceId = found.googlePlaceId ?? daycare.googlePlaceId;
+    return { joined: Boolean(daycare.live) || listingHasOwnerClaim(daycare), daycare: stamp(daycare) };
+  } catch {
+    return { joined: null, daycare: stamp(catalogue) };
+  }
+}
+
 /** Slim catalogue snapshot for listing <head> / JSON-LD. No view increment. */
 export const getListingSeo = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
@@ -1215,8 +1259,12 @@ export const getListingSeo = createServerFn({ method: "GET" })
       callerIsTestAccount(),
     ]);
     if (hideListingFromPublicPage(found, { admin: adminView, testAccount })) return null;
-    const sealed = await sealPublicHomes(toDaycare(found));
+    const { joined, daycare: previewDaycare } = await listingFirstPaintDaycare(found);
+    // One seal for both, so the first paint hides a home's street exactly as the page does.
+    const { base: sealed, preview } = await sealPublicHomes({ base: toDaycare(found), preview: previewDaycare });
     return {
+      preview,
+      joined,
       noindex: isExactSlugDemoListing(found),
       id: sealed.id,
       slug: sealed.slug,
