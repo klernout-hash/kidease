@@ -5498,6 +5498,469 @@ html[data-desk="1"] [data-ke="profile-health-card"] {
 html[data-desk="1"] [data-ke="help-page"] {
   padding-bottom: 1.5rem;
 }
+/* ke-search-look:start
+   The search results page in the Explore look (Kyle, 3 Dec 2026: "it doesnt look like the
+   main explore screen ... the catagory gifs arent there", "Shouldnt the listing sizes be
+   smaller like we talked about for a phone aspect ratio"). The same card as the home rows
+   at the same scale: three across on a phone (a bit over three on Airbnb's sideways rows,
+   exactly three in a list), four on a small tablet, five on a large tablet or 1024 laptop,
+   six at 1280 and seven from 1440 (the MacBook 14), growing to about 250px at 1920.
+   Columns follow the width of the results area (a container query), so the same rule
+   holds when the map is open beside the list. Light theme: white paper, system font. */
+[data-ke="search-page"] {
+  --ke-search-gap: 12px;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="search-page"]) {
+  --color-bg: #ffffff;
+}
+html[data-desk="1"]:not([data-resolved-theme="dark"]):has([data-ke="search-page"]) :is(body, [data-ke="shell-frame"], [data-ke="shell-content"], [data-ke="page"], [data-ke="search-page"], [data-ke="msv2-results"], [data-ke="msv2-list"]) {
+  background-color: #ffffff !important;
+}
+html[data-desk="1"]:has([data-ke="search-page"]) [data-ke="search-page"] {
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+html[data-desk="1"] [data-ke="search-page"] :where(button, a, p, span, h1, h2, h3) {
+  word-spacing: normal;
+}
+
+/* The top: back, the search pill, the round Filters button. */
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-results"] {
+  background: var(--color-bg);
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-back"] {
+  width: 32px;
+  min-width: 32px;
+  font-size: 28px;
+  line-height: 1;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-summary"] {
+  min-height: 56px;
+  border: 1px solid #ebebeb;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --tw-ring-shadow: 0 0 #0000;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-summary"] span {
+  font-size: 15px !important;
+  line-height: 18px;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-summary"] span span + span {
+  color: var(--color-muted);
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: 16px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-filters-round {
+  border: 1px solid #dddddd;
+  --tw-ring-shadow: 0 0 #0000;
+  background: var(--color-surface);
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-filters-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-fg);
+  color: var(--color-bg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* The category chips with their pictures, the same pills as the home page. */
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips::-webkit-scrollbar {
+  display: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips [data-ke="home-care-types"] {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips :is(.ke-home-chip, .ke-floating-category) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  color: var(--color-fg);
+  font-size: 15px !important;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips .ke-floating-category span {
+  color: inherit;
+  font-size: 15px !important;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips :is(.ke-home-chip, .ke-floating-category):is([aria-pressed="true"], [aria-selected="true"]) {
+  border-color: var(--color-surface-2);
+  background: var(--color-surface-2);
+  box-shadow: none;
+  font-weight: 600;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips .ke-category-art {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-chips .ke-category-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The type chips inside the results list repeat the row above. */
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-result-list"] [data-ke="daycare-type-menu"] {
+  display: none;
+}
+
+/* The count: one line, "435 listings available to view". */
+html[data-desk="1"] [data-ke="search-page"] :has(> div > [data-search-h1]) {
+  margin-top: 14px;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-search-h1] {
+  display: inline;
+  font-family: inherit;
+  font-size: 15px !important;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-search-h1]::after {
+  content: " · ";
+  font-weight: 400;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-count"] {
+  display: inline;
+  color: var(--color-fg);
+  font-size: 15px !important;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-coverage"] {
+  font-size: 13px;
+}
+
+/* Results: a grid of home-size cards. */
+html[data-desk="1"] [data-ke="search-page"] .ke-search-results {
+  container-type: inline-size;
+}
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack,
+html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-list"] .ke-result-stack {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 22px var(--ke-search-gap) !important;
+  margin-top: 14px;
+}
+@container (min-width: 560px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@container (min-width: 860px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@container (min-width: 1100px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+@container (min-width: 1300px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+}
+@container (min-width: 2100px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+}
+@container (min-width: 2362px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"] .ke-result-stack {
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  }
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack > * {
+  min-width: 0;
+  max-width: none;
+}
+/* The card, as on the home rows: photo 20:19 with 14px corners and the heart on it, a
+   15px name of up to two lines, the place, then the distance and one green fact. */
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack .ke-card-photo,
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack .ke-photo-frame {
+  aspect-ratio: 20 / 19;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="photo-dots"] {
+  display: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"] {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"]::before {
+  display: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"] svg {
+  width: 22px;
+  height: 22px;
+  fill: rgba(0, 0, 0, 0.35);
+  stroke: #ffffff;
+  stroke-width: 2;
+  filter: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="save-listing"][aria-pressed="true"] svg {
+  fill: #e11d48;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack :is(
+  [data-ke="card-spot-badge"],
+  [data-ke="card-photo-pills"],
+  [data-ke="card-licensed"],
+  [data-ke="card-age-range"],
+  [data-ke="card-micro-pills"],
+  [data-ke="card-amenity-chips"],
+  [data-ke="card-area"],
+  [data-ke="card-badges"],
+  [data-ke="card-open-spots"],
+  [data-ke="card-status"],
+  [data-ke="card-live-pill"]
+) {
+  /* !important: older desk rules force the ages line and pills to show. */
+  display: none !important;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-view-details"] {
+  min-height: 0;
+  margin-top: 10px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-name"] {
+  min-height: 0;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack h3 {
+  min-height: 0;
+  color: var(--color-fg);
+  font-size: 15px !important;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: normal;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-lines"] {
+  display: block;
+  margin-top: 2px;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack :is([data-ke="card-phone-place"], [data-ke="card-phone-facts"]) {
+  display: block;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 14px !important;
+  font-weight: 400;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* As on the home rows: a fact that does not fit wraps to a second line, never cut mid-word. */
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-facts"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-fact"] {
+  color: var(--color-ok);
+  font-size: 14px !important;
+  font-weight: 600;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack [data-ke="card-phone-verified"] {
+  font-size: 14px !important;
+}
+/* Loading: the same grid, the same card size, so nothing moves when the cards arrive. */
+html[data-desk="1"] [data-ke="search-page"] .ke-result-stack[aria-busy="true"] .ke-card-photo {
+  aspect-ratio: 20 / 19;
+}
+
+/* Map open on the website (Kyle, 3 Dec 2026, option a): the list keeps two or three
+   cards across beside the map. */
+html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+@container (min-width: 600px) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) .ke-result-stack {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+/* Map and List: one dark pill floating above the bottom bar. */
+html[data-desk="1"] [data-ke="search-page"] .ke-search-map-float {
+  position: fixed;
+  z-index: 35;
+  left: 50%;
+  bottom: calc(84px + 16px + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Not over the Filters sheet. */
+html[data-desk="1"] [data-ke="search-page"]:has(#search-filters) .ke-search-map-float {
+  display: none;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-map-pill {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 24px;
+  background: #222222;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  pointer-events: auto;
+}
+html[data-desk="1"] [data-ke="search-page"] .ke-search-map-pill:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+html[data-desk="1"] body:has(.ke-search-map-float) [data-ke="compare-bar"] {
+  bottom: calc(84px + 72px + var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+/* Phones and tablets: no logo row; the search pill is the top of the page. */
+@layer base {
+  @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+    html[data-desk="1"]:has([data-ke="search-page"]) .ke-site-header {
+      display: none !important;
+    }
+  }
+}
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-results"] {
+    top: 0;
+    padding-top: calc(8px + var(--ke-safe-top, env(safe-area-inset-top, 0px)));
+  }
+  html[data-desk="1"] [data-ke="search-page"] .ke-explore-filter-strip {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="search-page"] :has(> div > [data-search-h1]) {
+    justify-content: center;
+    text-align: center;
+  }
+  html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-count"] {
+    display: none;
+  }
+  /* Map view on a phone: only the search bar, the chips and the map. */
+  html[data-desk="1"] [data-ke="search-page"]:has(.ke-search-map-pill[aria-pressed="true"]) :is(
+    [data-ke="search-coverage"],
+    :has(> div > [data-search-h1]),
+    :has(> [data-ke="recent-searches"])
+  ),
+  html[data-desk="1"] [data-ke="search-page"]:has(.ke-search-map-pill[aria-pressed="true"]) > div:has([data-ke="smart-match-open"]):not(:has([data-ke="search-chip-row"])) {
+    display: none !important;
+  }
+  /* Map on a phone or tablet: the whole screen between the search bar and the bottom bar. */
+  html[data-desk="1"] [data-ke="search-page"] .ke-search-map-frame {
+    height: calc(100dvh - 190px - var(--ke-safe-top, env(safe-area-inset-top, 0px)) - var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    max-height: none;
+    border-radius: 16px;
+  }
+}
+
+/* The website (a laptop with a mouse): the header stays, the page uses the full width
+   with the header's 48px margins, and Filters is a pill at the end of the chip row. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] {
+    max-width: none;
+    padding-inline: 48px;
+  }
+  /* The search pill sits centred under the header, in the page flow: as a sticky bar it
+     was held below the fixed header and covered the row under it. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="msv2-results"] {
+    position: static;
+    padding-top: 8px;
+  }
+  /* The search pill sits centred under the header; Filters is in the chip row. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-search-filters-round {
+    display: none;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-search-chip-row {
+    margin-top: 4px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-explore-filter-strip {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-explore-filter-strip [data-ke="explore-filter-bar"] {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="explore-filters-toggle"] {
+    display: inline-flex;
+    width: auto;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border: 1px solid #dddddd;
+    border-radius: 22px;
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] .ke-search-map-float {
+    bottom: 32px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="search-split"]:has(> [data-ke="search-split-map"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 40%) !important;
+    gap: 32px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="search-page"] [data-ke="search-split-map"] {
+    border-radius: 24px;
+  }
+}
+/* ke-search-look:end */
+
 /* ke-help-look:start
    Help and Claim pages in the look Kyle approved for the whole app ("The listing, help
    and claim drafts are now fully approved to ship live!", 3 Dec 2026). White page, the
