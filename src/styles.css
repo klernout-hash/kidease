@@ -4966,13 +4966,21 @@ html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
   padding-right: max(24px, env(safe-area-inset-right, 0px)) !important;
 }
 /* The extra word space was a fix for the old font's narrow space. The phone's font does not need it. */
-html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"]),
-html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"]) :where(button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, summary) {
+html[data-desk="1"]:has(:is([data-ke="help-page"], [data-ke="claim-page"], [data-ke="claim-paused"])) :where(body, button, a, input, textarea, select, label, p, span, b, h1, h2, h3, li, summary) {
   word-spacing: normal;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) {
+  hyphens: manual;
 }
 html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-wrap {
   max-width: 1120px;
   margin: 0 auto;
+}
+/* The tab bar already has its own room under the page; the old 8rem gap is not needed. */
+@media (max-width: 899px) {
+  html[data-desk="1"] main[data-ke="claim-page"] {
+    padding-bottom: 24px;
+  }
 }
 html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-h1 {
   margin: 0;
@@ -5375,8 +5383,13 @@ html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fi
   color: var(--nl-grey);
 }
 html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-fine .ke-nl-link {
+  display: inline;
+  min-height: 0;
+  padding-block: 12px;
   font-size: 14px !important;
-  min-height: 44px;
+}
+html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts > h2 {
+  margin-bottom: 8px;
 }
 html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-nl-contacts {
   margin-top: 12px;
@@ -5443,7 +5456,7 @@ html[data-desk="1"] :is([data-ke="help-page"], [data-ke="claim-page"]) .ke-claim
   font-size: 16px !important;
   font-weight: 500;
   color: var(--nl-ink);
-  text-overflow: ellipsis;
+  text-overflow: ellipsis !important;
   outline: none;
 }
 html[dir="rtl"][data-desk="1"] [data-ke="claim-page"] .ke-claim-find {

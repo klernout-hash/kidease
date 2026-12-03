@@ -33,14 +33,14 @@
       "id": "claim-search",
       "path": "/claim",
       "widths": [390, 1512],
-      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "E2E" }, { "wait": 3500 }]
+      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "E2E" }, { "wait": 9000 }]
     },
     {
       "role": "guest",
       "id": "claim-no-match",
       "path": "/claim",
       "widths": [390],
-      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "zzqqxx" }, { "wait": 3500 }]
+      "steps": [{ "wait": 2500 }, { "fill": "[data-ke='claim-find']", "value": "zzqqxx" }, { "wait": 9000 }]
     },
     {
       "role": "guest",

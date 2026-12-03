@@ -5,7 +5,7 @@ import { CalendarCheck, CheckCircle2, Globe, Mail, MapPin, Megaphone, MessageCir
 import { toast } from "sonner";
 import { confirmAction, confirmSuccess } from "@/lib/success-confirm";
 import { officialLicenceNumber } from "@/lib/licensing";
-import { LISTING_PLACEHOLDER, isFailedPhotoUrl, rememberFailedPhoto } from "@/lib/listing-photo";
+import { LISTING_PLACEHOLDER, isFailedPhotoUrl, isOwnerUploadedPhoto, kidEaseListingPhoto, rememberFailedPhoto } from "@/lib/listing-photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
@@ -35,13 +35,19 @@ function claimPhotoSrc(photo: string) {
   return photo;
 }
 
-function ClaimHitPhoto({ photo, name, compact = false }: { photo: string; name: string; compact?: boolean }) {
+/** A result card shows the centre's own photo, else a KidEase photo, as listing cards do. */
+function claimCardPhotoSrc(photo: string, id: string) {
+  if (photo && isOwnerUploadedPhoto(photo) && !isFailedPhotoUrl(photo)) return photo;
+  return kidEaseListingPhoto(id);
+}
+
+function ClaimHitPhoto({ photo, name, id, compact = false }: { photo: string; name: string; id?: string; compact?: boolean }) {
   const size = compact ? 40 : 76;
-  const [src, setSrc] = useState(() => claimPhotoSrc(photo));
+  const [src, setSrc] = useState(() => (!compact && id ? claimCardPhotoSrc(photo, id) : claimPhotoSrc(photo)));
   return (
     <img
       src={src}
-      alt={name}
+      alt={compact ? name : ""}
       width={size}
       height={size}
       className={compact ? "mt-0.5 size-10 shrink-0 rounded-md object-cover" : "ke-claim-hit-photo"}
@@ -460,7 +466,7 @@ export function ClaimPage({ search }: { search: ReturnType<typeof claimValidateS
                   ) : (
                     hits.map((h) => (
                       <li key={h.id} className="ke-nl-card ke-claim-hit" data-claimed={h.claimed ? "true" : undefined}>
-                        <ClaimHitPhoto photo={h.photo} name={h.name} />
+                        <ClaimHitPhoto photo={h.photo} name={h.name} id={h.id} />
                         <span className="ke-claim-hit-text">
                           <b>{h.name}</b>
                           <span>
