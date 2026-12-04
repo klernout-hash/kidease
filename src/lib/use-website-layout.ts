@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { isNative } from "@/lib/native";
 
 /**
  * The website on a laptop: a mouse and a window 1024 wide or more. Same test as the
@@ -16,7 +17,7 @@ function subscribe(onChange: () => void): () => void {
 
 function snapshot(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia(WEBSITE_LAYOUT_QUERY).matches;
+  return !isNative() && window.matchMedia(WEBSITE_LAYOUT_QUERY).matches;
 }
 
 export function useWebsiteLayout(): boolean {

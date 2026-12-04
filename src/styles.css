@@ -221,7 +221,7 @@
      floating bottom bar. These rules live in this layer so they win over the
      "every width" rules above. ke-website-nav:start */
   @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
       top: var(--ke-view-as-h, 0px) !important;
       bottom: auto !important;
       left: 50% !important;
@@ -234,10 +234,10 @@
       /* Just above the header (40) and under every sheet and dialog (50 and up). */
       z-index: 41 !important;
     }
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
       display: flex !important;
     }
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+    html:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
       display: flex !important;
     }
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-frame"] {
@@ -255,14 +255,14 @@
        the menu pill. A daycare keeps exactly four centred tabs: Today, Calendar, Listings and
        Messages (data-header-tab, from websiteHeaderTabs). Its Menu tab is the pill. The same
        wins while a text field has focus. */
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"]:not([data-website-tabs]),
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"]:not([data-website-tabs]).ke-app-only,
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="app-tab"]:not([data-header-tab]) {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"]:not([data-website-tabs]),
+    html:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"]:not([data-website-tabs]).ke-app-only,
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="app-tab"]:not([data-header-tab]) {
       display: none !important;
       pointer-events: none !important;
     }
     /* The daycare's unread messages count sits on its Messages tab on the website only. */
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="tab-web-badge"] {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="tab-web-badge"] {
       display: inline-flex !important;
     }
     /* The website footer is back on the public pages (ke-website-bottom, further down).
@@ -283,7 +283,7 @@
   /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
      so they can never run into the buttons on the right in any language. */
   @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
       left: 200px !important;
       transform: none !important;
     }
@@ -10327,7 +10327,8 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
    in the middle, then For daycares (visitors), the bell (signed in) and the menu pill on the
    right. Work desks (daycare, staff, admin, government) used to lay the logo row over the
    end of their switcher row; on the website the logo row is the header's top line and the
-   centre switcher and desk search sit under it, without a second bell. Public pages that are
+   daycare switcher and desk search sit under it, without a second bell. Other work desks
+   place their tools below the header. Public pages that are
    not desks draw the same row instead of their own. Phones and tablets are unchanged. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="website-header-row"] {
@@ -10346,7 +10347,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     height: auto !important;
     pointer-events: auto !important;
   }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] > div {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > :is([data-ke="desk-guest-header"], [data-ke="website-header-row"]) > div {
     min-height: 72px !important;
     gap: 0.5rem !important;
     padding-top: 0 !important;
@@ -10363,7 +10364,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     pointer-events: auto !important;
   }
   /* The switcher and desk search stay reachable under the header line; the bell is above. */
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-work-header"] {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-frame"] [data-ke="desk-work-header"] {
     min-height: 0 !important;
     padding-top: 0 !important;
     padding-bottom: 0.5rem !important;
@@ -10382,7 +10383,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
    Kyle approved, 3 Dec 2026: the four links in the middle of the top header, logo 36px
    with a 22px name, header 72px, search bar 850 x 66, side margins 48px. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
     width: auto;
     height: auto;
     min-height: 0;
@@ -10394,7 +10395,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
     flex: 0 0 auto;
     width: auto;
     flex-direction: row;
@@ -10405,24 +10406,24 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     overflow: visible;
     color: var(--color-muted);
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
     height: auto;
     min-width: 0;
     padding: 0;
     background: transparent;
   }
   /* !important on the sizes: an older desk rule pins small text to the caption size. */
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
     width: auto;
     font-size: 15px !important;
     font-weight: 600;
     white-space: nowrap;
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
     background: var(--color-soft);
     color: var(--color-fg);
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
     font-weight: 800;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header .ke-gutter {

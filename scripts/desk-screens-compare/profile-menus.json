@@ -8,8 +8,8 @@
     { "role": "parent", "id": "parent-profile-fr", "path": "/fr/menu", "widths": [440], "steps": [{ "wait": 2500 }] },
     { "role": "daycare", "id": "daycare-menu", "path": "/menu", "widths": [440], "steps": [{ "wait": 3000 }] },
     { "role": "daycare", "id": "daycare-menu-tablet", "path": "/menu", "widths": [834], "steps": [{ "wait": 3000 }] },
-    { "role": "guest", "id": "visitor-account-menu", "path": "/", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 2500 }, { "click": "[data-menu='account-pill']", "optional": true }, { "wait": 800 }] },
-    { "role": "parent", "id": "parent-account-menu", "path": "/parent", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-menu='account-pill']", "optional": true }, { "wait": 800 }] },
-    { "role": "daycare", "id": "daycare-account-menu", "path": "/provider?desk=today", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "[data-menu='account-pill']", "optional": true }, { "wait": 800 }] }
+    { "role": "guest", "id": "visitor-account-menu", "path": "/", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 2500 }, { "click": "header [data-menu='account-pill']:visible", "optional": true }, { "wait": 800 }] },
+    { "role": "parent", "id": "parent-account-menu", "path": "/parent", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "header [data-menu='account-pill']:visible", "optional": true }, { "wait": 800 }] },
+    { "role": "daycare", "id": "daycare-account-menu", "path": "/provider?desk=today", "widths": [1512], "viewportOnly": true, "steps": [{ "wait": 3000 }, { "click": "header [data-menu='account-pill']:visible", "optional": true }, { "wait": 800 }] }
   ]
 }

@@ -1,10 +1,4 @@
-// One header on every page of the website (Kyle, 4 Dec 2026, 16:12 and 16:18):
-//  "the laptop/desktop header must be the same on every page for every account type,
-//   Airbnb style. No tab links in the header for anyone." Daycares keep exactly four
-//   centred tabs: Today, Calendar, Listings, Messages, and nothing else.
-// This test draws the header at 1512px wide in Chromium with the real styles.css, for a
-// visitor, a parent, centre staff, admin, government and a daycare, and counts the tab
-// links that show outside the menu pill's list.
+// Desktop header contract at 1512px with the production CSS.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
@@ -20,7 +14,6 @@ import {
 const src = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 
 const NOT_DAYCARE = ["visitor", "parent", "staff", "admin", "government"];
-const TAB_WORDS = ["Explore", "Saved", "Tours", "Messages", "Me", "Profile", "Today", "Listings", "Calendar", "Menu", "My room", "Overview", "Queue", "Centres", "Users", "Inspections", "Reports"];
 
 // What each account's bottom bar draws (app-tab-bar.tsx), marker and English label.
 const BARS = {
@@ -85,9 +78,16 @@ test("the header code draws the plan: tab bar marks, shells and standalone pages
     const shell = src(file);
     for (const match of shell.matchAll(/<DeskWorkHeader \/>/g)) {
       const before = shell.slice(Math.max(0, match.index - 400), match.index);
-      assert.match(before, /data-ke="desk-guest-header"[\s\S]*<DeskHeaderChrome/, file);
+      assert.match(before, /data-ke="(?:desk-guest-header|website-header-row)"[\s\S]*<DeskHeaderChrome/, file);
     }
   }
+  const chrome = src("src/components/desk-header.tsx");
+  assert.match(chrome, /website \? !signedIn : showForDaycares/);
+  assert.deepEqual(
+    [...chrome.split("export function StandaloneSiteHeader")[0].matchAll(/<(\w+)\b/g)].map((match) => match[1]),
+    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "HeaderAccount", "Link", "LogIn", "DeskMenuButton"],
+    "all shared header elements must be covered by this contract",
+  );
   // Public pages draw the same header row on the website.
   assert.match(src("src/components/shell.tsx"), /data-ke="website-header-row" className="hidden">\s*<DeskHeaderChrome/);
   // Pages outside the shell use the same header too.
@@ -107,13 +107,13 @@ function tabsMarkup(account) {
   return `<nav data-ke="app-tab-bar" data-bar="${bar.kind}"${header.size ? ' data-website-tabs=""' : ""} class="ke-app-only"><div>${tabs}</div></nav>`;
 }
 
-function pageMarkup(account) {
+function pageMarkup(account, shell) {
   const signedIn = account !== "visitor";
   const work = ["daycare", "staff", "admin", "government"].includes(account);
-  const right = `${signedIn ? "" : '<a href="/claim" data-ke="for-daycares">For daycares</a>'}${signedIn ? '<a href="/notifications" data-ke="notification-bell">Bell</a>' : ""}<a href="/menu" data-ke="desk-menu-button" data-menu="account-pill" aria-label="Account menu"><svg width="18" height="18"></svg><span data-ke="header-avatar"></span></a>`;
-  const guest = `<div data-ke="desk-guest-header"${work ? ' data-overlay="1"' : ""}><div class="ke-gutter"><a href="/" data-ke="header-logo" aria-label="KidEase">KidEase</a><div>${right}</div></div></div>`;
-  const workRow = work ? '<div data-ke="desk-work-header"><details><summary class="switcher">Centre</summary></details><label class="search"><input type="search"></label><a href="/notifications" data-ke="notification-bell">Bell</a></div>' : "";
-  return `<div data-ke="shell-frame" data-ke-shell="desk"><header class="ke-site-header">${guest}${workRow}</header><div data-ke="page"><main><h1>Page</h1></main></div>${tabsMarkup(account)}</div>`;
+  const right = `${signedIn ? "" : '<a href="/claim" data-ke="list-your-daycare">For daycares</a>'}${signedIn ? '<a href="/notifications" data-ke="notification-bell">Bell</a>' : ""}<a href="/menu" data-ke="desk-menu-button" data-menu="account-pill" aria-label="Account menu"><svg width="18" height="18"></svg><span data-ke="header-avatar"></span></a>`;
+  const guest = `<div data-ke="${shell === "site" ? "website-header-row" : "desk-guest-header"}"${work && shell === "desk" ? ' data-overlay="1"' : ""}><div class="ke-gutter"><a href="/" data-ke="header-logo" aria-label="KidEase">KidEase</a><div>${right}</div></div></div>`;
+  const workRow = work && (account === "daycare" || shell === "desk") ? '<div data-ke="desk-work-header"><details><summary class="switcher" data-ke="centre-switcher">Centre</summary></details><label class="search"><input type="search" data-ke="desk-work-search"></label><a href="/notifications" data-ke="notification-bell">Bell</a></div>' : "";
+  return `<div data-ke="shell-frame" data-ke-shell="${shell}"><header class="ke-site-header">${guest}${account === "daycare" ? workRow : ""}${shell === "site" ? '<div data-ke="site-header-row"><button>Menu</button></div>' : ""}</header>${account === "daycare" ? "" : workRow.replace('<a href="/notifications" data-ke="notification-bell">Bell</a>', "")}<div data-ke="page"><main><h1>Page</h1></main></div>${tabsMarkup(account)}</div>`;
 }
 
 describe("at 1512px wide, in Chromium with the real styles.css", () => {
@@ -133,14 +133,14 @@ describe("at 1512px wide, in Chromium with the real styles.css", () => {
     await browser?.close();
   });
 
-  async function draw(account, path = "/") {
+  async function draw(account, shell) {
     const context = await browser.newContext({ viewport: { width: 1512, height: 900 } });
     await context.route("**/*", (route) => route.abort("blockedbyclient"));
     const page = await context.newPage();
     await page.setContent(
-      `<!doctype html><html lang="en" data-desk="1" data-channel="app" data-runtime="web" data-theme="light" data-resolved-theme="light"><head><style>${css}</style></head><body>${pageMarkup(account)}</body></html>`,
+      `<!doctype html><html lang="en" data-desk="${shell === "desk" ? "1" : "0"}" data-channel="${shell === "desk" ? "app" : "website"}" data-runtime="web" data-theme="light" data-resolved-theme="light"><head><style>${css}</style></head><body>${pageMarkup(account, shell)}</body></html>`,
     );
-    const seen = await page.evaluate((words) => {
+    const seen = await page.evaluate(() => {
       const visible = (el) => {
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
@@ -149,44 +149,30 @@ describe("at 1512px wide, in Chromium with the real styles.css", () => {
       const tabs = [...document.querySelectorAll('[data-ke="app-tab"]')]
         .filter((el) => !el.closest('[data-ke="account-menu"]') && visible(el))
         .map((el) => ({ label: el.textContent.trim(), top: el.getBoundingClientRect().top }));
-      const logo = document.querySelector('[data-ke="header-logo"]');
-      const header = document.querySelector("header.ke-site-header");
-      const bells = [...document.querySelectorAll('[data-ke="notification-bell"]')].filter(visible).length;
-      const looseWords = [...document.querySelectorAll("header a, nav a")]
-        .filter((el) => visible(el) && !el.closest('[data-ke="app-tab-bar"]') && words.includes(el.textContent.trim()))
-        .map((el) => el.textContent.trim());
-      return {
-        tabs,
-        logo: Boolean(logo && visible(logo)),
-        pill: visible(document.querySelector('[data-menu="account-pill"]')),
-        headerBottom: header.getBoundingClientRect().bottom,
-        bells,
-        looseWords,
-      };
-    }, TAB_WORDS);
+      const controls = [...document.querySelectorAll("header a, header button, header input, header select, header summary, header [tabindex]")]
+        .filter(visible)
+        .map((el) => el.getAttribute("data-ke") || el.textContent.trim() || el.tagName);
+      return { tabs, controls };
+    });
     await context.close();
-    return { path, ...seen };
+    return seen;
   }
 
-  test("visitor, parent, centre staff, admin and government: no tab links in the header", async (t) => {
+  test("the public and desk shells show only the approved header controls for each account", async (t) => {
     if (!browser) return t.skip("Chromium is not installed here");
-    for (const account of NOT_DAYCARE) {
-      const seen = await draw(account);
-      assert.deepEqual(seen.tabs.map((tab) => tab.label), [], `${account} shows header tabs`);
-      assert.deepEqual(seen.looseWords, [], `${account} shows tab words in the header`);
-      assert.ok(seen.logo, `${account}: the logo is on the header line`);
-      assert.ok(seen.pill, `${account}: the menu pill shows`);
-      assert.ok(seen.bells <= 1, `${account}: one bell at most`);
+    for (const account of Object.keys(BARS)) {
+      for (const shell of ["site", "desk"]) {
+        const seen = await draw(account, shell);
+        const controls = [
+          "header-logo",
+          account === "visitor" ? "list-your-daycare" : "notification-bell",
+          "desk-menu-button",
+          ...(account === "daycare" ? ["centre-switcher", "desk-work-search"] : []),
+        ];
+        assert.deepEqual(seen.controls, controls, `${account} / ${shell}`);
+        assert.deepEqual(seen.tabs.map(({ label }) => label), account === "daycare" ? ["Today", "Calendar", "Listings", "Messages"] : [], `${account} / ${shell}`);
+        for (const tab of seen.tabs) assert.ok(tab.top < 72, `${tab.label} sits in the top header line`);
+      }
     }
-  });
-
-  test("daycare: exactly Today, Calendar, Listings, Messages, in the header line", async (t) => {
-    if (!browser) return t.skip("Chromium is not installed here");
-    const seen = await draw("daycare");
-    assert.deepEqual(seen.tabs.map((tab) => tab.label), ["Today", "Calendar", "Listings", "Messages"]);
-    for (const tab of seen.tabs) assert.ok(tab.top < 72, `${tab.label} sits in the top header line`);
-    assert.deepEqual(seen.looseWords, []);
-    assert.ok(seen.logo && seen.pill);
-    assert.equal(seen.bells, 1, "one bell, beside the pill");
   });
 });

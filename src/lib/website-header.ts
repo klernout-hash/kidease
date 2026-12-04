@@ -1,8 +1,8 @@
 /**
  * One header on every page of the website (a laptop or desktop with a mouse, 1024px and
  * wider). Kyle approved, 4 Dec 2026:
- * - Visitor: logo, search where the page has it, For daycares, the menu pill.
- * - Parent: logo, search, bell, the menu pill. No tab links.
+ * - Visitor: logo, For daycares, the menu pill.
+ * - Parent: logo, bell, the menu pill. No tab links.
  * - Daycare: logo, four centred tabs (Today, Calendar, Listings, Messages), bell, the menu pill.
  * - Centre staff, admin, support and government: logo, bell, the menu pill. Their links live
  *   in the pill's list.

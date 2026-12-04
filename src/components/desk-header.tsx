@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LogIn } from "lucide-react";
+import { AppTabBar } from "@/components/app-tab-bar";
+import { DeskWorkHeader, useDeskToolsBelowHeader } from "@/components/desk-work-header";
 import { AccountMenuPill } from "@/components/account-menu-pill";
 import { BrandMark } from "@/components/brand-mark";
 import { DeskMenuButton } from "@/components/desk-menu-button";
@@ -38,7 +40,7 @@ export function DeskHeaderChrome({
         <BrandMark size="sm" />
       </Link>
       <div className="ml-auto flex items-center gap-2">
-        {showForDaycares ? (
+        {(website ? !signedIn : showForDaycares) ? (
           <Link
             to={localePath("/claim", locale)}
             data-ke="list-your-daycare"
@@ -77,12 +79,16 @@ export function DeskHeaderChrome({
 export function StandaloneSiteHeader({ locale, homeTo }: { locale: string; homeTo?: string }) {
   const { user } = useCurrentUserState();
   const chrome = useRoleChrome();
+  const website = useWebsiteLayout();
+  const deskToolsBelowHeader = useDeskToolsBelowHeader();
   const signedIn = Boolean(user) || (chrome.signedIn && !chrome.pending && !chrome.guestView);
   return (
     <header className="ke-site-header sticky top-0 z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md">
       <div data-ke="desk-guest-header">
         <DeskHeaderChrome homeTo={homeTo ?? localePath("/", locale)} locale={locale} showForDaycares={false} signedIn={signedIn} />
       </div>
+      {website && !deskToolsBelowHeader ? <DeskWorkHeader /> : null}
+      {website && signedIn ? <AppTabBar /> : null}
     </header>
   );
 }

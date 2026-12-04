@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { AppTabBar } from "@/components/app-tab-bar";
 import { DeskHeaderChrome } from "@/components/desk-header";
-import { DeskWorkHeader, workDeskRole } from "@/components/desk-work-header";
+import { DeskWorkHeader, useDeskToolsBelowHeader, workDeskRole } from "@/components/desk-work-header";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useRoleChrome } from "@/components/role-chrome";
 import { stripLocalePrefix } from "@/lib/locale-path";
@@ -21,6 +21,7 @@ export function ShellLite({
   appTabs?: boolean;
 }) {
   const { locale } = useCopy();
+  const deskToolsBelowHeader = useDeskToolsBelowHeader();
   const { user } = useCurrentUserState();
   const chrome = useRoleChrome();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -33,8 +34,9 @@ export function ShellLite({
         <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
           <DeskHeaderChrome homeTo="/" locale={locale} showForDaycares={!signedIn} signedIn={signedIn} />
         </div>
-        <DeskWorkHeader />
+        {deskToolsBelowHeader ? null : <DeskWorkHeader />}
       </header>
+      {deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
       <div
         data-ke={showTabs && !onVerify ? "menu-content" : undefined}
         className="flex min-w-0 flex-col"

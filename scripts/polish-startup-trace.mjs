@@ -160,7 +160,7 @@ function startupObserver() {
       data.skeletonStates.push({ at: performance.now(), visibleCount: skeletons });
       lastSkeletons = skeletons;
     }
-    const button = document.querySelector('header button[aria-controls="ke-nav-drawer"]');
+    const button = [...document.querySelectorAll('header [data-menu="account-pill"], header [aria-controls="ke-nav-drawer"]')].find((node) => node.getClientRects().length > 0);
     if (button) {
       mark("menuButtonPresent");
       const propsKey = Object.keys(button).find((key) => key.startsWith("__reactProps$"));
@@ -171,7 +171,7 @@ function startupObserver() {
       }
       if (attached) mark("menuOnClickAttached");
     }
-    const panel = document.querySelector("#ke-nav-drawer");
+    const panel = document.querySelector('[data-ke="account-menu"], #ke-nav-drawer');
     if (panel?.getClientRects().length && getComputedStyle(panel).visibility !== "hidden")
       mark("drawerFirstVisible");
   };
@@ -248,8 +248,8 @@ function startupObserver() {
 
 async function buttonState(page) {
   return page.evaluate(() => {
-    const button = document.querySelector('header button[aria-controls="ke-nav-drawer"]');
-    const panel = document.querySelector("#ke-nav-drawer");
+    const button = [...document.querySelectorAll('header [data-menu="account-pill"], header [aria-controls="ke-nav-drawer"]')].find((node) => node.getClientRects().length > 0);
+    const panel = document.querySelector('[data-ke="account-menu"], #ke-nav-drawer');
     const rect = button?.getBoundingClientRect();
     const propsKey = button && Object.keys(button).find((key) => key.startsWith("__reactProps$"));
     return {
@@ -423,7 +423,7 @@ for (const id of ids)
         await page
           .waitForFunction(
             () => {
-              const button = document.querySelector('header button[aria-controls="ke-nav-drawer"]');
+              const button = [...document.querySelectorAll('header [data-menu="account-pill"], header [aria-controls="ke-nav-drawer"]')].find((node) => node.getClientRects().length > 0);
               const key =
                 button && Object.keys(button).find((key) => key.startsWith("__reactProps$"));
               return Boolean(key && typeof button[key]?.onClick === "function");
