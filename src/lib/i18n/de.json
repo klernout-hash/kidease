@@ -3057,6 +3057,9 @@
   "guestView": "Gastansicht",
   "guestViewBanner": "Sie sehen die Seite als abgemeldeter Besucher.",
   "guestViewExit": "Zurück zum Admin",
+  "guestViewAsParent": "KidEase wie Eltern sehen",
+  "guestViewBannerDaycare": "Sie sehen KidEase so, wie Eltern es sehen.",
+  "guestViewExitDaycare": "Zurück zu meiner Kita",
   "switchToAdmin": "Zu Admin wechseln",
   "listYourDaycare": "Kita eintragen",
   "postDaycareJob": "Kita-Stelle ausschreiben",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "Sommerprogramm (lizenziert)",
   "catFilterLegend": "Lizenz und Programme",
   "catFilterHint": "Nur Fakten aus der Lizenzliste oder von einer geprüften Einrichtung.",
-  "catChipsHeading": "Lizenz und Programme"
+  "catChipsHeading": "Lizenz und Programme",
+  "homeRowClosest": "In Ihrer Nähe",
+  "homeRowTenDollar": "10 CA$ pro Tag in Ihrer Nähe",
+  "homeRowReducedFees": "Reduzierte Gebühren in Ihrer Nähe",
+  "homeRowToddler": "Kleinkindbetreuung",
+  "homeRowPreschool": "Vorschulbetreuung"
 }

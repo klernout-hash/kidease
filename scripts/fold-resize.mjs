@@ -385,7 +385,13 @@ export async function runDuoPass(browser, base) {
         }
         const inner = isInner(pose) && !pose.web;
         if (inner && bare === "/search") {
-          await page.waitForSelector("[data-ke='search-split-map']", { state: "attached", timeout: 10000 }).catch(() => undefined);
+          // Map on request (Kyle, 3 Dec 2026): the Map pill opens the split view. Tap it
+          // (again after hydration if needed), then check the crease lands in the gap.
+          for (let attempt = 0; attempt < 6; attempt += 1) {
+            if (await page.locator("[data-ke='search-split-map']").count()) break;
+            await page.locator("[data-ke='explore-map-toggle']").first().click({ timeout: 4000 }).catch(() => undefined);
+            await page.waitForSelector("[data-ke='search-split-map']", { state: "attached", timeout: 3000 }).catch(() => undefined);
+          }
         }
         await page.waitForTimeout(250);
         const m = await measureDuo(page, pose.safe);
@@ -414,7 +420,9 @@ export async function runDuoPass(browser, base) {
         } else if (hasTabs && !pose.web) {
           if (!m.bar || m.bar.height < 30) problems.push(`${label} bottom-bar hidden`);
           else if (m.bar.height > 200 || m.bar.bottom < m.H - pose.safe.bottom - 1) problems.push(`${label} bottom-bar ${Math.round(m.bar.top)}-${Math.round(m.bar.bottom)}`);
-          if (bare === "/search" && m.cardCount >= 2 && m.columns > 1) problems.push(`${label} columns ${m.columns}`);
+          // Explore look (Kyle, 3 Dec 2026): a phone shows search results three across, the
+          // home rows' card size, not one big card per row.
+          if (bare === "/search" && m.cardCount >= 3 && m.columns < 3) problems.push(`${label} columns ${m.columns}`);
         }
       } catch (err) {
         problems.push(`${label} ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);

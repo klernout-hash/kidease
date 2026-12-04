@@ -57,5 +57,5 @@ test("card and map copy only measure a door pin", () => {
   assert.match(map, /isDoorPin\(item\.lat, item\.lng\)/);
   assert.match(map, /UNMEASURED_DISTANCE_KM/);
   assert.match(search, /cardSortKm\(origin/);
-  assert.match(search, /includeCardInRadius\(card, origin, radius\)/);
+  assert.match(search, /includeCardInRadius\(searchPointCard\(card\), origin, radius\)/);
 });

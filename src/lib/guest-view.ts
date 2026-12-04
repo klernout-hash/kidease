@@ -1,6 +1,11 @@
 import { canUseOperatorTools } from "./operator-tools.ts";
 
-/** Short-lived cookie. Only kyle@kidease.ca is rendered as a signed-out visitor. */
+/**
+ * Short-lived cookie. KidEase operators and daycare accounts can choose to see the
+ * public pages as a signed-out visitor. It only hides: the page renders as for a
+ * visitor and the browser acts signed out (see useCurrentUserState). The session
+ * and every permission stay exactly as they were; private desks ignore it.
+ */
 export const GUEST_VIEW_COOKIE = "ke_guest_view";
 
 export function guestViewCookieOn(cookieHeader: string | null | undefined): boolean {
@@ -31,13 +36,20 @@ function barePath(pathname: string): string {
  * signed-out paint cannot bounce /parent → /login → /admin in a loop.
  * Admin still opens while the cookie is set.
  */
+export function mayUseGuestView(input: { email: string | null | undefined; role?: string | null; ownsCentre?: boolean }): boolean {
+  if (canUseOperatorTools(input.email)) return true;
+  return input.role === "provider" || input.ownsCentre === true;
+}
+
 export function guestViewApplies(input: {
   cookie: string | null | undefined;
   email: string | null | undefined;
   pathname: string;
+  role?: string | null;
+  ownsCentre?: boolean;
 }): boolean {
   if (!guestViewCookieOn(input.cookie)) return false;
-  if (!canUseOperatorTools(input.email)) return false;
+  if (!mayUseGuestView(input)) return false;
   const path = barePath(input.pathname);
   if (path.startsWith("/api/")) return false;
   if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin-")) return false;
@@ -61,4 +73,10 @@ export function startGuestViewCookie(): void {
 export function clearGuestViewCookie(): void {
   if (typeof document === "undefined") return;
   document.cookie = `${GUEST_VIEW_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+/** Where "Back to …" goes: operators to Admin, daycares to their Today. */
+export function guestViewExitPath(kind: "operator" | "daycare", locale: string): string {
+  if (kind === "operator") return "/admin";
+  return locale === "fr" ? "/fr/provider" : "/provider";
 }

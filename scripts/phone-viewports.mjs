@@ -257,9 +257,10 @@ export async function runPhoneIssuePass(browser, base) {
     const search = await page.evaluate(() => {
       const notes = [];
       const visible = (node) => node.getBoundingClientRect().width > 0;
+      // Explore look (3 Dec 2026): Map is one pill floating above the bottom bar, and the
+      // category chips sit under the search pill. The pill must not cover the chips.
       const toggle = [...document.querySelectorAll("[data-ke='explore-map-toggle'],[data-ke='msv2-map-toggle']")].find(visible);
-      const chips = toggle?.closest(".ke-explore-filter-bar,[data-ke='msv2-view-controls']")
-        ?.querySelector("[data-chip-carousel],[data-ke='msv2-result-chips']");
+      const chips = document.querySelector("[data-ke='search-chips']");
       if (toggle && chips) {
         const t = toggle.getBoundingClientRect();
         const c = chips.getBoundingClientRect();
