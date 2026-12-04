@@ -11,7 +11,7 @@
 --    BC-00113, so it stays hidden and is relabelled below.
 --    Guard: a listing is lifted only while it is still hidden by the 30 Nov study, and
 --    only when no other visible listing has the same name in the same province.
--- 2. Relabel 105 rows from non_registry_source to duplicate_of:<kept listing>. They stay
+-- 2. Relabel 104 rows from non_registry_source to duplicate_of:<kept listing>. They stay
 --    hidden; the label is now accurate, and their old links redirect to the kept listing.
 --    Only rows still hidden by the 30 Nov study with reason non_registry_source change.
 
@@ -141,7 +141,6 @@ from (values
   ('BC-00162', 'duplicate_of:bc-3752'),
   ('BC-00164', 'duplicate_of:bc-1933'),
   ('mx-15479235de77', 'duplicate_of:mb-101380'),
-  ('mb-102513', 'duplicate_of:mb-102513'),
   ('mx-6ccb3788acf7', 'duplicate_of:mb-2155'),
   ('ON-00065', 'duplicate_of:on-0002737'),
   ('ON-00066', 'duplicate_of:on-0003251'),
