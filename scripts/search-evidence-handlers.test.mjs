@@ -107,7 +107,7 @@ function handlerHarness(initialBatch, overrides = {}) {
     parseCareKeys: inclusive.parseCareKeys, geocode: geo.geocode, clampRadiusKm: proximity.clampRadiusKm,
     readLiveSearchFlag: explore.readLiveSearchFlag, listedDaycareTypeFromSearch: care.listedDaycareTypeFromSearch,
     alignSearchOrigin: query.alignSearchOrigin, isClaimVerified: trust.isClaimVerified,
-    ...predicates, withSearchRows, inclusiveFiltersEnabled: () => true,
+    ...predicates, withSearchRows, uniqueCentres: sameCentre.uniqueCentres, inclusiveFiltersEnabled: () => true,
     resolveSearchAnchors: anchors.resolveSearchAnchors, pinsWithinRadius,
     ClientInputError: class extends Error {},
     appendTestAccountFixtures: async (_input, rows) => rows,
