@@ -274,8 +274,8 @@ export function MobileSearchHome({
                 key={step}
                 type="button"
                 data-ke={`srch3-${step}`}
-                data-search-entry=""
-                {...(step === "where" ? { "data-search-entry": "" } : {})} className="srch3-seg"
+                {...(step === "where" ? { "data-search-entry": "" } : {})}
+                className="srch3-seg"
                 aria-haspopup="dialog"
                 onClick={() => openAt(step)}
               >

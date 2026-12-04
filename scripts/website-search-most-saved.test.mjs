@@ -78,3 +78,10 @@ test("new wording exists in all ten languages", () => {
     for (const k of keys) assert.ok(json[k], `${lang} ${k}`);
   }
 });
+
+test("only the Where field is the search entry, so one entry is visible on any screen", () => {
+  const sheet = read("src/components/mobile-search-sheet.tsx");
+  const bar = sheet.slice(sheet.indexOf('data-ke="srch3"'), sheet.indexOf('data-ke="msv2-pill"'));
+  assert.equal(bar.match(/data-search-entry/g)?.length, 1);
+  assert.match(bar, /step === "where" \? \{ "data-search-entry": "" \}/);
+});
