@@ -3057,6 +3057,9 @@
   "guestView": "Vista ospite",
   "guestViewBanner": "Stai vedendo il sito come un visitatore non connesso.",
   "guestViewExit": "Torna all'admin",
+  "guestViewAsParent": "Vedi KidEase come un genitore",
+  "guestViewBannerDaycare": "Stai vedendo KidEase come lo vede un genitore.",
+  "guestViewExitDaycare": "Torna al mio asilo",
   "switchToAdmin": "Passa all'admin",
   "listYourDaycare": "Inserisci il tuo asilo",
   "postDaycareJob": "Pubblica un lavoro in asilo",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "Programma estivo (autorizzato)",
   "catFilterLegend": "Licenza e programmi",
   "catFilterHint": "Solo dati dall’elenco delle licenze o da un centro verificato.",
-  "catChipsHeading": "Licenza e programmi"
+  "catChipsHeading": "Licenza e programmi",
+  "homeRowClosest": "I più vicini a te",
+  "homeRowTenDollar": "10 CA$ al giorno vicino a te",
+  "homeRowReducedFees": "Tariffe ridotte vicino a te",
+  "homeRowToddler": "Bambini piccoli",
+  "homeRowPreschool": "Età prescolare"
 }

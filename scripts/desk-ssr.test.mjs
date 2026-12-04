@@ -31,7 +31,7 @@ test("the server's account is only a stand-in while the browser's session is sti
   assert.match(hook, /const lastUser = seenUser \?\? ssrUser;/);
   // A resolved "signed out" from the browser wins over the server copy.
   assert.match(hook, /return \{ user: null, isPending: false \};\n\}/);
-  assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{usesSsrSessionUser\(pathname\) \? sessionUser : null\}>/);
+  assert.match(read("src/routes/__root.tsx"), /<SsrSessionUserProvider user=\{usesSsrSessionUser\(pathname\) \? sessionUser : null\} guestView=\{guestView\}>/);
 });
 
 test("desk loaders read only through auth-checked server functions and are used only for the same viewer", () => {

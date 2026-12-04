@@ -3057,6 +3057,9 @@
   "guestView": "訪客畫面",
   "guestViewBanner": "你而家以未登入訪客身份睇緊呢個網站。",
   "guestViewExit": "返去管理",
+  "guestViewAsParent": "用家長角度睇 KidEase",
+  "guestViewBannerDaycare": "你而家用家長嘅角度睇緊 KidEase。",
+  "guestViewExitDaycare": "返去我間托兒所",
   "switchToAdmin": "轉去管理",
   "listYourDaycare": "登記你嘅托兒所",
   "postDaycareJob": "刊登托兒所職位",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "暑期課程（持牌）",
   "catFilterLegend": "牌照同課程",
   "catFilterHint": "只顯示牌照名單或已驗證中心提供嘅資料。",
-  "catChipsHeading": "牌照同課程"
+  "catChipsHeading": "牌照同課程",
+  "homeRowClosest": "離你最近",
+  "homeRowTenDollar": "你附近每日 CA$10",
+  "homeRowReducedFees": "你附近減費",
+  "homeRowToddler": "幼兒照顧",
+  "homeRowPreschool": "學前照顧"
 }

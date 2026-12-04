@@ -4,7 +4,7 @@ import type { BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
 import { EmptyState } from "@/components/empty-state";
 import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
-import { infantCareRows, newOnKidEaseRows, verifiedCentreRows } from "@/lib/home-rows";
+import { ageGroupRows, closestRows, feeProgramRows, infantCareRows, newOnKidEaseRows, offsetSameLead, verifiedCentreRows } from "@/lib/home-rows";
 import { localePath } from "@/lib/locale-path";
 import type { DaycareCard as Card } from "@/lib/types";
 import { uniqueById } from "@/lib/utils";
@@ -52,6 +52,16 @@ export function HomeDiscovery({
   const infantCare = useMemo(() => infantCareRows(shown), [shown]);
   const verifiedCentres = useMemo(() => verifiedCentreRows(shown), [shown]);
   const newOnKidEase = useMemo(() => newOnKidEaseRows(shown), [shown]);
+  // More rows (Kyle, 3 Dec 2026): each backed by real centres, in one fixed order on every device.
+  const closest = useMemo(
+    () => offsetSameLead(availableNow, closestRows(shown, availableNow.slice(0, 6).map((row) => row.id))),
+    [availableNow, shown],
+  );
+  const feeRow = useMemo(() => feeProgramRows(shown), [shown]);
+  const toddlerCare = useMemo(() => offsetSameLead(infantCare, ageGroupRows(shown, "toddler")), [infantCare, shown]);
+  const preschoolCare = useMemo(() => offsetSameLead(toddlerCare, ageGroupRows(shown, "preschool")), [toddlerCare, shown]);
+  const inCity = city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : "";
+  const seeAll = (query: string) => localePath(`/search?${query}${inCity}`, locale);
   if (!ready && shown.length === 0) return <HomeCardSkeleton />;
   if (shown.length === 0) {
     return (
@@ -71,7 +81,19 @@ export function HomeDiscovery({
   return (
     <>
       <ListingRail title={t("availableNow")} items={availableNow} eagerThumbs={priorityFirst} visual showFees={false} />
+      <ListingRail title={t("homeRowClosest")} items={closest} seeAllHref={seeAll("sort=distance")} eagerThumbs={false} visual showFees={false} />
       <ListingRail title={t("availableNextMonth")} items={availableNextMonth} eagerThumbs={false} visual showFees={false} />
+      <ListingRail
+        title={t(feeRow.kind === "ten" ? "homeRowTenDollar" : "homeRowReducedFees")}
+        items={feeRow.rows}
+        seeAllHref={seeAll("subsidy=1")}
+        eagerThumbs={false}
+        visual
+        showFees={false}
+      />
+      <ListingRail title={t("homeRowInfant")} items={infantCare} seeAllHref={seeAll("age=infant")} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowToddler")} items={toddlerCare} seeAllHref={seeAll("age=toddler")} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowPreschool")} items={preschoolCare} seeAllHref={seeAll("age=preschool")} eagerThumbs={false} visual showFees={false} />
       <FacilityTypeRails
         items={shown}
         visual
@@ -83,7 +105,6 @@ export function HomeDiscovery({
         city={city}
         eagerThumbs={priorityFirst && availableNow.length === 0}
       />
-      <ListingRail title={t("homeRowInfant")} items={infantCare} eagerThumbs={false} visual showFees={false} />
       <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
       <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
     </>
