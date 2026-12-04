@@ -10,6 +10,7 @@ import {
   withE2eSessionCookie,
 } from "./cookies";
 import { auth, authConfigured } from "./server";
+import { UnauthorizedError } from "./unauthorized";
 
 /**
  * Server-side session resolution (server-only).
@@ -38,18 +39,7 @@ if (databaseConfigured && !authConfigured) {
 /** Dev fallback user id, used only when auth is disabled (VITE_AUTH_ENABLED=false). */
 export const DEV_USER_ID = DEV_FALLBACK_USER_ID;
 
-/**
- * Thrown by `requireUserId` when the caller has no valid session. Carries
- * `status: 401`; the message is a stable contract — match
- * `err.message === "Unauthorized"` client-side to send the visitor to sign-in.
- */
-export class UnauthorizedError extends Error {
-  readonly status = 401;
-  constructor() {
-    super("Unauthorized");
-    this.name = "UnauthorizedError";
-  }
-}
+export { UnauthorizedError };
 
 export type VerifiedUser = { id: string; email: string | null };
 

@@ -2,7 +2,8 @@
  * In-memory token bucket for TanStack server functions.
  * One warm isolate only — enough to cheaply shed a stuck tab, not a global ban.
  * Missing CF-Connecting-IP fails open so a header we cannot trust never locks
- * a visitor out.
+ * a visitor out — except for the costly functions in `VISITOR_IP_REQUIRED`,
+ * which are refused without it.
  */
 
 export const SERVER_FN_BURST = 48;
@@ -68,6 +69,28 @@ export function consumeServerFnBudget(
     if (typeof oldest === "string") store.delete(oldest);
   }
   return { ok: true };
+}
+
+/**
+ * Server functions that decode a caller's image. Entries are
+ * `<file>--<export>_createServerFn_handler`; a production build names each
+ * function by the SHA-256 hex of that string.
+ */
+const VISITOR_IP_REQUIRED = ["src/lib/server/profile-photo.ts--polishProfilePhoto_createServerFn_handler"];
+
+let visitorIpRequiredIds: Promise<Set<string>> | null = null;
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** True when this server function id must not run without a visitor IP. */
+export async function serverFnRequiresVisitorIp(fnId: string): Promise<boolean> {
+  const id = (fnId || "").trim();
+  if (!id) return false;
+  visitorIpRequiredIds ??= Promise.all(VISITOR_IP_REQUIRED.map(sha256Hex)).then((ids) => new Set(ids));
+  return (await visitorIpRequiredIds).has(id);
 }
 
 /** Test hook. */
