@@ -9,7 +9,7 @@ import { SUPPORT_INBOX_EMAIL } from "./support.ts";
 import { COMPANY_CITY, COMPANY_COUNTRY_CODE, COMPANY_POSTAL_CODE, COMPANY_PROVINCE_CODE, COMPANY_STREET } from "./company.ts";
 import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from "./social.ts";
 import { SITEMAP_ORIGIN } from "./public-url.ts";
-import { hreflangLinks, pathLocale } from "./locale-path.ts";
+import { hreflangLinks, pathLocale, publicFrenchPath } from "./locale-path.ts";
 import { appAvailabilitySentence, appPlatformsLabel, liveAppStores } from "./app-stores.ts";
 
 export const HOME_SEO_TITLE = "KidEase · Licensed daycare near you";
@@ -39,7 +39,7 @@ export type PageSeoMeta = {
 };
 
 export function pageCanonicalUrl(path: string) {
-  const clean = path.startsWith("/") ? path : `/${path}`;
+  const clean = publicFrenchPath(path.startsWith("/") ? path : `/${path}`);
   if (clean === "/") return `${SITEMAP_ORIGIN}/`;
   return `${SITEMAP_ORIGIN}${clean}`;
 }

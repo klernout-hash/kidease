@@ -945,6 +945,11 @@ export function SearchScreen({
   const requestData = useRef(searchData);
   requestData.current = searchData;
   const keepBootRows = useRef(true);
+  // True only while the rows on screen are the complete server page for this URL.
+  const bootServedThisPage = useRef(
+    Boolean(boot.itemsReady && !boot.needsPlace && !boot.unknownCity && boot.items.length > 0 && items && items.length > 0 &&
+      readSearchEvidence(boot.evidence).status === "complete"),
+  );
   const bootRowsRef = useRef(items);
   bootRowsRef.current = items;
   useEffect(() => {
@@ -983,6 +988,38 @@ export function SearchScreen({
     // biggest layout shift on phones (CLS 0.6-1.3 on /search).
     const keepBoot = keepBootRows.current;
     keepBootRows.current = false;
+    // The server already ran this exact search to paint the page. Asking again on the
+    // first client run built the result grid twice (audit, 3 Dec 2026). Reuse the server
+    // page when nothing the client adds (a work address, a signed-in fit, a different
+    // place or page) could change it; any later change of key fetches as before.
+    if (
+      keepBoot &&
+      !cached &&
+      !fresh &&
+      bootServedThisPage.current &&
+      !data.lat2 &&
+      !fitKey &&
+      (boot.origin?.label || "").trim() === (cameraHome.label || "").trim() &&
+      boot.page === resultPage
+    ) {
+      bootServedThisPage.current = false;
+      const response: SearchPageResponse = {
+        items: boot.items,
+        total: boot.total ?? boot.items.length,
+        page: boot.page,
+        pageSize: Math.max(1, boot.items.length),
+        hasMore: boot.hasMore,
+        nextPage: boot.nextPage,
+        pageLimitReached: boot.pageLimitReached,
+        evidence: readSearchEvidence(boot.evidence),
+      };
+      writeSearchCache(pageKey, response);
+      setRefreshing(false);
+      setSearchFailed(false);
+      trackLocation("search", cameraHome.lat, cameraHome.lng, cameraHome.label, { radiusKm });
+      return;
+    }
+    bootServedThisPage.current = false;
     if (cached) apply(cached);
     else if (keepBoot && (bootRowsRef.current?.length ?? 0) > 0) {
       /* revalidating; server rows stay until the fresh page arrives */

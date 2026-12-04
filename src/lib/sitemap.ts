@@ -9,7 +9,7 @@
 import { isPublicListing, type ListingVisibilityInput } from "./listing-visibility.ts";
 import { normalizeListingSlug } from "./listing-slug.ts";
 import { blogArticlePaths } from "./blog-posts.ts";
-import { SITEMAP_FR_PATHS } from "./locale-path.ts";
+import { SITEMAP_FR_PATHS, publicFrenchPath } from "./locale-path.ts";
 
 import { SITEMAP_ORIGIN, sitemapListingPath, isSafeSitemapSlug } from "./public-url.ts";
 export { SITEMAP_ORIGIN, sitemapListingPath, isSafeSitemapSlug } from "./public-url.ts";
@@ -132,7 +132,7 @@ export function publicSitemapSlugs(
 
 function locFor(path: string): string {
   if (path === "/") return `${SITEMAP_ORIGIN}/`;
-  return `${SITEMAP_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${SITEMAP_ORIGIN}${publicFrenchPath(path.startsWith("/") ? path : `/${path}`)}`;
 }
 
 function bareCataloguePath(path: string): string {

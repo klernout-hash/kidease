@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LOCALE_PAIRED_PATHS, hreflangLinks, localePath } from "../src/lib/locale-path.ts";
+import { LOCALE_PAIRED_PATHS, hreflangLinks, localePath, publicFrenchPath } from "../src/lib/locale-path.ts";
 import { MARKETING_PAGE_SEO_FR, pageSeoHead } from "../src/lib/page-seo.ts";
 import { SITEMAP_STATIC_PATHS } from "../src/lib/sitemap.ts";
 
@@ -38,7 +38,7 @@ test("public French routes share the English page and canonicalise to /fr", () =
       const seo = MARKETING_PAGE_SEO_FR[seoKey];
       assert.equal(seo.path, localePath(path, "fr"));
       const head = pageSeoHead(seo);
-      assert.ok(head.links.some((link) => link.rel === "canonical" && link.href.endsWith(seo.path)));
+      assert.ok(head.links.some((link) => link.rel === "canonical" && link.href.endsWith(publicFrenchPath(seo.path))));
       assert.deepEqual(
         head.links.filter((link) => link.rel === "alternate").map((link) => link.hrefLang),
         ["en", "fr", "x-default"],

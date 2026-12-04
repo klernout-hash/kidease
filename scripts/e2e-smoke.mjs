@@ -1689,16 +1689,18 @@ const FR_CHROME_BANNED = [
 
 async function frenchChromeSmoke(page, base) {
   const pages = [
-    ["/fr/claim", "/fr/claim"],
+    // Old English-named French addresses 301 to French ones (3 Dec 2026).
+    ["/fr/claim", "/fr/revendiquer"],
     // Flag off redirects to the French home. Flag on stays on /fr/plans. Both start with /fr.
     ["/fr/plans", "/fr"],
-    ["/fr/compare", "/fr/compare"],
+    ["/fr/compare", "/fr/comparer"],
     ["/fr/cities", "/fr/cities"],
     ["/fr/signup", "/fr/signup"],
     ["/fr/verify", "/fr/verify"],
     ["/fr/report", "/fr/report"],
     ["/fr/daycare-requirements", "/fr/daycare-requirements"],
-    ["/fr/search", "/fr/search"],
+    ["/fr/search", "/fr/recherche"],
+    ["/fr/recherche", "/fr/recherche"],
     ["/fr/daycare/city/winnipeg", "/fr/daycare/city/winnipeg"],
   ];
   const misses = [];
