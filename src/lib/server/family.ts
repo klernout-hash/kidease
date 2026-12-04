@@ -1,4 +1,5 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { uniqueCentres } from "@/lib/same-centre";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { parseTrackStatus } from "@/lib/parent-tracker";
@@ -386,7 +387,8 @@ export const getFamily = createServerFn({ method: "GET" })
         | "admin",
       children: viewedChildren.children,
       portfolioLocked: viewedChildren.fileLocked,
-      saved: (
+      // One card per centre: a parent who saved two records of one centre sees it once.
+      saved: uniqueCentres(
         await overlayParentRank(
           await overlayQuality(
             saved
@@ -410,7 +412,7 @@ export const getFamily = createServerFn({ method: "GET" })
               }),
           ),
           { distanceKnown: false, ageGroup: "any" },
-        )
+        ),
       ),
       bookings: bookings.map((b) => ({
         id: b.id,

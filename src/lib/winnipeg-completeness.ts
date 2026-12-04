@@ -38,6 +38,7 @@ export function isRealListingPhoto(src?: string | null): boolean {
   if (/street-?view|maps\.google|googleusercontent|unsplash|picsum|loremflickr/i.test(p)) return false;
   if (p.startsWith("data:image")) return true;
   if (p.startsWith("/photos/buildings/")) return true;
+  if (p.startsWith("/photos/centres/")) return true;
   if (p.startsWith("/img/")) return true;
   if (/^https?:\/\//i.test(p)) return true;
   if (p.startsWith("/") && !p.startsWith("/photos/")) return true;

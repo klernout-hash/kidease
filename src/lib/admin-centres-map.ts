@@ -110,6 +110,7 @@ function firstReviewPhoto(photos?: string | null, licensePhoto?: string | null) 
     (p) =>
       p.startsWith("data:image") ||
       p.startsWith("/photos/buildings/") ||
+      p.startsWith("/photos/centres/") ||
       p.startsWith("/img/") ||
       /^https?:\/\//i.test(p) ||
       (p.startsWith("/") && !p.startsWith("/photos/") && !p.includes("placeholder") && !p.includes("-logo")),

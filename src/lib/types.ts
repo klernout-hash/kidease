@@ -90,6 +90,8 @@ export type Daycare = {
   guestFavorite?: boolean;
   /** KidEase Top Rated. Hidden until FEATURE_TOP_RATED_BADGE is on. Not a government rating. */
   topRated?: boolean;
+  /** KidEase badge earned from stored data: Rising Star, Gold Star or Gold Star Elite. Null when none. */
+  badgeTier?: "rising" | "gold" | "elite" | null;
   matchScore?: number;
   urgencyScore?: number;
   replyMedianHours?: number | null;
