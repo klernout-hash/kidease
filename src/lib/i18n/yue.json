@@ -3821,5 +3821,10 @@
   "catTagSeasonal": "暑期課程（持牌）",
   "catFilterLegend": "牌照同課程",
   "catFilterHint": "只顯示牌照名單或已驗證中心提供嘅資料。",
-  "catChipsHeading": "牌照同課程"
+  "catChipsHeading": "牌照同課程",
+  "homeRowClosest": "離你最近",
+  "homeRowTenDollar": "你附近每日 CA$10",
+  "homeRowReducedFees": "你附近減費",
+  "homeRowToddler": "幼兒照顧",
+  "homeRowPreschool": "學前照顧"
 }

@@ -3821,5 +3821,10 @@
   "catTagSeasonal": "ਗਰਮੀਆਂ ਦਾ ਪ੍ਰੋਗਰਾਮ (ਲਾਇਸੰਸਸ਼ੁਦਾ)",
   "catFilterLegend": "ਲਾਇਸੰਸ ਅਤੇ ਪ੍ਰੋਗਰਾਮ",
   "catFilterHint": "ਸਿਰਫ਼ ਲਾਇਸੰਸ ਸੂਚੀ ਜਾਂ ਪ੍ਰਮਾਣਿਤ ਸੈਂਟਰ ਦੇ ਤੱਥ।",
-  "catChipsHeading": "ਲਾਇਸੰਸ ਅਤੇ ਪ੍ਰੋਗਰਾਮ"
+  "catChipsHeading": "ਲਾਇਸੰਸ ਅਤੇ ਪ੍ਰੋਗਰਾਮ",
+  "homeRowClosest": "ਤੁਹਾਡੇ ਸਭ ਤੋਂ ਨੇੜੇ",
+  "homeRowTenDollar": "ਤੁਹਾਡੇ ਨੇੜੇ CA$10 ਪ੍ਰਤੀ ਦਿਨ",
+  "homeRowReducedFees": "ਤੁਹਾਡੇ ਨੇੜੇ ਘਟੀਆਂ ਫੀਸਾਂ",
+  "homeRowToddler": "ਛੋਟੇ ਬੱਚਿਆਂ ਦੀ ਦੇਖਭਾਲ",
+  "homeRowPreschool": "ਪ੍ਰੀ-ਸਕੂਲ ਦੇਖਭਾਲ"
 }

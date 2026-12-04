@@ -3821,5 +3821,10 @@
   "catTagSeasonal": "Summer program (may lisensya)",
   "catFilterLegend": "Lisensya at mga programa",
   "catFilterHint": "Mga datos lang mula sa listahan ng lisensya o sa beripikadong centre.",
-  "catChipsHeading": "Lisensya at mga programa"
+  "catChipsHeading": "Lisensya at mga programa",
+  "homeRowClosest": "Pinakamalapit sa iyo",
+  "homeRowTenDollar": "CA$10 kada araw malapit sa iyo",
+  "homeRowReducedFees": "Mas mababang bayad malapit sa iyo",
+  "homeRowToddler": "Pag-aalaga sa toddler",
+  "homeRowPreschool": "Pag-aalaga bago mag-aral"
 }
