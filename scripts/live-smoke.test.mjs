@@ -219,3 +219,11 @@ test("the workflow posts a neutral check when probes were challenged and never r
   assert.match(wf, /steps\.probe\.outputs\.challenged != '0'/);
   assert.doesNotMatch(wf, /conclusion=success/);
 });
+
+test("the pass header is sent only when LIVE_SMOKE_PASS is set", async () => {
+  const { smokeHeaders } = await import("./live-smoke.mjs");
+  assert.equal(smokeHeaders({})["x-kidease-smoke"], undefined);
+  assert.equal(smokeHeaders({ LIVE_SMOKE_PASS: "  " })["x-kidease-smoke"], undefined);
+  assert.equal(smokeHeaders({ LIVE_SMOKE_PASS: "made-up-test-value" })["x-kidease-smoke"], "made-up-test-value");
+  assert.match(smokeHeaders({})["User-Agent"], /KidEase-LiveSmoke/);
+});
