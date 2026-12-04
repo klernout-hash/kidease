@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, redirect, useNavigate, useParams, useS
 import { ChevronLeft, MapPinned, MessageCircle, MessageSquare, Star } from "lucide-react";
 import { parentLoginSearch, parentSignupSearch } from "@/lib/auth/parent-login";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
+import { ProviderBadge } from "@/components/provider-badge";
 import { ShareListingButton } from "@/components/share-button";
 import { FreeListingShareActions } from "@/components/free-listing-share";
 import { useEffect, useRef, useState } from "react";
@@ -1038,6 +1039,7 @@ export function Listing() {
           ) : null}
           <SponsoredMark show={d.featuredCity} className="mt-2" />
           <FoundingMemberBadge show={d.foundingMember} className="mt-2" />
+          <ProviderBadge tier={d.badgeTier} href={localePath("/badges", locale)} className="mt-1" />
           {approved || licensed ? (
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" data-ke="listing-trust-line">
               {approved ? (

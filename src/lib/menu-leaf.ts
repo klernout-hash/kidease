@@ -13,6 +13,7 @@ export const MENU_LEAF_PATHS = [
   "/benefits",
   "/vacancy-index",
   "/about",
+  "/badges",
   "/start-a-daycare",
   "/donate",
   "/team",

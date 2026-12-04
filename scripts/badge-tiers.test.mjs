@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   BADGE_AT_RISK_DAYS,
   BADGE_TIER_RULES,
@@ -12,7 +13,9 @@ import {
   qualifiedBadgeTier,
   qualifiesForBadgeTier,
   settleBadgeTier,
+  badgeUntrackedDocuments,
 } from "../src/lib/badge-tiers.ts";
+import { BADGE_UNTRACKED_FACTS, badgeInputFromRow, badgeLicenceValid, isMonthlyBadgeCheck } from "../src/lib/badge-facts.ts";
 import { evaluateTopRated } from "../src/lib/top-rated.ts";
 
 const NOW = Date.parse("2026-12-02T15:00:00.000Z");
@@ -112,8 +115,8 @@ test("the progress tracker names exactly what the next tier needs", () => {
   const next = nextBadgeTier(held);
   assert.equal(next, "gold");
   assert.deepEqual(badgeTierGaps(input, next), [
-    { id: "reviews", pass: false, current: 5, target: 6 },
-    { id: "replies", pass: false, current: 82, target: 85 },
+    { id: "reviews", pass: false, current: 5, target: 6, tracked: true },
+    { id: "replies", pass: false, current: 82, target: 85, tracked: true },
   ]);
   assert.equal(badgeTierChecks(input, next).find((check) => check.id === "spots").current, 9);
   assert.equal(nextBadgeTier("none"), "rising");
@@ -142,4 +145,91 @@ test("a slip is warned for 14 days, then the badge steps down one tier at a mont
 
 test("a failed trust gate removes the badge at once, with no warning period", () => {
   assert.deepEqual(settleBadgeTier({ held: "elite", qualified: "none", gatesPass: false, atRiskSince: null, now: NOW, monthlyCheck: false }), { tier: "none", atRiskSince: null });
+});
+
+test("a fact that is not tracked yet blocks the tiers that need it, and only those", () => {
+  const input = centre({ untracked: ["certificates"] });
+  assert.equal(qualifiedBadgeTier(input), "rising");
+  const docs = badgeTierChecks(input, "gold").find((check) => check.id === "documents");
+  assert.equal(docs.tracked, false);
+  assert.equal(docs.pass, false);
+  assert.equal(docs.current, 2);
+  assert.equal(badgeTierChecks(input, "rising").every((check) => check.tracked && check.pass), true);
+  assert.deepEqual(badgeUntrackedDocuments(input, "elite"), ["certificates"]);
+  assert.deepEqual(badgeUntrackedDocuments(input, "rising"), []);
+  // An untracked licence can never pass the trust gate.
+  assert.equal(badgeGates(centre({ untracked: ["licence"] })).pass, false);
+  // A held Gold Star with certificates untracked is warned, then steps down to Rising Star.
+  const qualified = qualifiedBadgeTier(input);
+  const warned = settleBadgeTier({ held: "gold", qualified, gatesPass: true, atRiskSince: null, now: NOW, monthlyCheck: false });
+  assert.deepEqual(warned, { tier: "gold", atRiskSince: NOW });
+  const later = NOW + (BADGE_AT_RISK_DAYS + 1) * DAY;
+  assert.deepEqual(settleBadgeTier({ held: "gold", qualified, gatesPass: true, atRiskSince: NOW, now: later, monthlyCheck: true }), { tier: "rising", atRiskSince: null });
+});
+
+function row(extra = {}) {
+  return {
+    reviewCount: 4,
+    ratingAvg: 4.666,
+    repliesAsked: 20,
+    repliesWithin24h: 16,
+    spotsConfirmedAt: new Date(NOW - 10 * DAY).toISOString(),
+    licenseStatus: "matched",
+    licenseExpiry: "2027-08-31",
+    screeningOnFile: true,
+    upheldSafetyReports: 0,
+    ...extra,
+  };
+}
+
+test("stored rows become badge facts; certificates are not tracked yet", () => {
+  assert.deepEqual(BADGE_UNTRACKED_FACTS, ["certificates"]);
+  const input = badgeInputFromRow(row(), NOW);
+  assert.equal(input.rating12mo, 4.67);
+  assert.equal(input.reviewCount12mo, 4);
+  assert.equal(input.repliesWithin24hPct, 80);
+  assert.equal(input.spotsConfirmedAt, NOW - 10 * DAY);
+  assert.equal(input.licencesValid, true);
+  assert.equal(input.screeningsValid, true);
+  assert.equal(input.certificatesValid, false);
+  assert.equal(qualifiedBadgeTier(input), "rising");
+  // Gold Star: rating, reviews, replies, and certificates (not tracked) are short.
+  assert.deepEqual(badgeTierGaps(input, "gold").map((check) => check.id), ["rating", "reviews", "replies", "documents"]);
+});
+
+test("missing rows and missing data fail closed", () => {
+  const none = badgeInputFromRow(null, NOW);
+  assert.equal(none.licencesValid, false);
+  assert.equal(none.upheldSafetyReports12mo, 1);
+  assert.equal(qualifiedBadgeTier(none), "none");
+  const quiet = badgeInputFromRow(row({ repliesAsked: 0, repliesWithin24h: 0, ratingAvg: null, spotsConfirmedAt: null }), NOW);
+  assert.equal(quiet.repliesWithin24hPct, null);
+  assert.equal(quiet.rating12mo, null);
+  assert.equal(quiet.spotsConfirmedAt, null);
+  assert.equal(qualifiedBadgeTier(quiet), "none");
+  assert.equal(qualifiedBadgeTier(badgeInputFromRow(row({ upheldSafetyReports: 1 }), NOW)), "none");
+  assert.equal(qualifiedBadgeTier(badgeInputFromRow(row({ screeningOnFile: null }), NOW)), "none");
+});
+
+test("the licence must be verified and in force", () => {
+  assert.equal(badgeLicenceValid("matched", "2027-01-01", NOW), true);
+  assert.equal(badgeLicenceValid("Matched ", null, NOW), true);
+  assert.equal(badgeLicenceValid("unverified", "2027-01-01", NOW), false);
+  assert.equal(badgeLicenceValid("matched", "2026-11-30", NOW), false);
+  assert.equal(badgeLicenceValid("suspended", "2027-01-01", NOW), false);
+  assert.equal(badgeLicenceValid(null, null, NOW), false);
+});
+
+test("the monthly step-down runs on the 1st in Winnipeg, not in UTC", () => {
+  assert.equal(isMonthlyBadgeCheck(Date.parse("2026-12-01T07:15:00Z")), true);
+  // 03:00 UTC on the 1st is still the 30th in Winnipeg.
+  assert.equal(isMonthlyBadgeCheck(Date.parse("2026-12-01T03:00:00Z")), false);
+  assert.equal(isMonthlyBadgeCheck(Date.parse("2026-12-02T07:15:00Z")), false);
+});
+
+test("badges ride an existing daily cron and never touch vercel.json", () => {
+  const route = readFileSync(new URL("../src/routes/api/ranking-market.ts", import.meta.url), "utf8");
+  assert.match(route, /runBadgeSweep\(\)/);
+  const vercel = readFileSync(new URL("../vercel.json", import.meta.url), "utf8");
+  assert.doesNotMatch(vercel, /badge/i);
 });
