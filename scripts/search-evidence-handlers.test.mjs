@@ -7,6 +7,7 @@ import ts from "typescript";
 import { mergeSearchEvidence, searchEvidence, withSearchRows } from "../src/lib/search-evidence.ts";
 import { pageFromSearch, SEARCH_PAGE_SIZE, sliceSearchPage } from "../src/lib/search-page.ts";
 import { flushSearchMemo, rememberSearch, searchMemoKey } from "../src/lib/server/search-memo.ts";
+import * as sameCentre from "../src/lib/same-centre.ts";
 
 await register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
 const [predicates, privacy, geo, proximity, anchors, fit, care, inclusive, query, sort, explore, trust, locks, readiness, categories, photos] = await Promise.all([
@@ -316,7 +317,7 @@ function claimedPipelineHarness(sourceRows, claimedRows) {
   const api = declarations("server/daycares.ts", [
     "toDaycare", "toCard", "searchPointCard", "mergeClaimedCard", "slimCard", "smartQuery", "runSearch", "searchByName", "liveCardsForSearchResult",
   ], {
-    ...mapperDeps, ...mapper, ...anchors, ...locks, ...fit, ...care, ...quality, ...paid, ...utils,
+    ...mapperDeps, ...mapper, ...anchors, ...locks, ...fit, ...care, ...quality, ...paid, ...utils, ...sameCentre,
     compareProximity: proximity.compareProximity, recommendedRank: proximity.recommendedRank,
     catchmentMatch: proximity.catchmentMatch, cardSortKm: geo.haversineKm, includeCardInRadius,
     DEFAULT_SEARCH_RADIUS_KM: 25, cityPinForStrayListing, isDoorPin, homeSearchPoint,
