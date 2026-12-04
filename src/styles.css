@@ -10068,6 +10068,86 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
     font-size: 14.5px;
   }
 }
+/* ke-website-search:start
+   The website's three-field search (Kyle, 2 Dec 2026): Where · Child's age · Start date in one
+   850 x 66 white pill, hairlines between the fields, a navy round search button at the right.
+   Laptops and desktops with a mouse only; phones and tablets keep "Start your search". */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"],
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-home-filters"] {
+    display: none !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] {
+    display: flex !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 66px;
+    align-items: center;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 58px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 24px;
+    border-radius: 999px;
+    text-align: start;
+    color: #222222;
+    background: transparent;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg + .srch3-seg::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 1px;
+    background: #dddddd;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg:hover {
+    background: #f2f2f2;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg:hover::before,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg:hover + .srch3-seg::before {
+    opacity: 0;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-seg:focus-visible,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-go:focus-visible {
+    outline: 2px solid #222222;
+    outline-offset: 2px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-label {
+    font-size: 12px !important;
+    font-weight: 700;
+    line-height: 16px;
+    color: #222222;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-value {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px !important;
+    line-height: 18px;
+    color: #6a6a6a;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="srch3"] .srch3-go {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    margin-inline: 4px 2px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #1a3790;
+    color: #ffffff;
+  }
+}
+/* ke-website-search:end */
 /* On a narrow laptop window the links are a little tighter. */
 @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {

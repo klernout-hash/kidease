@@ -216,6 +216,11 @@ export function MobileSearchHome({
     setDraft((current) => ({ ...current, km: radiusKm }));
     setOpen(true);
   };
+  // Website three-field bar (Kyle, 2 Dec 2026): each field opens the search at its own step.
+  const openAt = (step: "where" | "when" | "who") => {
+    setDraft((current) => setStep({ ...current, km: radiusKm }, step));
+    setOpen(true);
+  };
   // The search stays with the reader (Kyle, 3 Dec 2026, "as Airbnb does"): when the bar
   // has scrolled out of view a small pill takes its place at the top of the screen, and
   // leaves again when the bar is back. Nothing is shown twice, and nothing moves on scroll.
@@ -250,11 +255,38 @@ export function MobileSearchHome({
       watch?.disconnect();
     };
   }, [follow]);
-  const filled = [whereAnswer(draft), whenAnswer(draft, locale), whoAnswer(draft, locale)].filter(Boolean).join(" · ");
+  // Same order as the website bar: where · child's age · start.
+  const filled = [whereAnswer(draft), whoAnswer(draft, locale), whenAnswer(draft, locale)].filter(Boolean).join(" · ");
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div ref={barRef} className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
         <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
+          {/* Website only (shown by styles.css, ke-website-search): Where · Child's age · Start date. */}
+          <div data-ke="srch3" role="search" aria-label={t("msv2FindNear")} className="hidden">
+            {(
+              [
+                ["where", "srch3Where", whereAnswer(draft) || t("srch3WhereHint")],
+                ["who", "srch3Age", whoAnswer(draft, locale) || t("srch3AgeHint")],
+                ["when", "srch3Start", whenAnswer(draft, locale) || t("srch3StartHint")],
+              ] as const
+            ).map(([step, label, value]) => (
+              <button
+                key={step}
+                type="button"
+                data-ke={`srch3-${step}`}
+                data-search-entry=""
+                {...(step === "where" ? { "data-search-entry": "" } : {})} className="srch3-seg"
+                aria-haspopup="dialog"
+                onClick={() => openAt(step)}
+              >
+                <span className="srch3-label">{t(label)}</span>
+                <span className="srch3-value">{value}</span>
+              </button>
+            ))}
+            <button type="button" data-ke="srch3-go" className="srch3-go" aria-label={t("srch3Search")} onClick={() => openAt("where")}>
+              <Search className="size-5" strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          </div>
           <button
             type="button"
             data-ke="msv2-pill"

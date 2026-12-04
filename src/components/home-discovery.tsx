@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FacilityTypeRails } from "@/components/facility-type-rail-list";
 import type { BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/empty-state";
 import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
 import { ageGroupRows, closestRows, feeProgramRows, infantCareRows, newOnKidEaseRows, offsetSameLead, verifiedCentreRows } from "@/lib/home-rows";
 import { localePath } from "@/lib/locale-path";
+import { mostSavedRows } from "@/lib/most-saved";
+import { getMostSavedIds } from "@/lib/server/most-saved";
 import type { DaycareCard as Card } from "@/lib/types";
 import { uniqueById } from "@/lib/utils";
 import { useCopy } from "@/lib/use-copy";
@@ -60,6 +62,23 @@ export function HomeDiscovery({
   const feeRow = useMemo(() => feeProgramRows(shown), [shown]);
   const toddlerCare = useMemo(() => offsetSameLead(infantCare, ageGroupRows(shown, "toddler")), [infantCare, shown]);
   const preschoolCare = useMemo(() => offsetSameLead(toddlerCare, ageGroupRows(shown, "preschool")), [toddlerCare, shown]);
+  // "Most saved by parents" (Kyle, 3 Dec 2026). Asked for after first paint; the row sits
+  // near the end of the page, below the fold, so it never moves anything a parent sees.
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  useEffect(() => {
+    const place = city?.trim() || "";
+    if (!ready || place.length < 2) return;
+    let live = true;
+    getMostSavedIds({ data: place })
+      .then((ids) => {
+        if (live && Array.isArray(ids)) setSavedIds(ids);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [city, ready]);
+  const mostSaved = useMemo(() => mostSavedRows(shown, savedIds), [shown, savedIds]);
   const inCity = city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : "";
   const seeAll = (query: string) => localePath(`/search?${query}${inCity}`, locale);
   if (!ready && shown.length === 0) return <HomeCardSkeleton />;
@@ -106,6 +125,7 @@ export function HomeDiscovery({
         eagerThumbs={priorityFirst && availableNow.length === 0}
       />
       <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowMostSaved")} items={mostSaved} eagerThumbs={false} visual showFees={false} />
       <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
     </>
   );
