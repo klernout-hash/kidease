@@ -80,15 +80,25 @@ export function useHelpBubblePosition() {
       cancelAnimationFrame(pending);
       pending = requestAnimationFrame(measure);
     };
+    // Perf (INP/TBT): the page adds and removes many elements while it starts up and
+    // on every update. Measuring after each one forced a layout every frame. A bar can
+    // only appear or go with such a change, so wait until the changes settle.
+    let quiet = 0;
+    const afterChanges = () => {
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(schedule, 200);
+    };
     const observer = new ResizeObserver(schedule);
     observer.observe(frame);
     observer.observe(button);
-    const mutations = new MutationObserver(schedule);
+    const mutations = new MutationObserver(afterChanges);
     mutations.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
-    measure();
+    // First measure on the next frame, not inside React's commit (a forced layout).
+    schedule();
     return () => {
+      window.clearTimeout(quiet);
       cancelAnimationFrame(pending);
       observer.disconnect();
       mutations.disconnect();
