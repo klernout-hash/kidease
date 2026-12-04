@@ -161,7 +161,8 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
           align="end"
           sideOffset={10}
           data-ke="account-menu"
-          className="z-[90] w-[260px] rounded-2xl bg-white py-2 font-[system-ui,-apple-system,'Segoe_UI',sans-serif] shadow-[0_8px_28px_rgba(0,0,0,0.16)] outline-none dark:bg-[#1c2538]"
+          style={{ fontFamily: '-apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}
+          className="z-[90] w-[260px] rounded-2xl bg-white py-2 shadow-[0_8px_28px_rgba(0,0,0,0.16)] outline-none dark:bg-[#1c2538]"
         >
           {entries.map((entry) => {
             if (entry.kind === "sep") return <DropdownMenu.Separator key={entry.marker} className="my-2 h-px bg-[#ebebeb] dark:bg-border" />;
