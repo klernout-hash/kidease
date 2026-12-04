@@ -7,16 +7,19 @@
   "prep": [
     {
       "role": "daycare",
-      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
       "steps": [
         {
-          "wait": 4000
+          "wait": 9000
         },
         {
-          "wait": 2500
+          "scroll": "end"
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "wait": 2000
+        },
+        {
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100034.jpg",
           "optional": true
         },
@@ -24,7 +27,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100042.jpg",
           "optional": true
         },
@@ -32,7 +35,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100048.jpg",
           "optional": true
         },
@@ -40,7 +43,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100062.jpg",
           "optional": true
         },
@@ -48,7 +51,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/1001.jpg",
           "optional": true
         },
@@ -56,7 +59,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100123.jpg",
           "optional": true
         },
@@ -64,7 +67,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100131.jpg",
           "optional": true
         },
@@ -72,7 +75,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100141.jpg",
           "optional": true
         },
@@ -80,7 +83,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100144.jpg",
           "optional": true
         },
@@ -88,7 +91,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100170.jpg",
           "optional": true
         },
@@ -96,7 +99,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/100171.jpg",
           "optional": true
         },
@@ -104,7 +107,7 @@
           "wait": 2500
         },
         {
-          "upload": "[data-ke='listing-photo-input']",
+          "upload": "input[type='file'][multiple]",
           "file": "public/photos/wpg/1002.jpg",
           "optional": true
         },
@@ -112,7 +115,7 @@
           "wait": 2500
         },
         {
-          "click": "form:has([data-ke='listing-photo-input']) button[type='submit']",
+          "click": "form:has(input[type='file'][multiple]) button[type='submit']",
           "optional": true
         },
         {
@@ -125,14 +128,20 @@
     {
       "role": "daycare",
       "id": "desk-photos",
-      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
       "widths": [
         390,
         1512
       ],
       "steps": [
         {
-          "wait": 4000
+          "wait": 9000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1500
         },
         {
           "click": "[data-ke='listing-photo-count']",
@@ -147,14 +156,20 @@
     {
       "role": "daycare",
       "id": "desk-photos-fr",
-      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
       "lang": "fr",
       "widths": [
         390
       ],
       "steps": [
         {
-          "wait": 4000
+          "wait": 9000
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1500
         },
         {
           "click": "[data-ke='listing-photo-count']",
