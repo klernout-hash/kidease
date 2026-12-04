@@ -13,10 +13,11 @@
           "wait": 9000
         },
         {
-          "scroll": "end"
+          "click": "#listing-health-photo",
+          "optional": true
         },
         {
-          "wait": 2000
+          "wait": 1500
         },
         {
           "upload": "[data-ke='listing-photo-input']",
@@ -138,17 +139,11 @@
           "wait": 9000
         },
         {
-          "scroll": "end"
-        },
-        {
-          "wait": 1500
-        },
-        {
-          "click": "[data-ke='photo-groups']",
+          "click": "#listing-health-photo",
           "optional": true
         },
         {
-          "wait": 1000
+          "wait": 1500
         }
       ],
       "viewportOnly": true
@@ -166,17 +161,11 @@
           "wait": 9000
         },
         {
-          "scroll": "end"
-        },
-        {
-          "wait": 1500
-        },
-        {
-          "click": "[data-ke='photo-groups']",
+          "click": "#listing-health-photo",
           "optional": true
         },
         {
-          "wait": 1000
+          "wait": 1500
         }
       ],
       "viewportOnly": true
