@@ -187,7 +187,7 @@ test("quality ranking prefers claim verified, fresh vacancy, completeness — in
   assert.match(daycares, /recommended/);
   assert.match(daycares, /query\.live \? found\.rows\.filter\(\(card\) => isClaimVerified\(card\) && !card\.isTest\)/);
   assert.match(daycares, /filterSearchResults\(all/);
-  assert.match(daycares, /withSearchRows\(found, filterSearchResults\(all/);
+  assert.match(daycares, /withSearchRows\(found, uniqueCentres\(filterSearchResults\(all/);
   assert.match(src("src/lib/proximity.ts"), /listingQualityBoost/);
   assert.match(src("src/lib/listing-readiness.ts"), /Incomplete listings stay in the set/);
 });
