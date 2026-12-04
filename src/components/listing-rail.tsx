@@ -17,6 +17,7 @@ export function ListingRail({
   pageSize = 12,
   expandable = false,
   seeAllHref,
+  laptopTitleHref,
   hideTitle = false,
   eagerThumbs = true,
   className,
@@ -38,6 +39,7 @@ export function ListingRail({
   /** Keep later centres out of the row until the listing card at the end is clicked. */
   expandable?: boolean;
   seeAllHref?: string;
+  laptopTitleHref?: string;
   hideTitle?: boolean;
   /** Off on marketing home so hidden app rails do not preload against the LCP hero. */
   eagerThumbs?: boolean;
@@ -140,7 +142,12 @@ export function ListingRail({
                 visual ? "text-lg md:text-xl" : "text-base md:text-[1.05rem]",
               )}
             >
-              {title}
+              {laptopTitleHref || seeAllHref ? (
+                <>
+                  <span className="ke-home-laptop-hide-title">{title}</span>
+                  <a href={laptopTitleHref || seeAllHref} className="ke-home-laptop-only ke-home-row-title">{title}</a>
+                </>
+              ) : title}
             </h2>
           )}
           <div className="flex shrink-0 items-center gap-[8px]">

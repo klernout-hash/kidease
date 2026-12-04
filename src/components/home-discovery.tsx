@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { browseTypeRailItems, FacilityTypeRails } from "@/components/facility-type-rail-list";
 import { BROWSE_DAYCARE_TYPES, BROWSE_RAIL_CAP, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
@@ -19,6 +19,7 @@ export function HomeDiscovery({
   placeLabel,
   /** First photo is the phone LCP when no live rail sits above these cards. */
   priorityFirst = false,
+  laptopClaim,
   liveOnly,
   hasPublic,
   onShowAll,
@@ -31,6 +32,7 @@ export function HomeDiscovery({
   publicFeatured: Card[];
   placeLabel?: string;
   priorityFirst?: boolean;
+  laptopClaim?: ReactNode;
   liveOnly: boolean;
   hasPublic: boolean;
   onShowAll: () => void;
@@ -123,28 +125,48 @@ export function HomeDiscovery({
           secondary={liveOnly && hasPublic ? t("noLiveResultsClaim") : undefined}
           secondaryTo={liveOnly && hasPublic ? "/claim" : undefined}
         />
+        {laptopClaim}
       </div>
     );
   }
+  const leadRows = [
+    { key: "availableNow", title: t("availableNow"), items: availableNow, href: seeAll("openings=1"), eager: priorityFirst },
+    { key: "closest", title: t("homeRowClosest"), items: closest, href: seeAll("sort=distance") },
+    { key: "availableNextMonth", title: t("availableNextMonth"), items: availableNextMonth, href: seeAll("openings=1") },
+    { key: "fee", title: t(feeRow.kind === "ten" ? "homeRowTenDollar" : "homeRowReducedFees"), items: feeRow.rows, href: seeAll("subsidy=1") },
+    { key: "infant", title: t("homeRowInfant"), items: infantCare, href: seeAll("age=infant") },
+    { key: "toddler", title: t("homeRowToddler"), items: toddlerCare, href: seeAll("age=toddler") },
+    { key: "preschool", title: t("homeRowPreschool"), items: preschoolCare, href: seeAll("age=preschool") },
+  ].filter(({ items }) => items.length > 0);
+  const trailingRows = [
+    { key: "verified", title: t("homeRowVerified"), items: verifiedCentres },
+    { key: "mostSaved", title: t("homeRowMostSaved"), items: mostSaved },
+    { key: "new", title: t("homeRowNew"), items: newOnKidEase },
+  ].filter(({ items }) => items.length > 0);
+  const typeKeys = kinds.filter((kind) => plan.typeRows[kind]?.length).map((kind) => `type:${kind}`);
+  const renderedKeys = [...leadRows.map(({ key }) => key), ...typeKeys, ...trailingRows.map(({ key }) => key)];
+  const claimAfter = renderedKeys[1] ?? renderedKeys[0];
+  const claimType = kinds.find((kind) => claimAfter === `type:${kind}`);
   return (
     <>
-      <ListingRail title={t("availableNow")} items={availableNow} eagerThumbs={priorityFirst} visual showFees={false} />
-      <ListingRail title={t("homeRowClosest")} items={closest} seeAllHref={seeAll("sort=distance")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("availableNextMonth")} items={availableNextMonth} eagerThumbs={false} visual showFees={false} />
-      <ListingRail
-        title={t(feeRow.kind === "ten" ? "homeRowTenDollar" : "homeRowReducedFees")}
-        items={feeRow.rows}
-        seeAllHref={seeAll("subsidy=1")}
-        eagerThumbs={false}
-        visual
-        showFees={false}
-      />
-      <ListingRail title={t("homeRowInfant")} items={infantCare} seeAllHref={seeAll("age=infant")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowToddler")} items={toddlerCare} seeAllHref={seeAll("age=toddler")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowPreschool")} items={preschoolCare} seeAllHref={seeAll("age=preschool")} eagerThumbs={false} visual showFees={false} />
+      {leadRows.map(({ key, title, items, href, eager }) => (
+        <Fragment key={key}>
+          <ListingRail
+            title={title}
+            items={items}
+            seeAllHref={key === "availableNow" || key === "availableNextMonth" ? undefined : href}
+            laptopTitleHref={href}
+            eagerThumbs={eager ?? false}
+            visual
+            showFees={false}
+          />
+          {key === claimAfter ? laptopClaim : null}
+        </Fragment>
+      ))}
       <FacilityTypeRails
         items={shown}
         rows={plan.typeRows}
+        afterRail={claimType ? { type: claimType, content: laptopClaim } : undefined}
         visual
         showFees={false}
         skipLiveLooking
@@ -154,9 +176,13 @@ export function HomeDiscovery({
         city={city}
         eagerThumbs={priorityFirst && availableNow.length === 0}
       />
-      <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowMostSaved")} items={mostSaved} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
+      {trailingRows.map(({ key, title, items }) => (
+        <Fragment key={key}>
+          <ListingRail title={title} items={items} eagerThumbs={false} visual showFees={false} />
+          {key === claimAfter ? laptopClaim : null}
+        </Fragment>
+      ))}
+      {claimAfter === undefined ? laptopClaim : null}
     </>
   );
 }

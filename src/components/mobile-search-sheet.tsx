@@ -265,7 +265,7 @@ export function MobileSearchHome({
           <div data-ke="srch3" role="search" aria-label={t("msv2FindNear")} className="hidden">
             {(
               [
-                ["where", "srch3Where", whereAnswer(draft) || t("srch3WhereHint")],
+                ["where", "srch3Where", whereAnswer(draft) || origin?.label?.split(",")[0].trim() || t("srch3WhereHint")],
                 ["who", "srch3Age", whoAnswer(draft, locale) || t("srch3AgeHint")],
                 ["when", "srch3Start", whenAnswer(draft, locale) || t("srch3StartHint")],
               ] as const
@@ -275,7 +275,7 @@ export function MobileSearchHome({
                 type="button"
                 data-ke={`srch3-${step}`}
                 {...(step === "where" ? { "data-search-entry": "" } : {})}
-                className="srch3-seg"
+                className="srch3-seg touch-manipulation"
                 aria-haspopup="dialog"
                 onClick={() => openAt(step)}
               >
@@ -283,7 +283,7 @@ export function MobileSearchHome({
                 <span className="srch3-value">{value}</span>
               </button>
             ))}
-            <button type="button" data-ke="srch3-go" className="srch3-go" aria-label={t("srch3Search")} onClick={() => openAt("where")}>
+            <button type="button" data-ke="srch3-go" className="srch3-go touch-manipulation" aria-label={t("srch3Search")} onClick={() => openAt("where")}>
               <Search className="size-5" strokeWidth={2.6} aria-hidden="true" />
             </button>
           </div>

@@ -32,12 +32,14 @@ export function LocationPrompt({
   role,
   accountPending = false,
   locate,
+  inline = false,
 }: {
   /** The place the server worked out for this request, before the device has spoken. */
   bootSource: PlaceSource | null | undefined;
   bootLabel: string | null | undefined;
   role: "guest" | "parent" | "other";
   accountPending?: boolean;
+  inline?: boolean;
   locate?: (fix: { lat: number; lng: number; accuracyM?: number }) => void;
 }) {
   const { t } = useCopy();
@@ -64,7 +66,7 @@ export function LocationPrompt({
   // Hold the card's space, invisible, so the rows under it do not move when it appears
   // (audit, 3 Dec 2026). It collapses only if the account turns out to have a place.
   const holdSpace = accountPending && shouldShowLocationPrompt({ ...promptInput, accountPending: false });
-  if (!holdSpace && !shouldShowLocationPrompt(promptInput)) {
+  if (!inline && !holdSpace && !shouldShowLocationPrompt(promptInput)) {
     return null;
   }
 
@@ -92,6 +94,17 @@ export function LocationPrompt({
   function notNow() {
     setSnoozedUntil(snoozeLocationPrompt());
     setNow(Date.now());
+  }
+
+  if (inline) {
+    return (
+      <>
+        <button type="button" className="ke-home-place-link" disabled={busy} aria-busy={busy} onClick={() => void locateMe()}>
+          {busy ? t("locating") : t("useLocation")}
+        </button>
+        <span role="status" className={failed ? "order-last basis-full" : "sr-only"}>{failed ? t("placePromptFail") : ""}</span>
+      </>
+    );
   }
 
   return (
@@ -142,10 +155,12 @@ export function LocationPrompt({
 }
 
 /** "Change" beside the city in the headline line: opens the page's own place search. */
-export function ChangePlaceLink() {
+export function ChangePlaceLink({ inline = false }: { inline?: boolean }) {
   const { t } = useCopy();
   return (
-    <button type="button" className="ke-place-change" data-ke="place-change" onClick={() => openPlaceSearch()}>
+    <button type="button" className={inline ? "ke-home-place-link" : "ke-place-change"} data-ke="place-change" onClick={(event) => {
+      openPlaceSearch(inline ? event.currentTarget.closest('[data-ke="home-search-hero"]') : undefined);
+    }}>
       {t("placeChange")}
     </button>
   );
