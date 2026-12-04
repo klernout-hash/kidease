@@ -183,7 +183,13 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
             }
             return (
               <DropdownMenu.Item key={entry.marker} asChild>
-                <Link to={entry.to} search={entry.search} className={cn(itemClass, entry.bold && "font-semibold")} data-nav={entry.marker}>
+                <Link
+                  to={entry.to}
+                  search={entry.search}
+                  className={cn(itemClass, entry.bold && "font-semibold")}
+                  style={entry.bold ? { fontWeight: 600 } : undefined}
+                  data-nav={entry.marker}
+                >
                   {entry.label}
                 </Link>
               </DropdownMenu.Item>

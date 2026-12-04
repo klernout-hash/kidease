@@ -9982,7 +9982,7 @@ html:not([data-resolved-theme="dark"]):has(.ke-profile) {
   --color-muted: #6a6a6a;
   --color-border: #ebebeb;
 }
-.ke-profile {
+html main.ke-profile {
   --kp-navy: #1a3790;
   --kp-line: var(--color-border);
   --kp-card-line: #eeeeee;
@@ -9998,14 +9998,15 @@ html[data-resolved-theme="dark"] .ke-profile {
   --kp-card-line: var(--color-border);
   --kp-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
-/* A short Profile still reaches the tab bar: the column grows and its last item sits at the bottom. */
+/* (html main.ke-profile beats the desk-kit menu-content p and h2 sizes.)
+   A short Profile still reaches the tab bar: the column grows and its last item sits at the bottom. */
 [data-ke="menu-content"]:has(> main.ke-profile) {
   flex-grow: 1;
 }
 main.ke-profile {
   flex-grow: 1;
 }
-.ke-profile .ke-profile-col {
+html main.ke-profile .ke-profile-col {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -10014,10 +10015,10 @@ main.ke-profile {
   margin: 0 auto;
   padding: 0 24px;
 }
-.ke-profile .ke-profile-col > :last-child {
+html main.ke-profile .ke-profile-col > :last-child {
   margin-top: auto;
 }
-.ke-profile .ke-profile-title {
+html main.ke-profile .ke-profile-title {
   margin: 0;
   padding-top: 28px;
   font-family: inherit;
@@ -10026,18 +10027,18 @@ main.ke-profile {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.ke-profile .ke-profile-lead {
+html main.ke-profile .ke-profile-lead {
   margin: 22px 0 0;
   font-size: 22px;
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.ke-profile .ke-profile-sub {
+html main.ke-profile .ke-profile-sub {
   margin: 6px 0 0;
   color: var(--color-muted);
 }
-.ke-profile .ke-profile-btn {
+html main.ke-profile .ke-profile-btn {
   display: flex;
   width: 100%;
   min-height: 52px;
@@ -10051,31 +10052,31 @@ main.ke-profile {
   touch-action: manipulation;
   text-decoration: none;
 }
-.ke-profile .ke-profile-btn-navy {
+html main.ke-profile .ke-profile-btn-navy {
   margin-top: 22px;
   background: var(--kp-navy);
   color: #ffffff;
 }
-.ke-profile .ke-profile-btn-soft {
+html main.ke-profile .ke-profile-btn-soft {
   background: var(--color-bg);
   color: var(--color-fg);
   border: 1px solid var(--color-fg);
 }
-.ke-profile .ke-profile-btn:focus-visible,
-.ke-profile .ke-profile-row:focus-visible,
-.ke-profile .ke-profile-card:focus-visible,
-.ke-profile .ke-profile-switch:focus-visible,
-.ke-profile .ke-profile-subrow:focus-visible,
-.ke-profile a:focus-visible {
+html main.ke-profile .ke-profile-btn:focus-visible,
+html main.ke-profile .ke-profile-row:focus-visible,
+html main.ke-profile .ke-profile-card:focus-visible,
+html main.ke-profile .ke-profile-switch:focus-visible,
+html main.ke-profile .ke-profile-subrow:focus-visible,
+html main.ke-profile a:focus-visible {
   outline: 2px solid var(--kp-navy);
   outline-offset: 2px;
 }
-.ke-profile .ke-profile-fine {
+html main.ke-profile .ke-profile-fine {
   margin: 14px 0 0;
   font-size: 14.5px;
   color: var(--color-muted);
 }
-.ke-profile .ke-profile-fine a {
+html main.ke-profile .ke-profile-fine a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -10084,15 +10085,15 @@ main.ke-profile {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ke-profile .ke-profile-rows {
+html main.ke-profile .ke-profile-rows {
   display: flex;
   flex-direction: column;
 }
-.ke-profile .ke-profile-rows-top {
+html main.ke-profile .ke-profile-rows-top {
   margin-top: 12px;
   border-top: 1px solid var(--kp-line);
 }
-.ke-profile .ke-profile-row {
+html main.ke-profile .ke-profile-row {
   display: flex;
   min-height: 58px;
   align-items: center;
@@ -10105,49 +10106,49 @@ main.ke-profile {
   list-style: none;
   touch-action: manipulation;
 }
-.ke-profile summary.ke-profile-row::-webkit-details-marker {
+html main.ke-profile summary.ke-profile-row::-webkit-details-marker {
   display: none;
 }
-.ke-profile .ke-profile-icon {
+html main.ke-profile .ke-profile-icon {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
   color: var(--color-fg);
 }
-.ke-profile .ke-profile-label {
+html main.ke-profile .ke-profile-label {
   min-width: 0;
   flex: 1;
   overflow-wrap: anywhere;
 }
-.ke-profile .ke-profile-value {
+html main.ke-profile .ke-profile-value {
   flex-shrink: 0;
   color: var(--color-muted);
   font-size: 15px;
 }
-.ke-profile .ke-profile-chevron {
+html main.ke-profile .ke-profile-chevron {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
   color: var(--color-muted);
   transition: transform 150ms ease-out;
 }
-.ke-profile .ke-profile-select select {
+html main.ke-profile .ke-profile-select select {
   border: 0;
   background-color: transparent;
   color: var(--color-muted);
   font-size: 15px;
 }
-.ke-profile .ke-profile-hub[open] > summary .ke-profile-chevron {
+html main.ke-profile .ke-profile-hub[open] > summary .ke-profile-chevron {
   transform: rotate(90deg);
 }
-.ke-profile .ke-profile-hub-body {
+html main.ke-profile .ke-profile-hub-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 12px 0 16px 40px;
   border-bottom: 1px solid var(--kp-line);
 }
-.ke-profile .ke-profile-subrow {
+html main.ke-profile .ke-profile-subrow {
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -10157,17 +10158,17 @@ main.ke-profile {
   font-size: 15.5px;
   text-decoration: none;
 }
-.ke-profile .ke-profile-group {
+html main.ke-profile .ke-profile-group {
   margin-top: 34px;
 }
-.ke-profile .ke-profile-group h2 {
+html main.ke-profile .ke-profile-group h2 {
   margin: 0 0 4px;
   font-family: inherit;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.ke-profile .ke-profile-card {
+html main.ke-profile .ke-profile-card {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -10180,53 +10181,53 @@ main.ke-profile {
   text-decoration: none;
   touch-action: manipulation;
 }
-.ke-profile .ke-profile-me {
+html main.ke-profile .ke-profile-me {
   margin-top: 22px;
 }
-.ke-profile .ke-profile-promo {
+html main.ke-profile .ke-profile-promo {
   margin-top: 16px;
 }
-.ke-profile .ke-profile-avatar {
+html main.ke-profile .ke-profile-avatar {
   width: 64px;
   height: 64px;
   flex-shrink: 0;
   background: #222222;
   color: #ffffff;
 }
-.ke-profile .ke-profile-avatar span {
+html main.ke-profile .ke-profile-avatar span {
   font-size: 26px;
   font-weight: 700;
 }
-.ke-profile .ke-profile-avatar-navy {
+html main.ke-profile .ke-profile-avatar-navy {
   background: var(--kp-navy);
 }
-.ke-profile .ke-profile-me-text {
+html main.ke-profile .ke-profile-me-text {
   display: block;
   min-width: 0;
   flex: 1;
 }
-.ke-profile .ke-profile-me-text strong {
+html main.ke-profile .ke-profile-me-text strong {
   display: block;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.ke-profile .ke-profile-me-text > span {
+html main.ke-profile .ke-profile-me-text > span {
   display: block;
   margin-top: 2px;
   color: var(--color-muted);
   font-size: 15px;
 }
-.ke-profile .ke-profile-promo .ke-profile-me-text strong {
+html main.ke-profile .ke-profile-promo .ke-profile-me-text strong {
   font-size: 17px;
   line-height: 1.25;
 }
-.ke-profile .ke-profile-promo .ke-profile-me-text > span {
+html main.ke-profile .ke-profile-promo .ke-profile-me-text > span {
   margin-top: 3px;
   font-size: 14.5px;
 }
-.ke-profile .ke-profile-art {
+html main.ke-profile .ke-profile-art {
   display: grid;
   width: 64px;
   height: 64px;
@@ -10236,7 +10237,7 @@ main.ke-profile {
   background: #ebf0ff;
   color: var(--kp-navy);
 }
-.ke-profile .ke-profile-switch {
+html main.ke-profile .ke-profile-switch {
   display: flex;
   min-height: 64px;
   align-items: center;
@@ -10249,15 +10250,15 @@ main.ke-profile {
   text-decoration: none;
   touch-action: manipulation;
 }
-.ke-profile .ke-profile-switch .ke-profile-me-text strong {
+html main.ke-profile .ke-profile-switch .ke-profile-me-text strong {
   font-size: 17px;
   color: #ffffff;
 }
-.ke-profile .ke-profile-switch .ke-profile-me-text > span {
+html main.ke-profile .ke-profile-switch .ke-profile-me-text > span {
   color: rgba(255, 255, 255, 0.88);
   font-size: 14px;
 }
-.ke-profile .ke-profile-switch-icon {
+html main.ke-profile .ke-profile-switch-icon {
   display: grid;
   width: 44px;
   height: 44px;
@@ -10266,23 +10267,23 @@ main.ke-profile {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.16);
 }
-.ke-profile [data-ke="menu-summary"] {
+html main.ke-profile [data-ke="menu-summary"] {
   gap: 12px;
   margin-top: 16px;
 }
-.ke-profile [data-ke="menu-summary"] > a {
+html main.ke-profile [data-ke="menu-summary"] > a {
   border-radius: 24px;
   border: 1px solid var(--kp-card-line);
   background: var(--color-surface);
   box-shadow: var(--kp-shadow);
 }
-.ke-profile .ke-profile-out {
+html main.ke-profile .ke-profile-out {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-top: 28px;
 }
-.ke-profile .ke-profile-delete {
+html main.ke-profile .ke-profile-delete {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -10292,7 +10293,7 @@ main.ke-profile {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ke-profile .ke-profile-link {
+html main.ke-profile .ke-profile-link {
   display: inline-flex;
   align-self: flex-start;
   min-height: 44px;
@@ -10304,8 +10305,14 @@ main.ke-profile {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ke-profile [data-ke="first-run-menu"] {
+html main.ke-profile [data-ke="first-run-menu"] {
   margin-top: 12px;
+}
+/* Laptop account button (4 Dec 2026): menu lines and photo side by side, also when the
+   work desk header lays the account controls over its right end. */
+html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][data-menu="account-pill"][href][aria-label] {
+  display: flex !important;
+  pointer-events: auto !important;
 }
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
