@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, startTransition, useEffect, useState, type ReactNode } from "react";
 import { lazyNamed } from "@/lib/lazy-retry";
 import { keepLangParam, type LangSearch } from "@/lib/locale-search";
 import {
@@ -313,17 +313,20 @@ function AfterFirstPaint({ children }: { children: ReactNode }) {
     const start = () => {
       if (open) return;
       open = true;
-      setShow(true);
+      startTransition(() => setShow(true));
     };
+    // Mount them after the tap has painted, as a low-priority update, so the tap
+    // itself stays quick (INP).
+    const afterPaint = () => requestAnimationFrame(() => window.setTimeout(start, 0));
     const opts = { once: true, passive: true } as const;
-    window.addEventListener("pointerdown", start, opts);
-    window.addEventListener("keydown", start, opts);
+    window.addEventListener("pointerdown", afterPaint, opts);
+    window.addEventListener("keydown", afterPaint, opts);
     const idle =
       typeof requestIdleCallback === "function" ? requestIdleCallback(start, { timeout: 4000 }) : undefined;
     const timer = window.setTimeout(start, 4000);
     return () => {
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
+      window.removeEventListener("pointerdown", afterPaint);
+      window.removeEventListener("keydown", afterPaint);
       if (idle !== undefined) cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
