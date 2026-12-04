@@ -22,6 +22,49 @@ const WINNIPEG_CITY_SQL = winnipegHubCityKeys()
 
 export const CATALOG_COUNT_TTL_MS = 60_000;
 
+/**
+ * A listing counts as "has photos" only when the centre uploaded at least one of its own
+ * (same rule as isOwnerUploadedPhoto in listing-photo.ts). Collected street views and
+ * building photos (/photos/buildings/, /photos/wpg/), KidEase pictures (/photos/demo/),
+ * placeholders and logos do not count: since 3 Dec 2026 parents no longer see them.
+ * The photos column is a comma-separated list; a data: image counts by its first part.
+ */
+export const OWNER_UPLOADED_PHOTO_SQL = `exists (
+        select 1 from regexp_split_to_table(photos, ',') as ph(u)
+        where btrim(ph.u) <> ''
+          and btrim(ph.u) !~* 'placeholder'
+          and btrim(ph.u) !~* '-logo'
+          and btrim(ph.u) !~* '/photos/(buildings|wpg|demo)/'
+          and btrim(ph.u) !~* 'photos%2f(buildings|wpg|demo)%2f'
+          and (btrim(ph.u) ~* '^data:image' or btrim(ph.u) ~* '^https?://' or (btrim(ph.u) ~ '^/[^/]' and btrim(ph.u) !~ '[.][.]'))
+      )`;
+
+/** Listings hidden from the public, by reason (listing_suppression, migration 0239). Counts only. */
+export const HIDDEN_LISTING_COUNT_SQL = `
+select
+  case when reason like 'duplicate_of:%' then 'duplicate' else reason end as reason,
+  count(*)::int as n
+from listing_suppression
+where lifted_at is null
+group by 1
+`;
+
+export type HiddenListingCounts = { total: number; byReason: Record<string, number> };
+
+export function hiddenCountsFromRows(rows: readonly Record<string, unknown>[] | null | undefined): HiddenListingCounts | null {
+  if (!rows) return null;
+  const byReason: Record<string, number> = {};
+  let total = 0;
+  for (const row of rows) {
+    const reason = String(row.reason ?? "").trim();
+    const n = Number(row.n);
+    if (!/^[a-z_]{1,40}$/.test(reason) || !Number.isFinite(n) || n < 0) continue;
+    byReason[reason] = (byReason[reason] ?? 0) + n;
+    total += n;
+  }
+  return { total, byReason };
+}
+
 export const CATALOG_COUNT_SQL = `
 select
   count(*) filter (where ${PUBLIC_LISTING_SQL})::int as listings_total,
@@ -36,13 +79,7 @@ select
     where ${PUBLIC_LISTING_SQL}
       and photos is not null
       and length(btrim(photos)) > 2
-      and photos !~* 'placeholder'
-      and photos !~* '-logo'
-      and (
-        photos ~ '/photos/buildings/'
-        or photos ~ '/img/'
-        or photos ~* 'https?://'
-      )
+      and ${OWNER_UPLOADED_PHOTO_SQL}
   )::int as photos_confirmed,
   count(*) filter (
     where ${PUBLIC_LISTING_SQL}
