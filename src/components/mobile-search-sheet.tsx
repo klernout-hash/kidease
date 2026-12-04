@@ -378,6 +378,7 @@ export function MobileSearchResults({
   onMap,
   chips,
   nearYou = false,
+  exploreLook = false,
 }: {
   draft: MobileSearchDraft;
   origin?: { lat: number; lng: number; label?: string | null };
@@ -392,6 +393,12 @@ export function MobileSearchResults({
   chips: { id: string; label: string; on: boolean; onToggle: () => void }[];
   /** A care word ("daycare") with no place: say "near you", not "in daycare". */
   nearYou?: boolean;
+  /**
+   * The Explore look (3 Dec 2026): the category chips with their pictures sit under the
+   * search pill, the quick filters move into the Filters sheet, and the Map control is the
+   * page's floating pill. When this is on, the old quick-chip row and Map button are not drawn.
+   */
+  exploreLook?: boolean;
 }) {
   const { t, locale } = useCopy();
   const [open, setOpen] = useState(false);
@@ -418,18 +425,41 @@ export function MobileSearchResults({
           data-ke="msv2-summary"
           data-search-entry=""
           data-tour="search-where"
-          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border"
+          className={cn(
+            "min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border",
+            exploreLook && "flex items-center gap-3",
+          )}
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             setOpen(true);
           }}
         >
+          {exploreLook ? <Search className="ke-search-pill-icon size-[18px] shrink-0" strokeWidth={2.4} aria-hidden /> : null}
+          <span className={exploreLook ? "block min-w-0 flex-1" : "contents"}>
           <span className="block truncate text-base font-semibold text-fg">{headline}</span>
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
+          </span>
         </button>
+        {exploreLook ? (
+          <button
+            type="button"
+            data-ke="msv2-filters"
+            className="ke-search-filters-round relative grid size-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full bg-surface text-fg ring-1 ring-border"
+            aria-label={filterCount ? `${t("filters")} · ${filterCount}` : t("filters")}
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={onFilters}
+          >
+            <SlidersHorizontal className="size-5" aria-hidden />
+            {filterCount ? (
+              <span className="ke-search-filters-count" aria-hidden="true">{filterCount}</span>
+            ) : null}
+          </button>
+        ) : null}
       </div>
       {/* From 768px the wide filter row below owns the chips, Filters and Map, and the
           page heading owns the count, so this row and count show only on a phone. */}
+      {exploreLook ? null : (
       <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
         <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
           {chips.map((chip) => (
@@ -473,6 +503,7 @@ export function MobileSearchResults({
           </button>
         ) : null}
       </div>
+      )}
       {countLabel ? (
         <p className="px-1 pt-1 text-base text-muted md:hidden" data-ke="msv2-count">
           {countLabel}

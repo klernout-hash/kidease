@@ -3057,6 +3057,9 @@
   "guestView": "访客视图",
   "guestViewBanner": "您正在以未登录访客的身份查看本站。",
   "guestViewExit": "返回管理",
+  "guestViewAsParent": "以家长身份查看 KidEase",
+  "guestViewBannerDaycare": "你正在以家长的角度查看 KidEase。",
+  "guestViewExitDaycare": "返回我的托儿所",
   "switchToAdmin": "切换到管理",
   "listYourDaycare": "登记您的托儿所",
   "postDaycareJob": "发布托儿所职位",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "夏季项目（持牌）",
   "catFilterLegend": "执照与项目",
   "catFilterHint": "仅显示执照名单或已验证中心提供的信息。",
-  "catChipsHeading": "执照与项目"
+  "catChipsHeading": "执照与项目",
+  "homeRowClosest": "离你最近",
+  "homeRowTenDollar": "你附近每天 CA$10",
+  "homeRowReducedFees": "你附近减费",
+  "homeRowToddler": "幼儿照护",
+  "homeRowPreschool": "学前照护"
 }

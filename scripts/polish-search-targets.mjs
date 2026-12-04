@@ -52,11 +52,12 @@ try {
       });
       const targets = await page.evaluate(() => {
         const selectors = {
-          needCareFast: 'a.mt-1[href*="need-care-fast"]',
           changeLocation: 'a.inline-flex.shrink-0.max-w-full.text-left[href*="change"]',
           searchPill: '[data-search-entry]',
           searchSubmit: '[data-ke="msv2-search"]',
-          filters: '[data-ke="explore-filters-toggle"]',
+          // Explore look (3 Dec 2026): Filters is a round button on phones and a pill on the
+          // website; Need care fast lives inside the Filters sheet.
+          filters: '[data-ke="explore-filters-toggle"], [data-ke="msv2-filters"]',
           map: '[data-ke="explore-map-toggle"]',
         };
         const result = [];
@@ -83,7 +84,7 @@ try {
         width,
         readiness,
         targets,
-        complete: targets.length === 7 && readiness.ready && readiness.healthy && targets.every((target) => target.passes44),
+        complete: targets.length === 6 && readiness.ready && readiness.healthy && targets.every((target) => target.passes44),
       });
     }
     await context.close();

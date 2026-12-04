@@ -3057,6 +3057,9 @@
   "guestView": "View ng bisita",
   "guestViewBanner": "Tinitingnan mo ang site bilang bisitang hindi naka-sign in.",
   "guestViewExit": "Bumalik sa Admin",
+  "guestViewAsParent": "Tingnan ang KidEase bilang magulang",
+  "guestViewBannerDaycare": "Nakikita mo ang KidEase gaya ng nakikita ng magulang.",
+  "guestViewExitDaycare": "Bumalik sa aking daycare",
   "switchToAdmin": "Lumipat sa admin",
   "listYourDaycare": "Ilagay ang daycare mo",
   "postDaycareJob": "Mag-post ng trabaho sa daycare",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "Summer program (may lisensya)",
   "catFilterLegend": "Lisensya at mga programa",
   "catFilterHint": "Mga datos lang mula sa listahan ng lisensya o sa beripikadong centre.",
-  "catChipsHeading": "Lisensya at mga programa"
+  "catChipsHeading": "Lisensya at mga programa",
+  "homeRowClosest": "Pinakamalapit sa iyo",
+  "homeRowTenDollar": "CA$10 kada araw malapit sa iyo",
+  "homeRowReducedFees": "Mas mababang bayad malapit sa iyo",
+  "homeRowToddler": "Pag-aalaga sa toddler",
+  "homeRowPreschool": "Pag-aalaga bago mag-aral"
 }

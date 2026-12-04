@@ -126,16 +126,16 @@ export async function loadNeedCareFastPage(
         const rawLng = Number(row.lng);
         if (!Number.isFinite(rawLat) || !Number.isFinite(rawLng)) return [];
         if (!row.slug || !row.name) return [];
-        const pin = pointOn
-          ? listingDistancePoint({
-              id: String(row.id),
-              lat: rawLat,
-              lng: rawLng,
-              facilityType: row.facility_type,
-              amenities: row.amenities,
-              showPublicAddress: row.show_public_address === true,
-            })
-          : { lat: rawLat, lng: rawLng, coarse: false };
+        // Always measure a protected home from its approximate point, flag or not:
+        // a distance to the real door lets repeated searches walk back to it.
+        const pin = listingDistancePoint({
+          id: String(row.id),
+          lat: rawLat,
+          lng: rawLng,
+          facilityType: row.facility_type,
+          amenities: row.amenities,
+          showPublicAddress: row.show_public_address === true,
+        });
         const distanceKm = haversineKm(origin, { lat: pin.lat, lng: pin.lng });
         if (street && !withinStreetRadius(distanceKm)) return [];
         return [{

@@ -22,7 +22,7 @@ import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath, signOutTarget } from "@/lib/sign-out-target";
 import { useSessionDesks } from "@/components/desk-switcher";
 import { useRoleChrome } from "@/components/role-chrome";
-import { clearGuestViewCookie } from "@/lib/guest-view";
+import { clearGuestViewCookie, guestViewExitPath } from "@/lib/guest-view";
 import { accountSearch, canSeeAdminDesk } from "@/lib/desks";
 import { NATIVE_ADMIN_NOTE_PATH } from "@/lib/native-admin";
 import { useNativeHidesAdmin } from "@/lib/use-native-shell";
@@ -239,11 +239,18 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         </div>
         )}
       </header>
-      {viewingGuest ? (
+      {viewingGuest && chrome.guestViewKind === "daycare" ? (
+        <div data-ke="daycare-guest-view-banner" className="ke-guest-view-banner" role="region" aria-label={t("guestViewAsParent")}>
+          <p>{t("guestViewBannerDaycare")}</p>
+          <a href={guestViewExitPath("daycare", locale)} data-ke="daycare-guest-view-exit" onClick={() => clearGuestViewCookie()}>
+            {t("guestViewExitDaycare")}
+          </a>
+        </div>
+      ) : viewingGuest ? (
         <div data-ke="admin-guest-view-banner" className="border-b border-border bg-surface px-4 py-3">
           <p className="text-sm text-fg">{t("guestViewBanner")}</p>
           <a
-            href={hideAdmin ? NATIVE_ADMIN_NOTE_PATH : "/admin"}
+            href={hideAdmin ? NATIVE_ADMIN_NOTE_PATH : guestViewExitPath("operator", locale)}
             className="mt-2 inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-fg"
             onClick={() => clearGuestViewCookie()}
           >
