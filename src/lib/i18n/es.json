@@ -3824,5 +3824,10 @@
   "catTagSeasonal": "Programa de verano (con licencia)",
   "catFilterLegend": "Licencia y programas",
   "catFilterHint": "Solo datos de la lista de licencias o de un centro verificado.",
-  "catChipsHeading": "Licencia y programas"
+  "catChipsHeading": "Licencia y programas",
+  "homeRowClosest": "Los más cercanos",
+  "homeRowTenDollar": "10 CA$ al día cerca de ti",
+  "homeRowReducedFees": "Tarifas reducidas cerca de ti",
+  "homeRowToddler": "Cuidado de niños pequeños",
+  "homeRowPreschool": "Cuidado preescolar"
 }

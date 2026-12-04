@@ -149,6 +149,29 @@ export function approximateHomePoint(
   };
 }
 
+/**
+ * The point search measures a listing from. A home daycare whose street is not public is
+ * measured from the same approximate point its map pin shows, so distances and the radius
+ * filter cannot be used to walk back to the door by searching from several places.
+ * Everyone else is measured from the point as stored.
+ */
+export function homeSearchPoint(
+  row: HomeSignals & { id?: string | null; lat?: number | null; lng?: number | null },
+): { lat: number; lng: number; approximate: boolean } {
+  const lat = Number(row.lat);
+  const lng = Number(row.lng);
+  const id = String(row.id || "");
+  const protectedHome = (isHomeDaycare(row) || row.protectedHome === true) && !homeAddressIsPublic(row);
+  if (!protectedHome || !id || !Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+    return { lat, lng, approximate: false };
+  }
+  const approx = approximateHomePoint(id, lat, lng);
+  return { lat: approx.lat, lng: approx.lng, approximate: true };
+}
+
+/** A protected home's search point is at most 600 m from its door; widen candidate queries by this. */
+export const HOME_SEARCH_WIDEN_KM = 1;
+
 export function circleBounds(lat: number, lng: number, radiusM: number) {
   const dLat = radiusM / 111_320;
   const cos = Math.cos((lat * Math.PI) / 180);

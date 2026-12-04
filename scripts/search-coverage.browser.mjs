@@ -163,7 +163,7 @@ try {
     const liveLink = page.locator('[data-ke="live-on-kidease"]:visible').first();
     if (await liveLink.count()) await liveLink.click();
     else {
-      await page.locator('[data-ke="msv2-filters"]:visible').click();
+      await page.locator('[data-ke="msv2-filters"]:visible, [data-ke="explore-filters-toggle"]:visible').first().click();
       await page.locator('#search-filters').getByRole("button", { name: "Claim verified", exact: true }).click();
     }
     await page.waitForURL((url) => url.searchParams.has("live"));

@@ -71,7 +71,9 @@ test("KB-55: Ask the centre copy in English and Canadian French; no fee pills on
   const home = src("src/components/home-discovery.tsx");
   // Every row on the home page hides fee pills, however many rows there are.
   const homeRows = (home.match(/<(ListingRail|FacilityTypeRails)\b/g) || []).length;
-  assert.equal(homeRows, 6);
+  // Ten since the extra rows (3 Dec 2026): open spots, closest, next month, fee program, infant,
+  // toddler, preschool, the care-type rows, verified, new.
+  assert.equal(homeRows, 10);
   assert.equal((home.match(/showFees=\{false\}/g) || []).length, homeRows);
   assert.match(src("src/routes/daycare.$slug.tsx"), /feeAskCentre/);
 });
