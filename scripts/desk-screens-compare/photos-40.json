@@ -1,0 +1,197 @@
+{
+  "$comment": "BEFORE (main) / AFTER for 40 photos per daycare: the daycare adds 12 photos one by one in the Listings desk photo manager (each saves on its own). AFTER: the photo manager reads 12 of 40 with cover, move and delete on each photo; the public listing shows 1 / 12 on phones and five photos plus 'Show all 12 photos' on the website. BEFORE stops at 10.",
+  "name": "photos-40",
+  "themes": [
+    "light"
+  ],
+  "prep": [
+    {
+      "role": "daycare",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "steps": [
+        {
+          "wait": 9000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100034.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100042.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100048.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100062.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/1001.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100123.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100131.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100141.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100144.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100170.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/100171.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "upload": "[data-ke='space-photo-input']",
+          "file": "public/photos/wpg/1002.jpg",
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "wait": 4000
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "role": "daycare",
+      "id": "desk-photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 9000
+        },
+        {
+          "click": "[data-ke='listing-spaces'] h2, [data-ke='listing-spaces'] h3",
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "daycare",
+      "id": "desk-photos-fr",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "fr",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 9000
+        },
+        {
+          "click": "[data-ke='listing-spaces'] h2, [data-ke='listing-spaces'] h3",
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "guest",
+      "id": "listing-many-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "listing-all-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-ke='listing-gallery'] button:has-text('Show all')",
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    }
+  ]
+}

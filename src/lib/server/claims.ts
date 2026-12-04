@@ -23,7 +23,7 @@ import {
   applyStorefrontPhoto,
   listingPhotosChanged,
   managedListingPhotos,
-  MAX_LISTING_PHOTOS,
+  screenManagedPhotos,
 } from "@/lib/listing-photo";
 import { claimListingScore } from "@/lib/claim-search";
 import { isHomeDaycare, postalFsa, publicHomeCity } from "@/lib/home-address-privacy";
@@ -806,7 +806,7 @@ export const updateListing = createServerFn({ method: "POST" })
     let photos = current[0]?.photos ?? "";
     if (Array.isArray(data.managedPhotos)) {
       const polished: string[] = [];
-      for (const src of data.managedPhotos.slice(0, MAX_LISTING_PHOTOS)) {
+      for (const src of screenManagedPhotos(data.daycareId, data.managedPhotos)) {
         const next = await prepareListingUploadPhoto(src);
         if (next) polished.push(next);
       }
@@ -914,6 +914,13 @@ export const updateListing = createServerFn({ method: "POST" })
     });
     if (!wrote[0]) throw new Error(LISTING_NOT_FOUND);
     if (photosChanged) {
+      const { deleteUnusedCentrePhotos } = await import("@/lib/server/listing-photo-store");
+      await deleteUnusedCentrePhotos(
+        sql,
+        data.daycareId,
+        previousPhotos.split(","),
+        photos.split(","),
+      ).catch(() => 0);
       const { pruneListingSpacePhotos } = await import("@/lib/listing-spaces-store");
       await pruneListingSpacePhotos(sql, data.daycareId, managedListingPhotos(photos)).catch(
         () => undefined,
