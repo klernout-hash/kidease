@@ -18,7 +18,7 @@ import {
 } from "@/lib/listing-spaces";
 import { DaycareFacilitiesPicker } from "@/components/daycare-facilities-picker";
 import { facilityById } from "@/lib/daycare-facilities";
-import { MAX_LISTING_PHOTOS } from "@/lib/listing-photo";
+import { MAX_INLINE_LISTING_PHOTOS as MAX_LISTING_PHOTOS } from "@/lib/listing-photo";
 import { LISTING_PHOTO_ACCEPT, downgradeListingPhotoFile, listingPhotoByteBudget } from "@/lib/listing-photo-downgrade";
 import { useCopy } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";

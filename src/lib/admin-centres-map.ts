@@ -1,3 +1,5 @@
+      p.startsWith("/photos/buildings/") ||
+      p.startsWith("/photos/centres/") ||
 /**
  * Admin centre list mapping — no Start/DB so tests can lock Joan onto Waiting.
  */

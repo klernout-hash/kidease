@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { decodeWindowsBmp } from "../src/lib/bmp-decode.ts";
 import { tx } from "../src/lib/copy.ts";
 import {
+  MAX_INLINE_LISTING_PHOTOS,
   MAX_LISTING_PHOTOS,
   acceptManagedPhoto,
   applyManagedListingPhotos,
@@ -105,11 +106,11 @@ function bmp24(width, height) {
   return buf;
 }
 
-test("listing photos cap at 10 including the cover, with reorder delete and cover", () => {
-  assert.equal(MAX_LISTING_PHOTOS, 10);
-  assert.equal(listingPhotoRoom(3), 7);
-  assert.equal(listingPhotoRoom(10), 0);
-  assert.equal(listingPhotoRoom(0), 10);
+test("listing photos cap at 40 including the cover, with reorder delete and cover", () => {
+  assert.equal(MAX_LISTING_PHOTOS, 40);
+  assert.equal(listingPhotoRoom(3), 37);
+  assert.equal(listingPhotoRoom(40), 0);
+  assert.equal(listingPhotoRoom(0), 40);
   const cover = "/photos/buildings/mb-1.jpg";
   const play = "data:image/webp;base64,cGxheQ==";
   const yard = "data:image/jpeg;base64,eWFyZA==";
@@ -119,7 +120,7 @@ test("listing photos cap at 10 including the cover, with reorder delete and cove
   const reordered = applyManagedListingPhotos(current, [yard, cover]);
   assert.equal(reordered, `${yard},${cover},${logo}`);
   assert.equal(applyManagedListingPhotos(current, []), logo);
-  const tooMany = Array.from({ length: 12 }, (_, i) => `data:image/jpeg;base64,e${i}==`);
+  const tooMany = Array.from({ length: 42 }, (_, i) => `/photos/centres/c1/${String(i).padStart(64, "a")}.webp`);
   const capped = classifyListingPhotos(applyManagedListingPhotos(current, tooMany));
   assert.equal(capped.storefront, tooMany[0]);
   assert.equal(1 + capped.interiors.length, MAX_LISTING_PHOTOS);
@@ -251,9 +252,11 @@ test("EXIF orientation is applied, GPS is not copied, and large phone JPEGs are 
   );
   assert.equal(encoded, false);
   assert.equal(listingPhotoByteBudget(1), LISTING_PHOTO_TARGET_BYTES);
+  // Only photos still kept inside the listing share one request; stored photos go one by one.
   const fullDesk = listingPhotoByteBudget(MAX_LISTING_PHOTOS);
+  assert.equal(fullDesk, listingPhotoByteBudget(MAX_INLINE_LISTING_PHOTOS));
   assert.ok(fullDesk < LISTING_PHOTO_TARGET_BYTES);
-  assert.ok((fullDesk * MAX_LISTING_PHOTOS * 4) / 3 < 3_800_000);
+  assert.ok((fullDesk * MAX_INLINE_LISTING_PHOTOS * 4) / 3 < 3_800_000);
 });
 
 test("server polish converts every popular photo type to JPEG and strips EXIF", async () => {
