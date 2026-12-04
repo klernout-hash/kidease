@@ -143,10 +143,10 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskWorkHeader />
           <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
             <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
           </div>
+          <DeskWorkHeader />
         </header>
         <div className={cn("ke-page ke-desk-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
           {children}
@@ -160,11 +160,12 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          {/* Same top row as every other desk page: switcher, search and bell on work desks. */}
-          <DeskWorkHeader />
+          {/* Same top row as every other desk page: switcher, search and bell on work desks.
+              The logo row comes first, so on the website it is the header's top line. */}
           <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
             <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
           </div>
+          <DeskWorkHeader />
         </header>
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("ke-desk-page min-w-0", pageClassName)} data-ke="page">
@@ -183,13 +184,19 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <header className={HEADER_BAR}>
         {deskShell === "desk" ? (
           <>
-            <DeskWorkHeader />
             <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
               <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
             </div>
+            <DeskWorkHeader />
           </>
         ) : (
-        <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
+        <>
+        {/* The website (a laptop with a mouse) draws the same header here as on every other
+            page (styles.css ke-one-header). Phones and tablets keep the row below. */}
+        <div data-ke="website-header-row" className="hidden">
+          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+        </div>
+        <div data-ke="site-header-row" className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>
             {menuLeaf ? <MenuLeafBack /> : null}
             <Link to={homeTo} className="relative z-20 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
@@ -255,6 +262,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
             </div>
           </div>
         </div>
+        </>
         )}
       </header>
       {viewingGuest && chrome.guestViewKind === "daycare" ? (

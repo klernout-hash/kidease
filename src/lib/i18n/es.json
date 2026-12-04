@@ -3257,6 +3257,7 @@
   "accountMenuClaim": "Reclama tu guardería",
   "accountMenuLabel": "Menú de la cuenta",
   "accountMenuLanguage": "Idioma: {name}",
+  "accountMenuUnread": "Menú de la cuenta. Tienes algo nuevo.",
   "profileEdit": "Editar",
   "profileYears": "Años en KidEase",
   "profileRating": "Calificación",

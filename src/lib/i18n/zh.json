@@ -3257,6 +3257,7 @@
   "accountMenuClaim": "认领您的托儿所",
   "accountMenuLabel": "账户菜单",
   "accountMenuLanguage": "语言：{name}",
+  "accountMenuUnread": "账户菜单。你有新消息。",
   "profileEdit": "编辑",
   "profileYears": "在 KidEase 的年数",
   "profileRating": "评分",

@@ -250,13 +250,20 @@
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
       margin-bottom: 12px !important;
     }
-    /* A visitor who is not signed in gets Airbnb's header: the logo on the left, For
-       daycares, Sign in and the menu on the right, and no row of links (Kyle, 3 Dec 2026).
-       Signed-in accounts keep their links. The same wins while a text field has focus. */
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"][data-bar="guest"],
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"][data-bar="guest"].ke-app-only {
+    /* One header on every page for every account (Kyle, 4 Dec 2026): no tab links in the
+       header for a visitor, a parent, centre staff, admin or government; their links live in
+       the menu pill. A daycare keeps exactly four centred tabs: Today, Calendar, Listings and
+       Messages (data-header-tab, from websiteHeaderTabs). Its Menu tab is the pill. The same
+       wins while a text field has focus. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"]:not([data-website-tabs]),
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"]:not([data-website-tabs]).ke-app-only,
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="app-tab"]:not([data-header-tab]) {
       display: none !important;
       pointer-events: none !important;
+    }
+    /* The daycare's unread messages count sits on its Messages tab on the website only. */
+    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="tab-web-badge"] {
+      display: inline-flex !important;
     }
     /* The website footer is back on the public pages (ke-website-bottom, further down).
        It sits in this layer so it wins over the rule that hides the footer in the app. */
@@ -10314,6 +10321,60 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   display: flex !important;
   pointer-events: auto !important;
 }
+/* ke-one-header:start
+   One header on every page of the website (a laptop or desktop with a mouse, 1024px and
+   wider), for every account (Kyle, 4 Dec 2026): the logo on the left, a daycare's four tabs
+   in the middle, then For daycares (visitors), the bell (signed in) and the menu pill on the
+   right. Work desks (daycare, staff, admin, government) used to lay the logo row over the
+   end of their switcher row; on the website the logo row is the header's top line and the
+   centre switcher and desk search sit under it, without a second bell. Public pages that are
+   not desks draw the same row instead of their own. Phones and tablets are unchanged. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="website-header-row"] {
+    display: block !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="site-header-row"] {
+    display: none !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    width: auto !important;
+    height: auto !important;
+    pointer-events: auto !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] > div {
+    min-height: 72px !important;
+    gap: 0.5rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] a[data-ke="header-logo"] {
+    display: inline-flex !important;
+    pointer-events: auto !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] a[data-ke="notification-bell"] {
+    display: grid !important;
+    pointer-events: auto !important;
+  }
+  /* The switcher and desk search stay reachable under the header line; the bell is above. */
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-work-header"] {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0.5rem !important;
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-work-header"] [data-ke="notification-bell"] {
+    display: none !important;
+  }
+}
+/* ke-one-header:end */
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar
@@ -10499,6 +10560,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     padding: 0 10px;
   }
 }
+
 
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets
@@ -10963,3 +11025,4 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
 }
+

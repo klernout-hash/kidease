@@ -33,9 +33,10 @@ test("every desk header carries the Menu button, top right, at every width", () 
   assert.doesNotMatch(header, /hidden[^"]*"[^>]*DeskMenuButton/);
   const shell = read("src/components/shell.tsx");
   // Desk shell (guest, parent, staff, daycare, admin, government): the header chrome is always rendered.
-  assert.match(shell, /<DeskWorkHeader \/>\s*<div data-ke="desk-guest-header"[^>]*>\s*<DeskHeaderChrome/);
-  // /menu and /verify-2fa headers use the same chrome.
-  assert.equal((shell.match(/<DeskHeaderChrome /g) || []).length, 3);
+  // The logo row comes first so it is the website header's top line (Kyle, 4 Dec 2026).
+  assert.match(shell, /<div data-ke="desk-guest-header"[^>]*>\s*<DeskHeaderChrome[^>]*\/>\s*<\/div>\s*<DeskWorkHeader \/>/);
+  // /menu and /verify-2fa headers use the same chrome, and so do public pages on the website.
+  assert.equal((shell.match(/<DeskHeaderChrome /g) || []).length, 4);
   assert.match(read("src/components/shell-lite.tsx"), /<DeskHeaderChrome /);
   assert.match(read("src/components/gov/gov-frame.tsx"), /<Shell>/);
   // Work desks keep the Menu button visible next to the account photo, and reserve its width.

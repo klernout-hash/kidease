@@ -3784,6 +3784,7 @@ export const fr = {
     accountMenuClaim: "Réclamer votre garderie",
     accountMenuLabel: "Menu du compte",
     accountMenuLanguage: "Langue : {name}",
+    accountMenuUnread: "Menu du compte. Vous avez du nouveau.",
     profileEdit: "Modifier",
     profileYears: "Années sur KidEase",
     profileRating: "Note",

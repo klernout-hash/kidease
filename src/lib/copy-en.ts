@@ -3769,6 +3769,7 @@ export const en = {
     accountMenuClaim: "Claim your daycare",
     accountMenuLabel: "Account menu",
     accountMenuLanguage: "Language: {name}",
+    accountMenuUnread: "Account menu. You have something new.",
     profileEdit: "Edit",
     profileYears: "Years on KidEase",
     profileRating: "Rating",
