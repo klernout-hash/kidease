@@ -72,6 +72,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   // button) and mounts on first open, so nothing extra runs while a page is
   // loading or during its first tap.
   const [drawerWanted, setDrawerWanted] = useState(false);
+  // Keep the drawer mounted after its first open so closing can animate.
+  if (open && !drawerWanted) setDrawerWanted(true);
   const prefetchDrawer = useCallback(() => {
     void loadNavDrawer().catch(() => undefined);
   }, []);
@@ -240,7 +242,6 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                   if (`${deskShell}` === "desk") return;
                   e.preventDefault();
                   e.stopPropagation();
-                  setDrawerWanted(true);
                   setOpen(true);
                 }}
               >
