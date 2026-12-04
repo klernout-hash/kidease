@@ -1,5 +1,3 @@
-      p.startsWith("/photos/buildings/") ||
-      p.startsWith("/photos/centres/") ||
 /**
  * Admin centre list mapping — no Start/DB so tests can lock Joan onto Waiting.
  */
@@ -112,6 +110,7 @@ function firstReviewPhoto(photos?: string | null, licensePhoto?: string | null) 
     (p) =>
       p.startsWith("data:image") ||
       p.startsWith("/photos/buildings/") ||
+      p.startsWith("/photos/centres/") ||
       p.startsWith("/img/") ||
       /^https?:\/\//i.test(p) ||
       (p.startsWith("/") && !p.startsWith("/photos/") && !p.includes("placeholder") && !p.includes("-logo")),

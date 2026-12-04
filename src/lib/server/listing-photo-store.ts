@@ -84,9 +84,9 @@ export async function deleteUnusedCentrePhotos(
     const key = centrePhotoR2Key(src);
     if (!key) continue;
     // Never remove a photo that any listing still points to.
-    const still = (await sql`
-      select 1 from daycares where position(${src} in coalesce(photos, '')) > 0 limit 1
-    `) as unknown[];
+    const still = await sql<{ one: number }>`
+      select 1 as one from daycares where position(${src} in coalesce(photos, '')) > 0 limit 1
+    `;
     if (still.length) continue;
     try {
       await deleteListingPhotoObject(key);
