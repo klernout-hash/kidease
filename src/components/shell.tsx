@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -16,7 +16,13 @@ import { restoreMyAccount } from "@/lib/server/family";
 import { StaffInviteBanner } from "@/components/staff-invite-banner";
 import { MenuLeafBack } from "@/components/menu-leaf-back";
 import { isMenuLeafPath } from "@/lib/menu-leaf";
-import { NavDrawer } from "@/components/nav-drawer";
+import { lazyNamed } from "@/lib/lazy-retry";
+
+// Perf (start-up script work): the drawer renders nothing until it opens, so its code
+// (every menu of every desk) loads after the page is up instead of with it. It is
+// fetched when the browser is idle, or at the first tap on the menu button.
+const loadNavDrawer = () => import("@/components/nav-drawer");
+const NavDrawer = lazyNamed(loadNavDrawer, "NavDrawer");
 import { applyDocumentLocale } from "@/lib/languages";
 import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath, signOutTarget } from "@/lib/sign-out-target";
@@ -62,6 +68,15 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   const headerSignedIn = (Boolean(headerUser) || chrome.signedIn) && !locallyOut && !viewingGuest;
   const headerKnown = !chrome.pending || Boolean(headerUser);
   const [open, setOpen] = useState(false);
+  // The drawer's code loads on intent (hover, focus, touch on the menu
+  // button) and mounts on first open, so nothing extra runs while a page is
+  // loading or during its first tap.
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  // Keep the drawer mounted after its first open so closing can animate.
+  if (open && !drawerWanted) setDrawerWanted(true);
+  const prefetchDrawer = useCallback(() => {
+    void loadNavDrawer().catch(() => undefined);
+  }, []);
   const frameRef = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -218,6 +233,9 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 aria-label={t("menu")}
                 aria-expanded={open}
                 aria-controls="ke-nav-drawer"
+                onPointerEnter={prefetchDrawer}
+                onFocus={prefetchDrawer}
+                onTouchStart={prefetchDrawer}
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   // Marketing pages open the drawer. A desk follows the link into /menu.
@@ -280,6 +298,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <StaffInviteBanner />
       <FacebookRoleBoot />
       <FacebookEmailPrompt />
+      {drawerWanted || open ? (
+      <Suspense fallback={null}>
       <NavDrawer
         open={open}
         onClose={close}
@@ -298,6 +318,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         headerExtra={null}
         navExtra={null}
       />
+      </Suspense>
+      ) : null}
       <div data-ke="shell-content" className={cn("flex min-h-0 min-w-0 flex-col", !compact && "flex-1", !hideTabs && !compact && APP_TAB_PAD)}>
         <ApplyPendingShortlist />
         <ApplyReferral />

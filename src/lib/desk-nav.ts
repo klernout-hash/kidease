@@ -97,7 +97,7 @@ export const DESK_NAV: Record<DeskId, DeskItem[]> = {
     { id: "calendar", label: "Calendar", hint: "Open spots by day", labelKey: "navCalendar", hintKey: "deskNavCalendarHint", href: "/provider", search: { desk: "calendar" } },
     { id: "listings", label: "Listings", hint: "Spots, photos, fees", labelKey: "deskNavListings", hintKey: "deskNavListingsHint", href: "/provider", search: { desk: "listings" } },
     { id: "insights", label: "Insights", hint: "Views, tours, and spots", labelKey: "deskNavInsights", hintKey: "deskNavInsightsHint", href: "/provider", search: { desk: "insights" } },
-    { id: "top-rated", label: "Top Rated", hint: "KidEase mark, not a government rating", labelKey: "deskNavTopRated", hintKey: "deskNavTopRatedHint", href: "/provider", search: { desk: "top-rated" } },
+    { id: "top-rated", label: "Badges", hint: "Your tier, progress, and what is missing", labelKey: "badgesNav", hintKey: "deskNavBadgesHint", href: "/provider", search: { desk: "top-rated" } },
     { id: "requests", label: "Requests", hint: "Tours, waitlist, and spots", labelKey: "navRequestsShort", hintKey: "deskNavRequestsHint", href: "/provider", search: { desk: "requests" } },
     { id: "leads", label: "Families", hint: "Which step each family is on", labelKey: "leadTrackerNav", hintKey: "leadTrackerNavHint", href: "/provider/leads" },
     { id: "employees", label: "Employees", hint: "Add an employee", labelKey: "employeesTitle", hintKey: "deskNavEmployeesHint", href: "/provider", search: { desk: "employees" } },
@@ -400,6 +400,7 @@ const OWNER_ONLY_NAV = new Set([
   "claim",
   "employees",
   "post-job",
+  "top-rated",
   "pay",
   "books",
 ]);
@@ -448,7 +449,6 @@ export function visibleDeskNav(desk: DeskId, opts?: DeskNavOpts): DeskItem[] {
     if (item.id === "insights") return opts?.providerInsights === true;
     if (item.id === "leads") return opts?.leadTracker === true;
     if (item.id === "support-inbox") return opts?.liveSupport === true;
-    if (item.id === "top-rated") return opts?.topRated === true;
     if (item.id === "promote" || item.id === "subscription") return false;
     if (item.id === "upgrade") return opts?.subscriptionsEnabled === true;
     if (opts?.centreGrants && !navGrantAllows(opts.centreGrants, item.id)) return false;

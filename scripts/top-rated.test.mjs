@@ -37,7 +37,8 @@ test("FEATURE_TOP_RATED_BADGE stays off and is not a government rating", () => {
   assert.match(src(".env.example"), /^FEATURE_TOP_RATED_BADGE=0$/m);
   assert.match(src("src/lib/copy-en.ts"), /not a government rating/);
   assert.match(src("src/lib/copy-fr.ts"), /pas une note du gouvernement/);
-  assert.match(src("src/components/daycare-card.tsx"), /TopRatedBadge/);
+  // Gold Star Elite replaces Top Rated on the card (badge program, stage 1).
+  assert.match(src("src/components/daycare-card.tsx"), /<ProviderBadge tier=\{item\.badgeTier\}/);
 });
 
 test("the mark needs every rule, and the boundaries fail closed", () => {
@@ -55,5 +56,6 @@ test("an expired certificate or an upheld safety report removes the mark now", (
   assert.equal(topRatedRevoked({ certificateExpired: true }), true);
   assert.equal(topRatedRevoked({ safetyUpheld: true }), true);
   assert.equal(topRatedRevoked({}), false);
-  assert.match(src("src/lib/desk-nav.ts"), /topRated === true/);
+  // The Badges desk is for every owner now; staff are still kept out (STAFF_OWNER_ONLY_DESKS).
+  assert.doesNotMatch(src("src/lib/desk-nav.ts"), /topRated === true/);
 });

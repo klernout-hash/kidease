@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { listingStemFromSrc, shouldReplaceWithPerListingPlaceholder } from "../photo-honesty.ts";
 import { PHOTO_WIDTHS, canCfTransformBase, publicPhotoUrl, r2PublicBaseUrl } from "../photo.ts";
+import { centrePhotoR2Key } from "./listing-photo-plan.ts";
 import { listingSrcToR2Key, r2ReadOriginalsEnabled, sha256Hex } from "./r2.ts";
 import { visitorAddress } from "./visitor-address.ts";
 
@@ -217,7 +218,8 @@ async function encodeListingOriginal(
  * Catalogue paths stay `/photos/…` — this only reads the original object.
  */
 export async function readListingOriginal(src: string, request?: Request): Promise<Buffer | null> {
-  const key = listingSrcToR2Key(src);
+  // A centre's own stored photo lives only in R2, at its public path.
+  const key = centrePhotoR2Key(src) ?? listingSrcToR2Key(src);
   if (key && r2ReadOriginalsEnabled() && !r2Miss.has(key)) {
     try {
       const { getR2Object } = await import("./r2.server");

@@ -1,0 +1,137 @@
+{
+  "$comment": "BEFORE (main) / AFTER for the website three-field search (Kyle, 2 Dec 2026) and the Most saved by parents row (Kyle, 3 Dec 2026). AFTER on a laptop or desktop: Where, Child's age and Start date side by side; each field opens the search at its own step; the compact pill on scroll. 440 phone: the single pill, unchanged. The Most saved row only shows when the city has enough saves.",
+  "name": "search3",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "guest",
+      "id": "home-top",
+      "path": "/",
+      "widths": [
+        440,
+        1280,
+        1512,
+        1920
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "open-where",
+      "path": "/",
+      "widths": [
+        1280,
+        1512,
+        1920
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-ke='srch3-where']",
+          "optional": true
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "open-who",
+      "path": "/",
+      "widths": [
+        1280,
+        1512,
+        1920
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-ke='srch3-who']",
+          "optional": true
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "open-when",
+      "path": "/",
+      "widths": [
+        1280,
+        1512,
+        1920
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-ke='srch3-when']",
+          "optional": true
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "scrolled",
+      "path": "/",
+      "widths": [
+        440,
+        1280,
+        1512
+      ],
+      "viewportOnly": true,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 900
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-full",
+      "path": "/",
+      "widths": [
+        1280
+      ],
+      "viewportOnly": false,
+      "steps": [
+        {
+          "wait": 3000
+        },
+        {
+          "scroll": 1400
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    }
+  ]
+}

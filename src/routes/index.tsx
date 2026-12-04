@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { uniqueCentres } from "@/lib/same-centre";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
@@ -294,7 +295,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   const strip = homeLiveStrip(liveCount, publicFeatured.length);
   const featuredAgreement = featuredHomeAgreement(publicFeatured.length);
   const shown = useMemo(
-    () => uniqueById(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
+    () => uniqueCentres(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
     [publicFeatured, liveOnly],
   );
   const recentPublic = useMemo(

@@ -1360,10 +1360,12 @@ function record(name, pass, detail = {}) {
 }
 
 async function openSearchPanel(page) {
-  const entry = page.locator("[data-search-entry]");
+  // The website home shows Where / Child's age / Start date; its Where field is the entry
+  // there, and the one pill is the entry everywhere else. Exactly one is visible.
+  const entry = page.locator("[data-search-entry]:visible");
   const panel = page.locator('[data-ke="msv2-sheet"][open]');
   await page.waitForFunction(() => {
-    const pill = document.querySelector("[data-search-entry]");
+    const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
     return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$") && typeof pill[key]?.onClick === "function");
   }, undefined, { timeout: timeoutMs });
   await entry.click();
@@ -1378,7 +1380,7 @@ async function singleSearchSmoke(page, base) {
     for (const path of ["/", "/search", "/fr"]) {
       await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const result = await page.evaluate(() => ({
-        pills: document.querySelectorAll("[data-search-entry]").length,
+        pills: [...document.querySelectorAll("[data-search-entry]")].filter((el) => el.offsetParent !== null).length,
         oldHooks: document.querySelectorAll(
           '[data-search-row="where-when-name"],[data-ke="where-field"],[data-ke="where-controls"],[data-ke="when-calendar"],[data-ke="search-pill"],[data-ke="search-radius"],[data-ke="search-submit"]',
         ).length,
@@ -1388,7 +1390,7 @@ async function singleSearchSmoke(page, base) {
           ).length >= 2,
         ),
       }));
-      if (result.pills !== 1 || result.oldHooks || result.segmentedForm || !(await page.locator("[data-search-entry]").first().isVisible())) {
+      if (result.pills !== 1 || result.oldHooks || result.segmentedForm || !(await page.locator("[data-search-entry]:visible").first().isVisible())) {
         misses.push(`${path}@${width}: ${JSON.stringify(result)}`);
       }
     }
