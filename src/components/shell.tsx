@@ -68,22 +68,13 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   const headerSignedIn = (Boolean(headerUser) || chrome.signedIn) && !locallyOut && !viewingGuest;
   const headerKnown = !chrome.pending || Boolean(headerUser);
   const [open, setOpen] = useState(false);
+  // The drawer's code loads on intent (hover, focus, touch on the menu
+  // button) and mounts on first open, so nothing extra runs while a page is
+  // loading or during its first tap.
   const [drawerWanted, setDrawerWanted] = useState(false);
-  useEffect(() => {
-    if (drawerWanted) return;
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-    const cancelIdle = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
-    const start = () => {
-      void loadNavDrawer().catch(() => undefined);
-      setDrawerWanted(true);
-    };
-    if (idle) {
-      const id = idle(start, { timeout: 4000 });
-      return () => cancelIdle?.(id);
-    }
-    const id = window.setTimeout(start, 2500);
-    return () => window.clearTimeout(id);
-  }, [drawerWanted]);
+  const prefetchDrawer = useCallback(() => {
+    void loadNavDrawer().catch(() => undefined);
+  }, []);
   const frameRef = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -240,12 +231,16 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 aria-label={t("menu")}
                 aria-expanded={open}
                 aria-controls="ke-nav-drawer"
+                onPointerEnter={prefetchDrawer}
+                onFocus={prefetchDrawer}
+                onTouchStart={prefetchDrawer}
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   // Marketing pages open the drawer. A desk follows the link into /menu.
                   if (`${deskShell}` === "desk") return;
                   e.preventDefault();
                   e.stopPropagation();
+                  setDrawerWanted(true);
                   setOpen(true);
                 }}
               >

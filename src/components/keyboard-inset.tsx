@@ -57,13 +57,19 @@ export function KeyboardInset() {
       }, 60);
     }
 
-    // Coalesce bursts (scroll fires many times a frame) into one read and write per frame.
+    // Coalesce bursts (scroll fires many times a frame) into one read and write
+    // per frame, and read just after that frame paints, when layout is already
+    // clean, so the read never forces a layout of its own.
     let frame = 0;
+    let afterPaint = 0;
     function onViewport() {
-      if (frame) return;
+      if (frame || afterPaint) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        measureViewport();
+        afterPaint = window.setTimeout(() => {
+          afterPaint = 0;
+          measureViewport();
+        }, 0);
       });
     }
 
@@ -155,6 +161,7 @@ export function KeyboardInset() {
       cancelNative();
       bodyObserver?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
+      if (afterPaint) window.clearTimeout(afterPaint);
       root.style.removeProperty("--ke-keyboard");
       root.style.removeProperty("--ke-viewport-height");
     };
