@@ -1,9 +1,10 @@
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, House, School, ToyBrick } from "lucide-react";
 import type { DaycareCard as Card } from "@/lib/types";
 import { ListingShadowArt } from "@/components/building-photo";
 import { DaycareCard } from "@/components/daycare-card";
 import { useCopy } from "@/lib/use-copy";
+import { uniqueCentres } from "@/lib/same-centre";
 import { cn } from "@/lib/utils";
 
 /** Cards a row renders at first: enough for the widest common screen (a 1920 laptop shows 7 and a peek). */
@@ -11,7 +12,7 @@ const FIRST_CARDS = 9;
 
 export function ListingRail({
   title,
-  items,
+  items: rawItems,
   limit = 12,
   pageSize = 12,
   expandable = false,
@@ -57,6 +58,8 @@ export function ListingRail({
   /** Phone home: the wide cards of the "Based on your search" row (approved mock-up). */
   wide?: boolean;
 }) {
+  // Last pass: one card per centre, even if a list upstream repeats one.
+  const items = useMemo(() => uniqueCentres(rawItems), [rawItems]);
   const { t } = useCopy();
   const scroller = useRef<HTMLDivElement>(null);
   const [extra, setExtra] = useState(0);

@@ -1,0 +1,9 @@
+{
+  "$comment": "BEFORE (main) / AFTER: no centre shows twice. AFTER: each home row holds a centre once, and each centre fills only one home row (Recently viewed keeps its own). Search shows each centre once.",
+  "name": "no-duplicates",
+  "themes": ["light"],
+  "screens": [
+    { "role": "guest", "id": "home", "path": "/", "widths": [440, 1512], "steps": [{ "wait": 3000 }] },
+    { "role": "guest", "id": "search", "path": "/search?q=Winnipeg%2C+MB", "widths": [440], "steps": [{ "wait": 4000 }] }
+  ]
+}
