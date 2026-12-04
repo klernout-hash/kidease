@@ -93,10 +93,23 @@ export function rollbackRequest(config, deploymentId) {
   };
 }
 
-async function probe(base, check, fetchImpl) {
+/**
+ * The checker's request headers. When LIVE_SMOKE_PASS is set (a GitHub secret),
+ * it is sent as `x-kidease-smoke`; a Cloudflare custom rule lets only requests
+ * with that exact value skip the bot check. Without it, nothing changes and a
+ * challenge is still reported as "not checked". The value is never logged.
+ */
+export function smokeHeaders(env = process.env) {
+  const headers = { "User-Agent": "KidEase-LiveSmoke/1.0 (+https://github.com/klernout-hash/kidease)" };
+  const pass = String(env.LIVE_SMOKE_PASS || "").trim();
+  if (pass) headers["x-kidease-smoke"] = pass;
+  return headers;
+}
+
+async function probe(base, check, fetchImpl, env = process.env) {
   const response = await fetchImpl(`${base}${check.path}`, {
     redirect: "manual",
-    headers: { "User-Agent": "KidEase-LiveSmoke/1.0 (+https://github.com/klernout-hash/kidease)" },
+    headers: smokeHeaders(env),
   });
   const status = response.status;
   const needBody = check.must || check.forbid || status === 403 || status === 503 || status === 429;
@@ -161,7 +174,7 @@ export async function runLiveSmoke({ env = process.env, fetchImpl = fetch, log =
   const results = [];
   for (const check of CHECKS) {
     try {
-      results.push(await probe(config.base, check, fetchImpl));
+      results.push(await probe(config.base, check, fetchImpl, env));
     } catch (err) {
       results.push({ name: check.name, ok: false, note: err instanceof Error ? err.message : String(err) });
     }
