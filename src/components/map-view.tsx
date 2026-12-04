@@ -111,10 +111,12 @@ import { showVerifiedCheck } from "@/lib/listing-verified";
 import { VerifiedCheck } from "@/components/verified-check";
 import { createCoalescedTask } from "@/lib/coalesced-task";
 import { waitForMapRetry, withMapReadDeadline } from "@/lib/map-read";
+import { uniqueCentres } from "@/lib/same-centre";
 
 function searchCardsToMapPins(items: DaycareCard[]): MapPin[] {
   const pins: MapPin[] = [];
-  for (const item of items) {
+  // Same rule as the list: one centre, one pin, the live/claimed record kept.
+  for (const item of uniqueCentres(items)) {
     if (!item?.id || !Number.isFinite(item.lat) || !Number.isFinite(item.lng)) continue;
     pins.push({
       id: item.id,
@@ -186,7 +188,7 @@ export function MapView(props: Props) {
 function OsmMapView({
   items,
   itemsOnly = false,
-  searchPins,
+  searchPins: searchPinsIn,
   origin,
   secondOrigin,
   radiusKm,
@@ -196,6 +198,8 @@ function OsmMapView({
   onFallback,
   placeLabel,
 }: Props) {
+  // One pin per centre, by the same rule the list uses (uniqueCentres).
+  const searchPins = useMemo(() => (searchPinsIn === undefined ? undefined : uniqueCentres(searchPinsIn)), [searchPinsIn]);
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<KidEaseMap | null>(null);
   const mapsApiRef = useRef<KidEaseMaps | null>(null);
