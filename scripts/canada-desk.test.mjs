@@ -97,7 +97,7 @@ test("alert settings stay closed and quiet hours are not labeled Winnipeg time",
   assert.doesNotThrow(() => formatInTimeZone(new Date(), null));
 });
 
-test("guest view is kyle-only and sits beside the admin desk switch", () => {
+test("guest view: operators always, daycares too, never a plain parent account", () => {
   assert.equal(
     guestViewApplies({ cookie: "ke_guest_view=1", email: "kyle@kidease.ca", pathname: "/" }),
     true,
@@ -119,7 +119,7 @@ test("guest view is kyle-only and sits beside the admin desk switch", () => {
     false,
   );
   assert.equal(
-    guestViewApplies({ cookie: "ke_guest_view=1", email: "director@centre.example", pathname: "/" }),
+    guestViewApplies({ cookie: "ke_guest_view=1", email: "parent@family.example", role: "parent", pathname: "/" }),
     false,
   );
   assert.equal(

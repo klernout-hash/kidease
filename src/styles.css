@@ -9913,6 +9913,59 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
 }
 /* ke-listing-look:end */
 
+/* ke-guest-view-banner:start
+   A daycare looking at the public site as a family would (3 Dec 2026): one white bar
+   at the top with a hairline and a navy "Back to my daycare" pill. */
+.ke-guest-view-banner {
+  position: sticky;
+  top: calc(var(--ke-view-as-h, 0px) + var(--ke-safe-top, env(safe-area-inset-top, 0px)));
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: max(16px, var(--ke-safe-left, 0px));
+  padding-right: max(16px, var(--ke-safe-right, 0px));
+  border-bottom: 1px solid #ebebeb;
+  background: #ffffff;
+  color: #222222;
+  font-size: 14px;
+  line-height: 1.35;
+  word-spacing: normal;
+}
+.ke-guest-view-banner p {
+  margin: 0;
+  min-width: 0;
+}
+.ke-guest-view-banner a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #1a3790;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+html[data-resolved-theme="dark"] .ke-guest-view-banner {
+  background: var(--color-surface);
+  border-bottom-color: var(--color-border);
+  color: var(--color-fg);
+}
+/* On the website the bar lines up with the header's 48px margins. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .ke-guest-view-banner {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+/* ke-guest-view-banner:end */
+
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar

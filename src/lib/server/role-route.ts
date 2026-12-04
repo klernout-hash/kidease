@@ -45,10 +45,12 @@ export type RoleChromePayload = {
   /** SUBSCRIPTIONS_ENABLED. Server-evaluated. Default false. */
   subscriptionsEnabled: boolean;
   /**
-   * kyle@kidease.ca asked to see the public site as a signed-out visitor.
-   * The session cookie stays. Admin and support paths ignore this flag.
+   * A KidEase operator or a daycare account asked to see the public site as a
+   * signed-out visitor. The session cookie stays. Private desks ignore this flag.
    */
   guestView?: boolean;
+  /** Who is looking: decides the banner's "Back to …" button. */
+  guestViewKind?: "operator" | "daycare";
   /**
    * The signed-in account itself (the same fields /api/auth/get-session gives
    * the browser), so the first server render already knows who is signed in
@@ -247,7 +249,7 @@ async function computeRoleChrome(bearer: string | undefined, req: Request | null
       pathname: requestPathname(req?.url),
     })
   ) {
-    return { ...EMPTY, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide, guestView: true };
+    return { ...EMPTY, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide, guestView: true, guestViewKind: "operator" };
   }
 
   try {
@@ -283,6 +285,13 @@ async function computeRoleChrome(bearer: string | undefined, req: Request | null
       renewsOn = iso(row?.stripe_current_period_end);
     }
     const ownedSlugs = role === "provider" || role === "admin" ? slugList(row?.slugs) : [];
+    // A daycare account can also see the public pages as a family would (3 Dec 2026).
+    if (
+      role === "provider" &&
+      guestViewApplies({ cookie, email: user.email, pathname: requestPathname(req?.url), role, ownsCentre })
+    ) {
+      return { ...EMPTY, subscriptionsEnabled: plansOn, govPortalLink, staffJobsLink, bgCheckGuide, guestView: true, guestViewKind: "daycare" };
+    }
     return {
       signedIn: true,
       role,
