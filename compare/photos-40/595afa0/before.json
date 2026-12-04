@@ -1,0 +1,254 @@
+{
+  "name": "photos-40",
+  "finishedAt": "2026-12-04T11:27:36.174Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "daycare",
+      "id": "desk-photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "daycare/desk-photos/1512-light.jpg",
+      "loadMs": 7156,
+      "ttcMs": 9589,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 8073,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "desk-photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/desk-photos/390-light.jpg",
+      "loadMs": 7041,
+      "ttcMs": 9901,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 8063,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "desk-photos-fr",
+      "path": "/fr/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/desk-photos-fr/390-light.jpg",
+      "loadMs": 7153,
+      "ttcMs": 9909,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Aujourd’hui",
+        "Calendrier",
+        "Fiches",
+        "Messagerie",
+        "Menu"
+      ],
+      "mainTextLength": 9459,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-many-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-many-photos/390-light.jpg",
+      "loadMs": 6950,
+      "ttcMs": 9431,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3385,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-many-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-many-photos/1512-light.jpg",
+      "loadMs": 9178,
+      "ttcMs": 10463,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3421,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-all-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-all-photos/1512-light.jpg",
+      "loadMs": 10121,
+      "ttcMs": 10961,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='listing-gallery'] button:has-text('Show all')\",\"optional\":tr: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3421,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
