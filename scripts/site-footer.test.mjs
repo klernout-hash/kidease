@@ -243,6 +243,7 @@ test("EN footer labels stay in use order", () => {
   ]);
   assert.deepEqual(labels(FOOTER_KIDEASE, "en"), [
     "About",
+    "Badges",
     "Meet the team",
     "Donate to kids",
     "Get the app",
@@ -276,6 +277,7 @@ test("FR footer labels stay in the same use order", () => {
   ]);
   assert.deepEqual(labels(FOOTER_KIDEASE, "fr"), [
     "À propos",
+    "Badges",
     "L’équipe",
     "Faire un don aux enfants",
     "Télécharger l’appli",

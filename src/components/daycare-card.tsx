@@ -36,7 +36,7 @@ import { parentIncompleteLabel } from "@/components/listing-completeness";
 import { photoLine, vacancyLine } from "@/components/vacancy-freshness";
 import { TrustBadge, TrustSignals } from "@/components/trust-badge";
 import { GuestFavoriteBadge } from "@/components/guest-favorite";
-import { TopRatedBadge } from "@/components/top-rated-badge";
+import { ProviderBadge } from "@/components/provider-badge";
 import { MatchCue, UrgencyCue } from "@/components/rank-cues";
 import {
   canShowMatchScore,
@@ -189,7 +189,7 @@ function CardPhotoBadges({
       {!compact && !hollowPhoto ? (
         <span className="pointer-events-auto">
           <GuestFavoriteBadge item={item} compact surface="photo" />
-          <TopRatedBadge pass={item.topRated} />
+          <ProviderBadge tier={item.badgeTier} compact className="ms-1" />
         </span>
       ) : null}
     </div>

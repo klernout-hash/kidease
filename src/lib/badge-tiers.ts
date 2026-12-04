@@ -53,8 +53,14 @@ export const BADGE_AT_RISK_DAYS = 14;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The same facts the Top Rated rule reads. */
-export type BadgeInput = TopRatedInput;
+/** A fact a check reads. */
+export type BadgeFact = "rating" | "reviews" | "replies" | "spots" | "licence" | "certificates" | "screening";
+
+/**
+ * The same facts the Top Rated rule reads, plus the facts KidEase does not track yet.
+ * A check that reads an untracked fact fails and says "Not tracked yet". It never guesses.
+ */
+export type BadgeInput = TopRatedInput & { untracked?: readonly BadgeFact[] };
 
 export type BadgeCheckId = "rating" | "reviews" | "replies" | "spots" | "documents";
 
@@ -64,7 +70,21 @@ export type BadgeCheck = {
   /** Where the centre is now. For "spots" this is days since the last confirmation. */
   current: number;
   target: number;
+  /** False when a fact this check reads is not tracked yet. The check then fails. */
+  tracked: boolean;
 };
+
+const CHECK_FACTS: Record<Exclude<BadgeCheckId, "documents">, BadgeFact[]> = {
+  rating: ["rating"],
+  reviews: ["reviews"],
+  replies: ["replies"],
+  spots: ["spots"],
+};
+
+function isTracked(input: BadgeInput, facts: readonly BadgeFact[]): boolean {
+  const untracked = input.untracked ?? [];
+  return facts.every((fact) => !untracked.includes(fact));
+}
 
 export function badgeTierRank(tier: BadgeTierOrNone): number {
   return tier === "none" ? 0 : BADGE_TIERS.indexOf(tier) + 1;
@@ -83,7 +103,7 @@ export function badgeTierBelow(tier: BadgeTierOrNone): BadgeTierOrNone {
 
 /** The two trust gates. They are the same at every tier. */
 export function badgeGates(input: BadgeInput): { licence: boolean; safety: boolean; pass: boolean } {
-  const licence = input.licencesValid === true;
+  const licence = input.licencesValid === true && isTracked(input, ["licence"]);
   const safety = input.upheldSafetyReports12mo === 0;
   return { licence, safety, pass: licence && safety };
 }
@@ -94,10 +114,11 @@ export function badgeTierChecks(input: BadgeInput, tier: BadgeTier): BadgeCheck[
   const rating = input.rating12mo;
   const replies = input.repliesWithin24hPct;
   const spotAge = input.spotsConfirmedAt == null ? null : input.now - input.spotsConfirmedAt;
+  const documentFacts: BadgeFact[] = rule.needsCertificates ? ["licence", "certificates", "screening"] : ["licence", "screening"];
   const documents = rule.needsCertificates
     ? [input.licencesValid, input.certificatesValid, input.screeningsValid]
     : [input.licencesValid, input.screeningsValid];
-  return [
+  const raw: Array<Omit<BadgeCheck, "tracked">> = [
     { id: "rating", pass: rating != null && rating >= rule.minRating, current: rating ?? 0, target: rule.minRating },
     { id: "reviews", pass: input.reviewCount12mo >= rule.minReviews, current: input.reviewCount12mo, target: rule.minReviews },
     { id: "replies", pass: replies != null && replies >= rule.minReplyPct, current: replies ?? 0, target: rule.minReplyPct },
@@ -110,10 +131,20 @@ export function badgeTierChecks(input: BadgeInput, tier: BadgeTier): BadgeCheck[
     {
       id: "documents",
       pass: documents.every((valid) => valid === true),
-      current: documents.filter((valid) => valid === true).length,
+      current: documents.filter((valid, i) => valid === true && isTracked(input, [documentFacts[i]])).length,
       target: documents.length,
     },
   ];
+  return raw.map((check) => {
+    const tracked = isTracked(input, check.id === "documents" ? documentFacts : CHECK_FACTS[check.id]);
+    return { ...check, tracked, pass: tracked && check.pass };
+  });
+}
+
+/** The documents a tier needs that KidEase does not track yet. Empty when all are tracked. */
+export function badgeUntrackedDocuments(input: BadgeInput, tier: BadgeTier): BadgeFact[] {
+  const facts: BadgeFact[] = BADGE_TIER_RULES[tier].needsCertificates ? ["licence", "certificates", "screening"] : ["licence", "screening"];
+  return facts.filter((fact) => !isTracked(input, [fact]));
 }
 
 /** What a centre still has to fix to reach a tier. Empty when every scaled check passes. */

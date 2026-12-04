@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BadgesRouteImport } from './routes/badges'
 import { Route as InRouteImport } from './routes/in'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AccountRouteImport } from './routes/account'
@@ -162,6 +163,7 @@ import { Route as DaycareSlugRouteImport } from './routes/daycare.$slug'
 import { Route as DaycaresCityRouteImport } from './routes/daycares_.$city'
 import { Route as FrIndexRouteImport } from './routes/fr.index'
 import { Route as FrAboutRouteImport } from './routes/fr.about'
+import { Route as FrBadgesRouteImport } from './routes/fr.badges'
 import { Route as FrAccountRouteImport } from './routes/fr.account'
 import { Route as FrAdminRouteImport } from './routes/fr.admin'
 import { Route as FrAppAdminUnavailableRouteImport } from './routes/fr.app-admin-unavailable'
@@ -401,6 +403,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BadgesRoute = BadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InRoute = InRouteImport.update({
@@ -1157,6 +1164,11 @@ const FrIndexRoute = FrIndexRouteImport.update({
 const FrAboutRoute = FrAboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => FrRoute,
+} as any)
+const FrBadgesRoute = FrBadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
   getParentRoute: () => FrRoute,
 } as any)
 const FrAccountRoute = FrAccountRouteImport.update({
@@ -2318,6 +2330,7 @@ const ApiV1CentreLeadsIdNotesRoute = ApiV1CentreLeadsIdNotesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/badges': typeof BadgesRoute
   '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
@@ -2468,6 +2481,7 @@ export interface FileRoutesByFullPath {
   '/daycare/$slug': typeof DaycareSlugRoute
   '/daycares/$city': typeof DaycaresCityRoute
   '/fr/about': typeof FrAboutRoute
+  '/fr/badges': typeof FrBadgesRoute
   '/fr/account': typeof FrAccountRoute
   '/fr/admin': typeof FrAdminRoute
   '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
@@ -2703,6 +2717,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/badges': typeof BadgesRoute
   '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
@@ -2851,6 +2866,7 @@ export interface FileRoutesByTo {
   '/daycare/$slug': typeof DaycareSlugRoute
   '/daycares/$city': typeof DaycaresCityRoute
   '/fr/about': typeof FrAboutRoute
+  '/fr/badges': typeof FrBadgesRoute
   '/fr/account': typeof FrAccountRoute
   '/fr/admin': typeof FrAdminRoute
   '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
@@ -3087,6 +3103,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/badges': typeof BadgesRoute
   '/in': typeof InRoute
   '/accessibility': typeof AccessibilityRoute
   '/account': typeof AccountRoute
@@ -3237,6 +3254,7 @@ export interface FileRoutesById {
   '/daycare/$slug': typeof DaycareSlugRoute
   '/daycares_/$city': typeof DaycaresCityRoute
   '/fr/about': typeof FrAboutRoute
+  '/fr/badges': typeof FrBadgesRoute
   '/fr/account': typeof FrAccountRoute
   '/fr/admin': typeof FrAdminRoute
   '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
@@ -3474,6 +3492,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/badges'
     | '/in'
     | '/accessibility'
     | '/account'
@@ -3624,6 +3643,7 @@ export interface FileRouteTypes {
     | '/daycare/$slug'
     | '/daycares/$city'
     | '/fr/about'
+    | '/fr/badges'
     | '/fr/account'
     | '/fr/admin'
     | '/fr/app-admin-unavailable'
@@ -3859,6 +3879,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/badges'
     | '/in'
     | '/accessibility'
     | '/account'
@@ -4007,6 +4028,7 @@ export interface FileRouteTypes {
     | '/daycare/$slug'
     | '/daycares/$city'
     | '/fr/about'
+    | '/fr/badges'
     | '/fr/account'
     | '/fr/admin'
     | '/fr/app-admin-unavailable'
@@ -4242,6 +4264,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/badges'
     | '/in'
     | '/accessibility'
     | '/account'
@@ -4392,6 +4415,7 @@ export interface FileRouteTypes {
     | '/daycare/$slug'
     | '/daycares_/$city'
     | '/fr/about'
+    | '/fr/badges'
     | '/fr/account'
     | '/fr/admin'
     | '/fr/app-admin-unavailable'
@@ -4628,6 +4652,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BadgesRoute: typeof BadgesRoute
   InRoute: typeof InRoute
   AccessibilityRoute: typeof AccessibilityRoute
   AccountRoute: typeof AccountRoute
@@ -4887,6 +4912,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/badges': {
+      id: '/badges'
+      path: '/badges'
+      fullPath: '/badges'
+      preLoaderRoute: typeof BadgesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/in': {
@@ -5944,6 +5976,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/fr/about'
       preLoaderRoute: typeof FrAboutRouteImport
+      parentRoute: typeof FrRoute
+    }
+    '/fr/badges': {
+      id: '/fr/badges'
+      path: '/badges'
+      fullPath: '/fr/badges'
+      preLoaderRoute: typeof FrBadgesRouteImport
       parentRoute: typeof FrRoute
     }
     '/fr/account': {
@@ -7657,6 +7696,7 @@ const FrParentRouteWithChildren = FrParentRoute._addFileChildren(
 
 interface FrRouteChildren {
   FrAboutRoute: typeof FrAboutRoute
+  FrBadgesRoute: typeof FrBadgesRoute
   FrAccountRoute: typeof FrAccountRoute
   FrAdminRoute: typeof FrAdminRoute
   FrAppAdminUnavailableRoute: typeof FrAppAdminUnavailableRoute
@@ -7769,6 +7809,7 @@ interface FrRouteChildren {
 
 const FrRouteChildren: FrRouteChildren = {
   FrAboutRoute: FrAboutRoute,
+  FrBadgesRoute: FrBadgesRoute,
   FrAccountRoute: FrAccountRoute,
   FrAdminRoute: FrAdminRoute,
   FrAppAdminUnavailableRoute: FrAppAdminUnavailableRoute,
@@ -8032,6 +8073,7 @@ const ApiV1CentreLeadsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BadgesRoute: BadgesRoute,
   InRoute: InRoute,
   AccessibilityRoute: AccessibilityRoute,
   AccountRoute: AccountRoute,
