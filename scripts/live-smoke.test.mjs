@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   isCloudflareChallenge,
@@ -7,6 +8,7 @@ import {
   rollbackRequest,
   runLiveSmoke,
   smokeConfig,
+  smokeSummary,
 } from "./live-smoke.mjs";
 
 test("live smoke stays public and rolls back only when Kyle set the secrets", () => {
@@ -191,4 +193,29 @@ test("a real failure with no challenge fails and skips rollback unless it is exp
   assert.equal(onVerdict.ok, false);
   assert.equal(onVerdict.rolledBack, true);
   assert.ok(on.includes("VERCEL:POST"));
+});
+
+test("a challenged run is never reported as green", async () => {
+  const lines = [];
+  const verdict = await runLiveSmoke({
+    env: rollbackEnv,
+    fetchImpl: challengeFetch([], ["/"]),
+    log: (line) => lines.push(line),
+  });
+  assert.equal(verdict.ok, true, "a challenge still does not fail the run");
+  assert.equal(verdict.rolledBack, false);
+  const result = lines.find((line) => line.startsWith("[live-smoke] RESULT:"));
+  assert.match(result, /CHALLENGED: 1 of \d+ probes not checked \(home page\)\. Not green\./);
+  assert.ok(!lines.some((line) => /all \d+ probes checked and ok/.test(line)));
+  const summary = smokeSummary(verdict);
+  assert.match(summary, /^## Live smoke: NOT CHECKED/);
+  assert.match(summary, /\| home \| not checked \(Cloudflare challenge\) \|/);
+});
+
+test("the workflow posts a neutral check when probes were challenged and never rolls back for it", () => {
+  const wf = readFileSync(new URL("../.github/workflows/live-smoke.yml", import.meta.url), "utf8");
+  assert.match(wf, /checks: write/);
+  assert.match(wf, /conclusion=neutral/);
+  assert.match(wf, /steps\.probe\.outputs\.challenged != '0'/);
+  assert.doesNotMatch(wf, /conclusion=success/);
 });

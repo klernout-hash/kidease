@@ -63,17 +63,18 @@ export function ChipCarousel({
     ro.observe(inner);
     if (outer) ro.observe(outer);
 
+    // Measure once when the row appears, so the arrows are right in the first frame.
+    // After that the ResizeObserver above follows the row and its chips (a new chip
+    // changes the track's size), so a re-render no longer forces a layout (perf: INP).
     sync();
-    const later = window.setTimeout(sync, 80);
     const fonts = document.fonts?.ready.then(sync);
     return () => {
       port.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       ro.disconnect();
-      window.clearTimeout(later);
       void fonts;
     };
-  }, [children, sync]);
+  }, [sync]);
 
   function go(dir: -1 | 1) {
     const port = scroller.current;

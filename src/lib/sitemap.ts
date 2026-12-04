@@ -161,10 +161,30 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+/**
+ * A listing's last-changed day (YYYY-MM-DD) from the dates the database keeps: claimed,
+ * spots updated, vacancy updated, photos updated. The newest one wins. A missing,
+ * unreadable or future date gives null, and the listing is written with no lastmod
+ * rather than a made-up one (scorecard 6a, 3 Dec 2026).
+ */
+export function listingLastmod(dates: readonly unknown[], now = new Date()): string | null {
+  let best: number | null = null;
+  const limit = now.getTime() + 60_000;
+  for (const value of dates) {
+    if (value == null || value === "") continue;
+    const ms = value instanceof Date ? value.getTime() : Date.parse(String(value));
+    if (!Number.isFinite(ms) || ms > limit || ms < Date.UTC(2000, 0, 1)) continue;
+    if (best == null || ms > best) best = ms;
+  }
+  return best == null ? null : new Date(best).toISOString().slice(0, 10);
+}
+
 export function renderSitemapXml(input: {
   paths?: readonly string[];
   listingSlugs?: readonly string[];
   lastmod?: string;
+  /** Real per-listing days. When given, a listing without a day gets no lastmod. */
+  listingLastmods?: ReadonlyMap<string, string>;
 }): string {
   const lastmod = input.lastmod || SITEMAP_LASTMOD;
   const entries: string[] = [];
@@ -179,10 +199,10 @@ export function renderSitemapXml(input: {
   for (const slug of input.listingSlugs ?? []) {
     if (!isSafeSitemapSlug(slug)) continue;
     const path = sitemapListingPath(slug);
+    const day = input.listingLastmods ? input.listingLastmods.get(slug) : lastmod;
     entries.push(`  <url>
     <loc>${escapeXml(locFor(path))}</loc>
-${hreflangXml(path)}
-    <lastmod>${escapeXml(lastmod)}</lastmod>
+${hreflangXml(path)}${day ? `\n    <lastmod>${escapeXml(day)}</lastmod>` : ""}
   </url>`);
   }
   const body = entries.join("\n");
@@ -338,6 +358,7 @@ export function listingSitemapXmlForPath(
   slugs: unknown,
   pathname: string,
   lastmod = SITEMAP_LASTMOD,
+  listingLastmods?: ReadonlyMap<string, string>,
 ): string | null {
   try {
     const path = String(pathname ?? "").split("?")[0] || "/";
@@ -349,7 +370,7 @@ export function listingSitemapXmlForPath(
       if (listingSitemapNeedsIndex(all.length)) {
         return renderListingSitemapIndexXml(pages, lastmod);
       }
-      return renderSitemapXml({ paths: [], listingSlugs: all, lastmod });
+      return renderSitemapXml({ paths: [], listingSlugs: all, lastmod, listingLastmods });
     }
 
     const page = listingSitemapPageNumber(trimmed);
@@ -362,6 +383,7 @@ export function listingSitemapXmlForPath(
       paths: [],
       listingSlugs: all.slice(start, start + LISTING_SITEMAP_CAP),
       lastmod,
+      listingLastmods,
     });
   } catch {
     return renderSitemapXml({ paths: [], listingSlugs: [], lastmod });

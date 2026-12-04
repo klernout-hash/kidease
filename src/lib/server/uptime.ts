@@ -1,4 +1,11 @@
-import { CATALOG_COUNT_SQL, CATALOG_COUNT_TTL_MS, catalogCountsFromRow, type CatalogCounts } from "@/lib/catalog-counts";
+import {
+  CATALOG_COUNT_SQL,
+  CATALOG_COUNT_TTL_MS,
+  HIDDEN_LISTING_COUNT_SQL,
+  catalogCountsFromRow,
+  hiddenCountsFromRows,
+  type CatalogCounts,
+} from "@/lib/catalog-counts";
 import { PUBLIC_LISTING_SQL } from "@/lib/listing-visibility";
 import { dbSource, getSqlWithin } from "@/lib/db";
 import { reportError } from "@/lib/observe";
@@ -62,6 +69,12 @@ export async function collectHealth(): Promise<HealthPayload> {
         }
       } catch {
         /* A missing column must not hide the ages count below. */
+      }
+      try {
+        const hidden = hiddenCountsFromRows(await sql.query(HIDDEN_LISTING_COUNT_SQL));
+        if (hidden) payload.hiddenListings = hidden;
+      } catch {
+        /* No suppression table yet: leave hiddenListings out. */
       }
       if (payload.agesConfirmed == null) {
         const rows = await sql.query(
