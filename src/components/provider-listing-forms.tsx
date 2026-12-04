@@ -18,12 +18,7 @@ import {
   moveListingPhoto,
   removeListingPhoto,
 } from "@/lib/listing-photo";
-import {
-  downgradeListingPhotoFile,
-  LISTING_PHOTO_ACCEPT,
-  listingPhotoByteBudget,
-  ListingPhotoPrepareError,
-} from "@/lib/listing-photo-downgrade";
+import { LISTING_PHOTO_ACCEPT, ListingPhotoPrepareError } from "@/lib/listing-photo-downgrade";
 import { listingCompleteness, vacancyFreshness, vacancyTimestamp } from "@/lib/listing-readiness";
 import { refreshVacancy, updateListing } from "@/lib/server/claims";
 import { setHomePublicAddress } from "@/lib/server/home-address-privacy";
@@ -31,11 +26,10 @@ import { isHomeDaycare, verifiedOwnerClaim } from "@/lib/home-address-privacy";
 import { ListingCultureFields } from "@/components/listing-culture-fields";
 import { listingWriterEventProps } from "@/lib/ai/listing-writer";
 import { AI_FLAGS } from "@/lib/ai/flags";
-import { photoCheckEventProps, sha256Hex, type PhotoWarning } from "@/lib/ai/photo-check";
-import { measurePhotoDataUrl } from "@/lib/ai/photo-measure";
+import { type PhotoWarning } from "@/lib/ai/photo-check";
 import { useAiFeatureFlag } from "@/lib/ai/use-ai-flag";
 import { capturePostHogEvent } from "@/lib/posthog";
-import { checkListingPhoto } from "@/lib/server/photo-check";
+import { uploadCentrePhoto } from "@/lib/centre-photo-upload";
 import { ProviderParentFields, parentDeskFromDaycare } from "@/components/provider-parent-fields";
 import { parentPartFor, type FamilyGuide, type HostSection } from "@/lib/host-listing";
 import { hostCopy } from "@/lib/host-listing-copy";
@@ -540,50 +534,34 @@ export function CapacityForm({
     } else {
       setPhotoError(null);
     }
-    const targetBytes = listingPhotoByteBudget(MAX_LISTING_PHOTOS);
     let local = gallery ?? managedListingPhotos(daycare.photos);
     for (const file of take) {
       const id = `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2, 8)}`;
       setPhotoJobs((jobs) => [...jobs, { id, name: file.name || t("storefrontPhoto"), progress: 8 }]);
       try {
-        const dataUrl = await downgradeListingPhotoFile(file, {
-          targetBytes,
-          onProgress: (n) => {
-            setPhotoJobs((jobs) => jobs.map((job) => (job.id === id ? { ...job, progress: n } : job)));
-          },
+        if (local.length >= MAX_LISTING_PHOTOS) continue;
+        const result = await uploadCentrePhoto(file, {
+          daycareId: daycare.id,
+          current: local,
+          photoCheckOn,
+          onProgress: (n) => setPhotoJobs((jobs) => jobs.map((job) => (job.id === id ? { ...job, progress: n } : job))),
         });
-        let blocked = false;
-        if (photoCheckOn) {
-          try {
-            const measure = await measurePhotoDataUrl(dataUrl).catch(() => ({ meanLuma: 255, edgeScore: 99 }));
-            const existingHashes: string[] = [];
-            for (const src of local) existingHashes.push(await sha256Hex(src));
-            const result = await checkListingPhoto({
-              data: {
-                daycareId: daycare.id,
-                dataUrl,
-                meanLuma: measure.meanLuma,
-                edgeScore: measure.edgeScore,
-                existingHashes,
-              },
-            });
-            if (result.hold) {
-              blocked = true;
-              setPhotoNotices((list) => [...list, "photoCheckHeld" satisfies CopyKey].slice(-8) as CopyKey[]);
-              capturePostHogEvent("photo_check_held", photoCheckEventProps({ daycare_id: daycare.id }));
-            } else if (result.warnings.length) {
-              const keys = result.warnings.map(photoWarningKey);
-              setPhotoNotices((list) => [...list, ...keys].slice(-8) as CopyKey[]);
-              capturePostHogEvent("photo_check_warned", photoCheckEventProps({ daycare_id: daycare.id }));
-            }
-          } catch {
-            blocked = false;
-          }
+        if (result.kind === "held") {
+          setPhotoNotices((list) => [...list, "photoCheckHeld" satisfies CopyKey].slice(-8) as CopyKey[]);
+          continue;
         }
-        if (!blocked && local.length < MAX_LISTING_PHOTOS) {
-          local = [...local, dataUrl];
-          setGallery(local);
+        if (result.kind === "failed") {
+          const message = t(result.reason === "store" ? "photoStoreFailed" : "photoTooBig");
+          setPhotoError(message);
+          toast.error(message);
+          continue;
         }
+        if (result.warnings.length) {
+          const keys = result.warnings.map(photoWarningKey);
+          setPhotoNotices((list) => [...list, ...keys].slice(-8) as CopyKey[]);
+        }
+        local = [...local, result.src];
+        setGallery(local);
       } catch (err) {
         const unreadable = err instanceof ListingPhotoPrepareError && err.code === "unreadable";
         const message = t(unreadable ? "photoUnreadable" : "photoTooBig");
