@@ -1,12 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { LogIn } from "lucide-react";
+import { AccountMenuPill } from "@/components/account-menu-pill";
 import { BrandMark } from "@/components/brand-mark";
 import { DeskMenuButton } from "@/components/desk-menu-button";
 import { HeaderAccount } from "@/components/header-account";
+import { NotificationBell } from "@/components/notification-bell";
 import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
+import { useWebsiteLayout } from "@/lib/use-website-layout";
 
-/** Desk header from the locked look: logo, For daycares on a wide window, Sign in, then the top-right Menu button. */
+/**
+ * Desk header from the locked look: logo, For daycares on a wide window, Sign in, then the top-right Menu button.
+ * On the website (a laptop with a mouse) Sign in, the photo and the Menu button become one
+ * account button that opens a short list (Kyle, 4 Dec 2026).
+ */
 export function DeskHeaderChrome({
   homeTo,
   locale,
@@ -19,6 +26,7 @@ export function DeskHeaderChrome({
   signedIn: boolean;
 }) {
   const { t } = useCopy();
+  const website = useWebsiteLayout();
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full max-w-none items-center gap-2 py-2">
       <Link to={homeTo} className="inline-flex min-h-11 min-w-11 shrink-0 items-center" aria-label="KidEase">
@@ -34,7 +42,12 @@ export function DeskHeaderChrome({
             {t("navForDaycares")}
           </Link>
         ) : null}
-        {signedIn ? (
+        {website ? (
+          <>
+            {signedIn ? <NotificationBell /> : null}
+            <AccountMenuPill signedIn={signedIn} />
+          </>
+        ) : signedIn ? (
           <HeaderAccount />
         ) : (
           <Link
@@ -46,7 +59,7 @@ export function DeskHeaderChrome({
             {t("signIn")}
           </Link>
         )}
-        <DeskMenuButton />
+        {website ? null : <DeskMenuButton />}
       </div>
     </div>
   );

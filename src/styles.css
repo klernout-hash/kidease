@@ -9970,6 +9970,343 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
 }
 /* ke-guest-view-banner:end */
 
+/*
+  Profile tab and daycare Menu (Kyle, 4 Dec 2026): white page, system font, #222 and
+  #6a6a6a text, cards with 24px corners, navy #1a3790. Light theme sets the page tokens so
+  the tab bar matches; dark theme keeps its own tokens.
+*/
+html:not([data-resolved-theme="dark"]):has(.ke-profile) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-border: #ebebeb;
+}
+.ke-profile {
+  --kp-navy: #1a3790;
+  --kp-line: var(--color-border);
+  --kp-card-line: #eeeeee;
+  --kp-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-resolved-theme="dark"] .ke-profile {
+  --kp-card-line: var(--color-border);
+  --kp-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+/* A short Profile still reaches the tab bar: the column grows and its last item sits at the bottom. */
+[data-ke="menu-content"]:has(> main.ke-profile) {
+  flex-grow: 1;
+}
+main.ke-profile {
+  flex-grow: 1;
+}
+.ke-profile .ke-profile-col {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.ke-profile .ke-profile-col > :last-child {
+  margin-top: auto;
+}
+.ke-profile .ke-profile-title {
+  margin: 0;
+  padding-top: 28px;
+  font-family: inherit;
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ke-profile .ke-profile-lead {
+  margin: 22px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ke-profile .ke-profile-sub {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+}
+.ke-profile .ke-profile-btn {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 700;
+  touch-action: manipulation;
+  text-decoration: none;
+}
+.ke-profile .ke-profile-btn-navy {
+  margin-top: 22px;
+  background: var(--kp-navy);
+  color: #ffffff;
+}
+.ke-profile .ke-profile-btn-soft {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-fg);
+}
+.ke-profile .ke-profile-btn:focus-visible,
+.ke-profile .ke-profile-row:focus-visible,
+.ke-profile .ke-profile-card:focus-visible,
+.ke-profile .ke-profile-switch:focus-visible,
+.ke-profile .ke-profile-subrow:focus-visible,
+.ke-profile a:focus-visible {
+  outline: 2px solid var(--kp-navy);
+  outline-offset: 2px;
+}
+.ke-profile .ke-profile-fine {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-muted);
+}
+.ke-profile .ke-profile-fine a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ke-profile .ke-profile-rows {
+  display: flex;
+  flex-direction: column;
+}
+.ke-profile .ke-profile-rows-top {
+  margin-top: 12px;
+  border-top: 1px solid var(--kp-line);
+}
+.ke-profile .ke-profile-row {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--kp-line);
+  color: var(--color-fg);
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+.ke-profile summary.ke-profile-row::-webkit-details-marker {
+  display: none;
+}
+.ke-profile .ke-profile-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--color-fg);
+}
+.ke-profile .ke-profile-label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ke-profile .ke-profile-value {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.ke-profile .ke-profile-chevron {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  transition: transform 150ms ease-out;
+}
+.ke-profile .ke-profile-select select {
+  border: 0;
+  background-color: transparent;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.ke-profile .ke-profile-hub[open] > summary .ke-profile-chevron {
+  transform: rotate(90deg);
+}
+.ke-profile .ke-profile-hub-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 16px 40px;
+  border-bottom: 1px solid var(--kp-line);
+}
+.ke-profile .ke-profile-subrow {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-fg);
+  font-size: 15.5px;
+  text-decoration: none;
+}
+.ke-profile .ke-profile-group {
+  margin-top: 34px;
+}
+.ke-profile .ke-profile-group h2 {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ke-profile .ke-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--kp-card-line);
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: var(--kp-shadow);
+  color: var(--color-fg);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.ke-profile .ke-profile-me {
+  margin-top: 22px;
+}
+.ke-profile .ke-profile-promo {
+  margin-top: 16px;
+}
+.ke-profile .ke-profile-avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #222222;
+  color: #ffffff;
+}
+.ke-profile .ke-profile-avatar span {
+  font-size: 26px;
+  font-weight: 700;
+}
+.ke-profile .ke-profile-avatar-navy {
+  background: var(--kp-navy);
+}
+.ke-profile .ke-profile-me-text {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+.ke-profile .ke-profile-me-text strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ke-profile .ke-profile-me-text > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.ke-profile .ke-profile-promo .ke-profile-me-text strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.ke-profile .ke-profile-promo .ke-profile-me-text > span {
+  margin-top: 3px;
+  font-size: 14.5px;
+}
+.ke-profile .ke-profile-art {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 18px;
+  background: #ebf0ff;
+  color: var(--kp-navy);
+}
+.ke-profile .ke-profile-switch {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--kp-navy);
+  color: #ffffff;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.ke-profile .ke-profile-switch .ke-profile-me-text strong {
+  font-size: 17px;
+  color: #ffffff;
+}
+.ke-profile .ke-profile-switch .ke-profile-me-text > span {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+}
+.ke-profile .ke-profile-switch-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.ke-profile [data-ke="menu-summary"] {
+  gap: 12px;
+  margin-top: 16px;
+}
+.ke-profile [data-ke="menu-summary"] > a {
+  border-radius: 24px;
+  border: 1px solid var(--kp-card-line);
+  background: var(--color-surface);
+  box-shadow: var(--kp-shadow);
+}
+.ke-profile .ke-profile-out {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 28px;
+}
+.ke-profile .ke-profile-delete {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  align-self: flex-start;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ke-profile .ke-profile-link {
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: 44px;
+  align-items: center;
+  padding-top: 10px;
+  color: var(--color-fg);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ke-profile [data-ke="first-run-menu"] {
+  margin-top: 12px;
+}
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar

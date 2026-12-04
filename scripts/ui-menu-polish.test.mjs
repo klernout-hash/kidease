@@ -23,7 +23,13 @@ test("the header Menu button opens the existing /menu page", () => {
 test("every desk header carries the Menu button, top right, at every width", () => {
   const header = read("src/components/desk-header.tsx");
   // Last control in the right-hand group: after Sign in or the account photo.
-  assert.match(header, /<HeaderAccount \/>[\s\S]*?\)\}\s*<DeskMenuButton \/>\s*<\/div>/);
+  // On the website (laptop) the account pill takes its place (Kyle, 4 Dec 2026): it is
+  // the same top-right link to /menu and opens the account list on a plain click.
+  assert.match(header, /<HeaderAccount \/>[\s\S]*?\)\}\s*\{website \? null : <DeskMenuButton \/>\}\s*<\/div>/);
+  const pill = read("src/components/account-menu-pill.tsx");
+  assert.match(pill, /data-ke="desk-menu-button"/);
+  assert.match(pill, /href=\{menu\}/);
+  assert.match(pill, /h-12 min-h-11/);
   assert.doesNotMatch(header, /hidden[^"]*"[^>]*DeskMenuButton/);
   const shell = read("src/components/shell.tsx");
   // Desk shell (guest, parent, staff, daycare, admin, government): the header chrome is always rendered.
