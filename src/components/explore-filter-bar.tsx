@@ -68,6 +68,9 @@ export function ExploreFilterBar({
   mapOn,
   onMap,
   className,
+  showChips = true,
+  showFilters = true,
+  showMap = true,
 }: {
   listingCount?: number;
   ageChips: ReactNode;
@@ -88,6 +91,14 @@ export function ExploreFilterBar({
   mapOn: boolean;
   onMap: () => void;
   className?: string;
+  /**
+   * The search page (Explore look, 3 Dec 2026) draws this bar in two places: the quick
+   * filters inside the Filters sheet, and the Filters button in the category row. The Map
+   * control is the page's floating pill. Each part is drawn once, so every marker is unique.
+   */
+  showChips?: boolean;
+  showFilters?: boolean;
+  showMap?: boolean;
 }) {
   const { t, locale } = useCopy();
 
@@ -98,6 +109,7 @@ export function ExploreFilterBar({
       data-search-row="filter-bar"
       data-listing-count={listingCount}
     >
+      {showChips ? (
       <ChipCarousel
         compact
         arrows={false}
@@ -140,8 +152,11 @@ export function ExploreFilterBar({
           {t("filterTen")}
         </ChipButton>
       </ChipCarousel>
+      ) : null}
 
+      {showFilters || showMap ? (
       <div className="ke-explore-filter-actions">
+        {showFilters ? (
         <IconToggle
           pressed={filtersOpen || filterCount > 0}
           label={t("filters")}
@@ -153,6 +168,8 @@ export function ExploreFilterBar({
         >
           <SlidersHorizontal className="size-4 shrink-0" aria-hidden="true" />
         </IconToggle>
+        ) : null}
+        {showMap ? (
         <IconToggle
           pressed={mapOn}
           label={mapOn ? t("list") : t("map")}
@@ -165,7 +182,9 @@ export function ExploreFilterBar({
             <Map className="size-4 shrink-0" aria-hidden="true" />
           )}
         </IconToggle>
+        ) : null}
       </div>
+      ) : null}
     </div>
   );
 }

@@ -19,8 +19,9 @@ export type RoleChromeState = {
   staffJobsLink: boolean;
   /** FEATURE_BG_CHECK_GUIDE. Default false. */
   bgCheckGuide: boolean;
-  /** Operator is looking at the public site as a signed-out visitor. */
+  /** An operator or a daycare is looking at the public site as a signed-out visitor. */
   guestView?: boolean;
+  guestViewKind?: "operator" | "daycare";
 };
 
 const GUEST: RoleChromeState = {
@@ -53,6 +54,7 @@ export function useRoleChrome(): RoleChromeState {
     return {
       ...GUEST,
       guestView: true,
+      guestViewKind: remote.guestViewKind === "daycare" ? "daycare" : "operator",
       subscriptionsEnabled: remote.subscriptionsEnabled === true,
       govPortalLink: remote.govPortalLink === true,
       staffJobsLink: remote.staffJobsLink === true,

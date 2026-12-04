@@ -24,6 +24,7 @@ import { listTourRequests, respondTourRequest } from "@/lib/server/tours";
 import type { TourRequest } from "@/lib/types";
 import { useCentreWrite } from "@/lib/use-centre-write";
 import { useCopy } from "@/lib/use-copy";
+import { startGuestViewCookie } from "@/lib/guest-view";
 import { cn } from "@/lib/utils";
 import { openSpotsConfirmed } from "@/lib/host-style-today";
 import type { Daycare } from "@/lib/types";
@@ -629,6 +630,8 @@ function PublishedPreview({ slug, locale, prominent = false }: { slug: string; l
         href={localePath(`/daycare/${slug}`, locale)}
         target="_blank"
         rel="noreferrer"
+        // Opens the listing the way a family sees it (guest view), with a bar back to the desk.
+        onClick={() => startGuestViewCookie()}
         className={
           prominent
             ? "inline-flex min-h-11 items-center justify-center rounded-full bg-[#11151C] px-4 text-sm font-semibold text-white touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-white dark:text-[#11151C]"
@@ -889,6 +892,7 @@ function HostEditor({
       </p>
       <a
         href={localePath(`/daycare/${daycare.slug}`, locale)}
+        onClick={() => startGuestViewCookie()}
         data-ke="host-view-fab"
         className="fixed bottom-6 left-1/2 z-30 hidden min-h-11 -translate-x-1/2 items-center rounded-full bg-[#11151C] px-5 text-sm font-semibold text-white shadow-lg touch-manipulation md:inline-flex"
       >

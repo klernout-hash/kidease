@@ -92,7 +92,12 @@ export async function runDeskShellPass(browser, base) {
           if (shown(headerLang)) notes.push("old header language");
           // The home page on a phone or tablet has no header row (approved draft, 2 Dec 2026):
           // sign-in, the account and the Menu live in the last bottom tab, like Airbnb's Profile tab.
-          const phoneHome = Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900;
+          // The search page in the Explore look (3 Dec 2026) is the same on a phone or tablet:
+          // no header row, the account lives in the last bottom tab.
+          const phoneHome =
+            (Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900) ||
+            (Boolean(document.querySelector("[data-ke='search-page']")) &&
+              window.matchMedia("(max-width: 1023px), (hover: none), (pointer: coarse)").matches);
           const menuButton = document.querySelector("header [data-ke='desk-menu-button']");
           if (phoneHome) {
             const accountTab = bar ? bar.querySelector("[data-nav='profile'], [data-nav='me'], [data-nav='menu']") : null;

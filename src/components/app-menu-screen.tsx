@@ -21,6 +21,7 @@ import { accountSearch, deskQueryForViewer, highlightDesk } from "@/lib/desks";
 import { accountDeskPath, menuDeskPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
 import { footerLinkLabel } from "@/lib/site-footer-nav";
 import { isFrPath, localePath } from "@/lib/locale-path";
+import { startGuestViewCookie } from "@/lib/guest-view";
 import { signOutTarget } from "@/lib/sign-out-target";
 import { chartHasEarnings, insightsCardRating, monthTick, type HostEarnings, type HostInsights } from "@/lib/host-desk";
 import { loadHostEarnings, loadHostInsights } from "@/lib/server/host-desk";
@@ -170,6 +171,22 @@ export function AppMenuScreen({
 
       <OwnerComplianceMenu ownerDesk={showCreate} />
       <nav className="ke-menu-group mt-6" aria-label={t("navMenu")}>
+        {(showCreate || (chrome.role === "provider" && !staffViewer)) && !govMenu && !adminMenu ? (
+          // A daycare stays on its daily desk; this opens the public site as a family sees it.
+          <a
+            href={localePath("/", locale)}
+            onClick={() => startGuestViewCookie()}
+            className="ke-press flex min-h-14 items-center justify-between gap-3 border-b border-border px-1 text-[15px] text-fg"
+            data-nav="see-as-parent"
+            data-ke="menu-see-as-parent"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <MenuGlyph id="parent" />
+              <span className="min-w-0 truncate">{t("guestViewAsParent")}</span>
+            </span>
+            <span className="ke-menu-chevron" aria-hidden />
+          </a>
+        ) : null}
         {govMenu ? (
           <div data-ke="menu-gov-rows" className="contents">
             <MenuRow to={fr ? "/fr/gov" : "/gov"} label={fr ? "Aperçu" : "Overview"} icon="admin" marker="gov-overview" />

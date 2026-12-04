@@ -3057,6 +3057,9 @@
   "guestView": "عرض الزائر",
   "guestViewBanner": "أنت تشاهد الموقع كزائر غير مسجّل.",
   "guestViewExit": "العودة إلى الإدارة",
+  "guestViewAsParent": "شاهد KidEase كما يراه الوالد",
+  "guestViewBannerDaycare": "أنت ترى KidEase كما يراه أحد الوالدين.",
+  "guestViewExitDaycare": "العودة إلى حضانتي",
   "switchToAdmin": "التبديل إلى الإدارة",
   "listYourDaycare": "أدرج حضانتك",
   "postDaycareJob": "انشر وظيفة حضانة",
@@ -3821,5 +3824,10 @@
   "catTagSeasonal": "برنامج صيفي (مرخّص)",
   "catFilterLegend": "الترخيص والبرامج",
   "catFilterHint": "حقائق من قائمة التراخيص أو من مركز موثّق فقط.",
-  "catChipsHeading": "الترخيص والبرامج"
+  "catChipsHeading": "الترخيص والبرامج",
+  "homeRowClosest": "الأقرب إليك",
+  "homeRowTenDollar": "10 دولارات كندية في اليوم بالقرب منك",
+  "homeRowReducedFees": "رسوم مخفّضة بالقرب منك",
+  "homeRowToddler": "رعاية الأطفال الصغار",
+  "homeRowPreschool": "رعاية ما قبل المدرسة"
 }

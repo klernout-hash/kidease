@@ -97,7 +97,7 @@ test("a tighter radius narrows a city hub search", async () => {
   const src = readFileSync(new URL("../src/lib/server/daycares.ts", import.meta.url), "utf8");
   assert.match(
     src,
-    /else if \(data\.radiusKm < DEFAULT_SEARCH_RADIUS_KM\) \{\n\s+cards = cards\.filter\(\(card\) => includeCardInRadius\(card, origin, data\.radiusKm\)\);/,
+    /else if \(data\.radiusKm < DEFAULT_SEARCH_RADIUS_KM\) \{\n\s+cards = cards\.filter\(\(card\) => includeCardInRadius\(searchPointCard\(card\), origin, data\.radiusKm\)\);/,
   );
   const search = readFileSync(new URL("../src/routes/search.tsx", import.meta.url), "utf8");
   assert.match(search, /const postal = postalSearchLabel\(label\);/);
