@@ -64,8 +64,11 @@ export type HealthPayload = {
   listingsTotal?: number;
   /** Public listings in Winnipeg, including the common "Winnpeg" typo. */
   winnipegTotal?: number;
-  /** Public listings with a real centre photo. Placeholders and logos do not count. */
+  /** Public listings with at least one photo the centre uploaded itself. Collected building
+   *  photos, KidEase pictures, placeholders and logos do not count. */
   photosConfirmed?: number;
+  /** Listings hidden from the public, by reason (duplicate, non_registry_source, ...). Counts only. */
+  hiddenListings?: { total: number; byReason: Record<string, number> };
   /** Public listings with a confirmed fee line. The catalogue guess of 218 does not count. */
   feesConfirmed?: number;
   /** One slice of the approved age fill. Omitted once that fill is recorded. */
