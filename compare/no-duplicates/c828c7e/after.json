@@ -1,0 +1,133 @@
+{
+  "name": "no-duplicates",
+  "finishedAt": "2026-12-04T14:33:27.006Z",
+  "prepErrors": [],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/home/440-light.jpg",
+      "loadMs": 6060,
+      "ttcMs": 6241,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 1222,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 1991,
+        "container": "shell-content <div>",
+        "capped": false
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "home",
+      "path": "/",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/home/1512-light.jpg",
+      "loadMs": 6162,
+      "ttcMs": 6248,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3672,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "search",
+      "path": "/search?q=Winnipeg%2C+MB",
+      "lang": "en",
+      "width": 440,
+      "height": 629,
+      "theme": "light",
+      "file": "guest/search/440-light.jpg",
+      "loadMs": 8635,
+      "ttcMs": 8941,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/search?q=Winnipeg%2C+MB",
+      "stepErrors": [],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Explore",
+        "Saved",
+        "Profile"
+      ],
+      "mainTextLength": 2407,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "shell-content <div>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
