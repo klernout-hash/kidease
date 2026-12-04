@@ -53,6 +53,12 @@ const OBSERVERS = `
       const key = file + ' ' + (sc.sourceFunctionName || sc.invoker || '');
       m.scripts[key] = (m.scripts[key] || 0) + sc.duration;
       m.forced += sc.forcedStyleAndLayoutDuration || 0;
+      // Which code forces layout: file, function and character offset in the bundle.
+      if ((sc.forcedStyleAndLayoutDuration || 0) > 4) {
+        const fk = file + ' ' + (sc.sourceFunctionName || '?') + '@' + (sc.sourceCharPosition ?? '?');
+        m.forcedBy = m.forcedBy || {};
+        m.forcedBy[fk] = (m.forcedBy[fk] || 0) + sc.forcedStyleAndLayoutDuration;
+      }
     }
   });
 })();`;
@@ -92,8 +98,9 @@ async function measure(browser, base, page, storage) {
   const raw = await tab.evaluate(() => {
     const m = window.__kePerf || { long: [] };
     const tbt = (m.long || []).filter(([start]) => start >= (m.fcp || 0)).reduce((sum, [, d]) => sum + Math.max(0, d - 50), 0);
+    const forcedBy = Object.entries(m.forcedBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => [k.slice(0, 90), Math.round(v)]);
     const top = Object.entries(m.scripts || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k.slice(0, 90), Math.round(v)]);
-    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, top, style: Math.round(m.style || 0), forced: Math.round(m.forced || 0) };
+    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, top, forcedBy, style: Math.round(m.style || 0), forced: Math.round(m.forced || 0) };
   });
   await context.close();
   return { status: res?.status() || 0, wallMs: Date.now() - started, ...raw };
@@ -159,6 +166,7 @@ try {
       fcp: Math.round(median(samples.map((s) => s.fcp))),
       lcpElement: samples.at(-1).lcpTag,
       top: samples.at(-1).top,
+      forcedBy: samples.at(-1).forcedBy,
       style: samples.at(-1).style,
       forced: samples.at(-1).forced,
       runs: samples.length,
@@ -167,7 +175,14 @@ try {
       .filter(([, over]) => over)
       .map(([key]) => key);
     results.push(row);
-    console.log(`[perf] ${row.id} long-frame style+layout ${row.style} ms (forced ${row.forced} ms); top scripts: ${(row.top || []).map(([k, v]) => `${k} ${v}ms`).join(" | ")}`);
+    for (const [key] of [...(row.forcedBy || []), ...(row.top || []).slice(0, 2)]) {
+      const hit = /^(\S+\.js) .*@(\d+)$/.exec(key) || /^(\S+\.js) (\S+)$/.exec(key);
+      if (!hit || !/^\d+$/.test(hit[2] || "")) continue;
+      const code = await fetch(`${base}/assets/${hit[1]}`).then((r) => r.text()).catch(() => "");
+      const at = Number(hit[2]);
+      if (code) console.log(`[perf] ${row.id} code at ${hit[1]}@${at}: ${code.slice(Math.max(0, at - 60), at + 160).replace(/\s+/g, " ")}`);
+    }
+    console.log(`[perf] ${row.id} long-frame style+layout ${row.style} ms (forced ${row.forced} ms); top scripts: ${(row.top || []).map(([k, v]) => `${k} ${v}ms`).join(" | ")}; forced layout by: ${(row.forcedBy || []).map(([k, v]) => `${k} ${v}ms`).join(" | ") || "none"}`);
     console.log(`[perf] ${row.id} LCP ${row.lcp} ms · INP ${row.inp} ms · CLS ${row.cls} · TBT ${row.tbt} ms · FCP ${row.fcp} ms${row.over.length ? ` · OVER ${row.over.join(",")}` : ""} (LCP: ${row.lcpElement})`);
   }
 } finally {

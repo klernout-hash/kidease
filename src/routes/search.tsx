@@ -1006,7 +1006,13 @@ export function SearchScreen({
     };
     // Never leave "Loading centres…" up: settle to the error state with Try again.
     const watchdog = window.setTimeout(() => fail(), LOADER_WATCHDOG_MS);
-    const tmr = window.setTimeout(() => {
+    // Perf (search TBT/INP): right after hydration the server's rows are already on
+    // screen. Revalidating them at once parsed a second copy of the page and re-rendered
+    // the grid while the page was still starting up, under the parent's first taps.
+    // Wait until the browser is idle (at most 2.5 s) for that one revalidation.
+    const revalidateBoot = keepBoot && !cached && !fresh && (bootRowsRef.current?.length ?? 0) > 0;
+    let idleId: number | undefined;
+    const run = () => {
       if (!current()) return;
       // Search reads use server memoization. Direct calls keep a fresh Retry out
       // of the generic client dedup cache, including its older pending reads.
@@ -1032,12 +1038,19 @@ export function SearchScreen({
           window.clearTimeout(watchdog);
           setRefreshing(false);
         });
-    }, cached && !fresh ? 160 : 0);
+    };
+    let tmr: number | undefined;
+    if (revalidateBoot && typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      tmr = window.setTimeout(run, cached && !fresh ? 160 : revalidateBoot ? 1500 : 0);
+    }
     trackLocation("search", cameraHome.lat, cameraHome.lng, cameraHome.label, { radiusKm });
     return () => {
       live = false;
       controller.abort();
-      window.clearTimeout(tmr);
+      if (tmr !== undefined) window.clearTimeout(tmr);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       window.clearTimeout(watchdog);
     };
   }, [pageKey, pageCanSearch, retryRequest, cameraHome.lat, cameraHome.lng, cameraHome.label, radiusKm]);

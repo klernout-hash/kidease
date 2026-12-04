@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
 import { FacilityTypeRails } from "@/components/facility-type-rail-list";
 import type { BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
@@ -82,31 +82,47 @@ export function HomeDiscovery({
     <>
       <ListingRail title={t("availableNow")} items={availableNow} eagerThumbs={priorityFirst} visual showFees={false} />
       <ListingRail title={t("homeRowClosest")} items={closest} seeAllHref={seeAll("sort=distance")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("availableNextMonth")} items={availableNextMonth} eagerThumbs={false} visual showFees={false} />
-      <ListingRail
-        title={t(feeRow.kind === "ten" ? "homeRowTenDollar" : "homeRowReducedFees")}
-        items={feeRow.rows}
-        seeAllHref={seeAll("subsidy=1")}
-        eagerThumbs={false}
-        visual
-        showFees={false}
-      />
-      <ListingRail title={t("homeRowInfant")} items={infantCare} seeAllHref={seeAll("age=infant")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowToddler")} items={toddlerCare} seeAllHref={seeAll("age=toddler")} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowPreschool")} items={preschoolCare} seeAllHref={seeAll("age=preschool")} eagerThumbs={false} visual showFees={false} />
-      <FacilityTypeRails
-        items={shown}
-        visual
-        showFees={false}
-        skipLiveLooking
-        menu={!onCareType}
-        selected={careType}
-        onSelect={onCareType}
-        city={city}
-        eagerThumbs={priorityFirst && availableNow.length === 0}
-      />
-      <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
-      <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
+      <Later>
+        <ListingRail title={t("availableNextMonth")} items={availableNextMonth} eagerThumbs={false} visual showFees={false} />
+      </Later>
+      <Later>
+        <ListingRail
+          title={t(feeRow.kind === "ten" ? "homeRowTenDollar" : "homeRowReducedFees")}
+          items={feeRow.rows}
+          seeAllHref={seeAll("subsidy=1")}
+          eagerThumbs={false}
+          visual
+          showFees={false}
+        />
+      </Later>
+      <Later>
+        <ListingRail title={t("homeRowInfant")} items={infantCare} seeAllHref={seeAll("age=infant")} eagerThumbs={false} visual showFees={false} />
+      </Later>
+      <Later>
+        <ListingRail title={t("homeRowToddler")} items={toddlerCare} seeAllHref={seeAll("age=toddler")} eagerThumbs={false} visual showFees={false} />
+      </Later>
+      <Later>
+        <ListingRail title={t("homeRowPreschool")} items={preschoolCare} seeAllHref={seeAll("age=preschool")} eagerThumbs={false} visual showFees={false} />
+      </Later>
+      <Later>
+        <FacilityTypeRails
+          items={shown}
+          visual
+          showFees={false}
+          skipLiveLooking
+          menu={!onCareType}
+          selected={careType}
+          onSelect={onCareType}
+          city={city}
+          eagerThumbs={priorityFirst && availableNow.length === 0}
+        />
+      </Later>
+      <Later>
+        <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
+      </Later>
+      <Later>
+        <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
+      </Later>
     </>
   );
 }
@@ -123,4 +139,15 @@ function HomeCardSkeleton() {
       ))}
     </div>
   );
+}
+
+/**
+ * Perf (home TBT/INP): the home page can hold eleven rows of cards. The server renders
+ * them all, so the page reads the same before JavaScript and for Google. Rows after the
+ * first two sit in their own Suspense boundaries: React then hydrates each row as its
+ * own small task instead of one long one, so a tap during start-up is answered sooner.
+ * Suspense adds no element, so the layout is unchanged.
+ */
+function Later({ children }: { children: ReactNode }) {
+  return <Suspense fallback={null}>{children}</Suspense>;
 }
