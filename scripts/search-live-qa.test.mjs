@@ -75,7 +75,7 @@ test("Live on KidEase is a shareable claim-verified filter", () => {
   assert.match(src("src/routes/index.tsx"), /live \? \{ live: 1 as const \}/);
   assert.match(search, /live: claimVerifiedOnly \|\| readLiveSearchFlag\(incoming\.live\)/);
   assert.match(src("src/lib/server/daycares.ts"), /query\.live \? found\.rows\.filter\(\(card\) => isClaimVerified\(card\) && !card\.isTest\)/);
-  assert.match(src("src/lib/server/daycares.ts"), /withSearchRows\(found, filterSearchResults\(all/);
+  assert.match(src("src/lib/server/daycares.ts"), /withSearchRows\(found, uniqueCentres\(filterSearchResults\(all/);
   assert.match(src("src/lib/search-result-filters.ts"), /filters\.claimVerifiedOnly && !isClaimVerified\(row\)/);
   assert.match(search, /writeLiveClaimed/);
   assert.match(search, /liveSearchParam\(liveOn\)/);

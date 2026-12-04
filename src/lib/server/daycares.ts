@@ -908,13 +908,15 @@ async function filteredSearchRows(query: SearchInput): Promise<SearchBatch<Dayca
   // The top-level name is authoritative, including loader calls without filters.
   filters.name = query.name || filters.name;
   const aligned = alignedSearchInput(query);
-  return withSearchRows(found, filterSearchResults(all, {
+  // List pages and the map read this one set. One centre under two records
+  // (registry row and approved listing) stays one card and one pin.
+  return withSearchRows(found, uniqueCentres(filterSearchResults(all, {
     origin: { lat: aligned.lat, lng: aligned.lng },
     secondOrigin: typeof query.lat2 === "number" && typeof query.lng2 === "number" ? { lat: query.lat2, lng: query.lng2 } : null,
     mode: query.mode,
     radiusKm: query.radiusKm,
     filters,
-  }));
+  })));
 }
 
 /** Same ranking as searchDaycares, filtered before one page of 96 cards. */
