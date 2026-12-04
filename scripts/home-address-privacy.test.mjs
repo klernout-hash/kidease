@@ -180,7 +180,11 @@ test("public payloads from search, listing, seo, and the map hide the door", () 
   const packed = JSON.stringify(search);
   assert.equal(packed.includes("123 Secret Lane"), false);
   assert.equal(packed.includes("500 Portage Avenue"), true);
-  assert.equal(packed.includes(String(HOME.lat)), false);
+  // Compare numbers, not substrings: the random map offset can print digits that
+  // contain the exact latitude as text (see #1332).
+  const searchNumbers = (packed.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  assert.equal(searchNumbers.includes(HOME.lat), false);
+  assert.equal(searchNumbers.includes(HOME.lng), false);
   const listing = sealHomeRecords(
     {
       daycare: HOME,
