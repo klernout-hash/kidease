@@ -12,7 +12,7 @@
  * scripts (channel-boot, TanStack <Scripts />) can load Stripe /
  * Turnstile / PostHog. Those SDKs append scripts with createElement.
  * The map script is injected by our nonce'd app code (strict-dynamic). Google
- * Maps is the default. OpenFreeMap tiles stay allowed for the backup.
+ * Maps is the only map; there is no second tile host.
  * Sign in with Google stays on form-action for accounts.google.com.
  *
  * style-src is nonce-only (no 'unsafe-inline'). SSR <style> tags are stamped
@@ -49,12 +49,10 @@ export const CSP_SCRIPT_HOSTS = [
   "https://us-assets.i.posthog.com",
 ];
 
-/** Google Maps JS, plus OpenFreeMap vector tiles and EOX satellite imagery. */
+/** Google Maps JS is the only map host. */
 export const CSP_CONNECT_HOSTS = [
   "https://maps.googleapis.com",
   "https://maps.gstatic.com",
-  "https://tiles.openfreemap.org",
-  "https://tiles.maps.eox.at",
   "https://api.stripe.com",
   "https://connect-js.stripe.com",
   "https://*.kidease.ca",

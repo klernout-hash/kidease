@@ -9,14 +9,14 @@ const chunk = (fileName, { imports = [], dynamicImports = [], modules = {}, entr
 
 test("static closure handles cycles and excludes dynamically imported SDKs", () => {
   const graph = buildGraph({
-    "entry.js": chunk("entry.js", { entry: true, imports: ["shared.js"], dynamicImports: ["map.js"], modules: { "/repo/src/client.ts": {} } }),
+    "entry.js": chunk("entry.js", { entry: true, imports: ["shared.js"], dynamicImports: ["chart.js"], modules: { "/repo/src/client.ts": {} } }),
     "shared.js": chunk("shared.js", { imports: ["entry.js"], modules: { "/repo/src/shared.ts": {} } }),
-    "map.js": chunk("map.js", { modules: { "/repo/node_modules/maplibre-gl/index.js": {} } }),
+    "chart.js": chunk("chart.js", { modules: { "/repo/node_modules/recharts/index.js": {} } }),
   }, { root: "/repo", entryInputCount: 1 });
   assert.deepEqual(graph.initial.chunkNames, ["entry.js", "shared.js"]);
   assert.deepEqual(graph.initial.moduleIds, ["src/client.ts", "src/shared.ts"]);
   assert.deepEqual(graph.initial.heavySdkModules, []);
-  assert.deepEqual(graph.chunks.find((item) => item.fileName === "map.js").heavySdkModules, ["node_modules/maplibre-gl/index.js"]);
+  assert.deepEqual(graph.chunks.find((item) => item.fileName === "chart.js").heavySdkModules, ["node_modules/recharts/index.js"]);
   assert.equal(graph.entryInputCount, 1);
   assert.equal(graph.initial.rawBytes, Buffer.byteLength("/* entry.js *//* shared.js */"));
   assert.ok(graph.initial.gzip9Bytes > 0);

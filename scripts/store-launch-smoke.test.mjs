@@ -249,8 +249,8 @@ test("store redirects, CSP, and search/login paint hooks", () => {
 
   const csp = buildContentSecurityPolicy("noncevalue");
   assert.match(csp, /form-action 'self' https:\/\/accounts\.google\.com/);
-  assert.match(csp, /connect-src[^;]*https:\/\/tiles\.openfreemap\.org/);
-  assert.match(csp, /connect-src[^;]*https:\/\/tiles\.maps\.eox\.at/);
+  assert.doesNotMatch(csp, /openfreemap/);
+  assert.doesNotMatch(csp, /tiles\.maps\.eox\.at/);
   assert.match(csp, /connect-src[^;]*https:\/\/maps\.googleapis\.com/);
   assert.doesNotMatch(csp, /places\.googleapis\.com/);
   assert.doesNotMatch(csp, /tile\.googleapis\.com/);

@@ -15,13 +15,12 @@ function src(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("the map waits for tiles and falls back when Google Maps does not load", () => {
+test("the map waits for tiles and shows a note when Google Maps does not load", () => {
   assert.equal(MAP_STYLE_WAIT_MS, 12_000);
   assert.ok(MAP_VIEW_WAIT_MS > MAP_STYLE_WAIT_MS);
   assert.equal(MAP_LOAD_TIMEOUT, "Map timed out");
   const maps = src("src/lib/osm-map.ts");
-  assert.match(maps, /tiles\.openfreemap\.org/);
-  assert.match(maps, /preloadOsmMap/);
+  assert.doesNotMatch(maps, /openfreemap|maplibre|preloadOsmMap/i);
   assert.match(maps, /createGoogleKidEaseMap/);
   assert.match(maps, /whenMapHostVisible/);
   assert.doesNotMatch(maps, /maps\.googleapis\.com/);

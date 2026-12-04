@@ -67,7 +67,6 @@ import {
   type StoreChannel,
 } from "@/lib/native-entitlements";
 import { a11yPassEnabled } from "@/lib/a11y-pass";
-import { preferredMapProvider } from "@/lib/map-provider";
 import { SkipLink } from "@/components/skip-link";
 import { LiveChatSlot } from "@/components/help-launcher-shell";
 import appCss from "../styles.css?url";
@@ -91,10 +90,7 @@ function manifestHref(channel: StoreChannel | undefined, dynamicMicrosoft = fals
 function mapDnsPrefetch(channel: StoreChannel | undefined, pathname?: string): { rel: "dns-prefetch"; href: string }[] {
   if (channel === "huawei") return [];
   if (pathname === "/" || pathname === "/fr") return [];
-  const hosts =
-    preferredMapProvider() === "google"
-      ? ["https://maps.googleapis.com", "https://maps.gstatic.com", "https://tiles.openfreemap.org"]
-      : ["https://tiles.openfreemap.org"];
+  const hosts = ["https://maps.googleapis.com", "https://maps.gstatic.com"];
   return hosts.map((href) => ({ rel: "dns-prefetch" as const, href }));
 }
 

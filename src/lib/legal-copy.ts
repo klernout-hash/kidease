@@ -1000,7 +1000,7 @@ export const COOKIES_EN: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "When a map is shown, your browser loads Google Maps so you can see centres on a street map. Google may set a cookie. We do not use Google Ads tags or remarketing pixels. If Google Maps does not load, the map uses OpenStreetMap tiles through OpenFreeMap, and that backup does not set a Google cookie.",
+          text: "When a map is shown, your browser loads Google Maps so you can see centres on a street map. Google may set a cookie. We do not use Google Ads tags or remarketing pixels.",
         },
       ],
     },
@@ -1035,7 +1035,7 @@ export const COOKIES_EN: LegalDoc = {
             "Browser settings: block or delete cookies and site data for kidease.ca.",
             "Location: OS or browser permission, or “Not now” in the app. Details are in Privacy → Location.",
             "Account: Delete account removes your profile and family data. Billing records stay for tax law. Fraud and security logs stay. It does not clear cookies already on this device until you sign out or clear site data.",
-            "Map: KidEase loads Google Maps when a map is shown. Google may set a cookie. If that map does not load, KidEase uses OpenStreetMap through OpenFreeMap, which does not set a Google cookie.",
+            "Map: KidEase loads Google Maps when a map is shown. Google may set a cookie.",
           ],
         },
       ],
@@ -1097,7 +1097,7 @@ export const COOKIES_FR: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "Quand une carte s’affiche, votre navigateur charge Google Maps pour montrer les centres sur une carte. Google peut déposer un témoin. Nous n’utilisons pas les balises Google Ads ni de pixels de reciblage. Si Google Maps ne charge pas, la carte utilise les tuiles OpenStreetMap via OpenFreeMap, et cette relève ne dépose pas de témoin Google.",
+          text: "Quand une carte s’affiche, votre navigateur charge Google Maps pour montrer les centres sur une carte. Google peut déposer un témoin. Nous n’utilisons pas les balises Google Ads ni de pixels de reciblage.",
         },
       ],
     },
@@ -1132,7 +1132,7 @@ export const COOKIES_FR: LegalDoc = {
             "Réglages du navigateur : bloquer ou supprimer les témoins de kidease.ca.",
             "Position : permission du système ou « Pas maintenant ». Détails dans Confidentialité → Position.",
             "Compte : supprimer le compte efface le profil et les données familiales. Les dossiers de facturation restent pour la loi fiscale. Les journaux de fraude et de sécurité restent. Les témoins sur cet appareil restent jusqu’à la déconnexion ou l’effacement du site.",
-            "Carte : KidEase charge Google Maps quand une carte s’affiche. Google peut déposer un témoin. Si cette carte ne charge pas, KidEase utilise OpenStreetMap via OpenFreeMap, qui ne dépose pas de témoin Google.",
+            "Carte : KidEase charge Google Maps quand une carte s’affiche. Google peut déposer un témoin.",
           ],
         },
       ],

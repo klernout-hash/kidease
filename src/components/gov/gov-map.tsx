@@ -57,7 +57,6 @@ export function GovMap({ data }: { data: GovDashboard }) {
           cooperative: true,
           tileWaitMs: 8000,
           signal: ac.signal,
-          provider: "openfreemap",
         });
         if (dead) {
           created.map.destroy();
@@ -85,11 +84,9 @@ export function GovMap({ data }: { data: GovDashboard }) {
         created.map.resize();
         window.clearTimeout(watchdog);
         if (!dead) setPhase(created.tilesReady ? "ready" : "failed");
-      } catch (err) {
+      } catch {
+        // Quiet on purpose: the failure note below tells the reader.
         window.clearTimeout(watchdog);
-        if (!dead && !ac.signal.aborted) {
-          console.warn("[kidease-gov-map] map did not load", err instanceof Error ? err.message.slice(0, 120) : "");
-        }
         if (!dead) setPhase("failed");
       }
     })();
