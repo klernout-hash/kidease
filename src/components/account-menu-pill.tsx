@@ -186,11 +186,13 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
                 <Link
                   to={entry.to}
                   search={entry.search}
-                  className={cn(itemClass, entry.bold && "font-semibold")}
-                  style={entry.bold ? { fontWeight: 600 } : undefined}
+                  className={itemClass}
                   data-nav={entry.marker}
                 >
-                  {entry.label}
+                  {/* The weight sits on the text itself, so no link style in the desk can thin it. */}
+                  <span className={entry.bold ? "font-bold" : undefined} style={entry.bold ? { fontWeight: 700 } : undefined}>
+                    {entry.label}
+                  </span>
                 </Link>
               </DropdownMenu.Item>
             );
