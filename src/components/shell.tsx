@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -16,7 +16,13 @@ import { restoreMyAccount } from "@/lib/server/family";
 import { StaffInviteBanner } from "@/components/staff-invite-banner";
 import { MenuLeafBack } from "@/components/menu-leaf-back";
 import { isMenuLeafPath } from "@/lib/menu-leaf";
-import { NavDrawer } from "@/components/nav-drawer";
+import { lazyNamed } from "@/lib/lazy-retry";
+
+// Perf (start-up script work): the drawer renders nothing until it opens, so its code
+// (every menu of every desk) loads after the page is up instead of with it. It is
+// fetched when the browser is idle, or at the first tap on the menu button.
+const loadNavDrawer = () => import("@/components/nav-drawer");
+const NavDrawer = lazyNamed(loadNavDrawer, "NavDrawer");
 import { applyDocumentLocale } from "@/lib/languages";
 import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath, signOutTarget } from "@/lib/sign-out-target";
@@ -62,6 +68,22 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   const headerSignedIn = (Boolean(headerUser) || chrome.signedIn) && !locallyOut && !viewingGuest;
   const headerKnown = !chrome.pending || Boolean(headerUser);
   const [open, setOpen] = useState(false);
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  useEffect(() => {
+    if (drawerWanted) return;
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    const cancelIdle = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+    const start = () => {
+      void loadNavDrawer().catch(() => undefined);
+      setDrawerWanted(true);
+    };
+    if (idle) {
+      const id = idle(start, { timeout: 4000 });
+      return () => cancelIdle?.(id);
+    }
+    const id = window.setTimeout(start, 2500);
+    return () => window.clearTimeout(id);
+  }, [drawerWanted]);
   const frameRef = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -280,6 +302,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <StaffInviteBanner />
       <FacebookRoleBoot />
       <FacebookEmailPrompt />
+      {drawerWanted || open ? (
+      <Suspense fallback={null}>
       <NavDrawer
         open={open}
         onClose={close}
@@ -298,6 +322,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         headerExtra={null}
         navExtra={null}
       />
+      </Suspense>
+      ) : null}
       <div data-ke="shell-content" className={cn("flex min-h-0 min-w-0 flex-col", !compact && "flex-1", !hideTabs && !compact && APP_TAB_PAD)}>
         <ApplyPendingShortlist />
         <ApplyReferral />

@@ -24,13 +24,29 @@ export function KeyboardInset() {
       return el instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "submit", "reset", "file", "color"].includes(el.type);
     }
 
+    // Writes to <html> restyle the whole page, and the visual viewport fires on every
+    // scroll. Write only when a value really changes (perf-budget, 4 Dec 2026: this
+    // handler forced about 0.5 s of layout on /search).
+    let lastPad = "";
+    let lastHeight = "";
     function markKeyboard(open: boolean) {
-      if (open) root.dataset.keyboard = "open";
-      else if (!nativeOpen) delete root.dataset.keyboard;
+      if (open) {
+        if (root.dataset.keyboard !== "open") root.dataset.keyboard = "open";
+      } else if (!nativeOpen && root.dataset.keyboard !== undefined) delete root.dataset.keyboard;
     }
 
     function pad(px: number) {
-      root.style.setProperty("--ke-keyboard", `${Math.max(0, Math.round(px))}px`);
+      const value = `${Math.max(0, Math.round(px))}px`;
+      if (value === lastPad) return;
+      lastPad = value;
+      root.style.setProperty("--ke-keyboard", value);
+    }
+
+    function setViewportHeight(px: number) {
+      const value = `${Math.max(0, Math.round(px))}px`;
+      if (value === lastHeight) return;
+      lastHeight = value;
+      root.style.setProperty("--ke-viewport-height", value);
     }
 
     function reveal(target: EventTarget | null) {
@@ -41,7 +57,17 @@ export function KeyboardInset() {
       }, 60);
     }
 
+    // Coalesce bursts (scroll fires many times a frame) into one read and write per frame.
+    let frame = 0;
     function onViewport() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        measureViewport();
+      });
+    }
+
+    function measureViewport() {
       const vv = window.visualViewport;
       // iOS resize:"body" sets an explicit pixel height without resizing dvh.
       // Use that measured space, rather than subtracting the keyboard twice
@@ -49,7 +75,7 @@ export function KeyboardInset() {
       const bodyStyle = document.body.style.height;
       const bodyHeight = native && bodyStyle.endsWith("px") ? Number.parseFloat(bodyStyle) : Infinity;
       const height = Math.min(window.innerHeight, vv?.height ?? Infinity, bodyHeight > 0 ? bodyHeight : Infinity);
-      root.style.setProperty("--ke-viewport-height", `${Math.max(0, Math.round(height))}px`);
+      setViewportHeight(height);
       const gap = window.innerHeight - (vv?.height ?? window.innerHeight) - (vv?.offsetTop ?? 0);
       pad(Math.max(nativeKeyboardHeight, gap));
       // Keyboard up (web and Android resize): the tab bar hides so it does not ride
@@ -98,13 +124,13 @@ export function KeyboardInset() {
           const shown = Keyboard.addListener("keyboardWillShow", (info) => {
             nativeKeyboardHeight = info.keyboardHeight || 0;
             nativeOpen = true;
-            onViewport();
+            measureViewport();
             root.dataset.keyboard = "open";
           });
           const hidden = Keyboard.addListener("keyboardWillHide", () => {
             nativeKeyboardHeight = 0;
             nativeOpen = false;
-            onViewport();
+            measureViewport();
             delete root.dataset.keyboard;
           });
           // Without the native plugin (a KidEase user agent in a plain browser, a test
@@ -128,6 +154,7 @@ export function KeyboardInset() {
       window.visualViewport?.removeEventListener("scroll", onViewport);
       cancelNative();
       bodyObserver?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
       root.style.removeProperty("--ke-keyboard");
       root.style.removeProperty("--ke-viewport-height");
     };
