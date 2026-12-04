@@ -3986,6 +3986,7 @@ export const en = {
     badgesProgRepliesNone: "No parent messages in the last 12 months (needs {target}%)",
     badgesProgSpots: "Last confirmed {current} days ago (needs {target} or fewer)",
     badgesProgSpotsNone: "Open spots not confirmed yet (needs every {target} days)",
+    badgesProgSpotsToday: "Confirmed today (needs {target} days or fewer)",
     badgesProgDocs: "{current} of {target} on file",
     badgesProgCertsUntracked: "{current} of {target} on file. Staff certificates are not tracked yet.",
     badgesMet: "Met",

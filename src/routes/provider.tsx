@@ -743,7 +743,7 @@ export function ProviderPage() {
       ) : null}
       {desk === "insights" && !staffDesk ? <ProviderInsightsDesk /> : null}
       {/* The desk id stays "top-rated": Gold Star Elite replaces Top Rated (badge program, stage 1). */}
-      {desk === "top-rated" && !staffDesk ? <BadgesDesk /> : null}
+      {desk === "top-rated" && !staffDesk ? <BadgesDesk centreId={focusedId ?? search.centre ?? null} /> : null}
       {desk === "today" && !deskSettled ? (
         <div role="status" aria-live="polite" aria-label={t("loading")} data-ke="provider-today-loading">
           <DeskSkeleton />

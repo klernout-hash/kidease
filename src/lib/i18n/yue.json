@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "過去 12 個月冇家長訊息（要 {target}%）",
   "badgesProgSpots": "上次確認係 {current} 日前（要 {target} 日內）",
   "badgesProgSpotsNone": "未確認空位（要每 {target} 日確認）",
+  "badgesProgSpotsToday": "今日已確認（要 {target} 日內）",
   "badgesProgDocs": "{target} 份中已存 {current} 份",
   "badgesProgCertsUntracked": "{target} 份中已存 {current} 份。暫時未記錄員工證書。",
   "badgesMet": "達到",

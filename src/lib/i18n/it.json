@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "Nessun messaggio dei genitori negli ultimi 12 mesi (serve {target}%)",
   "badgesProgSpots": "Confermati {current} giorni fa (massimo {target})",
   "badgesProgSpotsNone": "Posti liberi non ancora confermati (ogni {target} giorni)",
+  "badgesProgSpotsToday": "Confermati oggi (massimo {target} giorni)",
   "badgesProgDocs": "{current} di {target} in archivio",
   "badgesProgCertsUntracked": "{current} di {target} in archivio. I certificati del personale non sono ancora registrati.",
   "badgesMet": "Raggiunto",

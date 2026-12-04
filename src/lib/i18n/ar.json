@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "لا رسائل من الأهل خلال آخر 12 شهرًا (المطلوب {target}%)",
   "badgesProgSpots": "آخر تأكيد قبل {current} يومًا (المطلوب {target} أو أقل)",
   "badgesProgSpotsNone": "لم تُؤكد الأماكن المتاحة بعد (المطلوب كل {target} يومًا)",
+  "badgesProgSpotsToday": "تم التأكيد اليوم (المطلوب {target} يومًا أو أقل)",
   "badgesProgDocs": "{current} من {target} محفوظة",
   "badgesProgCertsUntracked": "{current} من {target} محفوظة. شهادات الموظفين غير متابعة بعد.",
   "badgesMet": "مستوفى",

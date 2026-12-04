@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "Keine Elternnachrichten in den letzten 12 Monaten (nötig: {target} %)",
   "badgesProgSpots": "Zuletzt vor {current} Tagen bestätigt (höchstens {target})",
   "badgesProgSpotsNone": "Freie Plätze noch nicht bestätigt (nötig: alle {target} Tage)",
+  "badgesProgSpotsToday": "Heute bestätigt (höchstens {target} Tage)",
   "badgesProgDocs": "{current} von {target} hinterlegt",
   "badgesProgCertsUntracked": "{current} von {target} hinterlegt. Personalzertifikate werden noch nicht erfasst.",
   "badgesMet": "Erfüllt",

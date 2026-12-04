@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "过去 12 个月没有家长消息（需要 {target}%）",
   "badgesProgSpots": "上次确认在 {current} 天前（需要 {target} 天内）",
   "badgesProgSpotsNone": "尚未确认空位（需要每 {target} 天确认）",
+  "badgesProgSpotsToday": "今天已确认（需要 {target} 天内）",
   "badgesProgDocs": "{target} 份中已存 {current} 份",
   "badgesProgCertsUntracked": "{target} 份中已存 {current} 份。暂未记录员工证书。",
   "badgesMet": "已达到",

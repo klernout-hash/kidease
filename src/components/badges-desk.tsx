@@ -31,7 +31,7 @@ const CHECK_LABEL: Record<BadgeCheck["id"], CopyKey> = {
 };
 
 /** Owner desk: tier, real progress per rule, what is missing, at-risk warning, appeal. */
-export function BadgesDesk() {
+export function BadgesDesk({ centreId = null }: { centreId?: string | null }) {
   const { t } = useCopy();
   const [result, setResult] = useState<BadgeDeskResult | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -71,9 +71,12 @@ export function BadgesDesk() {
               {t("badgesNotLive")}
             </p>
           ) : null}
-          {result.centres.map((centre) => (
-            <CentreBadges key={centre.id} centre={centre} showName={result.centres.length > 1} />
-          ))}
+          {/* The centre picked in the header, when there is one. Otherwise every centre on the account. */}
+          {(() => {
+            const picked = centreId ? result.centres.filter((centre) => centre.id === centreId) : [];
+            const shown = picked.length ? picked : result.centres;
+            return shown.map((centre) => <CentreBadges key={centre.id} centre={centre} showName={shown.length > 1} />);
+          })()}
           <Appeal />
         </>
       )}
@@ -196,7 +199,9 @@ function CheckRow({ check, centre }: { check: BadgeCheck; centre: BadgeCentreSta
     case "spots":
       detail = centre.empty.spots
         ? fill(t("badgesProgSpotsNone"), { target: check.target })
-        : fill(t("badgesProgSpots"), { current: check.current, target: check.target });
+        : check.current === 0
+          ? fill(t("badgesProgSpotsToday"), { target: check.target })
+          : fill(t("badgesProgSpots"), { current: check.current, target: check.target });
       break;
     default:
       detail = check.tracked

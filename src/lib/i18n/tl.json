@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "Walang mensahe ng magulang sa nakaraang 12 buwan (kailangan {target}%)",
   "badgesProgSpots": "Huling kinumpirma {current} araw na ang nakalipas (kailangan {target} o mas kaunti)",
   "badgesProgSpotsNone": "Hindi pa kinukumpirma ang bakanteng puwesto (kailangan bawat {target} araw)",
+  "badgesProgSpotsToday": "Kinumpirma ngayong araw (kailangan {target} araw o mas kaunti)",
   "badgesProgDocs": "{current} sa {target} ang nakatala",
   "badgesProgCertsUntracked": "{current} sa {target} ang nakatala. Hindi pa sinusubaybayan ang sertipiko ng staff.",
   "badgesMet": "Pasado",

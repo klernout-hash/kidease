@@ -3514,6 +3514,7 @@
   "badgesProgRepliesNone": "ਪਿਛਲੇ 12 ਮਹੀਨਿਆਂ ਵਿੱਚ ਮਾਪਿਆਂ ਦਾ ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ (ਲੋੜ {target}%)",
   "badgesProgSpots": "ਆਖਰੀ ਪੁਸ਼ਟੀ {current} ਦਿਨ ਪਹਿਲਾਂ ({target} ਜਾਂ ਘੱਟ ਦੀ ਲੋੜ)",
   "badgesProgSpotsNone": "ਖਾਲੀ ਥਾਵਾਂ ਦੀ ਹਾਲੇ ਪੁਸ਼ਟੀ ਨਹੀਂ (ਹਰ {target} ਦਿਨਾਂ ਦੀ ਲੋੜ)",
+  "badgesProgSpotsToday": "ਅੱਜ ਪੁਸ਼ਟੀ ਕੀਤੀ ({target} ਦਿਨ ਜਾਂ ਘੱਟ ਦੀ ਲੋੜ)",
   "badgesProgDocs": "{target} ਵਿੱਚੋਂ {current} ਦਰਜ",
   "badgesProgCertsUntracked": "{target} ਵਿੱਚੋਂ {current} ਦਰਜ। ਸਟਾਫ ਸਰਟੀਫਿਕੇਟ ਹਾਲੇ ਟ੍ਰੈਕ ਨਹੀਂ ਹੁੰਦੇ।",
   "badgesMet": "ਪੂਰਾ",
