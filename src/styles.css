@@ -8584,6 +8584,10 @@ html[data-desk="1"]:has([data-ke="desk-work-header"]) [data-ke="page-centre-pick
 html[data-place-prompt="off"] [data-ke="place-prompt"] {
   display: none !important;
 }
+/* Held space while a signed-in parent's account is checked: same size, not seen. */
+[data-ke="place-prompt"][data-pending="1"] {
+  visibility: hidden;
+}
 .ke-place-prompt {
   width: 100%;
   max-width: 560px;

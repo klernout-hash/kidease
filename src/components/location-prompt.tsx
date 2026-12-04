@@ -59,7 +59,12 @@ export function LocationPrompt({
     setNow(Date.now());
   }, []);
 
-  if (!shouldShowLocationPrompt({ source, chosen: storeSource ? chosen : false, snoozedUntil, now, role, accountPending, city })) {
+  const promptInput = { source, chosen: storeSource ? chosen : false, snoozedUntil, now, role, accountPending, city };
+  // A signed-in parent's account is still being checked for a place they chose before.
+  // Hold the card's space, invisible, so the rows under it do not move when it appears
+  // (audit, 3 Dec 2026). It collapses only if the account turns out to have a place.
+  const holdSpace = accountPending && shouldShowLocationPrompt({ ...promptInput, accountPending: false });
+  if (!holdSpace && !shouldShowLocationPrompt(promptInput)) {
     return null;
   }
 
@@ -90,7 +95,14 @@ export function LocationPrompt({
   }
 
   return (
-    <section className="ke-place-prompt" data-ke="place-prompt" aria-label={t("placePromptLabel")}>
+    <section
+      className="ke-place-prompt"
+      data-ke="place-prompt"
+      data-pending={holdSpace ? "1" : undefined}
+      aria-label={holdSpace ? undefined : t("placePromptLabel")}
+      aria-hidden={holdSpace ? true : undefined}
+      inert={holdSpace ? true : undefined}
+    >
       <div className="ke-place-prompt-card">
         <p className="ke-place-prompt-text" data-ke="place-prompt-text">
           {t("placePromptNear").replace("{city}", city)}
