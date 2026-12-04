@@ -89,10 +89,13 @@ test("only people who may edit the listing can store photos; a held photo is nev
   assert.ok(handler.indexOf("assertCentreCanMutateListing") > 0);
   assert.ok(handler.indexOf("assertCentreCanMutateListing") < handler.indexOf("putCentrePhoto("));
   assert.match(handler, /authMiddleware/);
-  const forms = read("src/components/provider-listing-forms.tsx");
-  const flow = forms.slice(forms.indexOf("async function addListingPhotos"));
+  const flow = read("src/lib/centre-photo-upload.ts");
+  assert.ok(flow.indexOf("checkListingPhoto(") > 0);
   assert.ok(flow.indexOf("checkListingPhoto(") < flow.indexOf("storeListingPhoto("));
-  assert.match(flow, /if \(blocked \|\| local\.length >= MAX_LISTING_PHOTOS\) continue;/);
+  assert.ok(flow.indexOf('return { kind: "held" }') < flow.indexOf("storeListingPhoto("));
+  // Both photo managers go through it.
+  assert.match(read("src/components/listing-spaces-editor.tsx"), /uploadCentrePhoto\(file/);
+  assert.match(read("src/components/provider-listing-forms.tsx"), /uploadCentrePhoto\(file/);
   const check = read("src/lib/server/photo-check.ts");
   assert.match(check, /status, 'held'|'held', \$\{data\.dataUrl\}/);
   assert.doesNotMatch(check.slice(0, check.indexOf("export const resolveHeldPhoto")), /putCentrePhoto/);
@@ -103,8 +106,8 @@ test("only people who may edit the listing can store photos; a held photo is nev
 });
 
 test("deleting removes the stored file only when no listing uses it", () => {
-  const store = read("src/lib/server/listing-photo-store.ts");
-  const del = store.slice(store.indexOf("export async function deleteUnusedCentrePhotos"));
+  const plan = read("src/lib/server/listing-photo-plan.ts");
+  const del = plan.slice(plan.indexOf("export async function deleteUnusedCentrePhotos"));
   assert.match(del, /isCentreStoredPhotoSrc\(src, daycareId\) && !keep\.has\(src\)/);
   assert.ok(del.indexOf("from daycares where position(") < del.indexOf("deleteListingPhotoObject(key)"));
   assert.match(del, /if \(still\.length\) continue;/);
@@ -113,4 +116,7 @@ test("deleting removes the stored file only when no listing uses it", () => {
   const claims = read("src/lib/server/claims.ts");
   assert.match(claims, /screenManagedPhotos\(data\.daycareId, data\.managedPhotos\)/);
   assert.match(claims, /deleteUnusedCentrePhotos\(/);
+  const spaces = read("src/lib/listing-spaces-store.ts");
+  assert.match(spaces, /screenManagedPhotos\(input\.daycareId, input\.photos\)/);
+  assert.match(spaces, /deleteUnusedCentrePhotos\(sql, input\.daycareId/);
 });

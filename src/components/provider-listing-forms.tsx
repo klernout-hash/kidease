@@ -14,19 +14,11 @@ import {
   makeListingCover,
   managedListingPhotos,
   MAX_INTERIOR_PHOTOS,
-  MAX_INLINE_LISTING_PHOTOS,
   MAX_LISTING_PHOTOS,
   moveListingPhoto,
   removeListingPhoto,
 } from "@/lib/listing-photo";
-import {
-  downgradeListingPhotoFile,
-  LISTING_PHOTO_ACCEPT,
-  LISTING_PHOTO_CHECK_TARGET_BYTES,
-  LISTING_PHOTO_STORED_TARGET_BYTES,
-  listingPhotoByteBudget,
-  ListingPhotoPrepareError,
-} from "@/lib/listing-photo-downgrade";
+import { LISTING_PHOTO_ACCEPT, ListingPhotoPrepareError } from "@/lib/listing-photo-downgrade";
 import { listingCompleteness, vacancyFreshness, vacancyTimestamp } from "@/lib/listing-readiness";
 import { refreshVacancy, updateListing } from "@/lib/server/claims";
 import { setHomePublicAddress } from "@/lib/server/home-address-privacy";
@@ -34,12 +26,10 @@ import { isHomeDaycare, verifiedOwnerClaim } from "@/lib/home-address-privacy";
 import { ListingCultureFields } from "@/components/listing-culture-fields";
 import { listingWriterEventProps } from "@/lib/ai/listing-writer";
 import { AI_FLAGS } from "@/lib/ai/flags";
-import { photoCheckEventProps, sha256Hex, type PhotoWarning } from "@/lib/ai/photo-check";
-import { measurePhotoDataUrl } from "@/lib/ai/photo-measure";
+import { type PhotoWarning } from "@/lib/ai/photo-check";
 import { useAiFeatureFlag } from "@/lib/ai/use-ai-flag";
 import { capturePostHogEvent } from "@/lib/posthog";
-import { checkListingPhoto } from "@/lib/server/photo-check";
-import { storeListingPhoto, type StoreListingPhotoResult } from "@/lib/server/listing-photo-store";
+import { uploadCentrePhoto } from "@/lib/centre-photo-upload";
 import { ProviderParentFields, parentDeskFromDaycare } from "@/components/provider-parent-fields";
 import { parentPartFor, type FamilyGuide, type HostSection } from "@/lib/host-listing";
 import { hostCopy } from "@/lib/host-listing-copy";
@@ -544,83 +534,34 @@ export function CapacityForm({
     } else {
       setPhotoError(null);
     }
-    const inlineBytes = listingPhotoByteBudget(MAX_INLINE_LISTING_PHOTOS);
     let local = gallery ?? managedListingPhotos(daycare.photos);
-    const setProgress = (id: string, n: number) =>
-      setPhotoJobs((jobs) => jobs.map((job) => (job.id === id ? { ...job, progress: n } : job)));
     for (const file of take) {
       const id = `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2, 8)}`;
       setPhotoJobs((jobs) => [...jobs, { id, name: file.name || t("storefrontPhoto"), progress: 8 }]);
       try {
-        // Full-quality copy to store on its own; shrinking is 0–60% of the bar.
-        const dataUrl = await downgradeListingPhotoFile(file, {
-          targetBytes: LISTING_PHOTO_STORED_TARGET_BYTES,
-          onProgress: (n) => setProgress(id, Math.round(n * 0.6)),
+        if (local.length >= MAX_LISTING_PHOTOS) continue;
+        const result = await uploadCentrePhoto(file, {
+          daycareId: daycare.id,
+          current: local,
+          photoCheckOn,
+          onProgress: (n) => setPhotoJobs((jobs) => jobs.map((job) => (job.id === id ? { ...job, progress: n } : job))),
         });
-        let blocked = false;
-        if (photoCheckOn) {
-          try {
-            // The check looks at a small copy, before anything is stored, so a photo it
-            // holds back is never made public.
-            const checkCopy =
-              dataUrl.length <= 440_000
-                ? dataUrl
-                : await downgradeListingPhotoFile(file, { targetBytes: LISTING_PHOTO_CHECK_TARGET_BYTES });
-            setProgress(id, 66);
-            const measure = await measurePhotoDataUrl(checkCopy).catch(() => ({ meanLuma: 255, edgeScore: 99 }));
-            const existingHashes: string[] = [];
-            for (const src of local) existingHashes.push(await sha256Hex(src));
-            const result = await checkListingPhoto({
-              data: {
-                daycareId: daycare.id,
-                dataUrl: checkCopy,
-                meanLuma: measure.meanLuma,
-                edgeScore: measure.edgeScore,
-                existingHashes,
-              },
-            });
-            if (result.hold) {
-              blocked = true;
-              setPhotoNotices((list) => [...list, "photoCheckHeld" satisfies CopyKey].slice(-8) as CopyKey[]);
-              capturePostHogEvent("photo_check_held", photoCheckEventProps({ daycare_id: daycare.id }));
-            } else if (result.warnings.length) {
-              const keys = result.warnings.map(photoWarningKey);
-              setPhotoNotices((list) => [...list, ...keys].slice(-8) as CopyKey[]);
-              capturePostHogEvent("photo_check_warned", photoCheckEventProps({ daycare_id: daycare.id }));
-            }
-          } catch {
-            blocked = false;
-          }
-        }
-        if (blocked || local.length >= MAX_LISTING_PHOTOS) continue;
-        setProgress(id, 75);
-        // One photo per request; one retry if the connection drops.
-        let stored: StoreListingPhotoResult = { ok: false, reason: "unavailable" };
-        for (let attempt = 0; attempt < 2; attempt += 1) {
-          try {
-            stored = await storeListingPhoto({ data: { daycareId: daycare.id, dataUrl } });
-            if (stored.ok || stored.reason !== "unavailable") break;
-          } catch {
-            stored = { ok: false, reason: "unavailable" };
-          }
-        }
-        setProgress(id, 96);
-        if (stored.ok) {
-          local = [...local, stored.src];
-          setGallery(local);
+        if (result.kind === "held") {
+          setPhotoNotices((list) => [...list, "photoCheckHeld" satisfies CopyKey].slice(-8) as CopyKey[]);
           continue;
         }
-        if (stored.reason === "unavailable" && local.filter((src) => src.startsWith("data:")).length < MAX_INLINE_LISTING_PHOTOS) {
-          // Storage is not reachable: keep a smaller copy inside the listing, as before.
-          const inline =
-            dataUrl.length <= inlineBytes * 1.4 ? dataUrl : await downgradeListingPhotoFile(file, { targetBytes: inlineBytes });
-          local = [...local, inline];
-          setGallery(local);
+        if (result.kind === "failed") {
+          const message = t(result.reason === "store" ? "photoStoreFailed" : "photoTooBig");
+          setPhotoError(message);
+          toast.error(message);
           continue;
         }
-        const message = t(stored.reason === "unavailable" ? "photoStoreFailed" : "photoTooBig");
-        setPhotoError(message);
-        toast.error(message);
+        if (result.warnings.length) {
+          const keys = result.warnings.map(photoWarningKey);
+          setPhotoNotices((list) => [...list, ...keys].slice(-8) as CopyKey[]);
+        }
+        local = [...local, result.src];
+        setGallery(local);
       } catch (err) {
         const unreadable = err instanceof ListingPhotoPrepareError && err.code === "unreadable";
         const message = t(unreadable ? "photoUnreadable" : "photoTooBig");
