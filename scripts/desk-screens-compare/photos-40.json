@@ -19,7 +19,7 @@
           "wait": 2000
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100034.jpg",
           "optional": true
         },
@@ -27,7 +27,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100042.jpg",
           "optional": true
         },
@@ -35,7 +35,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100048.jpg",
           "optional": true
         },
@@ -43,7 +43,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100062.jpg",
           "optional": true
         },
@@ -51,7 +51,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/1001.jpg",
           "optional": true
         },
@@ -59,7 +59,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100123.jpg",
           "optional": true
         },
@@ -67,7 +67,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100131.jpg",
           "optional": true
         },
@@ -75,7 +75,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100141.jpg",
           "optional": true
         },
@@ -83,7 +83,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100144.jpg",
           "optional": true
         },
@@ -91,7 +91,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100170.jpg",
           "optional": true
         },
@@ -99,7 +99,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100171.jpg",
           "optional": true
         },
@@ -107,7 +107,7 @@
           "wait": 2500
         },
         {
-          "upload": "input[type='file'][multiple]",
+          "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/1002.jpg",
           "optional": true
         },
@@ -115,7 +115,7 @@
           "wait": 2500
         },
         {
-          "click": "form:has(input[type='file'][multiple]) button[type='submit']",
+          "click": "form:has([data-ke='listing-photo-input']) button[type='submit']",
           "optional": true
         },
         {
@@ -144,7 +144,7 @@
           "wait": 1500
         },
         {
-          "click": "[data-ke='listing-photo-count']",
+          "click": "[data-ke='photo-groups']",
           "optional": true
         },
         {
@@ -172,7 +172,7 @@
           "wait": 1500
         },
         {
-          "click": "[data-ke='listing-photo-count']",
+          "click": "[data-ke='photo-groups']",
           "optional": true
         },
         {
