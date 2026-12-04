@@ -1,0 +1,280 @@
+{
+  "name": "photos-40",
+  "finishedAt": "2026-12-04T10:57:20.404Z",
+  "prepErrors": [
+    {
+      "prep": 0,
+      "role": "daycare",
+      "errors": [
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100034.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100042.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100048.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100062.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/1001.jpg\",: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100123.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100131.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100141.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100144.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100170.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/100171.jpg: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"upload\":\"[data-ke='listing-photo-input']\",\"file\":\"public/photos/wpg/1002.jpg\",: locator.setInputFiles: Timeout 6000ms exceeded.",
+        "{\"click\":\"form:has([data-ke='listing-photo-input']) button[type='submit']\",\"opti: locator.click: Timeout 6000ms exceeded."
+      ]
+    }
+  ],
+  "prepProbes": [],
+  "records": [
+    {
+      "role": "daycare",
+      "id": "desk-photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "daycare/desk-photos/1512-light.jpg",
+      "loadMs": 5838,
+      "ttcMs": 9653,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='photo-groups']\",\"optional\":true}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "fixed-bar-overlap",
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 8047,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 945
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "desk-photos",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/desk-photos/390-light.jpg",
+      "loadMs": 7116,
+      "ttcMs": 9512,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='photo-groups']\",\"optional\":true}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Today",
+        "Calendar",
+        "Listings",
+        "Messages",
+        "Menu"
+      ],
+      "mainTextLength": 8037,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "daycare",
+      "id": "desk-photos-fr",
+      "path": "/fr/provider?desk=listings&centre=e2e-qa-centre",
+      "lang": "fr",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "daycare/desk-photos-fr/390-light.jpg",
+      "loadMs": 8043,
+      "ttcMs": 10251,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/fr/provider?desk=listings&centre=e2e-qa-centre",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='photo-groups']\",\"optional\":true}: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "small-tap-targets",
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [
+        "Aujourd’hui",
+        "Calendrier",
+        "Fiches",
+        "Messagerie",
+        "Menu"
+      ],
+      "mainTextLength": 9400,
+      "markers": [],
+      "capture": {
+        "mode": "viewport",
+        "height": 844
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-many-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "file": "guest/listing-many-photos/390-light.jpg",
+      "loadMs": 8250,
+      "ttcMs": 10632,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3250,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-many-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-many-photos/1512-light.jpg",
+      "loadMs": 9511,
+      "ttcMs": 10411,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3274,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    },
+    {
+      "role": "guest",
+      "id": "listing-all-photos",
+      "path": "/daycare/e2e-qa-centre",
+      "lang": "en",
+      "width": 1512,
+      "height": 945,
+      "theme": "light",
+      "file": "guest/listing-all-photos/1512-light.jpg",
+      "loadMs": 9377,
+      "ttcMs": 10012,
+      "skeletonCleared": true,
+      "status": 200,
+      "finalUrl": "/daycare/e2e-qa-centre",
+      "stepErrors": [
+        "{\"click\":\"[data-ke='listing-gallery'] button:has-text('Show all')\",\"optional\":tr: locator.click: Timeout 6000ms exceeded."
+      ],
+      "problems": [
+        "duplicate-text"
+      ],
+      "themeSeen": "light",
+      "overflow": {
+        "horizontal": null,
+        "outsideViewport": [],
+        "clippedText": []
+      },
+      "skeletonAtCapture": 0,
+      "tabs": [],
+      "mainTextLength": 3274,
+      "markers": [],
+      "capture": {
+        "mode": "inner-scroll",
+        "height": 3000,
+        "container": "listing-desk <article>",
+        "capped": true
+      },
+      "consoleErrors": [],
+      "themeSavesBlocked": 0,
+      "failedRequests": []
+    }
+  ]
+}
