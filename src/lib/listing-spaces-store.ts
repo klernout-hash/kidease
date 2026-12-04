@@ -1,6 +1,14 @@
 import type { Sql } from "./db.ts";
 import { BASE36, secureRandomString } from "./secure-random.ts";
-import { applyManagedListingPhotos, listingPhotosChanged, managedListingPhotos, realManagedListingPhotos, splitPhotoList } from "./listing-photo.ts";
+import {
+  applyManagedListingPhotos,
+  listingPhotosChanged,
+  managedListingPhotos,
+  realManagedListingPhotos,
+  screenManagedPhotos,
+  splitPhotoList,
+} from "./listing-photo.ts";
+import { deleteUnusedCentrePhotos } from "./server/listing-photo-plan.ts";
 import {
   MAX_LISTING_SPACES,
   PHOTO_DELETE_CONFIRM,
@@ -237,7 +245,8 @@ export async function writeListingPhotoList(
   const before = realManagedListingPhotos(previous);
   const existing = new Set(splitPhotoList(previous));
   const polished: string[] = [];
-  for (const src of input.photos) {
+  // At most 40, at most 10 still inside the listing, never another centre's stored photo.
+  for (const src of screenManagedPhotos(input.daycareId, input.photos)) {
     // Only new uploads get the auto-enhance pass. Re-polishing a saved photo changed its bytes,
     // so the save saw it as "removed" and failed with "Confirm photo removal".
     const next = existing.has((src || "").trim()) ? src : await prepareListingUploadPhoto(src);
@@ -256,6 +265,7 @@ export async function writeListingPhotoList(
       await sql`update daycares set photos = ${photos} where id = ${input.daycareId}`;
     });
     await pruneListingSpacePhotos(sql, input.daycareId, managedListingPhotos(photos));
+    await deleteUnusedCentrePhotos(sql, input.daycareId, splitPhotoList(previous), splitPhotoList(photos)).catch(() => 0);
   }
   return readSpaces(sql, input.daycareId, photos);
 }
