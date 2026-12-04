@@ -1197,8 +1197,11 @@ export const getDaycare = createServerFn({ method: "GET" })
 export const getHiddenReviewRedirect = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
-    const { neonHiddenReviewPlace } = await import("@/lib/server/catalog-neon");
+    const { neonHiddenReviewPlace, neonSuppressedDuplicateKeeper } = await import("@/lib/server/catalog-neon");
     const { hiddenReviewRedirectTarget } = await import("@/lib/hidden-review");
+    // A listing hidden as a duplicate goes to the listing we kept (301), not a city page.
+    const keeper = await neonSuppressedDuplicateKeeper(slug);
+    if (keeper) return { kind: "keeper" as const, slug: keeper };
     const place = await neonHiddenReviewPlace(slug);
     if (!place) return null;
     return hiddenReviewRedirectTarget(place.city, place.province);
