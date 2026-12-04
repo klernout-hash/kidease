@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { browseTypeRailItems, FacilityTypeRails } from "@/components/facility-type-rail-list";
 import { BROWSE_DAYCARE_TYPES, BROWSE_RAIL_CAP, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
@@ -7,6 +7,8 @@ import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
 import { ageGroupRows, closestRows, feeProgramRows, HOME_ROW_CAP, infantCareRows, newOnKidEaseRows, verifiedCentreRows } from "@/lib/home-rows";
 import { planRowsOnce, uniqueCentres } from "@/lib/same-centre";
 import { localePath } from "@/lib/locale-path";
+import { mostSavedRows } from "@/lib/most-saved";
+import { getMostSavedIds } from "@/lib/server/most-saved";
 import type { DaycareCard as Card } from "@/lib/types";
 import { useCopy } from "@/lib/use-copy";
 
@@ -41,6 +43,22 @@ export function HomeDiscovery({
     () => homeRailItems(liveLookingOnly(publicFeatured), { city: placeLabel, label: placeLabel }),
     [placeLabel, publicFeatured],
   );
+  // "Most saved by parents" (Kyle, 3 Dec 2026). Asked for after first paint; the row sits
+  // near the end of the page, below the fold, so it never moves anything a parent sees.
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  useEffect(() => {
+    const place = city?.trim() || "";
+    if (!ready || place.length < 2) return;
+    let live = true;
+    getMostSavedIds({ data: place })
+      .then((ids) => {
+        if (live && Array.isArray(ids)) setSavedIds(ids);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [city, ready]);
   // One row per centre (Kyle, 4 Dec 2026): rows fill in render order and a
   // centre already shown in an earlier row is skipped, so the next one fills
   // its place. Recently viewed sits outside this and keeps its centres.
@@ -72,12 +90,14 @@ export function HomeDiscovery({
       })),
       { key: "verified", build: (free) => verifiedCentreRows(free(pool)) },
       { key: "new", build: (free) => newOnKidEaseRows(free(pool)) },
+      // Last in the plan, so the ids arriving late never move a centre in an earlier row.
+      { key: "mostSaved", build: (free) => mostSavedRows(free(pool), savedIds) },
     ]);
     const typeRows: Partial<Record<BrowseDaycareType, Card[]>> = {};
     for (const kind of kinds) typeRows[kind] = rows[`type:${kind}`];
     return { rows, feeKind: fee.kind, typeRows };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveLookingRail, shown, kinds.join(",")]);
+  }, [liveLookingRail, shown, savedIds, kinds.join(",")]);
   const availableNow = plan.rows.availableNow;
   const closest = plan.rows.closest;
   const availableNextMonth = plan.rows.availableNextMonth;
@@ -87,6 +107,7 @@ export function HomeDiscovery({
   const preschoolCare = plan.rows.preschool;
   const verifiedCentres = plan.rows.verified;
   const newOnKidEase = plan.rows.new;
+  const mostSaved = plan.rows.mostSaved;
   const inCity = city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : "";
   const seeAll = (query: string) => localePath(`/search?${query}${inCity}`, locale);
   if (!ready && shown.length === 0) return <HomeCardSkeleton />;
@@ -134,6 +155,7 @@ export function HomeDiscovery({
         eagerThumbs={priorityFirst && availableNow.length === 0}
       />
       <ListingRail title={t("homeRowVerified")} items={verifiedCentres} eagerThumbs={false} visual showFees={false} />
+      <ListingRail title={t("homeRowMostSaved")} items={mostSaved} eagerThumbs={false} visual showFees={false} />
       <ListingRail title={t("homeRowNew")} items={newOnKidEase} eagerThumbs={false} visual showFees={false} />
     </>
   );

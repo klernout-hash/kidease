@@ -233,9 +233,9 @@ async function armField(page, base, path, selector, value) {
     return performance.timeOrigin;
   });
   if (selector.includes("msv2-where-input")) {
-    const entry = page.locator("[data-search-entry]");
+    const entry = page.locator("[data-search-entry]:visible");
     await page.waitForFunction(() => {
-      const pill = document.querySelector("[data-search-entry]");
+      const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
       return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
     });
     await entry.click();
