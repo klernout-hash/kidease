@@ -13,13 +13,8 @@
           "wait": 3500
         },
         {
-          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
-        },
-        {
-          "wait": 2500
-        },
-        {
-          "click": "[data-ke='host-cover']"
+          "click": "button:text-is('E2E QA Centre')",
+          "optional": true
         },
         {
           "wait": 2500
@@ -144,18 +139,21 @@
           "wait": 3500
         },
         {
-          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
+          "click": "button:text-is('E2E QA Centre')",
+          "optional": true
         },
         {
           "wait": 2500
         },
         {
-          "click": "[data-ke='host-cover']"
+          "click": "[data-ke='listing-photo-count']",
+          "optional": true
         },
         {
-          "wait": 2500
+          "wait": 1000
         }
-      ]
+      ],
+      "viewportOnly": true
     },
     {
       "role": "daycare",
@@ -170,18 +168,21 @@
           "wait": 3500
         },
         {
-          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
+          "click": "button:text-is('E2E QA Centre')",
+          "optional": true
         },
         {
           "wait": 2500
         },
         {
-          "click": "[data-ke='host-cover']"
+          "click": "[data-ke='listing-photo-count']",
+          "optional": true
         },
         {
-          "wait": 2500
+          "wait": 1000
         }
-      ]
+      ],
+      "viewportOnly": true
     },
     {
       "role": "guest",
