@@ -32,6 +32,7 @@ export const LOCALE_PAIRED_PATHS = [
   "/terms",
   "/cookies",
   "/about",
+  "/badges",
   "/donate",
   "/faq",
   "/blog",
