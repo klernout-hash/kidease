@@ -7,14 +7,10 @@
   "prep": [
     {
       "role": "daycare",
-      "path": "/provider?desk=listings",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
       "steps": [
         {
-          "wait": 3500
-        },
-        {
-          "click": "button:text-is('E2E QA Centre')",
-          "optional": true
+          "wait": 4000
         },
         {
           "wait": 2500
@@ -129,21 +125,14 @@
     {
       "role": "daycare",
       "id": "desk-photos",
-      "path": "/provider?desk=listings",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
       "widths": [
         390,
         1512
       ],
       "steps": [
         {
-          "wait": 3500
-        },
-        {
-          "click": "button:text-is('E2E QA Centre')",
-          "optional": true
-        },
-        {
-          "wait": 2500
+          "wait": 4000
         },
         {
           "click": "[data-ke='listing-photo-count']",
@@ -158,21 +147,14 @@
     {
       "role": "daycare",
       "id": "desk-photos-fr",
-      "path": "/provider?desk=listings",
+      "path": "/provider?desk=listings&centre=e2e-qa-centre&section=photos",
       "lang": "fr",
       "widths": [
         390
       ],
       "steps": [
         {
-          "wait": 3500
-        },
-        {
-          "click": "button:text-is('E2E QA Centre')",
-          "optional": true
-        },
-        {
-          "wait": 2500
+          "wait": 4000
         },
         {
           "click": "[data-ke='listing-photo-count']",
