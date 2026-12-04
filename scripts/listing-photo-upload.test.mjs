@@ -134,8 +134,8 @@ test("listing photos cap at 40 including the cover, with reorder delete and cove
   assert.equal(tx("en", "photoCount").replace("{n}", "3").replace("{max}", "10"), "3 of 10");
   assert.equal(tx("fr", "photoCount").replace("{n}", "3").replace("{max}", "10"), "3 sur 10");
   assert.doesNotMatch(tx("fr", "photoAtCap"), /\bof\b|Remove one/);
-  assert.match(tx("fr", "photoAtCap"), /10 photos/);
-  assert.match(tx("en", "photoAtCap"), /10 photos/);
+  assert.match(tx("fr", "photoAtCap"), /40 photos/);
+  assert.match(tx("en", "photoAtCap"), /40 photos/);
 });
 
 test("file input accept lists every popular photo type and is not image/* alone", () => {
