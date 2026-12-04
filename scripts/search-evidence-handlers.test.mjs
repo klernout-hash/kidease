@@ -32,13 +32,24 @@ const { pinsWithinRadius } = await import("../src/lib/search-map-state.ts");
 const ORIGIN = { lat: 49.5, lng: -117.28 };
 const INPUT = { ...ORIGIN, radiusKm: 25, sort: "distance", ageGroup: "any", label: "Nelson, BC" };
 
+// Each made-up centre gets its own postal code and licence, so two fixture ids
+// are never "one centre under two records" (src/lib/same-centre.ts).
+const fixturePostals = new Map();
+function fixturePostal(id) {
+  if (!fixturePostals.has(id)) {
+    const n = fixturePostals.size;
+    fixturePostals.set(id, `V1L ${n % 10}${"ABCEGHJKLMNPRSTVXY"[Math.floor(n / 10) % 18]}${Math.floor(n / 180) % 10}`);
+  }
+  return fixturePostals.get(id);
+}
+
 function card(id, extra = {}) {
   return {
     id, slug: id, name: "Cornerstone Childcare", nameFr: "Garderie Cornerstone",
     lat: ORIGIN.lat + 0.01, lng: ORIGIN.lng + 0.01, city: "Nelson", province: "BC",
-    address: "123 Care Street", postalCode: "V1L 1A1", languages: "English,French",
+    address: "123 Care Street", postalCode: fixturePostal(id), languages: "English,French",
     staffLanguages: [], amenities: "", hours: "08:00-17:00", photos: [],
-    agesKnown: true, ageMinMonths: 0, ageMaxMonths: 60, licenseNumber: "BC-123",
+    agesKnown: true, ageMinMonths: 0, ageMaxMonths: 60, licenseNumber: `BC-${id}`,
     claimed: true, claimStatus: "verified", live: true, isTest: false,
     availabilityKnown: false, spotsInfant: 0, spotsToddler: 0, spotsPreschool: 0,
     facilityType: "child_care_centre", financial: {}, scheduleOptions: [], ...extra,
@@ -359,7 +370,7 @@ function pipelineFixture() {
     age_min_months: 0, age_max_months: 60, ages_confirmed: true,
     infant_monthly: 100, toddler_monthly: null, preschool_monthly: null, part_time_monthly: null,
     spots_infant: 2, spots_toddler: 0, spots_preschool: 0, waitlist: 0,
-    rating_x10: 45, review_count: 1, license_number: "BC-123", languages: "English,French",
+    rating_x10: 45, review_count: 1, license_number: `BC-${1000 + index}`, languages: "English,French",
     amenities: "licensed", photos: "", verified: 1, claimed_at: now, claim_status: "approved",
     listing_active: 1, visibility: "public", is_test: 0, last_vacancy_updated_at: now,
     facility_type: "child_care_centre", schedule_options: '["full"]', opening_window: "immediate",
