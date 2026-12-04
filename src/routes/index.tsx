@@ -335,7 +335,13 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
         <span>{t("homeLaptopShowing").replace("{city}", spotsCity || t("nearMe"))}</span>
         <span aria-hidden="true">·</span>
-        <LocationPrompt inline bootSource={boot.origin.source} bootLabel={boot.origin.label} role={locationRole} />
+        <LocationPrompt
+          inline
+          bootSource={boot.origin.source}
+          bootLabel={boot.origin.label}
+          role={locationRole}
+          accountPending={parentAccount && !accountPlaceChecked}
+        />
         <span aria-hidden="true">·</span>
         <ChangePlaceLink inline />
         <span aria-hidden="true">·</span>

@@ -496,12 +496,9 @@ export const DaycareCard = memo(function DaycareCard({
               {wide && !phoneFact && !cardVerified ? "\u00a0" : null}
             </span>
           </span>
-          {/* Coloured badges, each shown only when the centre has earned it (approved draft):
-              Verified (navy) when KidEase approved the licence document, and the cited fee
-              program (green), for example CA$10 / Day. */}
-          {cardFeeProgram || laptopAges ? (
+          {laptopAges ? (
             <span className="ke-home-laptop-only" data-ke="home-laptop-fee-ages">
-              {[cardFeeProgram, laptopAges].filter(Boolean).join(" · ")}
+              {laptopAges}
             </span>
           ) : null}
           {cardVerified || cardFeeProgram ? (

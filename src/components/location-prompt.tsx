@@ -66,9 +66,6 @@ export function LocationPrompt({
   // Hold the card's space, invisible, so the rows under it do not move when it appears
   // (audit, 3 Dec 2026). It collapses only if the account turns out to have a place.
   const holdSpace = accountPending && shouldShowLocationPrompt({ ...promptInput, accountPending: false });
-  if (!inline && !holdSpace && !shouldShowLocationPrompt(promptInput)) {
-    return null;
-  }
 
   async function locateMe() {
     if (busy) return;
@@ -99,12 +96,23 @@ export function LocationPrompt({
   if (inline) {
     return (
       <>
-        <button type="button" className="ke-home-place-link" disabled={busy} aria-busy={busy} onClick={() => void locateMe()}>
+        <button
+          type="button"
+          className={accountPending ? "ke-home-place-link invisible" : "ke-home-place-link"}
+          disabled={busy || accountPending}
+          aria-hidden={accountPending || undefined}
+          aria-busy={busy}
+          onClick={() => void locateMe()}
+        >
           {busy ? t("locating") : t("useLocation")}
         </button>
         <span role="status" className={failed ? "order-last basis-full" : "sr-only"}>{failed ? t("placePromptFail") : ""}</span>
       </>
     );
+  }
+
+  if (!holdSpace && !shouldShowLocationPrompt(promptInput)) {
+    return null;
   }
 
   return (
