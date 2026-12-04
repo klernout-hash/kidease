@@ -3821,5 +3821,10 @@
   "catTagSeasonal": "夏季项目（持牌）",
   "catFilterLegend": "执照与项目",
   "catFilterHint": "仅显示执照名单或已验证中心提供的信息。",
-  "catChipsHeading": "执照与项目"
+  "catChipsHeading": "执照与项目",
+  "homeRowClosest": "离你最近",
+  "homeRowTenDollar": "你附近每天 CA$10",
+  "homeRowReducedFees": "你附近减费",
+  "homeRowToddler": "幼儿照护",
+  "homeRowPreschool": "学前照护"
 }

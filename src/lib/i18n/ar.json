@@ -3821,5 +3821,10 @@
   "catTagSeasonal": "برنامج صيفي (مرخّص)",
   "catFilterLegend": "الترخيص والبرامج",
   "catFilterHint": "حقائق من قائمة التراخيص أو من مركز موثّق فقط.",
-  "catChipsHeading": "الترخيص والبرامج"
+  "catChipsHeading": "الترخيص والبرامج",
+  "homeRowClosest": "الأقرب إليك",
+  "homeRowTenDollar": "10 دولارات كندية في اليوم بالقرب منك",
+  "homeRowReducedFees": "رسوم مخفّضة بالقرب منك",
+  "homeRowToddler": "رعاية الأطفال الصغار",
+  "homeRowPreschool": "رعاية ما قبل المدرسة"
 }
