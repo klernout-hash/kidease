@@ -1,13 +1,13 @@
 import { useMemo } from "react";
-import { FacilityTypeRails } from "@/components/facility-type-rail-list";
-import type { BrowseDaycareType } from "@/components/facility-type-rails";
+import { browseTypeRailItems, FacilityTypeRails } from "@/components/facility-type-rail-list";
+import { BROWSE_DAYCARE_TYPES, BROWSE_RAIL_CAP, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { ListingRail } from "@/components/listing-rail";
 import { EmptyState } from "@/components/empty-state";
 import { honestVacancy, homeRailItems, liveLookingOnly } from "@/lib/now-loops";
-import { ageGroupRows, closestRows, feeProgramRows, infantCareRows, newOnKidEaseRows, offsetSameLead, verifiedCentreRows } from "@/lib/home-rows";
+import { ageGroupRows, closestRows, feeProgramRows, HOME_ROW_CAP, infantCareRows, newOnKidEaseRows, verifiedCentreRows } from "@/lib/home-rows";
+import { planRowsOnce, uniqueCentres } from "@/lib/same-centre";
 import { localePath } from "@/lib/locale-path";
 import type { DaycareCard as Card } from "@/lib/types";
-import { uniqueById } from "@/lib/utils";
 import { useCopy } from "@/lib/use-copy";
 
 export function HomeDiscovery({
@@ -41,25 +41,52 @@ export function HomeDiscovery({
     () => homeRailItems(liveLookingOnly(publicFeatured), { city: placeLabel, label: placeLabel }),
     [placeLabel, publicFeatured],
   );
-  const availableNow = useMemo(() => {
-    return uniqueById(liveLookingRail.filter((row) => honestVacancy(row).kind === "open")).slice(0, 18);
-  }, [liveLookingRail]);
-  const availableNextMonth = useMemo(() => {
-    const top = new Set(availableNow.slice(0, 6).map((row) => row.id));
-    return shown.filter((row) => honestVacancy(row).kind === "open" && !top.has(row.id)).slice(0, 18);
-  }, [availableNow, shown]);
-  // Three more ways to browse. Each row appears only when real centres back it.
-  const infantCare = useMemo(() => infantCareRows(shown), [shown]);
-  const verifiedCentres = useMemo(() => verifiedCentreRows(shown), [shown]);
-  const newOnKidEase = useMemo(() => newOnKidEaseRows(shown), [shown]);
-  // More rows (Kyle, 3 Dec 2026): each backed by real centres, in one fixed order on every device.
-  const closest = useMemo(
-    () => offsetSameLead(availableNow, closestRows(shown, availableNow.slice(0, 6).map((row) => row.id))),
-    [availableNow, shown],
-  );
-  const feeRow = useMemo(() => feeProgramRows(shown), [shown]);
-  const toddlerCare = useMemo(() => offsetSameLead(infantCare, ageGroupRows(shown, "toddler")), [infantCare, shown]);
-  const preschoolCare = useMemo(() => offsetSameLead(toddlerCare, ageGroupRows(shown, "preschool")), [toddlerCare, shown]);
+  // One row per centre (Kyle, 4 Dec 2026): rows fill in render order and a
+  // centre already shown in an earlier row is skipped, so the next one fills
+  // its place. Recently viewed sits outside this and keeps its centres.
+  const kinds = careType ? [careType] : BROWSE_DAYCARE_TYPES;
+  const plan = useMemo(() => {
+    const pool = uniqueCentres(shown);
+    const open = uniqueCentres(liveLookingRail.filter((row) => honestVacancy(row).kind === "open"));
+    let fee: ReturnType<typeof feeProgramRows<Card>> = { kind: "ten", rows: [] };
+    const rows = planRowsOnce<Card, string>([
+      { key: "availableNow", build: (free) => free(open).slice(0, HOME_ROW_CAP) },
+      { key: "closest", build: (free) => closestRows(free(pool)) },
+      {
+        key: "availableNextMonth",
+        build: (free) => free(pool).filter((row) => honestVacancy(row).kind === "open").slice(0, HOME_ROW_CAP),
+      },
+      {
+        key: "fee",
+        build: (free) => {
+          fee = feeProgramRows(free(pool));
+          return fee.rows;
+        },
+      },
+      { key: "infant", build: (free) => infantCareRows(free(pool)) },
+      { key: "toddler", build: (free) => ageGroupRows(free(pool), "toddler") },
+      { key: "preschool", build: (free) => ageGroupRows(free(pool), "preschool") },
+      ...kinds.map((kind) => ({
+        key: `type:${kind}`,
+        build: (free: (rows: readonly Card[]) => Card[]) => browseTypeRailItems(free(pool), kind, BROWSE_RAIL_CAP, true),
+      })),
+      { key: "verified", build: (free) => verifiedCentreRows(free(pool)) },
+      { key: "new", build: (free) => newOnKidEaseRows(free(pool)) },
+    ]);
+    const typeRows: Partial<Record<BrowseDaycareType, Card[]>> = {};
+    for (const kind of kinds) typeRows[kind] = rows[`type:${kind}`];
+    return { rows, feeKind: fee.kind, typeRows };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveLookingRail, shown, kinds.join(",")]);
+  const availableNow = plan.rows.availableNow;
+  const closest = plan.rows.closest;
+  const availableNextMonth = plan.rows.availableNextMonth;
+  const feeRow = { kind: plan.feeKind, rows: plan.rows.fee };
+  const infantCare = plan.rows.infant;
+  const toddlerCare = plan.rows.toddler;
+  const preschoolCare = plan.rows.preschool;
+  const verifiedCentres = plan.rows.verified;
+  const newOnKidEase = plan.rows.new;
   const inCity = city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : "";
   const seeAll = (query: string) => localePath(`/search?${query}${inCity}`, locale);
   if (!ready && shown.length === 0) return <HomeCardSkeleton />;
@@ -96,6 +123,7 @@ export function HomeDiscovery({
       <ListingRail title={t("homeRowPreschool")} items={preschoolCare} seeAllHref={seeAll("age=preschool")} eagerThumbs={false} visual showFees={false} />
       <FacilityTypeRails
         items={shown}
+        rows={plan.typeRows}
         visual
         showFees={false}
         skipLiveLooking
