@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, House, School, ToyBrick } from "lucide-react";
 import type { DaycareCard as Card } from "@/lib/types";
 import { ListingShadowArt } from "@/components/building-photo";
 import { DaycareCard } from "@/components/daycare-card";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
+
+/** Cards a row renders at first: enough for the widest common screen (a 1920 laptop shows 7 and a peek). */
+const FIRST_CARDS = 9;
 
 export function ListingRail({
   title,
@@ -64,8 +67,24 @@ export function ListingRail({
     setEnteredFrom(0);
   }, [sig]);
 
+  // Perf (home TBT/INP): a home page can hold eleven rows of twelve cards. Each row
+  // first renders the cards a wide screen can show (nine), then the rest of its row
+  // when the browser is idle, so start-up is shorter and a tap is answered sooner.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (expandable || items.length <= FIRST_CARDS) return;
+    const done = () => startTransition(() => setSettled(true));
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(done, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(done, 1200);
+    return () => window.clearTimeout(id);
+  }, [expandable, items.length]);
   const page = Math.max(1, pageSize);
-  const shownCount = expandable ? Math.min(items.length, page + extra) : Math.min(items.length, limit);
+  const shownCount = expandable
+    ? Math.min(items.length, page + extra)
+    : Math.min(items.length, limit, settled ? limit : FIRST_CARDS);
   const shown = items.slice(0, shownCount);
   const more = expandable && items.length > shown.length;
   if (!shown.length && !empty && !persist) return null;
