@@ -13,6 +13,18 @@
           "wait": 3500
         },
         {
+          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": "[data-ke='host-cover']"
+        },
+        {
+          "wait": 2500
+        },
+        {
           "upload": "[data-ke='listing-photo-input']",
           "file": "public/photos/wpg/100034.jpg",
           "optional": true
@@ -130,6 +142,18 @@
       "steps": [
         {
           "wait": 3500
+        },
+        {
+          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": "[data-ke='host-cover']"
+        },
+        {
+          "wait": 2500
         }
       ]
     },
@@ -144,6 +168,18 @@
       "steps": [
         {
           "wait": 3500
+        },
+        {
+          "click": "[data-ke='host-listing-card']:has-text('E2E QA Centre')"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": "[data-ke='host-cover']"
+        },
+        {
+          "wait": 2500
         }
       ]
     },
