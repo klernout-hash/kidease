@@ -24,7 +24,7 @@ import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
 import { getProviderFirstPaint } from "@/lib/server/provider-first-paint";
-import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
+import { PROVIDER_FIRST_PAINT_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
 import { DeskHeader } from "@/components/desk-kit";
@@ -321,7 +321,7 @@ export async function providerLoader({
   // Nested pages (subscription, leads, families) render their own screens.
   if (/\/provider\/(subscription|leads|families)(\/|$)/.test(location?.pathname || "")) return { viewerId: null, first: null };
   try {
-    const first = await withTimeout(getProviderFirstPaint(), LOADER_SETTLE_MS, "provider-ssr-first-paint");
+    const first = await withTimeout(getProviderFirstPaint(), PROVIDER_FIRST_PAINT_MS, "provider-ssr-first-paint");
     if (!first?.viewerId || !first.desk || !Array.isArray(first.desk.listings) || first.desk.viewerId !== first.viewerId) {
       return { viewerId: null, first: null };
     }
