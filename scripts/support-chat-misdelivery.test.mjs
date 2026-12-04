@@ -170,6 +170,12 @@ function createStore() {
         sql ===
         "insert into support_chat_threads (id, code, session_token, visitor_name, visitor_user_id, page) values ($1, $2, $3, $4, $5, $6)"
       ) {
+        // Like the real table (code text not null unique): a repeated random code is
+        // refused, and the code under test picks a new one. Without this, two visitors
+        // could share a code by chance and the test would fail at random.
+        if (state.threads.some((row) => row.code === params[1])) {
+          throw new Error('duplicate key value violates unique constraint "support_chat_threads_code_key"');
+        }
         const now = tick();
         state.threads.push({
           id: params[0],
