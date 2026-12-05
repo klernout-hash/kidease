@@ -55,7 +55,8 @@ html[data-desk="1"] .ke-desk-page {
   max-width: var(--desk-max);
 }
 
-html[data-desk="1"] .ke-dense {
+html[data-desk="1"] .ke-dense,
+html[data-desk="1"] .ke-roomy {
   width: 100%;
   max-width: var(--desk-max);
   padding-left: var(--desk-gutter);

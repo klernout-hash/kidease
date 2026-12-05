@@ -33,6 +33,7 @@ export function DeskShell({
   headingMode = "page",
   pageClassName,
   fitViewport = false,
+  roomy = false,
 }: {
   desk: DeskId;
   active: string;
@@ -43,6 +44,8 @@ export function DeskShell({
   headingMode?: "page" | "aside";
   pageClassName?: string;
   fitViewport?: boolean;
+  /** Requests and Earnings: no compact squeeze (.ke-dense); the page draws its own roomy column. */
+  roomy?: boolean;
 }) {
   const meta = DESK_META[desk];
   const { t } = useCopy();
@@ -114,9 +117,25 @@ export function DeskShell({
   return (
     <DeskMenuProvider value={{ desk, items: allItems, active, pathname, onSelect }}>
       <Shell fitViewport={fitViewport} pageClassName={pageClassName}>
-        <DeskPage data-layout={wide ? "wide" : "desk"} className={cn("ke-dense mx-auto flex min-w-0 flex-col gap-3 py-2 md:py-3", desk === "admin" && "ke-admin-wrap", fitViewport && "min-h-0 w-full flex-1")}>
-          <div data-ke="desk-layout" className={cn("flex w-full min-w-0 flex-col gap-3", fitViewport && "min-h-0 flex-1")}>
-            <aside className={cn("app-wide:w-52 md:overflow-y-auto ke-desk-scroll-nav md:sticky", fitViewport && "shrink-0")}>
+        <DeskPage
+          data-layout={wide ? "wide" : "desk"}
+          className={cn(
+            roomy ? "ke-roomy" : "ke-dense",
+            "mx-auto flex min-w-0 flex-col gap-3 py-2 md:py-3",
+            desk === "admin" && "ke-admin-wrap",
+            fitViewport && "min-h-0 w-full flex-1",
+          )}
+        >
+          <div
+            data-ke="desk-layout"
+            className={cn("flex w-full min-w-0 flex-col gap-3", fitViewport && "min-h-0 flex-1")}
+          >
+            <aside
+              className={cn(
+                "app-wide:w-52 md:overflow-y-auto ke-desk-scroll-nav md:sticky",
+                fitViewport && "shrink-0",
+              )}
+            >
               <p className="hidden text-[11px] font-medium text-subtle md:block">{eyebrow}</p>
               <Heading className={cn("font-display text-[1.2rem] leading-tight md:mt-0.5", headingMode === "aside" && "max-md:sr-only")}>{title}</Heading>
               {desk === "admin" ? (
