@@ -8,7812 +8,7800 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as BadgesRouteImport } from './routes/badges'
-import { Route as InRouteImport } from './routes/in'
-import { Route as AccessibilityRouteImport } from './routes/accessibility'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AdminAiRouteImport } from './routes/admin-ai'
-import { Route as AdminAutomationsRouteImport } from './routes/admin-automations'
-import { Route as AdminChatRouteImport } from './routes/admin-chat'
-import { Route as AdminContractsRouteImport } from './routes/admin-contracts'
-import { Route as AdminEmailHealthRouteImport } from './routes/admin-email-health'
-import { Route as AdminGhlLeadsRouteImport } from './routes/admin-ghl-leads'
-import { Route as AdminGovAuditRouteImport } from './routes/admin-gov-audit'
-import { Route as AdminGovBroadcastsRouteImport } from './routes/admin-gov-broadcasts'
-import { Route as AdminGovComplaintsRouteImport } from './routes/admin-gov-complaints'
-import { Route as AdminGovComplianceRouteImport } from './routes/admin-gov-compliance'
-import { Route as AdminGovDemandRouteImport } from './routes/admin-gov-demand'
-import { Route as AdminGovFeeCapsRouteImport } from './routes/admin-gov-fee-caps'
-import { Route as AdminGovFundingRouteImport } from './routes/admin-gov-funding'
-import { Route as AdminGovIncidentsRouteImport } from './routes/admin-gov-incidents'
-import { Route as AdminGovRatiosRouteImport } from './routes/admin-gov-ratios'
-import { Route as AdminGovScreeningRouteImport } from './routes/admin-gov-screening'
-import { Route as AdminQcHomeRouteImport } from './routes/admin-qc-home'
-import { Route as AdminListingSuppressionsRouteImport } from './routes/admin-listing-suppressions'
-import { Route as AdminRankingRouteImport } from './routes/admin-ranking'
-import { Route as AdminSpamRouteImport } from './routes/admin-spam'
-import { Route as AdminSupportRouteImport } from './routes/admin-support'
-import { Route as AdminTriageRouteImport } from './routes/admin-triage'
-import { Route as AdminTrustRouteImport } from './routes/admin-trust'
-import { Route as AdminTruthRouteImport } from './routes/admin-truth'
-import { Route as AdminVacanciesRouteImport } from './routes/admin-vacancies'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as AppAdminUnavailableRouteImport } from './routes/app-admin-unavailable'
-import { Route as AppIconRouteImport } from './routes/app-icon'
-import { Route as BackgroundChecksRouteImport } from './routes/background-checks'
-import { Route as BenefitsRouteImport } from './routes/benefits'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as CalculatorRouteImport } from './routes/calculator'
-import { Route as CentreComplianceRouteImport } from './routes/centre-compliance'
-import { Route as CentreFeeCapsRouteImport } from './routes/centre-fee-caps'
-import { Route as CentreFundingRouteImport } from './routes/centre-funding'
-import { Route as CentreIncidentsRouteImport } from './routes/centre-incidents'
-import { Route as CentreRatiosRouteImport } from './routes/centre-ratios'
-import { Route as CentreScreeningRouteImport } from './routes/centre-screening'
-import { Route as ChildcareBenefitsProgramRouteImport } from './routes/childcare-benefits-program'
-import { Route as CitiesRouteImport } from './routes/cities'
-import { Route as ClaimRouteImport } from './routes/claim'
-import { Route as CompareRouteImport } from './routes/compare'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DaycareApiRouteImport } from './routes/daycare-api'
-import { Route as DaycareRequirementsRouteImport } from './routes/daycare-requirements'
-import { Route as DaycaresRouteImport } from './routes/daycares'
-import { Route as DeleteAccountRouteImport } from './routes/delete-account'
-import { Route as DonateRouteImport } from './routes/donate'
-import { Route as ExperimentsRouteImport } from './routes/experiments'
-import { Route as ExploreRouteImport } from './routes/explore'
-import { Route as FamilyComplaintsRouteImport } from './routes/family-complaints'
-import { Route as FamilyIncidentsRouteImport } from './routes/family-incidents'
-import { Route as FaqRouteImport } from './routes/faq'
-import { Route as ForDaycaresRouteImport } from './routes/for-daycares'
-import { Route as ForYouRouteImport } from './routes/for-you'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as FrRouteImport } from './routes/fr'
-import { Route as GetAppRouteImport } from './routes/get-app'
-import { Route as GovRouteImport } from './routes/gov'
-import { Route as GovTermsRouteImport } from './routes/gov-terms'
-import { Route as GuidesRouteImport } from './routes/guides'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as ImgRouteImport } from './routes/img'
-import { Route as InboxRouteImport } from './routes/inbox'
-import { Route as InvoicesRouteImport } from './routes/invoices'
-import { Route as JobsRouteImport } from './routes/jobs'
-import { Route as KioskRouteImport } from './routes/kiosk'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LogoutRouteImport } from './routes/logout'
-import { Route as MeetTheTeamRouteImport } from './routes/meet-the-team'
-import { Route as MenuRouteImport } from './routes/menu'
-import { Route as MilieuxFamiliauxRouteImport } from './routes/milieux-familiaux'
-import { Route as NeedCareFastRouteImport } from './routes/need-care-fast'
-import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as OpenSpotsRouteImport } from './routes/open-spots'
-import { Route as ParentRouteImport } from './routes/parent'
-import { Route as PayRouteImport } from './routes/pay'
-import { Route as PayPlanRouteImport } from './routes/pay-plan'
-import { Route as PlansRouteImport } from './routes/plans'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as ProviderRouteImport } from './routes/provider'
-import { Route as ProviderTermsRouteImport } from './routes/provider-terms'
-import { Route as ReportRouteImport } from './routes/report'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as SearchRouteImport } from './routes/search'
-import { Route as SecurityRouteImport } from './routes/security'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as StartADaycareRouteImport } from './routes/start-a-daycare'
-import { Route as StatusRouteImport } from './routes/status'
-import { Route as SupportRouteImport } from './routes/support'
-import { Route as TeamRouteImport } from './routes/team'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as TourChecklistRouteImport } from './routes/tour-checklist'
-import { Route as TrustRouteImport } from './routes/trust'
-import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as UseTheWebsiteRouteImport } from './routes/use-the-website'
-import { Route as VacancyIndexRouteImport } from './routes/vacancy-index'
-import { Route as VerifyRouteImport } from './routes/verify'
-import { Route as StaffRouteImport } from './routes/staff'
-import { Route as Verify2faRouteImport } from './routes/verify-2fa'
-import { Route as WaitlistRouteImport } from './routes/waitlist'
-import { Route as AdminFeaturesRouteImport } from './routes/admin.features'
-import { Route as AdminGovernmentRouteImport } from './routes/admin.government'
-import { Route as AdminOutboundRouteImport } from './routes/admin.outbound'
-import { Route as AdminDemoRouteImport } from './routes/admin.demo'
-import { Route as AdminDataRequestsRouteImport } from './routes/admin_.data-requests'
-import { Route as AdminEscalationsRouteImport } from './routes/admin_.escalations'
-import { Route as ApiAccountPurgeRouteImport } from './routes/api/account-purge'
-import { Route as ApiAlexaRouteImport } from './routes/api/alexa'
-import { Route as ApiAutomationsRouteImport } from './routes/api/automations'
-import { Route as ApiBackgroundCheckFilesRouteImport } from './routes/api/background-check-files'
-import { Route as ApiCentreLeadAlertsRouteImport } from './routes/api/centre-lead-alerts'
-import { Route as ApiDigestRouteImport } from './routes/api/digest'
-import { Route as ApiE2eSeedRouteImport } from './routes/api/e2e-seed'
-import { Route as ApiFamilyDocumentsRouteImport } from './routes/api/family-documents'
-import { Route as ApiGhlLeadReconcileRouteImport } from './routes/api/ghl-lead-reconcile'
-import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as ApiInngestRouteImport } from './routes/api/inngest'
-import { Route as ApiOnCallRouteImport } from './routes/api/on-call'
-import { Route as ApiOpenSpotsCheckinRouteImport } from './routes/api/open-spots-checkin'
-import { Route as ApiProvincialVacancyRouteImport } from './routes/api/provincial-vacancy'
-import { Route as ApiRankingMarketRouteImport } from './routes/api/ranking-market'
-import { Route as ApiReferralsRouteImport } from './routes/api/referrals'
-import { Route as ApiScreeningDocumentsRouteImport } from './routes/api/screening-documents'
-import { Route as ApiSearchAlertsRouteImport } from './routes/api/search-alerts'
-import { Route as ApiSeedCatalogRouteImport } from './routes/api/seed-catalog'
-import { Route as ApiSpotOffersRouteImport } from './routes/api/spot-offers'
-import { Route as ApiStaffResumeRouteImport } from './routes/api/staff-resume'
-import { Route as ApiTourHoldsRouteImport } from './routes/api/tour-holds'
-import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
-import { Route as BackgroundChecksCodeRouteImport } from './routes/background-checks.$code'
-import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
-import { Route as InToursRouteImport } from './routes/in_.tours'
-import { Route as InCentresCentreIdRouteImport } from './routes/in_.centres.$centreId'
-import { Route as BookSlugRouteImport } from './routes/book.$slug'
-import { Route as CSlugRouteImport } from './routes/c.$slug'
-import { Route as CallConversationIdRouteImport } from './routes/call.$conversationId'
-import { Route as CheckinIdRouteImport } from './routes/checkin.$id'
-import { Route as DaycareSlugRouteImport } from './routes/daycare.$slug'
-import { Route as DaycaresCityRouteImport } from './routes/daycares_.$city'
-import { Route as FrIndexRouteImport } from './routes/fr.index'
-import { Route as FrAboutRouteImport } from './routes/fr.about'
-import { Route as FrBadgesRouteImport } from './routes/fr.badges'
-import { Route as FrAccountRouteImport } from './routes/fr.account'
-import { Route as FrAdminRouteImport } from './routes/fr.admin'
-import { Route as FrAppAdminUnavailableRouteImport } from './routes/fr.app-admin-unavailable'
-import { Route as FrBackgroundChecksRouteImport } from './routes/fr.background-checks'
-import { Route as FrBenefitsRouteImport } from './routes/fr.benefits'
-import { Route as FrBlogRouteImport } from './routes/fr.blog'
-import { Route as FrCalculatorRouteImport } from './routes/fr.calculator'
-import { Route as FrChildcareBenefitsProgramRouteImport } from './routes/fr.childcare-benefits-program'
-import { Route as FrCitiesRouteImport } from './routes/fr.cities'
-import { Route as FrClaimRouteImport } from './routes/fr.claim'
-import { Route as FrCompareRouteImport } from './routes/fr.compare'
-import { Route as FrContactRouteImport } from './routes/fr.contact'
-import { Route as FrCookiesRouteImport } from './routes/fr.cookies'
-import { Route as FrDashboardRouteImport } from './routes/fr.dashboard'
-import { Route as FrDaycareApiRouteImport } from './routes/fr.daycare-api'
-import { Route as FrDaycareRequirementsRouteImport } from './routes/fr.daycare-requirements'
-import { Route as FrDaycaresRouteImport } from './routes/fr.daycares'
-import { Route as FrDeleteAccountRouteImport } from './routes/fr.delete-account'
-import { Route as FrDonateRouteImport } from './routes/fr.donate'
-import { Route as FrExploreRouteImport } from './routes/fr.explore'
-import { Route as FrFaqRouteImport } from './routes/fr.faq'
-import { Route as FrForDaycaresRouteImport } from './routes/fr.for-daycares'
-import { Route as FrForYouRouteImport } from './routes/fr.for-you'
-import { Route as FrForgotPasswordRouteImport } from './routes/fr.forgot-password'
-import { Route as FrGetAppRouteImport } from './routes/fr.get-app'
-import { Route as FrGovRouteImport } from './routes/fr.gov'
-import { Route as FrGuidesRouteImport } from './routes/fr.guides'
-import { Route as FrHelpRouteImport } from './routes/fr.help'
-import { Route as FrHowItWorksRouteImport } from './routes/fr.how-it-works'
-import { Route as FrInboxRouteImport } from './routes/fr.inbox'
-import { Route as FrInvoicesRouteImport } from './routes/fr.invoices'
-import { Route as FrJobsRouteImport } from './routes/fr.jobs'
-import { Route as FrKioskRouteImport } from './routes/fr.kiosk'
-import { Route as FrLoginRouteImport } from './routes/fr.login'
-import { Route as FrLogoutRouteImport } from './routes/fr.logout'
-import { Route as FrMeetTheTeamRouteImport } from './routes/fr.meet-the-team'
-import { Route as FrMenuRouteImport } from './routes/fr.menu'
-import { Route as FrMilieuxFamiliauxRouteImport } from './routes/fr.milieux-familiaux'
-import { Route as FrNeedCareFastRouteImport } from './routes/fr.need-care-fast'
-import { Route as FrNotificationsRouteImport } from './routes/fr.notifications'
-import { Route as FrOpenSpotsRouteImport } from './routes/fr.open-spots'
-import { Route as FrParentRouteImport } from './routes/fr.parent'
-import { Route as FrPlansRouteImport } from './routes/fr.plans'
-import { Route as FrPricingRouteImport } from './routes/fr.pricing'
-import { Route as FrPrivacyRouteImport } from './routes/fr.privacy'
-import { Route as FrProviderRouteImport } from './routes/fr.provider'
-import { Route as FrReportRouteImport } from './routes/fr.report'
-import { Route as FrResetPasswordRouteImport } from './routes/fr.reset-password'
-import { Route as FrSearchRouteImport } from './routes/fr.search'
-import { Route as FrSecurityRouteImport } from './routes/fr.security'
-import { Route as FrSignupRouteImport } from './routes/fr.signup'
-import { Route as FrStartADaycareRouteImport } from './routes/fr.start-a-daycare'
-import { Route as FrStatusRouteImport } from './routes/fr.status'
-import { Route as FrSupportRouteImport } from './routes/fr.support'
-import { Route as FrTeamRouteImport } from './routes/fr.team'
-import { Route as FrTermsRouteImport } from './routes/fr.terms'
-import { Route as FrTourChecklistRouteImport } from './routes/fr.tour-checklist'
-import { Route as FrTrustRouteImport } from './routes/fr.trust'
-import { Route as FrTrustSafetyRouteImport } from './routes/fr.trust-safety'
-import { Route as FrUnsubscribeRouteImport } from './routes/fr.unsubscribe'
-import { Route as FrVacancyIndexRouteImport } from './routes/fr.vacancy-index'
-import { Route as FrVerifyRouteImport } from './routes/fr.verify'
-import { Route as FrVerify2faRouteImport } from './routes/fr.verify-2fa'
-import { Route as FrWaitlistRouteImport } from './routes/fr.waitlist'
-import { Route as GovAnalyticsRouteImport } from './routes/gov_.analytics'
-import { Route as GovAuditRouteImport } from './routes/gov_.audit'
-import { Route as GovBroadcastsRouteImport } from './routes/gov_.broadcasts'
-import { Route as GovCentresRouteImport } from './routes/gov_.centres'
-import { Route as GovChangeRequestsRouteImport } from './routes/gov_.change-requests'
-import { Route as GovClaimNoticesRouteImport } from './routes/gov_.claim-notices'
-import { Route as GovComplaintUpdatesRouteImport } from './routes/gov_.complaint-updates'
-import { Route as GovComplaintsRouteImport } from './routes/gov_.complaints'
-import { Route as GovComplianceRouteImport } from './routes/gov_.compliance'
-import { Route as GovDataRouteImport } from './routes/gov_.data'
-import { Route as GovDataRequestsRouteImport } from './routes/gov_.data-requests'
-import { Route as GovDemandRouteImport } from './routes/gov_.demand'
-import { Route as GovEscalationsRouteImport } from './routes/gov_.escalations'
-import { Route as GovExpiriesRouteImport } from './routes/gov_.expiries'
-import { Route as GovExportsRouteImport } from './routes/gov_.exports'
-import { Route as GovFeeCapsRouteImport } from './routes/gov_.fee-caps'
-import { Route as GovFundingRouteImport } from './routes/gov_.funding'
-import { Route as GovIncidentsRouteImport } from './routes/gov_.incidents'
-import { Route as GovInspectionSyncRouteImport } from './routes/gov_.inspection-sync'
-import { Route as GovLoginRouteImport } from './routes/gov_.login'
-import { Route as GovMapRouteImport } from './routes/gov_.map'
-import { Route as GovNotificationsRouteImport } from './routes/gov_.notifications'
-import { Route as GovRatiosRouteImport } from './routes/gov_.ratios'
-import { Route as GovReportsRouteImport } from './routes/gov_.reports'
-import { Route as GovScreeningRouteImport } from './routes/gov_.screening'
-import { Route as GovSettingsRouteImport } from './routes/gov_.settings'
-import { Route as GovSubsidyRouteImport } from './routes/gov_.subsidy'
-import { Route as GovVacanciesRouteImport } from './routes/gov_.vacancies'
-import { Route as GuidesCodeRouteImport } from './routes/guides.$code'
-import { Route as HelpArticlesRouteImport } from './routes/help.articles'
-import { Route as InboxIdRouteImport } from './routes/inbox.$id'
-import { Route as InviteTokenRouteImport } from './routes/invite.$token'
-import { Route as InvoicesIdRouteImport } from './routes/invoices.$id'
-import { Route as JobsPostRouteImport } from './routes/jobs_.post'
-import { Route as ListingSlugRouteImport } from './routes/listing.$slug'
-import { Route as MilieuxFamiliauxIdRouteImport } from './routes/milieux-familiaux_.$id'
-import { Route as OfferTokenRouteImport } from './routes/offer.$token'
-import { Route as ParentDailyFeedRouteImport } from './routes/parent.daily-feed'
-import { Route as ParentSignupRouteImport } from './routes/parent.signup'
-import { Route as ParentSpotOffersRouteImport } from './routes/parent.spot-offers'
-import { Route as ParentAbsenceRouteImport } from './routes/parent_.absence'
-import { Route as ParentChildProfileRouteImport } from './routes/parent_.child-profile'
-import { Route as ParentComplaintUpdatesRouteImport } from './routes/parent_.complaint-updates'
-import { Route as ParentDataRequestRouteImport } from './routes/parent_.data-request'
-import { Route as ParentEnrolmentHandoffRouteImport } from './routes/parent_.enrolment-handoff'
-import { Route as ParentEscalationsRouteImport } from './routes/parent_.escalations'
-import { Route as ParentNotificationsRouteImport } from './routes/parent_.notifications'
-import { Route as ParentSubsidyRouteImport } from './routes/parent_.subsidy'
-import { Route as ParentWithdrawalRouteImport } from './routes/parent_.withdrawal'
-import { Route as PayIndexRouteImport } from './routes/pay.index'
-import { Route as PayBookingIdRouteImport } from './routes/pay.$bookingId'
-import { Route as PreviewAttendanceRouteImport } from './routes/preview.attendance'
-import { Route as PreviewBackgroundChecksRouteImport } from './routes/preview.background-checks'
-import { Route as PreviewEngagementRouteImport } from './routes/preview.engagement'
-import { Route as PreviewFeatureControlsRouteImport } from './routes/preview.feature-controls'
-import { Route as PreviewNotificationPreferencesRouteImport } from './routes/preview.notification-preferences'
-import { Route as ProviderFamiliesRouteImport } from './routes/provider.families'
-import { Route as ProviderLeadsRouteImport } from './routes/provider.leads'
-import { Route as ProviderSubscriptionRouteImport } from './routes/provider.subscription'
-import { Route as ProviderAbsenceRouteImport } from './routes/provider_.absence'
-import { Route as ProviderChangeRequestsRouteImport } from './routes/provider_.change-requests'
-import { Route as ProviderChildProfileRouteImport } from './routes/provider_.child-profile'
-import { Route as ProviderClaimNoticesRouteImport } from './routes/provider_.claim-notices'
-import { Route as ProviderDataRequestsRouteImport } from './routes/provider_.data-requests'
-import { Route as ProviderInspectionSyncRouteImport } from './routes/provider_.inspection-sync'
-import { Route as ProviderSubsidyRouteImport } from './routes/provider_.subsidy'
-import { Route as ProviderWithdrawalRouteImport } from './routes/provider_.withdrawal'
-import { Route as RCodeRouteImport } from './routes/r.$code'
-import { Route as SignIdRouteImport } from './routes/sign.$id'
-import { Route as SpotsTokenRouteImport } from './routes/spots.$token'
-import { Route as SupportCaseIdRouteImport } from './routes/support_.$caseId'
-import { Route as VideoRoomIdRouteImport } from './routes/video.$roomId'
-import { Route as WelcomeCodeRouteImport } from './routes/welcome.$code'
-import { Route as ApiAdminContractsRouteImport } from './routes/api/admin.contracts'
-import { Route as ApiAdminEmailSuppressionsRouteImport } from './routes/api/admin.email-suppressions'
-import { Route as ApiAdminMediaRouteImport } from './routes/api/admin.media'
-import { Route as ApiAdminPushDryRunRouteImport } from './routes/api/admin.push-dry-run'
-import { Route as ApiAdminSentryTestRouteImport } from './routes/api/admin.sentry-test'
-import { Route as ApiAdminStripeCatalogRouteImport } from './routes/api/admin.stripe-catalog'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiBackgroundCheckFilesIdRouteImport } from './routes/api/background-check-files.$id'
-import { Route as ApiCentreDocumentsIdRouteImport } from './routes/api/centre-documents.$id'
-import { Route as ApiComplianceAuditRouteImport } from './routes/api/compliance.audit'
-import { Route as ApiComplianceCalendarRouteImport } from './routes/api/compliance.calendar'
-import { Route as ApiComplianceComplaintsRouteImport } from './routes/api/compliance.complaints'
-import { Route as ApiComplianceDemandRouteImport } from './routes/api/compliance.demand'
-import { Route as ApiComplianceFeeCapsRouteImport } from './routes/api/compliance.fee-caps'
-import { Route as ApiComplianceFundingRouteImport } from './routes/api/compliance.funding'
-import { Route as ApiComplianceIncidentsRouteImport } from './routes/api/compliance.incidents'
-import { Route as ApiComplianceRatiosRouteImport } from './routes/api/compliance.ratios'
-import { Route as ApiComplianceScreeningRouteImport } from './routes/api/compliance.screening'
-import { Route as ApiDocusignPollRouteImport } from './routes/api/docusign.poll'
-import { Route as ApiDocusignWebhookRouteImport } from './routes/api/docusign.webhook'
-import { Route as ApiFamilyDocumentsIdRouteImport } from './routes/api/family-documents.$id'
-import { Route as ApiGovExportRouteImport } from './routes/api/gov.export'
-import { Route as ApiGovOpenDataRouteImport } from './routes/api/gov.open-data'
-import { Route as ApiLicenseDocsDaycareIdRouteImport } from './routes/api/license-docs.$daycareId'
-import { Route as ApiPushRegisterRouteImport } from './routes/api/push.register'
-import { Route as ApiScreeningDocumentsIdRouteImport } from './routes/api/screening-documents.$id'
-import { Route as ApiSmsInboundRouteImport } from './routes/api/sms.inbound'
-import { Route as ApiSmsStatusRouteImport } from './routes/api/sms.status'
-import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe.webhook'
-import { Route as ApiVideoStatusRouteImport } from './routes/api/video.status'
-import { Route as ApiVoiceConnectRouteImport } from './routes/api/voice.connect'
-import { Route as ApiVoiceIncomingRouteImport } from './routes/api/voice.incoming'
-import { Route as ApiVoiceRecordingRouteImport } from './routes/api/voice.recording'
-import { Route as ApiVoiceStatusRouteImport } from './routes/api/voice.status'
-import { Route as ApiWebhooksResendRouteImport } from './routes/api/webhooks.resend'
-import { Route as DaycareCityAgeRouteImport } from './routes/daycare.$city.$age'
-import { Route as DaycareCityCityRouteImport } from './routes/daycare.city.$city'
-import { Route as DaycaresCityAgeRouteImport } from './routes/daycares_.$city_.$age'
-import { Route as FrBackgroundChecksCodeRouteImport } from './routes/fr.background-checks.$code'
-import { Route as FrBlogSlugRouteImport } from './routes/fr.blog_.$slug'
-import { Route as FrDaycareSlugRouteImport } from './routes/fr.daycare.$slug'
-import { Route as FrDaycaresCityRouteImport } from './routes/fr.daycares_.$city'
-import { Route as FrGovAnalyticsRouteImport } from './routes/fr.gov_.analytics'
-import { Route as FrGovAuditRouteImport } from './routes/fr.gov_.audit'
-import { Route as FrGovBroadcastsRouteImport } from './routes/fr.gov_.broadcasts'
-import { Route as FrGovCentresRouteImport } from './routes/fr.gov_.centres'
-import { Route as FrGovChangeRequestsRouteImport } from './routes/fr.gov_.change-requests'
-import { Route as FrGovClaimNoticesRouteImport } from './routes/fr.gov_.claim-notices'
-import { Route as FrGovComplaintUpdatesRouteImport } from './routes/fr.gov_.complaint-updates'
-import { Route as FrGovComplaintsRouteImport } from './routes/fr.gov_.complaints'
-import { Route as FrGovComplianceRouteImport } from './routes/fr.gov_.compliance'
-import { Route as FrGovDataRouteImport } from './routes/fr.gov_.data'
-import { Route as FrGovDataRequestsRouteImport } from './routes/fr.gov_.data-requests'
-import { Route as FrGovDemandRouteImport } from './routes/fr.gov_.demand'
-import { Route as FrGovEscalationsRouteImport } from './routes/fr.gov_.escalations'
-import { Route as FrGovExpiriesRouteImport } from './routes/fr.gov_.expiries'
-import { Route as FrGovExportsRouteImport } from './routes/fr.gov_.exports'
-import { Route as FrGovFeeCapsRouteImport } from './routes/fr.gov_.fee-caps'
-import { Route as FrGovFundingRouteImport } from './routes/fr.gov_.funding'
-import { Route as FrGovIncidentsRouteImport } from './routes/fr.gov_.incidents'
-import { Route as FrGovInspectionSyncRouteImport } from './routes/fr.gov_.inspection-sync'
-import { Route as FrGovLoginRouteImport } from './routes/fr.gov_.login'
-import { Route as FrGovMapRouteImport } from './routes/fr.gov_.map'
-import { Route as FrGovNotificationsRouteImport } from './routes/fr.gov_.notifications'
-import { Route as FrGovRatiosRouteImport } from './routes/fr.gov_.ratios'
-import { Route as FrGovReportsRouteImport } from './routes/fr.gov_.reports'
-import { Route as FrGovScreeningRouteImport } from './routes/fr.gov_.screening'
-import { Route as FrGovSettingsRouteImport } from './routes/fr.gov_.settings'
-import { Route as FrGovSubsidyRouteImport } from './routes/fr.gov_.subsidy'
-import { Route as FrGovVacanciesRouteImport } from './routes/fr.gov_.vacancies'
-import { Route as FrGuidesCodeRouteImport } from './routes/fr.guides.$code'
-import { Route as FrHelpArticlesRouteImport } from './routes/fr.help.articles'
-import { Route as FrInboxIdRouteImport } from './routes/fr.inbox.$id'
-import { Route as FrInvoicesIdRouteImport } from './routes/fr.invoices.$id'
-import { Route as FrJobsPostRouteImport } from './routes/fr.jobs_.post'
-import { Route as FrMilieuxFamiliauxIdRouteImport } from './routes/fr.milieux-familiaux_.$id'
-import { Route as FrParentDailyFeedRouteImport } from './routes/fr.parent.daily-feed'
-import { Route as FrParentAbsenceRouteImport } from './routes/fr.parent_.absence'
-import { Route as FrProviderInspectionSyncRouteImport } from './routes/fr.provider_.inspection-sync'
-import { Route as FrProviderLeadsRouteImport } from './routes/fr.provider_.leads'
-import { Route as FrProviderSubsidyRouteImport } from './routes/fr.provider_.subsidy'
-import { Route as FrRCodeRouteImport } from './routes/fr.r.$code'
-import { Route as FrSupportCaseIdRouteImport } from './routes/fr.support_.$caseId'
-import { Route as FrWelcomeCodeRouteImport } from './routes/fr.welcome.$code'
-import { Route as PayBillBillIdRouteImport } from './routes/pay.bill.$billId'
-import { Route as ApiContractsIdPdfRouteImport } from './routes/api/contracts.$id.pdf'
-import { Route as ApiInvoicesIdPdfRouteImport } from './routes/api/invoices.$id.pdf'
-import { Route as ApiV1CentreLeadsRouteImport } from './routes/api/v1.centre.leads'
-import { Route as FrDaycareCityAgeRouteImport } from './routes/fr.daycare.$city.$age'
-import { Route as FrDaycareCityCityRouteImport } from './routes/fr.daycare.city.$city'
-import { Route as FrDaycaresCityAgeRouteImport } from './routes/fr.daycares_.$city_.$age'
-import { Route as ApiV1CentreLeadsIdRouteImport } from './routes/api/v1.centre.leads.$id'
-import { Route as ApiV1CentreLeadsIdNotesRouteImport } from './routes/api/v1.centre.leads.$id.notes'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AboutRouteImport } from "./routes/about";
+import { Route as AccessibilityRouteImport } from "./routes/accessibility";
+import { Route as AccountRouteImport } from "./routes/account";
+import { Route as AdminRouteImport } from "./routes/admin";
+import { Route as AdminAiRouteImport } from "./routes/admin-ai";
+import { Route as AdminAutomationsRouteImport } from "./routes/admin-automations";
+import { Route as AdminChatRouteImport } from "./routes/admin-chat";
+import { Route as AdminContractsRouteImport } from "./routes/admin-contracts";
+import { Route as AdminEmailHealthRouteImport } from "./routes/admin-email-health";
+import { Route as AdminGhlLeadsRouteImport } from "./routes/admin-ghl-leads";
+import { Route as AdminGovAuditRouteImport } from "./routes/admin-gov-audit";
+import { Route as AdminGovBroadcastsRouteImport } from "./routes/admin-gov-broadcasts";
+import { Route as AdminGovComplaintsRouteImport } from "./routes/admin-gov-complaints";
+import { Route as AdminGovComplianceRouteImport } from "./routes/admin-gov-compliance";
+import { Route as AdminGovDemandRouteImport } from "./routes/admin-gov-demand";
+import { Route as AdminGovFeeCapsRouteImport } from "./routes/admin-gov-fee-caps";
+import { Route as AdminGovFundingRouteImport } from "./routes/admin-gov-funding";
+import { Route as AdminGovIncidentsRouteImport } from "./routes/admin-gov-incidents";
+import { Route as AdminGovRatiosRouteImport } from "./routes/admin-gov-ratios";
+import { Route as AdminGovScreeningRouteImport } from "./routes/admin-gov-screening";
+import { Route as AdminListingSuppressionsRouteImport } from "./routes/admin-listing-suppressions";
+import { Route as AdminQcHomeRouteImport } from "./routes/admin-qc-home";
+import { Route as AdminRankingRouteImport } from "./routes/admin-ranking";
+import { Route as AdminSpamRouteImport } from "./routes/admin-spam";
+import { Route as AdminSupportRouteImport } from "./routes/admin-support";
+import { Route as AdminTriageRouteImport } from "./routes/admin-triage";
+import { Route as AdminTrustRouteImport } from "./routes/admin-trust";
+import { Route as AdminTruthRouteImport } from "./routes/admin-truth";
+import { Route as AdminVacanciesRouteImport } from "./routes/admin-vacancies";
+import { Route as AppRouteImport } from "./routes/app";
+import { Route as AppAdminUnavailableRouteImport } from "./routes/app-admin-unavailable";
+import { Route as AppIconRouteImport } from "./routes/app-icon";
+import { Route as BackgroundChecksRouteImport } from "./routes/background-checks";
+import { Route as BadgesRouteImport } from "./routes/badges";
+import { Route as BenefitsRouteImport } from "./routes/benefits";
+import { Route as BlogRouteImport } from "./routes/blog";
+import { Route as CalculatorRouteImport } from "./routes/calculator";
+import { Route as CentreComplianceRouteImport } from "./routes/centre-compliance";
+import { Route as CentreFeeCapsRouteImport } from "./routes/centre-fee-caps";
+import { Route as CentreFundingRouteImport } from "./routes/centre-funding";
+import { Route as CentreIncidentsRouteImport } from "./routes/centre-incidents";
+import { Route as CentreRatiosRouteImport } from "./routes/centre-ratios";
+import { Route as CentreScreeningRouteImport } from "./routes/centre-screening";
+import { Route as ChildcareBenefitsProgramRouteImport } from "./routes/childcare-benefits-program";
+import { Route as CitiesRouteImport } from "./routes/cities";
+import { Route as ClaimRouteImport } from "./routes/claim";
+import { Route as CompareRouteImport } from "./routes/compare";
+import { Route as ContactRouteImport } from "./routes/contact";
+import { Route as CookiesRouteImport } from "./routes/cookies";
+import { Route as DashboardRouteImport } from "./routes/dashboard";
+import { Route as DaycareApiRouteImport } from "./routes/daycare-api";
+import { Route as DaycareRequirementsRouteImport } from "./routes/daycare-requirements";
+import { Route as DaycaresRouteImport } from "./routes/daycares";
+import { Route as DeleteAccountRouteImport } from "./routes/delete-account";
+import { Route as DonateRouteImport } from "./routes/donate";
+import { Route as ExperimentsRouteImport } from "./routes/experiments";
+import { Route as ExploreRouteImport } from "./routes/explore";
+import { Route as FamilyComplaintsRouteImport } from "./routes/family-complaints";
+import { Route as FamilyIncidentsRouteImport } from "./routes/family-incidents";
+import { Route as FaqRouteImport } from "./routes/faq";
+import { Route as ForDaycaresRouteImport } from "./routes/for-daycares";
+import { Route as ForYouRouteImport } from "./routes/for-you";
+import { Route as ForgotPasswordRouteImport } from "./routes/forgot-password";
+import { Route as FrRouteImport } from "./routes/fr";
+import { Route as GetAppRouteImport } from "./routes/get-app";
+import { Route as GovRouteImport } from "./routes/gov";
+import { Route as GovTermsRouteImport } from "./routes/gov-terms";
+import { Route as GuidesRouteImport } from "./routes/guides";
+import { Route as HelpRouteImport } from "./routes/help";
+import { Route as HowItWorksRouteImport } from "./routes/how-it-works";
+import { Route as ImgRouteImport } from "./routes/img";
+import { Route as InRouteImport } from "./routes/in";
+import { Route as InboxRouteImport } from "./routes/inbox";
+import { Route as InvoicesRouteImport } from "./routes/invoices";
+import { Route as JobsRouteImport } from "./routes/jobs";
+import { Route as KioskRouteImport } from "./routes/kiosk";
+import { Route as LoginRouteImport } from "./routes/login";
+import { Route as LogoutRouteImport } from "./routes/logout";
+import { Route as MeetTheTeamRouteImport } from "./routes/meet-the-team";
+import { Route as MenuRouteImport } from "./routes/menu";
+import { Route as MilieuxFamiliauxRouteImport } from "./routes/milieux-familiaux";
+import { Route as NeedCareFastRouteImport } from "./routes/need-care-fast";
+import { Route as NotificationsRouteImport } from "./routes/notifications";
+import { Route as OpenSpotsRouteImport } from "./routes/open-spots";
+import { Route as ParentRouteImport } from "./routes/parent";
+import { Route as PayRouteImport } from "./routes/pay";
+import { Route as PayPlanRouteImport } from "./routes/pay-plan";
+import { Route as PlansRouteImport } from "./routes/plans";
+import { Route as PricingRouteImport } from "./routes/pricing";
+import { Route as PrivacyRouteImport } from "./routes/privacy";
+import { Route as ProviderRouteImport } from "./routes/provider";
+import { Route as ProviderTermsRouteImport } from "./routes/provider-terms";
+import { Route as ReportRouteImport } from "./routes/report";
+import { Route as ResetPasswordRouteImport } from "./routes/reset-password";
+import { Route as SearchRouteImport } from "./routes/search";
+import { Route as SecurityRouteImport } from "./routes/security";
+import { Route as SignupRouteImport } from "./routes/signup";
+import { Route as StaffRouteImport } from "./routes/staff";
+import { Route as StartADaycareRouteImport } from "./routes/start-a-daycare";
+import { Route as StatusRouteImport } from "./routes/status";
+import { Route as SupportRouteImport } from "./routes/support";
+import { Route as TeamRouteImport } from "./routes/team";
+import { Route as TermsRouteImport } from "./routes/terms";
+import { Route as TourChecklistRouteImport } from "./routes/tour-checklist";
+import { Route as TrustRouteImport } from "./routes/trust";
+import { Route as TrustSafetyRouteImport } from "./routes/trust-safety";
+import { Route as UnsubscribeRouteImport } from "./routes/unsubscribe";
+import { Route as UseTheWebsiteRouteImport } from "./routes/use-the-website";
+import { Route as VacancyIndexRouteImport } from "./routes/vacancy-index";
+import { Route as VerifyRouteImport } from "./routes/verify";
+import { Route as Verify2faRouteImport } from "./routes/verify-2fa";
+import { Route as WaitlistRouteImport } from "./routes/waitlist";
+import { Route as AdminDemoRouteImport } from "./routes/admin.demo";
+import { Route as AdminFeaturesRouteImport } from "./routes/admin.features";
+import { Route as AdminGovernmentRouteImport } from "./routes/admin.government";
+import { Route as AdminOutboundRouteImport } from "./routes/admin.outbound";
+import { Route as AdminDataRequestsRouteImport } from "./routes/admin_.data-requests";
+import { Route as AdminEscalationsRouteImport } from "./routes/admin_.escalations";
+import { Route as ApiAccountPurgeRouteImport } from "./routes/api/account-purge";
+import { Route as ApiAlexaRouteImport } from "./routes/api/alexa";
+import { Route as ApiAutomationsRouteImport } from "./routes/api/automations";
+import { Route as ApiBackgroundCheckFilesRouteImport } from "./routes/api/background-check-files";
+import { Route as ApiCentreLeadAlertsRouteImport } from "./routes/api/centre-lead-alerts";
+import { Route as ApiDigestRouteImport } from "./routes/api/digest";
+import { Route as ApiE2eSeedRouteImport } from "./routes/api/e2e-seed";
+import { Route as ApiFamilyDocumentsRouteImport } from "./routes/api/family-documents";
+import { Route as ApiGhlLeadReconcileRouteImport } from "./routes/api/ghl-lead-reconcile";
+import { Route as ApiHealthRouteImport } from "./routes/api/health";
+import { Route as ApiInngestRouteImport } from "./routes/api/inngest";
+import { Route as ApiOnCallRouteImport } from "./routes/api/on-call";
+import { Route as ApiOpenSpotsCheckinRouteImport } from "./routes/api/open-spots-checkin";
+import { Route as ApiProvincialVacancyRouteImport } from "./routes/api/provincial-vacancy";
+import { Route as ApiRankingMarketRouteImport } from "./routes/api/ranking-market";
+import { Route as ApiReferralsRouteImport } from "./routes/api/referrals";
+import { Route as ApiScreeningDocumentsRouteImport } from "./routes/api/screening-documents";
+import { Route as ApiSearchAlertsRouteImport } from "./routes/api/search-alerts";
+import { Route as ApiSeedCatalogRouteImport } from "./routes/api/seed-catalog";
+import { Route as ApiSpotOffersRouteImport } from "./routes/api/spot-offers";
+import { Route as ApiStaffResumeRouteImport } from "./routes/api/staff-resume";
+import { Route as ApiTourHoldsRouteImport } from "./routes/api/tour-holds";
+import { Route as ApiUnsubscribeRouteImport } from "./routes/api/unsubscribe";
+import { Route as BackgroundChecksCodeRouteImport } from "./routes/background-checks.$code";
+import { Route as BlogSlugRouteImport } from "./routes/blog_.$slug";
+import { Route as BookSlugRouteImport } from "./routes/book.$slug";
+import { Route as CSlugRouteImport } from "./routes/c.$slug";
+import { Route as CallConversationIdRouteImport } from "./routes/call.$conversationId";
+import { Route as CheckinIdRouteImport } from "./routes/checkin.$id";
+import { Route as DaycareSlugRouteImport } from "./routes/daycare.$slug";
+import { Route as DaycaresCityRouteImport } from "./routes/daycares_.$city";
+import { Route as FrIndexRouteImport } from "./routes/fr.index";
+import { Route as FrAboutRouteImport } from "./routes/fr.about";
+import { Route as FrAccountRouteImport } from "./routes/fr.account";
+import { Route as FrAdminRouteImport } from "./routes/fr.admin";
+import { Route as FrAppAdminUnavailableRouteImport } from "./routes/fr.app-admin-unavailable";
+import { Route as FrBackgroundChecksRouteImport } from "./routes/fr.background-checks";
+import { Route as FrBadgesRouteImport } from "./routes/fr.badges";
+import { Route as FrBenefitsRouteImport } from "./routes/fr.benefits";
+import { Route as FrBlogRouteImport } from "./routes/fr.blog";
+import { Route as FrCalculatorRouteImport } from "./routes/fr.calculator";
+import { Route as FrChildcareBenefitsProgramRouteImport } from "./routes/fr.childcare-benefits-program";
+import { Route as FrCitiesRouteImport } from "./routes/fr.cities";
+import { Route as FrClaimRouteImport } from "./routes/fr.claim";
+import { Route as FrCompareRouteImport } from "./routes/fr.compare";
+import { Route as FrContactRouteImport } from "./routes/fr.contact";
+import { Route as FrCookiesRouteImport } from "./routes/fr.cookies";
+import { Route as FrDashboardRouteImport } from "./routes/fr.dashboard";
+import { Route as FrDaycareApiRouteImport } from "./routes/fr.daycare-api";
+import { Route as FrDaycareRequirementsRouteImport } from "./routes/fr.daycare-requirements";
+import { Route as FrDaycaresRouteImport } from "./routes/fr.daycares";
+import { Route as FrDeleteAccountRouteImport } from "./routes/fr.delete-account";
+import { Route as FrDonateRouteImport } from "./routes/fr.donate";
+import { Route as FrExploreRouteImport } from "./routes/fr.explore";
+import { Route as FrFaqRouteImport } from "./routes/fr.faq";
+import { Route as FrForDaycaresRouteImport } from "./routes/fr.for-daycares";
+import { Route as FrForYouRouteImport } from "./routes/fr.for-you";
+import { Route as FrForgotPasswordRouteImport } from "./routes/fr.forgot-password";
+import { Route as FrGetAppRouteImport } from "./routes/fr.get-app";
+import { Route as FrGovRouteImport } from "./routes/fr.gov";
+import { Route as FrGuidesRouteImport } from "./routes/fr.guides";
+import { Route as FrHelpRouteImport } from "./routes/fr.help";
+import { Route as FrHowItWorksRouteImport } from "./routes/fr.how-it-works";
+import { Route as FrInboxRouteImport } from "./routes/fr.inbox";
+import { Route as FrInvoicesRouteImport } from "./routes/fr.invoices";
+import { Route as FrJobsRouteImport } from "./routes/fr.jobs";
+import { Route as FrKioskRouteImport } from "./routes/fr.kiosk";
+import { Route as FrLoginRouteImport } from "./routes/fr.login";
+import { Route as FrLogoutRouteImport } from "./routes/fr.logout";
+import { Route as FrMeetTheTeamRouteImport } from "./routes/fr.meet-the-team";
+import { Route as FrMenuRouteImport } from "./routes/fr.menu";
+import { Route as FrMilieuxFamiliauxRouteImport } from "./routes/fr.milieux-familiaux";
+import { Route as FrNeedCareFastRouteImport } from "./routes/fr.need-care-fast";
+import { Route as FrNotificationsRouteImport } from "./routes/fr.notifications";
+import { Route as FrOpenSpotsRouteImport } from "./routes/fr.open-spots";
+import { Route as FrParentRouteImport } from "./routes/fr.parent";
+import { Route as FrPlansRouteImport } from "./routes/fr.plans";
+import { Route as FrPricingRouteImport } from "./routes/fr.pricing";
+import { Route as FrPrivacyRouteImport } from "./routes/fr.privacy";
+import { Route as FrProviderRouteImport } from "./routes/fr.provider";
+import { Route as FrReportRouteImport } from "./routes/fr.report";
+import { Route as FrResetPasswordRouteImport } from "./routes/fr.reset-password";
+import { Route as FrSearchRouteImport } from "./routes/fr.search";
+import { Route as FrSecurityRouteImport } from "./routes/fr.security";
+import { Route as FrSignupRouteImport } from "./routes/fr.signup";
+import { Route as FrStartADaycareRouteImport } from "./routes/fr.start-a-daycare";
+import { Route as FrStatusRouteImport } from "./routes/fr.status";
+import { Route as FrSupportRouteImport } from "./routes/fr.support";
+import { Route as FrTeamRouteImport } from "./routes/fr.team";
+import { Route as FrTermsRouteImport } from "./routes/fr.terms";
+import { Route as FrTourChecklistRouteImport } from "./routes/fr.tour-checklist";
+import { Route as FrTrustRouteImport } from "./routes/fr.trust";
+import { Route as FrTrustSafetyRouteImport } from "./routes/fr.trust-safety";
+import { Route as FrUnsubscribeRouteImport } from "./routes/fr.unsubscribe";
+import { Route as FrVacancyIndexRouteImport } from "./routes/fr.vacancy-index";
+import { Route as FrVerifyRouteImport } from "./routes/fr.verify";
+import { Route as FrVerify2faRouteImport } from "./routes/fr.verify-2fa";
+import { Route as FrWaitlistRouteImport } from "./routes/fr.waitlist";
+import { Route as GovAnalyticsRouteImport } from "./routes/gov_.analytics";
+import { Route as GovAuditRouteImport } from "./routes/gov_.audit";
+import { Route as GovBroadcastsRouteImport } from "./routes/gov_.broadcasts";
+import { Route as GovCentresRouteImport } from "./routes/gov_.centres";
+import { Route as GovChangeRequestsRouteImport } from "./routes/gov_.change-requests";
+import { Route as GovClaimNoticesRouteImport } from "./routes/gov_.claim-notices";
+import { Route as GovComplaintUpdatesRouteImport } from "./routes/gov_.complaint-updates";
+import { Route as GovComplaintsRouteImport } from "./routes/gov_.complaints";
+import { Route as GovComplianceRouteImport } from "./routes/gov_.compliance";
+import { Route as GovDataRouteImport } from "./routes/gov_.data";
+import { Route as GovDataRequestsRouteImport } from "./routes/gov_.data-requests";
+import { Route as GovDemandRouteImport } from "./routes/gov_.demand";
+import { Route as GovEscalationsRouteImport } from "./routes/gov_.escalations";
+import { Route as GovExpiriesRouteImport } from "./routes/gov_.expiries";
+import { Route as GovExportsRouteImport } from "./routes/gov_.exports";
+import { Route as GovFeeCapsRouteImport } from "./routes/gov_.fee-caps";
+import { Route as GovFundingRouteImport } from "./routes/gov_.funding";
+import { Route as GovIncidentsRouteImport } from "./routes/gov_.incidents";
+import { Route as GovInspectionSyncRouteImport } from "./routes/gov_.inspection-sync";
+import { Route as GovLoginRouteImport } from "./routes/gov_.login";
+import { Route as GovMapRouteImport } from "./routes/gov_.map";
+import { Route as GovNotificationsRouteImport } from "./routes/gov_.notifications";
+import { Route as GovRatiosRouteImport } from "./routes/gov_.ratios";
+import { Route as GovReportsRouteImport } from "./routes/gov_.reports";
+import { Route as GovScreeningRouteImport } from "./routes/gov_.screening";
+import { Route as GovSettingsRouteImport } from "./routes/gov_.settings";
+import { Route as GovSubsidyRouteImport } from "./routes/gov_.subsidy";
+import { Route as GovVacanciesRouteImport } from "./routes/gov_.vacancies";
+import { Route as GuidesCodeRouteImport } from "./routes/guides.$code";
+import { Route as HelpArticlesRouteImport } from "./routes/help.articles";
+import { Route as InToursRouteImport } from "./routes/in_.tours";
+import { Route as InboxIdRouteImport } from "./routes/inbox.$id";
+import { Route as InviteTokenRouteImport } from "./routes/invite.$token";
+import { Route as InvoicesIdRouteImport } from "./routes/invoices.$id";
+import { Route as JobsPostRouteImport } from "./routes/jobs_.post";
+import { Route as ListingSlugRouteImport } from "./routes/listing.$slug";
+import { Route as MilieuxFamiliauxIdRouteImport } from "./routes/milieux-familiaux_.$id";
+import { Route as OfferTokenRouteImport } from "./routes/offer.$token";
+import { Route as ParentDailyFeedRouteImport } from "./routes/parent.daily-feed";
+import { Route as ParentSignupRouteImport } from "./routes/parent.signup";
+import { Route as ParentSpotOffersRouteImport } from "./routes/parent.spot-offers";
+import { Route as ParentAbsenceRouteImport } from "./routes/parent_.absence";
+import { Route as ParentChildProfileRouteImport } from "./routes/parent_.child-profile";
+import { Route as ParentComplaintUpdatesRouteImport } from "./routes/parent_.complaint-updates";
+import { Route as ParentDataRequestRouteImport } from "./routes/parent_.data-request";
+import { Route as ParentEnrolmentHandoffRouteImport } from "./routes/parent_.enrolment-handoff";
+import { Route as ParentEscalationsRouteImport } from "./routes/parent_.escalations";
+import { Route as ParentNotificationsRouteImport } from "./routes/parent_.notifications";
+import { Route as ParentSubsidyRouteImport } from "./routes/parent_.subsidy";
+import { Route as ParentWithdrawalRouteImport } from "./routes/parent_.withdrawal";
+import { Route as PayIndexRouteImport } from "./routes/pay.index";
+import { Route as PayBookingIdRouteImport } from "./routes/pay.$bookingId";
+import { Route as PreviewAttendanceRouteImport } from "./routes/preview.attendance";
+import { Route as PreviewBackgroundChecksRouteImport } from "./routes/preview.background-checks";
+import { Route as PreviewEngagementRouteImport } from "./routes/preview.engagement";
+import { Route as PreviewFeatureControlsRouteImport } from "./routes/preview.feature-controls";
+import { Route as PreviewNotificationPreferencesRouteImport } from "./routes/preview.notification-preferences";
+import { Route as ProviderFamiliesRouteImport } from "./routes/provider.families";
+import { Route as ProviderLeadsRouteImport } from "./routes/provider.leads";
+import { Route as ProviderSubscriptionRouteImport } from "./routes/provider.subscription";
+import { Route as ProviderAbsenceRouteImport } from "./routes/provider_.absence";
+import { Route as ProviderChangeRequestsRouteImport } from "./routes/provider_.change-requests";
+import { Route as ProviderChildProfileRouteImport } from "./routes/provider_.child-profile";
+import { Route as ProviderClaimNoticesRouteImport } from "./routes/provider_.claim-notices";
+import { Route as ProviderDataRequestsRouteImport } from "./routes/provider_.data-requests";
+import { Route as ProviderInspectionSyncRouteImport } from "./routes/provider_.inspection-sync";
+import { Route as ProviderSubsidyRouteImport } from "./routes/provider_.subsidy";
+import { Route as ProviderWithdrawalRouteImport } from "./routes/provider_.withdrawal";
+import { Route as RCodeRouteImport } from "./routes/r.$code";
+import { Route as SignIdRouteImport } from "./routes/sign.$id";
+import { Route as SpotsTokenRouteImport } from "./routes/spots.$token";
+import { Route as SupportCaseIdRouteImport } from "./routes/support_.$caseId";
+import { Route as VideoRoomIdRouteImport } from "./routes/video.$roomId";
+import { Route as WelcomeCodeRouteImport } from "./routes/welcome.$code";
+import { Route as ApiAdminContractsRouteImport } from "./routes/api/admin.contracts";
+import { Route as ApiAdminEmailSuppressionsRouteImport } from "./routes/api/admin.email-suppressions";
+import { Route as ApiAdminMediaRouteImport } from "./routes/api/admin.media";
+import { Route as ApiAdminPushDryRunRouteImport } from "./routes/api/admin.push-dry-run";
+import { Route as ApiAdminSentryTestRouteImport } from "./routes/api/admin.sentry-test";
+import { Route as ApiAdminStripeCatalogRouteImport } from "./routes/api/admin.stripe-catalog";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as ApiBackgroundCheckFilesIdRouteImport } from "./routes/api/background-check-files.$id";
+import { Route as ApiCentreDocumentsIdRouteImport } from "./routes/api/centre-documents.$id";
+import { Route as ApiComplianceAuditRouteImport } from "./routes/api/compliance.audit";
+import { Route as ApiComplianceCalendarRouteImport } from "./routes/api/compliance.calendar";
+import { Route as ApiComplianceComplaintsRouteImport } from "./routes/api/compliance.complaints";
+import { Route as ApiComplianceDemandRouteImport } from "./routes/api/compliance.demand";
+import { Route as ApiComplianceFeeCapsRouteImport } from "./routes/api/compliance.fee-caps";
+import { Route as ApiComplianceFundingRouteImport } from "./routes/api/compliance.funding";
+import { Route as ApiComplianceIncidentsRouteImport } from "./routes/api/compliance.incidents";
+import { Route as ApiComplianceRatiosRouteImport } from "./routes/api/compliance.ratios";
+import { Route as ApiComplianceScreeningRouteImport } from "./routes/api/compliance.screening";
+import { Route as ApiDocusignPollRouteImport } from "./routes/api/docusign.poll";
+import { Route as ApiDocusignWebhookRouteImport } from "./routes/api/docusign.webhook";
+import { Route as ApiFamilyDocumentsIdRouteImport } from "./routes/api/family-documents.$id";
+import { Route as ApiGovExportRouteImport } from "./routes/api/gov.export";
+import { Route as ApiGovOpenDataRouteImport } from "./routes/api/gov.open-data";
+import { Route as ApiLicenseDocsDaycareIdRouteImport } from "./routes/api/license-docs.$daycareId";
+import { Route as ApiPushRegisterRouteImport } from "./routes/api/push.register";
+import { Route as ApiScreeningDocumentsIdRouteImport } from "./routes/api/screening-documents.$id";
+import { Route as ApiSmsInboundRouteImport } from "./routes/api/sms.inbound";
+import { Route as ApiSmsStatusRouteImport } from "./routes/api/sms.status";
+import { Route as ApiStripeWebhookRouteImport } from "./routes/api/stripe.webhook";
+import { Route as ApiVideoStatusRouteImport } from "./routes/api/video.status";
+import { Route as ApiVoiceConnectRouteImport } from "./routes/api/voice.connect";
+import { Route as ApiVoiceIncomingRouteImport } from "./routes/api/voice.incoming";
+import { Route as ApiVoiceRecordingRouteImport } from "./routes/api/voice.recording";
+import { Route as ApiVoiceStatusRouteImport } from "./routes/api/voice.status";
+import { Route as ApiWebhooksResendRouteImport } from "./routes/api/webhooks.resend";
+import { Route as DaycareCityAgeRouteImport } from "./routes/daycare.$city.$age";
+import { Route as DaycareCityCityRouteImport } from "./routes/daycare.city.$city";
+import { Route as DaycaresCityAgeRouteImport } from "./routes/daycares_.$city_.$age";
+import { Route as FrBackgroundChecksCodeRouteImport } from "./routes/fr.background-checks.$code";
+import { Route as FrBlogSlugRouteImport } from "./routes/fr.blog_.$slug";
+import { Route as FrDaycareSlugRouteImport } from "./routes/fr.daycare.$slug";
+import { Route as FrDaycaresCityRouteImport } from "./routes/fr.daycares_.$city";
+import { Route as FrGovAnalyticsRouteImport } from "./routes/fr.gov_.analytics";
+import { Route as FrGovAuditRouteImport } from "./routes/fr.gov_.audit";
+import { Route as FrGovBroadcastsRouteImport } from "./routes/fr.gov_.broadcasts";
+import { Route as FrGovCentresRouteImport } from "./routes/fr.gov_.centres";
+import { Route as FrGovChangeRequestsRouteImport } from "./routes/fr.gov_.change-requests";
+import { Route as FrGovClaimNoticesRouteImport } from "./routes/fr.gov_.claim-notices";
+import { Route as FrGovComplaintUpdatesRouteImport } from "./routes/fr.gov_.complaint-updates";
+import { Route as FrGovComplaintsRouteImport } from "./routes/fr.gov_.complaints";
+import { Route as FrGovComplianceRouteImport } from "./routes/fr.gov_.compliance";
+import { Route as FrGovDataRouteImport } from "./routes/fr.gov_.data";
+import { Route as FrGovDataRequestsRouteImport } from "./routes/fr.gov_.data-requests";
+import { Route as FrGovDemandRouteImport } from "./routes/fr.gov_.demand";
+import { Route as FrGovEscalationsRouteImport } from "./routes/fr.gov_.escalations";
+import { Route as FrGovExpiriesRouteImport } from "./routes/fr.gov_.expiries";
+import { Route as FrGovExportsRouteImport } from "./routes/fr.gov_.exports";
+import { Route as FrGovFeeCapsRouteImport } from "./routes/fr.gov_.fee-caps";
+import { Route as FrGovFundingRouteImport } from "./routes/fr.gov_.funding";
+import { Route as FrGovIncidentsRouteImport } from "./routes/fr.gov_.incidents";
+import { Route as FrGovInspectionSyncRouteImport } from "./routes/fr.gov_.inspection-sync";
+import { Route as FrGovLoginRouteImport } from "./routes/fr.gov_.login";
+import { Route as FrGovMapRouteImport } from "./routes/fr.gov_.map";
+import { Route as FrGovNotificationsRouteImport } from "./routes/fr.gov_.notifications";
+import { Route as FrGovRatiosRouteImport } from "./routes/fr.gov_.ratios";
+import { Route as FrGovReportsRouteImport } from "./routes/fr.gov_.reports";
+import { Route as FrGovScreeningRouteImport } from "./routes/fr.gov_.screening";
+import { Route as FrGovSettingsRouteImport } from "./routes/fr.gov_.settings";
+import { Route as FrGovSubsidyRouteImport } from "./routes/fr.gov_.subsidy";
+import { Route as FrGovVacanciesRouteImport } from "./routes/fr.gov_.vacancies";
+import { Route as FrGuidesCodeRouteImport } from "./routes/fr.guides.$code";
+import { Route as FrHelpArticlesRouteImport } from "./routes/fr.help.articles";
+import { Route as FrInboxIdRouteImport } from "./routes/fr.inbox.$id";
+import { Route as FrInvoicesIdRouteImport } from "./routes/fr.invoices.$id";
+import { Route as FrJobsPostRouteImport } from "./routes/fr.jobs_.post";
+import { Route as FrMilieuxFamiliauxIdRouteImport } from "./routes/fr.milieux-familiaux_.$id";
+import { Route as FrParentDailyFeedRouteImport } from "./routes/fr.parent.daily-feed";
+import { Route as FrParentAbsenceRouteImport } from "./routes/fr.parent_.absence";
+import { Route as FrProviderInspectionSyncRouteImport } from "./routes/fr.provider_.inspection-sync";
+import { Route as FrProviderLeadsRouteImport } from "./routes/fr.provider_.leads";
+import { Route as FrProviderSubsidyRouteImport } from "./routes/fr.provider_.subsidy";
+import { Route as FrRCodeRouteImport } from "./routes/fr.r.$code";
+import { Route as FrSupportCaseIdRouteImport } from "./routes/fr.support_.$caseId";
+import { Route as FrWelcomeCodeRouteImport } from "./routes/fr.welcome.$code";
+import { Route as InCentresCentreIdRouteImport } from "./routes/in_.centres.$centreId";
+import { Route as PayBillBillIdRouteImport } from "./routes/pay.bill.$billId";
+import { Route as ApiContractsIdPdfRouteImport } from "./routes/api/contracts.$id.pdf";
+import { Route as ApiInvoicesIdPdfRouteImport } from "./routes/api/invoices.$id.pdf";
+import { Route as ApiV1CentreLeadsRouteImport } from "./routes/api/v1.centre.leads";
+import { Route as FrDaycareCityAgeRouteImport } from "./routes/fr.daycare.$city.$age";
+import { Route as FrDaycareCityCityRouteImport } from "./routes/fr.daycare.city.$city";
+import { Route as FrDaycaresCityAgeRouteImport } from "./routes/fr.daycares_.$city_.$age";
+import { Route as ApiV1CentreLeadsIdRouteImport } from "./routes/api/v1.centre.leads.$id";
+import { Route as ApiV1CentreLeadsIdNotesRouteImport } from "./routes/api/v1.centre.leads.$id.notes";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+  id: "/about",
+  path: "/about",
   getParentRoute: () => rootRouteImport,
-} as any)
-const BadgesRoute = BadgesRouteImport.update({
-  id: '/badges',
-  path: '/badges',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InRoute = InRouteImport.update({
-  id: '/in',
-  path: '/in',
-  getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AccessibilityRoute = AccessibilityRouteImport.update({
-  id: '/accessibility',
-  path: '/accessibility',
+  id: "/accessibility",
+  path: "/accessibility",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+  id: "/account",
+  path: "/account",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+  id: "/admin",
+  path: "/admin",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminAiRoute = AdminAiRouteImport.update({
-  id: '/admin-ai',
-  path: '/admin-ai',
+  id: "/admin-ai",
+  path: "/admin-ai",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminAutomationsRoute = AdminAutomationsRouteImport.update({
-  id: '/admin-automations',
-  path: '/admin-automations',
+  id: "/admin-automations",
+  path: "/admin-automations",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminChatRoute = AdminChatRouteImport.update({
-  id: '/admin-chat',
-  path: '/admin-chat',
+  id: "/admin-chat",
+  path: "/admin-chat",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminContractsRoute = AdminContractsRouteImport.update({
-  id: '/admin-contracts',
-  path: '/admin-contracts',
+  id: "/admin-contracts",
+  path: "/admin-contracts",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminEmailHealthRoute = AdminEmailHealthRouteImport.update({
-  id: '/admin-email-health',
-  path: '/admin-email-health',
+  id: "/admin-email-health",
+  path: "/admin-email-health",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGhlLeadsRoute = AdminGhlLeadsRouteImport.update({
-  id: '/admin-ghl-leads',
-  path: '/admin-ghl-leads',
+  id: "/admin-ghl-leads",
+  path: "/admin-ghl-leads",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovAuditRoute = AdminGovAuditRouteImport.update({
-  id: '/admin-gov-audit',
-  path: '/admin-gov-audit',
+  id: "/admin-gov-audit",
+  path: "/admin-gov-audit",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovBroadcastsRoute = AdminGovBroadcastsRouteImport.update({
-  id: '/admin-gov-broadcasts',
-  path: '/admin-gov-broadcasts',
+  id: "/admin-gov-broadcasts",
+  path: "/admin-gov-broadcasts",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovComplaintsRoute = AdminGovComplaintsRouteImport.update({
-  id: '/admin-gov-complaints',
-  path: '/admin-gov-complaints',
+  id: "/admin-gov-complaints",
+  path: "/admin-gov-complaints",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovComplianceRoute = AdminGovComplianceRouteImport.update({
-  id: '/admin-gov-compliance',
-  path: '/admin-gov-compliance',
+  id: "/admin-gov-compliance",
+  path: "/admin-gov-compliance",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovDemandRoute = AdminGovDemandRouteImport.update({
-  id: '/admin-gov-demand',
-  path: '/admin-gov-demand',
+  id: "/admin-gov-demand",
+  path: "/admin-gov-demand",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovFeeCapsRoute = AdminGovFeeCapsRouteImport.update({
-  id: '/admin-gov-fee-caps',
-  path: '/admin-gov-fee-caps',
+  id: "/admin-gov-fee-caps",
+  path: "/admin-gov-fee-caps",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovFundingRoute = AdminGovFundingRouteImport.update({
-  id: '/admin-gov-funding',
-  path: '/admin-gov-funding',
+  id: "/admin-gov-funding",
+  path: "/admin-gov-funding",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovIncidentsRoute = AdminGovIncidentsRouteImport.update({
-  id: '/admin-gov-incidents',
-  path: '/admin-gov-incidents',
+  id: "/admin-gov-incidents",
+  path: "/admin-gov-incidents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovRatiosRoute = AdminGovRatiosRouteImport.update({
-  id: '/admin-gov-ratios',
-  path: '/admin-gov-ratios',
+  id: "/admin-gov-ratios",
+  path: "/admin-gov-ratios",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminGovScreeningRoute = AdminGovScreeningRouteImport.update({
-  id: '/admin-gov-screening',
-  path: '/admin-gov-screening',
+  id: "/admin-gov-screening",
+  path: "/admin-gov-screening",
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminQcHomeRoute = AdminQcHomeRouteImport.update({
-  id: '/admin-qc-home',
-  path: '/admin-qc-home',
-  getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminListingSuppressionsRoute = AdminListingSuppressionsRouteImport.update({
-  id: '/admin-listing-suppressions',
-  path: '/admin-listing-suppressions',
+  id: "/admin-listing-suppressions",
+  path: "/admin-listing-suppressions",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const AdminQcHomeRoute = AdminQcHomeRouteImport.update({
+  id: "/admin-qc-home",
+  path: "/admin-qc-home",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const AdminRankingRoute = AdminRankingRouteImport.update({
-  id: '/admin-ranking',
-  path: '/admin-ranking',
+  id: "/admin-ranking",
+  path: "/admin-ranking",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminSpamRoute = AdminSpamRouteImport.update({
-  id: '/admin-spam',
-  path: '/admin-spam',
+  id: "/admin-spam",
+  path: "/admin-spam",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminSupportRoute = AdminSupportRouteImport.update({
-  id: '/admin-support',
-  path: '/admin-support',
+  id: "/admin-support",
+  path: "/admin-support",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminTriageRoute = AdminTriageRouteImport.update({
-  id: '/admin-triage',
-  path: '/admin-triage',
+  id: "/admin-triage",
+  path: "/admin-triage",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminTrustRoute = AdminTrustRouteImport.update({
-  id: '/admin-trust',
-  path: '/admin-trust',
+  id: "/admin-trust",
+  path: "/admin-trust",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminTruthRoute = AdminTruthRouteImport.update({
-  id: '/admin-truth',
-  path: '/admin-truth',
+  id: "/admin-truth",
+  path: "/admin-truth",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminVacanciesRoute = AdminVacanciesRouteImport.update({
-  id: '/admin-vacancies',
-  path: '/admin-vacancies',
+  id: "/admin-vacancies",
+  path: "/admin-vacancies",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+  id: "/app",
+  path: "/app",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppAdminUnavailableRoute = AppAdminUnavailableRouteImport.update({
-  id: '/app-admin-unavailable',
-  path: '/app-admin-unavailable',
+  id: "/app-admin-unavailable",
+  path: "/app-admin-unavailable",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppIconRoute = AppIconRouteImport.update({
-  id: '/app-icon',
-  path: '/app-icon',
+  id: "/app-icon",
+  path: "/app-icon",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BackgroundChecksRoute = BackgroundChecksRouteImport.update({
-  id: '/background-checks',
-  path: '/background-checks',
+  id: "/background-checks",
+  path: "/background-checks",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const BadgesRoute = BadgesRouteImport.update({
+  id: "/badges",
+  path: "/badges",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const BenefitsRoute = BenefitsRouteImport.update({
-  id: '/benefits',
-  path: '/benefits',
+  id: "/benefits",
+  path: "/benefits",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
+  id: "/blog",
+  path: "/blog",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CalculatorRoute = CalculatorRouteImport.update({
-  id: '/calculator',
-  path: '/calculator',
+  id: "/calculator",
+  path: "/calculator",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreComplianceRoute = CentreComplianceRouteImport.update({
-  id: '/centre-compliance',
-  path: '/centre-compliance',
+  id: "/centre-compliance",
+  path: "/centre-compliance",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreFeeCapsRoute = CentreFeeCapsRouteImport.update({
-  id: '/centre-fee-caps',
-  path: '/centre-fee-caps',
+  id: "/centre-fee-caps",
+  path: "/centre-fee-caps",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreFundingRoute = CentreFundingRouteImport.update({
-  id: '/centre-funding',
-  path: '/centre-funding',
+  id: "/centre-funding",
+  path: "/centre-funding",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreIncidentsRoute = CentreIncidentsRouteImport.update({
-  id: '/centre-incidents',
-  path: '/centre-incidents',
+  id: "/centre-incidents",
+  path: "/centre-incidents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreRatiosRoute = CentreRatiosRouteImport.update({
-  id: '/centre-ratios',
-  path: '/centre-ratios',
+  id: "/centre-ratios",
+  path: "/centre-ratios",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CentreScreeningRoute = CentreScreeningRouteImport.update({
-  id: '/centre-screening',
-  path: '/centre-screening',
+  id: "/centre-screening",
+  path: "/centre-screening",
   getParentRoute: () => rootRouteImport,
-} as any)
-const ChildcareBenefitsProgramRoute =
-  ChildcareBenefitsProgramRouteImport.update({
-    id: '/childcare-benefits-program',
-    path: '/childcare-benefits-program',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+} as any);
+const ChildcareBenefitsProgramRoute = ChildcareBenefitsProgramRouteImport.update({
+  id: "/childcare-benefits-program",
+  path: "/childcare-benefits-program",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const CitiesRoute = CitiesRouteImport.update({
-  id: '/cities',
-  path: '/cities',
+  id: "/cities",
+  path: "/cities",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ClaimRoute = ClaimRouteImport.update({
-  id: '/claim',
-  path: '/claim',
+  id: "/claim",
+  path: "/claim",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CompareRoute = CompareRouteImport.update({
-  id: '/compare',
-  path: '/compare',
+  id: "/compare",
+  path: "/compare",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+  id: "/contact",
+  path: "/contact",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CookiesRoute = CookiesRouteImport.update({
-  id: '/cookies',
-  path: '/cookies',
+  id: "/cookies",
+  path: "/cookies",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+  id: "/dashboard",
+  path: "/dashboard",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycareApiRoute = DaycareApiRouteImport.update({
-  id: '/daycare-api',
-  path: '/daycare-api',
+  id: "/daycare-api",
+  path: "/daycare-api",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycareRequirementsRoute = DaycareRequirementsRouteImport.update({
-  id: '/daycare-requirements',
-  path: '/daycare-requirements',
+  id: "/daycare-requirements",
+  path: "/daycare-requirements",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycaresRoute = DaycaresRouteImport.update({
-  id: '/daycares',
-  path: '/daycares',
+  id: "/daycares",
+  path: "/daycares",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DeleteAccountRoute = DeleteAccountRouteImport.update({
-  id: '/delete-account',
-  path: '/delete-account',
+  id: "/delete-account",
+  path: "/delete-account",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DonateRoute = DonateRouteImport.update({
-  id: '/donate',
-  path: '/donate',
+  id: "/donate",
+  path: "/donate",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ExperimentsRoute = ExperimentsRouteImport.update({
-  id: '/experiments',
-  path: '/experiments',
+  id: "/experiments",
+  path: "/experiments",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ExploreRoute = ExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
+  id: "/explore",
+  path: "/explore",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FamilyComplaintsRoute = FamilyComplaintsRouteImport.update({
-  id: '/family-complaints',
-  path: '/family-complaints',
+  id: "/family-complaints",
+  path: "/family-complaints",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FamilyIncidentsRoute = FamilyIncidentsRouteImport.update({
-  id: '/family-incidents',
-  path: '/family-incidents',
+  id: "/family-incidents",
+  path: "/family-incidents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FaqRoute = FaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
+  id: "/faq",
+  path: "/faq",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ForDaycaresRoute = ForDaycaresRouteImport.update({
-  id: '/for-daycares',
-  path: '/for-daycares',
+  id: "/for-daycares",
+  path: "/for-daycares",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ForYouRoute = ForYouRouteImport.update({
-  id: '/for-you',
-  path: '/for-you',
+  id: "/for-you",
+  path: "/for-you",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FrRoute = FrRouteImport.update({
-  id: '/fr',
-  path: '/fr',
+  id: "/fr",
+  path: "/fr",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GetAppRoute = GetAppRouteImport.update({
-  id: '/get-app',
-  path: '/get-app',
+  id: "/get-app",
+  path: "/get-app",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovRoute = GovRouteImport.update({
-  id: '/gov',
-  path: '/gov',
+  id: "/gov",
+  path: "/gov",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovTermsRoute = GovTermsRouteImport.update({
-  id: '/gov-terms',
-  path: '/gov-terms',
+  id: "/gov-terms",
+  path: "/gov-terms",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuidesRoute = GuidesRouteImport.update({
-  id: '/guides',
-  path: '/guides',
+  id: "/guides",
+  path: "/guides",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
+  id: "/help",
+  path: "/help",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const HowItWorksRoute = HowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
+  id: "/how-it-works",
+  path: "/how-it-works",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ImgRoute = ImgRouteImport.update({
-  id: '/img',
-  path: '/img',
+  id: "/img",
+  path: "/img",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const InRoute = InRouteImport.update({
+  id: "/in",
+  path: "/in",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const InboxRoute = InboxRouteImport.update({
-  id: '/inbox',
-  path: '/inbox',
+  id: "/inbox",
+  path: "/inbox",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const InvoicesRoute = InvoicesRouteImport.update({
-  id: '/invoices',
-  path: '/invoices',
+  id: "/invoices",
+  path: "/invoices",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const JobsRoute = JobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
+  id: "/jobs",
+  path: "/jobs",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const KioskRoute = KioskRouteImport.update({
-  id: '/kiosk',
-  path: '/kiosk',
+  id: "/kiosk",
+  path: "/kiosk",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LogoutRoute = LogoutRouteImport.update({
-  id: '/logout',
-  path: '/logout',
+  id: "/logout",
+  path: "/logout",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const MeetTheTeamRoute = MeetTheTeamRouteImport.update({
-  id: '/meet-the-team',
-  path: '/meet-the-team',
+  id: "/meet-the-team",
+  path: "/meet-the-team",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const MenuRoute = MenuRouteImport.update({
-  id: '/menu',
-  path: '/menu',
+  id: "/menu",
+  path: "/menu",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const MilieuxFamiliauxRoute = MilieuxFamiliauxRouteImport.update({
-  id: '/milieux-familiaux',
-  path: '/milieux-familiaux',
+  id: "/milieux-familiaux",
+  path: "/milieux-familiaux",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const NeedCareFastRoute = NeedCareFastRouteImport.update({
-  id: '/need-care-fast',
-  path: '/need-care-fast',
+  id: "/need-care-fast",
+  path: "/need-care-fast",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
+  id: "/notifications",
+  path: "/notifications",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const OpenSpotsRoute = OpenSpotsRouteImport.update({
-  id: '/open-spots',
-  path: '/open-spots',
+  id: "/open-spots",
+  path: "/open-spots",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentRoute = ParentRouteImport.update({
-  id: '/parent',
-  path: '/parent',
+  id: "/parent",
+  path: "/parent",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PayRoute = PayRouteImport.update({
-  id: '/pay',
-  path: '/pay',
+  id: "/pay",
+  path: "/pay",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PayPlanRoute = PayPlanRouteImport.update({
-  id: '/pay-plan',
-  path: '/pay-plan',
+  id: "/pay-plan",
+  path: "/pay-plan",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PlansRoute = PlansRouteImport.update({
-  id: '/plans',
-  path: '/plans',
+  id: "/plans",
+  path: "/plans",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+  id: "/pricing",
+  path: "/pricing",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+  id: "/privacy",
+  path: "/privacy",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderRoute = ProviderRouteImport.update({
-  id: '/provider',
-  path: '/provider',
+  id: "/provider",
+  path: "/provider",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderTermsRoute = ProviderTermsRouteImport.update({
-  id: '/provider-terms',
-  path: '/provider-terms',
+  id: "/provider-terms",
+  path: "/provider-terms",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ReportRoute = ReportRouteImport.update({
-  id: '/report',
-  path: '/report',
+  id: "/report",
+  path: "/report",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+  id: "/reset-password",
+  path: "/reset-password",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
+  id: "/search",
+  path: "/search",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SecurityRoute = SecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
+  id: "/security",
+  path: "/security",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
+  id: "/signup",
+  path: "/signup",
   getParentRoute: () => rootRouteImport,
-} as any)
-const StartADaycareRoute = StartADaycareRouteImport.update({
-  id: '/start-a-daycare',
-  path: '/start-a-daycare',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StatusRoute = StatusRouteImport.update({
-  id: '/status',
-  path: '/status',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportRoute = SupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeamRoute = TeamRouteImport.update({
-  id: '/team',
-  path: '/team',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TourChecklistRoute = TourChecklistRouteImport.update({
-  id: '/tour-checklist',
-  path: '/tour-checklist',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrustRoute = TrustRouteImport.update({
-  id: '/trust',
-  path: '/trust',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrustSafetyRoute = TrustSafetyRouteImport.update({
-  id: '/trust-safety',
-  path: '/trust-safety',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UseTheWebsiteRoute = UseTheWebsiteRouteImport.update({
-  id: '/use-the-website',
-  path: '/use-the-website',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VacancyIndexRoute = VacancyIndexRouteImport.update({
-  id: '/vacancy-index',
-  path: '/vacancy-index',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VerifyRoute = VerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
-  getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const StaffRoute = StaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
+  id: "/staff",
+  path: "/staff",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const StartADaycareRoute = StartADaycareRouteImport.update({
+  id: "/start-a-daycare",
+  path: "/start-a-daycare",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const StatusRoute = StatusRouteImport.update({
+  id: "/status",
+  path: "/status",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SupportRoute = SupportRouteImport.update({
+  id: "/support",
+  path: "/support",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TeamRoute = TeamRouteImport.update({
+  id: "/team",
+  path: "/team",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TermsRoute = TermsRouteImport.update({
+  id: "/terms",
+  path: "/terms",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TourChecklistRoute = TourChecklistRouteImport.update({
+  id: "/tour-checklist",
+  path: "/tour-checklist",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TrustRoute = TrustRouteImport.update({
+  id: "/trust",
+  path: "/trust",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TrustSafetyRoute = TrustSafetyRouteImport.update({
+  id: "/trust-safety",
+  path: "/trust-safety",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: "/unsubscribe",
+  path: "/unsubscribe",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const UseTheWebsiteRoute = UseTheWebsiteRouteImport.update({
+  id: "/use-the-website",
+  path: "/use-the-website",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const VacancyIndexRoute = VacancyIndexRouteImport.update({
+  id: "/vacancy-index",
+  path: "/vacancy-index",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const VerifyRoute = VerifyRouteImport.update({
+  id: "/verify",
+  path: "/verify",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const Verify2faRoute = Verify2faRouteImport.update({
-  id: '/verify-2fa',
-  path: '/verify-2fa',
+  id: "/verify-2fa",
+  path: "/verify-2fa",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WaitlistRoute = WaitlistRouteImport.update({
-  id: '/waitlist',
-  path: '/waitlist',
+  id: "/waitlist",
+  path: "/waitlist",
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminGovernmentRoute = AdminGovernmentRouteImport.update({
-  id: '/government',
-  path: '/government',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminOutboundRoute = AdminOutboundRouteImport.update({
-  id: '/outbound',
-  path: '/outbound',
-  getParentRoute: () => AdminRoute,
-} as any)
+} as any);
 const AdminDemoRoute = AdminDemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
+  id: "/demo",
+  path: "/demo",
   getParentRoute: () => AdminRoute,
-} as any)
+} as any);
+const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
+  id: "/features",
+  path: "/features",
+  getParentRoute: () => AdminRoute,
+} as any);
+const AdminGovernmentRoute = AdminGovernmentRouteImport.update({
+  id: "/government",
+  path: "/government",
+  getParentRoute: () => AdminRoute,
+} as any);
+const AdminOutboundRoute = AdminOutboundRouteImport.update({
+  id: "/outbound",
+  path: "/outbound",
+  getParentRoute: () => AdminRoute,
+} as any);
 const AdminDataRequestsRoute = AdminDataRequestsRouteImport.update({
-  id: '/admin_/data-requests',
-  path: '/admin/data-requests',
+  id: "/admin_/data-requests",
+  path: "/admin/data-requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AdminEscalationsRoute = AdminEscalationsRouteImport.update({
-  id: '/admin_/escalations',
-  path: '/admin/escalations',
+  id: "/admin_/escalations",
+  path: "/admin/escalations",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAccountPurgeRoute = ApiAccountPurgeRouteImport.update({
-  id: '/api/account-purge',
-  path: '/api/account-purge',
+  id: "/api/account-purge",
+  path: "/api/account-purge",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAlexaRoute = ApiAlexaRouteImport.update({
-  id: '/api/alexa',
-  path: '/api/alexa',
+  id: "/api/alexa",
+  path: "/api/alexa",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAutomationsRoute = ApiAutomationsRouteImport.update({
-  id: '/api/automations',
-  path: '/api/automations',
+  id: "/api/automations",
+  path: "/api/automations",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiBackgroundCheckFilesRoute = ApiBackgroundCheckFilesRouteImport.update({
-  id: '/api/background-check-files',
-  path: '/api/background-check-files',
+  id: "/api/background-check-files",
+  path: "/api/background-check-files",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiCentreLeadAlertsRoute = ApiCentreLeadAlertsRouteImport.update({
-  id: '/api/centre-lead-alerts',
-  path: '/api/centre-lead-alerts',
+  id: "/api/centre-lead-alerts",
+  path: "/api/centre-lead-alerts",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiDigestRoute = ApiDigestRouteImport.update({
-  id: '/api/digest',
-  path: '/api/digest',
+  id: "/api/digest",
+  path: "/api/digest",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiE2eSeedRoute = ApiE2eSeedRouteImport.update({
-  id: '/api/e2e-seed',
-  path: '/api/e2e-seed',
+  id: "/api/e2e-seed",
+  path: "/api/e2e-seed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFamilyDocumentsRoute = ApiFamilyDocumentsRouteImport.update({
-  id: '/api/family-documents',
-  path: '/api/family-documents',
+  id: "/api/family-documents",
+  path: "/api/family-documents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiGhlLeadReconcileRoute = ApiGhlLeadReconcileRouteImport.update({
-  id: '/api/ghl-lead-reconcile',
-  path: '/api/ghl-lead-reconcile',
+  id: "/api/ghl-lead-reconcile",
+  path: "/api/ghl-lead-reconcile",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiHealthRoute = ApiHealthRouteImport.update({
-  id: '/api/health',
-  path: '/api/health',
+  id: "/api/health",
+  path: "/api/health",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiInngestRoute = ApiInngestRouteImport.update({
-  id: '/api/inngest',
-  path: '/api/inngest',
+  id: "/api/inngest",
+  path: "/api/inngest",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiOnCallRoute = ApiOnCallRouteImport.update({
-  id: '/api/on-call',
-  path: '/api/on-call',
+  id: "/api/on-call",
+  path: "/api/on-call",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiOpenSpotsCheckinRoute = ApiOpenSpotsCheckinRouteImport.update({
-  id: '/api/open-spots-checkin',
-  path: '/api/open-spots-checkin',
+  id: "/api/open-spots-checkin",
+  path: "/api/open-spots-checkin",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiProvincialVacancyRoute = ApiProvincialVacancyRouteImport.update({
-  id: '/api/provincial-vacancy',
-  path: '/api/provincial-vacancy',
+  id: "/api/provincial-vacancy",
+  path: "/api/provincial-vacancy",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiRankingMarketRoute = ApiRankingMarketRouteImport.update({
-  id: '/api/ranking-market',
-  path: '/api/ranking-market',
+  id: "/api/ranking-market",
+  path: "/api/ranking-market",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiReferralsRoute = ApiReferralsRouteImport.update({
-  id: '/api/referrals',
-  path: '/api/referrals',
+  id: "/api/referrals",
+  path: "/api/referrals",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiScreeningDocumentsRoute = ApiScreeningDocumentsRouteImport.update({
-  id: '/api/screening-documents',
-  path: '/api/screening-documents',
+  id: "/api/screening-documents",
+  path: "/api/screening-documents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSearchAlertsRoute = ApiSearchAlertsRouteImport.update({
-  id: '/api/search-alerts',
-  path: '/api/search-alerts',
+  id: "/api/search-alerts",
+  path: "/api/search-alerts",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSeedCatalogRoute = ApiSeedCatalogRouteImport.update({
-  id: '/api/seed-catalog',
-  path: '/api/seed-catalog',
+  id: "/api/seed-catalog",
+  path: "/api/seed-catalog",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSpotOffersRoute = ApiSpotOffersRouteImport.update({
-  id: '/api/spot-offers',
-  path: '/api/spot-offers',
+  id: "/api/spot-offers",
+  path: "/api/spot-offers",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiStaffResumeRoute = ApiStaffResumeRouteImport.update({
-  id: '/api/staff-resume',
-  path: '/api/staff-resume',
+  id: "/api/staff-resume",
+  path: "/api/staff-resume",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiTourHoldsRoute = ApiTourHoldsRouteImport.update({
-  id: '/api/tour-holds',
-  path: '/api/tour-holds',
+  id: "/api/tour-holds",
+  path: "/api/tour-holds",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiUnsubscribeRoute = ApiUnsubscribeRouteImport.update({
-  id: '/api/unsubscribe',
-  path: '/api/unsubscribe',
+  id: "/api/unsubscribe",
+  path: "/api/unsubscribe",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BackgroundChecksCodeRoute = BackgroundChecksCodeRouteImport.update({
-  id: '/$code',
-  path: '/$code',
+  id: "/$code",
+  path: "/$code",
   getParentRoute: () => BackgroundChecksRoute,
-} as any)
+} as any);
 const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog_/$slug',
-  path: '/blog/$slug',
+  id: "/blog_/$slug",
+  path: "/blog/$slug",
   getParentRoute: () => rootRouteImport,
-} as any)
-const InToursRoute = InToursRouteImport.update({
-  id: '/in_/tours',
-  path: '/in/tours',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InCentresCentreIdRoute = InCentresCentreIdRouteImport.update({
-  id: '/in_/centres/$centreId',
-  path: '/in/centres/$centreId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BookSlugRoute = BookSlugRouteImport.update({
-  id: '/book/$slug',
-  path: '/book/$slug',
+  id: "/book/$slug",
+  path: "/book/$slug",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CSlugRoute = CSlugRouteImport.update({
-  id: '/c/$slug',
-  path: '/c/$slug',
+  id: "/c/$slug",
+  path: "/c/$slug",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CallConversationIdRoute = CallConversationIdRouteImport.update({
-  id: '/call/$conversationId',
-  path: '/call/$conversationId',
+  id: "/call/$conversationId",
+  path: "/call/$conversationId",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const CheckinIdRoute = CheckinIdRouteImport.update({
-  id: '/checkin/$id',
-  path: '/checkin/$id',
+  id: "/checkin/$id",
+  path: "/checkin/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycareSlugRoute = DaycareSlugRouteImport.update({
-  id: '/daycare/$slug',
-  path: '/daycare/$slug',
+  id: "/daycare/$slug",
+  path: "/daycare/$slug",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycaresCityRoute = DaycaresCityRouteImport.update({
-  id: '/daycares_/$city',
-  path: '/daycares/$city',
+  id: "/daycares_/$city",
+  path: "/daycares/$city",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FrIndexRoute = FrIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrAboutRoute = FrAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+  id: "/about",
+  path: "/about",
   getParentRoute: () => FrRoute,
-} as any)
-const FrBadgesRoute = FrBadgesRouteImport.update({
-  id: '/badges',
-  path: '/badges',
-  getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrAccountRoute = FrAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+  id: "/account",
+  path: "/account",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrAdminRoute = FrAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+  id: "/admin",
+  path: "/admin",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrAppAdminUnavailableRoute = FrAppAdminUnavailableRouteImport.update({
-  id: '/app-admin-unavailable',
-  path: '/app-admin-unavailable',
+  id: "/app-admin-unavailable",
+  path: "/app-admin-unavailable",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrBackgroundChecksRoute = FrBackgroundChecksRouteImport.update({
-  id: '/background-checks',
-  path: '/background-checks',
+  id: "/background-checks",
+  path: "/background-checks",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
+const FrBadgesRoute = FrBadgesRouteImport.update({
+  id: "/badges",
+  path: "/badges",
+  getParentRoute: () => FrRoute,
+} as any);
 const FrBenefitsRoute = FrBenefitsRouteImport.update({
-  id: '/benefits',
-  path: '/benefits',
+  id: "/benefits",
+  path: "/benefits",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrBlogRoute = FrBlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
+  id: "/blog",
+  path: "/blog",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrCalculatorRoute = FrCalculatorRouteImport.update({
-  id: '/calculator',
-  path: '/calculator',
+  id: "/calculator",
+  path: "/calculator",
   getParentRoute: () => FrRoute,
-} as any)
-const FrChildcareBenefitsProgramRoute =
-  FrChildcareBenefitsProgramRouteImport.update({
-    id: '/childcare-benefits-program',
-    path: '/childcare-benefits-program',
-    getParentRoute: () => FrRoute,
-  } as any)
+} as any);
+const FrChildcareBenefitsProgramRoute = FrChildcareBenefitsProgramRouteImport.update({
+  id: "/childcare-benefits-program",
+  path: "/childcare-benefits-program",
+  getParentRoute: () => FrRoute,
+} as any);
 const FrCitiesRoute = FrCitiesRouteImport.update({
-  id: '/cities',
-  path: '/cities',
+  id: "/cities",
+  path: "/cities",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrClaimRoute = FrClaimRouteImport.update({
-  id: '/claim',
-  path: '/claim',
+  id: "/claim",
+  path: "/claim",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrCompareRoute = FrCompareRouteImport.update({
-  id: '/compare',
-  path: '/compare',
+  id: "/compare",
+  path: "/compare",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrContactRoute = FrContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+  id: "/contact",
+  path: "/contact",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrCookiesRoute = FrCookiesRouteImport.update({
-  id: '/cookies',
-  path: '/cookies',
+  id: "/cookies",
+  path: "/cookies",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDashboardRoute = FrDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+  id: "/dashboard",
+  path: "/dashboard",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycareApiRoute = FrDaycareApiRouteImport.update({
-  id: '/daycare-api',
-  path: '/daycare-api',
+  id: "/daycare-api",
+  path: "/daycare-api",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycareRequirementsRoute = FrDaycareRequirementsRouteImport.update({
-  id: '/daycare-requirements',
-  path: '/daycare-requirements',
+  id: "/daycare-requirements",
+  path: "/daycare-requirements",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycaresRoute = FrDaycaresRouteImport.update({
-  id: '/daycares',
-  path: '/daycares',
+  id: "/daycares",
+  path: "/daycares",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDeleteAccountRoute = FrDeleteAccountRouteImport.update({
-  id: '/delete-account',
-  path: '/delete-account',
+  id: "/delete-account",
+  path: "/delete-account",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDonateRoute = FrDonateRouteImport.update({
-  id: '/donate',
-  path: '/donate',
+  id: "/donate",
+  path: "/donate",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrExploreRoute = FrExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
+  id: "/explore",
+  path: "/explore",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrFaqRoute = FrFaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
+  id: "/faq",
+  path: "/faq",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrForDaycaresRoute = FrForDaycaresRouteImport.update({
-  id: '/for-daycares',
-  path: '/for-daycares',
+  id: "/for-daycares",
+  path: "/for-daycares",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrForYouRoute = FrForYouRouteImport.update({
-  id: '/for-you',
-  path: '/for-you',
+  id: "/for-you",
+  path: "/for-you",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrForgotPasswordRoute = FrForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGetAppRoute = FrGetAppRouteImport.update({
-  id: '/get-app',
-  path: '/get-app',
+  id: "/get-app",
+  path: "/get-app",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovRoute = FrGovRouteImport.update({
-  id: '/gov',
-  path: '/gov',
+  id: "/gov",
+  path: "/gov",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGuidesRoute = FrGuidesRouteImport.update({
-  id: '/guides',
-  path: '/guides',
+  id: "/guides",
+  path: "/guides",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrHelpRoute = FrHelpRouteImport.update({
-  id: '/help',
-  path: '/help',
+  id: "/help",
+  path: "/help",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrHowItWorksRoute = FrHowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
+  id: "/how-it-works",
+  path: "/how-it-works",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrInboxRoute = FrInboxRouteImport.update({
-  id: '/inbox',
-  path: '/inbox',
+  id: "/inbox",
+  path: "/inbox",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrInvoicesRoute = FrInvoicesRouteImport.update({
-  id: '/invoices',
-  path: '/invoices',
+  id: "/invoices",
+  path: "/invoices",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrJobsRoute = FrJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
+  id: "/jobs",
+  path: "/jobs",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrKioskRoute = FrKioskRouteImport.update({
-  id: '/kiosk',
-  path: '/kiosk',
+  id: "/kiosk",
+  path: "/kiosk",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrLoginRoute = FrLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrLogoutRoute = FrLogoutRouteImport.update({
-  id: '/logout',
-  path: '/logout',
+  id: "/logout",
+  path: "/logout",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrMeetTheTeamRoute = FrMeetTheTeamRouteImport.update({
-  id: '/meet-the-team',
-  path: '/meet-the-team',
+  id: "/meet-the-team",
+  path: "/meet-the-team",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrMenuRoute = FrMenuRouteImport.update({
-  id: '/menu',
-  path: '/menu',
+  id: "/menu",
+  path: "/menu",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrMilieuxFamiliauxRoute = FrMilieuxFamiliauxRouteImport.update({
-  id: '/milieux-familiaux',
-  path: '/milieux-familiaux',
+  id: "/milieux-familiaux",
+  path: "/milieux-familiaux",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrNeedCareFastRoute = FrNeedCareFastRouteImport.update({
-  id: '/need-care-fast',
-  path: '/need-care-fast',
+  id: "/need-care-fast",
+  path: "/need-care-fast",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrNotificationsRoute = FrNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
+  id: "/notifications",
+  path: "/notifications",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrOpenSpotsRoute = FrOpenSpotsRouteImport.update({
-  id: '/open-spots',
-  path: '/open-spots',
+  id: "/open-spots",
+  path: "/open-spots",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrParentRoute = FrParentRouteImport.update({
-  id: '/parent',
-  path: '/parent',
+  id: "/parent",
+  path: "/parent",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrPlansRoute = FrPlansRouteImport.update({
-  id: '/plans',
-  path: '/plans',
+  id: "/plans",
+  path: "/plans",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrPricingRoute = FrPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+  id: "/pricing",
+  path: "/pricing",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrPrivacyRoute = FrPrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+  id: "/privacy",
+  path: "/privacy",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrProviderRoute = FrProviderRouteImport.update({
-  id: '/provider',
-  path: '/provider',
+  id: "/provider",
+  path: "/provider",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrReportRoute = FrReportRouteImport.update({
-  id: '/report',
-  path: '/report',
+  id: "/report",
+  path: "/report",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrResetPasswordRoute = FrResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+  id: "/reset-password",
+  path: "/reset-password",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrSearchRoute = FrSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
+  id: "/search",
+  path: "/search",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrSecurityRoute = FrSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
+  id: "/security",
+  path: "/security",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrSignupRoute = FrSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
+  id: "/signup",
+  path: "/signup",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrStartADaycareRoute = FrStartADaycareRouteImport.update({
-  id: '/start-a-daycare',
-  path: '/start-a-daycare',
+  id: "/start-a-daycare",
+  path: "/start-a-daycare",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrStatusRoute = FrStatusRouteImport.update({
-  id: '/status',
-  path: '/status',
+  id: "/status",
+  path: "/status",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrSupportRoute = FrSupportRouteImport.update({
-  id: '/support',
-  path: '/support',
+  id: "/support",
+  path: "/support",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrTeamRoute = FrTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
+  id: "/team",
+  path: "/team",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrTermsRoute = FrTermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+  id: "/terms",
+  path: "/terms",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrTourChecklistRoute = FrTourChecklistRouteImport.update({
-  id: '/tour-checklist',
-  path: '/tour-checklist',
+  id: "/tour-checklist",
+  path: "/tour-checklist",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrTrustRoute = FrTrustRouteImport.update({
-  id: '/trust',
-  path: '/trust',
+  id: "/trust",
+  path: "/trust",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrTrustSafetyRoute = FrTrustSafetyRouteImport.update({
-  id: '/trust-safety',
-  path: '/trust-safety',
+  id: "/trust-safety",
+  path: "/trust-safety",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrUnsubscribeRoute = FrUnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
+  id: "/unsubscribe",
+  path: "/unsubscribe",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrVacancyIndexRoute = FrVacancyIndexRouteImport.update({
-  id: '/vacancy-index',
-  path: '/vacancy-index',
+  id: "/vacancy-index",
+  path: "/vacancy-index",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrVerifyRoute = FrVerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
+  id: "/verify",
+  path: "/verify",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrVerify2faRoute = FrVerify2faRouteImport.update({
-  id: '/verify-2fa',
-  path: '/verify-2fa',
+  id: "/verify-2fa",
+  path: "/verify-2fa",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrWaitlistRoute = FrWaitlistRouteImport.update({
-  id: '/waitlist',
-  path: '/waitlist',
+  id: "/waitlist",
+  path: "/waitlist",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const GovAnalyticsRoute = GovAnalyticsRouteImport.update({
-  id: '/gov_/analytics',
-  path: '/gov/analytics',
+  id: "/gov_/analytics",
+  path: "/gov/analytics",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovAuditRoute = GovAuditRouteImport.update({
-  id: '/gov_/audit',
-  path: '/gov/audit',
+  id: "/gov_/audit",
+  path: "/gov/audit",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovBroadcastsRoute = GovBroadcastsRouteImport.update({
-  id: '/gov_/broadcasts',
-  path: '/gov/broadcasts',
+  id: "/gov_/broadcasts",
+  path: "/gov/broadcasts",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovCentresRoute = GovCentresRouteImport.update({
-  id: '/gov_/centres',
-  path: '/gov/centres',
+  id: "/gov_/centres",
+  path: "/gov/centres",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovChangeRequestsRoute = GovChangeRequestsRouteImport.update({
-  id: '/gov_/change-requests',
-  path: '/gov/change-requests',
+  id: "/gov_/change-requests",
+  path: "/gov/change-requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovClaimNoticesRoute = GovClaimNoticesRouteImport.update({
-  id: '/gov_/claim-notices',
-  path: '/gov/claim-notices',
+  id: "/gov_/claim-notices",
+  path: "/gov/claim-notices",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovComplaintUpdatesRoute = GovComplaintUpdatesRouteImport.update({
-  id: '/gov_/complaint-updates',
-  path: '/gov/complaint-updates',
+  id: "/gov_/complaint-updates",
+  path: "/gov/complaint-updates",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovComplaintsRoute = GovComplaintsRouteImport.update({
-  id: '/gov_/complaints',
-  path: '/gov/complaints',
+  id: "/gov_/complaints",
+  path: "/gov/complaints",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovComplianceRoute = GovComplianceRouteImport.update({
-  id: '/gov_/compliance',
-  path: '/gov/compliance',
+  id: "/gov_/compliance",
+  path: "/gov/compliance",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovDataRoute = GovDataRouteImport.update({
-  id: '/gov_/data',
-  path: '/gov/data',
+  id: "/gov_/data",
+  path: "/gov/data",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovDataRequestsRoute = GovDataRequestsRouteImport.update({
-  id: '/gov_/data-requests',
-  path: '/gov/data-requests',
+  id: "/gov_/data-requests",
+  path: "/gov/data-requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovDemandRoute = GovDemandRouteImport.update({
-  id: '/gov_/demand',
-  path: '/gov/demand',
+  id: "/gov_/demand",
+  path: "/gov/demand",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovEscalationsRoute = GovEscalationsRouteImport.update({
-  id: '/gov_/escalations',
-  path: '/gov/escalations',
+  id: "/gov_/escalations",
+  path: "/gov/escalations",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovExpiriesRoute = GovExpiriesRouteImport.update({
-  id: '/gov_/expiries',
-  path: '/gov/expiries',
+  id: "/gov_/expiries",
+  path: "/gov/expiries",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovExportsRoute = GovExportsRouteImport.update({
-  id: '/gov_/exports',
-  path: '/gov/exports',
+  id: "/gov_/exports",
+  path: "/gov/exports",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovFeeCapsRoute = GovFeeCapsRouteImport.update({
-  id: '/gov_/fee-caps',
-  path: '/gov/fee-caps',
+  id: "/gov_/fee-caps",
+  path: "/gov/fee-caps",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovFundingRoute = GovFundingRouteImport.update({
-  id: '/gov_/funding',
-  path: '/gov/funding',
+  id: "/gov_/funding",
+  path: "/gov/funding",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovIncidentsRoute = GovIncidentsRouteImport.update({
-  id: '/gov_/incidents',
-  path: '/gov/incidents',
+  id: "/gov_/incidents",
+  path: "/gov/incidents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovInspectionSyncRoute = GovInspectionSyncRouteImport.update({
-  id: '/gov_/inspection-sync',
-  path: '/gov/inspection-sync',
+  id: "/gov_/inspection-sync",
+  path: "/gov/inspection-sync",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovLoginRoute = GovLoginRouteImport.update({
-  id: '/gov_/login',
-  path: '/gov/login',
+  id: "/gov_/login",
+  path: "/gov/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovMapRoute = GovMapRouteImport.update({
-  id: '/gov_/map',
-  path: '/gov/map',
+  id: "/gov_/map",
+  path: "/gov/map",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovNotificationsRoute = GovNotificationsRouteImport.update({
-  id: '/gov_/notifications',
-  path: '/gov/notifications',
+  id: "/gov_/notifications",
+  path: "/gov/notifications",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovRatiosRoute = GovRatiosRouteImport.update({
-  id: '/gov_/ratios',
-  path: '/gov/ratios',
+  id: "/gov_/ratios",
+  path: "/gov/ratios",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovReportsRoute = GovReportsRouteImport.update({
-  id: '/gov_/reports',
-  path: '/gov/reports',
+  id: "/gov_/reports",
+  path: "/gov/reports",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovScreeningRoute = GovScreeningRouteImport.update({
-  id: '/gov_/screening',
-  path: '/gov/screening',
+  id: "/gov_/screening",
+  path: "/gov/screening",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovSettingsRoute = GovSettingsRouteImport.update({
-  id: '/gov_/settings',
-  path: '/gov/settings',
+  id: "/gov_/settings",
+  path: "/gov/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovSubsidyRoute = GovSubsidyRouteImport.update({
-  id: '/gov_/subsidy',
-  path: '/gov/subsidy',
+  id: "/gov_/subsidy",
+  path: "/gov/subsidy",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GovVacanciesRoute = GovVacanciesRouteImport.update({
-  id: '/gov_/vacancies',
-  path: '/gov/vacancies',
+  id: "/gov_/vacancies",
+  path: "/gov/vacancies",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuidesCodeRoute = GuidesCodeRouteImport.update({
-  id: '/$code',
-  path: '/$code',
+  id: "/$code",
+  path: "/$code",
   getParentRoute: () => GuidesRoute,
-} as any)
+} as any);
 const HelpArticlesRoute = HelpArticlesRouteImport.update({
-  id: '/articles',
-  path: '/articles',
+  id: "/articles",
+  path: "/articles",
   getParentRoute: () => HelpRoute,
-} as any)
+} as any);
+const InToursRoute = InToursRouteImport.update({
+  id: "/in_/tours",
+  path: "/in/tours",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const InboxIdRoute = InboxIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => InboxRoute,
-} as any)
+} as any);
 const InviteTokenRoute = InviteTokenRouteImport.update({
-  id: '/invite/$token',
-  path: '/invite/$token',
+  id: "/invite/$token",
+  path: "/invite/$token",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const InvoicesIdRoute = InvoicesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => InvoicesRoute,
-} as any)
+} as any);
 const JobsPostRoute = JobsPostRouteImport.update({
-  id: '/jobs_/post',
-  path: '/jobs/post',
+  id: "/jobs_/post",
+  path: "/jobs/post",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ListingSlugRoute = ListingSlugRouteImport.update({
-  id: '/listing/$slug',
-  path: '/listing/$slug',
+  id: "/listing/$slug",
+  path: "/listing/$slug",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const MilieuxFamiliauxIdRoute = MilieuxFamiliauxIdRouteImport.update({
-  id: '/milieux-familiaux_/$id',
-  path: '/milieux-familiaux/$id',
+  id: "/milieux-familiaux_/$id",
+  path: "/milieux-familiaux/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const OfferTokenRoute = OfferTokenRouteImport.update({
-  id: '/offer/$token',
-  path: '/offer/$token',
+  id: "/offer/$token",
+  path: "/offer/$token",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentDailyFeedRoute = ParentDailyFeedRouteImport.update({
-  id: '/daily-feed',
-  path: '/daily-feed',
+  id: "/daily-feed",
+  path: "/daily-feed",
   getParentRoute: () => ParentRoute,
-} as any)
+} as any);
 const ParentSignupRoute = ParentSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
+  id: "/signup",
+  path: "/signup",
   getParentRoute: () => ParentRoute,
-} as any)
+} as any);
 const ParentSpotOffersRoute = ParentSpotOffersRouteImport.update({
-  id: '/spot-offers',
-  path: '/spot-offers',
+  id: "/spot-offers",
+  path: "/spot-offers",
   getParentRoute: () => ParentRoute,
-} as any)
+} as any);
 const ParentAbsenceRoute = ParentAbsenceRouteImport.update({
-  id: '/parent_/absence',
-  path: '/parent/absence',
+  id: "/parent_/absence",
+  path: "/parent/absence",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentChildProfileRoute = ParentChildProfileRouteImport.update({
-  id: '/parent_/child-profile',
-  path: '/parent/child-profile',
+  id: "/parent_/child-profile",
+  path: "/parent/child-profile",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentComplaintUpdatesRoute = ParentComplaintUpdatesRouteImport.update({
-  id: '/parent_/complaint-updates',
-  path: '/parent/complaint-updates',
+  id: "/parent_/complaint-updates",
+  path: "/parent/complaint-updates",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentDataRequestRoute = ParentDataRequestRouteImport.update({
-  id: '/parent_/data-request',
-  path: '/parent/data-request',
+  id: "/parent_/data-request",
+  path: "/parent/data-request",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentEnrolmentHandoffRoute = ParentEnrolmentHandoffRouteImport.update({
-  id: '/parent_/enrolment-handoff',
-  path: '/parent/enrolment-handoff',
+  id: "/parent_/enrolment-handoff",
+  path: "/parent/enrolment-handoff",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentEscalationsRoute = ParentEscalationsRouteImport.update({
-  id: '/parent_/escalations',
-  path: '/parent/escalations',
+  id: "/parent_/escalations",
+  path: "/parent/escalations",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentNotificationsRoute = ParentNotificationsRouteImport.update({
-  id: '/parent_/notifications',
-  path: '/parent/notifications',
+  id: "/parent_/notifications",
+  path: "/parent/notifications",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentSubsidyRoute = ParentSubsidyRouteImport.update({
-  id: '/parent_/subsidy',
-  path: '/parent/subsidy',
+  id: "/parent_/subsidy",
+  path: "/parent/subsidy",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ParentWithdrawalRoute = ParentWithdrawalRouteImport.update({
-  id: '/parent_/withdrawal',
-  path: '/parent/withdrawal',
+  id: "/parent_/withdrawal",
+  path: "/parent/withdrawal",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PayIndexRoute = PayIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => PayRoute,
-} as any)
+} as any);
 const PayBookingIdRoute = PayBookingIdRouteImport.update({
-  id: '/$bookingId',
-  path: '/$bookingId',
+  id: "/$bookingId",
+  path: "/$bookingId",
   getParentRoute: () => PayRoute,
-} as any)
+} as any);
 const PreviewAttendanceRoute = PreviewAttendanceRouteImport.update({
-  id: '/preview/attendance',
-  path: '/preview/attendance',
+  id: "/preview/attendance",
+  path: "/preview/attendance",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PreviewBackgroundChecksRoute = PreviewBackgroundChecksRouteImport.update({
-  id: '/preview/background-checks',
-  path: '/preview/background-checks',
+  id: "/preview/background-checks",
+  path: "/preview/background-checks",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PreviewEngagementRoute = PreviewEngagementRouteImport.update({
-  id: '/preview/engagement',
-  path: '/preview/engagement',
+  id: "/preview/engagement",
+  path: "/preview/engagement",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PreviewFeatureControlsRoute = PreviewFeatureControlsRouteImport.update({
-  id: '/preview/feature-controls',
-  path: '/preview/feature-controls',
+  id: "/preview/feature-controls",
+  path: "/preview/feature-controls",
   getParentRoute: () => rootRouteImport,
-} as any)
-const PreviewNotificationPreferencesRoute =
-  PreviewNotificationPreferencesRouteImport.update({
-    id: '/preview/notification-preferences',
-    path: '/preview/notification-preferences',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+} as any);
+const PreviewNotificationPreferencesRoute = PreviewNotificationPreferencesRouteImport.update({
+  id: "/preview/notification-preferences",
+  path: "/preview/notification-preferences",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ProviderFamiliesRoute = ProviderFamiliesRouteImport.update({
-  id: '/families',
-  path: '/families',
+  id: "/families",
+  path: "/families",
   getParentRoute: () => ProviderRoute,
-} as any)
+} as any);
 const ProviderLeadsRoute = ProviderLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
+  id: "/leads",
+  path: "/leads",
   getParentRoute: () => ProviderRoute,
-} as any)
+} as any);
 const ProviderSubscriptionRoute = ProviderSubscriptionRouteImport.update({
-  id: '/subscription',
-  path: '/subscription',
+  id: "/subscription",
+  path: "/subscription",
   getParentRoute: () => ProviderRoute,
-} as any)
+} as any);
 const ProviderAbsenceRoute = ProviderAbsenceRouteImport.update({
-  id: '/provider_/absence',
-  path: '/provider/absence',
+  id: "/provider_/absence",
+  path: "/provider/absence",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderChangeRequestsRoute = ProviderChangeRequestsRouteImport.update({
-  id: '/provider_/change-requests',
-  path: '/provider/change-requests',
+  id: "/provider_/change-requests",
+  path: "/provider/change-requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderChildProfileRoute = ProviderChildProfileRouteImport.update({
-  id: '/provider_/child-profile',
-  path: '/provider/child-profile',
+  id: "/provider_/child-profile",
+  path: "/provider/child-profile",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderClaimNoticesRoute = ProviderClaimNoticesRouteImport.update({
-  id: '/provider_/claim-notices',
-  path: '/provider/claim-notices',
+  id: "/provider_/claim-notices",
+  path: "/provider/claim-notices",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderDataRequestsRoute = ProviderDataRequestsRouteImport.update({
-  id: '/provider_/data-requests',
-  path: '/provider/data-requests',
+  id: "/provider_/data-requests",
+  path: "/provider/data-requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderInspectionSyncRoute = ProviderInspectionSyncRouteImport.update({
-  id: '/provider_/inspection-sync',
-  path: '/provider/inspection-sync',
+  id: "/provider_/inspection-sync",
+  path: "/provider/inspection-sync",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderSubsidyRoute = ProviderSubsidyRouteImport.update({
-  id: '/provider_/subsidy',
-  path: '/provider/subsidy',
+  id: "/provider_/subsidy",
+  path: "/provider/subsidy",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProviderWithdrawalRoute = ProviderWithdrawalRouteImport.update({
-  id: '/provider_/withdrawal',
-  path: '/provider/withdrawal',
+  id: "/provider_/withdrawal",
+  path: "/provider/withdrawal",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RCodeRoute = RCodeRouteImport.update({
-  id: '/r/$code',
-  path: '/r/$code',
+  id: "/r/$code",
+  path: "/r/$code",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignIdRoute = SignIdRouteImport.update({
-  id: '/sign/$id',
-  path: '/sign/$id',
+  id: "/sign/$id",
+  path: "/sign/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SpotsTokenRoute = SpotsTokenRouteImport.update({
-  id: '/spots/$token',
-  path: '/spots/$token',
+  id: "/spots/$token",
+  path: "/spots/$token",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SupportCaseIdRoute = SupportCaseIdRouteImport.update({
-  id: '/support_/$caseId',
-  path: '/support/$caseId',
+  id: "/support_/$caseId",
+  path: "/support/$caseId",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const VideoRoomIdRoute = VideoRoomIdRouteImport.update({
-  id: '/video/$roomId',
-  path: '/video/$roomId',
+  id: "/video/$roomId",
+  path: "/video/$roomId",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WelcomeCodeRoute = WelcomeCodeRouteImport.update({
-  id: '/welcome/$code',
-  path: '/welcome/$code',
+  id: "/welcome/$code",
+  path: "/welcome/$code",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAdminContractsRoute = ApiAdminContractsRouteImport.update({
-  id: '/api/admin/contracts',
-  path: '/api/admin/contracts',
+  id: "/api/admin/contracts",
+  path: "/api/admin/contracts",
   getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminEmailSuppressionsRoute =
-  ApiAdminEmailSuppressionsRouteImport.update({
-    id: '/api/admin/email-suppressions',
-    path: '/api/admin/email-suppressions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+} as any);
+const ApiAdminEmailSuppressionsRoute = ApiAdminEmailSuppressionsRouteImport.update({
+  id: "/api/admin/email-suppressions",
+  path: "/api/admin/email-suppressions",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ApiAdminMediaRoute = ApiAdminMediaRouteImport.update({
-  id: '/api/admin/media',
-  path: '/api/admin/media',
+  id: "/api/admin/media",
+  path: "/api/admin/media",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAdminPushDryRunRoute = ApiAdminPushDryRunRouteImport.update({
-  id: '/api/admin/push-dry-run',
-  path: '/api/admin/push-dry-run',
+  id: "/api/admin/push-dry-run",
+  path: "/api/admin/push-dry-run",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAdminSentryTestRoute = ApiAdminSentryTestRouteImport.update({
-  id: '/api/admin/sentry-test',
-  path: '/api/admin/sentry-test',
+  id: "/api/admin/sentry-test",
+  path: "/api/admin/sentry-test",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAdminStripeCatalogRoute = ApiAdminStripeCatalogRouteImport.update({
-  id: '/api/admin/stripe-catalog',
-  path: '/api/admin/stripe-catalog',
+  id: "/api/admin/stripe-catalog",
+  path: "/api/admin/stripe-catalog",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
-const ApiBackgroundCheckFilesIdRoute =
-  ApiBackgroundCheckFilesIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => ApiBackgroundCheckFilesRoute,
-  } as any)
+} as any);
+const ApiBackgroundCheckFilesIdRoute = ApiBackgroundCheckFilesIdRouteImport.update({
+  id: "/$id",
+  path: "/$id",
+  getParentRoute: () => ApiBackgroundCheckFilesRoute,
+} as any);
 const ApiCentreDocumentsIdRoute = ApiCentreDocumentsIdRouteImport.update({
-  id: '/api/centre-documents/$id',
-  path: '/api/centre-documents/$id',
+  id: "/api/centre-documents/$id",
+  path: "/api/centre-documents/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceAuditRoute = ApiComplianceAuditRouteImport.update({
-  id: '/api/compliance/audit',
-  path: '/api/compliance/audit',
+  id: "/api/compliance/audit",
+  path: "/api/compliance/audit",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceCalendarRoute = ApiComplianceCalendarRouteImport.update({
-  id: '/api/compliance/calendar',
-  path: '/api/compliance/calendar',
+  id: "/api/compliance/calendar",
+  path: "/api/compliance/calendar",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceComplaintsRoute = ApiComplianceComplaintsRouteImport.update({
-  id: '/api/compliance/complaints',
-  path: '/api/compliance/complaints',
+  id: "/api/compliance/complaints",
+  path: "/api/compliance/complaints",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceDemandRoute = ApiComplianceDemandRouteImport.update({
-  id: '/api/compliance/demand',
-  path: '/api/compliance/demand',
+  id: "/api/compliance/demand",
+  path: "/api/compliance/demand",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceFeeCapsRoute = ApiComplianceFeeCapsRouteImport.update({
-  id: '/api/compliance/fee-caps',
-  path: '/api/compliance/fee-caps',
+  id: "/api/compliance/fee-caps",
+  path: "/api/compliance/fee-caps",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceFundingRoute = ApiComplianceFundingRouteImport.update({
-  id: '/api/compliance/funding',
-  path: '/api/compliance/funding',
+  id: "/api/compliance/funding",
+  path: "/api/compliance/funding",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceIncidentsRoute = ApiComplianceIncidentsRouteImport.update({
-  id: '/api/compliance/incidents',
-  path: '/api/compliance/incidents',
+  id: "/api/compliance/incidents",
+  path: "/api/compliance/incidents",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceRatiosRoute = ApiComplianceRatiosRouteImport.update({
-  id: '/api/compliance/ratios',
-  path: '/api/compliance/ratios',
+  id: "/api/compliance/ratios",
+  path: "/api/compliance/ratios",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiComplianceScreeningRoute = ApiComplianceScreeningRouteImport.update({
-  id: '/api/compliance/screening',
-  path: '/api/compliance/screening',
+  id: "/api/compliance/screening",
+  path: "/api/compliance/screening",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiDocusignPollRoute = ApiDocusignPollRouteImport.update({
-  id: '/api/docusign/poll',
-  path: '/api/docusign/poll',
+  id: "/api/docusign/poll",
+  path: "/api/docusign/poll",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiDocusignWebhookRoute = ApiDocusignWebhookRouteImport.update({
-  id: '/api/docusign/webhook',
-  path: '/api/docusign/webhook',
+  id: "/api/docusign/webhook",
+  path: "/api/docusign/webhook",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFamilyDocumentsIdRoute = ApiFamilyDocumentsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => ApiFamilyDocumentsRoute,
-} as any)
+} as any);
 const ApiGovExportRoute = ApiGovExportRouteImport.update({
-  id: '/api/gov/export',
-  path: '/api/gov/export',
+  id: "/api/gov/export",
+  path: "/api/gov/export",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiGovOpenDataRoute = ApiGovOpenDataRouteImport.update({
-  id: '/api/gov/open-data',
-  path: '/api/gov/open-data',
+  id: "/api/gov/open-data",
+  path: "/api/gov/open-data",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiLicenseDocsDaycareIdRoute = ApiLicenseDocsDaycareIdRouteImport.update({
-  id: '/api/license-docs/$daycareId',
-  path: '/api/license-docs/$daycareId',
+  id: "/api/license-docs/$daycareId",
+  path: "/api/license-docs/$daycareId",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiPushRegisterRoute = ApiPushRegisterRouteImport.update({
-  id: '/api/push/register',
-  path: '/api/push/register',
+  id: "/api/push/register",
+  path: "/api/push/register",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiScreeningDocumentsIdRoute = ApiScreeningDocumentsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => ApiScreeningDocumentsRoute,
-} as any)
+} as any);
 const ApiSmsInboundRoute = ApiSmsInboundRouteImport.update({
-  id: '/api/sms/inbound',
-  path: '/api/sms/inbound',
+  id: "/api/sms/inbound",
+  path: "/api/sms/inbound",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSmsStatusRoute = ApiSmsStatusRouteImport.update({
-  id: '/api/sms/status',
-  path: '/api/sms/status',
+  id: "/api/sms/status",
+  path: "/api/sms/status",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
-  id: '/api/stripe/webhook',
-  path: '/api/stripe/webhook',
+  id: "/api/stripe/webhook",
+  path: "/api/stripe/webhook",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiVideoStatusRoute = ApiVideoStatusRouteImport.update({
-  id: '/api/video/status',
-  path: '/api/video/status',
+  id: "/api/video/status",
+  path: "/api/video/status",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiVoiceConnectRoute = ApiVoiceConnectRouteImport.update({
-  id: '/api/voice/connect',
-  path: '/api/voice/connect',
+  id: "/api/voice/connect",
+  path: "/api/voice/connect",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiVoiceIncomingRoute = ApiVoiceIncomingRouteImport.update({
-  id: '/api/voice/incoming',
-  path: '/api/voice/incoming',
+  id: "/api/voice/incoming",
+  path: "/api/voice/incoming",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiVoiceRecordingRoute = ApiVoiceRecordingRouteImport.update({
-  id: '/api/voice/recording',
-  path: '/api/voice/recording',
+  id: "/api/voice/recording",
+  path: "/api/voice/recording",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiVoiceStatusRoute = ApiVoiceStatusRouteImport.update({
-  id: '/api/voice/status',
-  path: '/api/voice/status',
+  id: "/api/voice/status",
+  path: "/api/voice/status",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiWebhooksResendRoute = ApiWebhooksResendRouteImport.update({
-  id: '/api/webhooks/resend',
-  path: '/api/webhooks/resend',
+  id: "/api/webhooks/resend",
+  path: "/api/webhooks/resend",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycareCityAgeRoute = DaycareCityAgeRouteImport.update({
-  id: '/daycare/$city/$age',
-  path: '/daycare/$city/$age',
+  id: "/daycare/$city/$age",
+  path: "/daycare/$city/$age",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycareCityCityRoute = DaycareCityCityRouteImport.update({
-  id: '/daycare/city/$city',
-  path: '/daycare/city/$city',
+  id: "/daycare/city/$city",
+  path: "/daycare/city/$city",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DaycaresCityAgeRoute = DaycaresCityAgeRouteImport.update({
-  id: '/daycares_/$city_/$age',
-  path: '/daycares/$city/$age',
+  id: "/daycares_/$city_/$age",
+  path: "/daycares/$city/$age",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FrBackgroundChecksCodeRoute = FrBackgroundChecksCodeRouteImport.update({
-  id: '/$code',
-  path: '/$code',
+  id: "/$code",
+  path: "/$code",
   getParentRoute: () => FrBackgroundChecksRoute,
-} as any)
+} as any);
 const FrBlogSlugRoute = FrBlogSlugRouteImport.update({
-  id: '/blog_/$slug',
-  path: '/blog/$slug',
+  id: "/blog_/$slug",
+  path: "/blog/$slug",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycareSlugRoute = FrDaycareSlugRouteImport.update({
-  id: '/daycare/$slug',
-  path: '/daycare/$slug',
+  id: "/daycare/$slug",
+  path: "/daycare/$slug",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycaresCityRoute = FrDaycaresCityRouteImport.update({
-  id: '/daycares_/$city',
-  path: '/daycares/$city',
+  id: "/daycares_/$city",
+  path: "/daycares/$city",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovAnalyticsRoute = FrGovAnalyticsRouteImport.update({
-  id: '/gov_/analytics',
-  path: '/gov/analytics',
+  id: "/gov_/analytics",
+  path: "/gov/analytics",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovAuditRoute = FrGovAuditRouteImport.update({
-  id: '/gov_/audit',
-  path: '/gov/audit',
+  id: "/gov_/audit",
+  path: "/gov/audit",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovBroadcastsRoute = FrGovBroadcastsRouteImport.update({
-  id: '/gov_/broadcasts',
-  path: '/gov/broadcasts',
+  id: "/gov_/broadcasts",
+  path: "/gov/broadcasts",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovCentresRoute = FrGovCentresRouteImport.update({
-  id: '/gov_/centres',
-  path: '/gov/centres',
+  id: "/gov_/centres",
+  path: "/gov/centres",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovChangeRequestsRoute = FrGovChangeRequestsRouteImport.update({
-  id: '/gov_/change-requests',
-  path: '/gov/change-requests',
+  id: "/gov_/change-requests",
+  path: "/gov/change-requests",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovClaimNoticesRoute = FrGovClaimNoticesRouteImport.update({
-  id: '/gov_/claim-notices',
-  path: '/gov/claim-notices',
+  id: "/gov_/claim-notices",
+  path: "/gov/claim-notices",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovComplaintUpdatesRoute = FrGovComplaintUpdatesRouteImport.update({
-  id: '/gov_/complaint-updates',
-  path: '/gov/complaint-updates',
+  id: "/gov_/complaint-updates",
+  path: "/gov/complaint-updates",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovComplaintsRoute = FrGovComplaintsRouteImport.update({
-  id: '/gov_/complaints',
-  path: '/gov/complaints',
+  id: "/gov_/complaints",
+  path: "/gov/complaints",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovComplianceRoute = FrGovComplianceRouteImport.update({
-  id: '/gov_/compliance',
-  path: '/gov/compliance',
+  id: "/gov_/compliance",
+  path: "/gov/compliance",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovDataRoute = FrGovDataRouteImport.update({
-  id: '/gov_/data',
-  path: '/gov/data',
+  id: "/gov_/data",
+  path: "/gov/data",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovDataRequestsRoute = FrGovDataRequestsRouteImport.update({
-  id: '/gov_/data-requests',
-  path: '/gov/data-requests',
+  id: "/gov_/data-requests",
+  path: "/gov/data-requests",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovDemandRoute = FrGovDemandRouteImport.update({
-  id: '/gov_/demand',
-  path: '/gov/demand',
+  id: "/gov_/demand",
+  path: "/gov/demand",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovEscalationsRoute = FrGovEscalationsRouteImport.update({
-  id: '/gov_/escalations',
-  path: '/gov/escalations',
+  id: "/gov_/escalations",
+  path: "/gov/escalations",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovExpiriesRoute = FrGovExpiriesRouteImport.update({
-  id: '/gov_/expiries',
-  path: '/gov/expiries',
+  id: "/gov_/expiries",
+  path: "/gov/expiries",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovExportsRoute = FrGovExportsRouteImport.update({
-  id: '/gov_/exports',
-  path: '/gov/exports',
+  id: "/gov_/exports",
+  path: "/gov/exports",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovFeeCapsRoute = FrGovFeeCapsRouteImport.update({
-  id: '/gov_/fee-caps',
-  path: '/gov/fee-caps',
+  id: "/gov_/fee-caps",
+  path: "/gov/fee-caps",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovFundingRoute = FrGovFundingRouteImport.update({
-  id: '/gov_/funding',
-  path: '/gov/funding',
+  id: "/gov_/funding",
+  path: "/gov/funding",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovIncidentsRoute = FrGovIncidentsRouteImport.update({
-  id: '/gov_/incidents',
-  path: '/gov/incidents',
+  id: "/gov_/incidents",
+  path: "/gov/incidents",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovInspectionSyncRoute = FrGovInspectionSyncRouteImport.update({
-  id: '/gov_/inspection-sync',
-  path: '/gov/inspection-sync',
+  id: "/gov_/inspection-sync",
+  path: "/gov/inspection-sync",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovLoginRoute = FrGovLoginRouteImport.update({
-  id: '/gov_/login',
-  path: '/gov/login',
+  id: "/gov_/login",
+  path: "/gov/login",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovMapRoute = FrGovMapRouteImport.update({
-  id: '/gov_/map',
-  path: '/gov/map',
+  id: "/gov_/map",
+  path: "/gov/map",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovNotificationsRoute = FrGovNotificationsRouteImport.update({
-  id: '/gov_/notifications',
-  path: '/gov/notifications',
+  id: "/gov_/notifications",
+  path: "/gov/notifications",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovRatiosRoute = FrGovRatiosRouteImport.update({
-  id: '/gov_/ratios',
-  path: '/gov/ratios',
+  id: "/gov_/ratios",
+  path: "/gov/ratios",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovReportsRoute = FrGovReportsRouteImport.update({
-  id: '/gov_/reports',
-  path: '/gov/reports',
+  id: "/gov_/reports",
+  path: "/gov/reports",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovScreeningRoute = FrGovScreeningRouteImport.update({
-  id: '/gov_/screening',
-  path: '/gov/screening',
+  id: "/gov_/screening",
+  path: "/gov/screening",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovSettingsRoute = FrGovSettingsRouteImport.update({
-  id: '/gov_/settings',
-  path: '/gov/settings',
+  id: "/gov_/settings",
+  path: "/gov/settings",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovSubsidyRoute = FrGovSubsidyRouteImport.update({
-  id: '/gov_/subsidy',
-  path: '/gov/subsidy',
+  id: "/gov_/subsidy",
+  path: "/gov/subsidy",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGovVacanciesRoute = FrGovVacanciesRouteImport.update({
-  id: '/gov_/vacancies',
-  path: '/gov/vacancies',
+  id: "/gov_/vacancies",
+  path: "/gov/vacancies",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrGuidesCodeRoute = FrGuidesCodeRouteImport.update({
-  id: '/$code',
-  path: '/$code',
+  id: "/$code",
+  path: "/$code",
   getParentRoute: () => FrGuidesRoute,
-} as any)
+} as any);
 const FrHelpArticlesRoute = FrHelpArticlesRouteImport.update({
-  id: '/articles',
-  path: '/articles',
+  id: "/articles",
+  path: "/articles",
   getParentRoute: () => FrHelpRoute,
-} as any)
+} as any);
 const FrInboxIdRoute = FrInboxIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => FrInboxRoute,
-} as any)
+} as any);
 const FrInvoicesIdRoute = FrInvoicesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => FrInvoicesRoute,
-} as any)
+} as any);
 const FrJobsPostRoute = FrJobsPostRouteImport.update({
-  id: '/jobs_/post',
-  path: '/jobs/post',
+  id: "/jobs_/post",
+  path: "/jobs/post",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrMilieuxFamiliauxIdRoute = FrMilieuxFamiliauxIdRouteImport.update({
-  id: '/milieux-familiaux_/$id',
-  path: '/milieux-familiaux/$id',
+  id: "/milieux-familiaux_/$id",
+  path: "/milieux-familiaux/$id",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrParentDailyFeedRoute = FrParentDailyFeedRouteImport.update({
-  id: '/daily-feed',
-  path: '/daily-feed',
+  id: "/daily-feed",
+  path: "/daily-feed",
   getParentRoute: () => FrParentRoute,
-} as any)
+} as any);
 const FrParentAbsenceRoute = FrParentAbsenceRouteImport.update({
-  id: '/parent_/absence',
-  path: '/parent/absence',
+  id: "/parent_/absence",
+  path: "/parent/absence",
   getParentRoute: () => FrRoute,
-} as any)
-const FrProviderInspectionSyncRoute =
-  FrProviderInspectionSyncRouteImport.update({
-    id: '/provider_/inspection-sync',
-    path: '/provider/inspection-sync',
-    getParentRoute: () => FrRoute,
-  } as any)
+} as any);
+const FrProviderInspectionSyncRoute = FrProviderInspectionSyncRouteImport.update({
+  id: "/provider_/inspection-sync",
+  path: "/provider/inspection-sync",
+  getParentRoute: () => FrRoute,
+} as any);
 const FrProviderLeadsRoute = FrProviderLeadsRouteImport.update({
-  id: '/provider_/leads',
-  path: '/provider/leads',
+  id: "/provider_/leads",
+  path: "/provider/leads",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrProviderSubsidyRoute = FrProviderSubsidyRouteImport.update({
-  id: '/provider_/subsidy',
-  path: '/provider/subsidy',
+  id: "/provider_/subsidy",
+  path: "/provider/subsidy",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrRCodeRoute = FrRCodeRouteImport.update({
-  id: '/r/$code',
-  path: '/r/$code',
+  id: "/r/$code",
+  path: "/r/$code",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrSupportCaseIdRoute = FrSupportCaseIdRouteImport.update({
-  id: '/support_/$caseId',
-  path: '/support/$caseId',
+  id: "/support_/$caseId",
+  path: "/support/$caseId",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrWelcomeCodeRoute = FrWelcomeCodeRouteImport.update({
-  id: '/welcome/$code',
-  path: '/welcome/$code',
+  id: "/welcome/$code",
+  path: "/welcome/$code",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
+const InCentresCentreIdRoute = InCentresCentreIdRouteImport.update({
+  id: "/in_/centres/$centreId",
+  path: "/in/centres/$centreId",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const PayBillBillIdRoute = PayBillBillIdRouteImport.update({
-  id: '/bill/$billId',
-  path: '/bill/$billId',
+  id: "/bill/$billId",
+  path: "/bill/$billId",
   getParentRoute: () => PayRoute,
-} as any)
+} as any);
 const ApiContractsIdPdfRoute = ApiContractsIdPdfRouteImport.update({
-  id: '/api/contracts/$id/pdf',
-  path: '/api/contracts/$id/pdf',
+  id: "/api/contracts/$id/pdf",
+  path: "/api/contracts/$id/pdf",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiInvoicesIdPdfRoute = ApiInvoicesIdPdfRouteImport.update({
-  id: '/api/invoices/$id/pdf',
-  path: '/api/invoices/$id/pdf',
+  id: "/api/invoices/$id/pdf",
+  path: "/api/invoices/$id/pdf",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiV1CentreLeadsRoute = ApiV1CentreLeadsRouteImport.update({
-  id: '/api/v1/centre/leads',
-  path: '/api/v1/centre/leads',
+  id: "/api/v1/centre/leads",
+  path: "/api/v1/centre/leads",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FrDaycareCityAgeRoute = FrDaycareCityAgeRouteImport.update({
-  id: '/daycare/$city/$age',
-  path: '/daycare/$city/$age',
+  id: "/daycare/$city/$age",
+  path: "/daycare/$city/$age",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycareCityCityRoute = FrDaycareCityCityRouteImport.update({
-  id: '/daycare/city/$city',
-  path: '/daycare/city/$city',
+  id: "/daycare/city/$city",
+  path: "/daycare/city/$city",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const FrDaycaresCityAgeRoute = FrDaycaresCityAgeRouteImport.update({
-  id: '/daycares_/$city_/$age',
-  path: '/daycares/$city/$age',
+  id: "/daycares_/$city_/$age",
+  path: "/daycares/$city/$age",
   getParentRoute: () => FrRoute,
-} as any)
+} as any);
 const ApiV1CentreLeadsIdRoute = ApiV1CentreLeadsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
+  id: "/$id",
+  path: "/$id",
   getParentRoute: () => ApiV1CentreLeadsRoute,
-} as any)
+} as any);
 const ApiV1CentreLeadsIdNotesRoute = ApiV1CentreLeadsIdNotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
+  id: "/notes",
+  path: "/notes",
   getParentRoute: () => ApiV1CentreLeadsIdRoute,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/badges': typeof BadgesRoute
-  '/in': typeof InRoute
-  '/accessibility': typeof AccessibilityRoute
-  '/account': typeof AccountRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/admin-ai': typeof AdminAiRoute
-  '/admin-automations': typeof AdminAutomationsRoute
-  '/admin-chat': typeof AdminChatRoute
-  '/admin-contracts': typeof AdminContractsRoute
-  '/admin-email-health': typeof AdminEmailHealthRoute
-  '/admin-ghl-leads': typeof AdminGhlLeadsRoute
-  '/admin-gov-audit': typeof AdminGovAuditRoute
-  '/admin-gov-broadcasts': typeof AdminGovBroadcastsRoute
-  '/admin-gov-complaints': typeof AdminGovComplaintsRoute
-  '/admin-gov-compliance': typeof AdminGovComplianceRoute
-  '/admin-gov-demand': typeof AdminGovDemandRoute
-  '/admin-gov-fee-caps': typeof AdminGovFeeCapsRoute
-  '/admin-gov-funding': typeof AdminGovFundingRoute
-  '/admin-gov-incidents': typeof AdminGovIncidentsRoute
-  '/admin-gov-ratios': typeof AdminGovRatiosRoute
-  '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-qc-home': typeof AdminQcHomeRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
-  '/admin-ranking': typeof AdminRankingRoute
-  '/admin-spam': typeof AdminSpamRoute
-  '/admin-support': typeof AdminSupportRoute
-  '/admin-triage': typeof AdminTriageRoute
-  '/admin-trust': typeof AdminTrustRoute
-  '/admin-truth': typeof AdminTruthRoute
-  '/admin-vacancies': typeof AdminVacanciesRoute
-  '/app': typeof AppRoute
-  '/app-admin-unavailable': typeof AppAdminUnavailableRoute
-  '/app-icon': typeof AppIconRoute
-  '/background-checks': typeof BackgroundChecksRouteWithChildren
-  '/benefits': typeof BenefitsRoute
-  '/blog': typeof BlogRoute
-  '/calculator': typeof CalculatorRoute
-  '/centre-compliance': typeof CentreComplianceRoute
-  '/centre-fee-caps': typeof CentreFeeCapsRoute
-  '/centre-funding': typeof CentreFundingRoute
-  '/centre-incidents': typeof CentreIncidentsRoute
-  '/centre-ratios': typeof CentreRatiosRoute
-  '/centre-screening': typeof CentreScreeningRoute
-  '/childcare-benefits-program': typeof ChildcareBenefitsProgramRoute
-  '/cities': typeof CitiesRoute
-  '/claim': typeof ClaimRoute
-  '/compare': typeof CompareRoute
-  '/contact': typeof ContactRoute
-  '/cookies': typeof CookiesRoute
-  '/dashboard': typeof DashboardRoute
-  '/daycare-api': typeof DaycareApiRoute
-  '/daycare-requirements': typeof DaycareRequirementsRoute
-  '/daycares': typeof DaycaresRoute
-  '/delete-account': typeof DeleteAccountRoute
-  '/donate': typeof DonateRoute
-  '/experiments': typeof ExperimentsRoute
-  '/explore': typeof ExploreRoute
-  '/family-complaints': typeof FamilyComplaintsRoute
-  '/family-incidents': typeof FamilyIncidentsRoute
-  '/faq': typeof FaqRoute
-  '/for-daycares': typeof ForDaycaresRoute
-  '/for-you': typeof ForYouRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/fr': typeof FrRouteWithChildren
-  '/get-app': typeof GetAppRoute
-  '/gov': typeof GovRoute
-  '/gov-terms': typeof GovTermsRoute
-  '/guides': typeof GuidesRouteWithChildren
-  '/help': typeof HelpRouteWithChildren
-  '/how-it-works': typeof HowItWorksRoute
-  '/img': typeof ImgRoute
-  '/inbox': typeof InboxRouteWithChildren
-  '/invoices': typeof InvoicesRouteWithChildren
-  '/jobs': typeof JobsRoute
-  '/kiosk': typeof KioskRoute
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/meet-the-team': typeof MeetTheTeamRoute
-  '/menu': typeof MenuRoute
-  '/milieux-familiaux': typeof MilieuxFamiliauxRoute
-  '/need-care-fast': typeof NeedCareFastRoute
-  '/notifications': typeof NotificationsRoute
-  '/open-spots': typeof OpenSpotsRoute
-  '/parent': typeof ParentRouteWithChildren
-  '/pay': typeof PayRouteWithChildren
-  '/pay-plan': typeof PayPlanRoute
-  '/plans': typeof PlansRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/provider': typeof ProviderRouteWithChildren
-  '/provider-terms': typeof ProviderTermsRoute
-  '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/signup': typeof SignupRoute
-  '/start-a-daycare': typeof StartADaycareRoute
-  '/status': typeof StatusRoute
-  '/support': typeof SupportRoute
-  '/team': typeof TeamRoute
-  '/terms': typeof TermsRoute
-  '/tour-checklist': typeof TourChecklistRoute
-  '/trust': typeof TrustRoute
-  '/trust-safety': typeof TrustSafetyRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/use-the-website': typeof UseTheWebsiteRoute
-  '/vacancy-index': typeof VacancyIndexRoute
-  '/verify': typeof VerifyRoute
-  '/staff': typeof StaffRoute
-  '/verify-2fa': typeof Verify2faRoute
-  '/waitlist': typeof WaitlistRoute
-  '/admin/features': typeof AdminFeaturesRoute
-  '/admin/government': typeof AdminGovernmentRoute
-  '/admin/outbound': typeof AdminOutboundRoute
-  '/admin/demo': typeof AdminDemoRoute
-  '/admin/data-requests': typeof AdminDataRequestsRoute
-  '/admin/escalations': typeof AdminEscalationsRoute
-  '/api/account-purge': typeof ApiAccountPurgeRoute
-  '/api/alexa': typeof ApiAlexaRoute
-  '/api/automations': typeof ApiAutomationsRoute
-  '/api/background-check-files': typeof ApiBackgroundCheckFilesRouteWithChildren
-  '/api/centre-lead-alerts': typeof ApiCentreLeadAlertsRoute
-  '/api/digest': typeof ApiDigestRoute
-  '/api/e2e-seed': typeof ApiE2eSeedRoute
-  '/api/family-documents': typeof ApiFamilyDocumentsRouteWithChildren
-  '/api/ghl-lead-reconcile': typeof ApiGhlLeadReconcileRoute
-  '/api/health': typeof ApiHealthRoute
-  '/api/inngest': typeof ApiInngestRoute
-  '/api/on-call': typeof ApiOnCallRoute
-  '/api/open-spots-checkin': typeof ApiOpenSpotsCheckinRoute
-  '/api/provincial-vacancy': typeof ApiProvincialVacancyRoute
-  '/api/ranking-market': typeof ApiRankingMarketRoute
-  '/api/referrals': typeof ApiReferralsRoute
-  '/api/screening-documents': typeof ApiScreeningDocumentsRouteWithChildren
-  '/api/search-alerts': typeof ApiSearchAlertsRoute
-  '/api/seed-catalog': typeof ApiSeedCatalogRoute
-  '/api/spot-offers': typeof ApiSpotOffersRoute
-  '/api/staff-resume': typeof ApiStaffResumeRoute
-  '/api/tour-holds': typeof ApiTourHoldsRoute
-  '/api/unsubscribe': typeof ApiUnsubscribeRoute
-  '/background-checks/$code': typeof BackgroundChecksCodeRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/in/tours': typeof InToursRoute
-  '/in/centres/$centreId': typeof InCentresCentreIdRoute
-  '/book/$slug': typeof BookSlugRoute
-  '/c/$slug': typeof CSlugRoute
-  '/call/$conversationId': typeof CallConversationIdRoute
-  '/checkin/$id': typeof CheckinIdRoute
-  '/daycare/$slug': typeof DaycareSlugRoute
-  '/daycares/$city': typeof DaycaresCityRoute
-  '/fr/about': typeof FrAboutRoute
-  '/fr/badges': typeof FrBadgesRoute
-  '/fr/account': typeof FrAccountRoute
-  '/fr/admin': typeof FrAdminRoute
-  '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
-  '/fr/background-checks': typeof FrBackgroundChecksRouteWithChildren
-  '/fr/benefits': typeof FrBenefitsRoute
-  '/fr/blog': typeof FrBlogRoute
-  '/fr/calculator': typeof FrCalculatorRoute
-  '/fr/childcare-benefits-program': typeof FrChildcareBenefitsProgramRoute
-  '/fr/cities': typeof FrCitiesRoute
-  '/fr/claim': typeof FrClaimRoute
-  '/fr/compare': typeof FrCompareRoute
-  '/fr/contact': typeof FrContactRoute
-  '/fr/cookies': typeof FrCookiesRoute
-  '/fr/dashboard': typeof FrDashboardRoute
-  '/fr/daycare-api': typeof FrDaycareApiRoute
-  '/fr/daycare-requirements': typeof FrDaycareRequirementsRoute
-  '/fr/daycares': typeof FrDaycaresRoute
-  '/fr/delete-account': typeof FrDeleteAccountRoute
-  '/fr/donate': typeof FrDonateRoute
-  '/fr/explore': typeof FrExploreRoute
-  '/fr/faq': typeof FrFaqRoute
-  '/fr/for-daycares': typeof FrForDaycaresRoute
-  '/fr/for-you': typeof FrForYouRoute
-  '/fr/forgot-password': typeof FrForgotPasswordRoute
-  '/fr/get-app': typeof FrGetAppRoute
-  '/fr/gov': typeof FrGovRoute
-  '/fr/guides': typeof FrGuidesRouteWithChildren
-  '/fr/help': typeof FrHelpRouteWithChildren
-  '/fr/how-it-works': typeof FrHowItWorksRoute
-  '/fr/inbox': typeof FrInboxRouteWithChildren
-  '/fr/invoices': typeof FrInvoicesRouteWithChildren
-  '/fr/jobs': typeof FrJobsRoute
-  '/fr/kiosk': typeof FrKioskRoute
-  '/fr/login': typeof FrLoginRoute
-  '/fr/logout': typeof FrLogoutRoute
-  '/fr/meet-the-team': typeof FrMeetTheTeamRoute
-  '/fr/menu': typeof FrMenuRoute
-  '/fr/milieux-familiaux': typeof FrMilieuxFamiliauxRoute
-  '/fr/need-care-fast': typeof FrNeedCareFastRoute
-  '/fr/notifications': typeof FrNotificationsRoute
-  '/fr/open-spots': typeof FrOpenSpotsRoute
-  '/fr/parent': typeof FrParentRouteWithChildren
-  '/fr/plans': typeof FrPlansRoute
-  '/fr/pricing': typeof FrPricingRoute
-  '/fr/privacy': typeof FrPrivacyRoute
-  '/fr/provider': typeof FrProviderRoute
-  '/fr/report': typeof FrReportRoute
-  '/fr/reset-password': typeof FrResetPasswordRoute
-  '/fr/search': typeof FrSearchRoute
-  '/fr/security': typeof FrSecurityRoute
-  '/fr/signup': typeof FrSignupRoute
-  '/fr/start-a-daycare': typeof FrStartADaycareRoute
-  '/fr/status': typeof FrStatusRoute
-  '/fr/support': typeof FrSupportRoute
-  '/fr/team': typeof FrTeamRoute
-  '/fr/terms': typeof FrTermsRoute
-  '/fr/tour-checklist': typeof FrTourChecklistRoute
-  '/fr/trust': typeof FrTrustRoute
-  '/fr/trust-safety': typeof FrTrustSafetyRoute
-  '/fr/unsubscribe': typeof FrUnsubscribeRoute
-  '/fr/vacancy-index': typeof FrVacancyIndexRoute
-  '/fr/verify': typeof FrVerifyRoute
-  '/fr/verify-2fa': typeof FrVerify2faRoute
-  '/fr/waitlist': typeof FrWaitlistRoute
-  '/gov/analytics': typeof GovAnalyticsRoute
-  '/gov/audit': typeof GovAuditRoute
-  '/gov/broadcasts': typeof GovBroadcastsRoute
-  '/gov/centres': typeof GovCentresRoute
-  '/gov/change-requests': typeof GovChangeRequestsRoute
-  '/gov/claim-notices': typeof GovClaimNoticesRoute
-  '/gov/complaint-updates': typeof GovComplaintUpdatesRoute
-  '/gov/complaints': typeof GovComplaintsRoute
-  '/gov/compliance': typeof GovComplianceRoute
-  '/gov/data': typeof GovDataRoute
-  '/gov/data-requests': typeof GovDataRequestsRoute
-  '/gov/demand': typeof GovDemandRoute
-  '/gov/escalations': typeof GovEscalationsRoute
-  '/gov/expiries': typeof GovExpiriesRoute
-  '/gov/exports': typeof GovExportsRoute
-  '/gov/fee-caps': typeof GovFeeCapsRoute
-  '/gov/funding': typeof GovFundingRoute
-  '/gov/incidents': typeof GovIncidentsRoute
-  '/gov/inspection-sync': typeof GovInspectionSyncRoute
-  '/gov/login': typeof GovLoginRoute
-  '/gov/map': typeof GovMapRoute
-  '/gov/notifications': typeof GovNotificationsRoute
-  '/gov/ratios': typeof GovRatiosRoute
-  '/gov/reports': typeof GovReportsRoute
-  '/gov/screening': typeof GovScreeningRoute
-  '/gov/settings': typeof GovSettingsRoute
-  '/gov/subsidy': typeof GovSubsidyRoute
-  '/gov/vacancies': typeof GovVacanciesRoute
-  '/guides/$code': typeof GuidesCodeRoute
-  '/help/articles': typeof HelpArticlesRoute
-  '/inbox/$id': typeof InboxIdRoute
-  '/invite/$token': typeof InviteTokenRoute
-  '/invoices/$id': typeof InvoicesIdRoute
-  '/jobs/post': typeof JobsPostRoute
-  '/listing/$slug': typeof ListingSlugRoute
-  '/milieux-familiaux/$id': typeof MilieuxFamiliauxIdRoute
-  '/offer/$token': typeof OfferTokenRoute
-  '/parent/daily-feed': typeof ParentDailyFeedRoute
-  '/parent/signup': typeof ParentSignupRoute
-  '/parent/spot-offers': typeof ParentSpotOffersRoute
-  '/parent/absence': typeof ParentAbsenceRoute
-  '/parent/child-profile': typeof ParentChildProfileRoute
-  '/parent/complaint-updates': typeof ParentComplaintUpdatesRoute
-  '/parent/data-request': typeof ParentDataRequestRoute
-  '/parent/enrolment-handoff': typeof ParentEnrolmentHandoffRoute
-  '/parent/escalations': typeof ParentEscalationsRoute
-  '/parent/notifications': typeof ParentNotificationsRoute
-  '/parent/subsidy': typeof ParentSubsidyRoute
-  '/parent/withdrawal': typeof ParentWithdrawalRoute
-  '/pay/$bookingId': typeof PayBookingIdRoute
-  '/preview/attendance': typeof PreviewAttendanceRoute
-  '/preview/background-checks': typeof PreviewBackgroundChecksRoute
-  '/preview/engagement': typeof PreviewEngagementRoute
-  '/preview/feature-controls': typeof PreviewFeatureControlsRoute
-  '/preview/notification-preferences': typeof PreviewNotificationPreferencesRoute
-  '/provider/families': typeof ProviderFamiliesRoute
-  '/provider/leads': typeof ProviderLeadsRoute
-  '/provider/subscription': typeof ProviderSubscriptionRoute
-  '/provider/absence': typeof ProviderAbsenceRoute
-  '/provider/change-requests': typeof ProviderChangeRequestsRoute
-  '/provider/child-profile': typeof ProviderChildProfileRoute
-  '/provider/claim-notices': typeof ProviderClaimNoticesRoute
-  '/provider/data-requests': typeof ProviderDataRequestsRoute
-  '/provider/inspection-sync': typeof ProviderInspectionSyncRoute
-  '/provider/subsidy': typeof ProviderSubsidyRoute
-  '/provider/withdrawal': typeof ProviderWithdrawalRoute
-  '/r/$code': typeof RCodeRoute
-  '/sign/$id': typeof SignIdRoute
-  '/spots/$token': typeof SpotsTokenRoute
-  '/support/$caseId': typeof SupportCaseIdRoute
-  '/video/$roomId': typeof VideoRoomIdRoute
-  '/welcome/$code': typeof WelcomeCodeRoute
-  '/fr/': typeof FrIndexRoute
-  '/pay/': typeof PayIndexRoute
-  '/api/admin/contracts': typeof ApiAdminContractsRoute
-  '/api/admin/email-suppressions': typeof ApiAdminEmailSuppressionsRoute
-  '/api/admin/media': typeof ApiAdminMediaRoute
-  '/api/admin/push-dry-run': typeof ApiAdminPushDryRunRoute
-  '/api/admin/sentry-test': typeof ApiAdminSentryTestRoute
-  '/api/admin/stripe-catalog': typeof ApiAdminStripeCatalogRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/background-check-files/$id': typeof ApiBackgroundCheckFilesIdRoute
-  '/api/centre-documents/$id': typeof ApiCentreDocumentsIdRoute
-  '/api/compliance/audit': typeof ApiComplianceAuditRoute
-  '/api/compliance/calendar': typeof ApiComplianceCalendarRoute
-  '/api/compliance/complaints': typeof ApiComplianceComplaintsRoute
-  '/api/compliance/demand': typeof ApiComplianceDemandRoute
-  '/api/compliance/fee-caps': typeof ApiComplianceFeeCapsRoute
-  '/api/compliance/funding': typeof ApiComplianceFundingRoute
-  '/api/compliance/incidents': typeof ApiComplianceIncidentsRoute
-  '/api/compliance/ratios': typeof ApiComplianceRatiosRoute
-  '/api/compliance/screening': typeof ApiComplianceScreeningRoute
-  '/api/docusign/poll': typeof ApiDocusignPollRoute
-  '/api/docusign/webhook': typeof ApiDocusignWebhookRoute
-  '/api/family-documents/$id': typeof ApiFamilyDocumentsIdRoute
-  '/api/gov/export': typeof ApiGovExportRoute
-  '/api/gov/open-data': typeof ApiGovOpenDataRoute
-  '/api/license-docs/$daycareId': typeof ApiLicenseDocsDaycareIdRoute
-  '/api/push/register': typeof ApiPushRegisterRoute
-  '/api/screening-documents/$id': typeof ApiScreeningDocumentsIdRoute
-  '/api/sms/inbound': typeof ApiSmsInboundRoute
-  '/api/sms/status': typeof ApiSmsStatusRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
-  '/api/video/status': typeof ApiVideoStatusRoute
-  '/api/voice/connect': typeof ApiVoiceConnectRoute
-  '/api/voice/incoming': typeof ApiVoiceIncomingRoute
-  '/api/voice/recording': typeof ApiVoiceRecordingRoute
-  '/api/voice/status': typeof ApiVoiceStatusRoute
-  '/api/webhooks/resend': typeof ApiWebhooksResendRoute
-  '/daycare/$city/$age': typeof DaycareCityAgeRoute
-  '/daycare/city/$city': typeof DaycareCityCityRoute
-  '/daycares/$city/$age': typeof DaycaresCityAgeRoute
-  '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
-  '/fr/blog/$slug': typeof FrBlogSlugRoute
-  '/fr/daycare/$slug': typeof FrDaycareSlugRoute
-  '/fr/daycares/$city': typeof FrDaycaresCityRoute
-  '/fr/gov/analytics': typeof FrGovAnalyticsRoute
-  '/fr/gov/audit': typeof FrGovAuditRoute
-  '/fr/gov/broadcasts': typeof FrGovBroadcastsRoute
-  '/fr/gov/centres': typeof FrGovCentresRoute
-  '/fr/gov/change-requests': typeof FrGovChangeRequestsRoute
-  '/fr/gov/claim-notices': typeof FrGovClaimNoticesRoute
-  '/fr/gov/complaint-updates': typeof FrGovComplaintUpdatesRoute
-  '/fr/gov/complaints': typeof FrGovComplaintsRoute
-  '/fr/gov/compliance': typeof FrGovComplianceRoute
-  '/fr/gov/data': typeof FrGovDataRoute
-  '/fr/gov/data-requests': typeof FrGovDataRequestsRoute
-  '/fr/gov/demand': typeof FrGovDemandRoute
-  '/fr/gov/escalations': typeof FrGovEscalationsRoute
-  '/fr/gov/expiries': typeof FrGovExpiriesRoute
-  '/fr/gov/exports': typeof FrGovExportsRoute
-  '/fr/gov/fee-caps': typeof FrGovFeeCapsRoute
-  '/fr/gov/funding': typeof FrGovFundingRoute
-  '/fr/gov/incidents': typeof FrGovIncidentsRoute
-  '/fr/gov/inspection-sync': typeof FrGovInspectionSyncRoute
-  '/fr/gov/login': typeof FrGovLoginRoute
-  '/fr/gov/map': typeof FrGovMapRoute
-  '/fr/gov/notifications': typeof FrGovNotificationsRoute
-  '/fr/gov/ratios': typeof FrGovRatiosRoute
-  '/fr/gov/reports': typeof FrGovReportsRoute
-  '/fr/gov/screening': typeof FrGovScreeningRoute
-  '/fr/gov/settings': typeof FrGovSettingsRoute
-  '/fr/gov/subsidy': typeof FrGovSubsidyRoute
-  '/fr/gov/vacancies': typeof FrGovVacanciesRoute
-  '/fr/guides/$code': typeof FrGuidesCodeRoute
-  '/fr/help/articles': typeof FrHelpArticlesRoute
-  '/fr/inbox/$id': typeof FrInboxIdRoute
-  '/fr/invoices/$id': typeof FrInvoicesIdRoute
-  '/fr/jobs/post': typeof FrJobsPostRoute
-  '/fr/milieux-familiaux/$id': typeof FrMilieuxFamiliauxIdRoute
-  '/fr/parent/daily-feed': typeof FrParentDailyFeedRoute
-  '/fr/parent/absence': typeof FrParentAbsenceRoute
-  '/fr/provider/inspection-sync': typeof FrProviderInspectionSyncRoute
-  '/fr/provider/leads': typeof FrProviderLeadsRoute
-  '/fr/provider/subsidy': typeof FrProviderSubsidyRoute
-  '/fr/r/$code': typeof FrRCodeRoute
-  '/fr/support/$caseId': typeof FrSupportCaseIdRoute
-  '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/pay/bill/$billId': typeof PayBillBillIdRoute
-  '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
-  '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
-  '/api/v1/centre/leads': typeof ApiV1CentreLeadsRouteWithChildren
-  '/fr/daycare/$city/$age': typeof FrDaycareCityAgeRoute
-  '/fr/daycare/city/$city': typeof FrDaycareCityCityRoute
-  '/fr/daycares/$city/$age': typeof FrDaycaresCityAgeRoute
-  '/api/v1/centre/leads/$id': typeof ApiV1CentreLeadsIdRouteWithChildren
-  '/api/v1/centre/leads/$id/notes': typeof ApiV1CentreLeadsIdNotesRoute
+  "/": typeof IndexRoute;
+  "/about": typeof AboutRoute;
+  "/accessibility": typeof AccessibilityRoute;
+  "/account": typeof AccountRoute;
+  "/admin": typeof AdminRouteWithChildren;
+  "/admin-ai": typeof AdminAiRoute;
+  "/admin-automations": typeof AdminAutomationsRoute;
+  "/admin-chat": typeof AdminChatRoute;
+  "/admin-contracts": typeof AdminContractsRoute;
+  "/admin-email-health": typeof AdminEmailHealthRoute;
+  "/admin-ghl-leads": typeof AdminGhlLeadsRoute;
+  "/admin-gov-audit": typeof AdminGovAuditRoute;
+  "/admin-gov-broadcasts": typeof AdminGovBroadcastsRoute;
+  "/admin-gov-complaints": typeof AdminGovComplaintsRoute;
+  "/admin-gov-compliance": typeof AdminGovComplianceRoute;
+  "/admin-gov-demand": typeof AdminGovDemandRoute;
+  "/admin-gov-fee-caps": typeof AdminGovFeeCapsRoute;
+  "/admin-gov-funding": typeof AdminGovFundingRoute;
+  "/admin-gov-incidents": typeof AdminGovIncidentsRoute;
+  "/admin-gov-ratios": typeof AdminGovRatiosRoute;
+  "/admin-gov-screening": typeof AdminGovScreeningRoute;
+  "/admin-listing-suppressions": typeof AdminListingSuppressionsRoute;
+  "/admin-qc-home": typeof AdminQcHomeRoute;
+  "/admin-ranking": typeof AdminRankingRoute;
+  "/admin-spam": typeof AdminSpamRoute;
+  "/admin-support": typeof AdminSupportRoute;
+  "/admin-triage": typeof AdminTriageRoute;
+  "/admin-trust": typeof AdminTrustRoute;
+  "/admin-truth": typeof AdminTruthRoute;
+  "/admin-vacancies": typeof AdminVacanciesRoute;
+  "/app": typeof AppRoute;
+  "/app-admin-unavailable": typeof AppAdminUnavailableRoute;
+  "/app-icon": typeof AppIconRoute;
+  "/background-checks": typeof BackgroundChecksRouteWithChildren;
+  "/badges": typeof BadgesRoute;
+  "/benefits": typeof BenefitsRoute;
+  "/blog": typeof BlogRoute;
+  "/calculator": typeof CalculatorRoute;
+  "/centre-compliance": typeof CentreComplianceRoute;
+  "/centre-fee-caps": typeof CentreFeeCapsRoute;
+  "/centre-funding": typeof CentreFundingRoute;
+  "/centre-incidents": typeof CentreIncidentsRoute;
+  "/centre-ratios": typeof CentreRatiosRoute;
+  "/centre-screening": typeof CentreScreeningRoute;
+  "/childcare-benefits-program": typeof ChildcareBenefitsProgramRoute;
+  "/cities": typeof CitiesRoute;
+  "/claim": typeof ClaimRoute;
+  "/compare": typeof CompareRoute;
+  "/contact": typeof ContactRoute;
+  "/cookies": typeof CookiesRoute;
+  "/dashboard": typeof DashboardRoute;
+  "/daycare-api": typeof DaycareApiRoute;
+  "/daycare-requirements": typeof DaycareRequirementsRoute;
+  "/daycares": typeof DaycaresRoute;
+  "/delete-account": typeof DeleteAccountRoute;
+  "/donate": typeof DonateRoute;
+  "/experiments": typeof ExperimentsRoute;
+  "/explore": typeof ExploreRoute;
+  "/family-complaints": typeof FamilyComplaintsRoute;
+  "/family-incidents": typeof FamilyIncidentsRoute;
+  "/faq": typeof FaqRoute;
+  "/for-daycares": typeof ForDaycaresRoute;
+  "/for-you": typeof ForYouRoute;
+  "/forgot-password": typeof ForgotPasswordRoute;
+  "/fr": typeof FrRouteWithChildren;
+  "/get-app": typeof GetAppRoute;
+  "/gov": typeof GovRoute;
+  "/gov-terms": typeof GovTermsRoute;
+  "/guides": typeof GuidesRouteWithChildren;
+  "/help": typeof HelpRouteWithChildren;
+  "/how-it-works": typeof HowItWorksRoute;
+  "/img": typeof ImgRoute;
+  "/in": typeof InRoute;
+  "/inbox": typeof InboxRouteWithChildren;
+  "/invoices": typeof InvoicesRouteWithChildren;
+  "/jobs": typeof JobsRoute;
+  "/kiosk": typeof KioskRoute;
+  "/login": typeof LoginRoute;
+  "/logout": typeof LogoutRoute;
+  "/meet-the-team": typeof MeetTheTeamRoute;
+  "/menu": typeof MenuRoute;
+  "/milieux-familiaux": typeof MilieuxFamiliauxRoute;
+  "/need-care-fast": typeof NeedCareFastRoute;
+  "/notifications": typeof NotificationsRoute;
+  "/open-spots": typeof OpenSpotsRoute;
+  "/parent": typeof ParentRouteWithChildren;
+  "/pay": typeof PayRouteWithChildren;
+  "/pay-plan": typeof PayPlanRoute;
+  "/plans": typeof PlansRoute;
+  "/pricing": typeof PricingRoute;
+  "/privacy": typeof PrivacyRoute;
+  "/provider": typeof ProviderRouteWithChildren;
+  "/provider-terms": typeof ProviderTermsRoute;
+  "/report": typeof ReportRoute;
+  "/reset-password": typeof ResetPasswordRoute;
+  "/search": typeof SearchRoute;
+  "/security": typeof SecurityRoute;
+  "/signup": typeof SignupRoute;
+  "/staff": typeof StaffRoute;
+  "/start-a-daycare": typeof StartADaycareRoute;
+  "/status": typeof StatusRoute;
+  "/support": typeof SupportRoute;
+  "/team": typeof TeamRoute;
+  "/terms": typeof TermsRoute;
+  "/tour-checklist": typeof TourChecklistRoute;
+  "/trust": typeof TrustRoute;
+  "/trust-safety": typeof TrustSafetyRoute;
+  "/unsubscribe": typeof UnsubscribeRoute;
+  "/use-the-website": typeof UseTheWebsiteRoute;
+  "/vacancy-index": typeof VacancyIndexRoute;
+  "/verify": typeof VerifyRoute;
+  "/verify-2fa": typeof Verify2faRoute;
+  "/waitlist": typeof WaitlistRoute;
+  "/admin/demo": typeof AdminDemoRoute;
+  "/admin/features": typeof AdminFeaturesRoute;
+  "/admin/government": typeof AdminGovernmentRoute;
+  "/admin/outbound": typeof AdminOutboundRoute;
+  "/admin/data-requests": typeof AdminDataRequestsRoute;
+  "/admin/escalations": typeof AdminEscalationsRoute;
+  "/api/account-purge": typeof ApiAccountPurgeRoute;
+  "/api/alexa": typeof ApiAlexaRoute;
+  "/api/automations": typeof ApiAutomationsRoute;
+  "/api/background-check-files": typeof ApiBackgroundCheckFilesRouteWithChildren;
+  "/api/centre-lead-alerts": typeof ApiCentreLeadAlertsRoute;
+  "/api/digest": typeof ApiDigestRoute;
+  "/api/e2e-seed": typeof ApiE2eSeedRoute;
+  "/api/family-documents": typeof ApiFamilyDocumentsRouteWithChildren;
+  "/api/ghl-lead-reconcile": typeof ApiGhlLeadReconcileRoute;
+  "/api/health": typeof ApiHealthRoute;
+  "/api/inngest": typeof ApiInngestRoute;
+  "/api/on-call": typeof ApiOnCallRoute;
+  "/api/open-spots-checkin": typeof ApiOpenSpotsCheckinRoute;
+  "/api/provincial-vacancy": typeof ApiProvincialVacancyRoute;
+  "/api/ranking-market": typeof ApiRankingMarketRoute;
+  "/api/referrals": typeof ApiReferralsRoute;
+  "/api/screening-documents": typeof ApiScreeningDocumentsRouteWithChildren;
+  "/api/search-alerts": typeof ApiSearchAlertsRoute;
+  "/api/seed-catalog": typeof ApiSeedCatalogRoute;
+  "/api/spot-offers": typeof ApiSpotOffersRoute;
+  "/api/staff-resume": typeof ApiStaffResumeRoute;
+  "/api/tour-holds": typeof ApiTourHoldsRoute;
+  "/api/unsubscribe": typeof ApiUnsubscribeRoute;
+  "/background-checks/$code": typeof BackgroundChecksCodeRoute;
+  "/blog/$slug": typeof BlogSlugRoute;
+  "/book/$slug": typeof BookSlugRoute;
+  "/c/$slug": typeof CSlugRoute;
+  "/call/$conversationId": typeof CallConversationIdRoute;
+  "/checkin/$id": typeof CheckinIdRoute;
+  "/daycare/$slug": typeof DaycareSlugRoute;
+  "/daycares/$city": typeof DaycaresCityRoute;
+  "/fr/about": typeof FrAboutRoute;
+  "/fr/account": typeof FrAccountRoute;
+  "/fr/admin": typeof FrAdminRoute;
+  "/fr/app-admin-unavailable": typeof FrAppAdminUnavailableRoute;
+  "/fr/background-checks": typeof FrBackgroundChecksRouteWithChildren;
+  "/fr/badges": typeof FrBadgesRoute;
+  "/fr/benefits": typeof FrBenefitsRoute;
+  "/fr/blog": typeof FrBlogRoute;
+  "/fr/calculator": typeof FrCalculatorRoute;
+  "/fr/childcare-benefits-program": typeof FrChildcareBenefitsProgramRoute;
+  "/fr/cities": typeof FrCitiesRoute;
+  "/fr/claim": typeof FrClaimRoute;
+  "/fr/compare": typeof FrCompareRoute;
+  "/fr/contact": typeof FrContactRoute;
+  "/fr/cookies": typeof FrCookiesRoute;
+  "/fr/dashboard": typeof FrDashboardRoute;
+  "/fr/daycare-api": typeof FrDaycareApiRoute;
+  "/fr/daycare-requirements": typeof FrDaycareRequirementsRoute;
+  "/fr/daycares": typeof FrDaycaresRoute;
+  "/fr/delete-account": typeof FrDeleteAccountRoute;
+  "/fr/donate": typeof FrDonateRoute;
+  "/fr/explore": typeof FrExploreRoute;
+  "/fr/faq": typeof FrFaqRoute;
+  "/fr/for-daycares": typeof FrForDaycaresRoute;
+  "/fr/for-you": typeof FrForYouRoute;
+  "/fr/forgot-password": typeof FrForgotPasswordRoute;
+  "/fr/get-app": typeof FrGetAppRoute;
+  "/fr/gov": typeof FrGovRoute;
+  "/fr/guides": typeof FrGuidesRouteWithChildren;
+  "/fr/help": typeof FrHelpRouteWithChildren;
+  "/fr/how-it-works": typeof FrHowItWorksRoute;
+  "/fr/inbox": typeof FrInboxRouteWithChildren;
+  "/fr/invoices": typeof FrInvoicesRouteWithChildren;
+  "/fr/jobs": typeof FrJobsRoute;
+  "/fr/kiosk": typeof FrKioskRoute;
+  "/fr/login": typeof FrLoginRoute;
+  "/fr/logout": typeof FrLogoutRoute;
+  "/fr/meet-the-team": typeof FrMeetTheTeamRoute;
+  "/fr/menu": typeof FrMenuRoute;
+  "/fr/milieux-familiaux": typeof FrMilieuxFamiliauxRoute;
+  "/fr/need-care-fast": typeof FrNeedCareFastRoute;
+  "/fr/notifications": typeof FrNotificationsRoute;
+  "/fr/open-spots": typeof FrOpenSpotsRoute;
+  "/fr/parent": typeof FrParentRouteWithChildren;
+  "/fr/plans": typeof FrPlansRoute;
+  "/fr/pricing": typeof FrPricingRoute;
+  "/fr/privacy": typeof FrPrivacyRoute;
+  "/fr/provider": typeof FrProviderRoute;
+  "/fr/report": typeof FrReportRoute;
+  "/fr/reset-password": typeof FrResetPasswordRoute;
+  "/fr/search": typeof FrSearchRoute;
+  "/fr/security": typeof FrSecurityRoute;
+  "/fr/signup": typeof FrSignupRoute;
+  "/fr/start-a-daycare": typeof FrStartADaycareRoute;
+  "/fr/status": typeof FrStatusRoute;
+  "/fr/support": typeof FrSupportRoute;
+  "/fr/team": typeof FrTeamRoute;
+  "/fr/terms": typeof FrTermsRoute;
+  "/fr/tour-checklist": typeof FrTourChecklistRoute;
+  "/fr/trust": typeof FrTrustRoute;
+  "/fr/trust-safety": typeof FrTrustSafetyRoute;
+  "/fr/unsubscribe": typeof FrUnsubscribeRoute;
+  "/fr/vacancy-index": typeof FrVacancyIndexRoute;
+  "/fr/verify": typeof FrVerifyRoute;
+  "/fr/verify-2fa": typeof FrVerify2faRoute;
+  "/fr/waitlist": typeof FrWaitlistRoute;
+  "/gov/analytics": typeof GovAnalyticsRoute;
+  "/gov/audit": typeof GovAuditRoute;
+  "/gov/broadcasts": typeof GovBroadcastsRoute;
+  "/gov/centres": typeof GovCentresRoute;
+  "/gov/change-requests": typeof GovChangeRequestsRoute;
+  "/gov/claim-notices": typeof GovClaimNoticesRoute;
+  "/gov/complaint-updates": typeof GovComplaintUpdatesRoute;
+  "/gov/complaints": typeof GovComplaintsRoute;
+  "/gov/compliance": typeof GovComplianceRoute;
+  "/gov/data": typeof GovDataRoute;
+  "/gov/data-requests": typeof GovDataRequestsRoute;
+  "/gov/demand": typeof GovDemandRoute;
+  "/gov/escalations": typeof GovEscalationsRoute;
+  "/gov/expiries": typeof GovExpiriesRoute;
+  "/gov/exports": typeof GovExportsRoute;
+  "/gov/fee-caps": typeof GovFeeCapsRoute;
+  "/gov/funding": typeof GovFundingRoute;
+  "/gov/incidents": typeof GovIncidentsRoute;
+  "/gov/inspection-sync": typeof GovInspectionSyncRoute;
+  "/gov/login": typeof GovLoginRoute;
+  "/gov/map": typeof GovMapRoute;
+  "/gov/notifications": typeof GovNotificationsRoute;
+  "/gov/ratios": typeof GovRatiosRoute;
+  "/gov/reports": typeof GovReportsRoute;
+  "/gov/screening": typeof GovScreeningRoute;
+  "/gov/settings": typeof GovSettingsRoute;
+  "/gov/subsidy": typeof GovSubsidyRoute;
+  "/gov/vacancies": typeof GovVacanciesRoute;
+  "/guides/$code": typeof GuidesCodeRoute;
+  "/help/articles": typeof HelpArticlesRoute;
+  "/in/tours": typeof InToursRoute;
+  "/inbox/$id": typeof InboxIdRoute;
+  "/invite/$token": typeof InviteTokenRoute;
+  "/invoices/$id": typeof InvoicesIdRoute;
+  "/jobs/post": typeof JobsPostRoute;
+  "/listing/$slug": typeof ListingSlugRoute;
+  "/milieux-familiaux/$id": typeof MilieuxFamiliauxIdRoute;
+  "/offer/$token": typeof OfferTokenRoute;
+  "/parent/daily-feed": typeof ParentDailyFeedRoute;
+  "/parent/signup": typeof ParentSignupRoute;
+  "/parent/spot-offers": typeof ParentSpotOffersRoute;
+  "/parent/absence": typeof ParentAbsenceRoute;
+  "/parent/child-profile": typeof ParentChildProfileRoute;
+  "/parent/complaint-updates": typeof ParentComplaintUpdatesRoute;
+  "/parent/data-request": typeof ParentDataRequestRoute;
+  "/parent/enrolment-handoff": typeof ParentEnrolmentHandoffRoute;
+  "/parent/escalations": typeof ParentEscalationsRoute;
+  "/parent/notifications": typeof ParentNotificationsRoute;
+  "/parent/subsidy": typeof ParentSubsidyRoute;
+  "/parent/withdrawal": typeof ParentWithdrawalRoute;
+  "/pay/$bookingId": typeof PayBookingIdRoute;
+  "/preview/attendance": typeof PreviewAttendanceRoute;
+  "/preview/background-checks": typeof PreviewBackgroundChecksRoute;
+  "/preview/engagement": typeof PreviewEngagementRoute;
+  "/preview/feature-controls": typeof PreviewFeatureControlsRoute;
+  "/preview/notification-preferences": typeof PreviewNotificationPreferencesRoute;
+  "/provider/families": typeof ProviderFamiliesRoute;
+  "/provider/leads": typeof ProviderLeadsRoute;
+  "/provider/subscription": typeof ProviderSubscriptionRoute;
+  "/provider/absence": typeof ProviderAbsenceRoute;
+  "/provider/change-requests": typeof ProviderChangeRequestsRoute;
+  "/provider/child-profile": typeof ProviderChildProfileRoute;
+  "/provider/claim-notices": typeof ProviderClaimNoticesRoute;
+  "/provider/data-requests": typeof ProviderDataRequestsRoute;
+  "/provider/inspection-sync": typeof ProviderInspectionSyncRoute;
+  "/provider/subsidy": typeof ProviderSubsidyRoute;
+  "/provider/withdrawal": typeof ProviderWithdrawalRoute;
+  "/r/$code": typeof RCodeRoute;
+  "/sign/$id": typeof SignIdRoute;
+  "/spots/$token": typeof SpotsTokenRoute;
+  "/support/$caseId": typeof SupportCaseIdRoute;
+  "/video/$roomId": typeof VideoRoomIdRoute;
+  "/welcome/$code": typeof WelcomeCodeRoute;
+  "/fr/": typeof FrIndexRoute;
+  "/pay/": typeof PayIndexRoute;
+  "/api/admin/contracts": typeof ApiAdminContractsRoute;
+  "/api/admin/email-suppressions": typeof ApiAdminEmailSuppressionsRoute;
+  "/api/admin/media": typeof ApiAdminMediaRoute;
+  "/api/admin/push-dry-run": typeof ApiAdminPushDryRunRoute;
+  "/api/admin/sentry-test": typeof ApiAdminSentryTestRoute;
+  "/api/admin/stripe-catalog": typeof ApiAdminStripeCatalogRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/background-check-files/$id": typeof ApiBackgroundCheckFilesIdRoute;
+  "/api/centre-documents/$id": typeof ApiCentreDocumentsIdRoute;
+  "/api/compliance/audit": typeof ApiComplianceAuditRoute;
+  "/api/compliance/calendar": typeof ApiComplianceCalendarRoute;
+  "/api/compliance/complaints": typeof ApiComplianceComplaintsRoute;
+  "/api/compliance/demand": typeof ApiComplianceDemandRoute;
+  "/api/compliance/fee-caps": typeof ApiComplianceFeeCapsRoute;
+  "/api/compliance/funding": typeof ApiComplianceFundingRoute;
+  "/api/compliance/incidents": typeof ApiComplianceIncidentsRoute;
+  "/api/compliance/ratios": typeof ApiComplianceRatiosRoute;
+  "/api/compliance/screening": typeof ApiComplianceScreeningRoute;
+  "/api/docusign/poll": typeof ApiDocusignPollRoute;
+  "/api/docusign/webhook": typeof ApiDocusignWebhookRoute;
+  "/api/family-documents/$id": typeof ApiFamilyDocumentsIdRoute;
+  "/api/gov/export": typeof ApiGovExportRoute;
+  "/api/gov/open-data": typeof ApiGovOpenDataRoute;
+  "/api/license-docs/$daycareId": typeof ApiLicenseDocsDaycareIdRoute;
+  "/api/push/register": typeof ApiPushRegisterRoute;
+  "/api/screening-documents/$id": typeof ApiScreeningDocumentsIdRoute;
+  "/api/sms/inbound": typeof ApiSmsInboundRoute;
+  "/api/sms/status": typeof ApiSmsStatusRoute;
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute;
+  "/api/video/status": typeof ApiVideoStatusRoute;
+  "/api/voice/connect": typeof ApiVoiceConnectRoute;
+  "/api/voice/incoming": typeof ApiVoiceIncomingRoute;
+  "/api/voice/recording": typeof ApiVoiceRecordingRoute;
+  "/api/voice/status": typeof ApiVoiceStatusRoute;
+  "/api/webhooks/resend": typeof ApiWebhooksResendRoute;
+  "/daycare/$city/$age": typeof DaycareCityAgeRoute;
+  "/daycare/city/$city": typeof DaycareCityCityRoute;
+  "/daycares/$city/$age": typeof DaycaresCityAgeRoute;
+  "/fr/background-checks/$code": typeof FrBackgroundChecksCodeRoute;
+  "/fr/blog/$slug": typeof FrBlogSlugRoute;
+  "/fr/daycare/$slug": typeof FrDaycareSlugRoute;
+  "/fr/daycares/$city": typeof FrDaycaresCityRoute;
+  "/fr/gov/analytics": typeof FrGovAnalyticsRoute;
+  "/fr/gov/audit": typeof FrGovAuditRoute;
+  "/fr/gov/broadcasts": typeof FrGovBroadcastsRoute;
+  "/fr/gov/centres": typeof FrGovCentresRoute;
+  "/fr/gov/change-requests": typeof FrGovChangeRequestsRoute;
+  "/fr/gov/claim-notices": typeof FrGovClaimNoticesRoute;
+  "/fr/gov/complaint-updates": typeof FrGovComplaintUpdatesRoute;
+  "/fr/gov/complaints": typeof FrGovComplaintsRoute;
+  "/fr/gov/compliance": typeof FrGovComplianceRoute;
+  "/fr/gov/data": typeof FrGovDataRoute;
+  "/fr/gov/data-requests": typeof FrGovDataRequestsRoute;
+  "/fr/gov/demand": typeof FrGovDemandRoute;
+  "/fr/gov/escalations": typeof FrGovEscalationsRoute;
+  "/fr/gov/expiries": typeof FrGovExpiriesRoute;
+  "/fr/gov/exports": typeof FrGovExportsRoute;
+  "/fr/gov/fee-caps": typeof FrGovFeeCapsRoute;
+  "/fr/gov/funding": typeof FrGovFundingRoute;
+  "/fr/gov/incidents": typeof FrGovIncidentsRoute;
+  "/fr/gov/inspection-sync": typeof FrGovInspectionSyncRoute;
+  "/fr/gov/login": typeof FrGovLoginRoute;
+  "/fr/gov/map": typeof FrGovMapRoute;
+  "/fr/gov/notifications": typeof FrGovNotificationsRoute;
+  "/fr/gov/ratios": typeof FrGovRatiosRoute;
+  "/fr/gov/reports": typeof FrGovReportsRoute;
+  "/fr/gov/screening": typeof FrGovScreeningRoute;
+  "/fr/gov/settings": typeof FrGovSettingsRoute;
+  "/fr/gov/subsidy": typeof FrGovSubsidyRoute;
+  "/fr/gov/vacancies": typeof FrGovVacanciesRoute;
+  "/fr/guides/$code": typeof FrGuidesCodeRoute;
+  "/fr/help/articles": typeof FrHelpArticlesRoute;
+  "/fr/inbox/$id": typeof FrInboxIdRoute;
+  "/fr/invoices/$id": typeof FrInvoicesIdRoute;
+  "/fr/jobs/post": typeof FrJobsPostRoute;
+  "/fr/milieux-familiaux/$id": typeof FrMilieuxFamiliauxIdRoute;
+  "/fr/parent/daily-feed": typeof FrParentDailyFeedRoute;
+  "/fr/parent/absence": typeof FrParentAbsenceRoute;
+  "/fr/provider/inspection-sync": typeof FrProviderInspectionSyncRoute;
+  "/fr/provider/leads": typeof FrProviderLeadsRoute;
+  "/fr/provider/subsidy": typeof FrProviderSubsidyRoute;
+  "/fr/r/$code": typeof FrRCodeRoute;
+  "/fr/support/$caseId": typeof FrSupportCaseIdRoute;
+  "/fr/welcome/$code": typeof FrWelcomeCodeRoute;
+  "/in/centres/$centreId": typeof InCentresCentreIdRoute;
+  "/pay/bill/$billId": typeof PayBillBillIdRoute;
+  "/api/contracts/$id/pdf": typeof ApiContractsIdPdfRoute;
+  "/api/invoices/$id/pdf": typeof ApiInvoicesIdPdfRoute;
+  "/api/v1/centre/leads": typeof ApiV1CentreLeadsRouteWithChildren;
+  "/fr/daycare/$city/$age": typeof FrDaycareCityAgeRoute;
+  "/fr/daycare/city/$city": typeof FrDaycareCityCityRoute;
+  "/fr/daycares/$city/$age": typeof FrDaycaresCityAgeRoute;
+  "/api/v1/centre/leads/$id": typeof ApiV1CentreLeadsIdRouteWithChildren;
+  "/api/v1/centre/leads/$id/notes": typeof ApiV1CentreLeadsIdNotesRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/badges': typeof BadgesRoute
-  '/in': typeof InRoute
-  '/accessibility': typeof AccessibilityRoute
-  '/account': typeof AccountRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/admin-ai': typeof AdminAiRoute
-  '/admin-automations': typeof AdminAutomationsRoute
-  '/admin-chat': typeof AdminChatRoute
-  '/admin-contracts': typeof AdminContractsRoute
-  '/admin-email-health': typeof AdminEmailHealthRoute
-  '/admin-ghl-leads': typeof AdminGhlLeadsRoute
-  '/admin-gov-audit': typeof AdminGovAuditRoute
-  '/admin-gov-broadcasts': typeof AdminGovBroadcastsRoute
-  '/admin-gov-complaints': typeof AdminGovComplaintsRoute
-  '/admin-gov-compliance': typeof AdminGovComplianceRoute
-  '/admin-gov-demand': typeof AdminGovDemandRoute
-  '/admin-gov-fee-caps': typeof AdminGovFeeCapsRoute
-  '/admin-gov-funding': typeof AdminGovFundingRoute
-  '/admin-gov-incidents': typeof AdminGovIncidentsRoute
-  '/admin-gov-ratios': typeof AdminGovRatiosRoute
-  '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-qc-home': typeof AdminQcHomeRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
-  '/admin-ranking': typeof AdminRankingRoute
-  '/admin-spam': typeof AdminSpamRoute
-  '/admin-support': typeof AdminSupportRoute
-  '/admin-triage': typeof AdminTriageRoute
-  '/admin-trust': typeof AdminTrustRoute
-  '/admin-truth': typeof AdminTruthRoute
-  '/admin-vacancies': typeof AdminVacanciesRoute
-  '/app': typeof AppRoute
-  '/app-admin-unavailable': typeof AppAdminUnavailableRoute
-  '/app-icon': typeof AppIconRoute
-  '/background-checks': typeof BackgroundChecksRouteWithChildren
-  '/benefits': typeof BenefitsRoute
-  '/blog': typeof BlogRoute
-  '/calculator': typeof CalculatorRoute
-  '/centre-compliance': typeof CentreComplianceRoute
-  '/centre-fee-caps': typeof CentreFeeCapsRoute
-  '/centre-funding': typeof CentreFundingRoute
-  '/centre-incidents': typeof CentreIncidentsRoute
-  '/centre-ratios': typeof CentreRatiosRoute
-  '/centre-screening': typeof CentreScreeningRoute
-  '/childcare-benefits-program': typeof ChildcareBenefitsProgramRoute
-  '/cities': typeof CitiesRoute
-  '/claim': typeof ClaimRoute
-  '/compare': typeof CompareRoute
-  '/contact': typeof ContactRoute
-  '/cookies': typeof CookiesRoute
-  '/dashboard': typeof DashboardRoute
-  '/daycare-api': typeof DaycareApiRoute
-  '/daycare-requirements': typeof DaycareRequirementsRoute
-  '/daycares': typeof DaycaresRoute
-  '/delete-account': typeof DeleteAccountRoute
-  '/donate': typeof DonateRoute
-  '/experiments': typeof ExperimentsRoute
-  '/explore': typeof ExploreRoute
-  '/family-complaints': typeof FamilyComplaintsRoute
-  '/family-incidents': typeof FamilyIncidentsRoute
-  '/faq': typeof FaqRoute
-  '/for-daycares': typeof ForDaycaresRoute
-  '/for-you': typeof ForYouRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/get-app': typeof GetAppRoute
-  '/gov': typeof GovRoute
-  '/gov-terms': typeof GovTermsRoute
-  '/guides': typeof GuidesRouteWithChildren
-  '/help': typeof HelpRouteWithChildren
-  '/how-it-works': typeof HowItWorksRoute
-  '/img': typeof ImgRoute
-  '/inbox': typeof InboxRouteWithChildren
-  '/invoices': typeof InvoicesRouteWithChildren
-  '/jobs': typeof JobsRoute
-  '/kiosk': typeof KioskRoute
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/meet-the-team': typeof MeetTheTeamRoute
-  '/menu': typeof MenuRoute
-  '/milieux-familiaux': typeof MilieuxFamiliauxRoute
-  '/need-care-fast': typeof NeedCareFastRoute
-  '/notifications': typeof NotificationsRoute
-  '/open-spots': typeof OpenSpotsRoute
-  '/parent': typeof ParentRouteWithChildren
-  '/pay-plan': typeof PayPlanRoute
-  '/plans': typeof PlansRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/provider': typeof ProviderRouteWithChildren
-  '/provider-terms': typeof ProviderTermsRoute
-  '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/signup': typeof SignupRoute
-  '/start-a-daycare': typeof StartADaycareRoute
-  '/status': typeof StatusRoute
-  '/support': typeof SupportRoute
-  '/team': typeof TeamRoute
-  '/terms': typeof TermsRoute
-  '/tour-checklist': typeof TourChecklistRoute
-  '/trust': typeof TrustRoute
-  '/trust-safety': typeof TrustSafetyRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/use-the-website': typeof UseTheWebsiteRoute
-  '/vacancy-index': typeof VacancyIndexRoute
-  '/verify': typeof VerifyRoute
-  '/staff': typeof StaffRoute
-  '/verify-2fa': typeof Verify2faRoute
-  '/waitlist': typeof WaitlistRoute
-  '/admin/features': typeof AdminFeaturesRoute
-  '/admin/government': typeof AdminGovernmentRoute
-  '/admin/outbound': typeof AdminOutboundRoute
-  '/admin/demo': typeof AdminDemoRoute
-  '/admin/data-requests': typeof AdminDataRequestsRoute
-  '/admin/escalations': typeof AdminEscalationsRoute
-  '/api/account-purge': typeof ApiAccountPurgeRoute
-  '/api/alexa': typeof ApiAlexaRoute
-  '/api/automations': typeof ApiAutomationsRoute
-  '/api/background-check-files': typeof ApiBackgroundCheckFilesRouteWithChildren
-  '/api/centre-lead-alerts': typeof ApiCentreLeadAlertsRoute
-  '/api/digest': typeof ApiDigestRoute
-  '/api/e2e-seed': typeof ApiE2eSeedRoute
-  '/api/family-documents': typeof ApiFamilyDocumentsRouteWithChildren
-  '/api/ghl-lead-reconcile': typeof ApiGhlLeadReconcileRoute
-  '/api/health': typeof ApiHealthRoute
-  '/api/inngest': typeof ApiInngestRoute
-  '/api/on-call': typeof ApiOnCallRoute
-  '/api/open-spots-checkin': typeof ApiOpenSpotsCheckinRoute
-  '/api/provincial-vacancy': typeof ApiProvincialVacancyRoute
-  '/api/ranking-market': typeof ApiRankingMarketRoute
-  '/api/referrals': typeof ApiReferralsRoute
-  '/api/screening-documents': typeof ApiScreeningDocumentsRouteWithChildren
-  '/api/search-alerts': typeof ApiSearchAlertsRoute
-  '/api/seed-catalog': typeof ApiSeedCatalogRoute
-  '/api/spot-offers': typeof ApiSpotOffersRoute
-  '/api/staff-resume': typeof ApiStaffResumeRoute
-  '/api/tour-holds': typeof ApiTourHoldsRoute
-  '/api/unsubscribe': typeof ApiUnsubscribeRoute
-  '/background-checks/$code': typeof BackgroundChecksCodeRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/in/tours': typeof InToursRoute
-  '/in/centres/$centreId': typeof InCentresCentreIdRoute
-  '/book/$slug': typeof BookSlugRoute
-  '/c/$slug': typeof CSlugRoute
-  '/call/$conversationId': typeof CallConversationIdRoute
-  '/checkin/$id': typeof CheckinIdRoute
-  '/daycare/$slug': typeof DaycareSlugRoute
-  '/daycares/$city': typeof DaycaresCityRoute
-  '/fr/about': typeof FrAboutRoute
-  '/fr/badges': typeof FrBadgesRoute
-  '/fr/account': typeof FrAccountRoute
-  '/fr/admin': typeof FrAdminRoute
-  '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
-  '/fr/background-checks': typeof FrBackgroundChecksRouteWithChildren
-  '/fr/benefits': typeof FrBenefitsRoute
-  '/fr/blog': typeof FrBlogRoute
-  '/fr/calculator': typeof FrCalculatorRoute
-  '/fr/childcare-benefits-program': typeof FrChildcareBenefitsProgramRoute
-  '/fr/cities': typeof FrCitiesRoute
-  '/fr/claim': typeof FrClaimRoute
-  '/fr/compare': typeof FrCompareRoute
-  '/fr/contact': typeof FrContactRoute
-  '/fr/cookies': typeof FrCookiesRoute
-  '/fr/dashboard': typeof FrDashboardRoute
-  '/fr/daycare-api': typeof FrDaycareApiRoute
-  '/fr/daycare-requirements': typeof FrDaycareRequirementsRoute
-  '/fr/daycares': typeof FrDaycaresRoute
-  '/fr/delete-account': typeof FrDeleteAccountRoute
-  '/fr/donate': typeof FrDonateRoute
-  '/fr/explore': typeof FrExploreRoute
-  '/fr/faq': typeof FrFaqRoute
-  '/fr/for-daycares': typeof FrForDaycaresRoute
-  '/fr/for-you': typeof FrForYouRoute
-  '/fr/forgot-password': typeof FrForgotPasswordRoute
-  '/fr/get-app': typeof FrGetAppRoute
-  '/fr/gov': typeof FrGovRoute
-  '/fr/guides': typeof FrGuidesRouteWithChildren
-  '/fr/help': typeof FrHelpRouteWithChildren
-  '/fr/how-it-works': typeof FrHowItWorksRoute
-  '/fr/inbox': typeof FrInboxRouteWithChildren
-  '/fr/invoices': typeof FrInvoicesRouteWithChildren
-  '/fr/jobs': typeof FrJobsRoute
-  '/fr/kiosk': typeof FrKioskRoute
-  '/fr/login': typeof FrLoginRoute
-  '/fr/logout': typeof FrLogoutRoute
-  '/fr/meet-the-team': typeof FrMeetTheTeamRoute
-  '/fr/menu': typeof FrMenuRoute
-  '/fr/milieux-familiaux': typeof FrMilieuxFamiliauxRoute
-  '/fr/need-care-fast': typeof FrNeedCareFastRoute
-  '/fr/notifications': typeof FrNotificationsRoute
-  '/fr/open-spots': typeof FrOpenSpotsRoute
-  '/fr/parent': typeof FrParentRouteWithChildren
-  '/fr/plans': typeof FrPlansRoute
-  '/fr/pricing': typeof FrPricingRoute
-  '/fr/privacy': typeof FrPrivacyRoute
-  '/fr/provider': typeof FrProviderRoute
-  '/fr/report': typeof FrReportRoute
-  '/fr/reset-password': typeof FrResetPasswordRoute
-  '/fr/search': typeof FrSearchRoute
-  '/fr/security': typeof FrSecurityRoute
-  '/fr/signup': typeof FrSignupRoute
-  '/fr/start-a-daycare': typeof FrStartADaycareRoute
-  '/fr/status': typeof FrStatusRoute
-  '/fr/support': typeof FrSupportRoute
-  '/fr/team': typeof FrTeamRoute
-  '/fr/terms': typeof FrTermsRoute
-  '/fr/tour-checklist': typeof FrTourChecklistRoute
-  '/fr/trust': typeof FrTrustRoute
-  '/fr/trust-safety': typeof FrTrustSafetyRoute
-  '/fr/unsubscribe': typeof FrUnsubscribeRoute
-  '/fr/vacancy-index': typeof FrVacancyIndexRoute
-  '/fr/verify': typeof FrVerifyRoute
-  '/fr/verify-2fa': typeof FrVerify2faRoute
-  '/fr/waitlist': typeof FrWaitlistRoute
-  '/gov/analytics': typeof GovAnalyticsRoute
-  '/gov/audit': typeof GovAuditRoute
-  '/gov/broadcasts': typeof GovBroadcastsRoute
-  '/gov/centres': typeof GovCentresRoute
-  '/gov/change-requests': typeof GovChangeRequestsRoute
-  '/gov/claim-notices': typeof GovClaimNoticesRoute
-  '/gov/complaint-updates': typeof GovComplaintUpdatesRoute
-  '/gov/complaints': typeof GovComplaintsRoute
-  '/gov/compliance': typeof GovComplianceRoute
-  '/gov/data': typeof GovDataRoute
-  '/gov/data-requests': typeof GovDataRequestsRoute
-  '/gov/demand': typeof GovDemandRoute
-  '/gov/escalations': typeof GovEscalationsRoute
-  '/gov/expiries': typeof GovExpiriesRoute
-  '/gov/exports': typeof GovExportsRoute
-  '/gov/fee-caps': typeof GovFeeCapsRoute
-  '/gov/funding': typeof GovFundingRoute
-  '/gov/incidents': typeof GovIncidentsRoute
-  '/gov/inspection-sync': typeof GovInspectionSyncRoute
-  '/gov/login': typeof GovLoginRoute
-  '/gov/map': typeof GovMapRoute
-  '/gov/notifications': typeof GovNotificationsRoute
-  '/gov/ratios': typeof GovRatiosRoute
-  '/gov/reports': typeof GovReportsRoute
-  '/gov/screening': typeof GovScreeningRoute
-  '/gov/settings': typeof GovSettingsRoute
-  '/gov/subsidy': typeof GovSubsidyRoute
-  '/gov/vacancies': typeof GovVacanciesRoute
-  '/guides/$code': typeof GuidesCodeRoute
-  '/help/articles': typeof HelpArticlesRoute
-  '/inbox/$id': typeof InboxIdRoute
-  '/invite/$token': typeof InviteTokenRoute
-  '/invoices/$id': typeof InvoicesIdRoute
-  '/jobs/post': typeof JobsPostRoute
-  '/listing/$slug': typeof ListingSlugRoute
-  '/milieux-familiaux/$id': typeof MilieuxFamiliauxIdRoute
-  '/offer/$token': typeof OfferTokenRoute
-  '/parent/daily-feed': typeof ParentDailyFeedRoute
-  '/parent/signup': typeof ParentSignupRoute
-  '/parent/spot-offers': typeof ParentSpotOffersRoute
-  '/parent/absence': typeof ParentAbsenceRoute
-  '/parent/child-profile': typeof ParentChildProfileRoute
-  '/parent/complaint-updates': typeof ParentComplaintUpdatesRoute
-  '/parent/data-request': typeof ParentDataRequestRoute
-  '/parent/enrolment-handoff': typeof ParentEnrolmentHandoffRoute
-  '/parent/escalations': typeof ParentEscalationsRoute
-  '/parent/notifications': typeof ParentNotificationsRoute
-  '/parent/subsidy': typeof ParentSubsidyRoute
-  '/parent/withdrawal': typeof ParentWithdrawalRoute
-  '/pay/$bookingId': typeof PayBookingIdRoute
-  '/preview/attendance': typeof PreviewAttendanceRoute
-  '/preview/background-checks': typeof PreviewBackgroundChecksRoute
-  '/preview/engagement': typeof PreviewEngagementRoute
-  '/preview/feature-controls': typeof PreviewFeatureControlsRoute
-  '/preview/notification-preferences': typeof PreviewNotificationPreferencesRoute
-  '/provider/families': typeof ProviderFamiliesRoute
-  '/provider/leads': typeof ProviderLeadsRoute
-  '/provider/subscription': typeof ProviderSubscriptionRoute
-  '/provider/absence': typeof ProviderAbsenceRoute
-  '/provider/change-requests': typeof ProviderChangeRequestsRoute
-  '/provider/child-profile': typeof ProviderChildProfileRoute
-  '/provider/claim-notices': typeof ProviderClaimNoticesRoute
-  '/provider/data-requests': typeof ProviderDataRequestsRoute
-  '/provider/inspection-sync': typeof ProviderInspectionSyncRoute
-  '/provider/subsidy': typeof ProviderSubsidyRoute
-  '/provider/withdrawal': typeof ProviderWithdrawalRoute
-  '/r/$code': typeof RCodeRoute
-  '/sign/$id': typeof SignIdRoute
-  '/spots/$token': typeof SpotsTokenRoute
-  '/support/$caseId': typeof SupportCaseIdRoute
-  '/video/$roomId': typeof VideoRoomIdRoute
-  '/welcome/$code': typeof WelcomeCodeRoute
-  '/fr': typeof FrIndexRoute
-  '/pay': typeof PayIndexRoute
-  '/api/admin/contracts': typeof ApiAdminContractsRoute
-  '/api/admin/email-suppressions': typeof ApiAdminEmailSuppressionsRoute
-  '/api/admin/media': typeof ApiAdminMediaRoute
-  '/api/admin/push-dry-run': typeof ApiAdminPushDryRunRoute
-  '/api/admin/sentry-test': typeof ApiAdminSentryTestRoute
-  '/api/admin/stripe-catalog': typeof ApiAdminStripeCatalogRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/background-check-files/$id': typeof ApiBackgroundCheckFilesIdRoute
-  '/api/centre-documents/$id': typeof ApiCentreDocumentsIdRoute
-  '/api/compliance/audit': typeof ApiComplianceAuditRoute
-  '/api/compliance/calendar': typeof ApiComplianceCalendarRoute
-  '/api/compliance/complaints': typeof ApiComplianceComplaintsRoute
-  '/api/compliance/demand': typeof ApiComplianceDemandRoute
-  '/api/compliance/fee-caps': typeof ApiComplianceFeeCapsRoute
-  '/api/compliance/funding': typeof ApiComplianceFundingRoute
-  '/api/compliance/incidents': typeof ApiComplianceIncidentsRoute
-  '/api/compliance/ratios': typeof ApiComplianceRatiosRoute
-  '/api/compliance/screening': typeof ApiComplianceScreeningRoute
-  '/api/docusign/poll': typeof ApiDocusignPollRoute
-  '/api/docusign/webhook': typeof ApiDocusignWebhookRoute
-  '/api/family-documents/$id': typeof ApiFamilyDocumentsIdRoute
-  '/api/gov/export': typeof ApiGovExportRoute
-  '/api/gov/open-data': typeof ApiGovOpenDataRoute
-  '/api/license-docs/$daycareId': typeof ApiLicenseDocsDaycareIdRoute
-  '/api/push/register': typeof ApiPushRegisterRoute
-  '/api/screening-documents/$id': typeof ApiScreeningDocumentsIdRoute
-  '/api/sms/inbound': typeof ApiSmsInboundRoute
-  '/api/sms/status': typeof ApiSmsStatusRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
-  '/api/video/status': typeof ApiVideoStatusRoute
-  '/api/voice/connect': typeof ApiVoiceConnectRoute
-  '/api/voice/incoming': typeof ApiVoiceIncomingRoute
-  '/api/voice/recording': typeof ApiVoiceRecordingRoute
-  '/api/voice/status': typeof ApiVoiceStatusRoute
-  '/api/webhooks/resend': typeof ApiWebhooksResendRoute
-  '/daycare/$city/$age': typeof DaycareCityAgeRoute
-  '/daycare/city/$city': typeof DaycareCityCityRoute
-  '/daycares/$city/$age': typeof DaycaresCityAgeRoute
-  '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
-  '/fr/blog/$slug': typeof FrBlogSlugRoute
-  '/fr/daycare/$slug': typeof FrDaycareSlugRoute
-  '/fr/daycares/$city': typeof FrDaycaresCityRoute
-  '/fr/gov/analytics': typeof FrGovAnalyticsRoute
-  '/fr/gov/audit': typeof FrGovAuditRoute
-  '/fr/gov/broadcasts': typeof FrGovBroadcastsRoute
-  '/fr/gov/centres': typeof FrGovCentresRoute
-  '/fr/gov/change-requests': typeof FrGovChangeRequestsRoute
-  '/fr/gov/claim-notices': typeof FrGovClaimNoticesRoute
-  '/fr/gov/complaint-updates': typeof FrGovComplaintUpdatesRoute
-  '/fr/gov/complaints': typeof FrGovComplaintsRoute
-  '/fr/gov/compliance': typeof FrGovComplianceRoute
-  '/fr/gov/data': typeof FrGovDataRoute
-  '/fr/gov/data-requests': typeof FrGovDataRequestsRoute
-  '/fr/gov/demand': typeof FrGovDemandRoute
-  '/fr/gov/escalations': typeof FrGovEscalationsRoute
-  '/fr/gov/expiries': typeof FrGovExpiriesRoute
-  '/fr/gov/exports': typeof FrGovExportsRoute
-  '/fr/gov/fee-caps': typeof FrGovFeeCapsRoute
-  '/fr/gov/funding': typeof FrGovFundingRoute
-  '/fr/gov/incidents': typeof FrGovIncidentsRoute
-  '/fr/gov/inspection-sync': typeof FrGovInspectionSyncRoute
-  '/fr/gov/login': typeof FrGovLoginRoute
-  '/fr/gov/map': typeof FrGovMapRoute
-  '/fr/gov/notifications': typeof FrGovNotificationsRoute
-  '/fr/gov/ratios': typeof FrGovRatiosRoute
-  '/fr/gov/reports': typeof FrGovReportsRoute
-  '/fr/gov/screening': typeof FrGovScreeningRoute
-  '/fr/gov/settings': typeof FrGovSettingsRoute
-  '/fr/gov/subsidy': typeof FrGovSubsidyRoute
-  '/fr/gov/vacancies': typeof FrGovVacanciesRoute
-  '/fr/guides/$code': typeof FrGuidesCodeRoute
-  '/fr/help/articles': typeof FrHelpArticlesRoute
-  '/fr/inbox/$id': typeof FrInboxIdRoute
-  '/fr/invoices/$id': typeof FrInvoicesIdRoute
-  '/fr/jobs/post': typeof FrJobsPostRoute
-  '/fr/milieux-familiaux/$id': typeof FrMilieuxFamiliauxIdRoute
-  '/fr/parent/daily-feed': typeof FrParentDailyFeedRoute
-  '/fr/parent/absence': typeof FrParentAbsenceRoute
-  '/fr/provider/inspection-sync': typeof FrProviderInspectionSyncRoute
-  '/fr/provider/leads': typeof FrProviderLeadsRoute
-  '/fr/provider/subsidy': typeof FrProviderSubsidyRoute
-  '/fr/r/$code': typeof FrRCodeRoute
-  '/fr/support/$caseId': typeof FrSupportCaseIdRoute
-  '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/pay/bill/$billId': typeof PayBillBillIdRoute
-  '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
-  '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
-  '/api/v1/centre/leads': typeof ApiV1CentreLeadsRouteWithChildren
-  '/fr/daycare/$city/$age': typeof FrDaycareCityAgeRoute
-  '/fr/daycare/city/$city': typeof FrDaycareCityCityRoute
-  '/fr/daycares/$city/$age': typeof FrDaycaresCityAgeRoute
-  '/api/v1/centre/leads/$id': typeof ApiV1CentreLeadsIdRouteWithChildren
-  '/api/v1/centre/leads/$id/notes': typeof ApiV1CentreLeadsIdNotesRoute
+  "/": typeof IndexRoute;
+  "/about": typeof AboutRoute;
+  "/accessibility": typeof AccessibilityRoute;
+  "/account": typeof AccountRoute;
+  "/admin": typeof AdminRouteWithChildren;
+  "/admin-ai": typeof AdminAiRoute;
+  "/admin-automations": typeof AdminAutomationsRoute;
+  "/admin-chat": typeof AdminChatRoute;
+  "/admin-contracts": typeof AdminContractsRoute;
+  "/admin-email-health": typeof AdminEmailHealthRoute;
+  "/admin-ghl-leads": typeof AdminGhlLeadsRoute;
+  "/admin-gov-audit": typeof AdminGovAuditRoute;
+  "/admin-gov-broadcasts": typeof AdminGovBroadcastsRoute;
+  "/admin-gov-complaints": typeof AdminGovComplaintsRoute;
+  "/admin-gov-compliance": typeof AdminGovComplianceRoute;
+  "/admin-gov-demand": typeof AdminGovDemandRoute;
+  "/admin-gov-fee-caps": typeof AdminGovFeeCapsRoute;
+  "/admin-gov-funding": typeof AdminGovFundingRoute;
+  "/admin-gov-incidents": typeof AdminGovIncidentsRoute;
+  "/admin-gov-ratios": typeof AdminGovRatiosRoute;
+  "/admin-gov-screening": typeof AdminGovScreeningRoute;
+  "/admin-listing-suppressions": typeof AdminListingSuppressionsRoute;
+  "/admin-qc-home": typeof AdminQcHomeRoute;
+  "/admin-ranking": typeof AdminRankingRoute;
+  "/admin-spam": typeof AdminSpamRoute;
+  "/admin-support": typeof AdminSupportRoute;
+  "/admin-triage": typeof AdminTriageRoute;
+  "/admin-trust": typeof AdminTrustRoute;
+  "/admin-truth": typeof AdminTruthRoute;
+  "/admin-vacancies": typeof AdminVacanciesRoute;
+  "/app": typeof AppRoute;
+  "/app-admin-unavailable": typeof AppAdminUnavailableRoute;
+  "/app-icon": typeof AppIconRoute;
+  "/background-checks": typeof BackgroundChecksRouteWithChildren;
+  "/badges": typeof BadgesRoute;
+  "/benefits": typeof BenefitsRoute;
+  "/blog": typeof BlogRoute;
+  "/calculator": typeof CalculatorRoute;
+  "/centre-compliance": typeof CentreComplianceRoute;
+  "/centre-fee-caps": typeof CentreFeeCapsRoute;
+  "/centre-funding": typeof CentreFundingRoute;
+  "/centre-incidents": typeof CentreIncidentsRoute;
+  "/centre-ratios": typeof CentreRatiosRoute;
+  "/centre-screening": typeof CentreScreeningRoute;
+  "/childcare-benefits-program": typeof ChildcareBenefitsProgramRoute;
+  "/cities": typeof CitiesRoute;
+  "/claim": typeof ClaimRoute;
+  "/compare": typeof CompareRoute;
+  "/contact": typeof ContactRoute;
+  "/cookies": typeof CookiesRoute;
+  "/dashboard": typeof DashboardRoute;
+  "/daycare-api": typeof DaycareApiRoute;
+  "/daycare-requirements": typeof DaycareRequirementsRoute;
+  "/daycares": typeof DaycaresRoute;
+  "/delete-account": typeof DeleteAccountRoute;
+  "/donate": typeof DonateRoute;
+  "/experiments": typeof ExperimentsRoute;
+  "/explore": typeof ExploreRoute;
+  "/family-complaints": typeof FamilyComplaintsRoute;
+  "/family-incidents": typeof FamilyIncidentsRoute;
+  "/faq": typeof FaqRoute;
+  "/for-daycares": typeof ForDaycaresRoute;
+  "/for-you": typeof ForYouRoute;
+  "/forgot-password": typeof ForgotPasswordRoute;
+  "/get-app": typeof GetAppRoute;
+  "/gov": typeof GovRoute;
+  "/gov-terms": typeof GovTermsRoute;
+  "/guides": typeof GuidesRouteWithChildren;
+  "/help": typeof HelpRouteWithChildren;
+  "/how-it-works": typeof HowItWorksRoute;
+  "/img": typeof ImgRoute;
+  "/in": typeof InRoute;
+  "/inbox": typeof InboxRouteWithChildren;
+  "/invoices": typeof InvoicesRouteWithChildren;
+  "/jobs": typeof JobsRoute;
+  "/kiosk": typeof KioskRoute;
+  "/login": typeof LoginRoute;
+  "/logout": typeof LogoutRoute;
+  "/meet-the-team": typeof MeetTheTeamRoute;
+  "/menu": typeof MenuRoute;
+  "/milieux-familiaux": typeof MilieuxFamiliauxRoute;
+  "/need-care-fast": typeof NeedCareFastRoute;
+  "/notifications": typeof NotificationsRoute;
+  "/open-spots": typeof OpenSpotsRoute;
+  "/parent": typeof ParentRouteWithChildren;
+  "/pay-plan": typeof PayPlanRoute;
+  "/plans": typeof PlansRoute;
+  "/pricing": typeof PricingRoute;
+  "/privacy": typeof PrivacyRoute;
+  "/provider": typeof ProviderRouteWithChildren;
+  "/provider-terms": typeof ProviderTermsRoute;
+  "/report": typeof ReportRoute;
+  "/reset-password": typeof ResetPasswordRoute;
+  "/search": typeof SearchRoute;
+  "/security": typeof SecurityRoute;
+  "/signup": typeof SignupRoute;
+  "/staff": typeof StaffRoute;
+  "/start-a-daycare": typeof StartADaycareRoute;
+  "/status": typeof StatusRoute;
+  "/support": typeof SupportRoute;
+  "/team": typeof TeamRoute;
+  "/terms": typeof TermsRoute;
+  "/tour-checklist": typeof TourChecklistRoute;
+  "/trust": typeof TrustRoute;
+  "/trust-safety": typeof TrustSafetyRoute;
+  "/unsubscribe": typeof UnsubscribeRoute;
+  "/use-the-website": typeof UseTheWebsiteRoute;
+  "/vacancy-index": typeof VacancyIndexRoute;
+  "/verify": typeof VerifyRoute;
+  "/verify-2fa": typeof Verify2faRoute;
+  "/waitlist": typeof WaitlistRoute;
+  "/admin/demo": typeof AdminDemoRoute;
+  "/admin/features": typeof AdminFeaturesRoute;
+  "/admin/government": typeof AdminGovernmentRoute;
+  "/admin/outbound": typeof AdminOutboundRoute;
+  "/admin/data-requests": typeof AdminDataRequestsRoute;
+  "/admin/escalations": typeof AdminEscalationsRoute;
+  "/api/account-purge": typeof ApiAccountPurgeRoute;
+  "/api/alexa": typeof ApiAlexaRoute;
+  "/api/automations": typeof ApiAutomationsRoute;
+  "/api/background-check-files": typeof ApiBackgroundCheckFilesRouteWithChildren;
+  "/api/centre-lead-alerts": typeof ApiCentreLeadAlertsRoute;
+  "/api/digest": typeof ApiDigestRoute;
+  "/api/e2e-seed": typeof ApiE2eSeedRoute;
+  "/api/family-documents": typeof ApiFamilyDocumentsRouteWithChildren;
+  "/api/ghl-lead-reconcile": typeof ApiGhlLeadReconcileRoute;
+  "/api/health": typeof ApiHealthRoute;
+  "/api/inngest": typeof ApiInngestRoute;
+  "/api/on-call": typeof ApiOnCallRoute;
+  "/api/open-spots-checkin": typeof ApiOpenSpotsCheckinRoute;
+  "/api/provincial-vacancy": typeof ApiProvincialVacancyRoute;
+  "/api/ranking-market": typeof ApiRankingMarketRoute;
+  "/api/referrals": typeof ApiReferralsRoute;
+  "/api/screening-documents": typeof ApiScreeningDocumentsRouteWithChildren;
+  "/api/search-alerts": typeof ApiSearchAlertsRoute;
+  "/api/seed-catalog": typeof ApiSeedCatalogRoute;
+  "/api/spot-offers": typeof ApiSpotOffersRoute;
+  "/api/staff-resume": typeof ApiStaffResumeRoute;
+  "/api/tour-holds": typeof ApiTourHoldsRoute;
+  "/api/unsubscribe": typeof ApiUnsubscribeRoute;
+  "/background-checks/$code": typeof BackgroundChecksCodeRoute;
+  "/blog/$slug": typeof BlogSlugRoute;
+  "/book/$slug": typeof BookSlugRoute;
+  "/c/$slug": typeof CSlugRoute;
+  "/call/$conversationId": typeof CallConversationIdRoute;
+  "/checkin/$id": typeof CheckinIdRoute;
+  "/daycare/$slug": typeof DaycareSlugRoute;
+  "/daycares/$city": typeof DaycaresCityRoute;
+  "/fr/about": typeof FrAboutRoute;
+  "/fr/account": typeof FrAccountRoute;
+  "/fr/admin": typeof FrAdminRoute;
+  "/fr/app-admin-unavailable": typeof FrAppAdminUnavailableRoute;
+  "/fr/background-checks": typeof FrBackgroundChecksRouteWithChildren;
+  "/fr/badges": typeof FrBadgesRoute;
+  "/fr/benefits": typeof FrBenefitsRoute;
+  "/fr/blog": typeof FrBlogRoute;
+  "/fr/calculator": typeof FrCalculatorRoute;
+  "/fr/childcare-benefits-program": typeof FrChildcareBenefitsProgramRoute;
+  "/fr/cities": typeof FrCitiesRoute;
+  "/fr/claim": typeof FrClaimRoute;
+  "/fr/compare": typeof FrCompareRoute;
+  "/fr/contact": typeof FrContactRoute;
+  "/fr/cookies": typeof FrCookiesRoute;
+  "/fr/dashboard": typeof FrDashboardRoute;
+  "/fr/daycare-api": typeof FrDaycareApiRoute;
+  "/fr/daycare-requirements": typeof FrDaycareRequirementsRoute;
+  "/fr/daycares": typeof FrDaycaresRoute;
+  "/fr/delete-account": typeof FrDeleteAccountRoute;
+  "/fr/donate": typeof FrDonateRoute;
+  "/fr/explore": typeof FrExploreRoute;
+  "/fr/faq": typeof FrFaqRoute;
+  "/fr/for-daycares": typeof FrForDaycaresRoute;
+  "/fr/for-you": typeof FrForYouRoute;
+  "/fr/forgot-password": typeof FrForgotPasswordRoute;
+  "/fr/get-app": typeof FrGetAppRoute;
+  "/fr/gov": typeof FrGovRoute;
+  "/fr/guides": typeof FrGuidesRouteWithChildren;
+  "/fr/help": typeof FrHelpRouteWithChildren;
+  "/fr/how-it-works": typeof FrHowItWorksRoute;
+  "/fr/inbox": typeof FrInboxRouteWithChildren;
+  "/fr/invoices": typeof FrInvoicesRouteWithChildren;
+  "/fr/jobs": typeof FrJobsRoute;
+  "/fr/kiosk": typeof FrKioskRoute;
+  "/fr/login": typeof FrLoginRoute;
+  "/fr/logout": typeof FrLogoutRoute;
+  "/fr/meet-the-team": typeof FrMeetTheTeamRoute;
+  "/fr/menu": typeof FrMenuRoute;
+  "/fr/milieux-familiaux": typeof FrMilieuxFamiliauxRoute;
+  "/fr/need-care-fast": typeof FrNeedCareFastRoute;
+  "/fr/notifications": typeof FrNotificationsRoute;
+  "/fr/open-spots": typeof FrOpenSpotsRoute;
+  "/fr/parent": typeof FrParentRouteWithChildren;
+  "/fr/plans": typeof FrPlansRoute;
+  "/fr/pricing": typeof FrPricingRoute;
+  "/fr/privacy": typeof FrPrivacyRoute;
+  "/fr/provider": typeof FrProviderRoute;
+  "/fr/report": typeof FrReportRoute;
+  "/fr/reset-password": typeof FrResetPasswordRoute;
+  "/fr/search": typeof FrSearchRoute;
+  "/fr/security": typeof FrSecurityRoute;
+  "/fr/signup": typeof FrSignupRoute;
+  "/fr/start-a-daycare": typeof FrStartADaycareRoute;
+  "/fr/status": typeof FrStatusRoute;
+  "/fr/support": typeof FrSupportRoute;
+  "/fr/team": typeof FrTeamRoute;
+  "/fr/terms": typeof FrTermsRoute;
+  "/fr/tour-checklist": typeof FrTourChecklistRoute;
+  "/fr/trust": typeof FrTrustRoute;
+  "/fr/trust-safety": typeof FrTrustSafetyRoute;
+  "/fr/unsubscribe": typeof FrUnsubscribeRoute;
+  "/fr/vacancy-index": typeof FrVacancyIndexRoute;
+  "/fr/verify": typeof FrVerifyRoute;
+  "/fr/verify-2fa": typeof FrVerify2faRoute;
+  "/fr/waitlist": typeof FrWaitlistRoute;
+  "/gov/analytics": typeof GovAnalyticsRoute;
+  "/gov/audit": typeof GovAuditRoute;
+  "/gov/broadcasts": typeof GovBroadcastsRoute;
+  "/gov/centres": typeof GovCentresRoute;
+  "/gov/change-requests": typeof GovChangeRequestsRoute;
+  "/gov/claim-notices": typeof GovClaimNoticesRoute;
+  "/gov/complaint-updates": typeof GovComplaintUpdatesRoute;
+  "/gov/complaints": typeof GovComplaintsRoute;
+  "/gov/compliance": typeof GovComplianceRoute;
+  "/gov/data": typeof GovDataRoute;
+  "/gov/data-requests": typeof GovDataRequestsRoute;
+  "/gov/demand": typeof GovDemandRoute;
+  "/gov/escalations": typeof GovEscalationsRoute;
+  "/gov/expiries": typeof GovExpiriesRoute;
+  "/gov/exports": typeof GovExportsRoute;
+  "/gov/fee-caps": typeof GovFeeCapsRoute;
+  "/gov/funding": typeof GovFundingRoute;
+  "/gov/incidents": typeof GovIncidentsRoute;
+  "/gov/inspection-sync": typeof GovInspectionSyncRoute;
+  "/gov/login": typeof GovLoginRoute;
+  "/gov/map": typeof GovMapRoute;
+  "/gov/notifications": typeof GovNotificationsRoute;
+  "/gov/ratios": typeof GovRatiosRoute;
+  "/gov/reports": typeof GovReportsRoute;
+  "/gov/screening": typeof GovScreeningRoute;
+  "/gov/settings": typeof GovSettingsRoute;
+  "/gov/subsidy": typeof GovSubsidyRoute;
+  "/gov/vacancies": typeof GovVacanciesRoute;
+  "/guides/$code": typeof GuidesCodeRoute;
+  "/help/articles": typeof HelpArticlesRoute;
+  "/in/tours": typeof InToursRoute;
+  "/inbox/$id": typeof InboxIdRoute;
+  "/invite/$token": typeof InviteTokenRoute;
+  "/invoices/$id": typeof InvoicesIdRoute;
+  "/jobs/post": typeof JobsPostRoute;
+  "/listing/$slug": typeof ListingSlugRoute;
+  "/milieux-familiaux/$id": typeof MilieuxFamiliauxIdRoute;
+  "/offer/$token": typeof OfferTokenRoute;
+  "/parent/daily-feed": typeof ParentDailyFeedRoute;
+  "/parent/signup": typeof ParentSignupRoute;
+  "/parent/spot-offers": typeof ParentSpotOffersRoute;
+  "/parent/absence": typeof ParentAbsenceRoute;
+  "/parent/child-profile": typeof ParentChildProfileRoute;
+  "/parent/complaint-updates": typeof ParentComplaintUpdatesRoute;
+  "/parent/data-request": typeof ParentDataRequestRoute;
+  "/parent/enrolment-handoff": typeof ParentEnrolmentHandoffRoute;
+  "/parent/escalations": typeof ParentEscalationsRoute;
+  "/parent/notifications": typeof ParentNotificationsRoute;
+  "/parent/subsidy": typeof ParentSubsidyRoute;
+  "/parent/withdrawal": typeof ParentWithdrawalRoute;
+  "/pay/$bookingId": typeof PayBookingIdRoute;
+  "/preview/attendance": typeof PreviewAttendanceRoute;
+  "/preview/background-checks": typeof PreviewBackgroundChecksRoute;
+  "/preview/engagement": typeof PreviewEngagementRoute;
+  "/preview/feature-controls": typeof PreviewFeatureControlsRoute;
+  "/preview/notification-preferences": typeof PreviewNotificationPreferencesRoute;
+  "/provider/families": typeof ProviderFamiliesRoute;
+  "/provider/leads": typeof ProviderLeadsRoute;
+  "/provider/subscription": typeof ProviderSubscriptionRoute;
+  "/provider/absence": typeof ProviderAbsenceRoute;
+  "/provider/change-requests": typeof ProviderChangeRequestsRoute;
+  "/provider/child-profile": typeof ProviderChildProfileRoute;
+  "/provider/claim-notices": typeof ProviderClaimNoticesRoute;
+  "/provider/data-requests": typeof ProviderDataRequestsRoute;
+  "/provider/inspection-sync": typeof ProviderInspectionSyncRoute;
+  "/provider/subsidy": typeof ProviderSubsidyRoute;
+  "/provider/withdrawal": typeof ProviderWithdrawalRoute;
+  "/r/$code": typeof RCodeRoute;
+  "/sign/$id": typeof SignIdRoute;
+  "/spots/$token": typeof SpotsTokenRoute;
+  "/support/$caseId": typeof SupportCaseIdRoute;
+  "/video/$roomId": typeof VideoRoomIdRoute;
+  "/welcome/$code": typeof WelcomeCodeRoute;
+  "/fr": typeof FrIndexRoute;
+  "/pay": typeof PayIndexRoute;
+  "/api/admin/contracts": typeof ApiAdminContractsRoute;
+  "/api/admin/email-suppressions": typeof ApiAdminEmailSuppressionsRoute;
+  "/api/admin/media": typeof ApiAdminMediaRoute;
+  "/api/admin/push-dry-run": typeof ApiAdminPushDryRunRoute;
+  "/api/admin/sentry-test": typeof ApiAdminSentryTestRoute;
+  "/api/admin/stripe-catalog": typeof ApiAdminStripeCatalogRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/background-check-files/$id": typeof ApiBackgroundCheckFilesIdRoute;
+  "/api/centre-documents/$id": typeof ApiCentreDocumentsIdRoute;
+  "/api/compliance/audit": typeof ApiComplianceAuditRoute;
+  "/api/compliance/calendar": typeof ApiComplianceCalendarRoute;
+  "/api/compliance/complaints": typeof ApiComplianceComplaintsRoute;
+  "/api/compliance/demand": typeof ApiComplianceDemandRoute;
+  "/api/compliance/fee-caps": typeof ApiComplianceFeeCapsRoute;
+  "/api/compliance/funding": typeof ApiComplianceFundingRoute;
+  "/api/compliance/incidents": typeof ApiComplianceIncidentsRoute;
+  "/api/compliance/ratios": typeof ApiComplianceRatiosRoute;
+  "/api/compliance/screening": typeof ApiComplianceScreeningRoute;
+  "/api/docusign/poll": typeof ApiDocusignPollRoute;
+  "/api/docusign/webhook": typeof ApiDocusignWebhookRoute;
+  "/api/family-documents/$id": typeof ApiFamilyDocumentsIdRoute;
+  "/api/gov/export": typeof ApiGovExportRoute;
+  "/api/gov/open-data": typeof ApiGovOpenDataRoute;
+  "/api/license-docs/$daycareId": typeof ApiLicenseDocsDaycareIdRoute;
+  "/api/push/register": typeof ApiPushRegisterRoute;
+  "/api/screening-documents/$id": typeof ApiScreeningDocumentsIdRoute;
+  "/api/sms/inbound": typeof ApiSmsInboundRoute;
+  "/api/sms/status": typeof ApiSmsStatusRoute;
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute;
+  "/api/video/status": typeof ApiVideoStatusRoute;
+  "/api/voice/connect": typeof ApiVoiceConnectRoute;
+  "/api/voice/incoming": typeof ApiVoiceIncomingRoute;
+  "/api/voice/recording": typeof ApiVoiceRecordingRoute;
+  "/api/voice/status": typeof ApiVoiceStatusRoute;
+  "/api/webhooks/resend": typeof ApiWebhooksResendRoute;
+  "/daycare/$city/$age": typeof DaycareCityAgeRoute;
+  "/daycare/city/$city": typeof DaycareCityCityRoute;
+  "/daycares/$city/$age": typeof DaycaresCityAgeRoute;
+  "/fr/background-checks/$code": typeof FrBackgroundChecksCodeRoute;
+  "/fr/blog/$slug": typeof FrBlogSlugRoute;
+  "/fr/daycare/$slug": typeof FrDaycareSlugRoute;
+  "/fr/daycares/$city": typeof FrDaycaresCityRoute;
+  "/fr/gov/analytics": typeof FrGovAnalyticsRoute;
+  "/fr/gov/audit": typeof FrGovAuditRoute;
+  "/fr/gov/broadcasts": typeof FrGovBroadcastsRoute;
+  "/fr/gov/centres": typeof FrGovCentresRoute;
+  "/fr/gov/change-requests": typeof FrGovChangeRequestsRoute;
+  "/fr/gov/claim-notices": typeof FrGovClaimNoticesRoute;
+  "/fr/gov/complaint-updates": typeof FrGovComplaintUpdatesRoute;
+  "/fr/gov/complaints": typeof FrGovComplaintsRoute;
+  "/fr/gov/compliance": typeof FrGovComplianceRoute;
+  "/fr/gov/data": typeof FrGovDataRoute;
+  "/fr/gov/data-requests": typeof FrGovDataRequestsRoute;
+  "/fr/gov/demand": typeof FrGovDemandRoute;
+  "/fr/gov/escalations": typeof FrGovEscalationsRoute;
+  "/fr/gov/expiries": typeof FrGovExpiriesRoute;
+  "/fr/gov/exports": typeof FrGovExportsRoute;
+  "/fr/gov/fee-caps": typeof FrGovFeeCapsRoute;
+  "/fr/gov/funding": typeof FrGovFundingRoute;
+  "/fr/gov/incidents": typeof FrGovIncidentsRoute;
+  "/fr/gov/inspection-sync": typeof FrGovInspectionSyncRoute;
+  "/fr/gov/login": typeof FrGovLoginRoute;
+  "/fr/gov/map": typeof FrGovMapRoute;
+  "/fr/gov/notifications": typeof FrGovNotificationsRoute;
+  "/fr/gov/ratios": typeof FrGovRatiosRoute;
+  "/fr/gov/reports": typeof FrGovReportsRoute;
+  "/fr/gov/screening": typeof FrGovScreeningRoute;
+  "/fr/gov/settings": typeof FrGovSettingsRoute;
+  "/fr/gov/subsidy": typeof FrGovSubsidyRoute;
+  "/fr/gov/vacancies": typeof FrGovVacanciesRoute;
+  "/fr/guides/$code": typeof FrGuidesCodeRoute;
+  "/fr/help/articles": typeof FrHelpArticlesRoute;
+  "/fr/inbox/$id": typeof FrInboxIdRoute;
+  "/fr/invoices/$id": typeof FrInvoicesIdRoute;
+  "/fr/jobs/post": typeof FrJobsPostRoute;
+  "/fr/milieux-familiaux/$id": typeof FrMilieuxFamiliauxIdRoute;
+  "/fr/parent/daily-feed": typeof FrParentDailyFeedRoute;
+  "/fr/parent/absence": typeof FrParentAbsenceRoute;
+  "/fr/provider/inspection-sync": typeof FrProviderInspectionSyncRoute;
+  "/fr/provider/leads": typeof FrProviderLeadsRoute;
+  "/fr/provider/subsidy": typeof FrProviderSubsidyRoute;
+  "/fr/r/$code": typeof FrRCodeRoute;
+  "/fr/support/$caseId": typeof FrSupportCaseIdRoute;
+  "/fr/welcome/$code": typeof FrWelcomeCodeRoute;
+  "/in/centres/$centreId": typeof InCentresCentreIdRoute;
+  "/pay/bill/$billId": typeof PayBillBillIdRoute;
+  "/api/contracts/$id/pdf": typeof ApiContractsIdPdfRoute;
+  "/api/invoices/$id/pdf": typeof ApiInvoicesIdPdfRoute;
+  "/api/v1/centre/leads": typeof ApiV1CentreLeadsRouteWithChildren;
+  "/fr/daycare/$city/$age": typeof FrDaycareCityAgeRoute;
+  "/fr/daycare/city/$city": typeof FrDaycareCityCityRoute;
+  "/fr/daycares/$city/$age": typeof FrDaycaresCityAgeRoute;
+  "/api/v1/centre/leads/$id": typeof ApiV1CentreLeadsIdRouteWithChildren;
+  "/api/v1/centre/leads/$id/notes": typeof ApiV1CentreLeadsIdNotesRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/badges': typeof BadgesRoute
-  '/in': typeof InRoute
-  '/accessibility': typeof AccessibilityRoute
-  '/account': typeof AccountRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/admin-ai': typeof AdminAiRoute
-  '/admin-automations': typeof AdminAutomationsRoute
-  '/admin-chat': typeof AdminChatRoute
-  '/admin-contracts': typeof AdminContractsRoute
-  '/admin-email-health': typeof AdminEmailHealthRoute
-  '/admin-ghl-leads': typeof AdminGhlLeadsRoute
-  '/admin-gov-audit': typeof AdminGovAuditRoute
-  '/admin-gov-broadcasts': typeof AdminGovBroadcastsRoute
-  '/admin-gov-complaints': typeof AdminGovComplaintsRoute
-  '/admin-gov-compliance': typeof AdminGovComplianceRoute
-  '/admin-gov-demand': typeof AdminGovDemandRoute
-  '/admin-gov-fee-caps': typeof AdminGovFeeCapsRoute
-  '/admin-gov-funding': typeof AdminGovFundingRoute
-  '/admin-gov-incidents': typeof AdminGovIncidentsRoute
-  '/admin-gov-ratios': typeof AdminGovRatiosRoute
-  '/admin-gov-screening': typeof AdminGovScreeningRoute
-  '/admin-qc-home': typeof AdminQcHomeRoute
-  '/admin-listing-suppressions': typeof AdminListingSuppressionsRoute
-  '/admin-ranking': typeof AdminRankingRoute
-  '/admin-spam': typeof AdminSpamRoute
-  '/admin-support': typeof AdminSupportRoute
-  '/admin-triage': typeof AdminTriageRoute
-  '/admin-trust': typeof AdminTrustRoute
-  '/admin-truth': typeof AdminTruthRoute
-  '/admin-vacancies': typeof AdminVacanciesRoute
-  '/app': typeof AppRoute
-  '/app-admin-unavailable': typeof AppAdminUnavailableRoute
-  '/app-icon': typeof AppIconRoute
-  '/background-checks': typeof BackgroundChecksRouteWithChildren
-  '/benefits': typeof BenefitsRoute
-  '/blog': typeof BlogRoute
-  '/calculator': typeof CalculatorRoute
-  '/centre-compliance': typeof CentreComplianceRoute
-  '/centre-fee-caps': typeof CentreFeeCapsRoute
-  '/centre-funding': typeof CentreFundingRoute
-  '/centre-incidents': typeof CentreIncidentsRoute
-  '/centre-ratios': typeof CentreRatiosRoute
-  '/centre-screening': typeof CentreScreeningRoute
-  '/childcare-benefits-program': typeof ChildcareBenefitsProgramRoute
-  '/cities': typeof CitiesRoute
-  '/claim': typeof ClaimRoute
-  '/compare': typeof CompareRoute
-  '/contact': typeof ContactRoute
-  '/cookies': typeof CookiesRoute
-  '/dashboard': typeof DashboardRoute
-  '/daycare-api': typeof DaycareApiRoute
-  '/daycare-requirements': typeof DaycareRequirementsRoute
-  '/daycares': typeof DaycaresRoute
-  '/delete-account': typeof DeleteAccountRoute
-  '/donate': typeof DonateRoute
-  '/experiments': typeof ExperimentsRoute
-  '/explore': typeof ExploreRoute
-  '/family-complaints': typeof FamilyComplaintsRoute
-  '/family-incidents': typeof FamilyIncidentsRoute
-  '/faq': typeof FaqRoute
-  '/for-daycares': typeof ForDaycaresRoute
-  '/for-you': typeof ForYouRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/fr': typeof FrRouteWithChildren
-  '/get-app': typeof GetAppRoute
-  '/gov': typeof GovRoute
-  '/gov-terms': typeof GovTermsRoute
-  '/guides': typeof GuidesRouteWithChildren
-  '/help': typeof HelpRouteWithChildren
-  '/how-it-works': typeof HowItWorksRoute
-  '/img': typeof ImgRoute
-  '/inbox': typeof InboxRouteWithChildren
-  '/invoices': typeof InvoicesRouteWithChildren
-  '/jobs': typeof JobsRoute
-  '/kiosk': typeof KioskRoute
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/meet-the-team': typeof MeetTheTeamRoute
-  '/menu': typeof MenuRoute
-  '/milieux-familiaux': typeof MilieuxFamiliauxRoute
-  '/need-care-fast': typeof NeedCareFastRoute
-  '/notifications': typeof NotificationsRoute
-  '/open-spots': typeof OpenSpotsRoute
-  '/parent': typeof ParentRouteWithChildren
-  '/pay': typeof PayRouteWithChildren
-  '/pay-plan': typeof PayPlanRoute
-  '/plans': typeof PlansRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/provider': typeof ProviderRouteWithChildren
-  '/provider-terms': typeof ProviderTermsRoute
-  '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/signup': typeof SignupRoute
-  '/start-a-daycare': typeof StartADaycareRoute
-  '/status': typeof StatusRoute
-  '/support': typeof SupportRoute
-  '/team': typeof TeamRoute
-  '/terms': typeof TermsRoute
-  '/tour-checklist': typeof TourChecklistRoute
-  '/trust': typeof TrustRoute
-  '/trust-safety': typeof TrustSafetyRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/use-the-website': typeof UseTheWebsiteRoute
-  '/vacancy-index': typeof VacancyIndexRoute
-  '/verify': typeof VerifyRoute
-  '/staff': typeof StaffRoute
-  '/verify-2fa': typeof Verify2faRoute
-  '/waitlist': typeof WaitlistRoute
-  '/admin/features': typeof AdminFeaturesRoute
-  '/admin/government': typeof AdminGovernmentRoute
-  '/admin/outbound': typeof AdminOutboundRoute
-  '/admin/demo': typeof AdminDemoRoute
-  '/admin_/data-requests': typeof AdminDataRequestsRoute
-  '/admin_/escalations': typeof AdminEscalationsRoute
-  '/api/account-purge': typeof ApiAccountPurgeRoute
-  '/api/alexa': typeof ApiAlexaRoute
-  '/api/automations': typeof ApiAutomationsRoute
-  '/api/background-check-files': typeof ApiBackgroundCheckFilesRouteWithChildren
-  '/api/centre-lead-alerts': typeof ApiCentreLeadAlertsRoute
-  '/api/digest': typeof ApiDigestRoute
-  '/api/e2e-seed': typeof ApiE2eSeedRoute
-  '/api/family-documents': typeof ApiFamilyDocumentsRouteWithChildren
-  '/api/ghl-lead-reconcile': typeof ApiGhlLeadReconcileRoute
-  '/api/health': typeof ApiHealthRoute
-  '/api/inngest': typeof ApiInngestRoute
-  '/api/on-call': typeof ApiOnCallRoute
-  '/api/open-spots-checkin': typeof ApiOpenSpotsCheckinRoute
-  '/api/provincial-vacancy': typeof ApiProvincialVacancyRoute
-  '/api/ranking-market': typeof ApiRankingMarketRoute
-  '/api/referrals': typeof ApiReferralsRoute
-  '/api/screening-documents': typeof ApiScreeningDocumentsRouteWithChildren
-  '/api/search-alerts': typeof ApiSearchAlertsRoute
-  '/api/seed-catalog': typeof ApiSeedCatalogRoute
-  '/api/spot-offers': typeof ApiSpotOffersRoute
-  '/api/staff-resume': typeof ApiStaffResumeRoute
-  '/api/tour-holds': typeof ApiTourHoldsRoute
-  '/api/unsubscribe': typeof ApiUnsubscribeRoute
-  '/background-checks/$code': typeof BackgroundChecksCodeRoute
-  '/blog_/$slug': typeof BlogSlugRoute
-  '/in_/tours': typeof InToursRoute
-  '/in_/centres/$centreId': typeof InCentresCentreIdRoute
-  '/book/$slug': typeof BookSlugRoute
-  '/c/$slug': typeof CSlugRoute
-  '/call/$conversationId': typeof CallConversationIdRoute
-  '/checkin/$id': typeof CheckinIdRoute
-  '/daycare/$slug': typeof DaycareSlugRoute
-  '/daycares_/$city': typeof DaycaresCityRoute
-  '/fr/about': typeof FrAboutRoute
-  '/fr/badges': typeof FrBadgesRoute
-  '/fr/account': typeof FrAccountRoute
-  '/fr/admin': typeof FrAdminRoute
-  '/fr/app-admin-unavailable': typeof FrAppAdminUnavailableRoute
-  '/fr/background-checks': typeof FrBackgroundChecksRouteWithChildren
-  '/fr/benefits': typeof FrBenefitsRoute
-  '/fr/blog': typeof FrBlogRoute
-  '/fr/calculator': typeof FrCalculatorRoute
-  '/fr/childcare-benefits-program': typeof FrChildcareBenefitsProgramRoute
-  '/fr/cities': typeof FrCitiesRoute
-  '/fr/claim': typeof FrClaimRoute
-  '/fr/compare': typeof FrCompareRoute
-  '/fr/contact': typeof FrContactRoute
-  '/fr/cookies': typeof FrCookiesRoute
-  '/fr/dashboard': typeof FrDashboardRoute
-  '/fr/daycare-api': typeof FrDaycareApiRoute
-  '/fr/daycare-requirements': typeof FrDaycareRequirementsRoute
-  '/fr/daycares': typeof FrDaycaresRoute
-  '/fr/delete-account': typeof FrDeleteAccountRoute
-  '/fr/donate': typeof FrDonateRoute
-  '/fr/explore': typeof FrExploreRoute
-  '/fr/faq': typeof FrFaqRoute
-  '/fr/for-daycares': typeof FrForDaycaresRoute
-  '/fr/for-you': typeof FrForYouRoute
-  '/fr/forgot-password': typeof FrForgotPasswordRoute
-  '/fr/get-app': typeof FrGetAppRoute
-  '/fr/gov': typeof FrGovRoute
-  '/fr/guides': typeof FrGuidesRouteWithChildren
-  '/fr/help': typeof FrHelpRouteWithChildren
-  '/fr/how-it-works': typeof FrHowItWorksRoute
-  '/fr/inbox': typeof FrInboxRouteWithChildren
-  '/fr/invoices': typeof FrInvoicesRouteWithChildren
-  '/fr/jobs': typeof FrJobsRoute
-  '/fr/kiosk': typeof FrKioskRoute
-  '/fr/login': typeof FrLoginRoute
-  '/fr/logout': typeof FrLogoutRoute
-  '/fr/meet-the-team': typeof FrMeetTheTeamRoute
-  '/fr/menu': typeof FrMenuRoute
-  '/fr/milieux-familiaux': typeof FrMilieuxFamiliauxRoute
-  '/fr/need-care-fast': typeof FrNeedCareFastRoute
-  '/fr/notifications': typeof FrNotificationsRoute
-  '/fr/open-spots': typeof FrOpenSpotsRoute
-  '/fr/parent': typeof FrParentRouteWithChildren
-  '/fr/plans': typeof FrPlansRoute
-  '/fr/pricing': typeof FrPricingRoute
-  '/fr/privacy': typeof FrPrivacyRoute
-  '/fr/provider': typeof FrProviderRoute
-  '/fr/report': typeof FrReportRoute
-  '/fr/reset-password': typeof FrResetPasswordRoute
-  '/fr/search': typeof FrSearchRoute
-  '/fr/security': typeof FrSecurityRoute
-  '/fr/signup': typeof FrSignupRoute
-  '/fr/start-a-daycare': typeof FrStartADaycareRoute
-  '/fr/status': typeof FrStatusRoute
-  '/fr/support': typeof FrSupportRoute
-  '/fr/team': typeof FrTeamRoute
-  '/fr/terms': typeof FrTermsRoute
-  '/fr/tour-checklist': typeof FrTourChecklistRoute
-  '/fr/trust': typeof FrTrustRoute
-  '/fr/trust-safety': typeof FrTrustSafetyRoute
-  '/fr/unsubscribe': typeof FrUnsubscribeRoute
-  '/fr/vacancy-index': typeof FrVacancyIndexRoute
-  '/fr/verify': typeof FrVerifyRoute
-  '/fr/verify-2fa': typeof FrVerify2faRoute
-  '/fr/waitlist': typeof FrWaitlistRoute
-  '/gov_/analytics': typeof GovAnalyticsRoute
-  '/gov_/audit': typeof GovAuditRoute
-  '/gov_/broadcasts': typeof GovBroadcastsRoute
-  '/gov_/centres': typeof GovCentresRoute
-  '/gov_/change-requests': typeof GovChangeRequestsRoute
-  '/gov_/claim-notices': typeof GovClaimNoticesRoute
-  '/gov_/complaint-updates': typeof GovComplaintUpdatesRoute
-  '/gov_/complaints': typeof GovComplaintsRoute
-  '/gov_/compliance': typeof GovComplianceRoute
-  '/gov_/data': typeof GovDataRoute
-  '/gov_/data-requests': typeof GovDataRequestsRoute
-  '/gov_/demand': typeof GovDemandRoute
-  '/gov_/escalations': typeof GovEscalationsRoute
-  '/gov_/expiries': typeof GovExpiriesRoute
-  '/gov_/exports': typeof GovExportsRoute
-  '/gov_/fee-caps': typeof GovFeeCapsRoute
-  '/gov_/funding': typeof GovFundingRoute
-  '/gov_/incidents': typeof GovIncidentsRoute
-  '/gov_/inspection-sync': typeof GovInspectionSyncRoute
-  '/gov_/login': typeof GovLoginRoute
-  '/gov_/map': typeof GovMapRoute
-  '/gov_/notifications': typeof GovNotificationsRoute
-  '/gov_/ratios': typeof GovRatiosRoute
-  '/gov_/reports': typeof GovReportsRoute
-  '/gov_/screening': typeof GovScreeningRoute
-  '/gov_/settings': typeof GovSettingsRoute
-  '/gov_/subsidy': typeof GovSubsidyRoute
-  '/gov_/vacancies': typeof GovVacanciesRoute
-  '/guides/$code': typeof GuidesCodeRoute
-  '/help/articles': typeof HelpArticlesRoute
-  '/inbox/$id': typeof InboxIdRoute
-  '/invite/$token': typeof InviteTokenRoute
-  '/invoices/$id': typeof InvoicesIdRoute
-  '/jobs_/post': typeof JobsPostRoute
-  '/listing/$slug': typeof ListingSlugRoute
-  '/milieux-familiaux_/$id': typeof MilieuxFamiliauxIdRoute
-  '/offer/$token': typeof OfferTokenRoute
-  '/parent/daily-feed': typeof ParentDailyFeedRoute
-  '/parent/signup': typeof ParentSignupRoute
-  '/parent/spot-offers': typeof ParentSpotOffersRoute
-  '/parent_/absence': typeof ParentAbsenceRoute
-  '/parent_/child-profile': typeof ParentChildProfileRoute
-  '/parent_/complaint-updates': typeof ParentComplaintUpdatesRoute
-  '/parent_/data-request': typeof ParentDataRequestRoute
-  '/parent_/enrolment-handoff': typeof ParentEnrolmentHandoffRoute
-  '/parent_/escalations': typeof ParentEscalationsRoute
-  '/parent_/notifications': typeof ParentNotificationsRoute
-  '/parent_/subsidy': typeof ParentSubsidyRoute
-  '/parent_/withdrawal': typeof ParentWithdrawalRoute
-  '/pay/$bookingId': typeof PayBookingIdRoute
-  '/preview/attendance': typeof PreviewAttendanceRoute
-  '/preview/background-checks': typeof PreviewBackgroundChecksRoute
-  '/preview/engagement': typeof PreviewEngagementRoute
-  '/preview/feature-controls': typeof PreviewFeatureControlsRoute
-  '/preview/notification-preferences': typeof PreviewNotificationPreferencesRoute
-  '/provider/families': typeof ProviderFamiliesRoute
-  '/provider/leads': typeof ProviderLeadsRoute
-  '/provider/subscription': typeof ProviderSubscriptionRoute
-  '/provider_/absence': typeof ProviderAbsenceRoute
-  '/provider_/change-requests': typeof ProviderChangeRequestsRoute
-  '/provider_/child-profile': typeof ProviderChildProfileRoute
-  '/provider_/claim-notices': typeof ProviderClaimNoticesRoute
-  '/provider_/data-requests': typeof ProviderDataRequestsRoute
-  '/provider_/inspection-sync': typeof ProviderInspectionSyncRoute
-  '/provider_/subsidy': typeof ProviderSubsidyRoute
-  '/provider_/withdrawal': typeof ProviderWithdrawalRoute
-  '/r/$code': typeof RCodeRoute
-  '/sign/$id': typeof SignIdRoute
-  '/spots/$token': typeof SpotsTokenRoute
-  '/support_/$caseId': typeof SupportCaseIdRoute
-  '/video/$roomId': typeof VideoRoomIdRoute
-  '/welcome/$code': typeof WelcomeCodeRoute
-  '/fr/': typeof FrIndexRoute
-  '/pay/': typeof PayIndexRoute
-  '/api/admin/contracts': typeof ApiAdminContractsRoute
-  '/api/admin/email-suppressions': typeof ApiAdminEmailSuppressionsRoute
-  '/api/admin/media': typeof ApiAdminMediaRoute
-  '/api/admin/push-dry-run': typeof ApiAdminPushDryRunRoute
-  '/api/admin/sentry-test': typeof ApiAdminSentryTestRoute
-  '/api/admin/stripe-catalog': typeof ApiAdminStripeCatalogRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/background-check-files/$id': typeof ApiBackgroundCheckFilesIdRoute
-  '/api/centre-documents/$id': typeof ApiCentreDocumentsIdRoute
-  '/api/compliance/audit': typeof ApiComplianceAuditRoute
-  '/api/compliance/calendar': typeof ApiComplianceCalendarRoute
-  '/api/compliance/complaints': typeof ApiComplianceComplaintsRoute
-  '/api/compliance/demand': typeof ApiComplianceDemandRoute
-  '/api/compliance/fee-caps': typeof ApiComplianceFeeCapsRoute
-  '/api/compliance/funding': typeof ApiComplianceFundingRoute
-  '/api/compliance/incidents': typeof ApiComplianceIncidentsRoute
-  '/api/compliance/ratios': typeof ApiComplianceRatiosRoute
-  '/api/compliance/screening': typeof ApiComplianceScreeningRoute
-  '/api/docusign/poll': typeof ApiDocusignPollRoute
-  '/api/docusign/webhook': typeof ApiDocusignWebhookRoute
-  '/api/family-documents/$id': typeof ApiFamilyDocumentsIdRoute
-  '/api/gov/export': typeof ApiGovExportRoute
-  '/api/gov/open-data': typeof ApiGovOpenDataRoute
-  '/api/license-docs/$daycareId': typeof ApiLicenseDocsDaycareIdRoute
-  '/api/push/register': typeof ApiPushRegisterRoute
-  '/api/screening-documents/$id': typeof ApiScreeningDocumentsIdRoute
-  '/api/sms/inbound': typeof ApiSmsInboundRoute
-  '/api/sms/status': typeof ApiSmsStatusRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
-  '/api/video/status': typeof ApiVideoStatusRoute
-  '/api/voice/connect': typeof ApiVoiceConnectRoute
-  '/api/voice/incoming': typeof ApiVoiceIncomingRoute
-  '/api/voice/recording': typeof ApiVoiceRecordingRoute
-  '/api/voice/status': typeof ApiVoiceStatusRoute
-  '/api/webhooks/resend': typeof ApiWebhooksResendRoute
-  '/daycare/$city/$age': typeof DaycareCityAgeRoute
-  '/daycare/city/$city': typeof DaycareCityCityRoute
-  '/daycares_/$city_/$age': typeof DaycaresCityAgeRoute
-  '/fr/background-checks/$code': typeof FrBackgroundChecksCodeRoute
-  '/fr/blog_/$slug': typeof FrBlogSlugRoute
-  '/fr/daycare/$slug': typeof FrDaycareSlugRoute
-  '/fr/daycares_/$city': typeof FrDaycaresCityRoute
-  '/fr/gov_/analytics': typeof FrGovAnalyticsRoute
-  '/fr/gov_/audit': typeof FrGovAuditRoute
-  '/fr/gov_/broadcasts': typeof FrGovBroadcastsRoute
-  '/fr/gov_/centres': typeof FrGovCentresRoute
-  '/fr/gov_/change-requests': typeof FrGovChangeRequestsRoute
-  '/fr/gov_/claim-notices': typeof FrGovClaimNoticesRoute
-  '/fr/gov_/complaint-updates': typeof FrGovComplaintUpdatesRoute
-  '/fr/gov_/complaints': typeof FrGovComplaintsRoute
-  '/fr/gov_/compliance': typeof FrGovComplianceRoute
-  '/fr/gov_/data': typeof FrGovDataRoute
-  '/fr/gov_/data-requests': typeof FrGovDataRequestsRoute
-  '/fr/gov_/demand': typeof FrGovDemandRoute
-  '/fr/gov_/escalations': typeof FrGovEscalationsRoute
-  '/fr/gov_/expiries': typeof FrGovExpiriesRoute
-  '/fr/gov_/exports': typeof FrGovExportsRoute
-  '/fr/gov_/fee-caps': typeof FrGovFeeCapsRoute
-  '/fr/gov_/funding': typeof FrGovFundingRoute
-  '/fr/gov_/incidents': typeof FrGovIncidentsRoute
-  '/fr/gov_/inspection-sync': typeof FrGovInspectionSyncRoute
-  '/fr/gov_/login': typeof FrGovLoginRoute
-  '/fr/gov_/map': typeof FrGovMapRoute
-  '/fr/gov_/notifications': typeof FrGovNotificationsRoute
-  '/fr/gov_/ratios': typeof FrGovRatiosRoute
-  '/fr/gov_/reports': typeof FrGovReportsRoute
-  '/fr/gov_/screening': typeof FrGovScreeningRoute
-  '/fr/gov_/settings': typeof FrGovSettingsRoute
-  '/fr/gov_/subsidy': typeof FrGovSubsidyRoute
-  '/fr/gov_/vacancies': typeof FrGovVacanciesRoute
-  '/fr/guides/$code': typeof FrGuidesCodeRoute
-  '/fr/help/articles': typeof FrHelpArticlesRoute
-  '/fr/inbox/$id': typeof FrInboxIdRoute
-  '/fr/invoices/$id': typeof FrInvoicesIdRoute
-  '/fr/jobs_/post': typeof FrJobsPostRoute
-  '/fr/milieux-familiaux_/$id': typeof FrMilieuxFamiliauxIdRoute
-  '/fr/parent/daily-feed': typeof FrParentDailyFeedRoute
-  '/fr/parent_/absence': typeof FrParentAbsenceRoute
-  '/fr/provider_/inspection-sync': typeof FrProviderInspectionSyncRoute
-  '/fr/provider_/leads': typeof FrProviderLeadsRoute
-  '/fr/provider_/subsidy': typeof FrProviderSubsidyRoute
-  '/fr/r/$code': typeof FrRCodeRoute
-  '/fr/support_/$caseId': typeof FrSupportCaseIdRoute
-  '/fr/welcome/$code': typeof FrWelcomeCodeRoute
-  '/pay/bill/$billId': typeof PayBillBillIdRoute
-  '/api/contracts/$id/pdf': typeof ApiContractsIdPdfRoute
-  '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
-  '/api/v1/centre/leads': typeof ApiV1CentreLeadsRouteWithChildren
-  '/fr/daycare/$city/$age': typeof FrDaycareCityAgeRoute
-  '/fr/daycare/city/$city': typeof FrDaycareCityCityRoute
-  '/fr/daycares_/$city_/$age': typeof FrDaycaresCityAgeRoute
-  '/api/v1/centre/leads/$id': typeof ApiV1CentreLeadsIdRouteWithChildren
-  '/api/v1/centre/leads/$id/notes': typeof ApiV1CentreLeadsIdNotesRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/about": typeof AboutRoute;
+  "/accessibility": typeof AccessibilityRoute;
+  "/account": typeof AccountRoute;
+  "/admin": typeof AdminRouteWithChildren;
+  "/admin-ai": typeof AdminAiRoute;
+  "/admin-automations": typeof AdminAutomationsRoute;
+  "/admin-chat": typeof AdminChatRoute;
+  "/admin-contracts": typeof AdminContractsRoute;
+  "/admin-email-health": typeof AdminEmailHealthRoute;
+  "/admin-ghl-leads": typeof AdminGhlLeadsRoute;
+  "/admin-gov-audit": typeof AdminGovAuditRoute;
+  "/admin-gov-broadcasts": typeof AdminGovBroadcastsRoute;
+  "/admin-gov-complaints": typeof AdminGovComplaintsRoute;
+  "/admin-gov-compliance": typeof AdminGovComplianceRoute;
+  "/admin-gov-demand": typeof AdminGovDemandRoute;
+  "/admin-gov-fee-caps": typeof AdminGovFeeCapsRoute;
+  "/admin-gov-funding": typeof AdminGovFundingRoute;
+  "/admin-gov-incidents": typeof AdminGovIncidentsRoute;
+  "/admin-gov-ratios": typeof AdminGovRatiosRoute;
+  "/admin-gov-screening": typeof AdminGovScreeningRoute;
+  "/admin-listing-suppressions": typeof AdminListingSuppressionsRoute;
+  "/admin-qc-home": typeof AdminQcHomeRoute;
+  "/admin-ranking": typeof AdminRankingRoute;
+  "/admin-spam": typeof AdminSpamRoute;
+  "/admin-support": typeof AdminSupportRoute;
+  "/admin-triage": typeof AdminTriageRoute;
+  "/admin-trust": typeof AdminTrustRoute;
+  "/admin-truth": typeof AdminTruthRoute;
+  "/admin-vacancies": typeof AdminVacanciesRoute;
+  "/app": typeof AppRoute;
+  "/app-admin-unavailable": typeof AppAdminUnavailableRoute;
+  "/app-icon": typeof AppIconRoute;
+  "/background-checks": typeof BackgroundChecksRouteWithChildren;
+  "/badges": typeof BadgesRoute;
+  "/benefits": typeof BenefitsRoute;
+  "/blog": typeof BlogRoute;
+  "/calculator": typeof CalculatorRoute;
+  "/centre-compliance": typeof CentreComplianceRoute;
+  "/centre-fee-caps": typeof CentreFeeCapsRoute;
+  "/centre-funding": typeof CentreFundingRoute;
+  "/centre-incidents": typeof CentreIncidentsRoute;
+  "/centre-ratios": typeof CentreRatiosRoute;
+  "/centre-screening": typeof CentreScreeningRoute;
+  "/childcare-benefits-program": typeof ChildcareBenefitsProgramRoute;
+  "/cities": typeof CitiesRoute;
+  "/claim": typeof ClaimRoute;
+  "/compare": typeof CompareRoute;
+  "/contact": typeof ContactRoute;
+  "/cookies": typeof CookiesRoute;
+  "/dashboard": typeof DashboardRoute;
+  "/daycare-api": typeof DaycareApiRoute;
+  "/daycare-requirements": typeof DaycareRequirementsRoute;
+  "/daycares": typeof DaycaresRoute;
+  "/delete-account": typeof DeleteAccountRoute;
+  "/donate": typeof DonateRoute;
+  "/experiments": typeof ExperimentsRoute;
+  "/explore": typeof ExploreRoute;
+  "/family-complaints": typeof FamilyComplaintsRoute;
+  "/family-incidents": typeof FamilyIncidentsRoute;
+  "/faq": typeof FaqRoute;
+  "/for-daycares": typeof ForDaycaresRoute;
+  "/for-you": typeof ForYouRoute;
+  "/forgot-password": typeof ForgotPasswordRoute;
+  "/fr": typeof FrRouteWithChildren;
+  "/get-app": typeof GetAppRoute;
+  "/gov": typeof GovRoute;
+  "/gov-terms": typeof GovTermsRoute;
+  "/guides": typeof GuidesRouteWithChildren;
+  "/help": typeof HelpRouteWithChildren;
+  "/how-it-works": typeof HowItWorksRoute;
+  "/img": typeof ImgRoute;
+  "/in": typeof InRoute;
+  "/inbox": typeof InboxRouteWithChildren;
+  "/invoices": typeof InvoicesRouteWithChildren;
+  "/jobs": typeof JobsRoute;
+  "/kiosk": typeof KioskRoute;
+  "/login": typeof LoginRoute;
+  "/logout": typeof LogoutRoute;
+  "/meet-the-team": typeof MeetTheTeamRoute;
+  "/menu": typeof MenuRoute;
+  "/milieux-familiaux": typeof MilieuxFamiliauxRoute;
+  "/need-care-fast": typeof NeedCareFastRoute;
+  "/notifications": typeof NotificationsRoute;
+  "/open-spots": typeof OpenSpotsRoute;
+  "/parent": typeof ParentRouteWithChildren;
+  "/pay": typeof PayRouteWithChildren;
+  "/pay-plan": typeof PayPlanRoute;
+  "/plans": typeof PlansRoute;
+  "/pricing": typeof PricingRoute;
+  "/privacy": typeof PrivacyRoute;
+  "/provider": typeof ProviderRouteWithChildren;
+  "/provider-terms": typeof ProviderTermsRoute;
+  "/report": typeof ReportRoute;
+  "/reset-password": typeof ResetPasswordRoute;
+  "/search": typeof SearchRoute;
+  "/security": typeof SecurityRoute;
+  "/signup": typeof SignupRoute;
+  "/staff": typeof StaffRoute;
+  "/start-a-daycare": typeof StartADaycareRoute;
+  "/status": typeof StatusRoute;
+  "/support": typeof SupportRoute;
+  "/team": typeof TeamRoute;
+  "/terms": typeof TermsRoute;
+  "/tour-checklist": typeof TourChecklistRoute;
+  "/trust": typeof TrustRoute;
+  "/trust-safety": typeof TrustSafetyRoute;
+  "/unsubscribe": typeof UnsubscribeRoute;
+  "/use-the-website": typeof UseTheWebsiteRoute;
+  "/vacancy-index": typeof VacancyIndexRoute;
+  "/verify": typeof VerifyRoute;
+  "/verify-2fa": typeof Verify2faRoute;
+  "/waitlist": typeof WaitlistRoute;
+  "/admin/demo": typeof AdminDemoRoute;
+  "/admin/features": typeof AdminFeaturesRoute;
+  "/admin/government": typeof AdminGovernmentRoute;
+  "/admin/outbound": typeof AdminOutboundRoute;
+  "/admin_/data-requests": typeof AdminDataRequestsRoute;
+  "/admin_/escalations": typeof AdminEscalationsRoute;
+  "/api/account-purge": typeof ApiAccountPurgeRoute;
+  "/api/alexa": typeof ApiAlexaRoute;
+  "/api/automations": typeof ApiAutomationsRoute;
+  "/api/background-check-files": typeof ApiBackgroundCheckFilesRouteWithChildren;
+  "/api/centre-lead-alerts": typeof ApiCentreLeadAlertsRoute;
+  "/api/digest": typeof ApiDigestRoute;
+  "/api/e2e-seed": typeof ApiE2eSeedRoute;
+  "/api/family-documents": typeof ApiFamilyDocumentsRouteWithChildren;
+  "/api/ghl-lead-reconcile": typeof ApiGhlLeadReconcileRoute;
+  "/api/health": typeof ApiHealthRoute;
+  "/api/inngest": typeof ApiInngestRoute;
+  "/api/on-call": typeof ApiOnCallRoute;
+  "/api/open-spots-checkin": typeof ApiOpenSpotsCheckinRoute;
+  "/api/provincial-vacancy": typeof ApiProvincialVacancyRoute;
+  "/api/ranking-market": typeof ApiRankingMarketRoute;
+  "/api/referrals": typeof ApiReferralsRoute;
+  "/api/screening-documents": typeof ApiScreeningDocumentsRouteWithChildren;
+  "/api/search-alerts": typeof ApiSearchAlertsRoute;
+  "/api/seed-catalog": typeof ApiSeedCatalogRoute;
+  "/api/spot-offers": typeof ApiSpotOffersRoute;
+  "/api/staff-resume": typeof ApiStaffResumeRoute;
+  "/api/tour-holds": typeof ApiTourHoldsRoute;
+  "/api/unsubscribe": typeof ApiUnsubscribeRoute;
+  "/background-checks/$code": typeof BackgroundChecksCodeRoute;
+  "/blog_/$slug": typeof BlogSlugRoute;
+  "/book/$slug": typeof BookSlugRoute;
+  "/c/$slug": typeof CSlugRoute;
+  "/call/$conversationId": typeof CallConversationIdRoute;
+  "/checkin/$id": typeof CheckinIdRoute;
+  "/daycare/$slug": typeof DaycareSlugRoute;
+  "/daycares_/$city": typeof DaycaresCityRoute;
+  "/fr/about": typeof FrAboutRoute;
+  "/fr/account": typeof FrAccountRoute;
+  "/fr/admin": typeof FrAdminRoute;
+  "/fr/app-admin-unavailable": typeof FrAppAdminUnavailableRoute;
+  "/fr/background-checks": typeof FrBackgroundChecksRouteWithChildren;
+  "/fr/badges": typeof FrBadgesRoute;
+  "/fr/benefits": typeof FrBenefitsRoute;
+  "/fr/blog": typeof FrBlogRoute;
+  "/fr/calculator": typeof FrCalculatorRoute;
+  "/fr/childcare-benefits-program": typeof FrChildcareBenefitsProgramRoute;
+  "/fr/cities": typeof FrCitiesRoute;
+  "/fr/claim": typeof FrClaimRoute;
+  "/fr/compare": typeof FrCompareRoute;
+  "/fr/contact": typeof FrContactRoute;
+  "/fr/cookies": typeof FrCookiesRoute;
+  "/fr/dashboard": typeof FrDashboardRoute;
+  "/fr/daycare-api": typeof FrDaycareApiRoute;
+  "/fr/daycare-requirements": typeof FrDaycareRequirementsRoute;
+  "/fr/daycares": typeof FrDaycaresRoute;
+  "/fr/delete-account": typeof FrDeleteAccountRoute;
+  "/fr/donate": typeof FrDonateRoute;
+  "/fr/explore": typeof FrExploreRoute;
+  "/fr/faq": typeof FrFaqRoute;
+  "/fr/for-daycares": typeof FrForDaycaresRoute;
+  "/fr/for-you": typeof FrForYouRoute;
+  "/fr/forgot-password": typeof FrForgotPasswordRoute;
+  "/fr/get-app": typeof FrGetAppRoute;
+  "/fr/gov": typeof FrGovRoute;
+  "/fr/guides": typeof FrGuidesRouteWithChildren;
+  "/fr/help": typeof FrHelpRouteWithChildren;
+  "/fr/how-it-works": typeof FrHowItWorksRoute;
+  "/fr/inbox": typeof FrInboxRouteWithChildren;
+  "/fr/invoices": typeof FrInvoicesRouteWithChildren;
+  "/fr/jobs": typeof FrJobsRoute;
+  "/fr/kiosk": typeof FrKioskRoute;
+  "/fr/login": typeof FrLoginRoute;
+  "/fr/logout": typeof FrLogoutRoute;
+  "/fr/meet-the-team": typeof FrMeetTheTeamRoute;
+  "/fr/menu": typeof FrMenuRoute;
+  "/fr/milieux-familiaux": typeof FrMilieuxFamiliauxRoute;
+  "/fr/need-care-fast": typeof FrNeedCareFastRoute;
+  "/fr/notifications": typeof FrNotificationsRoute;
+  "/fr/open-spots": typeof FrOpenSpotsRoute;
+  "/fr/parent": typeof FrParentRouteWithChildren;
+  "/fr/plans": typeof FrPlansRoute;
+  "/fr/pricing": typeof FrPricingRoute;
+  "/fr/privacy": typeof FrPrivacyRoute;
+  "/fr/provider": typeof FrProviderRoute;
+  "/fr/report": typeof FrReportRoute;
+  "/fr/reset-password": typeof FrResetPasswordRoute;
+  "/fr/search": typeof FrSearchRoute;
+  "/fr/security": typeof FrSecurityRoute;
+  "/fr/signup": typeof FrSignupRoute;
+  "/fr/start-a-daycare": typeof FrStartADaycareRoute;
+  "/fr/status": typeof FrStatusRoute;
+  "/fr/support": typeof FrSupportRoute;
+  "/fr/team": typeof FrTeamRoute;
+  "/fr/terms": typeof FrTermsRoute;
+  "/fr/tour-checklist": typeof FrTourChecklistRoute;
+  "/fr/trust": typeof FrTrustRoute;
+  "/fr/trust-safety": typeof FrTrustSafetyRoute;
+  "/fr/unsubscribe": typeof FrUnsubscribeRoute;
+  "/fr/vacancy-index": typeof FrVacancyIndexRoute;
+  "/fr/verify": typeof FrVerifyRoute;
+  "/fr/verify-2fa": typeof FrVerify2faRoute;
+  "/fr/waitlist": typeof FrWaitlistRoute;
+  "/gov_/analytics": typeof GovAnalyticsRoute;
+  "/gov_/audit": typeof GovAuditRoute;
+  "/gov_/broadcasts": typeof GovBroadcastsRoute;
+  "/gov_/centres": typeof GovCentresRoute;
+  "/gov_/change-requests": typeof GovChangeRequestsRoute;
+  "/gov_/claim-notices": typeof GovClaimNoticesRoute;
+  "/gov_/complaint-updates": typeof GovComplaintUpdatesRoute;
+  "/gov_/complaints": typeof GovComplaintsRoute;
+  "/gov_/compliance": typeof GovComplianceRoute;
+  "/gov_/data": typeof GovDataRoute;
+  "/gov_/data-requests": typeof GovDataRequestsRoute;
+  "/gov_/demand": typeof GovDemandRoute;
+  "/gov_/escalations": typeof GovEscalationsRoute;
+  "/gov_/expiries": typeof GovExpiriesRoute;
+  "/gov_/exports": typeof GovExportsRoute;
+  "/gov_/fee-caps": typeof GovFeeCapsRoute;
+  "/gov_/funding": typeof GovFundingRoute;
+  "/gov_/incidents": typeof GovIncidentsRoute;
+  "/gov_/inspection-sync": typeof GovInspectionSyncRoute;
+  "/gov_/login": typeof GovLoginRoute;
+  "/gov_/map": typeof GovMapRoute;
+  "/gov_/notifications": typeof GovNotificationsRoute;
+  "/gov_/ratios": typeof GovRatiosRoute;
+  "/gov_/reports": typeof GovReportsRoute;
+  "/gov_/screening": typeof GovScreeningRoute;
+  "/gov_/settings": typeof GovSettingsRoute;
+  "/gov_/subsidy": typeof GovSubsidyRoute;
+  "/gov_/vacancies": typeof GovVacanciesRoute;
+  "/guides/$code": typeof GuidesCodeRoute;
+  "/help/articles": typeof HelpArticlesRoute;
+  "/in_/tours": typeof InToursRoute;
+  "/inbox/$id": typeof InboxIdRoute;
+  "/invite/$token": typeof InviteTokenRoute;
+  "/invoices/$id": typeof InvoicesIdRoute;
+  "/jobs_/post": typeof JobsPostRoute;
+  "/listing/$slug": typeof ListingSlugRoute;
+  "/milieux-familiaux_/$id": typeof MilieuxFamiliauxIdRoute;
+  "/offer/$token": typeof OfferTokenRoute;
+  "/parent/daily-feed": typeof ParentDailyFeedRoute;
+  "/parent/signup": typeof ParentSignupRoute;
+  "/parent/spot-offers": typeof ParentSpotOffersRoute;
+  "/parent_/absence": typeof ParentAbsenceRoute;
+  "/parent_/child-profile": typeof ParentChildProfileRoute;
+  "/parent_/complaint-updates": typeof ParentComplaintUpdatesRoute;
+  "/parent_/data-request": typeof ParentDataRequestRoute;
+  "/parent_/enrolment-handoff": typeof ParentEnrolmentHandoffRoute;
+  "/parent_/escalations": typeof ParentEscalationsRoute;
+  "/parent_/notifications": typeof ParentNotificationsRoute;
+  "/parent_/subsidy": typeof ParentSubsidyRoute;
+  "/parent_/withdrawal": typeof ParentWithdrawalRoute;
+  "/pay/$bookingId": typeof PayBookingIdRoute;
+  "/preview/attendance": typeof PreviewAttendanceRoute;
+  "/preview/background-checks": typeof PreviewBackgroundChecksRoute;
+  "/preview/engagement": typeof PreviewEngagementRoute;
+  "/preview/feature-controls": typeof PreviewFeatureControlsRoute;
+  "/preview/notification-preferences": typeof PreviewNotificationPreferencesRoute;
+  "/provider/families": typeof ProviderFamiliesRoute;
+  "/provider/leads": typeof ProviderLeadsRoute;
+  "/provider/subscription": typeof ProviderSubscriptionRoute;
+  "/provider_/absence": typeof ProviderAbsenceRoute;
+  "/provider_/change-requests": typeof ProviderChangeRequestsRoute;
+  "/provider_/child-profile": typeof ProviderChildProfileRoute;
+  "/provider_/claim-notices": typeof ProviderClaimNoticesRoute;
+  "/provider_/data-requests": typeof ProviderDataRequestsRoute;
+  "/provider_/inspection-sync": typeof ProviderInspectionSyncRoute;
+  "/provider_/subsidy": typeof ProviderSubsidyRoute;
+  "/provider_/withdrawal": typeof ProviderWithdrawalRoute;
+  "/r/$code": typeof RCodeRoute;
+  "/sign/$id": typeof SignIdRoute;
+  "/spots/$token": typeof SpotsTokenRoute;
+  "/support_/$caseId": typeof SupportCaseIdRoute;
+  "/video/$roomId": typeof VideoRoomIdRoute;
+  "/welcome/$code": typeof WelcomeCodeRoute;
+  "/fr/": typeof FrIndexRoute;
+  "/pay/": typeof PayIndexRoute;
+  "/api/admin/contracts": typeof ApiAdminContractsRoute;
+  "/api/admin/email-suppressions": typeof ApiAdminEmailSuppressionsRoute;
+  "/api/admin/media": typeof ApiAdminMediaRoute;
+  "/api/admin/push-dry-run": typeof ApiAdminPushDryRunRoute;
+  "/api/admin/sentry-test": typeof ApiAdminSentryTestRoute;
+  "/api/admin/stripe-catalog": typeof ApiAdminStripeCatalogRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/background-check-files/$id": typeof ApiBackgroundCheckFilesIdRoute;
+  "/api/centre-documents/$id": typeof ApiCentreDocumentsIdRoute;
+  "/api/compliance/audit": typeof ApiComplianceAuditRoute;
+  "/api/compliance/calendar": typeof ApiComplianceCalendarRoute;
+  "/api/compliance/complaints": typeof ApiComplianceComplaintsRoute;
+  "/api/compliance/demand": typeof ApiComplianceDemandRoute;
+  "/api/compliance/fee-caps": typeof ApiComplianceFeeCapsRoute;
+  "/api/compliance/funding": typeof ApiComplianceFundingRoute;
+  "/api/compliance/incidents": typeof ApiComplianceIncidentsRoute;
+  "/api/compliance/ratios": typeof ApiComplianceRatiosRoute;
+  "/api/compliance/screening": typeof ApiComplianceScreeningRoute;
+  "/api/docusign/poll": typeof ApiDocusignPollRoute;
+  "/api/docusign/webhook": typeof ApiDocusignWebhookRoute;
+  "/api/family-documents/$id": typeof ApiFamilyDocumentsIdRoute;
+  "/api/gov/export": typeof ApiGovExportRoute;
+  "/api/gov/open-data": typeof ApiGovOpenDataRoute;
+  "/api/license-docs/$daycareId": typeof ApiLicenseDocsDaycareIdRoute;
+  "/api/push/register": typeof ApiPushRegisterRoute;
+  "/api/screening-documents/$id": typeof ApiScreeningDocumentsIdRoute;
+  "/api/sms/inbound": typeof ApiSmsInboundRoute;
+  "/api/sms/status": typeof ApiSmsStatusRoute;
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute;
+  "/api/video/status": typeof ApiVideoStatusRoute;
+  "/api/voice/connect": typeof ApiVoiceConnectRoute;
+  "/api/voice/incoming": typeof ApiVoiceIncomingRoute;
+  "/api/voice/recording": typeof ApiVoiceRecordingRoute;
+  "/api/voice/status": typeof ApiVoiceStatusRoute;
+  "/api/webhooks/resend": typeof ApiWebhooksResendRoute;
+  "/daycare/$city/$age": typeof DaycareCityAgeRoute;
+  "/daycare/city/$city": typeof DaycareCityCityRoute;
+  "/daycares_/$city_/$age": typeof DaycaresCityAgeRoute;
+  "/fr/background-checks/$code": typeof FrBackgroundChecksCodeRoute;
+  "/fr/blog_/$slug": typeof FrBlogSlugRoute;
+  "/fr/daycare/$slug": typeof FrDaycareSlugRoute;
+  "/fr/daycares_/$city": typeof FrDaycaresCityRoute;
+  "/fr/gov_/analytics": typeof FrGovAnalyticsRoute;
+  "/fr/gov_/audit": typeof FrGovAuditRoute;
+  "/fr/gov_/broadcasts": typeof FrGovBroadcastsRoute;
+  "/fr/gov_/centres": typeof FrGovCentresRoute;
+  "/fr/gov_/change-requests": typeof FrGovChangeRequestsRoute;
+  "/fr/gov_/claim-notices": typeof FrGovClaimNoticesRoute;
+  "/fr/gov_/complaint-updates": typeof FrGovComplaintUpdatesRoute;
+  "/fr/gov_/complaints": typeof FrGovComplaintsRoute;
+  "/fr/gov_/compliance": typeof FrGovComplianceRoute;
+  "/fr/gov_/data": typeof FrGovDataRoute;
+  "/fr/gov_/data-requests": typeof FrGovDataRequestsRoute;
+  "/fr/gov_/demand": typeof FrGovDemandRoute;
+  "/fr/gov_/escalations": typeof FrGovEscalationsRoute;
+  "/fr/gov_/expiries": typeof FrGovExpiriesRoute;
+  "/fr/gov_/exports": typeof FrGovExportsRoute;
+  "/fr/gov_/fee-caps": typeof FrGovFeeCapsRoute;
+  "/fr/gov_/funding": typeof FrGovFundingRoute;
+  "/fr/gov_/incidents": typeof FrGovIncidentsRoute;
+  "/fr/gov_/inspection-sync": typeof FrGovInspectionSyncRoute;
+  "/fr/gov_/login": typeof FrGovLoginRoute;
+  "/fr/gov_/map": typeof FrGovMapRoute;
+  "/fr/gov_/notifications": typeof FrGovNotificationsRoute;
+  "/fr/gov_/ratios": typeof FrGovRatiosRoute;
+  "/fr/gov_/reports": typeof FrGovReportsRoute;
+  "/fr/gov_/screening": typeof FrGovScreeningRoute;
+  "/fr/gov_/settings": typeof FrGovSettingsRoute;
+  "/fr/gov_/subsidy": typeof FrGovSubsidyRoute;
+  "/fr/gov_/vacancies": typeof FrGovVacanciesRoute;
+  "/fr/guides/$code": typeof FrGuidesCodeRoute;
+  "/fr/help/articles": typeof FrHelpArticlesRoute;
+  "/fr/inbox/$id": typeof FrInboxIdRoute;
+  "/fr/invoices/$id": typeof FrInvoicesIdRoute;
+  "/fr/jobs_/post": typeof FrJobsPostRoute;
+  "/fr/milieux-familiaux_/$id": typeof FrMilieuxFamiliauxIdRoute;
+  "/fr/parent/daily-feed": typeof FrParentDailyFeedRoute;
+  "/fr/parent_/absence": typeof FrParentAbsenceRoute;
+  "/fr/provider_/inspection-sync": typeof FrProviderInspectionSyncRoute;
+  "/fr/provider_/leads": typeof FrProviderLeadsRoute;
+  "/fr/provider_/subsidy": typeof FrProviderSubsidyRoute;
+  "/fr/r/$code": typeof FrRCodeRoute;
+  "/fr/support_/$caseId": typeof FrSupportCaseIdRoute;
+  "/fr/welcome/$code": typeof FrWelcomeCodeRoute;
+  "/in_/centres/$centreId": typeof InCentresCentreIdRoute;
+  "/pay/bill/$billId": typeof PayBillBillIdRoute;
+  "/api/contracts/$id/pdf": typeof ApiContractsIdPdfRoute;
+  "/api/invoices/$id/pdf": typeof ApiInvoicesIdPdfRoute;
+  "/api/v1/centre/leads": typeof ApiV1CentreLeadsRouteWithChildren;
+  "/fr/daycare/$city/$age": typeof FrDaycareCityAgeRoute;
+  "/fr/daycare/city/$city": typeof FrDaycareCityCityRoute;
+  "/fr/daycares_/$city_/$age": typeof FrDaycaresCityAgeRoute;
+  "/api/v1/centre/leads/$id": typeof ApiV1CentreLeadsIdRouteWithChildren;
+  "/api/v1/centre/leads/$id/notes": typeof ApiV1CentreLeadsIdNotesRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/about'
-    | '/badges'
-    | '/in'
-    | '/accessibility'
-    | '/account'
-    | '/admin'
-    | '/admin-ai'
-    | '/admin-automations'
-    | '/admin-chat'
-    | '/admin-contracts'
-    | '/admin-email-health'
-    | '/admin-ghl-leads'
-    | '/admin-gov-audit'
-    | '/admin-gov-broadcasts'
-    | '/admin-gov-complaints'
-    | '/admin-gov-compliance'
-    | '/admin-gov-demand'
-    | '/admin-gov-fee-caps'
-    | '/admin-gov-funding'
-    | '/admin-gov-incidents'
-    | '/admin-gov-ratios'
-    | '/admin-gov-screening'
-    | '/admin-qc-home'
-    | '/admin-listing-suppressions'
-    | '/admin-ranking'
-    | '/admin-spam'
-    | '/admin-support'
-    | '/admin-triage'
-    | '/admin-trust'
-    | '/admin-truth'
-    | '/admin-vacancies'
-    | '/app'
-    | '/app-admin-unavailable'
-    | '/app-icon'
-    | '/background-checks'
-    | '/benefits'
-    | '/blog'
-    | '/calculator'
-    | '/centre-compliance'
-    | '/centre-fee-caps'
-    | '/centre-funding'
-    | '/centre-incidents'
-    | '/centre-ratios'
-    | '/centre-screening'
-    | '/childcare-benefits-program'
-    | '/cities'
-    | '/claim'
-    | '/compare'
-    | '/contact'
-    | '/cookies'
-    | '/dashboard'
-    | '/daycare-api'
-    | '/daycare-requirements'
-    | '/daycares'
-    | '/delete-account'
-    | '/donate'
-    | '/experiments'
-    | '/explore'
-    | '/family-complaints'
-    | '/family-incidents'
-    | '/faq'
-    | '/for-daycares'
-    | '/for-you'
-    | '/forgot-password'
-    | '/fr'
-    | '/get-app'
-    | '/gov'
-    | '/gov-terms'
-    | '/guides'
-    | '/help'
-    | '/how-it-works'
-    | '/img'
-    | '/inbox'
-    | '/invoices'
-    | '/jobs'
-    | '/kiosk'
-    | '/login'
-    | '/logout'
-    | '/meet-the-team'
-    | '/menu'
-    | '/milieux-familiaux'
-    | '/need-care-fast'
-    | '/notifications'
-    | '/open-spots'
-    | '/parent'
-    | '/pay'
-    | '/pay-plan'
-    | '/plans'
-    | '/pricing'
-    | '/privacy'
-    | '/provider'
-    | '/provider-terms'
-    | '/report'
-    | '/reset-password'
-    | '/search'
-    | '/security'
-    | '/signup'
-    | '/start-a-daycare'
-    | '/status'
-    | '/support'
-    | '/team'
-    | '/terms'
-    | '/tour-checklist'
-    | '/trust'
-    | '/trust-safety'
-    | '/unsubscribe'
-    | '/use-the-website'
-    | '/vacancy-index'
-    | '/verify'
-    | '/staff'
-    | '/verify-2fa'
-    | '/waitlist'
-    | '/admin/features'
-    | '/admin/government'
-    | '/admin/outbound'
-    | '/admin/demo'
-    | '/admin/data-requests'
-    | '/admin/escalations'
-    | '/api/account-purge'
-    | '/api/alexa'
-    | '/api/automations'
-    | '/api/background-check-files'
-    | '/api/centre-lead-alerts'
-    | '/api/digest'
-    | '/api/e2e-seed'
-    | '/api/family-documents'
-    | '/api/ghl-lead-reconcile'
-    | '/api/health'
-    | '/api/inngest'
-    | '/api/on-call'
-    | '/api/open-spots-checkin'
-    | '/api/provincial-vacancy'
-    | '/api/ranking-market'
-    | '/api/referrals'
-    | '/api/screening-documents'
-    | '/api/search-alerts'
-    | '/api/seed-catalog'
-    | '/api/spot-offers'
-    | '/api/staff-resume'
-    | '/api/tour-holds'
-    | '/api/unsubscribe'
-    | '/background-checks/$code'
-    | '/blog/$slug'
-    | '/in/tours'
-    | '/in/centres/$centreId'
-    | '/book/$slug'
-    | '/c/$slug'
-    | '/call/$conversationId'
-    | '/checkin/$id'
-    | '/daycare/$slug'
-    | '/daycares/$city'
-    | '/fr/about'
-    | '/fr/badges'
-    | '/fr/account'
-    | '/fr/admin'
-    | '/fr/app-admin-unavailable'
-    | '/fr/background-checks'
-    | '/fr/benefits'
-    | '/fr/blog'
-    | '/fr/calculator'
-    | '/fr/childcare-benefits-program'
-    | '/fr/cities'
-    | '/fr/claim'
-    | '/fr/compare'
-    | '/fr/contact'
-    | '/fr/cookies'
-    | '/fr/dashboard'
-    | '/fr/daycare-api'
-    | '/fr/daycare-requirements'
-    | '/fr/daycares'
-    | '/fr/delete-account'
-    | '/fr/donate'
-    | '/fr/explore'
-    | '/fr/faq'
-    | '/fr/for-daycares'
-    | '/fr/for-you'
-    | '/fr/forgot-password'
-    | '/fr/get-app'
-    | '/fr/gov'
-    | '/fr/guides'
-    | '/fr/help'
-    | '/fr/how-it-works'
-    | '/fr/inbox'
-    | '/fr/invoices'
-    | '/fr/jobs'
-    | '/fr/kiosk'
-    | '/fr/login'
-    | '/fr/logout'
-    | '/fr/meet-the-team'
-    | '/fr/menu'
-    | '/fr/milieux-familiaux'
-    | '/fr/need-care-fast'
-    | '/fr/notifications'
-    | '/fr/open-spots'
-    | '/fr/parent'
-    | '/fr/plans'
-    | '/fr/pricing'
-    | '/fr/privacy'
-    | '/fr/provider'
-    | '/fr/report'
-    | '/fr/reset-password'
-    | '/fr/search'
-    | '/fr/security'
-    | '/fr/signup'
-    | '/fr/start-a-daycare'
-    | '/fr/status'
-    | '/fr/support'
-    | '/fr/team'
-    | '/fr/terms'
-    | '/fr/tour-checklist'
-    | '/fr/trust'
-    | '/fr/trust-safety'
-    | '/fr/unsubscribe'
-    | '/fr/vacancy-index'
-    | '/fr/verify'
-    | '/fr/verify-2fa'
-    | '/fr/waitlist'
-    | '/gov/analytics'
-    | '/gov/audit'
-    | '/gov/broadcasts'
-    | '/gov/centres'
-    | '/gov/change-requests'
-    | '/gov/claim-notices'
-    | '/gov/complaint-updates'
-    | '/gov/complaints'
-    | '/gov/compliance'
-    | '/gov/data'
-    | '/gov/data-requests'
-    | '/gov/demand'
-    | '/gov/escalations'
-    | '/gov/expiries'
-    | '/gov/exports'
-    | '/gov/fee-caps'
-    | '/gov/funding'
-    | '/gov/incidents'
-    | '/gov/inspection-sync'
-    | '/gov/login'
-    | '/gov/map'
-    | '/gov/notifications'
-    | '/gov/ratios'
-    | '/gov/reports'
-    | '/gov/screening'
-    | '/gov/settings'
-    | '/gov/subsidy'
-    | '/gov/vacancies'
-    | '/guides/$code'
-    | '/help/articles'
-    | '/inbox/$id'
-    | '/invite/$token'
-    | '/invoices/$id'
-    | '/jobs/post'
-    | '/listing/$slug'
-    | '/milieux-familiaux/$id'
-    | '/offer/$token'
-    | '/parent/daily-feed'
-    | '/parent/signup'
-    | '/parent/spot-offers'
-    | '/parent/absence'
-    | '/parent/child-profile'
-    | '/parent/complaint-updates'
-    | '/parent/data-request'
-    | '/parent/enrolment-handoff'
-    | '/parent/escalations'
-    | '/parent/notifications'
-    | '/parent/subsidy'
-    | '/parent/withdrawal'
-    | '/pay/$bookingId'
-    | '/preview/attendance'
-    | '/preview/background-checks'
-    | '/preview/engagement'
-    | '/preview/feature-controls'
-    | '/preview/notification-preferences'
-    | '/provider/families'
-    | '/provider/leads'
-    | '/provider/subscription'
-    | '/provider/absence'
-    | '/provider/change-requests'
-    | '/provider/child-profile'
-    | '/provider/claim-notices'
-    | '/provider/data-requests'
-    | '/provider/inspection-sync'
-    | '/provider/subsidy'
-    | '/provider/withdrawal'
-    | '/r/$code'
-    | '/sign/$id'
-    | '/spots/$token'
-    | '/support/$caseId'
-    | '/video/$roomId'
-    | '/welcome/$code'
-    | '/fr/'
-    | '/pay/'
-    | '/api/admin/contracts'
-    | '/api/admin/email-suppressions'
-    | '/api/admin/media'
-    | '/api/admin/push-dry-run'
-    | '/api/admin/sentry-test'
-    | '/api/admin/stripe-catalog'
-    | '/api/auth/$'
-    | '/api/background-check-files/$id'
-    | '/api/centre-documents/$id'
-    | '/api/compliance/audit'
-    | '/api/compliance/calendar'
-    | '/api/compliance/complaints'
-    | '/api/compliance/demand'
-    | '/api/compliance/fee-caps'
-    | '/api/compliance/funding'
-    | '/api/compliance/incidents'
-    | '/api/compliance/ratios'
-    | '/api/compliance/screening'
-    | '/api/docusign/poll'
-    | '/api/docusign/webhook'
-    | '/api/family-documents/$id'
-    | '/api/gov/export'
-    | '/api/gov/open-data'
-    | '/api/license-docs/$daycareId'
-    | '/api/push/register'
-    | '/api/screening-documents/$id'
-    | '/api/sms/inbound'
-    | '/api/sms/status'
-    | '/api/stripe/webhook'
-    | '/api/video/status'
-    | '/api/voice/connect'
-    | '/api/voice/incoming'
-    | '/api/voice/recording'
-    | '/api/voice/status'
-    | '/api/webhooks/resend'
-    | '/daycare/$city/$age'
-    | '/daycare/city/$city'
-    | '/daycares/$city/$age'
-    | '/fr/background-checks/$code'
-    | '/fr/blog/$slug'
-    | '/fr/daycare/$slug'
-    | '/fr/daycares/$city'
-    | '/fr/gov/analytics'
-    | '/fr/gov/audit'
-    | '/fr/gov/broadcasts'
-    | '/fr/gov/centres'
-    | '/fr/gov/change-requests'
-    | '/fr/gov/claim-notices'
-    | '/fr/gov/complaint-updates'
-    | '/fr/gov/complaints'
-    | '/fr/gov/compliance'
-    | '/fr/gov/data'
-    | '/fr/gov/data-requests'
-    | '/fr/gov/demand'
-    | '/fr/gov/escalations'
-    | '/fr/gov/expiries'
-    | '/fr/gov/exports'
-    | '/fr/gov/fee-caps'
-    | '/fr/gov/funding'
-    | '/fr/gov/incidents'
-    | '/fr/gov/inspection-sync'
-    | '/fr/gov/login'
-    | '/fr/gov/map'
-    | '/fr/gov/notifications'
-    | '/fr/gov/ratios'
-    | '/fr/gov/reports'
-    | '/fr/gov/screening'
-    | '/fr/gov/settings'
-    | '/fr/gov/subsidy'
-    | '/fr/gov/vacancies'
-    | '/fr/guides/$code'
-    | '/fr/help/articles'
-    | '/fr/inbox/$id'
-    | '/fr/invoices/$id'
-    | '/fr/jobs/post'
-    | '/fr/milieux-familiaux/$id'
-    | '/fr/parent/daily-feed'
-    | '/fr/parent/absence'
-    | '/fr/provider/inspection-sync'
-    | '/fr/provider/leads'
-    | '/fr/provider/subsidy'
-    | '/fr/r/$code'
-    | '/fr/support/$caseId'
-    | '/fr/welcome/$code'
-    | '/pay/bill/$billId'
-    | '/api/contracts/$id/pdf'
-    | '/api/invoices/$id/pdf'
-    | '/api/v1/centre/leads'
-    | '/fr/daycare/$city/$age'
-    | '/fr/daycare/city/$city'
-    | '/fr/daycares/$city/$age'
-    | '/api/v1/centre/leads/$id'
-    | '/api/v1/centre/leads/$id/notes'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/about"
+    | "/accessibility"
+    | "/account"
+    | "/admin"
+    | "/admin-ai"
+    | "/admin-automations"
+    | "/admin-chat"
+    | "/admin-contracts"
+    | "/admin-email-health"
+    | "/admin-ghl-leads"
+    | "/admin-gov-audit"
+    | "/admin-gov-broadcasts"
+    | "/admin-gov-complaints"
+    | "/admin-gov-compliance"
+    | "/admin-gov-demand"
+    | "/admin-gov-fee-caps"
+    | "/admin-gov-funding"
+    | "/admin-gov-incidents"
+    | "/admin-gov-ratios"
+    | "/admin-gov-screening"
+    | "/admin-listing-suppressions"
+    | "/admin-qc-home"
+    | "/admin-ranking"
+    | "/admin-spam"
+    | "/admin-support"
+    | "/admin-triage"
+    | "/admin-trust"
+    | "/admin-truth"
+    | "/admin-vacancies"
+    | "/app"
+    | "/app-admin-unavailable"
+    | "/app-icon"
+    | "/background-checks"
+    | "/badges"
+    | "/benefits"
+    | "/blog"
+    | "/calculator"
+    | "/centre-compliance"
+    | "/centre-fee-caps"
+    | "/centre-funding"
+    | "/centre-incidents"
+    | "/centre-ratios"
+    | "/centre-screening"
+    | "/childcare-benefits-program"
+    | "/cities"
+    | "/claim"
+    | "/compare"
+    | "/contact"
+    | "/cookies"
+    | "/dashboard"
+    | "/daycare-api"
+    | "/daycare-requirements"
+    | "/daycares"
+    | "/delete-account"
+    | "/donate"
+    | "/experiments"
+    | "/explore"
+    | "/family-complaints"
+    | "/family-incidents"
+    | "/faq"
+    | "/for-daycares"
+    | "/for-you"
+    | "/forgot-password"
+    | "/fr"
+    | "/get-app"
+    | "/gov"
+    | "/gov-terms"
+    | "/guides"
+    | "/help"
+    | "/how-it-works"
+    | "/img"
+    | "/in"
+    | "/inbox"
+    | "/invoices"
+    | "/jobs"
+    | "/kiosk"
+    | "/login"
+    | "/logout"
+    | "/meet-the-team"
+    | "/menu"
+    | "/milieux-familiaux"
+    | "/need-care-fast"
+    | "/notifications"
+    | "/open-spots"
+    | "/parent"
+    | "/pay"
+    | "/pay-plan"
+    | "/plans"
+    | "/pricing"
+    | "/privacy"
+    | "/provider"
+    | "/provider-terms"
+    | "/report"
+    | "/reset-password"
+    | "/search"
+    | "/security"
+    | "/signup"
+    | "/staff"
+    | "/start-a-daycare"
+    | "/status"
+    | "/support"
+    | "/team"
+    | "/terms"
+    | "/tour-checklist"
+    | "/trust"
+    | "/trust-safety"
+    | "/unsubscribe"
+    | "/use-the-website"
+    | "/vacancy-index"
+    | "/verify"
+    | "/verify-2fa"
+    | "/waitlist"
+    | "/admin/demo"
+    | "/admin/features"
+    | "/admin/government"
+    | "/admin/outbound"
+    | "/admin/data-requests"
+    | "/admin/escalations"
+    | "/api/account-purge"
+    | "/api/alexa"
+    | "/api/automations"
+    | "/api/background-check-files"
+    | "/api/centre-lead-alerts"
+    | "/api/digest"
+    | "/api/e2e-seed"
+    | "/api/family-documents"
+    | "/api/ghl-lead-reconcile"
+    | "/api/health"
+    | "/api/inngest"
+    | "/api/on-call"
+    | "/api/open-spots-checkin"
+    | "/api/provincial-vacancy"
+    | "/api/ranking-market"
+    | "/api/referrals"
+    | "/api/screening-documents"
+    | "/api/search-alerts"
+    | "/api/seed-catalog"
+    | "/api/spot-offers"
+    | "/api/staff-resume"
+    | "/api/tour-holds"
+    | "/api/unsubscribe"
+    | "/background-checks/$code"
+    | "/blog/$slug"
+    | "/book/$slug"
+    | "/c/$slug"
+    | "/call/$conversationId"
+    | "/checkin/$id"
+    | "/daycare/$slug"
+    | "/daycares/$city"
+    | "/fr/about"
+    | "/fr/account"
+    | "/fr/admin"
+    | "/fr/app-admin-unavailable"
+    | "/fr/background-checks"
+    | "/fr/badges"
+    | "/fr/benefits"
+    | "/fr/blog"
+    | "/fr/calculator"
+    | "/fr/childcare-benefits-program"
+    | "/fr/cities"
+    | "/fr/claim"
+    | "/fr/compare"
+    | "/fr/contact"
+    | "/fr/cookies"
+    | "/fr/dashboard"
+    | "/fr/daycare-api"
+    | "/fr/daycare-requirements"
+    | "/fr/daycares"
+    | "/fr/delete-account"
+    | "/fr/donate"
+    | "/fr/explore"
+    | "/fr/faq"
+    | "/fr/for-daycares"
+    | "/fr/for-you"
+    | "/fr/forgot-password"
+    | "/fr/get-app"
+    | "/fr/gov"
+    | "/fr/guides"
+    | "/fr/help"
+    | "/fr/how-it-works"
+    | "/fr/inbox"
+    | "/fr/invoices"
+    | "/fr/jobs"
+    | "/fr/kiosk"
+    | "/fr/login"
+    | "/fr/logout"
+    | "/fr/meet-the-team"
+    | "/fr/menu"
+    | "/fr/milieux-familiaux"
+    | "/fr/need-care-fast"
+    | "/fr/notifications"
+    | "/fr/open-spots"
+    | "/fr/parent"
+    | "/fr/plans"
+    | "/fr/pricing"
+    | "/fr/privacy"
+    | "/fr/provider"
+    | "/fr/report"
+    | "/fr/reset-password"
+    | "/fr/search"
+    | "/fr/security"
+    | "/fr/signup"
+    | "/fr/start-a-daycare"
+    | "/fr/status"
+    | "/fr/support"
+    | "/fr/team"
+    | "/fr/terms"
+    | "/fr/tour-checklist"
+    | "/fr/trust"
+    | "/fr/trust-safety"
+    | "/fr/unsubscribe"
+    | "/fr/vacancy-index"
+    | "/fr/verify"
+    | "/fr/verify-2fa"
+    | "/fr/waitlist"
+    | "/gov/analytics"
+    | "/gov/audit"
+    | "/gov/broadcasts"
+    | "/gov/centres"
+    | "/gov/change-requests"
+    | "/gov/claim-notices"
+    | "/gov/complaint-updates"
+    | "/gov/complaints"
+    | "/gov/compliance"
+    | "/gov/data"
+    | "/gov/data-requests"
+    | "/gov/demand"
+    | "/gov/escalations"
+    | "/gov/expiries"
+    | "/gov/exports"
+    | "/gov/fee-caps"
+    | "/gov/funding"
+    | "/gov/incidents"
+    | "/gov/inspection-sync"
+    | "/gov/login"
+    | "/gov/map"
+    | "/gov/notifications"
+    | "/gov/ratios"
+    | "/gov/reports"
+    | "/gov/screening"
+    | "/gov/settings"
+    | "/gov/subsidy"
+    | "/gov/vacancies"
+    | "/guides/$code"
+    | "/help/articles"
+    | "/in/tours"
+    | "/inbox/$id"
+    | "/invite/$token"
+    | "/invoices/$id"
+    | "/jobs/post"
+    | "/listing/$slug"
+    | "/milieux-familiaux/$id"
+    | "/offer/$token"
+    | "/parent/daily-feed"
+    | "/parent/signup"
+    | "/parent/spot-offers"
+    | "/parent/absence"
+    | "/parent/child-profile"
+    | "/parent/complaint-updates"
+    | "/parent/data-request"
+    | "/parent/enrolment-handoff"
+    | "/parent/escalations"
+    | "/parent/notifications"
+    | "/parent/subsidy"
+    | "/parent/withdrawal"
+    | "/pay/$bookingId"
+    | "/preview/attendance"
+    | "/preview/background-checks"
+    | "/preview/engagement"
+    | "/preview/feature-controls"
+    | "/preview/notification-preferences"
+    | "/provider/families"
+    | "/provider/leads"
+    | "/provider/subscription"
+    | "/provider/absence"
+    | "/provider/change-requests"
+    | "/provider/child-profile"
+    | "/provider/claim-notices"
+    | "/provider/data-requests"
+    | "/provider/inspection-sync"
+    | "/provider/subsidy"
+    | "/provider/withdrawal"
+    | "/r/$code"
+    | "/sign/$id"
+    | "/spots/$token"
+    | "/support/$caseId"
+    | "/video/$roomId"
+    | "/welcome/$code"
+    | "/fr/"
+    | "/pay/"
+    | "/api/admin/contracts"
+    | "/api/admin/email-suppressions"
+    | "/api/admin/media"
+    | "/api/admin/push-dry-run"
+    | "/api/admin/sentry-test"
+    | "/api/admin/stripe-catalog"
+    | "/api/auth/$"
+    | "/api/background-check-files/$id"
+    | "/api/centre-documents/$id"
+    | "/api/compliance/audit"
+    | "/api/compliance/calendar"
+    | "/api/compliance/complaints"
+    | "/api/compliance/demand"
+    | "/api/compliance/fee-caps"
+    | "/api/compliance/funding"
+    | "/api/compliance/incidents"
+    | "/api/compliance/ratios"
+    | "/api/compliance/screening"
+    | "/api/docusign/poll"
+    | "/api/docusign/webhook"
+    | "/api/family-documents/$id"
+    | "/api/gov/export"
+    | "/api/gov/open-data"
+    | "/api/license-docs/$daycareId"
+    | "/api/push/register"
+    | "/api/screening-documents/$id"
+    | "/api/sms/inbound"
+    | "/api/sms/status"
+    | "/api/stripe/webhook"
+    | "/api/video/status"
+    | "/api/voice/connect"
+    | "/api/voice/incoming"
+    | "/api/voice/recording"
+    | "/api/voice/status"
+    | "/api/webhooks/resend"
+    | "/daycare/$city/$age"
+    | "/daycare/city/$city"
+    | "/daycares/$city/$age"
+    | "/fr/background-checks/$code"
+    | "/fr/blog/$slug"
+    | "/fr/daycare/$slug"
+    | "/fr/daycares/$city"
+    | "/fr/gov/analytics"
+    | "/fr/gov/audit"
+    | "/fr/gov/broadcasts"
+    | "/fr/gov/centres"
+    | "/fr/gov/change-requests"
+    | "/fr/gov/claim-notices"
+    | "/fr/gov/complaint-updates"
+    | "/fr/gov/complaints"
+    | "/fr/gov/compliance"
+    | "/fr/gov/data"
+    | "/fr/gov/data-requests"
+    | "/fr/gov/demand"
+    | "/fr/gov/escalations"
+    | "/fr/gov/expiries"
+    | "/fr/gov/exports"
+    | "/fr/gov/fee-caps"
+    | "/fr/gov/funding"
+    | "/fr/gov/incidents"
+    | "/fr/gov/inspection-sync"
+    | "/fr/gov/login"
+    | "/fr/gov/map"
+    | "/fr/gov/notifications"
+    | "/fr/gov/ratios"
+    | "/fr/gov/reports"
+    | "/fr/gov/screening"
+    | "/fr/gov/settings"
+    | "/fr/gov/subsidy"
+    | "/fr/gov/vacancies"
+    | "/fr/guides/$code"
+    | "/fr/help/articles"
+    | "/fr/inbox/$id"
+    | "/fr/invoices/$id"
+    | "/fr/jobs/post"
+    | "/fr/milieux-familiaux/$id"
+    | "/fr/parent/daily-feed"
+    | "/fr/parent/absence"
+    | "/fr/provider/inspection-sync"
+    | "/fr/provider/leads"
+    | "/fr/provider/subsidy"
+    | "/fr/r/$code"
+    | "/fr/support/$caseId"
+    | "/fr/welcome/$code"
+    | "/in/centres/$centreId"
+    | "/pay/bill/$billId"
+    | "/api/contracts/$id/pdf"
+    | "/api/invoices/$id/pdf"
+    | "/api/v1/centre/leads"
+    | "/fr/daycare/$city/$age"
+    | "/fr/daycare/city/$city"
+    | "/fr/daycares/$city/$age"
+    | "/api/v1/centre/leads/$id"
+    | "/api/v1/centre/leads/$id/notes";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/about'
-    | '/badges'
-    | '/in'
-    | '/accessibility'
-    | '/account'
-    | '/admin'
-    | '/admin-ai'
-    | '/admin-automations'
-    | '/admin-chat'
-    | '/admin-contracts'
-    | '/admin-email-health'
-    | '/admin-ghl-leads'
-    | '/admin-gov-audit'
-    | '/admin-gov-broadcasts'
-    | '/admin-gov-complaints'
-    | '/admin-gov-compliance'
-    | '/admin-gov-demand'
-    | '/admin-gov-fee-caps'
-    | '/admin-gov-funding'
-    | '/admin-gov-incidents'
-    | '/admin-gov-ratios'
-    | '/admin-gov-screening'
-    | '/admin-qc-home'
-    | '/admin-listing-suppressions'
-    | '/admin-ranking'
-    | '/admin-spam'
-    | '/admin-support'
-    | '/admin-triage'
-    | '/admin-trust'
-    | '/admin-truth'
-    | '/admin-vacancies'
-    | '/app'
-    | '/app-admin-unavailable'
-    | '/app-icon'
-    | '/background-checks'
-    | '/benefits'
-    | '/blog'
-    | '/calculator'
-    | '/centre-compliance'
-    | '/centre-fee-caps'
-    | '/centre-funding'
-    | '/centre-incidents'
-    | '/centre-ratios'
-    | '/centre-screening'
-    | '/childcare-benefits-program'
-    | '/cities'
-    | '/claim'
-    | '/compare'
-    | '/contact'
-    | '/cookies'
-    | '/dashboard'
-    | '/daycare-api'
-    | '/daycare-requirements'
-    | '/daycares'
-    | '/delete-account'
-    | '/donate'
-    | '/experiments'
-    | '/explore'
-    | '/family-complaints'
-    | '/family-incidents'
-    | '/faq'
-    | '/for-daycares'
-    | '/for-you'
-    | '/forgot-password'
-    | '/get-app'
-    | '/gov'
-    | '/gov-terms'
-    | '/guides'
-    | '/help'
-    | '/how-it-works'
-    | '/img'
-    | '/inbox'
-    | '/invoices'
-    | '/jobs'
-    | '/kiosk'
-    | '/login'
-    | '/logout'
-    | '/meet-the-team'
-    | '/menu'
-    | '/milieux-familiaux'
-    | '/need-care-fast'
-    | '/notifications'
-    | '/open-spots'
-    | '/parent'
-    | '/pay-plan'
-    | '/plans'
-    | '/pricing'
-    | '/privacy'
-    | '/provider'
-    | '/provider-terms'
-    | '/report'
-    | '/reset-password'
-    | '/search'
-    | '/security'
-    | '/signup'
-    | '/start-a-daycare'
-    | '/status'
-    | '/support'
-    | '/team'
-    | '/terms'
-    | '/tour-checklist'
-    | '/trust'
-    | '/trust-safety'
-    | '/unsubscribe'
-    | '/use-the-website'
-    | '/vacancy-index'
-    | '/verify'
-    | '/staff'
-    | '/verify-2fa'
-    | '/waitlist'
-    | '/admin/features'
-    | '/admin/government'
-    | '/admin/outbound'
-    | '/admin/demo'
-    | '/admin/data-requests'
-    | '/admin/escalations'
-    | '/api/account-purge'
-    | '/api/alexa'
-    | '/api/automations'
-    | '/api/background-check-files'
-    | '/api/centre-lead-alerts'
-    | '/api/digest'
-    | '/api/e2e-seed'
-    | '/api/family-documents'
-    | '/api/ghl-lead-reconcile'
-    | '/api/health'
-    | '/api/inngest'
-    | '/api/on-call'
-    | '/api/open-spots-checkin'
-    | '/api/provincial-vacancy'
-    | '/api/ranking-market'
-    | '/api/referrals'
-    | '/api/screening-documents'
-    | '/api/search-alerts'
-    | '/api/seed-catalog'
-    | '/api/spot-offers'
-    | '/api/staff-resume'
-    | '/api/tour-holds'
-    | '/api/unsubscribe'
-    | '/background-checks/$code'
-    | '/blog/$slug'
-    | '/in/tours'
-    | '/in/centres/$centreId'
-    | '/book/$slug'
-    | '/c/$slug'
-    | '/call/$conversationId'
-    | '/checkin/$id'
-    | '/daycare/$slug'
-    | '/daycares/$city'
-    | '/fr/about'
-    | '/fr/badges'
-    | '/fr/account'
-    | '/fr/admin'
-    | '/fr/app-admin-unavailable'
-    | '/fr/background-checks'
-    | '/fr/benefits'
-    | '/fr/blog'
-    | '/fr/calculator'
-    | '/fr/childcare-benefits-program'
-    | '/fr/cities'
-    | '/fr/claim'
-    | '/fr/compare'
-    | '/fr/contact'
-    | '/fr/cookies'
-    | '/fr/dashboard'
-    | '/fr/daycare-api'
-    | '/fr/daycare-requirements'
-    | '/fr/daycares'
-    | '/fr/delete-account'
-    | '/fr/donate'
-    | '/fr/explore'
-    | '/fr/faq'
-    | '/fr/for-daycares'
-    | '/fr/for-you'
-    | '/fr/forgot-password'
-    | '/fr/get-app'
-    | '/fr/gov'
-    | '/fr/guides'
-    | '/fr/help'
-    | '/fr/how-it-works'
-    | '/fr/inbox'
-    | '/fr/invoices'
-    | '/fr/jobs'
-    | '/fr/kiosk'
-    | '/fr/login'
-    | '/fr/logout'
-    | '/fr/meet-the-team'
-    | '/fr/menu'
-    | '/fr/milieux-familiaux'
-    | '/fr/need-care-fast'
-    | '/fr/notifications'
-    | '/fr/open-spots'
-    | '/fr/parent'
-    | '/fr/plans'
-    | '/fr/pricing'
-    | '/fr/privacy'
-    | '/fr/provider'
-    | '/fr/report'
-    | '/fr/reset-password'
-    | '/fr/search'
-    | '/fr/security'
-    | '/fr/signup'
-    | '/fr/start-a-daycare'
-    | '/fr/status'
-    | '/fr/support'
-    | '/fr/team'
-    | '/fr/terms'
-    | '/fr/tour-checklist'
-    | '/fr/trust'
-    | '/fr/trust-safety'
-    | '/fr/unsubscribe'
-    | '/fr/vacancy-index'
-    | '/fr/verify'
-    | '/fr/verify-2fa'
-    | '/fr/waitlist'
-    | '/gov/analytics'
-    | '/gov/audit'
-    | '/gov/broadcasts'
-    | '/gov/centres'
-    | '/gov/change-requests'
-    | '/gov/claim-notices'
-    | '/gov/complaint-updates'
-    | '/gov/complaints'
-    | '/gov/compliance'
-    | '/gov/data'
-    | '/gov/data-requests'
-    | '/gov/demand'
-    | '/gov/escalations'
-    | '/gov/expiries'
-    | '/gov/exports'
-    | '/gov/fee-caps'
-    | '/gov/funding'
-    | '/gov/incidents'
-    | '/gov/inspection-sync'
-    | '/gov/login'
-    | '/gov/map'
-    | '/gov/notifications'
-    | '/gov/ratios'
-    | '/gov/reports'
-    | '/gov/screening'
-    | '/gov/settings'
-    | '/gov/subsidy'
-    | '/gov/vacancies'
-    | '/guides/$code'
-    | '/help/articles'
-    | '/inbox/$id'
-    | '/invite/$token'
-    | '/invoices/$id'
-    | '/jobs/post'
-    | '/listing/$slug'
-    | '/milieux-familiaux/$id'
-    | '/offer/$token'
-    | '/parent/daily-feed'
-    | '/parent/signup'
-    | '/parent/spot-offers'
-    | '/parent/absence'
-    | '/parent/child-profile'
-    | '/parent/complaint-updates'
-    | '/parent/data-request'
-    | '/parent/enrolment-handoff'
-    | '/parent/escalations'
-    | '/parent/notifications'
-    | '/parent/subsidy'
-    | '/parent/withdrawal'
-    | '/pay/$bookingId'
-    | '/preview/attendance'
-    | '/preview/background-checks'
-    | '/preview/engagement'
-    | '/preview/feature-controls'
-    | '/preview/notification-preferences'
-    | '/provider/families'
-    | '/provider/leads'
-    | '/provider/subscription'
-    | '/provider/absence'
-    | '/provider/change-requests'
-    | '/provider/child-profile'
-    | '/provider/claim-notices'
-    | '/provider/data-requests'
-    | '/provider/inspection-sync'
-    | '/provider/subsidy'
-    | '/provider/withdrawal'
-    | '/r/$code'
-    | '/sign/$id'
-    | '/spots/$token'
-    | '/support/$caseId'
-    | '/video/$roomId'
-    | '/welcome/$code'
-    | '/fr'
-    | '/pay'
-    | '/api/admin/contracts'
-    | '/api/admin/email-suppressions'
-    | '/api/admin/media'
-    | '/api/admin/push-dry-run'
-    | '/api/admin/sentry-test'
-    | '/api/admin/stripe-catalog'
-    | '/api/auth/$'
-    | '/api/background-check-files/$id'
-    | '/api/centre-documents/$id'
-    | '/api/compliance/audit'
-    | '/api/compliance/calendar'
-    | '/api/compliance/complaints'
-    | '/api/compliance/demand'
-    | '/api/compliance/fee-caps'
-    | '/api/compliance/funding'
-    | '/api/compliance/incidents'
-    | '/api/compliance/ratios'
-    | '/api/compliance/screening'
-    | '/api/docusign/poll'
-    | '/api/docusign/webhook'
-    | '/api/family-documents/$id'
-    | '/api/gov/export'
-    | '/api/gov/open-data'
-    | '/api/license-docs/$daycareId'
-    | '/api/push/register'
-    | '/api/screening-documents/$id'
-    | '/api/sms/inbound'
-    | '/api/sms/status'
-    | '/api/stripe/webhook'
-    | '/api/video/status'
-    | '/api/voice/connect'
-    | '/api/voice/incoming'
-    | '/api/voice/recording'
-    | '/api/voice/status'
-    | '/api/webhooks/resend'
-    | '/daycare/$city/$age'
-    | '/daycare/city/$city'
-    | '/daycares/$city/$age'
-    | '/fr/background-checks/$code'
-    | '/fr/blog/$slug'
-    | '/fr/daycare/$slug'
-    | '/fr/daycares/$city'
-    | '/fr/gov/analytics'
-    | '/fr/gov/audit'
-    | '/fr/gov/broadcasts'
-    | '/fr/gov/centres'
-    | '/fr/gov/change-requests'
-    | '/fr/gov/claim-notices'
-    | '/fr/gov/complaint-updates'
-    | '/fr/gov/complaints'
-    | '/fr/gov/compliance'
-    | '/fr/gov/data'
-    | '/fr/gov/data-requests'
-    | '/fr/gov/demand'
-    | '/fr/gov/escalations'
-    | '/fr/gov/expiries'
-    | '/fr/gov/exports'
-    | '/fr/gov/fee-caps'
-    | '/fr/gov/funding'
-    | '/fr/gov/incidents'
-    | '/fr/gov/inspection-sync'
-    | '/fr/gov/login'
-    | '/fr/gov/map'
-    | '/fr/gov/notifications'
-    | '/fr/gov/ratios'
-    | '/fr/gov/reports'
-    | '/fr/gov/screening'
-    | '/fr/gov/settings'
-    | '/fr/gov/subsidy'
-    | '/fr/gov/vacancies'
-    | '/fr/guides/$code'
-    | '/fr/help/articles'
-    | '/fr/inbox/$id'
-    | '/fr/invoices/$id'
-    | '/fr/jobs/post'
-    | '/fr/milieux-familiaux/$id'
-    | '/fr/parent/daily-feed'
-    | '/fr/parent/absence'
-    | '/fr/provider/inspection-sync'
-    | '/fr/provider/leads'
-    | '/fr/provider/subsidy'
-    | '/fr/r/$code'
-    | '/fr/support/$caseId'
-    | '/fr/welcome/$code'
-    | '/pay/bill/$billId'
-    | '/api/contracts/$id/pdf'
-    | '/api/invoices/$id/pdf'
-    | '/api/v1/centre/leads'
-    | '/fr/daycare/$city/$age'
-    | '/fr/daycare/city/$city'
-    | '/fr/daycares/$city/$age'
-    | '/api/v1/centre/leads/$id'
-    | '/api/v1/centre/leads/$id/notes'
+    | "/"
+    | "/about"
+    | "/accessibility"
+    | "/account"
+    | "/admin"
+    | "/admin-ai"
+    | "/admin-automations"
+    | "/admin-chat"
+    | "/admin-contracts"
+    | "/admin-email-health"
+    | "/admin-ghl-leads"
+    | "/admin-gov-audit"
+    | "/admin-gov-broadcasts"
+    | "/admin-gov-complaints"
+    | "/admin-gov-compliance"
+    | "/admin-gov-demand"
+    | "/admin-gov-fee-caps"
+    | "/admin-gov-funding"
+    | "/admin-gov-incidents"
+    | "/admin-gov-ratios"
+    | "/admin-gov-screening"
+    | "/admin-listing-suppressions"
+    | "/admin-qc-home"
+    | "/admin-ranking"
+    | "/admin-spam"
+    | "/admin-support"
+    | "/admin-triage"
+    | "/admin-trust"
+    | "/admin-truth"
+    | "/admin-vacancies"
+    | "/app"
+    | "/app-admin-unavailable"
+    | "/app-icon"
+    | "/background-checks"
+    | "/badges"
+    | "/benefits"
+    | "/blog"
+    | "/calculator"
+    | "/centre-compliance"
+    | "/centre-fee-caps"
+    | "/centre-funding"
+    | "/centre-incidents"
+    | "/centre-ratios"
+    | "/centre-screening"
+    | "/childcare-benefits-program"
+    | "/cities"
+    | "/claim"
+    | "/compare"
+    | "/contact"
+    | "/cookies"
+    | "/dashboard"
+    | "/daycare-api"
+    | "/daycare-requirements"
+    | "/daycares"
+    | "/delete-account"
+    | "/donate"
+    | "/experiments"
+    | "/explore"
+    | "/family-complaints"
+    | "/family-incidents"
+    | "/faq"
+    | "/for-daycares"
+    | "/for-you"
+    | "/forgot-password"
+    | "/get-app"
+    | "/gov"
+    | "/gov-terms"
+    | "/guides"
+    | "/help"
+    | "/how-it-works"
+    | "/img"
+    | "/in"
+    | "/inbox"
+    | "/invoices"
+    | "/jobs"
+    | "/kiosk"
+    | "/login"
+    | "/logout"
+    | "/meet-the-team"
+    | "/menu"
+    | "/milieux-familiaux"
+    | "/need-care-fast"
+    | "/notifications"
+    | "/open-spots"
+    | "/parent"
+    | "/pay-plan"
+    | "/plans"
+    | "/pricing"
+    | "/privacy"
+    | "/provider"
+    | "/provider-terms"
+    | "/report"
+    | "/reset-password"
+    | "/search"
+    | "/security"
+    | "/signup"
+    | "/staff"
+    | "/start-a-daycare"
+    | "/status"
+    | "/support"
+    | "/team"
+    | "/terms"
+    | "/tour-checklist"
+    | "/trust"
+    | "/trust-safety"
+    | "/unsubscribe"
+    | "/use-the-website"
+    | "/vacancy-index"
+    | "/verify"
+    | "/verify-2fa"
+    | "/waitlist"
+    | "/admin/demo"
+    | "/admin/features"
+    | "/admin/government"
+    | "/admin/outbound"
+    | "/admin/data-requests"
+    | "/admin/escalations"
+    | "/api/account-purge"
+    | "/api/alexa"
+    | "/api/automations"
+    | "/api/background-check-files"
+    | "/api/centre-lead-alerts"
+    | "/api/digest"
+    | "/api/e2e-seed"
+    | "/api/family-documents"
+    | "/api/ghl-lead-reconcile"
+    | "/api/health"
+    | "/api/inngest"
+    | "/api/on-call"
+    | "/api/open-spots-checkin"
+    | "/api/provincial-vacancy"
+    | "/api/ranking-market"
+    | "/api/referrals"
+    | "/api/screening-documents"
+    | "/api/search-alerts"
+    | "/api/seed-catalog"
+    | "/api/spot-offers"
+    | "/api/staff-resume"
+    | "/api/tour-holds"
+    | "/api/unsubscribe"
+    | "/background-checks/$code"
+    | "/blog/$slug"
+    | "/book/$slug"
+    | "/c/$slug"
+    | "/call/$conversationId"
+    | "/checkin/$id"
+    | "/daycare/$slug"
+    | "/daycares/$city"
+    | "/fr/about"
+    | "/fr/account"
+    | "/fr/admin"
+    | "/fr/app-admin-unavailable"
+    | "/fr/background-checks"
+    | "/fr/badges"
+    | "/fr/benefits"
+    | "/fr/blog"
+    | "/fr/calculator"
+    | "/fr/childcare-benefits-program"
+    | "/fr/cities"
+    | "/fr/claim"
+    | "/fr/compare"
+    | "/fr/contact"
+    | "/fr/cookies"
+    | "/fr/dashboard"
+    | "/fr/daycare-api"
+    | "/fr/daycare-requirements"
+    | "/fr/daycares"
+    | "/fr/delete-account"
+    | "/fr/donate"
+    | "/fr/explore"
+    | "/fr/faq"
+    | "/fr/for-daycares"
+    | "/fr/for-you"
+    | "/fr/forgot-password"
+    | "/fr/get-app"
+    | "/fr/gov"
+    | "/fr/guides"
+    | "/fr/help"
+    | "/fr/how-it-works"
+    | "/fr/inbox"
+    | "/fr/invoices"
+    | "/fr/jobs"
+    | "/fr/kiosk"
+    | "/fr/login"
+    | "/fr/logout"
+    | "/fr/meet-the-team"
+    | "/fr/menu"
+    | "/fr/milieux-familiaux"
+    | "/fr/need-care-fast"
+    | "/fr/notifications"
+    | "/fr/open-spots"
+    | "/fr/parent"
+    | "/fr/plans"
+    | "/fr/pricing"
+    | "/fr/privacy"
+    | "/fr/provider"
+    | "/fr/report"
+    | "/fr/reset-password"
+    | "/fr/search"
+    | "/fr/security"
+    | "/fr/signup"
+    | "/fr/start-a-daycare"
+    | "/fr/status"
+    | "/fr/support"
+    | "/fr/team"
+    | "/fr/terms"
+    | "/fr/tour-checklist"
+    | "/fr/trust"
+    | "/fr/trust-safety"
+    | "/fr/unsubscribe"
+    | "/fr/vacancy-index"
+    | "/fr/verify"
+    | "/fr/verify-2fa"
+    | "/fr/waitlist"
+    | "/gov/analytics"
+    | "/gov/audit"
+    | "/gov/broadcasts"
+    | "/gov/centres"
+    | "/gov/change-requests"
+    | "/gov/claim-notices"
+    | "/gov/complaint-updates"
+    | "/gov/complaints"
+    | "/gov/compliance"
+    | "/gov/data"
+    | "/gov/data-requests"
+    | "/gov/demand"
+    | "/gov/escalations"
+    | "/gov/expiries"
+    | "/gov/exports"
+    | "/gov/fee-caps"
+    | "/gov/funding"
+    | "/gov/incidents"
+    | "/gov/inspection-sync"
+    | "/gov/login"
+    | "/gov/map"
+    | "/gov/notifications"
+    | "/gov/ratios"
+    | "/gov/reports"
+    | "/gov/screening"
+    | "/gov/settings"
+    | "/gov/subsidy"
+    | "/gov/vacancies"
+    | "/guides/$code"
+    | "/help/articles"
+    | "/in/tours"
+    | "/inbox/$id"
+    | "/invite/$token"
+    | "/invoices/$id"
+    | "/jobs/post"
+    | "/listing/$slug"
+    | "/milieux-familiaux/$id"
+    | "/offer/$token"
+    | "/parent/daily-feed"
+    | "/parent/signup"
+    | "/parent/spot-offers"
+    | "/parent/absence"
+    | "/parent/child-profile"
+    | "/parent/complaint-updates"
+    | "/parent/data-request"
+    | "/parent/enrolment-handoff"
+    | "/parent/escalations"
+    | "/parent/notifications"
+    | "/parent/subsidy"
+    | "/parent/withdrawal"
+    | "/pay/$bookingId"
+    | "/preview/attendance"
+    | "/preview/background-checks"
+    | "/preview/engagement"
+    | "/preview/feature-controls"
+    | "/preview/notification-preferences"
+    | "/provider/families"
+    | "/provider/leads"
+    | "/provider/subscription"
+    | "/provider/absence"
+    | "/provider/change-requests"
+    | "/provider/child-profile"
+    | "/provider/claim-notices"
+    | "/provider/data-requests"
+    | "/provider/inspection-sync"
+    | "/provider/subsidy"
+    | "/provider/withdrawal"
+    | "/r/$code"
+    | "/sign/$id"
+    | "/spots/$token"
+    | "/support/$caseId"
+    | "/video/$roomId"
+    | "/welcome/$code"
+    | "/fr"
+    | "/pay"
+    | "/api/admin/contracts"
+    | "/api/admin/email-suppressions"
+    | "/api/admin/media"
+    | "/api/admin/push-dry-run"
+    | "/api/admin/sentry-test"
+    | "/api/admin/stripe-catalog"
+    | "/api/auth/$"
+    | "/api/background-check-files/$id"
+    | "/api/centre-documents/$id"
+    | "/api/compliance/audit"
+    | "/api/compliance/calendar"
+    | "/api/compliance/complaints"
+    | "/api/compliance/demand"
+    | "/api/compliance/fee-caps"
+    | "/api/compliance/funding"
+    | "/api/compliance/incidents"
+    | "/api/compliance/ratios"
+    | "/api/compliance/screening"
+    | "/api/docusign/poll"
+    | "/api/docusign/webhook"
+    | "/api/family-documents/$id"
+    | "/api/gov/export"
+    | "/api/gov/open-data"
+    | "/api/license-docs/$daycareId"
+    | "/api/push/register"
+    | "/api/screening-documents/$id"
+    | "/api/sms/inbound"
+    | "/api/sms/status"
+    | "/api/stripe/webhook"
+    | "/api/video/status"
+    | "/api/voice/connect"
+    | "/api/voice/incoming"
+    | "/api/voice/recording"
+    | "/api/voice/status"
+    | "/api/webhooks/resend"
+    | "/daycare/$city/$age"
+    | "/daycare/city/$city"
+    | "/daycares/$city/$age"
+    | "/fr/background-checks/$code"
+    | "/fr/blog/$slug"
+    | "/fr/daycare/$slug"
+    | "/fr/daycares/$city"
+    | "/fr/gov/analytics"
+    | "/fr/gov/audit"
+    | "/fr/gov/broadcasts"
+    | "/fr/gov/centres"
+    | "/fr/gov/change-requests"
+    | "/fr/gov/claim-notices"
+    | "/fr/gov/complaint-updates"
+    | "/fr/gov/complaints"
+    | "/fr/gov/compliance"
+    | "/fr/gov/data"
+    | "/fr/gov/data-requests"
+    | "/fr/gov/demand"
+    | "/fr/gov/escalations"
+    | "/fr/gov/expiries"
+    | "/fr/gov/exports"
+    | "/fr/gov/fee-caps"
+    | "/fr/gov/funding"
+    | "/fr/gov/incidents"
+    | "/fr/gov/inspection-sync"
+    | "/fr/gov/login"
+    | "/fr/gov/map"
+    | "/fr/gov/notifications"
+    | "/fr/gov/ratios"
+    | "/fr/gov/reports"
+    | "/fr/gov/screening"
+    | "/fr/gov/settings"
+    | "/fr/gov/subsidy"
+    | "/fr/gov/vacancies"
+    | "/fr/guides/$code"
+    | "/fr/help/articles"
+    | "/fr/inbox/$id"
+    | "/fr/invoices/$id"
+    | "/fr/jobs/post"
+    | "/fr/milieux-familiaux/$id"
+    | "/fr/parent/daily-feed"
+    | "/fr/parent/absence"
+    | "/fr/provider/inspection-sync"
+    | "/fr/provider/leads"
+    | "/fr/provider/subsidy"
+    | "/fr/r/$code"
+    | "/fr/support/$caseId"
+    | "/fr/welcome/$code"
+    | "/in/centres/$centreId"
+    | "/pay/bill/$billId"
+    | "/api/contracts/$id/pdf"
+    | "/api/invoices/$id/pdf"
+    | "/api/v1/centre/leads"
+    | "/fr/daycare/$city/$age"
+    | "/fr/daycare/city/$city"
+    | "/fr/daycares/$city/$age"
+    | "/api/v1/centre/leads/$id"
+    | "/api/v1/centre/leads/$id/notes";
   id:
-    | '__root__'
-    | '/'
-    | '/about'
-    | '/badges'
-    | '/in'
-    | '/accessibility'
-    | '/account'
-    | '/admin'
-    | '/admin-ai'
-    | '/admin-automations'
-    | '/admin-chat'
-    | '/admin-contracts'
-    | '/admin-email-health'
-    | '/admin-ghl-leads'
-    | '/admin-gov-audit'
-    | '/admin-gov-broadcasts'
-    | '/admin-gov-complaints'
-    | '/admin-gov-compliance'
-    | '/admin-gov-demand'
-    | '/admin-gov-fee-caps'
-    | '/admin-gov-funding'
-    | '/admin-gov-incidents'
-    | '/admin-gov-ratios'
-    | '/admin-gov-screening'
-    | '/admin-qc-home'
-    | '/admin-listing-suppressions'
-    | '/admin-ranking'
-    | '/admin-spam'
-    | '/admin-support'
-    | '/admin-triage'
-    | '/admin-trust'
-    | '/admin-truth'
-    | '/admin-vacancies'
-    | '/app'
-    | '/app-admin-unavailable'
-    | '/app-icon'
-    | '/background-checks'
-    | '/benefits'
-    | '/blog'
-    | '/calculator'
-    | '/centre-compliance'
-    | '/centre-fee-caps'
-    | '/centre-funding'
-    | '/centre-incidents'
-    | '/centre-ratios'
-    | '/centre-screening'
-    | '/childcare-benefits-program'
-    | '/cities'
-    | '/claim'
-    | '/compare'
-    | '/contact'
-    | '/cookies'
-    | '/dashboard'
-    | '/daycare-api'
-    | '/daycare-requirements'
-    | '/daycares'
-    | '/delete-account'
-    | '/donate'
-    | '/experiments'
-    | '/explore'
-    | '/family-complaints'
-    | '/family-incidents'
-    | '/faq'
-    | '/for-daycares'
-    | '/for-you'
-    | '/forgot-password'
-    | '/fr'
-    | '/get-app'
-    | '/gov'
-    | '/gov-terms'
-    | '/guides'
-    | '/help'
-    | '/how-it-works'
-    | '/img'
-    | '/inbox'
-    | '/invoices'
-    | '/jobs'
-    | '/kiosk'
-    | '/login'
-    | '/logout'
-    | '/meet-the-team'
-    | '/menu'
-    | '/milieux-familiaux'
-    | '/need-care-fast'
-    | '/notifications'
-    | '/open-spots'
-    | '/parent'
-    | '/pay'
-    | '/pay-plan'
-    | '/plans'
-    | '/pricing'
-    | '/privacy'
-    | '/provider'
-    | '/provider-terms'
-    | '/report'
-    | '/reset-password'
-    | '/search'
-    | '/security'
-    | '/signup'
-    | '/start-a-daycare'
-    | '/status'
-    | '/support'
-    | '/team'
-    | '/terms'
-    | '/tour-checklist'
-    | '/trust'
-    | '/trust-safety'
-    | '/unsubscribe'
-    | '/use-the-website'
-    | '/vacancy-index'
-    | '/verify'
-    | '/staff'
-    | '/verify-2fa'
-    | '/waitlist'
-    | '/admin/features'
-    | '/admin/government'
-    | '/admin/outbound'
-    | '/admin/demo'
-    | '/admin_/data-requests'
-    | '/admin_/escalations'
-    | '/api/account-purge'
-    | '/api/alexa'
-    | '/api/automations'
-    | '/api/background-check-files'
-    | '/api/centre-lead-alerts'
-    | '/api/digest'
-    | '/api/e2e-seed'
-    | '/api/family-documents'
-    | '/api/ghl-lead-reconcile'
-    | '/api/health'
-    | '/api/inngest'
-    | '/api/on-call'
-    | '/api/open-spots-checkin'
-    | '/api/provincial-vacancy'
-    | '/api/ranking-market'
-    | '/api/referrals'
-    | '/api/screening-documents'
-    | '/api/search-alerts'
-    | '/api/seed-catalog'
-    | '/api/spot-offers'
-    | '/api/staff-resume'
-    | '/api/tour-holds'
-    | '/api/unsubscribe'
-    | '/background-checks/$code'
-    | '/blog_/$slug'
-    | '/in_/tours'
-    | '/in_/centres/$centreId'
-    | '/book/$slug'
-    | '/c/$slug'
-    | '/call/$conversationId'
-    | '/checkin/$id'
-    | '/daycare/$slug'
-    | '/daycares_/$city'
-    | '/fr/about'
-    | '/fr/badges'
-    | '/fr/account'
-    | '/fr/admin'
-    | '/fr/app-admin-unavailable'
-    | '/fr/background-checks'
-    | '/fr/benefits'
-    | '/fr/blog'
-    | '/fr/calculator'
-    | '/fr/childcare-benefits-program'
-    | '/fr/cities'
-    | '/fr/claim'
-    | '/fr/compare'
-    | '/fr/contact'
-    | '/fr/cookies'
-    | '/fr/dashboard'
-    | '/fr/daycare-api'
-    | '/fr/daycare-requirements'
-    | '/fr/daycares'
-    | '/fr/delete-account'
-    | '/fr/donate'
-    | '/fr/explore'
-    | '/fr/faq'
-    | '/fr/for-daycares'
-    | '/fr/for-you'
-    | '/fr/forgot-password'
-    | '/fr/get-app'
-    | '/fr/gov'
-    | '/fr/guides'
-    | '/fr/help'
-    | '/fr/how-it-works'
-    | '/fr/inbox'
-    | '/fr/invoices'
-    | '/fr/jobs'
-    | '/fr/kiosk'
-    | '/fr/login'
-    | '/fr/logout'
-    | '/fr/meet-the-team'
-    | '/fr/menu'
-    | '/fr/milieux-familiaux'
-    | '/fr/need-care-fast'
-    | '/fr/notifications'
-    | '/fr/open-spots'
-    | '/fr/parent'
-    | '/fr/plans'
-    | '/fr/pricing'
-    | '/fr/privacy'
-    | '/fr/provider'
-    | '/fr/report'
-    | '/fr/reset-password'
-    | '/fr/search'
-    | '/fr/security'
-    | '/fr/signup'
-    | '/fr/start-a-daycare'
-    | '/fr/status'
-    | '/fr/support'
-    | '/fr/team'
-    | '/fr/terms'
-    | '/fr/tour-checklist'
-    | '/fr/trust'
-    | '/fr/trust-safety'
-    | '/fr/unsubscribe'
-    | '/fr/vacancy-index'
-    | '/fr/verify'
-    | '/fr/verify-2fa'
-    | '/fr/waitlist'
-    | '/gov_/analytics'
-    | '/gov_/audit'
-    | '/gov_/broadcasts'
-    | '/gov_/centres'
-    | '/gov_/change-requests'
-    | '/gov_/claim-notices'
-    | '/gov_/complaint-updates'
-    | '/gov_/complaints'
-    | '/gov_/compliance'
-    | '/gov_/data'
-    | '/gov_/data-requests'
-    | '/gov_/demand'
-    | '/gov_/escalations'
-    | '/gov_/expiries'
-    | '/gov_/exports'
-    | '/gov_/fee-caps'
-    | '/gov_/funding'
-    | '/gov_/incidents'
-    | '/gov_/inspection-sync'
-    | '/gov_/login'
-    | '/gov_/map'
-    | '/gov_/notifications'
-    | '/gov_/ratios'
-    | '/gov_/reports'
-    | '/gov_/screening'
-    | '/gov_/settings'
-    | '/gov_/subsidy'
-    | '/gov_/vacancies'
-    | '/guides/$code'
-    | '/help/articles'
-    | '/inbox/$id'
-    | '/invite/$token'
-    | '/invoices/$id'
-    | '/jobs_/post'
-    | '/listing/$slug'
-    | '/milieux-familiaux_/$id'
-    | '/offer/$token'
-    | '/parent/daily-feed'
-    | '/parent/signup'
-    | '/parent/spot-offers'
-    | '/parent_/absence'
-    | '/parent_/child-profile'
-    | '/parent_/complaint-updates'
-    | '/parent_/data-request'
-    | '/parent_/enrolment-handoff'
-    | '/parent_/escalations'
-    | '/parent_/notifications'
-    | '/parent_/subsidy'
-    | '/parent_/withdrawal'
-    | '/pay/$bookingId'
-    | '/preview/attendance'
-    | '/preview/background-checks'
-    | '/preview/engagement'
-    | '/preview/feature-controls'
-    | '/preview/notification-preferences'
-    | '/provider/families'
-    | '/provider/leads'
-    | '/provider/subscription'
-    | '/provider_/absence'
-    | '/provider_/change-requests'
-    | '/provider_/child-profile'
-    | '/provider_/claim-notices'
-    | '/provider_/data-requests'
-    | '/provider_/inspection-sync'
-    | '/provider_/subsidy'
-    | '/provider_/withdrawal'
-    | '/r/$code'
-    | '/sign/$id'
-    | '/spots/$token'
-    | '/support_/$caseId'
-    | '/video/$roomId'
-    | '/welcome/$code'
-    | '/fr/'
-    | '/pay/'
-    | '/api/admin/contracts'
-    | '/api/admin/email-suppressions'
-    | '/api/admin/media'
-    | '/api/admin/push-dry-run'
-    | '/api/admin/sentry-test'
-    | '/api/admin/stripe-catalog'
-    | '/api/auth/$'
-    | '/api/background-check-files/$id'
-    | '/api/centre-documents/$id'
-    | '/api/compliance/audit'
-    | '/api/compliance/calendar'
-    | '/api/compliance/complaints'
-    | '/api/compliance/demand'
-    | '/api/compliance/fee-caps'
-    | '/api/compliance/funding'
-    | '/api/compliance/incidents'
-    | '/api/compliance/ratios'
-    | '/api/compliance/screening'
-    | '/api/docusign/poll'
-    | '/api/docusign/webhook'
-    | '/api/family-documents/$id'
-    | '/api/gov/export'
-    | '/api/gov/open-data'
-    | '/api/license-docs/$daycareId'
-    | '/api/push/register'
-    | '/api/screening-documents/$id'
-    | '/api/sms/inbound'
-    | '/api/sms/status'
-    | '/api/stripe/webhook'
-    | '/api/video/status'
-    | '/api/voice/connect'
-    | '/api/voice/incoming'
-    | '/api/voice/recording'
-    | '/api/voice/status'
-    | '/api/webhooks/resend'
-    | '/daycare/$city/$age'
-    | '/daycare/city/$city'
-    | '/daycares_/$city_/$age'
-    | '/fr/background-checks/$code'
-    | '/fr/blog_/$slug'
-    | '/fr/daycare/$slug'
-    | '/fr/daycares_/$city'
-    | '/fr/gov_/analytics'
-    | '/fr/gov_/audit'
-    | '/fr/gov_/broadcasts'
-    | '/fr/gov_/centres'
-    | '/fr/gov_/change-requests'
-    | '/fr/gov_/claim-notices'
-    | '/fr/gov_/complaint-updates'
-    | '/fr/gov_/complaints'
-    | '/fr/gov_/compliance'
-    | '/fr/gov_/data'
-    | '/fr/gov_/data-requests'
-    | '/fr/gov_/demand'
-    | '/fr/gov_/escalations'
-    | '/fr/gov_/expiries'
-    | '/fr/gov_/exports'
-    | '/fr/gov_/fee-caps'
-    | '/fr/gov_/funding'
-    | '/fr/gov_/incidents'
-    | '/fr/gov_/inspection-sync'
-    | '/fr/gov_/login'
-    | '/fr/gov_/map'
-    | '/fr/gov_/notifications'
-    | '/fr/gov_/ratios'
-    | '/fr/gov_/reports'
-    | '/fr/gov_/screening'
-    | '/fr/gov_/settings'
-    | '/fr/gov_/subsidy'
-    | '/fr/gov_/vacancies'
-    | '/fr/guides/$code'
-    | '/fr/help/articles'
-    | '/fr/inbox/$id'
-    | '/fr/invoices/$id'
-    | '/fr/jobs_/post'
-    | '/fr/milieux-familiaux_/$id'
-    | '/fr/parent/daily-feed'
-    | '/fr/parent_/absence'
-    | '/fr/provider_/inspection-sync'
-    | '/fr/provider_/leads'
-    | '/fr/provider_/subsidy'
-    | '/fr/r/$code'
-    | '/fr/support_/$caseId'
-    | '/fr/welcome/$code'
-    | '/pay/bill/$billId'
-    | '/api/contracts/$id/pdf'
-    | '/api/invoices/$id/pdf'
-    | '/api/v1/centre/leads'
-    | '/fr/daycare/$city/$age'
-    | '/fr/daycare/city/$city'
-    | '/fr/daycares_/$city_/$age'
-    | '/api/v1/centre/leads/$id'
-    | '/api/v1/centre/leads/$id/notes'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/about"
+    | "/accessibility"
+    | "/account"
+    | "/admin"
+    | "/admin-ai"
+    | "/admin-automations"
+    | "/admin-chat"
+    | "/admin-contracts"
+    | "/admin-email-health"
+    | "/admin-ghl-leads"
+    | "/admin-gov-audit"
+    | "/admin-gov-broadcasts"
+    | "/admin-gov-complaints"
+    | "/admin-gov-compliance"
+    | "/admin-gov-demand"
+    | "/admin-gov-fee-caps"
+    | "/admin-gov-funding"
+    | "/admin-gov-incidents"
+    | "/admin-gov-ratios"
+    | "/admin-gov-screening"
+    | "/admin-listing-suppressions"
+    | "/admin-qc-home"
+    | "/admin-ranking"
+    | "/admin-spam"
+    | "/admin-support"
+    | "/admin-triage"
+    | "/admin-trust"
+    | "/admin-truth"
+    | "/admin-vacancies"
+    | "/app"
+    | "/app-admin-unavailable"
+    | "/app-icon"
+    | "/background-checks"
+    | "/badges"
+    | "/benefits"
+    | "/blog"
+    | "/calculator"
+    | "/centre-compliance"
+    | "/centre-fee-caps"
+    | "/centre-funding"
+    | "/centre-incidents"
+    | "/centre-ratios"
+    | "/centre-screening"
+    | "/childcare-benefits-program"
+    | "/cities"
+    | "/claim"
+    | "/compare"
+    | "/contact"
+    | "/cookies"
+    | "/dashboard"
+    | "/daycare-api"
+    | "/daycare-requirements"
+    | "/daycares"
+    | "/delete-account"
+    | "/donate"
+    | "/experiments"
+    | "/explore"
+    | "/family-complaints"
+    | "/family-incidents"
+    | "/faq"
+    | "/for-daycares"
+    | "/for-you"
+    | "/forgot-password"
+    | "/fr"
+    | "/get-app"
+    | "/gov"
+    | "/gov-terms"
+    | "/guides"
+    | "/help"
+    | "/how-it-works"
+    | "/img"
+    | "/in"
+    | "/inbox"
+    | "/invoices"
+    | "/jobs"
+    | "/kiosk"
+    | "/login"
+    | "/logout"
+    | "/meet-the-team"
+    | "/menu"
+    | "/milieux-familiaux"
+    | "/need-care-fast"
+    | "/notifications"
+    | "/open-spots"
+    | "/parent"
+    | "/pay"
+    | "/pay-plan"
+    | "/plans"
+    | "/pricing"
+    | "/privacy"
+    | "/provider"
+    | "/provider-terms"
+    | "/report"
+    | "/reset-password"
+    | "/search"
+    | "/security"
+    | "/signup"
+    | "/staff"
+    | "/start-a-daycare"
+    | "/status"
+    | "/support"
+    | "/team"
+    | "/terms"
+    | "/tour-checklist"
+    | "/trust"
+    | "/trust-safety"
+    | "/unsubscribe"
+    | "/use-the-website"
+    | "/vacancy-index"
+    | "/verify"
+    | "/verify-2fa"
+    | "/waitlist"
+    | "/admin/demo"
+    | "/admin/features"
+    | "/admin/government"
+    | "/admin/outbound"
+    | "/admin_/data-requests"
+    | "/admin_/escalations"
+    | "/api/account-purge"
+    | "/api/alexa"
+    | "/api/automations"
+    | "/api/background-check-files"
+    | "/api/centre-lead-alerts"
+    | "/api/digest"
+    | "/api/e2e-seed"
+    | "/api/family-documents"
+    | "/api/ghl-lead-reconcile"
+    | "/api/health"
+    | "/api/inngest"
+    | "/api/on-call"
+    | "/api/open-spots-checkin"
+    | "/api/provincial-vacancy"
+    | "/api/ranking-market"
+    | "/api/referrals"
+    | "/api/screening-documents"
+    | "/api/search-alerts"
+    | "/api/seed-catalog"
+    | "/api/spot-offers"
+    | "/api/staff-resume"
+    | "/api/tour-holds"
+    | "/api/unsubscribe"
+    | "/background-checks/$code"
+    | "/blog_/$slug"
+    | "/book/$slug"
+    | "/c/$slug"
+    | "/call/$conversationId"
+    | "/checkin/$id"
+    | "/daycare/$slug"
+    | "/daycares_/$city"
+    | "/fr/about"
+    | "/fr/account"
+    | "/fr/admin"
+    | "/fr/app-admin-unavailable"
+    | "/fr/background-checks"
+    | "/fr/badges"
+    | "/fr/benefits"
+    | "/fr/blog"
+    | "/fr/calculator"
+    | "/fr/childcare-benefits-program"
+    | "/fr/cities"
+    | "/fr/claim"
+    | "/fr/compare"
+    | "/fr/contact"
+    | "/fr/cookies"
+    | "/fr/dashboard"
+    | "/fr/daycare-api"
+    | "/fr/daycare-requirements"
+    | "/fr/daycares"
+    | "/fr/delete-account"
+    | "/fr/donate"
+    | "/fr/explore"
+    | "/fr/faq"
+    | "/fr/for-daycares"
+    | "/fr/for-you"
+    | "/fr/forgot-password"
+    | "/fr/get-app"
+    | "/fr/gov"
+    | "/fr/guides"
+    | "/fr/help"
+    | "/fr/how-it-works"
+    | "/fr/inbox"
+    | "/fr/invoices"
+    | "/fr/jobs"
+    | "/fr/kiosk"
+    | "/fr/login"
+    | "/fr/logout"
+    | "/fr/meet-the-team"
+    | "/fr/menu"
+    | "/fr/milieux-familiaux"
+    | "/fr/need-care-fast"
+    | "/fr/notifications"
+    | "/fr/open-spots"
+    | "/fr/parent"
+    | "/fr/plans"
+    | "/fr/pricing"
+    | "/fr/privacy"
+    | "/fr/provider"
+    | "/fr/report"
+    | "/fr/reset-password"
+    | "/fr/search"
+    | "/fr/security"
+    | "/fr/signup"
+    | "/fr/start-a-daycare"
+    | "/fr/status"
+    | "/fr/support"
+    | "/fr/team"
+    | "/fr/terms"
+    | "/fr/tour-checklist"
+    | "/fr/trust"
+    | "/fr/trust-safety"
+    | "/fr/unsubscribe"
+    | "/fr/vacancy-index"
+    | "/fr/verify"
+    | "/fr/verify-2fa"
+    | "/fr/waitlist"
+    | "/gov_/analytics"
+    | "/gov_/audit"
+    | "/gov_/broadcasts"
+    | "/gov_/centres"
+    | "/gov_/change-requests"
+    | "/gov_/claim-notices"
+    | "/gov_/complaint-updates"
+    | "/gov_/complaints"
+    | "/gov_/compliance"
+    | "/gov_/data"
+    | "/gov_/data-requests"
+    | "/gov_/demand"
+    | "/gov_/escalations"
+    | "/gov_/expiries"
+    | "/gov_/exports"
+    | "/gov_/fee-caps"
+    | "/gov_/funding"
+    | "/gov_/incidents"
+    | "/gov_/inspection-sync"
+    | "/gov_/login"
+    | "/gov_/map"
+    | "/gov_/notifications"
+    | "/gov_/ratios"
+    | "/gov_/reports"
+    | "/gov_/screening"
+    | "/gov_/settings"
+    | "/gov_/subsidy"
+    | "/gov_/vacancies"
+    | "/guides/$code"
+    | "/help/articles"
+    | "/in_/tours"
+    | "/inbox/$id"
+    | "/invite/$token"
+    | "/invoices/$id"
+    | "/jobs_/post"
+    | "/listing/$slug"
+    | "/milieux-familiaux_/$id"
+    | "/offer/$token"
+    | "/parent/daily-feed"
+    | "/parent/signup"
+    | "/parent/spot-offers"
+    | "/parent_/absence"
+    | "/parent_/child-profile"
+    | "/parent_/complaint-updates"
+    | "/parent_/data-request"
+    | "/parent_/enrolment-handoff"
+    | "/parent_/escalations"
+    | "/parent_/notifications"
+    | "/parent_/subsidy"
+    | "/parent_/withdrawal"
+    | "/pay/$bookingId"
+    | "/preview/attendance"
+    | "/preview/background-checks"
+    | "/preview/engagement"
+    | "/preview/feature-controls"
+    | "/preview/notification-preferences"
+    | "/provider/families"
+    | "/provider/leads"
+    | "/provider/subscription"
+    | "/provider_/absence"
+    | "/provider_/change-requests"
+    | "/provider_/child-profile"
+    | "/provider_/claim-notices"
+    | "/provider_/data-requests"
+    | "/provider_/inspection-sync"
+    | "/provider_/subsidy"
+    | "/provider_/withdrawal"
+    | "/r/$code"
+    | "/sign/$id"
+    | "/spots/$token"
+    | "/support_/$caseId"
+    | "/video/$roomId"
+    | "/welcome/$code"
+    | "/fr/"
+    | "/pay/"
+    | "/api/admin/contracts"
+    | "/api/admin/email-suppressions"
+    | "/api/admin/media"
+    | "/api/admin/push-dry-run"
+    | "/api/admin/sentry-test"
+    | "/api/admin/stripe-catalog"
+    | "/api/auth/$"
+    | "/api/background-check-files/$id"
+    | "/api/centre-documents/$id"
+    | "/api/compliance/audit"
+    | "/api/compliance/calendar"
+    | "/api/compliance/complaints"
+    | "/api/compliance/demand"
+    | "/api/compliance/fee-caps"
+    | "/api/compliance/funding"
+    | "/api/compliance/incidents"
+    | "/api/compliance/ratios"
+    | "/api/compliance/screening"
+    | "/api/docusign/poll"
+    | "/api/docusign/webhook"
+    | "/api/family-documents/$id"
+    | "/api/gov/export"
+    | "/api/gov/open-data"
+    | "/api/license-docs/$daycareId"
+    | "/api/push/register"
+    | "/api/screening-documents/$id"
+    | "/api/sms/inbound"
+    | "/api/sms/status"
+    | "/api/stripe/webhook"
+    | "/api/video/status"
+    | "/api/voice/connect"
+    | "/api/voice/incoming"
+    | "/api/voice/recording"
+    | "/api/voice/status"
+    | "/api/webhooks/resend"
+    | "/daycare/$city/$age"
+    | "/daycare/city/$city"
+    | "/daycares_/$city_/$age"
+    | "/fr/background-checks/$code"
+    | "/fr/blog_/$slug"
+    | "/fr/daycare/$slug"
+    | "/fr/daycares_/$city"
+    | "/fr/gov_/analytics"
+    | "/fr/gov_/audit"
+    | "/fr/gov_/broadcasts"
+    | "/fr/gov_/centres"
+    | "/fr/gov_/change-requests"
+    | "/fr/gov_/claim-notices"
+    | "/fr/gov_/complaint-updates"
+    | "/fr/gov_/complaints"
+    | "/fr/gov_/compliance"
+    | "/fr/gov_/data"
+    | "/fr/gov_/data-requests"
+    | "/fr/gov_/demand"
+    | "/fr/gov_/escalations"
+    | "/fr/gov_/expiries"
+    | "/fr/gov_/exports"
+    | "/fr/gov_/fee-caps"
+    | "/fr/gov_/funding"
+    | "/fr/gov_/incidents"
+    | "/fr/gov_/inspection-sync"
+    | "/fr/gov_/login"
+    | "/fr/gov_/map"
+    | "/fr/gov_/notifications"
+    | "/fr/gov_/ratios"
+    | "/fr/gov_/reports"
+    | "/fr/gov_/screening"
+    | "/fr/gov_/settings"
+    | "/fr/gov_/subsidy"
+    | "/fr/gov_/vacancies"
+    | "/fr/guides/$code"
+    | "/fr/help/articles"
+    | "/fr/inbox/$id"
+    | "/fr/invoices/$id"
+    | "/fr/jobs_/post"
+    | "/fr/milieux-familiaux_/$id"
+    | "/fr/parent/daily-feed"
+    | "/fr/parent_/absence"
+    | "/fr/provider_/inspection-sync"
+    | "/fr/provider_/leads"
+    | "/fr/provider_/subsidy"
+    | "/fr/r/$code"
+    | "/fr/support_/$caseId"
+    | "/fr/welcome/$code"
+    | "/in_/centres/$centreId"
+    | "/pay/bill/$billId"
+    | "/api/contracts/$id/pdf"
+    | "/api/invoices/$id/pdf"
+    | "/api/v1/centre/leads"
+    | "/fr/daycare/$city/$age"
+    | "/fr/daycare/city/$city"
+    | "/fr/daycares_/$city_/$age"
+    | "/api/v1/centre/leads/$id"
+    | "/api/v1/centre/leads/$id/notes";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  BadgesRoute: typeof BadgesRoute
-  InRoute: typeof InRoute
-  AccessibilityRoute: typeof AccessibilityRoute
-  AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRouteWithChildren
-  AdminAiRoute: typeof AdminAiRoute
-  AdminAutomationsRoute: typeof AdminAutomationsRoute
-  AdminChatRoute: typeof AdminChatRoute
-  AdminContractsRoute: typeof AdminContractsRoute
-  AdminEmailHealthRoute: typeof AdminEmailHealthRoute
-  AdminGhlLeadsRoute: typeof AdminGhlLeadsRoute
-  AdminGovAuditRoute: typeof AdminGovAuditRoute
-  AdminGovBroadcastsRoute: typeof AdminGovBroadcastsRoute
-  AdminGovComplaintsRoute: typeof AdminGovComplaintsRoute
-  AdminGovComplianceRoute: typeof AdminGovComplianceRoute
-  AdminGovDemandRoute: typeof AdminGovDemandRoute
-  AdminGovFeeCapsRoute: typeof AdminGovFeeCapsRoute
-  AdminGovFundingRoute: typeof AdminGovFundingRoute
-  AdminGovIncidentsRoute: typeof AdminGovIncidentsRoute
-  AdminGovRatiosRoute: typeof AdminGovRatiosRoute
-  AdminGovScreeningRoute: typeof AdminGovScreeningRoute
-  AdminQcHomeRoute: typeof AdminQcHomeRoute
-  AdminListingSuppressionsRoute: typeof AdminListingSuppressionsRoute
-  AdminRankingRoute: typeof AdminRankingRoute
-  AdminSpamRoute: typeof AdminSpamRoute
-  AdminSupportRoute: typeof AdminSupportRoute
-  AdminTriageRoute: typeof AdminTriageRoute
-  AdminTrustRoute: typeof AdminTrustRoute
-  AdminTruthRoute: typeof AdminTruthRoute
-  AdminVacanciesRoute: typeof AdminVacanciesRoute
-  AppRoute: typeof AppRoute
-  AppAdminUnavailableRoute: typeof AppAdminUnavailableRoute
-  AppIconRoute: typeof AppIconRoute
-  BackgroundChecksRoute: typeof BackgroundChecksRouteWithChildren
-  BenefitsRoute: typeof BenefitsRoute
-  BlogRoute: typeof BlogRoute
-  CalculatorRoute: typeof CalculatorRoute
-  CentreComplianceRoute: typeof CentreComplianceRoute
-  CentreFeeCapsRoute: typeof CentreFeeCapsRoute
-  CentreFundingRoute: typeof CentreFundingRoute
-  CentreIncidentsRoute: typeof CentreIncidentsRoute
-  CentreRatiosRoute: typeof CentreRatiosRoute
-  CentreScreeningRoute: typeof CentreScreeningRoute
-  ChildcareBenefitsProgramRoute: typeof ChildcareBenefitsProgramRoute
-  CitiesRoute: typeof CitiesRoute
-  ClaimRoute: typeof ClaimRoute
-  CompareRoute: typeof CompareRoute
-  ContactRoute: typeof ContactRoute
-  CookiesRoute: typeof CookiesRoute
-  DashboardRoute: typeof DashboardRoute
-  DaycareApiRoute: typeof DaycareApiRoute
-  DaycareRequirementsRoute: typeof DaycareRequirementsRoute
-  DaycaresRoute: typeof DaycaresRoute
-  DeleteAccountRoute: typeof DeleteAccountRoute
-  DonateRoute: typeof DonateRoute
-  ExperimentsRoute: typeof ExperimentsRoute
-  ExploreRoute: typeof ExploreRoute
-  FamilyComplaintsRoute: typeof FamilyComplaintsRoute
-  FamilyIncidentsRoute: typeof FamilyIncidentsRoute
-  FaqRoute: typeof FaqRoute
-  ForDaycaresRoute: typeof ForDaycaresRoute
-  ForYouRoute: typeof ForYouRoute
-  ForgotPasswordRoute: typeof ForgotPasswordRoute
-  FrRoute: typeof FrRouteWithChildren
-  GetAppRoute: typeof GetAppRoute
-  GovRoute: typeof GovRoute
-  GovTermsRoute: typeof GovTermsRoute
-  GuidesRoute: typeof GuidesRouteWithChildren
-  HelpRoute: typeof HelpRouteWithChildren
-  HowItWorksRoute: typeof HowItWorksRoute
-  ImgRoute: typeof ImgRoute
-  InboxRoute: typeof InboxRouteWithChildren
-  InvoicesRoute: typeof InvoicesRouteWithChildren
-  JobsRoute: typeof JobsRoute
-  KioskRoute: typeof KioskRoute
-  LoginRoute: typeof LoginRoute
-  LogoutRoute: typeof LogoutRoute
-  MeetTheTeamRoute: typeof MeetTheTeamRoute
-  MenuRoute: typeof MenuRoute
-  MilieuxFamiliauxRoute: typeof MilieuxFamiliauxRoute
-  NeedCareFastRoute: typeof NeedCareFastRoute
-  NotificationsRoute: typeof NotificationsRoute
-  OpenSpotsRoute: typeof OpenSpotsRoute
-  ParentRoute: typeof ParentRouteWithChildren
-  PayRoute: typeof PayRouteWithChildren
-  PayPlanRoute: typeof PayPlanRoute
-  PlansRoute: typeof PlansRoute
-  PricingRoute: typeof PricingRoute
-  PrivacyRoute: typeof PrivacyRoute
-  ProviderRoute: typeof ProviderRouteWithChildren
-  ProviderTermsRoute: typeof ProviderTermsRoute
-  ReportRoute: typeof ReportRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
-  SearchRoute: typeof SearchRoute
-  SecurityRoute: typeof SecurityRoute
-  SignupRoute: typeof SignupRoute
-  StartADaycareRoute: typeof StartADaycareRoute
-  StatusRoute: typeof StatusRoute
-  SupportRoute: typeof SupportRoute
-  TeamRoute: typeof TeamRoute
-  TermsRoute: typeof TermsRoute
-  TourChecklistRoute: typeof TourChecklistRoute
-  TrustRoute: typeof TrustRoute
-  TrustSafetyRoute: typeof TrustSafetyRoute
-  UnsubscribeRoute: typeof UnsubscribeRoute
-  UseTheWebsiteRoute: typeof UseTheWebsiteRoute
-  VacancyIndexRoute: typeof VacancyIndexRoute
-  VerifyRoute: typeof VerifyRoute
-  StaffRoute: typeof StaffRoute
-  Verify2faRoute: typeof Verify2faRoute
-  WaitlistRoute: typeof WaitlistRoute
-  AdminDataRequestsRoute: typeof AdminDataRequestsRoute
-  AdminEscalationsRoute: typeof AdminEscalationsRoute
-  ApiAccountPurgeRoute: typeof ApiAccountPurgeRoute
-  ApiAlexaRoute: typeof ApiAlexaRoute
-  ApiAutomationsRoute: typeof ApiAutomationsRoute
-  ApiBackgroundCheckFilesRoute: typeof ApiBackgroundCheckFilesRouteWithChildren
-  ApiCentreLeadAlertsRoute: typeof ApiCentreLeadAlertsRoute
-  ApiDigestRoute: typeof ApiDigestRoute
-  ApiE2eSeedRoute: typeof ApiE2eSeedRoute
-  ApiFamilyDocumentsRoute: typeof ApiFamilyDocumentsRouteWithChildren
-  ApiGhlLeadReconcileRoute: typeof ApiGhlLeadReconcileRoute
-  ApiHealthRoute: typeof ApiHealthRoute
-  ApiInngestRoute: typeof ApiInngestRoute
-  ApiOnCallRoute: typeof ApiOnCallRoute
-  ApiOpenSpotsCheckinRoute: typeof ApiOpenSpotsCheckinRoute
-  ApiProvincialVacancyRoute: typeof ApiProvincialVacancyRoute
-  ApiRankingMarketRoute: typeof ApiRankingMarketRoute
-  ApiReferralsRoute: typeof ApiReferralsRoute
-  ApiScreeningDocumentsRoute: typeof ApiScreeningDocumentsRouteWithChildren
-  ApiSearchAlertsRoute: typeof ApiSearchAlertsRoute
-  ApiSeedCatalogRoute: typeof ApiSeedCatalogRoute
-  ApiSpotOffersRoute: typeof ApiSpotOffersRoute
-  ApiStaffResumeRoute: typeof ApiStaffResumeRoute
-  ApiTourHoldsRoute: typeof ApiTourHoldsRoute
-  ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
-  BlogSlugRoute: typeof BlogSlugRoute
-  InToursRoute: typeof InToursRoute
-  InCentresCentreIdRoute: typeof InCentresCentreIdRoute
-  BookSlugRoute: typeof BookSlugRoute
-  CSlugRoute: typeof CSlugRoute
-  CallConversationIdRoute: typeof CallConversationIdRoute
-  CheckinIdRoute: typeof CheckinIdRoute
-  DaycareSlugRoute: typeof DaycareSlugRoute
-  DaycaresCityRoute: typeof DaycaresCityRoute
-  GovAnalyticsRoute: typeof GovAnalyticsRoute
-  GovAuditRoute: typeof GovAuditRoute
-  GovBroadcastsRoute: typeof GovBroadcastsRoute
-  GovCentresRoute: typeof GovCentresRoute
-  GovChangeRequestsRoute: typeof GovChangeRequestsRoute
-  GovClaimNoticesRoute: typeof GovClaimNoticesRoute
-  GovComplaintUpdatesRoute: typeof GovComplaintUpdatesRoute
-  GovComplaintsRoute: typeof GovComplaintsRoute
-  GovComplianceRoute: typeof GovComplianceRoute
-  GovDataRoute: typeof GovDataRoute
-  GovDataRequestsRoute: typeof GovDataRequestsRoute
-  GovDemandRoute: typeof GovDemandRoute
-  GovEscalationsRoute: typeof GovEscalationsRoute
-  GovExpiriesRoute: typeof GovExpiriesRoute
-  GovExportsRoute: typeof GovExportsRoute
-  GovFeeCapsRoute: typeof GovFeeCapsRoute
-  GovFundingRoute: typeof GovFundingRoute
-  GovIncidentsRoute: typeof GovIncidentsRoute
-  GovInspectionSyncRoute: typeof GovInspectionSyncRoute
-  GovLoginRoute: typeof GovLoginRoute
-  GovMapRoute: typeof GovMapRoute
-  GovNotificationsRoute: typeof GovNotificationsRoute
-  GovRatiosRoute: typeof GovRatiosRoute
-  GovReportsRoute: typeof GovReportsRoute
-  GovScreeningRoute: typeof GovScreeningRoute
-  GovSettingsRoute: typeof GovSettingsRoute
-  GovSubsidyRoute: typeof GovSubsidyRoute
-  GovVacanciesRoute: typeof GovVacanciesRoute
-  InviteTokenRoute: typeof InviteTokenRoute
-  JobsPostRoute: typeof JobsPostRoute
-  ListingSlugRoute: typeof ListingSlugRoute
-  MilieuxFamiliauxIdRoute: typeof MilieuxFamiliauxIdRoute
-  OfferTokenRoute: typeof OfferTokenRoute
-  ParentAbsenceRoute: typeof ParentAbsenceRoute
-  ParentChildProfileRoute: typeof ParentChildProfileRoute
-  ParentComplaintUpdatesRoute: typeof ParentComplaintUpdatesRoute
-  ParentDataRequestRoute: typeof ParentDataRequestRoute
-  ParentEnrolmentHandoffRoute: typeof ParentEnrolmentHandoffRoute
-  ParentEscalationsRoute: typeof ParentEscalationsRoute
-  ParentNotificationsRoute: typeof ParentNotificationsRoute
-  ParentSubsidyRoute: typeof ParentSubsidyRoute
-  ParentWithdrawalRoute: typeof ParentWithdrawalRoute
-  PreviewAttendanceRoute: typeof PreviewAttendanceRoute
-  PreviewBackgroundChecksRoute: typeof PreviewBackgroundChecksRoute
-  PreviewEngagementRoute: typeof PreviewEngagementRoute
-  PreviewFeatureControlsRoute: typeof PreviewFeatureControlsRoute
-  PreviewNotificationPreferencesRoute: typeof PreviewNotificationPreferencesRoute
-  ProviderAbsenceRoute: typeof ProviderAbsenceRoute
-  ProviderChangeRequestsRoute: typeof ProviderChangeRequestsRoute
-  ProviderChildProfileRoute: typeof ProviderChildProfileRoute
-  ProviderClaimNoticesRoute: typeof ProviderClaimNoticesRoute
-  ProviderDataRequestsRoute: typeof ProviderDataRequestsRoute
-  ProviderInspectionSyncRoute: typeof ProviderInspectionSyncRoute
-  ProviderSubsidyRoute: typeof ProviderSubsidyRoute
-  ProviderWithdrawalRoute: typeof ProviderWithdrawalRoute
-  RCodeRoute: typeof RCodeRoute
-  SignIdRoute: typeof SignIdRoute
-  SpotsTokenRoute: typeof SpotsTokenRoute
-  SupportCaseIdRoute: typeof SupportCaseIdRoute
-  VideoRoomIdRoute: typeof VideoRoomIdRoute
-  WelcomeCodeRoute: typeof WelcomeCodeRoute
-  ApiAdminContractsRoute: typeof ApiAdminContractsRoute
-  ApiAdminEmailSuppressionsRoute: typeof ApiAdminEmailSuppressionsRoute
-  ApiAdminMediaRoute: typeof ApiAdminMediaRoute
-  ApiAdminPushDryRunRoute: typeof ApiAdminPushDryRunRoute
-  ApiAdminSentryTestRoute: typeof ApiAdminSentryTestRoute
-  ApiAdminStripeCatalogRoute: typeof ApiAdminStripeCatalogRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiCentreDocumentsIdRoute: typeof ApiCentreDocumentsIdRoute
-  ApiComplianceAuditRoute: typeof ApiComplianceAuditRoute
-  ApiComplianceCalendarRoute: typeof ApiComplianceCalendarRoute
-  ApiComplianceComplaintsRoute: typeof ApiComplianceComplaintsRoute
-  ApiComplianceDemandRoute: typeof ApiComplianceDemandRoute
-  ApiComplianceFeeCapsRoute: typeof ApiComplianceFeeCapsRoute
-  ApiComplianceFundingRoute: typeof ApiComplianceFundingRoute
-  ApiComplianceIncidentsRoute: typeof ApiComplianceIncidentsRoute
-  ApiComplianceRatiosRoute: typeof ApiComplianceRatiosRoute
-  ApiComplianceScreeningRoute: typeof ApiComplianceScreeningRoute
-  ApiDocusignPollRoute: typeof ApiDocusignPollRoute
-  ApiDocusignWebhookRoute: typeof ApiDocusignWebhookRoute
-  ApiGovExportRoute: typeof ApiGovExportRoute
-  ApiGovOpenDataRoute: typeof ApiGovOpenDataRoute
-  ApiLicenseDocsDaycareIdRoute: typeof ApiLicenseDocsDaycareIdRoute
-  ApiPushRegisterRoute: typeof ApiPushRegisterRoute
-  ApiSmsInboundRoute: typeof ApiSmsInboundRoute
-  ApiSmsStatusRoute: typeof ApiSmsStatusRoute
-  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
-  ApiVideoStatusRoute: typeof ApiVideoStatusRoute
-  ApiVoiceConnectRoute: typeof ApiVoiceConnectRoute
-  ApiVoiceIncomingRoute: typeof ApiVoiceIncomingRoute
-  ApiVoiceRecordingRoute: typeof ApiVoiceRecordingRoute
-  ApiVoiceStatusRoute: typeof ApiVoiceStatusRoute
-  ApiWebhooksResendRoute: typeof ApiWebhooksResendRoute
-  DaycareCityAgeRoute: typeof DaycareCityAgeRoute
-  DaycareCityCityRoute: typeof DaycareCityCityRoute
-  DaycaresCityAgeRoute: typeof DaycaresCityAgeRoute
-  ApiContractsIdPdfRoute: typeof ApiContractsIdPdfRoute
-  ApiInvoicesIdPdfRoute: typeof ApiInvoicesIdPdfRoute
-  ApiV1CentreLeadsRoute: typeof ApiV1CentreLeadsRouteWithChildren
+  IndexRoute: typeof IndexRoute;
+  AboutRoute: typeof AboutRoute;
+  AccessibilityRoute: typeof AccessibilityRoute;
+  AccountRoute: typeof AccountRoute;
+  AdminRoute: typeof AdminRouteWithChildren;
+  AdminAiRoute: typeof AdminAiRoute;
+  AdminAutomationsRoute: typeof AdminAutomationsRoute;
+  AdminChatRoute: typeof AdminChatRoute;
+  AdminContractsRoute: typeof AdminContractsRoute;
+  AdminEmailHealthRoute: typeof AdminEmailHealthRoute;
+  AdminGhlLeadsRoute: typeof AdminGhlLeadsRoute;
+  AdminGovAuditRoute: typeof AdminGovAuditRoute;
+  AdminGovBroadcastsRoute: typeof AdminGovBroadcastsRoute;
+  AdminGovComplaintsRoute: typeof AdminGovComplaintsRoute;
+  AdminGovComplianceRoute: typeof AdminGovComplianceRoute;
+  AdminGovDemandRoute: typeof AdminGovDemandRoute;
+  AdminGovFeeCapsRoute: typeof AdminGovFeeCapsRoute;
+  AdminGovFundingRoute: typeof AdminGovFundingRoute;
+  AdminGovIncidentsRoute: typeof AdminGovIncidentsRoute;
+  AdminGovRatiosRoute: typeof AdminGovRatiosRoute;
+  AdminGovScreeningRoute: typeof AdminGovScreeningRoute;
+  AdminListingSuppressionsRoute: typeof AdminListingSuppressionsRoute;
+  AdminQcHomeRoute: typeof AdminQcHomeRoute;
+  AdminRankingRoute: typeof AdminRankingRoute;
+  AdminSpamRoute: typeof AdminSpamRoute;
+  AdminSupportRoute: typeof AdminSupportRoute;
+  AdminTriageRoute: typeof AdminTriageRoute;
+  AdminTrustRoute: typeof AdminTrustRoute;
+  AdminTruthRoute: typeof AdminTruthRoute;
+  AdminVacanciesRoute: typeof AdminVacanciesRoute;
+  AppRoute: typeof AppRoute;
+  AppAdminUnavailableRoute: typeof AppAdminUnavailableRoute;
+  AppIconRoute: typeof AppIconRoute;
+  BackgroundChecksRoute: typeof BackgroundChecksRouteWithChildren;
+  BadgesRoute: typeof BadgesRoute;
+  BenefitsRoute: typeof BenefitsRoute;
+  BlogRoute: typeof BlogRoute;
+  CalculatorRoute: typeof CalculatorRoute;
+  CentreComplianceRoute: typeof CentreComplianceRoute;
+  CentreFeeCapsRoute: typeof CentreFeeCapsRoute;
+  CentreFundingRoute: typeof CentreFundingRoute;
+  CentreIncidentsRoute: typeof CentreIncidentsRoute;
+  CentreRatiosRoute: typeof CentreRatiosRoute;
+  CentreScreeningRoute: typeof CentreScreeningRoute;
+  ChildcareBenefitsProgramRoute: typeof ChildcareBenefitsProgramRoute;
+  CitiesRoute: typeof CitiesRoute;
+  ClaimRoute: typeof ClaimRoute;
+  CompareRoute: typeof CompareRoute;
+  ContactRoute: typeof ContactRoute;
+  CookiesRoute: typeof CookiesRoute;
+  DashboardRoute: typeof DashboardRoute;
+  DaycareApiRoute: typeof DaycareApiRoute;
+  DaycareRequirementsRoute: typeof DaycareRequirementsRoute;
+  DaycaresRoute: typeof DaycaresRoute;
+  DeleteAccountRoute: typeof DeleteAccountRoute;
+  DonateRoute: typeof DonateRoute;
+  ExperimentsRoute: typeof ExperimentsRoute;
+  ExploreRoute: typeof ExploreRoute;
+  FamilyComplaintsRoute: typeof FamilyComplaintsRoute;
+  FamilyIncidentsRoute: typeof FamilyIncidentsRoute;
+  FaqRoute: typeof FaqRoute;
+  ForDaycaresRoute: typeof ForDaycaresRoute;
+  ForYouRoute: typeof ForYouRoute;
+  ForgotPasswordRoute: typeof ForgotPasswordRoute;
+  FrRoute: typeof FrRouteWithChildren;
+  GetAppRoute: typeof GetAppRoute;
+  GovRoute: typeof GovRoute;
+  GovTermsRoute: typeof GovTermsRoute;
+  GuidesRoute: typeof GuidesRouteWithChildren;
+  HelpRoute: typeof HelpRouteWithChildren;
+  HowItWorksRoute: typeof HowItWorksRoute;
+  ImgRoute: typeof ImgRoute;
+  InRoute: typeof InRoute;
+  InboxRoute: typeof InboxRouteWithChildren;
+  InvoicesRoute: typeof InvoicesRouteWithChildren;
+  JobsRoute: typeof JobsRoute;
+  KioskRoute: typeof KioskRoute;
+  LoginRoute: typeof LoginRoute;
+  LogoutRoute: typeof LogoutRoute;
+  MeetTheTeamRoute: typeof MeetTheTeamRoute;
+  MenuRoute: typeof MenuRoute;
+  MilieuxFamiliauxRoute: typeof MilieuxFamiliauxRoute;
+  NeedCareFastRoute: typeof NeedCareFastRoute;
+  NotificationsRoute: typeof NotificationsRoute;
+  OpenSpotsRoute: typeof OpenSpotsRoute;
+  ParentRoute: typeof ParentRouteWithChildren;
+  PayRoute: typeof PayRouteWithChildren;
+  PayPlanRoute: typeof PayPlanRoute;
+  PlansRoute: typeof PlansRoute;
+  PricingRoute: typeof PricingRoute;
+  PrivacyRoute: typeof PrivacyRoute;
+  ProviderRoute: typeof ProviderRouteWithChildren;
+  ProviderTermsRoute: typeof ProviderTermsRoute;
+  ReportRoute: typeof ReportRoute;
+  ResetPasswordRoute: typeof ResetPasswordRoute;
+  SearchRoute: typeof SearchRoute;
+  SecurityRoute: typeof SecurityRoute;
+  SignupRoute: typeof SignupRoute;
+  StaffRoute: typeof StaffRoute;
+  StartADaycareRoute: typeof StartADaycareRoute;
+  StatusRoute: typeof StatusRoute;
+  SupportRoute: typeof SupportRoute;
+  TeamRoute: typeof TeamRoute;
+  TermsRoute: typeof TermsRoute;
+  TourChecklistRoute: typeof TourChecklistRoute;
+  TrustRoute: typeof TrustRoute;
+  TrustSafetyRoute: typeof TrustSafetyRoute;
+  UnsubscribeRoute: typeof UnsubscribeRoute;
+  UseTheWebsiteRoute: typeof UseTheWebsiteRoute;
+  VacancyIndexRoute: typeof VacancyIndexRoute;
+  VerifyRoute: typeof VerifyRoute;
+  Verify2faRoute: typeof Verify2faRoute;
+  WaitlistRoute: typeof WaitlistRoute;
+  AdminDataRequestsRoute: typeof AdminDataRequestsRoute;
+  AdminEscalationsRoute: typeof AdminEscalationsRoute;
+  ApiAccountPurgeRoute: typeof ApiAccountPurgeRoute;
+  ApiAlexaRoute: typeof ApiAlexaRoute;
+  ApiAutomationsRoute: typeof ApiAutomationsRoute;
+  ApiBackgroundCheckFilesRoute: typeof ApiBackgroundCheckFilesRouteWithChildren;
+  ApiCentreLeadAlertsRoute: typeof ApiCentreLeadAlertsRoute;
+  ApiDigestRoute: typeof ApiDigestRoute;
+  ApiE2eSeedRoute: typeof ApiE2eSeedRoute;
+  ApiFamilyDocumentsRoute: typeof ApiFamilyDocumentsRouteWithChildren;
+  ApiGhlLeadReconcileRoute: typeof ApiGhlLeadReconcileRoute;
+  ApiHealthRoute: typeof ApiHealthRoute;
+  ApiInngestRoute: typeof ApiInngestRoute;
+  ApiOnCallRoute: typeof ApiOnCallRoute;
+  ApiOpenSpotsCheckinRoute: typeof ApiOpenSpotsCheckinRoute;
+  ApiProvincialVacancyRoute: typeof ApiProvincialVacancyRoute;
+  ApiRankingMarketRoute: typeof ApiRankingMarketRoute;
+  ApiReferralsRoute: typeof ApiReferralsRoute;
+  ApiScreeningDocumentsRoute: typeof ApiScreeningDocumentsRouteWithChildren;
+  ApiSearchAlertsRoute: typeof ApiSearchAlertsRoute;
+  ApiSeedCatalogRoute: typeof ApiSeedCatalogRoute;
+  ApiSpotOffersRoute: typeof ApiSpotOffersRoute;
+  ApiStaffResumeRoute: typeof ApiStaffResumeRoute;
+  ApiTourHoldsRoute: typeof ApiTourHoldsRoute;
+  ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute;
+  BlogSlugRoute: typeof BlogSlugRoute;
+  BookSlugRoute: typeof BookSlugRoute;
+  CSlugRoute: typeof CSlugRoute;
+  CallConversationIdRoute: typeof CallConversationIdRoute;
+  CheckinIdRoute: typeof CheckinIdRoute;
+  DaycareSlugRoute: typeof DaycareSlugRoute;
+  DaycaresCityRoute: typeof DaycaresCityRoute;
+  GovAnalyticsRoute: typeof GovAnalyticsRoute;
+  GovAuditRoute: typeof GovAuditRoute;
+  GovBroadcastsRoute: typeof GovBroadcastsRoute;
+  GovCentresRoute: typeof GovCentresRoute;
+  GovChangeRequestsRoute: typeof GovChangeRequestsRoute;
+  GovClaimNoticesRoute: typeof GovClaimNoticesRoute;
+  GovComplaintUpdatesRoute: typeof GovComplaintUpdatesRoute;
+  GovComplaintsRoute: typeof GovComplaintsRoute;
+  GovComplianceRoute: typeof GovComplianceRoute;
+  GovDataRoute: typeof GovDataRoute;
+  GovDataRequestsRoute: typeof GovDataRequestsRoute;
+  GovDemandRoute: typeof GovDemandRoute;
+  GovEscalationsRoute: typeof GovEscalationsRoute;
+  GovExpiriesRoute: typeof GovExpiriesRoute;
+  GovExportsRoute: typeof GovExportsRoute;
+  GovFeeCapsRoute: typeof GovFeeCapsRoute;
+  GovFundingRoute: typeof GovFundingRoute;
+  GovIncidentsRoute: typeof GovIncidentsRoute;
+  GovInspectionSyncRoute: typeof GovInspectionSyncRoute;
+  GovLoginRoute: typeof GovLoginRoute;
+  GovMapRoute: typeof GovMapRoute;
+  GovNotificationsRoute: typeof GovNotificationsRoute;
+  GovRatiosRoute: typeof GovRatiosRoute;
+  GovReportsRoute: typeof GovReportsRoute;
+  GovScreeningRoute: typeof GovScreeningRoute;
+  GovSettingsRoute: typeof GovSettingsRoute;
+  GovSubsidyRoute: typeof GovSubsidyRoute;
+  GovVacanciesRoute: typeof GovVacanciesRoute;
+  InToursRoute: typeof InToursRoute;
+  InviteTokenRoute: typeof InviteTokenRoute;
+  JobsPostRoute: typeof JobsPostRoute;
+  ListingSlugRoute: typeof ListingSlugRoute;
+  MilieuxFamiliauxIdRoute: typeof MilieuxFamiliauxIdRoute;
+  OfferTokenRoute: typeof OfferTokenRoute;
+  ParentAbsenceRoute: typeof ParentAbsenceRoute;
+  ParentChildProfileRoute: typeof ParentChildProfileRoute;
+  ParentComplaintUpdatesRoute: typeof ParentComplaintUpdatesRoute;
+  ParentDataRequestRoute: typeof ParentDataRequestRoute;
+  ParentEnrolmentHandoffRoute: typeof ParentEnrolmentHandoffRoute;
+  ParentEscalationsRoute: typeof ParentEscalationsRoute;
+  ParentNotificationsRoute: typeof ParentNotificationsRoute;
+  ParentSubsidyRoute: typeof ParentSubsidyRoute;
+  ParentWithdrawalRoute: typeof ParentWithdrawalRoute;
+  PreviewAttendanceRoute: typeof PreviewAttendanceRoute;
+  PreviewBackgroundChecksRoute: typeof PreviewBackgroundChecksRoute;
+  PreviewEngagementRoute: typeof PreviewEngagementRoute;
+  PreviewFeatureControlsRoute: typeof PreviewFeatureControlsRoute;
+  PreviewNotificationPreferencesRoute: typeof PreviewNotificationPreferencesRoute;
+  ProviderAbsenceRoute: typeof ProviderAbsenceRoute;
+  ProviderChangeRequestsRoute: typeof ProviderChangeRequestsRoute;
+  ProviderChildProfileRoute: typeof ProviderChildProfileRoute;
+  ProviderClaimNoticesRoute: typeof ProviderClaimNoticesRoute;
+  ProviderDataRequestsRoute: typeof ProviderDataRequestsRoute;
+  ProviderInspectionSyncRoute: typeof ProviderInspectionSyncRoute;
+  ProviderSubsidyRoute: typeof ProviderSubsidyRoute;
+  ProviderWithdrawalRoute: typeof ProviderWithdrawalRoute;
+  RCodeRoute: typeof RCodeRoute;
+  SignIdRoute: typeof SignIdRoute;
+  SpotsTokenRoute: typeof SpotsTokenRoute;
+  SupportCaseIdRoute: typeof SupportCaseIdRoute;
+  VideoRoomIdRoute: typeof VideoRoomIdRoute;
+  WelcomeCodeRoute: typeof WelcomeCodeRoute;
+  ApiAdminContractsRoute: typeof ApiAdminContractsRoute;
+  ApiAdminEmailSuppressionsRoute: typeof ApiAdminEmailSuppressionsRoute;
+  ApiAdminMediaRoute: typeof ApiAdminMediaRoute;
+  ApiAdminPushDryRunRoute: typeof ApiAdminPushDryRunRoute;
+  ApiAdminSentryTestRoute: typeof ApiAdminSentryTestRoute;
+  ApiAdminStripeCatalogRoute: typeof ApiAdminStripeCatalogRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiCentreDocumentsIdRoute: typeof ApiCentreDocumentsIdRoute;
+  ApiComplianceAuditRoute: typeof ApiComplianceAuditRoute;
+  ApiComplianceCalendarRoute: typeof ApiComplianceCalendarRoute;
+  ApiComplianceComplaintsRoute: typeof ApiComplianceComplaintsRoute;
+  ApiComplianceDemandRoute: typeof ApiComplianceDemandRoute;
+  ApiComplianceFeeCapsRoute: typeof ApiComplianceFeeCapsRoute;
+  ApiComplianceFundingRoute: typeof ApiComplianceFundingRoute;
+  ApiComplianceIncidentsRoute: typeof ApiComplianceIncidentsRoute;
+  ApiComplianceRatiosRoute: typeof ApiComplianceRatiosRoute;
+  ApiComplianceScreeningRoute: typeof ApiComplianceScreeningRoute;
+  ApiDocusignPollRoute: typeof ApiDocusignPollRoute;
+  ApiDocusignWebhookRoute: typeof ApiDocusignWebhookRoute;
+  ApiGovExportRoute: typeof ApiGovExportRoute;
+  ApiGovOpenDataRoute: typeof ApiGovOpenDataRoute;
+  ApiLicenseDocsDaycareIdRoute: typeof ApiLicenseDocsDaycareIdRoute;
+  ApiPushRegisterRoute: typeof ApiPushRegisterRoute;
+  ApiSmsInboundRoute: typeof ApiSmsInboundRoute;
+  ApiSmsStatusRoute: typeof ApiSmsStatusRoute;
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute;
+  ApiVideoStatusRoute: typeof ApiVideoStatusRoute;
+  ApiVoiceConnectRoute: typeof ApiVoiceConnectRoute;
+  ApiVoiceIncomingRoute: typeof ApiVoiceIncomingRoute;
+  ApiVoiceRecordingRoute: typeof ApiVoiceRecordingRoute;
+  ApiVoiceStatusRoute: typeof ApiVoiceStatusRoute;
+  ApiWebhooksResendRoute: typeof ApiWebhooksResendRoute;
+  DaycareCityAgeRoute: typeof DaycareCityAgeRoute;
+  DaycareCityCityRoute: typeof DaycareCityCityRoute;
+  DaycaresCityAgeRoute: typeof DaycaresCityAgeRoute;
+  InCentresCentreIdRoute: typeof InCentresCentreIdRoute;
+  ApiContractsIdPdfRoute: typeof ApiContractsIdPdfRoute;
+  ApiInvoicesIdPdfRoute: typeof ApiInvoicesIdPdfRoute;
+  ApiV1CentreLeadsRoute: typeof ApiV1CentreLeadsRouteWithChildren;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/badges': {
-      id: '/badges'
-      path: '/badges'
-      fullPath: '/badges'
-      preLoaderRoute: typeof BadgesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/in': {
-      id: '/in'
-      path: '/in'
-      fullPath: '/in'
-      preLoaderRoute: typeof InRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/accessibility': {
-      id: '/accessibility'
-      path: '/accessibility'
-      fullPath: '/accessibility'
-      preLoaderRoute: typeof AccessibilityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-ai': {
-      id: '/admin-ai'
-      path: '/admin-ai'
-      fullPath: '/admin-ai'
-      preLoaderRoute: typeof AdminAiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-automations': {
-      id: '/admin-automations'
-      path: '/admin-automations'
-      fullPath: '/admin-automations'
-      preLoaderRoute: typeof AdminAutomationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-chat': {
-      id: '/admin-chat'
-      path: '/admin-chat'
-      fullPath: '/admin-chat'
-      preLoaderRoute: typeof AdminChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-contracts': {
-      id: '/admin-contracts'
-      path: '/admin-contracts'
-      fullPath: '/admin-contracts'
-      preLoaderRoute: typeof AdminContractsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-email-health': {
-      id: '/admin-email-health'
-      path: '/admin-email-health'
-      fullPath: '/admin-email-health'
-      preLoaderRoute: typeof AdminEmailHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-ghl-leads': {
-      id: '/admin-ghl-leads'
-      path: '/admin-ghl-leads'
-      fullPath: '/admin-ghl-leads'
-      preLoaderRoute: typeof AdminGhlLeadsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-audit': {
-      id: '/admin-gov-audit'
-      path: '/admin-gov-audit'
-      fullPath: '/admin-gov-audit'
-      preLoaderRoute: typeof AdminGovAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-broadcasts': {
-      id: '/admin-gov-broadcasts'
-      path: '/admin-gov-broadcasts'
-      fullPath: '/admin-gov-broadcasts'
-      preLoaderRoute: typeof AdminGovBroadcastsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-complaints': {
-      id: '/admin-gov-complaints'
-      path: '/admin-gov-complaints'
-      fullPath: '/admin-gov-complaints'
-      preLoaderRoute: typeof AdminGovComplaintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-compliance': {
-      id: '/admin-gov-compliance'
-      path: '/admin-gov-compliance'
-      fullPath: '/admin-gov-compliance'
-      preLoaderRoute: typeof AdminGovComplianceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-demand': {
-      id: '/admin-gov-demand'
-      path: '/admin-gov-demand'
-      fullPath: '/admin-gov-demand'
-      preLoaderRoute: typeof AdminGovDemandRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-fee-caps': {
-      id: '/admin-gov-fee-caps'
-      path: '/admin-gov-fee-caps'
-      fullPath: '/admin-gov-fee-caps'
-      preLoaderRoute: typeof AdminGovFeeCapsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-funding': {
-      id: '/admin-gov-funding'
-      path: '/admin-gov-funding'
-      fullPath: '/admin-gov-funding'
-      preLoaderRoute: typeof AdminGovFundingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-incidents': {
-      id: '/admin-gov-incidents'
-      path: '/admin-gov-incidents'
-      fullPath: '/admin-gov-incidents'
-      preLoaderRoute: typeof AdminGovIncidentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-ratios': {
-      id: '/admin-gov-ratios'
-      path: '/admin-gov-ratios'
-      fullPath: '/admin-gov-ratios'
-      preLoaderRoute: typeof AdminGovRatiosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-gov-screening': {
-      id: '/admin-gov-screening'
-      path: '/admin-gov-screening'
-      fullPath: '/admin-gov-screening'
-      preLoaderRoute: typeof AdminGovScreeningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-qc-home': {
-      id: '/admin-qc-home'
-      path: '/admin-qc-home'
-      fullPath: '/admin-qc-home'
-      preLoaderRoute: typeof AdminQcHomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-listing-suppressions': {
-      id: '/admin-listing-suppressions'
-      path: '/admin-listing-suppressions'
-      fullPath: '/admin-listing-suppressions'
-      preLoaderRoute: typeof AdminListingSuppressionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-ranking': {
-      id: '/admin-ranking'
-      path: '/admin-ranking'
-      fullPath: '/admin-ranking'
-      preLoaderRoute: typeof AdminRankingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-spam': {
-      id: '/admin-spam'
-      path: '/admin-spam'
-      fullPath: '/admin-spam'
-      preLoaderRoute: typeof AdminSpamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-support': {
-      id: '/admin-support'
-      path: '/admin-support'
-      fullPath: '/admin-support'
-      preLoaderRoute: typeof AdminSupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-triage': {
-      id: '/admin-triage'
-      path: '/admin-triage'
-      fullPath: '/admin-triage'
-      preLoaderRoute: typeof AdminTriageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-trust': {
-      id: '/admin-trust'
-      path: '/admin-trust'
-      fullPath: '/admin-trust'
-      preLoaderRoute: typeof AdminTrustRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-truth': {
-      id: '/admin-truth'
-      path: '/admin-truth'
-      fullPath: '/admin-truth'
-      preLoaderRoute: typeof AdminTruthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-vacancies': {
-      id: '/admin-vacancies'
-      path: '/admin-vacancies'
-      fullPath: '/admin-vacancies'
-      preLoaderRoute: typeof AdminVacanciesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app-admin-unavailable': {
-      id: '/app-admin-unavailable'
-      path: '/app-admin-unavailable'
-      fullPath: '/app-admin-unavailable'
-      preLoaderRoute: typeof AppAdminUnavailableRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app-icon': {
-      id: '/app-icon'
-      path: '/app-icon'
-      fullPath: '/app-icon'
-      preLoaderRoute: typeof AppIconRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/background-checks': {
-      id: '/background-checks'
-      path: '/background-checks'
-      fullPath: '/background-checks'
-      preLoaderRoute: typeof BackgroundChecksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/benefits': {
-      id: '/benefits'
-      path: '/benefits'
-      fullPath: '/benefits'
-      preLoaderRoute: typeof BenefitsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/calculator': {
-      id: '/calculator'
-      path: '/calculator'
-      fullPath: '/calculator'
-      preLoaderRoute: typeof CalculatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-compliance': {
-      id: '/centre-compliance'
-      path: '/centre-compliance'
-      fullPath: '/centre-compliance'
-      preLoaderRoute: typeof CentreComplianceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-fee-caps': {
-      id: '/centre-fee-caps'
-      path: '/centre-fee-caps'
-      fullPath: '/centre-fee-caps'
-      preLoaderRoute: typeof CentreFeeCapsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-funding': {
-      id: '/centre-funding'
-      path: '/centre-funding'
-      fullPath: '/centre-funding'
-      preLoaderRoute: typeof CentreFundingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-incidents': {
-      id: '/centre-incidents'
-      path: '/centre-incidents'
-      fullPath: '/centre-incidents'
-      preLoaderRoute: typeof CentreIncidentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-ratios': {
-      id: '/centre-ratios'
-      path: '/centre-ratios'
-      fullPath: '/centre-ratios'
-      preLoaderRoute: typeof CentreRatiosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/centre-screening': {
-      id: '/centre-screening'
-      path: '/centre-screening'
-      fullPath: '/centre-screening'
-      preLoaderRoute: typeof CentreScreeningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/childcare-benefits-program': {
-      id: '/childcare-benefits-program'
-      path: '/childcare-benefits-program'
-      fullPath: '/childcare-benefits-program'
-      preLoaderRoute: typeof ChildcareBenefitsProgramRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cities': {
-      id: '/cities'
-      path: '/cities'
-      fullPath: '/cities'
-      preLoaderRoute: typeof CitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/claim': {
-      id: '/claim'
-      path: '/claim'
-      fullPath: '/claim'
-      preLoaderRoute: typeof ClaimRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compare': {
-      id: '/compare'
-      path: '/compare'
-      fullPath: '/compare'
-      preLoaderRoute: typeof CompareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cookies': {
-      id: '/cookies'
-      path: '/cookies'
-      fullPath: '/cookies'
-      preLoaderRoute: typeof CookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycare-api': {
-      id: '/daycare-api'
-      path: '/daycare-api'
-      fullPath: '/daycare-api'
-      preLoaderRoute: typeof DaycareApiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycare-requirements': {
-      id: '/daycare-requirements'
-      path: '/daycare-requirements'
-      fullPath: '/daycare-requirements'
-      preLoaderRoute: typeof DaycareRequirementsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycares': {
-      id: '/daycares'
-      path: '/daycares'
-      fullPath: '/daycares'
-      preLoaderRoute: typeof DaycaresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/delete-account': {
-      id: '/delete-account'
-      path: '/delete-account'
-      fullPath: '/delete-account'
-      preLoaderRoute: typeof DeleteAccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/donate': {
-      id: '/donate'
-      path: '/donate'
-      fullPath: '/donate'
-      preLoaderRoute: typeof DonateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/experiments': {
-      id: '/experiments'
-      path: '/experiments'
-      fullPath: '/experiments'
-      preLoaderRoute: typeof ExperimentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/explore': {
-      id: '/explore'
-      path: '/explore'
-      fullPath: '/explore'
-      preLoaderRoute: typeof ExploreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/family-complaints': {
-      id: '/family-complaints'
-      path: '/family-complaints'
-      fullPath: '/family-complaints'
-      preLoaderRoute: typeof FamilyComplaintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/family-incidents': {
-      id: '/family-incidents'
-      path: '/family-incidents'
-      fullPath: '/family-incidents'
-      preLoaderRoute: typeof FamilyIncidentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/faq': {
-      id: '/faq'
-      path: '/faq'
-      fullPath: '/faq'
-      preLoaderRoute: typeof FaqRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-daycares': {
-      id: '/for-daycares'
-      path: '/for-daycares'
-      fullPath: '/for-daycares'
-      preLoaderRoute: typeof ForDaycaresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-you': {
-      id: '/for-you'
-      path: '/for-you'
-      fullPath: '/for-you'
-      preLoaderRoute: typeof ForYouRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fr': {
-      id: '/fr'
-      path: '/fr'
-      fullPath: '/fr'
-      preLoaderRoute: typeof FrRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/get-app': {
-      id: '/get-app'
-      path: '/get-app'
-      fullPath: '/get-app'
-      preLoaderRoute: typeof GetAppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov': {
-      id: '/gov'
-      path: '/gov'
-      fullPath: '/gov'
-      preLoaderRoute: typeof GovRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov-terms': {
-      id: '/gov-terms'
-      path: '/gov-terms'
-      fullPath: '/gov-terms'
-      preLoaderRoute: typeof GovTermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guides': {
-      id: '/guides'
-      path: '/guides'
-      fullPath: '/guides'
-      preLoaderRoute: typeof GuidesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-it-works': {
-      id: '/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/how-it-works'
-      preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/img': {
-      id: '/img'
-      path: '/img'
-      fullPath: '/img'
-      preLoaderRoute: typeof ImgRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/inbox': {
-      id: '/inbox'
-      path: '/inbox'
-      fullPath: '/inbox'
-      preLoaderRoute: typeof InboxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/invoices': {
-      id: '/invoices'
-      path: '/invoices'
-      fullPath: '/invoices'
-      preLoaderRoute: typeof InvoicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jobs': {
-      id: '/jobs'
-      path: '/jobs'
-      fullPath: '/jobs'
-      preLoaderRoute: typeof JobsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kiosk': {
-      id: '/kiosk'
-      path: '/kiosk'
-      fullPath: '/kiosk'
-      preLoaderRoute: typeof KioskRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/logout': {
-      id: '/logout'
-      path: '/logout'
-      fullPath: '/logout'
-      preLoaderRoute: typeof LogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/meet-the-team': {
-      id: '/meet-the-team'
-      path: '/meet-the-team'
-      fullPath: '/meet-the-team'
-      preLoaderRoute: typeof MeetTheTeamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/menu': {
-      id: '/menu'
-      path: '/menu'
-      fullPath: '/menu'
-      preLoaderRoute: typeof MenuRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/milieux-familiaux': {
-      id: '/milieux-familiaux'
-      path: '/milieux-familiaux'
-      fullPath: '/milieux-familiaux'
-      preLoaderRoute: typeof MilieuxFamiliauxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/need-care-fast': {
-      id: '/need-care-fast'
-      path: '/need-care-fast'
-      fullPath: '/need-care-fast'
-      preLoaderRoute: typeof NeedCareFastRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/open-spots': {
-      id: '/open-spots'
-      path: '/open-spots'
-      fullPath: '/open-spots'
-      preLoaderRoute: typeof OpenSpotsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent': {
-      id: '/parent'
-      path: '/parent'
-      fullPath: '/parent'
-      preLoaderRoute: typeof ParentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pay': {
-      id: '/pay'
-      path: '/pay'
-      fullPath: '/pay'
-      preLoaderRoute: typeof PayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pay-plan': {
-      id: '/pay-plan'
-      path: '/pay-plan'
-      fullPath: '/pay-plan'
-      preLoaderRoute: typeof PayPlanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plans': {
-      id: '/plans'
-      path: '/plans'
-      fullPath: '/plans'
-      preLoaderRoute: typeof PlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider': {
-      id: '/provider'
-      path: '/provider'
-      fullPath: '/provider'
-      preLoaderRoute: typeof ProviderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider-terms': {
-      id: '/provider-terms'
-      path: '/provider-terms'
-      fullPath: '/provider-terms'
-      preLoaderRoute: typeof ProviderTermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/report': {
-      id: '/report'
-      path: '/report'
-      fullPath: '/report'
-      preLoaderRoute: typeof ReportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/security': {
-      id: '/security'
-      path: '/security'
-      fullPath: '/security'
-      preLoaderRoute: typeof SecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/start-a-daycare': {
-      id: '/start-a-daycare'
-      path: '/start-a-daycare'
-      fullPath: '/start-a-daycare'
-      preLoaderRoute: typeof StartADaycareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/status': {
-      id: '/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof StatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/team': {
-      id: '/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof TeamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tour-checklist': {
-      id: '/tour-checklist'
-      path: '/tour-checklist'
-      fullPath: '/tour-checklist'
-      preLoaderRoute: typeof TourChecklistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trust': {
-      id: '/trust'
-      path: '/trust'
-      fullPath: '/trust'
-      preLoaderRoute: typeof TrustRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trust-safety': {
-      id: '/trust-safety'
-      path: '/trust-safety'
-      fullPath: '/trust-safety'
-      preLoaderRoute: typeof TrustSafetyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/use-the-website': {
-      id: '/use-the-website'
-      path: '/use-the-website'
-      fullPath: '/use-the-website'
-      preLoaderRoute: typeof UseTheWebsiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vacancy-index': {
-      id: '/vacancy-index'
-      path: '/vacancy-index'
-      fullPath: '/vacancy-index'
-      preLoaderRoute: typeof VacancyIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/verify': {
-      id: '/verify'
-      path: '/verify'
-      fullPath: '/verify'
-      preLoaderRoute: typeof VerifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/staff': {
-      id: '/staff'
-      path: '/staff'
-      fullPath: '/staff'
-      preLoaderRoute: typeof StaffRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/verify-2fa': {
-      id: '/verify-2fa'
-      path: '/verify-2fa'
-      fullPath: '/verify-2fa'
-      preLoaderRoute: typeof Verify2faRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/waitlist': {
-      id: '/waitlist'
-      path: '/waitlist'
-      fullPath: '/waitlist'
-      preLoaderRoute: typeof WaitlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/features': {
-      id: '/admin/features'
-      path: '/features'
-      fullPath: '/admin/features'
-      preLoaderRoute: typeof AdminFeaturesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/government': {
-      id: '/admin/government'
-      path: '/government'
-      fullPath: '/admin/government'
-      preLoaderRoute: typeof AdminGovernmentRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/outbound': {
-      id: '/admin/outbound'
-      path: '/outbound'
-      fullPath: '/admin/outbound'
-      preLoaderRoute: typeof AdminOutboundRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/demo': {
-      id: '/admin/demo'
-      path: '/demo'
-      fullPath: '/admin/demo'
-      preLoaderRoute: typeof AdminDemoRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin_/data-requests': {
-      id: '/admin_/data-requests'
-      path: '/admin/data-requests'
-      fullPath: '/admin/data-requests'
-      preLoaderRoute: typeof AdminDataRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin_/escalations': {
-      id: '/admin_/escalations'
-      path: '/admin/escalations'
-      fullPath: '/admin/escalations'
-      preLoaderRoute: typeof AdminEscalationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/account-purge': {
-      id: '/api/account-purge'
-      path: '/api/account-purge'
-      fullPath: '/api/account-purge'
-      preLoaderRoute: typeof ApiAccountPurgeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/alexa': {
-      id: '/api/alexa'
-      path: '/api/alexa'
-      fullPath: '/api/alexa'
-      preLoaderRoute: typeof ApiAlexaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/automations': {
-      id: '/api/automations'
-      path: '/api/automations'
-      fullPath: '/api/automations'
-      preLoaderRoute: typeof ApiAutomationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/background-check-files': {
-      id: '/api/background-check-files'
-      path: '/api/background-check-files'
-      fullPath: '/api/background-check-files'
-      preLoaderRoute: typeof ApiBackgroundCheckFilesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/centre-lead-alerts': {
-      id: '/api/centre-lead-alerts'
-      path: '/api/centre-lead-alerts'
-      fullPath: '/api/centre-lead-alerts'
-      preLoaderRoute: typeof ApiCentreLeadAlertsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/digest': {
-      id: '/api/digest'
-      path: '/api/digest'
-      fullPath: '/api/digest'
-      preLoaderRoute: typeof ApiDigestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/e2e-seed': {
-      id: '/api/e2e-seed'
-      path: '/api/e2e-seed'
-      fullPath: '/api/e2e-seed'
-      preLoaderRoute: typeof ApiE2eSeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/family-documents': {
-      id: '/api/family-documents'
-      path: '/api/family-documents'
-      fullPath: '/api/family-documents'
-      preLoaderRoute: typeof ApiFamilyDocumentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ghl-lead-reconcile': {
-      id: '/api/ghl-lead-reconcile'
-      path: '/api/ghl-lead-reconcile'
-      fullPath: '/api/ghl-lead-reconcile'
-      preLoaderRoute: typeof ApiGhlLeadReconcileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/health': {
-      id: '/api/health'
-      path: '/api/health'
-      fullPath: '/api/health'
-      preLoaderRoute: typeof ApiHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/inngest': {
-      id: '/api/inngest'
-      path: '/api/inngest'
-      fullPath: '/api/inngest'
-      preLoaderRoute: typeof ApiInngestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/on-call': {
-      id: '/api/on-call'
-      path: '/api/on-call'
-      fullPath: '/api/on-call'
-      preLoaderRoute: typeof ApiOnCallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/open-spots-checkin': {
-      id: '/api/open-spots-checkin'
-      path: '/api/open-spots-checkin'
-      fullPath: '/api/open-spots-checkin'
-      preLoaderRoute: typeof ApiOpenSpotsCheckinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/provincial-vacancy': {
-      id: '/api/provincial-vacancy'
-      path: '/api/provincial-vacancy'
-      fullPath: '/api/provincial-vacancy'
-      preLoaderRoute: typeof ApiProvincialVacancyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ranking-market': {
-      id: '/api/ranking-market'
-      path: '/api/ranking-market'
-      fullPath: '/api/ranking-market'
-      preLoaderRoute: typeof ApiRankingMarketRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/referrals': {
-      id: '/api/referrals'
-      path: '/api/referrals'
-      fullPath: '/api/referrals'
-      preLoaderRoute: typeof ApiReferralsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/screening-documents': {
-      id: '/api/screening-documents'
-      path: '/api/screening-documents'
-      fullPath: '/api/screening-documents'
-      preLoaderRoute: typeof ApiScreeningDocumentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/search-alerts': {
-      id: '/api/search-alerts'
-      path: '/api/search-alerts'
-      fullPath: '/api/search-alerts'
-      preLoaderRoute: typeof ApiSearchAlertsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/seed-catalog': {
-      id: '/api/seed-catalog'
-      path: '/api/seed-catalog'
-      fullPath: '/api/seed-catalog'
-      preLoaderRoute: typeof ApiSeedCatalogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/spot-offers': {
-      id: '/api/spot-offers'
-      path: '/api/spot-offers'
-      fullPath: '/api/spot-offers'
-      preLoaderRoute: typeof ApiSpotOffersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/staff-resume': {
-      id: '/api/staff-resume'
-      path: '/api/staff-resume'
-      fullPath: '/api/staff-resume'
-      preLoaderRoute: typeof ApiStaffResumeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/tour-holds': {
-      id: '/api/tour-holds'
-      path: '/api/tour-holds'
-      fullPath: '/api/tour-holds'
-      preLoaderRoute: typeof ApiTourHoldsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/unsubscribe': {
-      id: '/api/unsubscribe'
-      path: '/api/unsubscribe'
-      fullPath: '/api/unsubscribe'
-      preLoaderRoute: typeof ApiUnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/background-checks/$code': {
-      id: '/background-checks/$code'
-      path: '/$code'
-      fullPath: '/background-checks/$code'
-      preLoaderRoute: typeof BackgroundChecksCodeRouteImport
-      parentRoute: typeof BackgroundChecksRoute
-    }
-    '/blog_/$slug': {
-      id: '/blog_/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/in_/tours': {
-      id: '/in_/tours'
-      path: '/in/tours'
-      fullPath: '/in/tours'
-      preLoaderRoute: typeof InToursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/in_/centres/$centreId': {
-      id: '/in_/centres/$centreId'
-      path: '/in/centres/$centreId'
-      fullPath: '/in/centres/$centreId'
-      preLoaderRoute: typeof InCentresCentreIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book/$slug': {
-      id: '/book/$slug'
-      path: '/book/$slug'
-      fullPath: '/book/$slug'
-      preLoaderRoute: typeof BookSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/c/$slug': {
-      id: '/c/$slug'
-      path: '/c/$slug'
-      fullPath: '/c/$slug'
-      preLoaderRoute: typeof CSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/call/$conversationId': {
-      id: '/call/$conversationId'
-      path: '/call/$conversationId'
-      fullPath: '/call/$conversationId'
-      preLoaderRoute: typeof CallConversationIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkin/$id': {
-      id: '/checkin/$id'
-      path: '/checkin/$id'
-      fullPath: '/checkin/$id'
-      preLoaderRoute: typeof CheckinIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycare/$slug': {
-      id: '/daycare/$slug'
-      path: '/daycare/$slug'
-      fullPath: '/daycare/$slug'
-      preLoaderRoute: typeof DaycareSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycares_/$city': {
-      id: '/daycares_/$city'
-      path: '/daycares/$city'
-      fullPath: '/daycares/$city'
-      preLoaderRoute: typeof DaycaresCityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fr/': {
-      id: '/fr/'
-      path: '/'
-      fullPath: '/fr/'
-      preLoaderRoute: typeof FrIndexRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/about': {
-      id: '/fr/about'
-      path: '/about'
-      fullPath: '/fr/about'
-      preLoaderRoute: typeof FrAboutRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/badges': {
-      id: '/fr/badges'
-      path: '/badges'
-      fullPath: '/fr/badges'
-      preLoaderRoute: typeof FrBadgesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/account': {
-      id: '/fr/account'
-      path: '/account'
-      fullPath: '/fr/account'
-      preLoaderRoute: typeof FrAccountRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/admin': {
-      id: '/fr/admin'
-      path: '/admin'
-      fullPath: '/fr/admin'
-      preLoaderRoute: typeof FrAdminRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/app-admin-unavailable': {
-      id: '/fr/app-admin-unavailable'
-      path: '/app-admin-unavailable'
-      fullPath: '/fr/app-admin-unavailable'
-      preLoaderRoute: typeof FrAppAdminUnavailableRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/background-checks': {
-      id: '/fr/background-checks'
-      path: '/background-checks'
-      fullPath: '/fr/background-checks'
-      preLoaderRoute: typeof FrBackgroundChecksRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/benefits': {
-      id: '/fr/benefits'
-      path: '/benefits'
-      fullPath: '/fr/benefits'
-      preLoaderRoute: typeof FrBenefitsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/blog': {
-      id: '/fr/blog'
-      path: '/blog'
-      fullPath: '/fr/blog'
-      preLoaderRoute: typeof FrBlogRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/calculator': {
-      id: '/fr/calculator'
-      path: '/calculator'
-      fullPath: '/fr/calculator'
-      preLoaderRoute: typeof FrCalculatorRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/childcare-benefits-program': {
-      id: '/fr/childcare-benefits-program'
-      path: '/childcare-benefits-program'
-      fullPath: '/fr/childcare-benefits-program'
-      preLoaderRoute: typeof FrChildcareBenefitsProgramRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/cities': {
-      id: '/fr/cities'
-      path: '/cities'
-      fullPath: '/fr/cities'
-      preLoaderRoute: typeof FrCitiesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/claim': {
-      id: '/fr/claim'
-      path: '/claim'
-      fullPath: '/fr/claim'
-      preLoaderRoute: typeof FrClaimRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/compare': {
-      id: '/fr/compare'
-      path: '/compare'
-      fullPath: '/fr/compare'
-      preLoaderRoute: typeof FrCompareRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/contact': {
-      id: '/fr/contact'
-      path: '/contact'
-      fullPath: '/fr/contact'
-      preLoaderRoute: typeof FrContactRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/cookies': {
-      id: '/fr/cookies'
-      path: '/cookies'
-      fullPath: '/fr/cookies'
-      preLoaderRoute: typeof FrCookiesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/dashboard': {
-      id: '/fr/dashboard'
-      path: '/dashboard'
-      fullPath: '/fr/dashboard'
-      preLoaderRoute: typeof FrDashboardRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycare-api': {
-      id: '/fr/daycare-api'
-      path: '/daycare-api'
-      fullPath: '/fr/daycare-api'
-      preLoaderRoute: typeof FrDaycareApiRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycare-requirements': {
-      id: '/fr/daycare-requirements'
-      path: '/daycare-requirements'
-      fullPath: '/fr/daycare-requirements'
-      preLoaderRoute: typeof FrDaycareRequirementsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycares': {
-      id: '/fr/daycares'
-      path: '/daycares'
-      fullPath: '/fr/daycares'
-      preLoaderRoute: typeof FrDaycaresRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/delete-account': {
-      id: '/fr/delete-account'
-      path: '/delete-account'
-      fullPath: '/fr/delete-account'
-      preLoaderRoute: typeof FrDeleteAccountRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/donate': {
-      id: '/fr/donate'
-      path: '/donate'
-      fullPath: '/fr/donate'
-      preLoaderRoute: typeof FrDonateRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/explore': {
-      id: '/fr/explore'
-      path: '/explore'
-      fullPath: '/fr/explore'
-      preLoaderRoute: typeof FrExploreRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/faq': {
-      id: '/fr/faq'
-      path: '/faq'
-      fullPath: '/fr/faq'
-      preLoaderRoute: typeof FrFaqRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/for-daycares': {
-      id: '/fr/for-daycares'
-      path: '/for-daycares'
-      fullPath: '/fr/for-daycares'
-      preLoaderRoute: typeof FrForDaycaresRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/for-you': {
-      id: '/fr/for-you'
-      path: '/for-you'
-      fullPath: '/fr/for-you'
-      preLoaderRoute: typeof FrForYouRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/forgot-password': {
-      id: '/fr/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/fr/forgot-password'
-      preLoaderRoute: typeof FrForgotPasswordRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/get-app': {
-      id: '/fr/get-app'
-      path: '/get-app'
-      fullPath: '/fr/get-app'
-      preLoaderRoute: typeof FrGetAppRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov': {
-      id: '/fr/gov'
-      path: '/gov'
-      fullPath: '/fr/gov'
-      preLoaderRoute: typeof FrGovRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/guides': {
-      id: '/fr/guides'
-      path: '/guides'
-      fullPath: '/fr/guides'
-      preLoaderRoute: typeof FrGuidesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/help': {
-      id: '/fr/help'
-      path: '/help'
-      fullPath: '/fr/help'
-      preLoaderRoute: typeof FrHelpRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/how-it-works': {
-      id: '/fr/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/fr/how-it-works'
-      preLoaderRoute: typeof FrHowItWorksRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/inbox': {
-      id: '/fr/inbox'
-      path: '/inbox'
-      fullPath: '/fr/inbox'
-      preLoaderRoute: typeof FrInboxRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/invoices': {
-      id: '/fr/invoices'
-      path: '/invoices'
-      fullPath: '/fr/invoices'
-      preLoaderRoute: typeof FrInvoicesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/jobs': {
-      id: '/fr/jobs'
-      path: '/jobs'
-      fullPath: '/fr/jobs'
-      preLoaderRoute: typeof FrJobsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/kiosk': {
-      id: '/fr/kiosk'
-      path: '/kiosk'
-      fullPath: '/fr/kiosk'
-      preLoaderRoute: typeof FrKioskRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/login': {
-      id: '/fr/login'
-      path: '/login'
-      fullPath: '/fr/login'
-      preLoaderRoute: typeof FrLoginRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/logout': {
-      id: '/fr/logout'
-      path: '/logout'
-      fullPath: '/fr/logout'
-      preLoaderRoute: typeof FrLogoutRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/meet-the-team': {
-      id: '/fr/meet-the-team'
-      path: '/meet-the-team'
-      fullPath: '/fr/meet-the-team'
-      preLoaderRoute: typeof FrMeetTheTeamRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/menu': {
-      id: '/fr/menu'
-      path: '/menu'
-      fullPath: '/fr/menu'
-      preLoaderRoute: typeof FrMenuRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/milieux-familiaux': {
-      id: '/fr/milieux-familiaux'
-      path: '/milieux-familiaux'
-      fullPath: '/fr/milieux-familiaux'
-      preLoaderRoute: typeof FrMilieuxFamiliauxRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/need-care-fast': {
-      id: '/fr/need-care-fast'
-      path: '/need-care-fast'
-      fullPath: '/fr/need-care-fast'
-      preLoaderRoute: typeof FrNeedCareFastRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/notifications': {
-      id: '/fr/notifications'
-      path: '/notifications'
-      fullPath: '/fr/notifications'
-      preLoaderRoute: typeof FrNotificationsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/open-spots': {
-      id: '/fr/open-spots'
-      path: '/open-spots'
-      fullPath: '/fr/open-spots'
-      preLoaderRoute: typeof FrOpenSpotsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/parent': {
-      id: '/fr/parent'
-      path: '/parent'
-      fullPath: '/fr/parent'
-      preLoaderRoute: typeof FrParentRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/plans': {
-      id: '/fr/plans'
-      path: '/plans'
-      fullPath: '/fr/plans'
-      preLoaderRoute: typeof FrPlansRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/pricing': {
-      id: '/fr/pricing'
-      path: '/pricing'
-      fullPath: '/fr/pricing'
-      preLoaderRoute: typeof FrPricingRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/privacy': {
-      id: '/fr/privacy'
-      path: '/privacy'
-      fullPath: '/fr/privacy'
-      preLoaderRoute: typeof FrPrivacyRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/provider': {
-      id: '/fr/provider'
-      path: '/provider'
-      fullPath: '/fr/provider'
-      preLoaderRoute: typeof FrProviderRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/report': {
-      id: '/fr/report'
-      path: '/report'
-      fullPath: '/fr/report'
-      preLoaderRoute: typeof FrReportRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/reset-password': {
-      id: '/fr/reset-password'
-      path: '/reset-password'
-      fullPath: '/fr/reset-password'
-      preLoaderRoute: typeof FrResetPasswordRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/search': {
-      id: '/fr/search'
-      path: '/search'
-      fullPath: '/fr/search'
-      preLoaderRoute: typeof FrSearchRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/security': {
-      id: '/fr/security'
-      path: '/security'
-      fullPath: '/fr/security'
-      preLoaderRoute: typeof FrSecurityRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/signup': {
-      id: '/fr/signup'
-      path: '/signup'
-      fullPath: '/fr/signup'
-      preLoaderRoute: typeof FrSignupRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/start-a-daycare': {
-      id: '/fr/start-a-daycare'
-      path: '/start-a-daycare'
-      fullPath: '/fr/start-a-daycare'
-      preLoaderRoute: typeof FrStartADaycareRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/status': {
-      id: '/fr/status'
-      path: '/status'
-      fullPath: '/fr/status'
-      preLoaderRoute: typeof FrStatusRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/support': {
-      id: '/fr/support'
-      path: '/support'
-      fullPath: '/fr/support'
-      preLoaderRoute: typeof FrSupportRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/team': {
-      id: '/fr/team'
-      path: '/team'
-      fullPath: '/fr/team'
-      preLoaderRoute: typeof FrTeamRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/terms': {
-      id: '/fr/terms'
-      path: '/terms'
-      fullPath: '/fr/terms'
-      preLoaderRoute: typeof FrTermsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/tour-checklist': {
-      id: '/fr/tour-checklist'
-      path: '/tour-checklist'
-      fullPath: '/fr/tour-checklist'
-      preLoaderRoute: typeof FrTourChecklistRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/trust': {
-      id: '/fr/trust'
-      path: '/trust'
-      fullPath: '/fr/trust'
-      preLoaderRoute: typeof FrTrustRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/trust-safety': {
-      id: '/fr/trust-safety'
-      path: '/trust-safety'
-      fullPath: '/fr/trust-safety'
-      preLoaderRoute: typeof FrTrustSafetyRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/unsubscribe': {
-      id: '/fr/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/fr/unsubscribe'
-      preLoaderRoute: typeof FrUnsubscribeRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/vacancy-index': {
-      id: '/fr/vacancy-index'
-      path: '/vacancy-index'
-      fullPath: '/fr/vacancy-index'
-      preLoaderRoute: typeof FrVacancyIndexRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/verify': {
-      id: '/fr/verify'
-      path: '/verify'
-      fullPath: '/fr/verify'
-      preLoaderRoute: typeof FrVerifyRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/verify-2fa': {
-      id: '/fr/verify-2fa'
-      path: '/verify-2fa'
-      fullPath: '/fr/verify-2fa'
-      preLoaderRoute: typeof FrVerify2faRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/waitlist': {
-      id: '/fr/waitlist'
-      path: '/waitlist'
-      fullPath: '/fr/waitlist'
-      preLoaderRoute: typeof FrWaitlistRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/gov_/analytics': {
-      id: '/gov_/analytics'
-      path: '/gov/analytics'
-      fullPath: '/gov/analytics'
-      preLoaderRoute: typeof GovAnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/audit': {
-      id: '/gov_/audit'
-      path: '/gov/audit'
-      fullPath: '/gov/audit'
-      preLoaderRoute: typeof GovAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/broadcasts': {
-      id: '/gov_/broadcasts'
-      path: '/gov/broadcasts'
-      fullPath: '/gov/broadcasts'
-      preLoaderRoute: typeof GovBroadcastsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/centres': {
-      id: '/gov_/centres'
-      path: '/gov/centres'
-      fullPath: '/gov/centres'
-      preLoaderRoute: typeof GovCentresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/change-requests': {
-      id: '/gov_/change-requests'
-      path: '/gov/change-requests'
-      fullPath: '/gov/change-requests'
-      preLoaderRoute: typeof GovChangeRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/claim-notices': {
-      id: '/gov_/claim-notices'
-      path: '/gov/claim-notices'
-      fullPath: '/gov/claim-notices'
-      preLoaderRoute: typeof GovClaimNoticesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/complaint-updates': {
-      id: '/gov_/complaint-updates'
-      path: '/gov/complaint-updates'
-      fullPath: '/gov/complaint-updates'
-      preLoaderRoute: typeof GovComplaintUpdatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/complaints': {
-      id: '/gov_/complaints'
-      path: '/gov/complaints'
-      fullPath: '/gov/complaints'
-      preLoaderRoute: typeof GovComplaintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/compliance': {
-      id: '/gov_/compliance'
-      path: '/gov/compliance'
-      fullPath: '/gov/compliance'
-      preLoaderRoute: typeof GovComplianceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/data': {
-      id: '/gov_/data'
-      path: '/gov/data'
-      fullPath: '/gov/data'
-      preLoaderRoute: typeof GovDataRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/data-requests': {
-      id: '/gov_/data-requests'
-      path: '/gov/data-requests'
-      fullPath: '/gov/data-requests'
-      preLoaderRoute: typeof GovDataRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/demand': {
-      id: '/gov_/demand'
-      path: '/gov/demand'
-      fullPath: '/gov/demand'
-      preLoaderRoute: typeof GovDemandRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/escalations': {
-      id: '/gov_/escalations'
-      path: '/gov/escalations'
-      fullPath: '/gov/escalations'
-      preLoaderRoute: typeof GovEscalationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/expiries': {
-      id: '/gov_/expiries'
-      path: '/gov/expiries'
-      fullPath: '/gov/expiries'
-      preLoaderRoute: typeof GovExpiriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/exports': {
-      id: '/gov_/exports'
-      path: '/gov/exports'
-      fullPath: '/gov/exports'
-      preLoaderRoute: typeof GovExportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/fee-caps': {
-      id: '/gov_/fee-caps'
-      path: '/gov/fee-caps'
-      fullPath: '/gov/fee-caps'
-      preLoaderRoute: typeof GovFeeCapsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/funding': {
-      id: '/gov_/funding'
-      path: '/gov/funding'
-      fullPath: '/gov/funding'
-      preLoaderRoute: typeof GovFundingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/incidents': {
-      id: '/gov_/incidents'
-      path: '/gov/incidents'
-      fullPath: '/gov/incidents'
-      preLoaderRoute: typeof GovIncidentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/inspection-sync': {
-      id: '/gov_/inspection-sync'
-      path: '/gov/inspection-sync'
-      fullPath: '/gov/inspection-sync'
-      preLoaderRoute: typeof GovInspectionSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/login': {
-      id: '/gov_/login'
-      path: '/gov/login'
-      fullPath: '/gov/login'
-      preLoaderRoute: typeof GovLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/map': {
-      id: '/gov_/map'
-      path: '/gov/map'
-      fullPath: '/gov/map'
-      preLoaderRoute: typeof GovMapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/notifications': {
-      id: '/gov_/notifications'
-      path: '/gov/notifications'
-      fullPath: '/gov/notifications'
-      preLoaderRoute: typeof GovNotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/ratios': {
-      id: '/gov_/ratios'
-      path: '/gov/ratios'
-      fullPath: '/gov/ratios'
-      preLoaderRoute: typeof GovRatiosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/reports': {
-      id: '/gov_/reports'
-      path: '/gov/reports'
-      fullPath: '/gov/reports'
-      preLoaderRoute: typeof GovReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/screening': {
-      id: '/gov_/screening'
-      path: '/gov/screening'
-      fullPath: '/gov/screening'
-      preLoaderRoute: typeof GovScreeningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/settings': {
-      id: '/gov_/settings'
-      path: '/gov/settings'
-      fullPath: '/gov/settings'
-      preLoaderRoute: typeof GovSettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/subsidy': {
-      id: '/gov_/subsidy'
-      path: '/gov/subsidy'
-      fullPath: '/gov/subsidy'
-      preLoaderRoute: typeof GovSubsidyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gov_/vacancies': {
-      id: '/gov_/vacancies'
-      path: '/gov/vacancies'
-      fullPath: '/gov/vacancies'
-      preLoaderRoute: typeof GovVacanciesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guides/$code': {
-      id: '/guides/$code'
-      path: '/$code'
-      fullPath: '/guides/$code'
-      preLoaderRoute: typeof GuidesCodeRouteImport
-      parentRoute: typeof GuidesRoute
-    }
-    '/help/articles': {
-      id: '/help/articles'
-      path: '/articles'
-      fullPath: '/help/articles'
-      preLoaderRoute: typeof HelpArticlesRouteImport
-      parentRoute: typeof HelpRoute
-    }
-    '/inbox/$id': {
-      id: '/inbox/$id'
-      path: '/$id'
-      fullPath: '/inbox/$id'
-      preLoaderRoute: typeof InboxIdRouteImport
-      parentRoute: typeof InboxRoute
-    }
-    '/invite/$token': {
-      id: '/invite/$token'
-      path: '/invite/$token'
-      fullPath: '/invite/$token'
-      preLoaderRoute: typeof InviteTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/invoices/$id': {
-      id: '/invoices/$id'
-      path: '/$id'
-      fullPath: '/invoices/$id'
-      preLoaderRoute: typeof InvoicesIdRouteImport
-      parentRoute: typeof InvoicesRoute
-    }
-    '/jobs_/post': {
-      id: '/jobs_/post'
-      path: '/jobs/post'
-      fullPath: '/jobs/post'
-      preLoaderRoute: typeof JobsPostRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/listing/$slug': {
-      id: '/listing/$slug'
-      path: '/listing/$slug'
-      fullPath: '/listing/$slug'
-      preLoaderRoute: typeof ListingSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/milieux-familiaux_/$id': {
-      id: '/milieux-familiaux_/$id'
-      path: '/milieux-familiaux/$id'
-      fullPath: '/milieux-familiaux/$id'
-      preLoaderRoute: typeof MilieuxFamiliauxIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/offer/$token': {
-      id: '/offer/$token'
-      path: '/offer/$token'
-      fullPath: '/offer/$token'
-      preLoaderRoute: typeof OfferTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent/daily-feed': {
-      id: '/parent/daily-feed'
-      path: '/daily-feed'
-      fullPath: '/parent/daily-feed'
-      preLoaderRoute: typeof ParentDailyFeedRouteImport
-      parentRoute: typeof ParentRoute
-    }
-    '/parent/signup': {
-      id: '/parent/signup'
-      path: '/signup'
-      fullPath: '/parent/signup'
-      preLoaderRoute: typeof ParentSignupRouteImport
-      parentRoute: typeof ParentRoute
-    }
-    '/parent/spot-offers': {
-      id: '/parent/spot-offers'
-      path: '/spot-offers'
-      fullPath: '/parent/spot-offers'
-      preLoaderRoute: typeof ParentSpotOffersRouteImport
-      parentRoute: typeof ParentRoute
-    }
-    '/parent_/absence': {
-      id: '/parent_/absence'
-      path: '/parent/absence'
-      fullPath: '/parent/absence'
-      preLoaderRoute: typeof ParentAbsenceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/child-profile': {
-      id: '/parent_/child-profile'
-      path: '/parent/child-profile'
-      fullPath: '/parent/child-profile'
-      preLoaderRoute: typeof ParentChildProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/complaint-updates': {
-      id: '/parent_/complaint-updates'
-      path: '/parent/complaint-updates'
-      fullPath: '/parent/complaint-updates'
-      preLoaderRoute: typeof ParentComplaintUpdatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/data-request': {
-      id: '/parent_/data-request'
-      path: '/parent/data-request'
-      fullPath: '/parent/data-request'
-      preLoaderRoute: typeof ParentDataRequestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/enrolment-handoff': {
-      id: '/parent_/enrolment-handoff'
-      path: '/parent/enrolment-handoff'
-      fullPath: '/parent/enrolment-handoff'
-      preLoaderRoute: typeof ParentEnrolmentHandoffRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/escalations': {
-      id: '/parent_/escalations'
-      path: '/parent/escalations'
-      fullPath: '/parent/escalations'
-      preLoaderRoute: typeof ParentEscalationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/notifications': {
-      id: '/parent_/notifications'
-      path: '/parent/notifications'
-      fullPath: '/parent/notifications'
-      preLoaderRoute: typeof ParentNotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/subsidy': {
-      id: '/parent_/subsidy'
-      path: '/parent/subsidy'
-      fullPath: '/parent/subsidy'
-      preLoaderRoute: typeof ParentSubsidyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parent_/withdrawal': {
-      id: '/parent_/withdrawal'
-      path: '/parent/withdrawal'
-      fullPath: '/parent/withdrawal'
-      preLoaderRoute: typeof ParentWithdrawalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pay/': {
-      id: '/pay/'
-      path: '/'
-      fullPath: '/pay/'
-      preLoaderRoute: typeof PayIndexRouteImport
-      parentRoute: typeof PayRoute
-    }
-    '/pay/$bookingId': {
-      id: '/pay/$bookingId'
-      path: '/$bookingId'
-      fullPath: '/pay/$bookingId'
-      preLoaderRoute: typeof PayBookingIdRouteImport
-      parentRoute: typeof PayRoute
-    }
-    '/preview/attendance': {
-      id: '/preview/attendance'
-      path: '/preview/attendance'
-      fullPath: '/preview/attendance'
-      preLoaderRoute: typeof PreviewAttendanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/background-checks': {
-      id: '/preview/background-checks'
-      path: '/preview/background-checks'
-      fullPath: '/preview/background-checks'
-      preLoaderRoute: typeof PreviewBackgroundChecksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/engagement': {
-      id: '/preview/engagement'
-      path: '/preview/engagement'
-      fullPath: '/preview/engagement'
-      preLoaderRoute: typeof PreviewEngagementRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/feature-controls': {
-      id: '/preview/feature-controls'
-      path: '/preview/feature-controls'
-      fullPath: '/preview/feature-controls'
-      preLoaderRoute: typeof PreviewFeatureControlsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/notification-preferences': {
-      id: '/preview/notification-preferences'
-      path: '/preview/notification-preferences'
-      fullPath: '/preview/notification-preferences'
-      preLoaderRoute: typeof PreviewNotificationPreferencesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider/families': {
-      id: '/provider/families'
-      path: '/families'
-      fullPath: '/provider/families'
-      preLoaderRoute: typeof ProviderFamiliesRouteImport
-      parentRoute: typeof ProviderRoute
-    }
-    '/provider/leads': {
-      id: '/provider/leads'
-      path: '/leads'
-      fullPath: '/provider/leads'
-      preLoaderRoute: typeof ProviderLeadsRouteImport
-      parentRoute: typeof ProviderRoute
-    }
-    '/provider/subscription': {
-      id: '/provider/subscription'
-      path: '/subscription'
-      fullPath: '/provider/subscription'
-      preLoaderRoute: typeof ProviderSubscriptionRouteImport
-      parentRoute: typeof ProviderRoute
-    }
-    '/provider_/absence': {
-      id: '/provider_/absence'
-      path: '/provider/absence'
-      fullPath: '/provider/absence'
-      preLoaderRoute: typeof ProviderAbsenceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/change-requests': {
-      id: '/provider_/change-requests'
-      path: '/provider/change-requests'
-      fullPath: '/provider/change-requests'
-      preLoaderRoute: typeof ProviderChangeRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/child-profile': {
-      id: '/provider_/child-profile'
-      path: '/provider/child-profile'
-      fullPath: '/provider/child-profile'
-      preLoaderRoute: typeof ProviderChildProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/claim-notices': {
-      id: '/provider_/claim-notices'
-      path: '/provider/claim-notices'
-      fullPath: '/provider/claim-notices'
-      preLoaderRoute: typeof ProviderClaimNoticesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/data-requests': {
-      id: '/provider_/data-requests'
-      path: '/provider/data-requests'
-      fullPath: '/provider/data-requests'
-      preLoaderRoute: typeof ProviderDataRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/inspection-sync': {
-      id: '/provider_/inspection-sync'
-      path: '/provider/inspection-sync'
-      fullPath: '/provider/inspection-sync'
-      preLoaderRoute: typeof ProviderInspectionSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/subsidy': {
-      id: '/provider_/subsidy'
-      path: '/provider/subsidy'
-      fullPath: '/provider/subsidy'
-      preLoaderRoute: typeof ProviderSubsidyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/provider_/withdrawal': {
-      id: '/provider_/withdrawal'
-      path: '/provider/withdrawal'
-      fullPath: '/provider/withdrawal'
-      preLoaderRoute: typeof ProviderWithdrawalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/r/$code': {
-      id: '/r/$code'
-      path: '/r/$code'
-      fullPath: '/r/$code'
-      preLoaderRoute: typeof RCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign/$id': {
-      id: '/sign/$id'
-      path: '/sign/$id'
-      fullPath: '/sign/$id'
-      preLoaderRoute: typeof SignIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/spots/$token': {
-      id: '/spots/$token'
-      path: '/spots/$token'
-      fullPath: '/spots/$token'
-      preLoaderRoute: typeof SpotsTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support_/$caseId': {
-      id: '/support_/$caseId'
-      path: '/support/$caseId'
-      fullPath: '/support/$caseId'
-      preLoaderRoute: typeof SupportCaseIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/video/$roomId': {
-      id: '/video/$roomId'
-      path: '/video/$roomId'
-      fullPath: '/video/$roomId'
-      preLoaderRoute: typeof VideoRoomIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/welcome/$code': {
-      id: '/welcome/$code'
-      path: '/welcome/$code'
-      fullPath: '/welcome/$code'
-      preLoaderRoute: typeof WelcomeCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/contracts': {
-      id: '/api/admin/contracts'
-      path: '/api/admin/contracts'
-      fullPath: '/api/admin/contracts'
-      preLoaderRoute: typeof ApiAdminContractsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/email-suppressions': {
-      id: '/api/admin/email-suppressions'
-      path: '/api/admin/email-suppressions'
-      fullPath: '/api/admin/email-suppressions'
-      preLoaderRoute: typeof ApiAdminEmailSuppressionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/media': {
-      id: '/api/admin/media'
-      path: '/api/admin/media'
-      fullPath: '/api/admin/media'
-      preLoaderRoute: typeof ApiAdminMediaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/push-dry-run': {
-      id: '/api/admin/push-dry-run'
-      path: '/api/admin/push-dry-run'
-      fullPath: '/api/admin/push-dry-run'
-      preLoaderRoute: typeof ApiAdminPushDryRunRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/sentry-test': {
-      id: '/api/admin/sentry-test'
-      path: '/api/admin/sentry-test'
-      fullPath: '/api/admin/sentry-test'
-      preLoaderRoute: typeof ApiAdminSentryTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/stripe-catalog': {
-      id: '/api/admin/stripe-catalog'
-      path: '/api/admin/stripe-catalog'
-      fullPath: '/api/admin/stripe-catalog'
-      preLoaderRoute: typeof ApiAdminStripeCatalogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/background-check-files/$id': {
-      id: '/api/background-check-files/$id'
-      path: '/$id'
-      fullPath: '/api/background-check-files/$id'
-      preLoaderRoute: typeof ApiBackgroundCheckFilesIdRouteImport
-      parentRoute: typeof ApiBackgroundCheckFilesRoute
-    }
-    '/api/centre-documents/$id': {
-      id: '/api/centre-documents/$id'
-      path: '/api/centre-documents/$id'
-      fullPath: '/api/centre-documents/$id'
-      preLoaderRoute: typeof ApiCentreDocumentsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/audit': {
-      id: '/api/compliance/audit'
-      path: '/api/compliance/audit'
-      fullPath: '/api/compliance/audit'
-      preLoaderRoute: typeof ApiComplianceAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/calendar': {
-      id: '/api/compliance/calendar'
-      path: '/api/compliance/calendar'
-      fullPath: '/api/compliance/calendar'
-      preLoaderRoute: typeof ApiComplianceCalendarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/complaints': {
-      id: '/api/compliance/complaints'
-      path: '/api/compliance/complaints'
-      fullPath: '/api/compliance/complaints'
-      preLoaderRoute: typeof ApiComplianceComplaintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/demand': {
-      id: '/api/compliance/demand'
-      path: '/api/compliance/demand'
-      fullPath: '/api/compliance/demand'
-      preLoaderRoute: typeof ApiComplianceDemandRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/fee-caps': {
-      id: '/api/compliance/fee-caps'
-      path: '/api/compliance/fee-caps'
-      fullPath: '/api/compliance/fee-caps'
-      preLoaderRoute: typeof ApiComplianceFeeCapsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/funding': {
-      id: '/api/compliance/funding'
-      path: '/api/compliance/funding'
-      fullPath: '/api/compliance/funding'
-      preLoaderRoute: typeof ApiComplianceFundingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/incidents': {
-      id: '/api/compliance/incidents'
-      path: '/api/compliance/incidents'
-      fullPath: '/api/compliance/incidents'
-      preLoaderRoute: typeof ApiComplianceIncidentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/ratios': {
-      id: '/api/compliance/ratios'
-      path: '/api/compliance/ratios'
-      fullPath: '/api/compliance/ratios'
-      preLoaderRoute: typeof ApiComplianceRatiosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/compliance/screening': {
-      id: '/api/compliance/screening'
-      path: '/api/compliance/screening'
-      fullPath: '/api/compliance/screening'
-      preLoaderRoute: typeof ApiComplianceScreeningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/docusign/poll': {
-      id: '/api/docusign/poll'
-      path: '/api/docusign/poll'
-      fullPath: '/api/docusign/poll'
-      preLoaderRoute: typeof ApiDocusignPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/docusign/webhook': {
-      id: '/api/docusign/webhook'
-      path: '/api/docusign/webhook'
-      fullPath: '/api/docusign/webhook'
-      preLoaderRoute: typeof ApiDocusignWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/family-documents/$id': {
-      id: '/api/family-documents/$id'
-      path: '/$id'
-      fullPath: '/api/family-documents/$id'
-      preLoaderRoute: typeof ApiFamilyDocumentsIdRouteImport
-      parentRoute: typeof ApiFamilyDocumentsRoute
-    }
-    '/api/gov/export': {
-      id: '/api/gov/export'
-      path: '/api/gov/export'
-      fullPath: '/api/gov/export'
-      preLoaderRoute: typeof ApiGovExportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/gov/open-data': {
-      id: '/api/gov/open-data'
-      path: '/api/gov/open-data'
-      fullPath: '/api/gov/open-data'
-      preLoaderRoute: typeof ApiGovOpenDataRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/license-docs/$daycareId': {
-      id: '/api/license-docs/$daycareId'
-      path: '/api/license-docs/$daycareId'
-      fullPath: '/api/license-docs/$daycareId'
-      preLoaderRoute: typeof ApiLicenseDocsDaycareIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/push/register': {
-      id: '/api/push/register'
-      path: '/api/push/register'
-      fullPath: '/api/push/register'
-      preLoaderRoute: typeof ApiPushRegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/screening-documents/$id': {
-      id: '/api/screening-documents/$id'
-      path: '/$id'
-      fullPath: '/api/screening-documents/$id'
-      preLoaderRoute: typeof ApiScreeningDocumentsIdRouteImport
-      parentRoute: typeof ApiScreeningDocumentsRoute
-    }
-    '/api/sms/inbound': {
-      id: '/api/sms/inbound'
-      path: '/api/sms/inbound'
-      fullPath: '/api/sms/inbound'
-      preLoaderRoute: typeof ApiSmsInboundRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/sms/status': {
-      id: '/api/sms/status'
-      path: '/api/sms/status'
-      fullPath: '/api/sms/status'
-      preLoaderRoute: typeof ApiSmsStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/stripe/webhook': {
-      id: '/api/stripe/webhook'
-      path: '/api/stripe/webhook'
-      fullPath: '/api/stripe/webhook'
-      preLoaderRoute: typeof ApiStripeWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/video/status': {
-      id: '/api/video/status'
-      path: '/api/video/status'
-      fullPath: '/api/video/status'
-      preLoaderRoute: typeof ApiVideoStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/voice/connect': {
-      id: '/api/voice/connect'
-      path: '/api/voice/connect'
-      fullPath: '/api/voice/connect'
-      preLoaderRoute: typeof ApiVoiceConnectRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/voice/incoming': {
-      id: '/api/voice/incoming'
-      path: '/api/voice/incoming'
-      fullPath: '/api/voice/incoming'
-      preLoaderRoute: typeof ApiVoiceIncomingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/voice/recording': {
-      id: '/api/voice/recording'
-      path: '/api/voice/recording'
-      fullPath: '/api/voice/recording'
-      preLoaderRoute: typeof ApiVoiceRecordingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/voice/status': {
-      id: '/api/voice/status'
-      path: '/api/voice/status'
-      fullPath: '/api/voice/status'
-      preLoaderRoute: typeof ApiVoiceStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/webhooks/resend': {
-      id: '/api/webhooks/resend'
-      path: '/api/webhooks/resend'
-      fullPath: '/api/webhooks/resend'
-      preLoaderRoute: typeof ApiWebhooksResendRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycare/$city/$age': {
-      id: '/daycare/$city/$age'
-      path: '/daycare/$city/$age'
-      fullPath: '/daycare/$city/$age'
-      preLoaderRoute: typeof DaycareCityAgeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycare/city/$city': {
-      id: '/daycare/city/$city'
-      path: '/daycare/city/$city'
-      fullPath: '/daycare/city/$city'
-      preLoaderRoute: typeof DaycareCityCityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daycares_/$city_/$age': {
-      id: '/daycares_/$city_/$age'
-      path: '/daycares/$city/$age'
-      fullPath: '/daycares/$city/$age'
-      preLoaderRoute: typeof DaycaresCityAgeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fr/background-checks/$code': {
-      id: '/fr/background-checks/$code'
-      path: '/$code'
-      fullPath: '/fr/background-checks/$code'
-      preLoaderRoute: typeof FrBackgroundChecksCodeRouteImport
-      parentRoute: typeof FrBackgroundChecksRoute
-    }
-    '/fr/blog_/$slug': {
-      id: '/fr/blog_/$slug'
-      path: '/blog/$slug'
-      fullPath: '/fr/blog/$slug'
-      preLoaderRoute: typeof FrBlogSlugRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycare/$slug': {
-      id: '/fr/daycare/$slug'
-      path: '/daycare/$slug'
-      fullPath: '/fr/daycare/$slug'
-      preLoaderRoute: typeof FrDaycareSlugRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycares_/$city': {
-      id: '/fr/daycares_/$city'
-      path: '/daycares/$city'
-      fullPath: '/fr/daycares/$city'
-      preLoaderRoute: typeof FrDaycaresCityRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/analytics': {
-      id: '/fr/gov_/analytics'
-      path: '/gov/analytics'
-      fullPath: '/fr/gov/analytics'
-      preLoaderRoute: typeof FrGovAnalyticsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/audit': {
-      id: '/fr/gov_/audit'
-      path: '/gov/audit'
-      fullPath: '/fr/gov/audit'
-      preLoaderRoute: typeof FrGovAuditRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/broadcasts': {
-      id: '/fr/gov_/broadcasts'
-      path: '/gov/broadcasts'
-      fullPath: '/fr/gov/broadcasts'
-      preLoaderRoute: typeof FrGovBroadcastsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/centres': {
-      id: '/fr/gov_/centres'
-      path: '/gov/centres'
-      fullPath: '/fr/gov/centres'
-      preLoaderRoute: typeof FrGovCentresRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/change-requests': {
-      id: '/fr/gov_/change-requests'
-      path: '/gov/change-requests'
-      fullPath: '/fr/gov/change-requests'
-      preLoaderRoute: typeof FrGovChangeRequestsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/claim-notices': {
-      id: '/fr/gov_/claim-notices'
-      path: '/gov/claim-notices'
-      fullPath: '/fr/gov/claim-notices'
-      preLoaderRoute: typeof FrGovClaimNoticesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/complaint-updates': {
-      id: '/fr/gov_/complaint-updates'
-      path: '/gov/complaint-updates'
-      fullPath: '/fr/gov/complaint-updates'
-      preLoaderRoute: typeof FrGovComplaintUpdatesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/complaints': {
-      id: '/fr/gov_/complaints'
-      path: '/gov/complaints'
-      fullPath: '/fr/gov/complaints'
-      preLoaderRoute: typeof FrGovComplaintsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/compliance': {
-      id: '/fr/gov_/compliance'
-      path: '/gov/compliance'
-      fullPath: '/fr/gov/compliance'
-      preLoaderRoute: typeof FrGovComplianceRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/data': {
-      id: '/fr/gov_/data'
-      path: '/gov/data'
-      fullPath: '/fr/gov/data'
-      preLoaderRoute: typeof FrGovDataRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/data-requests': {
-      id: '/fr/gov_/data-requests'
-      path: '/gov/data-requests'
-      fullPath: '/fr/gov/data-requests'
-      preLoaderRoute: typeof FrGovDataRequestsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/demand': {
-      id: '/fr/gov_/demand'
-      path: '/gov/demand'
-      fullPath: '/fr/gov/demand'
-      preLoaderRoute: typeof FrGovDemandRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/escalations': {
-      id: '/fr/gov_/escalations'
-      path: '/gov/escalations'
-      fullPath: '/fr/gov/escalations'
-      preLoaderRoute: typeof FrGovEscalationsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/expiries': {
-      id: '/fr/gov_/expiries'
-      path: '/gov/expiries'
-      fullPath: '/fr/gov/expiries'
-      preLoaderRoute: typeof FrGovExpiriesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/exports': {
-      id: '/fr/gov_/exports'
-      path: '/gov/exports'
-      fullPath: '/fr/gov/exports'
-      preLoaderRoute: typeof FrGovExportsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/fee-caps': {
-      id: '/fr/gov_/fee-caps'
-      path: '/gov/fee-caps'
-      fullPath: '/fr/gov/fee-caps'
-      preLoaderRoute: typeof FrGovFeeCapsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/funding': {
-      id: '/fr/gov_/funding'
-      path: '/gov/funding'
-      fullPath: '/fr/gov/funding'
-      preLoaderRoute: typeof FrGovFundingRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/incidents': {
-      id: '/fr/gov_/incidents'
-      path: '/gov/incidents'
-      fullPath: '/fr/gov/incidents'
-      preLoaderRoute: typeof FrGovIncidentsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/inspection-sync': {
-      id: '/fr/gov_/inspection-sync'
-      path: '/gov/inspection-sync'
-      fullPath: '/fr/gov/inspection-sync'
-      preLoaderRoute: typeof FrGovInspectionSyncRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/login': {
-      id: '/fr/gov_/login'
-      path: '/gov/login'
-      fullPath: '/fr/gov/login'
-      preLoaderRoute: typeof FrGovLoginRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/map': {
-      id: '/fr/gov_/map'
-      path: '/gov/map'
-      fullPath: '/fr/gov/map'
-      preLoaderRoute: typeof FrGovMapRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/notifications': {
-      id: '/fr/gov_/notifications'
-      path: '/gov/notifications'
-      fullPath: '/fr/gov/notifications'
-      preLoaderRoute: typeof FrGovNotificationsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/ratios': {
-      id: '/fr/gov_/ratios'
-      path: '/gov/ratios'
-      fullPath: '/fr/gov/ratios'
-      preLoaderRoute: typeof FrGovRatiosRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/reports': {
-      id: '/fr/gov_/reports'
-      path: '/gov/reports'
-      fullPath: '/fr/gov/reports'
-      preLoaderRoute: typeof FrGovReportsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/screening': {
-      id: '/fr/gov_/screening'
-      path: '/gov/screening'
-      fullPath: '/fr/gov/screening'
-      preLoaderRoute: typeof FrGovScreeningRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/settings': {
-      id: '/fr/gov_/settings'
-      path: '/gov/settings'
-      fullPath: '/fr/gov/settings'
-      preLoaderRoute: typeof FrGovSettingsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/subsidy': {
-      id: '/fr/gov_/subsidy'
-      path: '/gov/subsidy'
-      fullPath: '/fr/gov/subsidy'
-      preLoaderRoute: typeof FrGovSubsidyRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/gov_/vacancies': {
-      id: '/fr/gov_/vacancies'
-      path: '/gov/vacancies'
-      fullPath: '/fr/gov/vacancies'
-      preLoaderRoute: typeof FrGovVacanciesRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/guides/$code': {
-      id: '/fr/guides/$code'
-      path: '/$code'
-      fullPath: '/fr/guides/$code'
-      preLoaderRoute: typeof FrGuidesCodeRouteImport
-      parentRoute: typeof FrGuidesRoute
-    }
-    '/fr/help/articles': {
-      id: '/fr/help/articles'
-      path: '/articles'
-      fullPath: '/fr/help/articles'
-      preLoaderRoute: typeof FrHelpArticlesRouteImport
-      parentRoute: typeof FrHelpRoute
-    }
-    '/fr/inbox/$id': {
-      id: '/fr/inbox/$id'
-      path: '/$id'
-      fullPath: '/fr/inbox/$id'
-      preLoaderRoute: typeof FrInboxIdRouteImport
-      parentRoute: typeof FrInboxRoute
-    }
-    '/fr/invoices/$id': {
-      id: '/fr/invoices/$id'
-      path: '/$id'
-      fullPath: '/fr/invoices/$id'
-      preLoaderRoute: typeof FrInvoicesIdRouteImport
-      parentRoute: typeof FrInvoicesRoute
-    }
-    '/fr/jobs_/post': {
-      id: '/fr/jobs_/post'
-      path: '/jobs/post'
-      fullPath: '/fr/jobs/post'
-      preLoaderRoute: typeof FrJobsPostRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/milieux-familiaux_/$id': {
-      id: '/fr/milieux-familiaux_/$id'
-      path: '/milieux-familiaux/$id'
-      fullPath: '/fr/milieux-familiaux/$id'
-      preLoaderRoute: typeof FrMilieuxFamiliauxIdRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/parent/daily-feed': {
-      id: '/fr/parent/daily-feed'
-      path: '/daily-feed'
-      fullPath: '/fr/parent/daily-feed'
-      preLoaderRoute: typeof FrParentDailyFeedRouteImport
-      parentRoute: typeof FrParentRoute
-    }
-    '/fr/parent_/absence': {
-      id: '/fr/parent_/absence'
-      path: '/parent/absence'
-      fullPath: '/fr/parent/absence'
-      preLoaderRoute: typeof FrParentAbsenceRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/provider_/inspection-sync': {
-      id: '/fr/provider_/inspection-sync'
-      path: '/provider/inspection-sync'
-      fullPath: '/fr/provider/inspection-sync'
-      preLoaderRoute: typeof FrProviderInspectionSyncRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/provider_/leads': {
-      id: '/fr/provider_/leads'
-      path: '/provider/leads'
-      fullPath: '/fr/provider/leads'
-      preLoaderRoute: typeof FrProviderLeadsRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/provider_/subsidy': {
-      id: '/fr/provider_/subsidy'
-      path: '/provider/subsidy'
-      fullPath: '/fr/provider/subsidy'
-      preLoaderRoute: typeof FrProviderSubsidyRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/r/$code': {
-      id: '/fr/r/$code'
-      path: '/r/$code'
-      fullPath: '/fr/r/$code'
-      preLoaderRoute: typeof FrRCodeRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/support_/$caseId': {
-      id: '/fr/support_/$caseId'
-      path: '/support/$caseId'
-      fullPath: '/fr/support/$caseId'
-      preLoaderRoute: typeof FrSupportCaseIdRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/welcome/$code': {
-      id: '/fr/welcome/$code'
-      path: '/welcome/$code'
-      fullPath: '/fr/welcome/$code'
-      preLoaderRoute: typeof FrWelcomeCodeRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/pay/bill/$billId': {
-      id: '/pay/bill/$billId'
-      path: '/bill/$billId'
-      fullPath: '/pay/bill/$billId'
-      preLoaderRoute: typeof PayBillBillIdRouteImport
-      parentRoute: typeof PayRoute
-    }
-    '/api/contracts/$id/pdf': {
-      id: '/api/contracts/$id/pdf'
-      path: '/api/contracts/$id/pdf'
-      fullPath: '/api/contracts/$id/pdf'
-      preLoaderRoute: typeof ApiContractsIdPdfRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/invoices/$id/pdf': {
-      id: '/api/invoices/$id/pdf'
-      path: '/api/invoices/$id/pdf'
-      fullPath: '/api/invoices/$id/pdf'
-      preLoaderRoute: typeof ApiInvoicesIdPdfRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/centre/leads': {
-      id: '/api/v1/centre/leads'
-      path: '/api/v1/centre/leads'
-      fullPath: '/api/v1/centre/leads'
-      preLoaderRoute: typeof ApiV1CentreLeadsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fr/daycare/$city/$age': {
-      id: '/fr/daycare/$city/$age'
-      path: '/daycare/$city/$age'
-      fullPath: '/fr/daycare/$city/$age'
-      preLoaderRoute: typeof FrDaycareCityAgeRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycare/city/$city': {
-      id: '/fr/daycare/city/$city'
-      path: '/daycare/city/$city'
-      fullPath: '/fr/daycare/city/$city'
-      preLoaderRoute: typeof FrDaycareCityCityRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/fr/daycares_/$city_/$age': {
-      id: '/fr/daycares_/$city_/$age'
-      path: '/daycares/$city/$age'
-      fullPath: '/fr/daycares/$city/$age'
-      preLoaderRoute: typeof FrDaycaresCityAgeRouteImport
-      parentRoute: typeof FrRoute
-    }
-    '/api/v1/centre/leads/$id': {
-      id: '/api/v1/centre/leads/$id'
-      path: '/$id'
-      fullPath: '/api/v1/centre/leads/$id'
-      preLoaderRoute: typeof ApiV1CentreLeadsIdRouteImport
-      parentRoute: typeof ApiV1CentreLeadsRoute
-    }
-    '/api/v1/centre/leads/$id/notes': {
-      id: '/api/v1/centre/leads/$id/notes'
-      path: '/notes'
-      fullPath: '/api/v1/centre/leads/$id/notes'
-      preLoaderRoute: typeof ApiV1CentreLeadsIdNotesRouteImport
-      parentRoute: typeof ApiV1CentreLeadsIdRoute
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/about": {
+      id: "/about";
+      path: "/about";
+      fullPath: "/about";
+      preLoaderRoute: typeof AboutRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/accessibility": {
+      id: "/accessibility";
+      path: "/accessibility";
+      fullPath: "/accessibility";
+      preLoaderRoute: typeof AccessibilityRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/account": {
+      id: "/account";
+      path: "/account";
+      fullPath: "/account";
+      preLoaderRoute: typeof AccountRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin": {
+      id: "/admin";
+      path: "/admin";
+      fullPath: "/admin";
+      preLoaderRoute: typeof AdminRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-ai": {
+      id: "/admin-ai";
+      path: "/admin-ai";
+      fullPath: "/admin-ai";
+      preLoaderRoute: typeof AdminAiRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-automations": {
+      id: "/admin-automations";
+      path: "/admin-automations";
+      fullPath: "/admin-automations";
+      preLoaderRoute: typeof AdminAutomationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-chat": {
+      id: "/admin-chat";
+      path: "/admin-chat";
+      fullPath: "/admin-chat";
+      preLoaderRoute: typeof AdminChatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-contracts": {
+      id: "/admin-contracts";
+      path: "/admin-contracts";
+      fullPath: "/admin-contracts";
+      preLoaderRoute: typeof AdminContractsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-email-health": {
+      id: "/admin-email-health";
+      path: "/admin-email-health";
+      fullPath: "/admin-email-health";
+      preLoaderRoute: typeof AdminEmailHealthRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-ghl-leads": {
+      id: "/admin-ghl-leads";
+      path: "/admin-ghl-leads";
+      fullPath: "/admin-ghl-leads";
+      preLoaderRoute: typeof AdminGhlLeadsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-audit": {
+      id: "/admin-gov-audit";
+      path: "/admin-gov-audit";
+      fullPath: "/admin-gov-audit";
+      preLoaderRoute: typeof AdminGovAuditRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-broadcasts": {
+      id: "/admin-gov-broadcasts";
+      path: "/admin-gov-broadcasts";
+      fullPath: "/admin-gov-broadcasts";
+      preLoaderRoute: typeof AdminGovBroadcastsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-complaints": {
+      id: "/admin-gov-complaints";
+      path: "/admin-gov-complaints";
+      fullPath: "/admin-gov-complaints";
+      preLoaderRoute: typeof AdminGovComplaintsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-compliance": {
+      id: "/admin-gov-compliance";
+      path: "/admin-gov-compliance";
+      fullPath: "/admin-gov-compliance";
+      preLoaderRoute: typeof AdminGovComplianceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-demand": {
+      id: "/admin-gov-demand";
+      path: "/admin-gov-demand";
+      fullPath: "/admin-gov-demand";
+      preLoaderRoute: typeof AdminGovDemandRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-fee-caps": {
+      id: "/admin-gov-fee-caps";
+      path: "/admin-gov-fee-caps";
+      fullPath: "/admin-gov-fee-caps";
+      preLoaderRoute: typeof AdminGovFeeCapsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-funding": {
+      id: "/admin-gov-funding";
+      path: "/admin-gov-funding";
+      fullPath: "/admin-gov-funding";
+      preLoaderRoute: typeof AdminGovFundingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-incidents": {
+      id: "/admin-gov-incidents";
+      path: "/admin-gov-incidents";
+      fullPath: "/admin-gov-incidents";
+      preLoaderRoute: typeof AdminGovIncidentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-ratios": {
+      id: "/admin-gov-ratios";
+      path: "/admin-gov-ratios";
+      fullPath: "/admin-gov-ratios";
+      preLoaderRoute: typeof AdminGovRatiosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-gov-screening": {
+      id: "/admin-gov-screening";
+      path: "/admin-gov-screening";
+      fullPath: "/admin-gov-screening";
+      preLoaderRoute: typeof AdminGovScreeningRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-listing-suppressions": {
+      id: "/admin-listing-suppressions";
+      path: "/admin-listing-suppressions";
+      fullPath: "/admin-listing-suppressions";
+      preLoaderRoute: typeof AdminListingSuppressionsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-qc-home": {
+      id: "/admin-qc-home";
+      path: "/admin-qc-home";
+      fullPath: "/admin-qc-home";
+      preLoaderRoute: typeof AdminQcHomeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-ranking": {
+      id: "/admin-ranking";
+      path: "/admin-ranking";
+      fullPath: "/admin-ranking";
+      preLoaderRoute: typeof AdminRankingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-spam": {
+      id: "/admin-spam";
+      path: "/admin-spam";
+      fullPath: "/admin-spam";
+      preLoaderRoute: typeof AdminSpamRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-support": {
+      id: "/admin-support";
+      path: "/admin-support";
+      fullPath: "/admin-support";
+      preLoaderRoute: typeof AdminSupportRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-triage": {
+      id: "/admin-triage";
+      path: "/admin-triage";
+      fullPath: "/admin-triage";
+      preLoaderRoute: typeof AdminTriageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-trust": {
+      id: "/admin-trust";
+      path: "/admin-trust";
+      fullPath: "/admin-trust";
+      preLoaderRoute: typeof AdminTrustRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-truth": {
+      id: "/admin-truth";
+      path: "/admin-truth";
+      fullPath: "/admin-truth";
+      preLoaderRoute: typeof AdminTruthRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin-vacancies": {
+      id: "/admin-vacancies";
+      path: "/admin-vacancies";
+      fullPath: "/admin-vacancies";
+      preLoaderRoute: typeof AdminVacanciesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/app": {
+      id: "/app";
+      path: "/app";
+      fullPath: "/app";
+      preLoaderRoute: typeof AppRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/app-admin-unavailable": {
+      id: "/app-admin-unavailable";
+      path: "/app-admin-unavailable";
+      fullPath: "/app-admin-unavailable";
+      preLoaderRoute: typeof AppAdminUnavailableRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/app-icon": {
+      id: "/app-icon";
+      path: "/app-icon";
+      fullPath: "/app-icon";
+      preLoaderRoute: typeof AppIconRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/background-checks": {
+      id: "/background-checks";
+      path: "/background-checks";
+      fullPath: "/background-checks";
+      preLoaderRoute: typeof BackgroundChecksRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/badges": {
+      id: "/badges";
+      path: "/badges";
+      fullPath: "/badges";
+      preLoaderRoute: typeof BadgesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/benefits": {
+      id: "/benefits";
+      path: "/benefits";
+      fullPath: "/benefits";
+      preLoaderRoute: typeof BenefitsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/blog": {
+      id: "/blog";
+      path: "/blog";
+      fullPath: "/blog";
+      preLoaderRoute: typeof BlogRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/calculator": {
+      id: "/calculator";
+      path: "/calculator";
+      fullPath: "/calculator";
+      preLoaderRoute: typeof CalculatorRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-compliance": {
+      id: "/centre-compliance";
+      path: "/centre-compliance";
+      fullPath: "/centre-compliance";
+      preLoaderRoute: typeof CentreComplianceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-fee-caps": {
+      id: "/centre-fee-caps";
+      path: "/centre-fee-caps";
+      fullPath: "/centre-fee-caps";
+      preLoaderRoute: typeof CentreFeeCapsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-funding": {
+      id: "/centre-funding";
+      path: "/centre-funding";
+      fullPath: "/centre-funding";
+      preLoaderRoute: typeof CentreFundingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-incidents": {
+      id: "/centre-incidents";
+      path: "/centre-incidents";
+      fullPath: "/centre-incidents";
+      preLoaderRoute: typeof CentreIncidentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-ratios": {
+      id: "/centre-ratios";
+      path: "/centre-ratios";
+      fullPath: "/centre-ratios";
+      preLoaderRoute: typeof CentreRatiosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/centre-screening": {
+      id: "/centre-screening";
+      path: "/centre-screening";
+      fullPath: "/centre-screening";
+      preLoaderRoute: typeof CentreScreeningRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/childcare-benefits-program": {
+      id: "/childcare-benefits-program";
+      path: "/childcare-benefits-program";
+      fullPath: "/childcare-benefits-program";
+      preLoaderRoute: typeof ChildcareBenefitsProgramRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/cities": {
+      id: "/cities";
+      path: "/cities";
+      fullPath: "/cities";
+      preLoaderRoute: typeof CitiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/claim": {
+      id: "/claim";
+      path: "/claim";
+      fullPath: "/claim";
+      preLoaderRoute: typeof ClaimRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/compare": {
+      id: "/compare";
+      path: "/compare";
+      fullPath: "/compare";
+      preLoaderRoute: typeof CompareRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/contact": {
+      id: "/contact";
+      path: "/contact";
+      fullPath: "/contact";
+      preLoaderRoute: typeof ContactRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/cookies": {
+      id: "/cookies";
+      path: "/cookies";
+      fullPath: "/cookies";
+      preLoaderRoute: typeof CookiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/dashboard": {
+      id: "/dashboard";
+      path: "/dashboard";
+      fullPath: "/dashboard";
+      preLoaderRoute: typeof DashboardRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycare-api": {
+      id: "/daycare-api";
+      path: "/daycare-api";
+      fullPath: "/daycare-api";
+      preLoaderRoute: typeof DaycareApiRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycare-requirements": {
+      id: "/daycare-requirements";
+      path: "/daycare-requirements";
+      fullPath: "/daycare-requirements";
+      preLoaderRoute: typeof DaycareRequirementsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycares": {
+      id: "/daycares";
+      path: "/daycares";
+      fullPath: "/daycares";
+      preLoaderRoute: typeof DaycaresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/delete-account": {
+      id: "/delete-account";
+      path: "/delete-account";
+      fullPath: "/delete-account";
+      preLoaderRoute: typeof DeleteAccountRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/donate": {
+      id: "/donate";
+      path: "/donate";
+      fullPath: "/donate";
+      preLoaderRoute: typeof DonateRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/experiments": {
+      id: "/experiments";
+      path: "/experiments";
+      fullPath: "/experiments";
+      preLoaderRoute: typeof ExperimentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/explore": {
+      id: "/explore";
+      path: "/explore";
+      fullPath: "/explore";
+      preLoaderRoute: typeof ExploreRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/family-complaints": {
+      id: "/family-complaints";
+      path: "/family-complaints";
+      fullPath: "/family-complaints";
+      preLoaderRoute: typeof FamilyComplaintsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/family-incidents": {
+      id: "/family-incidents";
+      path: "/family-incidents";
+      fullPath: "/family-incidents";
+      preLoaderRoute: typeof FamilyIncidentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/faq": {
+      id: "/faq";
+      path: "/faq";
+      fullPath: "/faq";
+      preLoaderRoute: typeof FaqRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/for-daycares": {
+      id: "/for-daycares";
+      path: "/for-daycares";
+      fullPath: "/for-daycares";
+      preLoaderRoute: typeof ForDaycaresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/for-you": {
+      id: "/for-you";
+      path: "/for-you";
+      fullPath: "/for-you";
+      preLoaderRoute: typeof ForYouRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/forgot-password": {
+      id: "/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/forgot-password";
+      preLoaderRoute: typeof ForgotPasswordRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/fr": {
+      id: "/fr";
+      path: "/fr";
+      fullPath: "/fr";
+      preLoaderRoute: typeof FrRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/get-app": {
+      id: "/get-app";
+      path: "/get-app";
+      fullPath: "/get-app";
+      preLoaderRoute: typeof GetAppRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov": {
+      id: "/gov";
+      path: "/gov";
+      fullPath: "/gov";
+      preLoaderRoute: typeof GovRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov-terms": {
+      id: "/gov-terms";
+      path: "/gov-terms";
+      fullPath: "/gov-terms";
+      preLoaderRoute: typeof GovTermsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guides": {
+      id: "/guides";
+      path: "/guides";
+      fullPath: "/guides";
+      preLoaderRoute: typeof GuidesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/help": {
+      id: "/help";
+      path: "/help";
+      fullPath: "/help";
+      preLoaderRoute: typeof HelpRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/how-it-works": {
+      id: "/how-it-works";
+      path: "/how-it-works";
+      fullPath: "/how-it-works";
+      preLoaderRoute: typeof HowItWorksRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/img": {
+      id: "/img";
+      path: "/img";
+      fullPath: "/img";
+      preLoaderRoute: typeof ImgRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/in": {
+      id: "/in";
+      path: "/in";
+      fullPath: "/in";
+      preLoaderRoute: typeof InRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/inbox": {
+      id: "/inbox";
+      path: "/inbox";
+      fullPath: "/inbox";
+      preLoaderRoute: typeof InboxRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/invoices": {
+      id: "/invoices";
+      path: "/invoices";
+      fullPath: "/invoices";
+      preLoaderRoute: typeof InvoicesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/jobs": {
+      id: "/jobs";
+      path: "/jobs";
+      fullPath: "/jobs";
+      preLoaderRoute: typeof JobsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/kiosk": {
+      id: "/kiosk";
+      path: "/kiosk";
+      fullPath: "/kiosk";
+      preLoaderRoute: typeof KioskRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/login": {
+      id: "/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof LoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/logout": {
+      id: "/logout";
+      path: "/logout";
+      fullPath: "/logout";
+      preLoaderRoute: typeof LogoutRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/meet-the-team": {
+      id: "/meet-the-team";
+      path: "/meet-the-team";
+      fullPath: "/meet-the-team";
+      preLoaderRoute: typeof MeetTheTeamRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/menu": {
+      id: "/menu";
+      path: "/menu";
+      fullPath: "/menu";
+      preLoaderRoute: typeof MenuRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/milieux-familiaux": {
+      id: "/milieux-familiaux";
+      path: "/milieux-familiaux";
+      fullPath: "/milieux-familiaux";
+      preLoaderRoute: typeof MilieuxFamiliauxRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/need-care-fast": {
+      id: "/need-care-fast";
+      path: "/need-care-fast";
+      fullPath: "/need-care-fast";
+      preLoaderRoute: typeof NeedCareFastRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/notifications": {
+      id: "/notifications";
+      path: "/notifications";
+      fullPath: "/notifications";
+      preLoaderRoute: typeof NotificationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/open-spots": {
+      id: "/open-spots";
+      path: "/open-spots";
+      fullPath: "/open-spots";
+      preLoaderRoute: typeof OpenSpotsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent": {
+      id: "/parent";
+      path: "/parent";
+      fullPath: "/parent";
+      preLoaderRoute: typeof ParentRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/pay": {
+      id: "/pay";
+      path: "/pay";
+      fullPath: "/pay";
+      preLoaderRoute: typeof PayRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/pay-plan": {
+      id: "/pay-plan";
+      path: "/pay-plan";
+      fullPath: "/pay-plan";
+      preLoaderRoute: typeof PayPlanRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/plans": {
+      id: "/plans";
+      path: "/plans";
+      fullPath: "/plans";
+      preLoaderRoute: typeof PlansRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/pricing": {
+      id: "/pricing";
+      path: "/pricing";
+      fullPath: "/pricing";
+      preLoaderRoute: typeof PricingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/privacy": {
+      id: "/privacy";
+      path: "/privacy";
+      fullPath: "/privacy";
+      preLoaderRoute: typeof PrivacyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider": {
+      id: "/provider";
+      path: "/provider";
+      fullPath: "/provider";
+      preLoaderRoute: typeof ProviderRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider-terms": {
+      id: "/provider-terms";
+      path: "/provider-terms";
+      fullPath: "/provider-terms";
+      preLoaderRoute: typeof ProviderTermsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/report": {
+      id: "/report";
+      path: "/report";
+      fullPath: "/report";
+      preLoaderRoute: typeof ReportRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/reset-password": {
+      id: "/reset-password";
+      path: "/reset-password";
+      fullPath: "/reset-password";
+      preLoaderRoute: typeof ResetPasswordRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/search": {
+      id: "/search";
+      path: "/search";
+      fullPath: "/search";
+      preLoaderRoute: typeof SearchRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/security": {
+      id: "/security";
+      path: "/security";
+      fullPath: "/security";
+      preLoaderRoute: typeof SecurityRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/signup": {
+      id: "/signup";
+      path: "/signup";
+      fullPath: "/signup";
+      preLoaderRoute: typeof SignupRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/staff": {
+      id: "/staff";
+      path: "/staff";
+      fullPath: "/staff";
+      preLoaderRoute: typeof StaffRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/start-a-daycare": {
+      id: "/start-a-daycare";
+      path: "/start-a-daycare";
+      fullPath: "/start-a-daycare";
+      preLoaderRoute: typeof StartADaycareRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/status": {
+      id: "/status";
+      path: "/status";
+      fullPath: "/status";
+      preLoaderRoute: typeof StatusRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/support": {
+      id: "/support";
+      path: "/support";
+      fullPath: "/support";
+      preLoaderRoute: typeof SupportRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/team": {
+      id: "/team";
+      path: "/team";
+      fullPath: "/team";
+      preLoaderRoute: typeof TeamRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/terms": {
+      id: "/terms";
+      path: "/terms";
+      fullPath: "/terms";
+      preLoaderRoute: typeof TermsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/tour-checklist": {
+      id: "/tour-checklist";
+      path: "/tour-checklist";
+      fullPath: "/tour-checklist";
+      preLoaderRoute: typeof TourChecklistRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/trust": {
+      id: "/trust";
+      path: "/trust";
+      fullPath: "/trust";
+      preLoaderRoute: typeof TrustRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/trust-safety": {
+      id: "/trust-safety";
+      path: "/trust-safety";
+      fullPath: "/trust-safety";
+      preLoaderRoute: typeof TrustSafetyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/unsubscribe": {
+      id: "/unsubscribe";
+      path: "/unsubscribe";
+      fullPath: "/unsubscribe";
+      preLoaderRoute: typeof UnsubscribeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/use-the-website": {
+      id: "/use-the-website";
+      path: "/use-the-website";
+      fullPath: "/use-the-website";
+      preLoaderRoute: typeof UseTheWebsiteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/vacancy-index": {
+      id: "/vacancy-index";
+      path: "/vacancy-index";
+      fullPath: "/vacancy-index";
+      preLoaderRoute: typeof VacancyIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/verify": {
+      id: "/verify";
+      path: "/verify";
+      fullPath: "/verify";
+      preLoaderRoute: typeof VerifyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/verify-2fa": {
+      id: "/verify-2fa";
+      path: "/verify-2fa";
+      fullPath: "/verify-2fa";
+      preLoaderRoute: typeof Verify2faRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/waitlist": {
+      id: "/waitlist";
+      path: "/waitlist";
+      fullPath: "/waitlist";
+      preLoaderRoute: typeof WaitlistRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin/demo": {
+      id: "/admin/demo";
+      path: "/demo";
+      fullPath: "/admin/demo";
+      preLoaderRoute: typeof AdminDemoRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/features": {
+      id: "/admin/features";
+      path: "/features";
+      fullPath: "/admin/features";
+      preLoaderRoute: typeof AdminFeaturesRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/government": {
+      id: "/admin/government";
+      path: "/government";
+      fullPath: "/admin/government";
+      preLoaderRoute: typeof AdminGovernmentRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin/outbound": {
+      id: "/admin/outbound";
+      path: "/outbound";
+      fullPath: "/admin/outbound";
+      preLoaderRoute: typeof AdminOutboundRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    "/admin_/data-requests": {
+      id: "/admin_/data-requests";
+      path: "/admin/data-requests";
+      fullPath: "/admin/data-requests";
+      preLoaderRoute: typeof AdminDataRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/admin_/escalations": {
+      id: "/admin_/escalations";
+      path: "/admin/escalations";
+      fullPath: "/admin/escalations";
+      preLoaderRoute: typeof AdminEscalationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/account-purge": {
+      id: "/api/account-purge";
+      path: "/api/account-purge";
+      fullPath: "/api/account-purge";
+      preLoaderRoute: typeof ApiAccountPurgeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/alexa": {
+      id: "/api/alexa";
+      path: "/api/alexa";
+      fullPath: "/api/alexa";
+      preLoaderRoute: typeof ApiAlexaRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/automations": {
+      id: "/api/automations";
+      path: "/api/automations";
+      fullPath: "/api/automations";
+      preLoaderRoute: typeof ApiAutomationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/background-check-files": {
+      id: "/api/background-check-files";
+      path: "/api/background-check-files";
+      fullPath: "/api/background-check-files";
+      preLoaderRoute: typeof ApiBackgroundCheckFilesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/centre-lead-alerts": {
+      id: "/api/centre-lead-alerts";
+      path: "/api/centre-lead-alerts";
+      fullPath: "/api/centre-lead-alerts";
+      preLoaderRoute: typeof ApiCentreLeadAlertsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/digest": {
+      id: "/api/digest";
+      path: "/api/digest";
+      fullPath: "/api/digest";
+      preLoaderRoute: typeof ApiDigestRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/e2e-seed": {
+      id: "/api/e2e-seed";
+      path: "/api/e2e-seed";
+      fullPath: "/api/e2e-seed";
+      preLoaderRoute: typeof ApiE2eSeedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/family-documents": {
+      id: "/api/family-documents";
+      path: "/api/family-documents";
+      fullPath: "/api/family-documents";
+      preLoaderRoute: typeof ApiFamilyDocumentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/ghl-lead-reconcile": {
+      id: "/api/ghl-lead-reconcile";
+      path: "/api/ghl-lead-reconcile";
+      fullPath: "/api/ghl-lead-reconcile";
+      preLoaderRoute: typeof ApiGhlLeadReconcileRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/health": {
+      id: "/api/health";
+      path: "/api/health";
+      fullPath: "/api/health";
+      preLoaderRoute: typeof ApiHealthRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/inngest": {
+      id: "/api/inngest";
+      path: "/api/inngest";
+      fullPath: "/api/inngest";
+      preLoaderRoute: typeof ApiInngestRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/on-call": {
+      id: "/api/on-call";
+      path: "/api/on-call";
+      fullPath: "/api/on-call";
+      preLoaderRoute: typeof ApiOnCallRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/open-spots-checkin": {
+      id: "/api/open-spots-checkin";
+      path: "/api/open-spots-checkin";
+      fullPath: "/api/open-spots-checkin";
+      preLoaderRoute: typeof ApiOpenSpotsCheckinRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/provincial-vacancy": {
+      id: "/api/provincial-vacancy";
+      path: "/api/provincial-vacancy";
+      fullPath: "/api/provincial-vacancy";
+      preLoaderRoute: typeof ApiProvincialVacancyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/ranking-market": {
+      id: "/api/ranking-market";
+      path: "/api/ranking-market";
+      fullPath: "/api/ranking-market";
+      preLoaderRoute: typeof ApiRankingMarketRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/referrals": {
+      id: "/api/referrals";
+      path: "/api/referrals";
+      fullPath: "/api/referrals";
+      preLoaderRoute: typeof ApiReferralsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/screening-documents": {
+      id: "/api/screening-documents";
+      path: "/api/screening-documents";
+      fullPath: "/api/screening-documents";
+      preLoaderRoute: typeof ApiScreeningDocumentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/search-alerts": {
+      id: "/api/search-alerts";
+      path: "/api/search-alerts";
+      fullPath: "/api/search-alerts";
+      preLoaderRoute: typeof ApiSearchAlertsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/seed-catalog": {
+      id: "/api/seed-catalog";
+      path: "/api/seed-catalog";
+      fullPath: "/api/seed-catalog";
+      preLoaderRoute: typeof ApiSeedCatalogRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/spot-offers": {
+      id: "/api/spot-offers";
+      path: "/api/spot-offers";
+      fullPath: "/api/spot-offers";
+      preLoaderRoute: typeof ApiSpotOffersRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/staff-resume": {
+      id: "/api/staff-resume";
+      path: "/api/staff-resume";
+      fullPath: "/api/staff-resume";
+      preLoaderRoute: typeof ApiStaffResumeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/tour-holds": {
+      id: "/api/tour-holds";
+      path: "/api/tour-holds";
+      fullPath: "/api/tour-holds";
+      preLoaderRoute: typeof ApiTourHoldsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/unsubscribe": {
+      id: "/api/unsubscribe";
+      path: "/api/unsubscribe";
+      fullPath: "/api/unsubscribe";
+      preLoaderRoute: typeof ApiUnsubscribeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/background-checks/$code": {
+      id: "/background-checks/$code";
+      path: "/$code";
+      fullPath: "/background-checks/$code";
+      preLoaderRoute: typeof BackgroundChecksCodeRouteImport;
+      parentRoute: typeof BackgroundChecksRoute;
+    };
+    "/blog_/$slug": {
+      id: "/blog_/$slug";
+      path: "/blog/$slug";
+      fullPath: "/blog/$slug";
+      preLoaderRoute: typeof BlogSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/book/$slug": {
+      id: "/book/$slug";
+      path: "/book/$slug";
+      fullPath: "/book/$slug";
+      preLoaderRoute: typeof BookSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/c/$slug": {
+      id: "/c/$slug";
+      path: "/c/$slug";
+      fullPath: "/c/$slug";
+      preLoaderRoute: typeof CSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/call/$conversationId": {
+      id: "/call/$conversationId";
+      path: "/call/$conversationId";
+      fullPath: "/call/$conversationId";
+      preLoaderRoute: typeof CallConversationIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/checkin/$id": {
+      id: "/checkin/$id";
+      path: "/checkin/$id";
+      fullPath: "/checkin/$id";
+      preLoaderRoute: typeof CheckinIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycare/$slug": {
+      id: "/daycare/$slug";
+      path: "/daycare/$slug";
+      fullPath: "/daycare/$slug";
+      preLoaderRoute: typeof DaycareSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycares_/$city": {
+      id: "/daycares_/$city";
+      path: "/daycares/$city";
+      fullPath: "/daycares/$city";
+      preLoaderRoute: typeof DaycaresCityRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/fr/": {
+      id: "/fr/";
+      path: "/";
+      fullPath: "/fr/";
+      preLoaderRoute: typeof FrIndexRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/about": {
+      id: "/fr/about";
+      path: "/about";
+      fullPath: "/fr/about";
+      preLoaderRoute: typeof FrAboutRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/account": {
+      id: "/fr/account";
+      path: "/account";
+      fullPath: "/fr/account";
+      preLoaderRoute: typeof FrAccountRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/admin": {
+      id: "/fr/admin";
+      path: "/admin";
+      fullPath: "/fr/admin";
+      preLoaderRoute: typeof FrAdminRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/app-admin-unavailable": {
+      id: "/fr/app-admin-unavailable";
+      path: "/app-admin-unavailable";
+      fullPath: "/fr/app-admin-unavailable";
+      preLoaderRoute: typeof FrAppAdminUnavailableRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/background-checks": {
+      id: "/fr/background-checks";
+      path: "/background-checks";
+      fullPath: "/fr/background-checks";
+      preLoaderRoute: typeof FrBackgroundChecksRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/badges": {
+      id: "/fr/badges";
+      path: "/badges";
+      fullPath: "/fr/badges";
+      preLoaderRoute: typeof FrBadgesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/benefits": {
+      id: "/fr/benefits";
+      path: "/benefits";
+      fullPath: "/fr/benefits";
+      preLoaderRoute: typeof FrBenefitsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/blog": {
+      id: "/fr/blog";
+      path: "/blog";
+      fullPath: "/fr/blog";
+      preLoaderRoute: typeof FrBlogRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/calculator": {
+      id: "/fr/calculator";
+      path: "/calculator";
+      fullPath: "/fr/calculator";
+      preLoaderRoute: typeof FrCalculatorRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/childcare-benefits-program": {
+      id: "/fr/childcare-benefits-program";
+      path: "/childcare-benefits-program";
+      fullPath: "/fr/childcare-benefits-program";
+      preLoaderRoute: typeof FrChildcareBenefitsProgramRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/cities": {
+      id: "/fr/cities";
+      path: "/cities";
+      fullPath: "/fr/cities";
+      preLoaderRoute: typeof FrCitiesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/claim": {
+      id: "/fr/claim";
+      path: "/claim";
+      fullPath: "/fr/claim";
+      preLoaderRoute: typeof FrClaimRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/compare": {
+      id: "/fr/compare";
+      path: "/compare";
+      fullPath: "/fr/compare";
+      preLoaderRoute: typeof FrCompareRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/contact": {
+      id: "/fr/contact";
+      path: "/contact";
+      fullPath: "/fr/contact";
+      preLoaderRoute: typeof FrContactRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/cookies": {
+      id: "/fr/cookies";
+      path: "/cookies";
+      fullPath: "/fr/cookies";
+      preLoaderRoute: typeof FrCookiesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/dashboard": {
+      id: "/fr/dashboard";
+      path: "/dashboard";
+      fullPath: "/fr/dashboard";
+      preLoaderRoute: typeof FrDashboardRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycare-api": {
+      id: "/fr/daycare-api";
+      path: "/daycare-api";
+      fullPath: "/fr/daycare-api";
+      preLoaderRoute: typeof FrDaycareApiRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycare-requirements": {
+      id: "/fr/daycare-requirements";
+      path: "/daycare-requirements";
+      fullPath: "/fr/daycare-requirements";
+      preLoaderRoute: typeof FrDaycareRequirementsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycares": {
+      id: "/fr/daycares";
+      path: "/daycares";
+      fullPath: "/fr/daycares";
+      preLoaderRoute: typeof FrDaycaresRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/delete-account": {
+      id: "/fr/delete-account";
+      path: "/delete-account";
+      fullPath: "/fr/delete-account";
+      preLoaderRoute: typeof FrDeleteAccountRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/donate": {
+      id: "/fr/donate";
+      path: "/donate";
+      fullPath: "/fr/donate";
+      preLoaderRoute: typeof FrDonateRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/explore": {
+      id: "/fr/explore";
+      path: "/explore";
+      fullPath: "/fr/explore";
+      preLoaderRoute: typeof FrExploreRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/faq": {
+      id: "/fr/faq";
+      path: "/faq";
+      fullPath: "/fr/faq";
+      preLoaderRoute: typeof FrFaqRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/for-daycares": {
+      id: "/fr/for-daycares";
+      path: "/for-daycares";
+      fullPath: "/fr/for-daycares";
+      preLoaderRoute: typeof FrForDaycaresRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/for-you": {
+      id: "/fr/for-you";
+      path: "/for-you";
+      fullPath: "/fr/for-you";
+      preLoaderRoute: typeof FrForYouRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/forgot-password": {
+      id: "/fr/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/fr/forgot-password";
+      preLoaderRoute: typeof FrForgotPasswordRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/get-app": {
+      id: "/fr/get-app";
+      path: "/get-app";
+      fullPath: "/fr/get-app";
+      preLoaderRoute: typeof FrGetAppRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov": {
+      id: "/fr/gov";
+      path: "/gov";
+      fullPath: "/fr/gov";
+      preLoaderRoute: typeof FrGovRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/guides": {
+      id: "/fr/guides";
+      path: "/guides";
+      fullPath: "/fr/guides";
+      preLoaderRoute: typeof FrGuidesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/help": {
+      id: "/fr/help";
+      path: "/help";
+      fullPath: "/fr/help";
+      preLoaderRoute: typeof FrHelpRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/how-it-works": {
+      id: "/fr/how-it-works";
+      path: "/how-it-works";
+      fullPath: "/fr/how-it-works";
+      preLoaderRoute: typeof FrHowItWorksRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/inbox": {
+      id: "/fr/inbox";
+      path: "/inbox";
+      fullPath: "/fr/inbox";
+      preLoaderRoute: typeof FrInboxRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/invoices": {
+      id: "/fr/invoices";
+      path: "/invoices";
+      fullPath: "/fr/invoices";
+      preLoaderRoute: typeof FrInvoicesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/jobs": {
+      id: "/fr/jobs";
+      path: "/jobs";
+      fullPath: "/fr/jobs";
+      preLoaderRoute: typeof FrJobsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/kiosk": {
+      id: "/fr/kiosk";
+      path: "/kiosk";
+      fullPath: "/fr/kiosk";
+      preLoaderRoute: typeof FrKioskRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/login": {
+      id: "/fr/login";
+      path: "/login";
+      fullPath: "/fr/login";
+      preLoaderRoute: typeof FrLoginRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/logout": {
+      id: "/fr/logout";
+      path: "/logout";
+      fullPath: "/fr/logout";
+      preLoaderRoute: typeof FrLogoutRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/meet-the-team": {
+      id: "/fr/meet-the-team";
+      path: "/meet-the-team";
+      fullPath: "/fr/meet-the-team";
+      preLoaderRoute: typeof FrMeetTheTeamRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/menu": {
+      id: "/fr/menu";
+      path: "/menu";
+      fullPath: "/fr/menu";
+      preLoaderRoute: typeof FrMenuRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/milieux-familiaux": {
+      id: "/fr/milieux-familiaux";
+      path: "/milieux-familiaux";
+      fullPath: "/fr/milieux-familiaux";
+      preLoaderRoute: typeof FrMilieuxFamiliauxRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/need-care-fast": {
+      id: "/fr/need-care-fast";
+      path: "/need-care-fast";
+      fullPath: "/fr/need-care-fast";
+      preLoaderRoute: typeof FrNeedCareFastRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/notifications": {
+      id: "/fr/notifications";
+      path: "/notifications";
+      fullPath: "/fr/notifications";
+      preLoaderRoute: typeof FrNotificationsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/open-spots": {
+      id: "/fr/open-spots";
+      path: "/open-spots";
+      fullPath: "/fr/open-spots";
+      preLoaderRoute: typeof FrOpenSpotsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/parent": {
+      id: "/fr/parent";
+      path: "/parent";
+      fullPath: "/fr/parent";
+      preLoaderRoute: typeof FrParentRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/plans": {
+      id: "/fr/plans";
+      path: "/plans";
+      fullPath: "/fr/plans";
+      preLoaderRoute: typeof FrPlansRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/pricing": {
+      id: "/fr/pricing";
+      path: "/pricing";
+      fullPath: "/fr/pricing";
+      preLoaderRoute: typeof FrPricingRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/privacy": {
+      id: "/fr/privacy";
+      path: "/privacy";
+      fullPath: "/fr/privacy";
+      preLoaderRoute: typeof FrPrivacyRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/provider": {
+      id: "/fr/provider";
+      path: "/provider";
+      fullPath: "/fr/provider";
+      preLoaderRoute: typeof FrProviderRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/report": {
+      id: "/fr/report";
+      path: "/report";
+      fullPath: "/fr/report";
+      preLoaderRoute: typeof FrReportRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/reset-password": {
+      id: "/fr/reset-password";
+      path: "/reset-password";
+      fullPath: "/fr/reset-password";
+      preLoaderRoute: typeof FrResetPasswordRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/search": {
+      id: "/fr/search";
+      path: "/search";
+      fullPath: "/fr/search";
+      preLoaderRoute: typeof FrSearchRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/security": {
+      id: "/fr/security";
+      path: "/security";
+      fullPath: "/fr/security";
+      preLoaderRoute: typeof FrSecurityRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/signup": {
+      id: "/fr/signup";
+      path: "/signup";
+      fullPath: "/fr/signup";
+      preLoaderRoute: typeof FrSignupRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/start-a-daycare": {
+      id: "/fr/start-a-daycare";
+      path: "/start-a-daycare";
+      fullPath: "/fr/start-a-daycare";
+      preLoaderRoute: typeof FrStartADaycareRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/status": {
+      id: "/fr/status";
+      path: "/status";
+      fullPath: "/fr/status";
+      preLoaderRoute: typeof FrStatusRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/support": {
+      id: "/fr/support";
+      path: "/support";
+      fullPath: "/fr/support";
+      preLoaderRoute: typeof FrSupportRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/team": {
+      id: "/fr/team";
+      path: "/team";
+      fullPath: "/fr/team";
+      preLoaderRoute: typeof FrTeamRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/terms": {
+      id: "/fr/terms";
+      path: "/terms";
+      fullPath: "/fr/terms";
+      preLoaderRoute: typeof FrTermsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/tour-checklist": {
+      id: "/fr/tour-checklist";
+      path: "/tour-checklist";
+      fullPath: "/fr/tour-checklist";
+      preLoaderRoute: typeof FrTourChecklistRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/trust": {
+      id: "/fr/trust";
+      path: "/trust";
+      fullPath: "/fr/trust";
+      preLoaderRoute: typeof FrTrustRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/trust-safety": {
+      id: "/fr/trust-safety";
+      path: "/trust-safety";
+      fullPath: "/fr/trust-safety";
+      preLoaderRoute: typeof FrTrustSafetyRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/unsubscribe": {
+      id: "/fr/unsubscribe";
+      path: "/unsubscribe";
+      fullPath: "/fr/unsubscribe";
+      preLoaderRoute: typeof FrUnsubscribeRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/vacancy-index": {
+      id: "/fr/vacancy-index";
+      path: "/vacancy-index";
+      fullPath: "/fr/vacancy-index";
+      preLoaderRoute: typeof FrVacancyIndexRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/verify": {
+      id: "/fr/verify";
+      path: "/verify";
+      fullPath: "/fr/verify";
+      preLoaderRoute: typeof FrVerifyRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/verify-2fa": {
+      id: "/fr/verify-2fa";
+      path: "/verify-2fa";
+      fullPath: "/fr/verify-2fa";
+      preLoaderRoute: typeof FrVerify2faRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/waitlist": {
+      id: "/fr/waitlist";
+      path: "/waitlist";
+      fullPath: "/fr/waitlist";
+      preLoaderRoute: typeof FrWaitlistRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/gov_/analytics": {
+      id: "/gov_/analytics";
+      path: "/gov/analytics";
+      fullPath: "/gov/analytics";
+      preLoaderRoute: typeof GovAnalyticsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/audit": {
+      id: "/gov_/audit";
+      path: "/gov/audit";
+      fullPath: "/gov/audit";
+      preLoaderRoute: typeof GovAuditRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/broadcasts": {
+      id: "/gov_/broadcasts";
+      path: "/gov/broadcasts";
+      fullPath: "/gov/broadcasts";
+      preLoaderRoute: typeof GovBroadcastsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/centres": {
+      id: "/gov_/centres";
+      path: "/gov/centres";
+      fullPath: "/gov/centres";
+      preLoaderRoute: typeof GovCentresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/change-requests": {
+      id: "/gov_/change-requests";
+      path: "/gov/change-requests";
+      fullPath: "/gov/change-requests";
+      preLoaderRoute: typeof GovChangeRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/claim-notices": {
+      id: "/gov_/claim-notices";
+      path: "/gov/claim-notices";
+      fullPath: "/gov/claim-notices";
+      preLoaderRoute: typeof GovClaimNoticesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/complaint-updates": {
+      id: "/gov_/complaint-updates";
+      path: "/gov/complaint-updates";
+      fullPath: "/gov/complaint-updates";
+      preLoaderRoute: typeof GovComplaintUpdatesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/complaints": {
+      id: "/gov_/complaints";
+      path: "/gov/complaints";
+      fullPath: "/gov/complaints";
+      preLoaderRoute: typeof GovComplaintsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/compliance": {
+      id: "/gov_/compliance";
+      path: "/gov/compliance";
+      fullPath: "/gov/compliance";
+      preLoaderRoute: typeof GovComplianceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/data": {
+      id: "/gov_/data";
+      path: "/gov/data";
+      fullPath: "/gov/data";
+      preLoaderRoute: typeof GovDataRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/data-requests": {
+      id: "/gov_/data-requests";
+      path: "/gov/data-requests";
+      fullPath: "/gov/data-requests";
+      preLoaderRoute: typeof GovDataRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/demand": {
+      id: "/gov_/demand";
+      path: "/gov/demand";
+      fullPath: "/gov/demand";
+      preLoaderRoute: typeof GovDemandRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/escalations": {
+      id: "/gov_/escalations";
+      path: "/gov/escalations";
+      fullPath: "/gov/escalations";
+      preLoaderRoute: typeof GovEscalationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/expiries": {
+      id: "/gov_/expiries";
+      path: "/gov/expiries";
+      fullPath: "/gov/expiries";
+      preLoaderRoute: typeof GovExpiriesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/exports": {
+      id: "/gov_/exports";
+      path: "/gov/exports";
+      fullPath: "/gov/exports";
+      preLoaderRoute: typeof GovExportsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/fee-caps": {
+      id: "/gov_/fee-caps";
+      path: "/gov/fee-caps";
+      fullPath: "/gov/fee-caps";
+      preLoaderRoute: typeof GovFeeCapsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/funding": {
+      id: "/gov_/funding";
+      path: "/gov/funding";
+      fullPath: "/gov/funding";
+      preLoaderRoute: typeof GovFundingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/incidents": {
+      id: "/gov_/incidents";
+      path: "/gov/incidents";
+      fullPath: "/gov/incidents";
+      preLoaderRoute: typeof GovIncidentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/inspection-sync": {
+      id: "/gov_/inspection-sync";
+      path: "/gov/inspection-sync";
+      fullPath: "/gov/inspection-sync";
+      preLoaderRoute: typeof GovInspectionSyncRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/login": {
+      id: "/gov_/login";
+      path: "/gov/login";
+      fullPath: "/gov/login";
+      preLoaderRoute: typeof GovLoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/map": {
+      id: "/gov_/map";
+      path: "/gov/map";
+      fullPath: "/gov/map";
+      preLoaderRoute: typeof GovMapRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/notifications": {
+      id: "/gov_/notifications";
+      path: "/gov/notifications";
+      fullPath: "/gov/notifications";
+      preLoaderRoute: typeof GovNotificationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/ratios": {
+      id: "/gov_/ratios";
+      path: "/gov/ratios";
+      fullPath: "/gov/ratios";
+      preLoaderRoute: typeof GovRatiosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/reports": {
+      id: "/gov_/reports";
+      path: "/gov/reports";
+      fullPath: "/gov/reports";
+      preLoaderRoute: typeof GovReportsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/screening": {
+      id: "/gov_/screening";
+      path: "/gov/screening";
+      fullPath: "/gov/screening";
+      preLoaderRoute: typeof GovScreeningRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/settings": {
+      id: "/gov_/settings";
+      path: "/gov/settings";
+      fullPath: "/gov/settings";
+      preLoaderRoute: typeof GovSettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/subsidy": {
+      id: "/gov_/subsidy";
+      path: "/gov/subsidy";
+      fullPath: "/gov/subsidy";
+      preLoaderRoute: typeof GovSubsidyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/gov_/vacancies": {
+      id: "/gov_/vacancies";
+      path: "/gov/vacancies";
+      fullPath: "/gov/vacancies";
+      preLoaderRoute: typeof GovVacanciesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guides/$code": {
+      id: "/guides/$code";
+      path: "/$code";
+      fullPath: "/guides/$code";
+      preLoaderRoute: typeof GuidesCodeRouteImport;
+      parentRoute: typeof GuidesRoute;
+    };
+    "/help/articles": {
+      id: "/help/articles";
+      path: "/articles";
+      fullPath: "/help/articles";
+      preLoaderRoute: typeof HelpArticlesRouteImport;
+      parentRoute: typeof HelpRoute;
+    };
+    "/in_/tours": {
+      id: "/in_/tours";
+      path: "/in/tours";
+      fullPath: "/in/tours";
+      preLoaderRoute: typeof InToursRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/inbox/$id": {
+      id: "/inbox/$id";
+      path: "/$id";
+      fullPath: "/inbox/$id";
+      preLoaderRoute: typeof InboxIdRouteImport;
+      parentRoute: typeof InboxRoute;
+    };
+    "/invite/$token": {
+      id: "/invite/$token";
+      path: "/invite/$token";
+      fullPath: "/invite/$token";
+      preLoaderRoute: typeof InviteTokenRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/invoices/$id": {
+      id: "/invoices/$id";
+      path: "/$id";
+      fullPath: "/invoices/$id";
+      preLoaderRoute: typeof InvoicesIdRouteImport;
+      parentRoute: typeof InvoicesRoute;
+    };
+    "/jobs_/post": {
+      id: "/jobs_/post";
+      path: "/jobs/post";
+      fullPath: "/jobs/post";
+      preLoaderRoute: typeof JobsPostRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/listing/$slug": {
+      id: "/listing/$slug";
+      path: "/listing/$slug";
+      fullPath: "/listing/$slug";
+      preLoaderRoute: typeof ListingSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/milieux-familiaux_/$id": {
+      id: "/milieux-familiaux_/$id";
+      path: "/milieux-familiaux/$id";
+      fullPath: "/milieux-familiaux/$id";
+      preLoaderRoute: typeof MilieuxFamiliauxIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/offer/$token": {
+      id: "/offer/$token";
+      path: "/offer/$token";
+      fullPath: "/offer/$token";
+      preLoaderRoute: typeof OfferTokenRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent/daily-feed": {
+      id: "/parent/daily-feed";
+      path: "/daily-feed";
+      fullPath: "/parent/daily-feed";
+      preLoaderRoute: typeof ParentDailyFeedRouteImport;
+      parentRoute: typeof ParentRoute;
+    };
+    "/parent/signup": {
+      id: "/parent/signup";
+      path: "/signup";
+      fullPath: "/parent/signup";
+      preLoaderRoute: typeof ParentSignupRouteImport;
+      parentRoute: typeof ParentRoute;
+    };
+    "/parent/spot-offers": {
+      id: "/parent/spot-offers";
+      path: "/spot-offers";
+      fullPath: "/parent/spot-offers";
+      preLoaderRoute: typeof ParentSpotOffersRouteImport;
+      parentRoute: typeof ParentRoute;
+    };
+    "/parent_/absence": {
+      id: "/parent_/absence";
+      path: "/parent/absence";
+      fullPath: "/parent/absence";
+      preLoaderRoute: typeof ParentAbsenceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/child-profile": {
+      id: "/parent_/child-profile";
+      path: "/parent/child-profile";
+      fullPath: "/parent/child-profile";
+      preLoaderRoute: typeof ParentChildProfileRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/complaint-updates": {
+      id: "/parent_/complaint-updates";
+      path: "/parent/complaint-updates";
+      fullPath: "/parent/complaint-updates";
+      preLoaderRoute: typeof ParentComplaintUpdatesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/data-request": {
+      id: "/parent_/data-request";
+      path: "/parent/data-request";
+      fullPath: "/parent/data-request";
+      preLoaderRoute: typeof ParentDataRequestRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/enrolment-handoff": {
+      id: "/parent_/enrolment-handoff";
+      path: "/parent/enrolment-handoff";
+      fullPath: "/parent/enrolment-handoff";
+      preLoaderRoute: typeof ParentEnrolmentHandoffRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/escalations": {
+      id: "/parent_/escalations";
+      path: "/parent/escalations";
+      fullPath: "/parent/escalations";
+      preLoaderRoute: typeof ParentEscalationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/notifications": {
+      id: "/parent_/notifications";
+      path: "/parent/notifications";
+      fullPath: "/parent/notifications";
+      preLoaderRoute: typeof ParentNotificationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/subsidy": {
+      id: "/parent_/subsidy";
+      path: "/parent/subsidy";
+      fullPath: "/parent/subsidy";
+      preLoaderRoute: typeof ParentSubsidyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/parent_/withdrawal": {
+      id: "/parent_/withdrawal";
+      path: "/parent/withdrawal";
+      fullPath: "/parent/withdrawal";
+      preLoaderRoute: typeof ParentWithdrawalRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/pay/": {
+      id: "/pay/";
+      path: "/";
+      fullPath: "/pay/";
+      preLoaderRoute: typeof PayIndexRouteImport;
+      parentRoute: typeof PayRoute;
+    };
+    "/pay/$bookingId": {
+      id: "/pay/$bookingId";
+      path: "/$bookingId";
+      fullPath: "/pay/$bookingId";
+      preLoaderRoute: typeof PayBookingIdRouteImport;
+      parentRoute: typeof PayRoute;
+    };
+    "/preview/attendance": {
+      id: "/preview/attendance";
+      path: "/preview/attendance";
+      fullPath: "/preview/attendance";
+      preLoaderRoute: typeof PreviewAttendanceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/preview/background-checks": {
+      id: "/preview/background-checks";
+      path: "/preview/background-checks";
+      fullPath: "/preview/background-checks";
+      preLoaderRoute: typeof PreviewBackgroundChecksRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/preview/engagement": {
+      id: "/preview/engagement";
+      path: "/preview/engagement";
+      fullPath: "/preview/engagement";
+      preLoaderRoute: typeof PreviewEngagementRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/preview/feature-controls": {
+      id: "/preview/feature-controls";
+      path: "/preview/feature-controls";
+      fullPath: "/preview/feature-controls";
+      preLoaderRoute: typeof PreviewFeatureControlsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/preview/notification-preferences": {
+      id: "/preview/notification-preferences";
+      path: "/preview/notification-preferences";
+      fullPath: "/preview/notification-preferences";
+      preLoaderRoute: typeof PreviewNotificationPreferencesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider/families": {
+      id: "/provider/families";
+      path: "/families";
+      fullPath: "/provider/families";
+      preLoaderRoute: typeof ProviderFamiliesRouteImport;
+      parentRoute: typeof ProviderRoute;
+    };
+    "/provider/leads": {
+      id: "/provider/leads";
+      path: "/leads";
+      fullPath: "/provider/leads";
+      preLoaderRoute: typeof ProviderLeadsRouteImport;
+      parentRoute: typeof ProviderRoute;
+    };
+    "/provider/subscription": {
+      id: "/provider/subscription";
+      path: "/subscription";
+      fullPath: "/provider/subscription";
+      preLoaderRoute: typeof ProviderSubscriptionRouteImport;
+      parentRoute: typeof ProviderRoute;
+    };
+    "/provider_/absence": {
+      id: "/provider_/absence";
+      path: "/provider/absence";
+      fullPath: "/provider/absence";
+      preLoaderRoute: typeof ProviderAbsenceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/change-requests": {
+      id: "/provider_/change-requests";
+      path: "/provider/change-requests";
+      fullPath: "/provider/change-requests";
+      preLoaderRoute: typeof ProviderChangeRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/child-profile": {
+      id: "/provider_/child-profile";
+      path: "/provider/child-profile";
+      fullPath: "/provider/child-profile";
+      preLoaderRoute: typeof ProviderChildProfileRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/claim-notices": {
+      id: "/provider_/claim-notices";
+      path: "/provider/claim-notices";
+      fullPath: "/provider/claim-notices";
+      preLoaderRoute: typeof ProviderClaimNoticesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/data-requests": {
+      id: "/provider_/data-requests";
+      path: "/provider/data-requests";
+      fullPath: "/provider/data-requests";
+      preLoaderRoute: typeof ProviderDataRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/inspection-sync": {
+      id: "/provider_/inspection-sync";
+      path: "/provider/inspection-sync";
+      fullPath: "/provider/inspection-sync";
+      preLoaderRoute: typeof ProviderInspectionSyncRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/subsidy": {
+      id: "/provider_/subsidy";
+      path: "/provider/subsidy";
+      fullPath: "/provider/subsidy";
+      preLoaderRoute: typeof ProviderSubsidyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/provider_/withdrawal": {
+      id: "/provider_/withdrawal";
+      path: "/provider/withdrawal";
+      fullPath: "/provider/withdrawal";
+      preLoaderRoute: typeof ProviderWithdrawalRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/r/$code": {
+      id: "/r/$code";
+      path: "/r/$code";
+      fullPath: "/r/$code";
+      preLoaderRoute: typeof RCodeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign/$id": {
+      id: "/sign/$id";
+      path: "/sign/$id";
+      fullPath: "/sign/$id";
+      preLoaderRoute: typeof SignIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/spots/$token": {
+      id: "/spots/$token";
+      path: "/spots/$token";
+      fullPath: "/spots/$token";
+      preLoaderRoute: typeof SpotsTokenRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/support_/$caseId": {
+      id: "/support_/$caseId";
+      path: "/support/$caseId";
+      fullPath: "/support/$caseId";
+      preLoaderRoute: typeof SupportCaseIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/video/$roomId": {
+      id: "/video/$roomId";
+      path: "/video/$roomId";
+      fullPath: "/video/$roomId";
+      preLoaderRoute: typeof VideoRoomIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/welcome/$code": {
+      id: "/welcome/$code";
+      path: "/welcome/$code";
+      fullPath: "/welcome/$code";
+      preLoaderRoute: typeof WelcomeCodeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/contracts": {
+      id: "/api/admin/contracts";
+      path: "/api/admin/contracts";
+      fullPath: "/api/admin/contracts";
+      preLoaderRoute: typeof ApiAdminContractsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/email-suppressions": {
+      id: "/api/admin/email-suppressions";
+      path: "/api/admin/email-suppressions";
+      fullPath: "/api/admin/email-suppressions";
+      preLoaderRoute: typeof ApiAdminEmailSuppressionsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/media": {
+      id: "/api/admin/media";
+      path: "/api/admin/media";
+      fullPath: "/api/admin/media";
+      preLoaderRoute: typeof ApiAdminMediaRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/push-dry-run": {
+      id: "/api/admin/push-dry-run";
+      path: "/api/admin/push-dry-run";
+      fullPath: "/api/admin/push-dry-run";
+      preLoaderRoute: typeof ApiAdminPushDryRunRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/sentry-test": {
+      id: "/api/admin/sentry-test";
+      path: "/api/admin/sentry-test";
+      fullPath: "/api/admin/sentry-test";
+      preLoaderRoute: typeof ApiAdminSentryTestRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/admin/stripe-catalog": {
+      id: "/api/admin/stripe-catalog";
+      path: "/api/admin/stripe-catalog";
+      fullPath: "/api/admin/stripe-catalog";
+      preLoaderRoute: typeof ApiAdminStripeCatalogRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/background-check-files/$id": {
+      id: "/api/background-check-files/$id";
+      path: "/$id";
+      fullPath: "/api/background-check-files/$id";
+      preLoaderRoute: typeof ApiBackgroundCheckFilesIdRouteImport;
+      parentRoute: typeof ApiBackgroundCheckFilesRoute;
+    };
+    "/api/centre-documents/$id": {
+      id: "/api/centre-documents/$id";
+      path: "/api/centre-documents/$id";
+      fullPath: "/api/centre-documents/$id";
+      preLoaderRoute: typeof ApiCentreDocumentsIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/audit": {
+      id: "/api/compliance/audit";
+      path: "/api/compliance/audit";
+      fullPath: "/api/compliance/audit";
+      preLoaderRoute: typeof ApiComplianceAuditRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/calendar": {
+      id: "/api/compliance/calendar";
+      path: "/api/compliance/calendar";
+      fullPath: "/api/compliance/calendar";
+      preLoaderRoute: typeof ApiComplianceCalendarRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/complaints": {
+      id: "/api/compliance/complaints";
+      path: "/api/compliance/complaints";
+      fullPath: "/api/compliance/complaints";
+      preLoaderRoute: typeof ApiComplianceComplaintsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/demand": {
+      id: "/api/compliance/demand";
+      path: "/api/compliance/demand";
+      fullPath: "/api/compliance/demand";
+      preLoaderRoute: typeof ApiComplianceDemandRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/fee-caps": {
+      id: "/api/compliance/fee-caps";
+      path: "/api/compliance/fee-caps";
+      fullPath: "/api/compliance/fee-caps";
+      preLoaderRoute: typeof ApiComplianceFeeCapsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/funding": {
+      id: "/api/compliance/funding";
+      path: "/api/compliance/funding";
+      fullPath: "/api/compliance/funding";
+      preLoaderRoute: typeof ApiComplianceFundingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/incidents": {
+      id: "/api/compliance/incidents";
+      path: "/api/compliance/incidents";
+      fullPath: "/api/compliance/incidents";
+      preLoaderRoute: typeof ApiComplianceIncidentsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/ratios": {
+      id: "/api/compliance/ratios";
+      path: "/api/compliance/ratios";
+      fullPath: "/api/compliance/ratios";
+      preLoaderRoute: typeof ApiComplianceRatiosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/compliance/screening": {
+      id: "/api/compliance/screening";
+      path: "/api/compliance/screening";
+      fullPath: "/api/compliance/screening";
+      preLoaderRoute: typeof ApiComplianceScreeningRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/docusign/poll": {
+      id: "/api/docusign/poll";
+      path: "/api/docusign/poll";
+      fullPath: "/api/docusign/poll";
+      preLoaderRoute: typeof ApiDocusignPollRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/docusign/webhook": {
+      id: "/api/docusign/webhook";
+      path: "/api/docusign/webhook";
+      fullPath: "/api/docusign/webhook";
+      preLoaderRoute: typeof ApiDocusignWebhookRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/family-documents/$id": {
+      id: "/api/family-documents/$id";
+      path: "/$id";
+      fullPath: "/api/family-documents/$id";
+      preLoaderRoute: typeof ApiFamilyDocumentsIdRouteImport;
+      parentRoute: typeof ApiFamilyDocumentsRoute;
+    };
+    "/api/gov/export": {
+      id: "/api/gov/export";
+      path: "/api/gov/export";
+      fullPath: "/api/gov/export";
+      preLoaderRoute: typeof ApiGovExportRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/gov/open-data": {
+      id: "/api/gov/open-data";
+      path: "/api/gov/open-data";
+      fullPath: "/api/gov/open-data";
+      preLoaderRoute: typeof ApiGovOpenDataRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/license-docs/$daycareId": {
+      id: "/api/license-docs/$daycareId";
+      path: "/api/license-docs/$daycareId";
+      fullPath: "/api/license-docs/$daycareId";
+      preLoaderRoute: typeof ApiLicenseDocsDaycareIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/push/register": {
+      id: "/api/push/register";
+      path: "/api/push/register";
+      fullPath: "/api/push/register";
+      preLoaderRoute: typeof ApiPushRegisterRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/screening-documents/$id": {
+      id: "/api/screening-documents/$id";
+      path: "/$id";
+      fullPath: "/api/screening-documents/$id";
+      preLoaderRoute: typeof ApiScreeningDocumentsIdRouteImport;
+      parentRoute: typeof ApiScreeningDocumentsRoute;
+    };
+    "/api/sms/inbound": {
+      id: "/api/sms/inbound";
+      path: "/api/sms/inbound";
+      fullPath: "/api/sms/inbound";
+      preLoaderRoute: typeof ApiSmsInboundRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/sms/status": {
+      id: "/api/sms/status";
+      path: "/api/sms/status";
+      fullPath: "/api/sms/status";
+      preLoaderRoute: typeof ApiSmsStatusRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/stripe/webhook": {
+      id: "/api/stripe/webhook";
+      path: "/api/stripe/webhook";
+      fullPath: "/api/stripe/webhook";
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/video/status": {
+      id: "/api/video/status";
+      path: "/api/video/status";
+      fullPath: "/api/video/status";
+      preLoaderRoute: typeof ApiVideoStatusRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/voice/connect": {
+      id: "/api/voice/connect";
+      path: "/api/voice/connect";
+      fullPath: "/api/voice/connect";
+      preLoaderRoute: typeof ApiVoiceConnectRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/voice/incoming": {
+      id: "/api/voice/incoming";
+      path: "/api/voice/incoming";
+      fullPath: "/api/voice/incoming";
+      preLoaderRoute: typeof ApiVoiceIncomingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/voice/recording": {
+      id: "/api/voice/recording";
+      path: "/api/voice/recording";
+      fullPath: "/api/voice/recording";
+      preLoaderRoute: typeof ApiVoiceRecordingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/voice/status": {
+      id: "/api/voice/status";
+      path: "/api/voice/status";
+      fullPath: "/api/voice/status";
+      preLoaderRoute: typeof ApiVoiceStatusRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/webhooks/resend": {
+      id: "/api/webhooks/resend";
+      path: "/api/webhooks/resend";
+      fullPath: "/api/webhooks/resend";
+      preLoaderRoute: typeof ApiWebhooksResendRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycare/$city/$age": {
+      id: "/daycare/$city/$age";
+      path: "/daycare/$city/$age";
+      fullPath: "/daycare/$city/$age";
+      preLoaderRoute: typeof DaycareCityAgeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycare/city/$city": {
+      id: "/daycare/city/$city";
+      path: "/daycare/city/$city";
+      fullPath: "/daycare/city/$city";
+      preLoaderRoute: typeof DaycareCityCityRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/daycares_/$city_/$age": {
+      id: "/daycares_/$city_/$age";
+      path: "/daycares/$city/$age";
+      fullPath: "/daycares/$city/$age";
+      preLoaderRoute: typeof DaycaresCityAgeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/fr/background-checks/$code": {
+      id: "/fr/background-checks/$code";
+      path: "/$code";
+      fullPath: "/fr/background-checks/$code";
+      preLoaderRoute: typeof FrBackgroundChecksCodeRouteImport;
+      parentRoute: typeof FrBackgroundChecksRoute;
+    };
+    "/fr/blog_/$slug": {
+      id: "/fr/blog_/$slug";
+      path: "/blog/$slug";
+      fullPath: "/fr/blog/$slug";
+      preLoaderRoute: typeof FrBlogSlugRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycare/$slug": {
+      id: "/fr/daycare/$slug";
+      path: "/daycare/$slug";
+      fullPath: "/fr/daycare/$slug";
+      preLoaderRoute: typeof FrDaycareSlugRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycares_/$city": {
+      id: "/fr/daycares_/$city";
+      path: "/daycares/$city";
+      fullPath: "/fr/daycares/$city";
+      preLoaderRoute: typeof FrDaycaresCityRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/analytics": {
+      id: "/fr/gov_/analytics";
+      path: "/gov/analytics";
+      fullPath: "/fr/gov/analytics";
+      preLoaderRoute: typeof FrGovAnalyticsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/audit": {
+      id: "/fr/gov_/audit";
+      path: "/gov/audit";
+      fullPath: "/fr/gov/audit";
+      preLoaderRoute: typeof FrGovAuditRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/broadcasts": {
+      id: "/fr/gov_/broadcasts";
+      path: "/gov/broadcasts";
+      fullPath: "/fr/gov/broadcasts";
+      preLoaderRoute: typeof FrGovBroadcastsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/centres": {
+      id: "/fr/gov_/centres";
+      path: "/gov/centres";
+      fullPath: "/fr/gov/centres";
+      preLoaderRoute: typeof FrGovCentresRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/change-requests": {
+      id: "/fr/gov_/change-requests";
+      path: "/gov/change-requests";
+      fullPath: "/fr/gov/change-requests";
+      preLoaderRoute: typeof FrGovChangeRequestsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/claim-notices": {
+      id: "/fr/gov_/claim-notices";
+      path: "/gov/claim-notices";
+      fullPath: "/fr/gov/claim-notices";
+      preLoaderRoute: typeof FrGovClaimNoticesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/complaint-updates": {
+      id: "/fr/gov_/complaint-updates";
+      path: "/gov/complaint-updates";
+      fullPath: "/fr/gov/complaint-updates";
+      preLoaderRoute: typeof FrGovComplaintUpdatesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/complaints": {
+      id: "/fr/gov_/complaints";
+      path: "/gov/complaints";
+      fullPath: "/fr/gov/complaints";
+      preLoaderRoute: typeof FrGovComplaintsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/compliance": {
+      id: "/fr/gov_/compliance";
+      path: "/gov/compliance";
+      fullPath: "/fr/gov/compliance";
+      preLoaderRoute: typeof FrGovComplianceRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/data": {
+      id: "/fr/gov_/data";
+      path: "/gov/data";
+      fullPath: "/fr/gov/data";
+      preLoaderRoute: typeof FrGovDataRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/data-requests": {
+      id: "/fr/gov_/data-requests";
+      path: "/gov/data-requests";
+      fullPath: "/fr/gov/data-requests";
+      preLoaderRoute: typeof FrGovDataRequestsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/demand": {
+      id: "/fr/gov_/demand";
+      path: "/gov/demand";
+      fullPath: "/fr/gov/demand";
+      preLoaderRoute: typeof FrGovDemandRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/escalations": {
+      id: "/fr/gov_/escalations";
+      path: "/gov/escalations";
+      fullPath: "/fr/gov/escalations";
+      preLoaderRoute: typeof FrGovEscalationsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/expiries": {
+      id: "/fr/gov_/expiries";
+      path: "/gov/expiries";
+      fullPath: "/fr/gov/expiries";
+      preLoaderRoute: typeof FrGovExpiriesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/exports": {
+      id: "/fr/gov_/exports";
+      path: "/gov/exports";
+      fullPath: "/fr/gov/exports";
+      preLoaderRoute: typeof FrGovExportsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/fee-caps": {
+      id: "/fr/gov_/fee-caps";
+      path: "/gov/fee-caps";
+      fullPath: "/fr/gov/fee-caps";
+      preLoaderRoute: typeof FrGovFeeCapsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/funding": {
+      id: "/fr/gov_/funding";
+      path: "/gov/funding";
+      fullPath: "/fr/gov/funding";
+      preLoaderRoute: typeof FrGovFundingRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/incidents": {
+      id: "/fr/gov_/incidents";
+      path: "/gov/incidents";
+      fullPath: "/fr/gov/incidents";
+      preLoaderRoute: typeof FrGovIncidentsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/inspection-sync": {
+      id: "/fr/gov_/inspection-sync";
+      path: "/gov/inspection-sync";
+      fullPath: "/fr/gov/inspection-sync";
+      preLoaderRoute: typeof FrGovInspectionSyncRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/login": {
+      id: "/fr/gov_/login";
+      path: "/gov/login";
+      fullPath: "/fr/gov/login";
+      preLoaderRoute: typeof FrGovLoginRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/map": {
+      id: "/fr/gov_/map";
+      path: "/gov/map";
+      fullPath: "/fr/gov/map";
+      preLoaderRoute: typeof FrGovMapRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/notifications": {
+      id: "/fr/gov_/notifications";
+      path: "/gov/notifications";
+      fullPath: "/fr/gov/notifications";
+      preLoaderRoute: typeof FrGovNotificationsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/ratios": {
+      id: "/fr/gov_/ratios";
+      path: "/gov/ratios";
+      fullPath: "/fr/gov/ratios";
+      preLoaderRoute: typeof FrGovRatiosRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/reports": {
+      id: "/fr/gov_/reports";
+      path: "/gov/reports";
+      fullPath: "/fr/gov/reports";
+      preLoaderRoute: typeof FrGovReportsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/screening": {
+      id: "/fr/gov_/screening";
+      path: "/gov/screening";
+      fullPath: "/fr/gov/screening";
+      preLoaderRoute: typeof FrGovScreeningRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/settings": {
+      id: "/fr/gov_/settings";
+      path: "/gov/settings";
+      fullPath: "/fr/gov/settings";
+      preLoaderRoute: typeof FrGovSettingsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/subsidy": {
+      id: "/fr/gov_/subsidy";
+      path: "/gov/subsidy";
+      fullPath: "/fr/gov/subsidy";
+      preLoaderRoute: typeof FrGovSubsidyRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/gov_/vacancies": {
+      id: "/fr/gov_/vacancies";
+      path: "/gov/vacancies";
+      fullPath: "/fr/gov/vacancies";
+      preLoaderRoute: typeof FrGovVacanciesRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/guides/$code": {
+      id: "/fr/guides/$code";
+      path: "/$code";
+      fullPath: "/fr/guides/$code";
+      preLoaderRoute: typeof FrGuidesCodeRouteImport;
+      parentRoute: typeof FrGuidesRoute;
+    };
+    "/fr/help/articles": {
+      id: "/fr/help/articles";
+      path: "/articles";
+      fullPath: "/fr/help/articles";
+      preLoaderRoute: typeof FrHelpArticlesRouteImport;
+      parentRoute: typeof FrHelpRoute;
+    };
+    "/fr/inbox/$id": {
+      id: "/fr/inbox/$id";
+      path: "/$id";
+      fullPath: "/fr/inbox/$id";
+      preLoaderRoute: typeof FrInboxIdRouteImport;
+      parentRoute: typeof FrInboxRoute;
+    };
+    "/fr/invoices/$id": {
+      id: "/fr/invoices/$id";
+      path: "/$id";
+      fullPath: "/fr/invoices/$id";
+      preLoaderRoute: typeof FrInvoicesIdRouteImport;
+      parentRoute: typeof FrInvoicesRoute;
+    };
+    "/fr/jobs_/post": {
+      id: "/fr/jobs_/post";
+      path: "/jobs/post";
+      fullPath: "/fr/jobs/post";
+      preLoaderRoute: typeof FrJobsPostRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/milieux-familiaux_/$id": {
+      id: "/fr/milieux-familiaux_/$id";
+      path: "/milieux-familiaux/$id";
+      fullPath: "/fr/milieux-familiaux/$id";
+      preLoaderRoute: typeof FrMilieuxFamiliauxIdRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/parent/daily-feed": {
+      id: "/fr/parent/daily-feed";
+      path: "/daily-feed";
+      fullPath: "/fr/parent/daily-feed";
+      preLoaderRoute: typeof FrParentDailyFeedRouteImport;
+      parentRoute: typeof FrParentRoute;
+    };
+    "/fr/parent_/absence": {
+      id: "/fr/parent_/absence";
+      path: "/parent/absence";
+      fullPath: "/fr/parent/absence";
+      preLoaderRoute: typeof FrParentAbsenceRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/provider_/inspection-sync": {
+      id: "/fr/provider_/inspection-sync";
+      path: "/provider/inspection-sync";
+      fullPath: "/fr/provider/inspection-sync";
+      preLoaderRoute: typeof FrProviderInspectionSyncRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/provider_/leads": {
+      id: "/fr/provider_/leads";
+      path: "/provider/leads";
+      fullPath: "/fr/provider/leads";
+      preLoaderRoute: typeof FrProviderLeadsRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/provider_/subsidy": {
+      id: "/fr/provider_/subsidy";
+      path: "/provider/subsidy";
+      fullPath: "/fr/provider/subsidy";
+      preLoaderRoute: typeof FrProviderSubsidyRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/r/$code": {
+      id: "/fr/r/$code";
+      path: "/r/$code";
+      fullPath: "/fr/r/$code";
+      preLoaderRoute: typeof FrRCodeRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/support_/$caseId": {
+      id: "/fr/support_/$caseId";
+      path: "/support/$caseId";
+      fullPath: "/fr/support/$caseId";
+      preLoaderRoute: typeof FrSupportCaseIdRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/welcome/$code": {
+      id: "/fr/welcome/$code";
+      path: "/welcome/$code";
+      fullPath: "/fr/welcome/$code";
+      preLoaderRoute: typeof FrWelcomeCodeRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/in_/centres/$centreId": {
+      id: "/in_/centres/$centreId";
+      path: "/in/centres/$centreId";
+      fullPath: "/in/centres/$centreId";
+      preLoaderRoute: typeof InCentresCentreIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/pay/bill/$billId": {
+      id: "/pay/bill/$billId";
+      path: "/bill/$billId";
+      fullPath: "/pay/bill/$billId";
+      preLoaderRoute: typeof PayBillBillIdRouteImport;
+      parentRoute: typeof PayRoute;
+    };
+    "/api/contracts/$id/pdf": {
+      id: "/api/contracts/$id/pdf";
+      path: "/api/contracts/$id/pdf";
+      fullPath: "/api/contracts/$id/pdf";
+      preLoaderRoute: typeof ApiContractsIdPdfRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/invoices/$id/pdf": {
+      id: "/api/invoices/$id/pdf";
+      path: "/api/invoices/$id/pdf";
+      fullPath: "/api/invoices/$id/pdf";
+      preLoaderRoute: typeof ApiInvoicesIdPdfRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/v1/centre/leads": {
+      id: "/api/v1/centre/leads";
+      path: "/api/v1/centre/leads";
+      fullPath: "/api/v1/centre/leads";
+      preLoaderRoute: typeof ApiV1CentreLeadsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/fr/daycare/$city/$age": {
+      id: "/fr/daycare/$city/$age";
+      path: "/daycare/$city/$age";
+      fullPath: "/fr/daycare/$city/$age";
+      preLoaderRoute: typeof FrDaycareCityAgeRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycare/city/$city": {
+      id: "/fr/daycare/city/$city";
+      path: "/daycare/city/$city";
+      fullPath: "/fr/daycare/city/$city";
+      preLoaderRoute: typeof FrDaycareCityCityRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/fr/daycares_/$city_/$age": {
+      id: "/fr/daycares_/$city_/$age";
+      path: "/daycares/$city/$age";
+      fullPath: "/fr/daycares/$city/$age";
+      preLoaderRoute: typeof FrDaycaresCityAgeRouteImport;
+      parentRoute: typeof FrRoute;
+    };
+    "/api/v1/centre/leads/$id": {
+      id: "/api/v1/centre/leads/$id";
+      path: "/$id";
+      fullPath: "/api/v1/centre/leads/$id";
+      preLoaderRoute: typeof ApiV1CentreLeadsIdRouteImport;
+      parentRoute: typeof ApiV1CentreLeadsRoute;
+    };
+    "/api/v1/centre/leads/$id/notes": {
+      id: "/api/v1/centre/leads/$id/notes";
+      path: "/notes";
+      fullPath: "/api/v1/centre/leads/$id/notes";
+      preLoaderRoute: typeof ApiV1CentreLeadsIdNotesRouteImport;
+      parentRoute: typeof ApiV1CentreLeadsIdRoute;
+    };
   }
 }
 
 interface AdminRouteChildren {
-  AdminFeaturesRoute: typeof AdminFeaturesRoute
-  AdminGovernmentRoute: typeof AdminGovernmentRoute
-  AdminOutboundRoute: typeof AdminOutboundRoute
-  AdminDemoRoute: typeof AdminDemoRoute
+  AdminDemoRoute: typeof AdminDemoRoute;
+  AdminFeaturesRoute: typeof AdminFeaturesRoute;
+  AdminGovernmentRoute: typeof AdminGovernmentRoute;
+  AdminOutboundRoute: typeof AdminOutboundRoute;
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminDemoRoute: AdminDemoRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
   AdminGovernmentRoute: AdminGovernmentRoute,
   AdminOutboundRoute: AdminOutboundRoute,
-  AdminDemoRoute: AdminDemoRoute,
-}
+};
 
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren);
 
 interface BackgroundChecksRouteChildren {
-  BackgroundChecksCodeRoute: typeof BackgroundChecksCodeRoute
+  BackgroundChecksCodeRoute: typeof BackgroundChecksCodeRoute;
 }
 
 const BackgroundChecksRouteChildren: BackgroundChecksRouteChildren = {
   BackgroundChecksCodeRoute: BackgroundChecksCodeRoute,
-}
+};
 
-const BackgroundChecksRouteWithChildren =
-  BackgroundChecksRoute._addFileChildren(BackgroundChecksRouteChildren)
+const BackgroundChecksRouteWithChildren = BackgroundChecksRoute._addFileChildren(
+  BackgroundChecksRouteChildren,
+);
 
 interface FrBackgroundChecksRouteChildren {
-  FrBackgroundChecksCodeRoute: typeof FrBackgroundChecksCodeRoute
+  FrBackgroundChecksCodeRoute: typeof FrBackgroundChecksCodeRoute;
 }
 
 const FrBackgroundChecksRouteChildren: FrBackgroundChecksRouteChildren = {
   FrBackgroundChecksCodeRoute: FrBackgroundChecksCodeRoute,
-}
+};
 
-const FrBackgroundChecksRouteWithChildren =
-  FrBackgroundChecksRoute._addFileChildren(FrBackgroundChecksRouteChildren)
+const FrBackgroundChecksRouteWithChildren = FrBackgroundChecksRoute._addFileChildren(
+  FrBackgroundChecksRouteChildren,
+);
 
 interface FrGuidesRouteChildren {
-  FrGuidesCodeRoute: typeof FrGuidesCodeRoute
+  FrGuidesCodeRoute: typeof FrGuidesCodeRoute;
 }
 
 const FrGuidesRouteChildren: FrGuidesRouteChildren = {
   FrGuidesCodeRoute: FrGuidesCodeRoute,
-}
+};
 
-const FrGuidesRouteWithChildren = FrGuidesRoute._addFileChildren(
-  FrGuidesRouteChildren,
-)
+const FrGuidesRouteWithChildren = FrGuidesRoute._addFileChildren(FrGuidesRouteChildren);
 
 interface FrHelpRouteChildren {
-  FrHelpArticlesRoute: typeof FrHelpArticlesRoute
+  FrHelpArticlesRoute: typeof FrHelpArticlesRoute;
 }
 
 const FrHelpRouteChildren: FrHelpRouteChildren = {
   FrHelpArticlesRoute: FrHelpArticlesRoute,
-}
+};
 
-const FrHelpRouteWithChildren =
-  FrHelpRoute._addFileChildren(FrHelpRouteChildren)
+const FrHelpRouteWithChildren = FrHelpRoute._addFileChildren(FrHelpRouteChildren);
 
 interface FrInboxRouteChildren {
-  FrInboxIdRoute: typeof FrInboxIdRoute
+  FrInboxIdRoute: typeof FrInboxIdRoute;
 }
 
 const FrInboxRouteChildren: FrInboxRouteChildren = {
   FrInboxIdRoute: FrInboxIdRoute,
-}
+};
 
-const FrInboxRouteWithChildren =
-  FrInboxRoute._addFileChildren(FrInboxRouteChildren)
+const FrInboxRouteWithChildren = FrInboxRoute._addFileChildren(FrInboxRouteChildren);
 
 interface FrInvoicesRouteChildren {
-  FrInvoicesIdRoute: typeof FrInvoicesIdRoute
+  FrInvoicesIdRoute: typeof FrInvoicesIdRoute;
 }
 
 const FrInvoicesRouteChildren: FrInvoicesRouteChildren = {
   FrInvoicesIdRoute: FrInvoicesIdRoute,
-}
+};
 
-const FrInvoicesRouteWithChildren = FrInvoicesRoute._addFileChildren(
-  FrInvoicesRouteChildren,
-)
+const FrInvoicesRouteWithChildren = FrInvoicesRoute._addFileChildren(FrInvoicesRouteChildren);
 
 interface FrParentRouteChildren {
-  FrParentDailyFeedRoute: typeof FrParentDailyFeedRoute
+  FrParentDailyFeedRoute: typeof FrParentDailyFeedRoute;
 }
 
 const FrParentRouteChildren: FrParentRouteChildren = {
   FrParentDailyFeedRoute: FrParentDailyFeedRoute,
-}
+};
 
-const FrParentRouteWithChildren = FrParentRoute._addFileChildren(
-  FrParentRouteChildren,
-)
+const FrParentRouteWithChildren = FrParentRoute._addFileChildren(FrParentRouteChildren);
 
 interface FrRouteChildren {
-  FrAboutRoute: typeof FrAboutRoute
-  FrBadgesRoute: typeof FrBadgesRoute
-  FrAccountRoute: typeof FrAccountRoute
-  FrAdminRoute: typeof FrAdminRoute
-  FrAppAdminUnavailableRoute: typeof FrAppAdminUnavailableRoute
-  FrBackgroundChecksRoute: typeof FrBackgroundChecksRouteWithChildren
-  FrBenefitsRoute: typeof FrBenefitsRoute
-  FrBlogRoute: typeof FrBlogRoute
-  FrCalculatorRoute: typeof FrCalculatorRoute
-  FrChildcareBenefitsProgramRoute: typeof FrChildcareBenefitsProgramRoute
-  FrCitiesRoute: typeof FrCitiesRoute
-  FrClaimRoute: typeof FrClaimRoute
-  FrCompareRoute: typeof FrCompareRoute
-  FrContactRoute: typeof FrContactRoute
-  FrCookiesRoute: typeof FrCookiesRoute
-  FrDashboardRoute: typeof FrDashboardRoute
-  FrDaycareApiRoute: typeof FrDaycareApiRoute
-  FrDaycareRequirementsRoute: typeof FrDaycareRequirementsRoute
-  FrDaycaresRoute: typeof FrDaycaresRoute
-  FrDeleteAccountRoute: typeof FrDeleteAccountRoute
-  FrDonateRoute: typeof FrDonateRoute
-  FrExploreRoute: typeof FrExploreRoute
-  FrFaqRoute: typeof FrFaqRoute
-  FrForDaycaresRoute: typeof FrForDaycaresRoute
-  FrForYouRoute: typeof FrForYouRoute
-  FrForgotPasswordRoute: typeof FrForgotPasswordRoute
-  FrGetAppRoute: typeof FrGetAppRoute
-  FrGovRoute: typeof FrGovRoute
-  FrGuidesRoute: typeof FrGuidesRouteWithChildren
-  FrHelpRoute: typeof FrHelpRouteWithChildren
-  FrHowItWorksRoute: typeof FrHowItWorksRoute
-  FrInboxRoute: typeof FrInboxRouteWithChildren
-  FrInvoicesRoute: typeof FrInvoicesRouteWithChildren
-  FrJobsRoute: typeof FrJobsRoute
-  FrKioskRoute: typeof FrKioskRoute
-  FrLoginRoute: typeof FrLoginRoute
-  FrLogoutRoute: typeof FrLogoutRoute
-  FrMeetTheTeamRoute: typeof FrMeetTheTeamRoute
-  FrMenuRoute: typeof FrMenuRoute
-  FrMilieuxFamiliauxRoute: typeof FrMilieuxFamiliauxRoute
-  FrNeedCareFastRoute: typeof FrNeedCareFastRoute
-  FrNotificationsRoute: typeof FrNotificationsRoute
-  FrOpenSpotsRoute: typeof FrOpenSpotsRoute
-  FrParentRoute: typeof FrParentRouteWithChildren
-  FrPlansRoute: typeof FrPlansRoute
-  FrPricingRoute: typeof FrPricingRoute
-  FrPrivacyRoute: typeof FrPrivacyRoute
-  FrProviderRoute: typeof FrProviderRoute
-  FrReportRoute: typeof FrReportRoute
-  FrResetPasswordRoute: typeof FrResetPasswordRoute
-  FrSearchRoute: typeof FrSearchRoute
-  FrSecurityRoute: typeof FrSecurityRoute
-  FrSignupRoute: typeof FrSignupRoute
-  FrStartADaycareRoute: typeof FrStartADaycareRoute
-  FrStatusRoute: typeof FrStatusRoute
-  FrSupportRoute: typeof FrSupportRoute
-  FrTeamRoute: typeof FrTeamRoute
-  FrTermsRoute: typeof FrTermsRoute
-  FrTourChecklistRoute: typeof FrTourChecklistRoute
-  FrTrustRoute: typeof FrTrustRoute
-  FrTrustSafetyRoute: typeof FrTrustSafetyRoute
-  FrUnsubscribeRoute: typeof FrUnsubscribeRoute
-  FrVacancyIndexRoute: typeof FrVacancyIndexRoute
-  FrVerifyRoute: typeof FrVerifyRoute
-  FrVerify2faRoute: typeof FrVerify2faRoute
-  FrWaitlistRoute: typeof FrWaitlistRoute
-  FrIndexRoute: typeof FrIndexRoute
-  FrBlogSlugRoute: typeof FrBlogSlugRoute
-  FrDaycareSlugRoute: typeof FrDaycareSlugRoute
-  FrDaycaresCityRoute: typeof FrDaycaresCityRoute
-  FrGovAnalyticsRoute: typeof FrGovAnalyticsRoute
-  FrGovAuditRoute: typeof FrGovAuditRoute
-  FrGovBroadcastsRoute: typeof FrGovBroadcastsRoute
-  FrGovCentresRoute: typeof FrGovCentresRoute
-  FrGovChangeRequestsRoute: typeof FrGovChangeRequestsRoute
-  FrGovClaimNoticesRoute: typeof FrGovClaimNoticesRoute
-  FrGovComplaintUpdatesRoute: typeof FrGovComplaintUpdatesRoute
-  FrGovComplaintsRoute: typeof FrGovComplaintsRoute
-  FrGovComplianceRoute: typeof FrGovComplianceRoute
-  FrGovDataRoute: typeof FrGovDataRoute
-  FrGovDataRequestsRoute: typeof FrGovDataRequestsRoute
-  FrGovDemandRoute: typeof FrGovDemandRoute
-  FrGovEscalationsRoute: typeof FrGovEscalationsRoute
-  FrGovExpiriesRoute: typeof FrGovExpiriesRoute
-  FrGovExportsRoute: typeof FrGovExportsRoute
-  FrGovFeeCapsRoute: typeof FrGovFeeCapsRoute
-  FrGovFundingRoute: typeof FrGovFundingRoute
-  FrGovIncidentsRoute: typeof FrGovIncidentsRoute
-  FrGovInspectionSyncRoute: typeof FrGovInspectionSyncRoute
-  FrGovLoginRoute: typeof FrGovLoginRoute
-  FrGovMapRoute: typeof FrGovMapRoute
-  FrGovNotificationsRoute: typeof FrGovNotificationsRoute
-  FrGovRatiosRoute: typeof FrGovRatiosRoute
-  FrGovReportsRoute: typeof FrGovReportsRoute
-  FrGovScreeningRoute: typeof FrGovScreeningRoute
-  FrGovSettingsRoute: typeof FrGovSettingsRoute
-  FrGovSubsidyRoute: typeof FrGovSubsidyRoute
-  FrGovVacanciesRoute: typeof FrGovVacanciesRoute
-  FrJobsPostRoute: typeof FrJobsPostRoute
-  FrMilieuxFamiliauxIdRoute: typeof FrMilieuxFamiliauxIdRoute
-  FrParentAbsenceRoute: typeof FrParentAbsenceRoute
-  FrProviderInspectionSyncRoute: typeof FrProviderInspectionSyncRoute
-  FrProviderLeadsRoute: typeof FrProviderLeadsRoute
-  FrProviderSubsidyRoute: typeof FrProviderSubsidyRoute
-  FrRCodeRoute: typeof FrRCodeRoute
-  FrSupportCaseIdRoute: typeof FrSupportCaseIdRoute
-  FrWelcomeCodeRoute: typeof FrWelcomeCodeRoute
-  FrDaycareCityAgeRoute: typeof FrDaycareCityAgeRoute
-  FrDaycareCityCityRoute: typeof FrDaycareCityCityRoute
-  FrDaycaresCityAgeRoute: typeof FrDaycaresCityAgeRoute
+  FrAboutRoute: typeof FrAboutRoute;
+  FrAccountRoute: typeof FrAccountRoute;
+  FrAdminRoute: typeof FrAdminRoute;
+  FrAppAdminUnavailableRoute: typeof FrAppAdminUnavailableRoute;
+  FrBackgroundChecksRoute: typeof FrBackgroundChecksRouteWithChildren;
+  FrBadgesRoute: typeof FrBadgesRoute;
+  FrBenefitsRoute: typeof FrBenefitsRoute;
+  FrBlogRoute: typeof FrBlogRoute;
+  FrCalculatorRoute: typeof FrCalculatorRoute;
+  FrChildcareBenefitsProgramRoute: typeof FrChildcareBenefitsProgramRoute;
+  FrCitiesRoute: typeof FrCitiesRoute;
+  FrClaimRoute: typeof FrClaimRoute;
+  FrCompareRoute: typeof FrCompareRoute;
+  FrContactRoute: typeof FrContactRoute;
+  FrCookiesRoute: typeof FrCookiesRoute;
+  FrDashboardRoute: typeof FrDashboardRoute;
+  FrDaycareApiRoute: typeof FrDaycareApiRoute;
+  FrDaycareRequirementsRoute: typeof FrDaycareRequirementsRoute;
+  FrDaycaresRoute: typeof FrDaycaresRoute;
+  FrDeleteAccountRoute: typeof FrDeleteAccountRoute;
+  FrDonateRoute: typeof FrDonateRoute;
+  FrExploreRoute: typeof FrExploreRoute;
+  FrFaqRoute: typeof FrFaqRoute;
+  FrForDaycaresRoute: typeof FrForDaycaresRoute;
+  FrForYouRoute: typeof FrForYouRoute;
+  FrForgotPasswordRoute: typeof FrForgotPasswordRoute;
+  FrGetAppRoute: typeof FrGetAppRoute;
+  FrGovRoute: typeof FrGovRoute;
+  FrGuidesRoute: typeof FrGuidesRouteWithChildren;
+  FrHelpRoute: typeof FrHelpRouteWithChildren;
+  FrHowItWorksRoute: typeof FrHowItWorksRoute;
+  FrInboxRoute: typeof FrInboxRouteWithChildren;
+  FrInvoicesRoute: typeof FrInvoicesRouteWithChildren;
+  FrJobsRoute: typeof FrJobsRoute;
+  FrKioskRoute: typeof FrKioskRoute;
+  FrLoginRoute: typeof FrLoginRoute;
+  FrLogoutRoute: typeof FrLogoutRoute;
+  FrMeetTheTeamRoute: typeof FrMeetTheTeamRoute;
+  FrMenuRoute: typeof FrMenuRoute;
+  FrMilieuxFamiliauxRoute: typeof FrMilieuxFamiliauxRoute;
+  FrNeedCareFastRoute: typeof FrNeedCareFastRoute;
+  FrNotificationsRoute: typeof FrNotificationsRoute;
+  FrOpenSpotsRoute: typeof FrOpenSpotsRoute;
+  FrParentRoute: typeof FrParentRouteWithChildren;
+  FrPlansRoute: typeof FrPlansRoute;
+  FrPricingRoute: typeof FrPricingRoute;
+  FrPrivacyRoute: typeof FrPrivacyRoute;
+  FrProviderRoute: typeof FrProviderRoute;
+  FrReportRoute: typeof FrReportRoute;
+  FrResetPasswordRoute: typeof FrResetPasswordRoute;
+  FrSearchRoute: typeof FrSearchRoute;
+  FrSecurityRoute: typeof FrSecurityRoute;
+  FrSignupRoute: typeof FrSignupRoute;
+  FrStartADaycareRoute: typeof FrStartADaycareRoute;
+  FrStatusRoute: typeof FrStatusRoute;
+  FrSupportRoute: typeof FrSupportRoute;
+  FrTeamRoute: typeof FrTeamRoute;
+  FrTermsRoute: typeof FrTermsRoute;
+  FrTourChecklistRoute: typeof FrTourChecklistRoute;
+  FrTrustRoute: typeof FrTrustRoute;
+  FrTrustSafetyRoute: typeof FrTrustSafetyRoute;
+  FrUnsubscribeRoute: typeof FrUnsubscribeRoute;
+  FrVacancyIndexRoute: typeof FrVacancyIndexRoute;
+  FrVerifyRoute: typeof FrVerifyRoute;
+  FrVerify2faRoute: typeof FrVerify2faRoute;
+  FrWaitlistRoute: typeof FrWaitlistRoute;
+  FrIndexRoute: typeof FrIndexRoute;
+  FrBlogSlugRoute: typeof FrBlogSlugRoute;
+  FrDaycareSlugRoute: typeof FrDaycareSlugRoute;
+  FrDaycaresCityRoute: typeof FrDaycaresCityRoute;
+  FrGovAnalyticsRoute: typeof FrGovAnalyticsRoute;
+  FrGovAuditRoute: typeof FrGovAuditRoute;
+  FrGovBroadcastsRoute: typeof FrGovBroadcastsRoute;
+  FrGovCentresRoute: typeof FrGovCentresRoute;
+  FrGovChangeRequestsRoute: typeof FrGovChangeRequestsRoute;
+  FrGovClaimNoticesRoute: typeof FrGovClaimNoticesRoute;
+  FrGovComplaintUpdatesRoute: typeof FrGovComplaintUpdatesRoute;
+  FrGovComplaintsRoute: typeof FrGovComplaintsRoute;
+  FrGovComplianceRoute: typeof FrGovComplianceRoute;
+  FrGovDataRoute: typeof FrGovDataRoute;
+  FrGovDataRequestsRoute: typeof FrGovDataRequestsRoute;
+  FrGovDemandRoute: typeof FrGovDemandRoute;
+  FrGovEscalationsRoute: typeof FrGovEscalationsRoute;
+  FrGovExpiriesRoute: typeof FrGovExpiriesRoute;
+  FrGovExportsRoute: typeof FrGovExportsRoute;
+  FrGovFeeCapsRoute: typeof FrGovFeeCapsRoute;
+  FrGovFundingRoute: typeof FrGovFundingRoute;
+  FrGovIncidentsRoute: typeof FrGovIncidentsRoute;
+  FrGovInspectionSyncRoute: typeof FrGovInspectionSyncRoute;
+  FrGovLoginRoute: typeof FrGovLoginRoute;
+  FrGovMapRoute: typeof FrGovMapRoute;
+  FrGovNotificationsRoute: typeof FrGovNotificationsRoute;
+  FrGovRatiosRoute: typeof FrGovRatiosRoute;
+  FrGovReportsRoute: typeof FrGovReportsRoute;
+  FrGovScreeningRoute: typeof FrGovScreeningRoute;
+  FrGovSettingsRoute: typeof FrGovSettingsRoute;
+  FrGovSubsidyRoute: typeof FrGovSubsidyRoute;
+  FrGovVacanciesRoute: typeof FrGovVacanciesRoute;
+  FrJobsPostRoute: typeof FrJobsPostRoute;
+  FrMilieuxFamiliauxIdRoute: typeof FrMilieuxFamiliauxIdRoute;
+  FrParentAbsenceRoute: typeof FrParentAbsenceRoute;
+  FrProviderInspectionSyncRoute: typeof FrProviderInspectionSyncRoute;
+  FrProviderLeadsRoute: typeof FrProviderLeadsRoute;
+  FrProviderSubsidyRoute: typeof FrProviderSubsidyRoute;
+  FrRCodeRoute: typeof FrRCodeRoute;
+  FrSupportCaseIdRoute: typeof FrSupportCaseIdRoute;
+  FrWelcomeCodeRoute: typeof FrWelcomeCodeRoute;
+  FrDaycareCityAgeRoute: typeof FrDaycareCityAgeRoute;
+  FrDaycareCityCityRoute: typeof FrDaycareCityCityRoute;
+  FrDaycaresCityAgeRoute: typeof FrDaycaresCityAgeRoute;
 }
 
 const FrRouteChildren: FrRouteChildren = {
   FrAboutRoute: FrAboutRoute,
-  FrBadgesRoute: FrBadgesRoute,
   FrAccountRoute: FrAccountRoute,
   FrAdminRoute: FrAdminRoute,
   FrAppAdminUnavailableRoute: FrAppAdminUnavailableRoute,
   FrBackgroundChecksRoute: FrBackgroundChecksRouteWithChildren,
+  FrBadgesRoute: FrBadgesRoute,
   FrBenefitsRoute: FrBenefitsRoute,
   FrBlogRoute: FrBlogRoute,
   FrCalculatorRoute: FrCalculatorRoute,
@@ -7918,163 +7906,155 @@ const FrRouteChildren: FrRouteChildren = {
   FrDaycareCityAgeRoute: FrDaycareCityAgeRoute,
   FrDaycareCityCityRoute: FrDaycareCityCityRoute,
   FrDaycaresCityAgeRoute: FrDaycaresCityAgeRoute,
-}
+};
 
-const FrRouteWithChildren = FrRoute._addFileChildren(FrRouteChildren)
+const FrRouteWithChildren = FrRoute._addFileChildren(FrRouteChildren);
 
 interface GuidesRouteChildren {
-  GuidesCodeRoute: typeof GuidesCodeRoute
+  GuidesCodeRoute: typeof GuidesCodeRoute;
 }
 
 const GuidesRouteChildren: GuidesRouteChildren = {
   GuidesCodeRoute: GuidesCodeRoute,
-}
+};
 
-const GuidesRouteWithChildren =
-  GuidesRoute._addFileChildren(GuidesRouteChildren)
+const GuidesRouteWithChildren = GuidesRoute._addFileChildren(GuidesRouteChildren);
 
 interface HelpRouteChildren {
-  HelpArticlesRoute: typeof HelpArticlesRoute
+  HelpArticlesRoute: typeof HelpArticlesRoute;
 }
 
 const HelpRouteChildren: HelpRouteChildren = {
   HelpArticlesRoute: HelpArticlesRoute,
-}
+};
 
-const HelpRouteWithChildren = HelpRoute._addFileChildren(HelpRouteChildren)
+const HelpRouteWithChildren = HelpRoute._addFileChildren(HelpRouteChildren);
 
 interface InboxRouteChildren {
-  InboxIdRoute: typeof InboxIdRoute
+  InboxIdRoute: typeof InboxIdRoute;
 }
 
 const InboxRouteChildren: InboxRouteChildren = {
   InboxIdRoute: InboxIdRoute,
-}
+};
 
-const InboxRouteWithChildren = InboxRoute._addFileChildren(InboxRouteChildren)
+const InboxRouteWithChildren = InboxRoute._addFileChildren(InboxRouteChildren);
 
 interface InvoicesRouteChildren {
-  InvoicesIdRoute: typeof InvoicesIdRoute
+  InvoicesIdRoute: typeof InvoicesIdRoute;
 }
 
 const InvoicesRouteChildren: InvoicesRouteChildren = {
   InvoicesIdRoute: InvoicesIdRoute,
-}
+};
 
-const InvoicesRouteWithChildren = InvoicesRoute._addFileChildren(
-  InvoicesRouteChildren,
-)
+const InvoicesRouteWithChildren = InvoicesRoute._addFileChildren(InvoicesRouteChildren);
 
 interface ParentRouteChildren {
-  ParentDailyFeedRoute: typeof ParentDailyFeedRoute
-  ParentSignupRoute: typeof ParentSignupRoute
-  ParentSpotOffersRoute: typeof ParentSpotOffersRoute
+  ParentDailyFeedRoute: typeof ParentDailyFeedRoute;
+  ParentSignupRoute: typeof ParentSignupRoute;
+  ParentSpotOffersRoute: typeof ParentSpotOffersRoute;
 }
 
 const ParentRouteChildren: ParentRouteChildren = {
   ParentDailyFeedRoute: ParentDailyFeedRoute,
   ParentSignupRoute: ParentSignupRoute,
   ParentSpotOffersRoute: ParentSpotOffersRoute,
-}
+};
 
-const ParentRouteWithChildren =
-  ParentRoute._addFileChildren(ParentRouteChildren)
+const ParentRouteWithChildren = ParentRoute._addFileChildren(ParentRouteChildren);
 
 interface PayRouteChildren {
-  PayBookingIdRoute: typeof PayBookingIdRoute
-  PayIndexRoute: typeof PayIndexRoute
-  PayBillBillIdRoute: typeof PayBillBillIdRoute
+  PayBookingIdRoute: typeof PayBookingIdRoute;
+  PayIndexRoute: typeof PayIndexRoute;
+  PayBillBillIdRoute: typeof PayBillBillIdRoute;
 }
 
 const PayRouteChildren: PayRouteChildren = {
   PayBookingIdRoute: PayBookingIdRoute,
   PayIndexRoute: PayIndexRoute,
   PayBillBillIdRoute: PayBillBillIdRoute,
-}
+};
 
-const PayRouteWithChildren = PayRoute._addFileChildren(PayRouteChildren)
+const PayRouteWithChildren = PayRoute._addFileChildren(PayRouteChildren);
 
 interface ProviderRouteChildren {
-  ProviderFamiliesRoute: typeof ProviderFamiliesRoute
-  ProviderLeadsRoute: typeof ProviderLeadsRoute
-  ProviderSubscriptionRoute: typeof ProviderSubscriptionRoute
+  ProviderFamiliesRoute: typeof ProviderFamiliesRoute;
+  ProviderLeadsRoute: typeof ProviderLeadsRoute;
+  ProviderSubscriptionRoute: typeof ProviderSubscriptionRoute;
 }
 
 const ProviderRouteChildren: ProviderRouteChildren = {
   ProviderFamiliesRoute: ProviderFamiliesRoute,
   ProviderLeadsRoute: ProviderLeadsRoute,
   ProviderSubscriptionRoute: ProviderSubscriptionRoute,
-}
+};
 
-const ProviderRouteWithChildren = ProviderRoute._addFileChildren(
-  ProviderRouteChildren,
-)
+const ProviderRouteWithChildren = ProviderRoute._addFileChildren(ProviderRouteChildren);
 
 interface ApiBackgroundCheckFilesRouteChildren {
-  ApiBackgroundCheckFilesIdRoute: typeof ApiBackgroundCheckFilesIdRoute
+  ApiBackgroundCheckFilesIdRoute: typeof ApiBackgroundCheckFilesIdRoute;
 }
 
-const ApiBackgroundCheckFilesRouteChildren: ApiBackgroundCheckFilesRouteChildren =
-  {
-    ApiBackgroundCheckFilesIdRoute: ApiBackgroundCheckFilesIdRoute,
-  }
+const ApiBackgroundCheckFilesRouteChildren: ApiBackgroundCheckFilesRouteChildren = {
+  ApiBackgroundCheckFilesIdRoute: ApiBackgroundCheckFilesIdRoute,
+};
 
-const ApiBackgroundCheckFilesRouteWithChildren =
-  ApiBackgroundCheckFilesRoute._addFileChildren(
-    ApiBackgroundCheckFilesRouteChildren,
-  )
+const ApiBackgroundCheckFilesRouteWithChildren = ApiBackgroundCheckFilesRoute._addFileChildren(
+  ApiBackgroundCheckFilesRouteChildren,
+);
 
 interface ApiFamilyDocumentsRouteChildren {
-  ApiFamilyDocumentsIdRoute: typeof ApiFamilyDocumentsIdRoute
+  ApiFamilyDocumentsIdRoute: typeof ApiFamilyDocumentsIdRoute;
 }
 
 const ApiFamilyDocumentsRouteChildren: ApiFamilyDocumentsRouteChildren = {
   ApiFamilyDocumentsIdRoute: ApiFamilyDocumentsIdRoute,
-}
+};
 
-const ApiFamilyDocumentsRouteWithChildren =
-  ApiFamilyDocumentsRoute._addFileChildren(ApiFamilyDocumentsRouteChildren)
+const ApiFamilyDocumentsRouteWithChildren = ApiFamilyDocumentsRoute._addFileChildren(
+  ApiFamilyDocumentsRouteChildren,
+);
 
 interface ApiScreeningDocumentsRouteChildren {
-  ApiScreeningDocumentsIdRoute: typeof ApiScreeningDocumentsIdRoute
+  ApiScreeningDocumentsIdRoute: typeof ApiScreeningDocumentsIdRoute;
 }
 
 const ApiScreeningDocumentsRouteChildren: ApiScreeningDocumentsRouteChildren = {
   ApiScreeningDocumentsIdRoute: ApiScreeningDocumentsIdRoute,
-}
+};
 
-const ApiScreeningDocumentsRouteWithChildren =
-  ApiScreeningDocumentsRoute._addFileChildren(
-    ApiScreeningDocumentsRouteChildren,
-  )
+const ApiScreeningDocumentsRouteWithChildren = ApiScreeningDocumentsRoute._addFileChildren(
+  ApiScreeningDocumentsRouteChildren,
+);
 
 interface ApiV1CentreLeadsIdRouteChildren {
-  ApiV1CentreLeadsIdNotesRoute: typeof ApiV1CentreLeadsIdNotesRoute
+  ApiV1CentreLeadsIdNotesRoute: typeof ApiV1CentreLeadsIdNotesRoute;
 }
 
 const ApiV1CentreLeadsIdRouteChildren: ApiV1CentreLeadsIdRouteChildren = {
   ApiV1CentreLeadsIdNotesRoute: ApiV1CentreLeadsIdNotesRoute,
-}
+};
 
-const ApiV1CentreLeadsIdRouteWithChildren =
-  ApiV1CentreLeadsIdRoute._addFileChildren(ApiV1CentreLeadsIdRouteChildren)
+const ApiV1CentreLeadsIdRouteWithChildren = ApiV1CentreLeadsIdRoute._addFileChildren(
+  ApiV1CentreLeadsIdRouteChildren,
+);
 
 interface ApiV1CentreLeadsRouteChildren {
-  ApiV1CentreLeadsIdRoute: typeof ApiV1CentreLeadsIdRouteWithChildren
+  ApiV1CentreLeadsIdRoute: typeof ApiV1CentreLeadsIdRouteWithChildren;
 }
 
 const ApiV1CentreLeadsRouteChildren: ApiV1CentreLeadsRouteChildren = {
   ApiV1CentreLeadsIdRoute: ApiV1CentreLeadsIdRouteWithChildren,
-}
+};
 
-const ApiV1CentreLeadsRouteWithChildren =
-  ApiV1CentreLeadsRoute._addFileChildren(ApiV1CentreLeadsRouteChildren)
+const ApiV1CentreLeadsRouteWithChildren = ApiV1CentreLeadsRoute._addFileChildren(
+  ApiV1CentreLeadsRouteChildren,
+);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  BadgesRoute: BadgesRoute,
-  InRoute: InRoute,
   AccessibilityRoute: AccessibilityRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -8094,8 +8074,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminGovIncidentsRoute: AdminGovIncidentsRoute,
   AdminGovRatiosRoute: AdminGovRatiosRoute,
   AdminGovScreeningRoute: AdminGovScreeningRoute,
-  AdminQcHomeRoute: AdminQcHomeRoute,
   AdminListingSuppressionsRoute: AdminListingSuppressionsRoute,
+  AdminQcHomeRoute: AdminQcHomeRoute,
   AdminRankingRoute: AdminRankingRoute,
   AdminSpamRoute: AdminSpamRoute,
   AdminSupportRoute: AdminSupportRoute,
@@ -8107,6 +8087,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppAdminUnavailableRoute: AppAdminUnavailableRoute,
   AppIconRoute: AppIconRoute,
   BackgroundChecksRoute: BackgroundChecksRouteWithChildren,
+  BadgesRoute: BadgesRoute,
   BenefitsRoute: BenefitsRoute,
   BlogRoute: BlogRoute,
   CalculatorRoute: CalculatorRoute,
@@ -8144,6 +8125,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
   ImgRoute: ImgRoute,
+  InRoute: InRoute,
   InboxRoute: InboxRouteWithChildren,
   InvoicesRoute: InvoicesRouteWithChildren,
   JobsRoute: JobsRoute,
@@ -8169,6 +8151,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
+  StaffRoute: StaffRoute,
   StartADaycareRoute: StartADaycareRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
@@ -8181,7 +8164,6 @@ const rootRouteChildren: RootRouteChildren = {
   UseTheWebsiteRoute: UseTheWebsiteRoute,
   VacancyIndexRoute: VacancyIndexRoute,
   VerifyRoute: VerifyRoute,
-  StaffRoute: StaffRoute,
   Verify2faRoute: Verify2faRoute,
   WaitlistRoute: WaitlistRoute,
   AdminDataRequestsRoute: AdminDataRequestsRoute,
@@ -8210,8 +8192,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTourHoldsRoute: ApiTourHoldsRoute,
   ApiUnsubscribeRoute: ApiUnsubscribeRoute,
   BlogSlugRoute: BlogSlugRoute,
-  InToursRoute: InToursRoute,
-  InCentresCentreIdRoute: InCentresCentreIdRoute,
   BookSlugRoute: BookSlugRoute,
   CSlugRoute: CSlugRoute,
   CallConversationIdRoute: CallConversationIdRoute,
@@ -8246,6 +8226,7 @@ const rootRouteChildren: RootRouteChildren = {
   GovSettingsRoute: GovSettingsRoute,
   GovSubsidyRoute: GovSubsidyRoute,
   GovVacanciesRoute: GovVacanciesRoute,
+  InToursRoute: InToursRoute,
   InviteTokenRoute: InviteTokenRoute,
   JobsPostRoute: JobsPostRoute,
   ListingSlugRoute: ListingSlugRoute,
@@ -8314,20 +8295,21 @@ const rootRouteChildren: RootRouteChildren = {
   DaycareCityAgeRoute: DaycareCityAgeRoute,
   DaycareCityCityRoute: DaycareCityCityRoute,
   DaycaresCityAgeRoute: DaycaresCityAgeRoute,
+  InCentresCentreIdRoute: InCentresCentreIdRoute,
   ApiContractsIdPdfRoute: ApiContractsIdPdfRoute,
   ApiInvoicesIdPdfRoute: ApiInvoicesIdPdfRoute,
   ApiV1CentreLeadsRoute: ApiV1CentreLeadsRouteWithChildren,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }
