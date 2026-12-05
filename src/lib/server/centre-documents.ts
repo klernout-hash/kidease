@@ -10,7 +10,9 @@ import {
   type PolicyKey,
   type StoredCentreDoc,
 } from "@/lib/centre-documents";
+import { centreCanMutateListingDetails } from "@/lib/centre-roles";
 import { centreDocumentsEnabled } from "@/lib/features";
+import { LICENCE_DOC_KIND } from "@/lib/licence-document";
 import { R2_CENTRE_DOC_PREFIX } from "@/lib/private-docs";
 import { parsePrivateUpload, persistPrivateDoc } from "@/lib/server/private-docs";
 import { requireAdmin, resolveAdminAccess } from "@/lib/server/roles";
@@ -349,11 +351,15 @@ export async function authorizeCentreDocument(input: { userId: string; documentI
   if (!row?.storage_ref) throw new Error("File not found");
   const admin = (await resolveAdminAccess(input.userId)).ok;
   if (!admin) {
-    const { explainStaffArea, staffAreaError } = await import("@/lib/server/centre-access");
+    const { explainStaffArea, loadCentreRole, staffAreaError } = await import("@/lib/server/centre-access");
     const decision = await explainStaffArea(sql, input.userId, row.daycare_id, "documents", "view");
     if (!decision.ok) {
       if (decision.reason === "absent") throw new Error("You can only open documents for your centre.");
       throw staffAreaError(decision);
+    }
+    // The licence scan carries the holder's identity: only the owner or a manager, as for uploading it.
+    if (row.kind === LICENCE_DOC_KIND && !centreCanMutateListingDetails(await loadCentreRole(sql, input.userId, row.daycare_id))) {
+      throw new Error("Not authorized to open the licence file.");
     }
   }
   return row;
