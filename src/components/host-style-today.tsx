@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { dedupedQuery } from "@/lib/fn-query";
+import { LISTING_SPACES_SHARE_MS } from "@/lib/centre-desk-reads";
 import { Baby, CalendarCheck, Check, GraduationCap, Mail, Smile, Sparkles, UserCheck } from "lucide-react";
 import { listListingSpaces } from "@/lib/server/listing-spaces";
 import { Link } from "@tanstack/react-router";
@@ -415,7 +417,7 @@ export function HostStyleTodayRooms({
       return;
     }
     let live = true;
-    void listListingSpaces({ data: { daycareId } })
+    void dedupedQuery(`listing-spaces:${daycareId}`, LISTING_SPACES_SHARE_MS, () => listListingSpaces({ data: { daycareId } }))
       .then((group) => {
         if (!live) return;
         setRooms((group?.spaces ?? []).map((space) => ({

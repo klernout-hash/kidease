@@ -22,6 +22,7 @@ import { loadEarningsDesk, loadParentPayments } from "@/lib/server/earnings-desk
 import { loadHostEarnings, loadHostInsights } from "@/lib/server/host-desk";
 import { connectPaymentsPublic, listCentreIdsForPayouts } from "@/lib/server/connect-payments";
 import type { ConnectPublicState } from "@/lib/connect-payments";
+import { PAINT_BUDGET_MS, withPaintBudget } from "@/lib/timeout";
 
 const MenuDeskTools = lazyNamed(() => import("@/components/menu-desk-tools"), "MenuDeskTools");
 const AirbnbAccount = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbAccount");
@@ -133,10 +134,22 @@ export async function menuLoader({
     const owns = (chrome?.ownedSlugs?.length ?? 0) > 0;
     const host = chrome?.role === "provider" || owns;
     if (!host) return { earnings: null, insights: null, desk: null, payments: null, connect: null, centres: [] };
-    const [earnings, insights] = await Promise.all([
-      owns ? loadHostEarnings().catch(() => null) : Promise.resolve(null),
-      loadHostInsights().catch(() => null),
-    ]);
+    // Dec 5 E2E: the daycare menu on a tablet stayed blank ~7 s. The menu waited for
+    // earnings and insights (two SQL-heavy reads) before it drew anything. The cards
+    // fetch for themselves when they are not seeded, so a menu opened in the app
+    // draws at once, and the first server page only waits a short paint budget.
+    if (typeof window !== "undefined") {
+      return { earnings: null, insights: null, desk: null, payments: null, connect: null, centres: [] };
+    }
+    const seeded = await withPaintBudget(
+      Promise.all([
+        owns ? loadHostEarnings().catch(() => null) : Promise.resolve(null),
+        loadHostInsights().catch(() => null),
+      ]),
+      PAINT_BUDGET_MS,
+    );
+    // All or nothing: one seeded card would stop the cards fetching the other.
+    const [earnings, insights] = seeded.ready && seeded.value ? seeded.value : [null, null];
     return { earnings, insights, desk: null, payments: null, connect: null, centres: [] };
 }
 

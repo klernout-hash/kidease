@@ -20,9 +20,9 @@ test("the map request gate opens whenever any map is on screen", () => {
 });
 
 test("the pin fetch effect runs for the split map and re-runs when it opens", () => {
-  assert.match(route, /if \(!mapShown \|\| !mapCanSearch\) return;\s*const gate = mapGate\.current;/);
+  assert.match(route, /if \(!mapShown \|\| !mapCanSearch\) return;\s*(?:\/\/[^\n]*\n\s*)*(?:if \(fitPending\) return;\s*)?const gate = mapGate\.current;/);
   assert.doesNotMatch(route, /if \(view !== "map" \|\| !mapCanSearch\) return;/);
-  assert.match(route, /\}, \[mapShown, searchMapKey, retryRequest, mapCanSearch\]\);/);
+  assert.match(route, /\}, \[mapShown, searchMapKey, retryRequest, mapCanSearch(?:, fitPending)?\]\);/);
 });
 
 test("the split map uses the same scope as the phone map, never a forced empty pin list", () => {

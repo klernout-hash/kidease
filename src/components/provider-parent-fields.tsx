@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dedupedQuery, QUERY_STALE_MS } from "@/lib/fn-query";
 import { Link } from "@tanstack/react-router";
 import { ChipButton } from "@/components/chip";
 import { ListingWriter } from "@/components/listing-writer";
@@ -118,7 +119,7 @@ export function ProviderParentFields({
   const [careDetails, setCareDetails] = useState(false);
   const show = (name: string) => !part || part === name || (part === "programs" && name === "curriculum");
   useEffect(() => {
-    void inclusiveFiltersFlag()
+    void dedupedQuery("inclusive-filters-flag", QUERY_STALE_MS, () => inclusiveFiltersFlag())
       .then((on) => setCareDetails(Boolean(on)))
       .catch(() => setCareDetails(false));
   }, []);
