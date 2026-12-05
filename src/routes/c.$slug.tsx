@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/shell";
 import { useRoleChrome } from "@/components/role-chrome";
-import { listingActionModeForChrome, showsOwnListingEdit, showsParentListingActions } from "@/lib/role-access";
+import { listingActionModeForChrome, showsCentrePageParentActions, showsOwnListingEdit } from "@/lib/role-access";
 import { centreMiniSite } from "@/lib/server/phase5";
 import { useCopy } from "@/lib/use-copy";
 
@@ -40,10 +40,13 @@ function CentrePage() {
   // Dec 5 E2E: a daycare saw "Request a tour" and "Join the waitlist" on its own
   // centre page. Same rule as the full listing: parents and guests get the asks,
   // the owner gets Edit, other daycares and government get neither.
+  // Live smoke (5 Dec, after #1384/#1385): the asks still showed for a signed-in desk
+  // account (admin viewing the daycare desk, or before the role arrived). On this page
+  // only parents and guests get them; admin and daycares never do.
   const chrome = useRoleChrome();
   const ownsListing = Boolean(open?.slug && chrome.ownedSlugs.includes(open.slug));
   const actionMode = listingActionModeForChrome(chrome, ownsListing);
-  const parentActions = showsParentListingActions(actionMode);
+  const parentActions = showsCentrePageParentActions(chrome);
   const ownEdit = showsOwnListingEdit(actionMode, ownsListing);
   return (
     <Shell>

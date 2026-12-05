@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   listingActionModeForChrome,
+  showsCentrePageParentActions,
   showsListingClaimStatus,
   showsOwnListingEdit,
   showsParentListingActions,
@@ -125,4 +126,40 @@ test("the phone daycare menu lists Badges once", () => {
   assert.doesNotMatch(hostGroups, /desk: "top-rated"/);
   // The owner-only Business group keeps the one Badges row.
   assert.match(phone, /marker="top-rated"/);
+});
+
+test("the /c/ centre page: only parents and guests get the asks (live smoke after #1384/#1385)", () => {
+  assert.equal(showsCentrePageParentActions(chrome("parent")), true);
+  assert.equal(showsCentrePageParentActions(chrome("guest")), true);
+  assert.equal(showsCentrePageParentActions(chrome("provider")), false);
+  assert.equal(showsCentrePageParentActions(chrome("provider", { ownedSlugs: ["x"] })), false);
+  assert.equal(showsCentrePageParentActions(chrome("admin")), false);
+  assert.equal(showsCentrePageParentActions(chrome("government")), false);
+  assert.equal(showsCentrePageParentActions(chrome("support")), false);
+  // Nobody gets them while the role chrome is still loading, signed in or not.
+  assert.equal(showsCentrePageParentActions({ pending: true, signedIn: true, role: "guest" }), false);
+  assert.equal(showsCentrePageParentActions({ pending: true, signedIn: false, role: "guest" }), false);
+  // A signed-in account whose stored role maps to guest is not treated as a parent.
+  assert.equal(showsCentrePageParentActions({ pending: false, signedIn: true, role: "guest" }), false);
+  const page = src("src/routes/c.$slug.tsx");
+  assert.match(page, /const parentActions = showsCentrePageParentActions\(chrome\);/);
+  assert.doesNotMatch(page, /showsParentListingActions\(actionMode\)/);
+});
+
+test("parent Saved: centred 1120px column, its own card grid, standard photo ratio", () => {
+  const css = src("src/styles.css");
+  const rootRule = css.match(/\n\.ke-saved-root \{([^}]*)\}/);
+  assert.ok(rootRule, "top-level .ke-saved-root rule");
+  assert.match(rootRule[1], /max-width: 1120px;/);
+  assert.match(rootRule[1], /margin-inline: auto;/);
+  // Not inside the clean-look block, so it applies to every look.
+  assert.ok(css.indexOf(rootRule[0]) < css.indexOf("Clean look. Every rule below"));
+  assert.match(css, /\.ke-saved-root \.ke-saved-grid \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 14\.5rem\), 1fr\)\);/);
+  assert.match(css, /\.ke-saved-root \.ke-saved-grid \.ke-card-photo \{[^}]*aspect-ratio: var\(--ke-card-photo-ratio\);/);
+  const shortlist = src("src/components/parent-shortlist.tsx");
+  // The narrow search list's columns follow window height and channel: one full-width card
+  // with a tall photo on a short laptop window. Saved must not use it.
+  assert.doesNotMatch(shortlist, /ke-listings-narrow/);
+  assert.match(shortlist, /className="ke-saved-grid" data-ke="saved-grid"/);
+  assert.equal((shortlist.match(/mx-auto mt-6 w-full max-w-\[1120px\]/g) || []).length, 2);
 });
