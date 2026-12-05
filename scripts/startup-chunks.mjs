@@ -63,6 +63,7 @@ export const STARTUP_HELPER_ROOTS = Object.freeze([
   "src/lib/data/subsidy-yes.json",
   "src/lib/daycare-facilities.ts",
   "src/lib/default-origin.ts",
+  "src/lib/website-header.ts",
   "src/lib/desk-nav.ts",
   "src/lib/desks.ts",
   "src/lib/device-prefs.ts",

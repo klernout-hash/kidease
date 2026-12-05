@@ -161,7 +161,7 @@ try {
           const row = {
             id,
             locale,
-            viewport: { width: 1280, height },
+            viewport: { width: 1023, height },
             look,
             theme,
             textScale: height === 320 ? "xl" : "md",
@@ -208,7 +208,7 @@ try {
             const page = await context.newPage();
             page.on("pageerror", (error) => row.errors.push(error.message));
             const response = await page.goto(
-              `${args.base}${locale === "fr" ? "/fr" : "/"}?look=${look}`,
+              `${args.base}${locale === "fr" ? "/fr/about" : "/about"}?look=${look}`,
               { waitUntil: "domcontentloaded", timeout: 45000 },
             );
             row.httpStatus = response?.status() || 0;

@@ -35,6 +35,8 @@ jobs:
         id: probe
         env:
           SMOKE_BASE_URL: https://www.kidease.ca
+          # Optional pass header for the Cloudflare skip rule; empty = old behaviour.
+          LIVE_SMOKE_PASS: ${{ secrets.LIVE_SMOKE_PASS }}
           LIVE_SMOKE_AUTO_ROLLBACK: ${{ vars.LIVE_SMOKE_AUTO_ROLLBACK }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

@@ -1,4 +1,5 @@
 import { useSplitMap } from "@/lib/use-split-map";
+import { uniqueCentres } from "@/lib/same-centre";
 import { keepUnchangedRows } from "@/lib/stable-rows";
 import { useAppChannel } from "@/lib/use-app-channel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -1683,7 +1684,8 @@ export function SearchScreen({
 
   // Server predicates run on the complete ranked set before pagination. Never
   // replace a filtered page with raw items or apply page-only totals here.
-  const list = useMemo(() => publicListings(items ?? []), [items]);
+  // One card per centre, on every page and in the map list.
+  const list = useMemo(() => uniqueCentres(publicListings(items ?? [])), [items]);
   const selectedAges = parseExploreRailAges(incoming);
   const openingsOn = exploreOpeningsSelected(incoming);
   const searchAge =

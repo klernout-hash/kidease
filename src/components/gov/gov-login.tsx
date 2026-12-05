@@ -12,6 +12,7 @@ import { celebrateAfterNavigation } from "@/lib/success-confirm";
 import { govCopy, govNativeNoteLinks, govPath } from "@/lib/gov/copy";
 import type { GovLocale } from "@/lib/gov/aggregate";
 import { GovHelp } from "@/components/gov/gov-help";
+import { StandaloneSiteHeader } from "@/components/desk-header";
 import { getGovSession } from "@/lib/server/gov-portal";
 import { govVerifyPath } from "@/lib/gov/second-factor";
 import { acceptGovInviteFn } from "@/lib/server/gov-admin";
@@ -184,16 +185,14 @@ export function GovLogin({ locale, invite, expired = false }: { locale: GovLocal
   }
 
   return (
-    <div className="w-full overflow-x-hidden bg-bg text-fg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
-      <header className="mx-auto flex w-full max-w-lg items-center justify-between px-4 py-4">
-        <p className="font-display text-lg">KidEase</p>
-        <div className="flex items-center gap-2">
-          <GovHelp locale={locale} />
-          <Link to={govPath(other, "login")} className="inline-flex min-h-11 items-center text-sm font-medium">
-            {copy.language}
-          </Link>
-        </div>
-      </header>
+    <div className="w-full overflow-x-hidden bg-bg text-fg pb-[env(safe-area-inset-bottom)] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))]">
+      <StandaloneSiteHeader locale={locale} homeTo={govPath(locale, "login")} />
+      <div className="mx-auto flex w-full max-w-lg items-center justify-end gap-2 px-4 pt-4">
+        <GovHelp locale={locale} />
+        <Link to={govPath(other, "login")} className="inline-flex min-h-11 items-center text-sm font-medium">
+          {copy.language}
+        </Link>
+      </div>
       <main className="mx-auto w-full max-w-lg px-4 pb-5" data-ke="gov-login">
         <p className="text-sm font-medium text-muted">{copy.what}</p>
         <h1 className="mt-1 font-display text-3xl">{copy.loginTitle}</h1>

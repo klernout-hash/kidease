@@ -79,10 +79,14 @@ test("upload uses the server check and a held photo is not added", () => {
   const server = read("src/lib/server/photo-check.ts");
   const client = read("src/lib/ai/client.ts");
   const gate = read("src/lib/ai/flag-gate.ts");
+  // Both photo managers upload through one helper that runs the check first.
+  const upload = read("src/lib/centre-photo-upload.ts");
   assert.match(form, /useAiFeatureFlag\(AI_FLAGS\.photoCheck\)/);
-  assert.match(form, /checkListingPhoto/);
-  assert.match(form, /if \(result\.hold\)/);
-  assert.match(form, /photo_check_held/);
+  assert.match(read("src/components/listing-spaces-editor.tsx"), /useAiFeatureFlag\(AI_FLAGS\.photoCheck\)/);
+  assert.match(form, /result\.kind === "held"/);
+  assert.match(upload, /checkListingPhoto/);
+  assert.match(upload, /if \(result\.hold\)/);
+  assert.match(upload, /photo_check_held/);
   assert.match(server, /feature: "ai-photo-check"/);
   assert.match(server, /callAi/);
   assert.match(server, /imageDataUrl: data\.dataUrl/);

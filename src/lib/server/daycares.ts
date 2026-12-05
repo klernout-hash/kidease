@@ -65,6 +65,7 @@ import { isPlatformLive } from "@/lib/live";
 import { defaultTrustFields, isClaimVerified, normalizeLicenseStatus, normalizeMatchState } from "@/lib/trust";
 import { applyLocalRegistryTrust } from "@/lib/server/license-match";
 import { listingThumb, ownerUploadedPhotos } from "@/lib/photo";
+import { centreKeySet, sameCentreKeys, uniqueCentres } from "@/lib/same-centre";
 import { uniqueById } from "@/lib/utils";
 import { LOADER_SETTLE_MS, withTimeoutFallback } from "@/lib/timeout";
 import { pageFromSearch, sliceSearchPage } from "@/lib/search-page";
@@ -493,7 +494,7 @@ async function liveCardsForSearchResult(data: SearchInput): Promise<SearchCandid
     includeCardInRadius(searchPointCard(card), origin, data.radiusKm),
   );
   const claimed = await overlayClaimedSearchResult(listed, mergeClaimedCard);
-  const pinned = await stampPaidPlacement(publicListings(claimed.rows));
+  const pinned = await stampPaidPlacement(uniqueCentres(publicListings(claimed.rows)));
   return {
     rows: (await withProvincial(pinned)).map(slimCard),
     evidence: mergeSearchEvidence(batch.evidence, claimed.evidence),
@@ -907,13 +908,15 @@ async function filteredSearchRows(query: SearchInput): Promise<SearchBatch<Dayca
   // The top-level name is authoritative, including loader calls without filters.
   filters.name = query.name || filters.name;
   const aligned = alignedSearchInput(query);
-  return withSearchRows(found, filterSearchResults(all, {
+  // List pages and the map read this one set. One centre under two records
+  // (registry row and approved listing) stays one card and one pin.
+  return withSearchRows(found, uniqueCentres(filterSearchResults(all, {
     origin: { lat: aligned.lat, lng: aligned.lng },
     secondOrigin: typeof query.lat2 === "number" && typeof query.lng2 === "number" ? { lat: query.lat2, lng: query.lng2 } : null,
     mode: query.mode,
     radiusKm: query.radiusKm,
     filters,
-  }));
+  })));
 }
 
 /** Same ranking as searchDaycares, filtered before one page of 96 cards. */
@@ -977,7 +980,8 @@ async function loadFeatured(
   const ranked = (sponsoredPinsFirst() ? sortFeaturedCityAfterPriority(withPins) : withPins).filter((card) =>
     includeCardInRadius(searchPointCard(card), origin, radius),
   );
-  return withProvincial(publicListings(uniqueById(filterByLocationLock(ranked, lock))).slice(0, HOME_TYPE_POOL)).then((rows) => rows.map(slimCard));
+  // Nearby, approved-city and pinned lists can carry one centre under two records.
+  return withProvincial(uniqueCentres(publicListings(uniqueById(filterByLocationLock(ranked, lock)))).slice(0, HOME_TYPE_POOL)).then((rows) => rows.map(slimCard));
 }
 
 export const featuredDaycares = createServerFn({ method: "GET" })
@@ -1021,11 +1025,13 @@ export const getDaycare = createServerFn({ method: "GET" })
     if (hideListingFromPublicPage(found, { admin: adminView, testAccount })) return null;
     const origin = { lat: found.lat, lng: found.lng };
     // The nearest 400 within 40 km include every centre the 15 km query would return.
-    const metroPeers = uniqueById(
+    // "Also nearby" never shows this centre again under another record, nor one centre twice.
+    const thisCentre = centreKeySet([found]);
+    const metroPeers = uniqueCentres(
       (await catalogNear(origin, 40))
         .filter((d) => d.id !== found.id)
         .map((d) => toCard(d, origin)),
-    );
+    ).filter((card) => !sameCentreKeys(card).some((key) => thisCentre.has(key)));
     const nearby = metroPeers.filter((card) => card.distanceKm <= 15).slice(0, 4);
     const catalogDaycare = toDaycare(found);
     const stampHidden = <T extends { visibility?: "public" | "admin_only"; isTest?: boolean; suppressionReason?: string | null }>(daycare: T): T => ({

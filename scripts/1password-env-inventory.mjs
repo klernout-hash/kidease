@@ -377,7 +377,7 @@ export const GROUPS = [
         concealed: false,
         vercel: "both",
         required: false,
-        notes: "Upstream US ingest for /ingest rewrite + server flags.",
+        notes: "Upstream US ingest for server flags and product events.",
       },
       {
         name: "VITE_PUBLIC_POSTHOG_HOST",

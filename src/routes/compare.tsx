@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { uniqueCentres } from "@/lib/same-centre";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/shell";
 import { BuildingPhoto } from "@/components/building-photo";
@@ -113,7 +114,9 @@ export function ComparePage({ slugs }: { slugs: string[] }) {
       setItems([]);
       return;
     }
-    void getDaycaresByIds({ data: keys }).then((rows) => {
+    void getDaycaresByIds({ data: keys }).then((found) => {
+      // One column per centre, even if two records of it were added.
+      const rows = uniqueCentres(found);
       setItems(rows);
       for (const row of rows.slice(0, 4)) {
         const ctx = rankingContextFor(row.id);
