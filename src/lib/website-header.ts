@@ -112,6 +112,8 @@ export type AccountMenuGroupId =
   | "legal";
 export type AccountMenuCard = "sign-in" | "profile" | "claim";
 export type AccountMenuPanel = {
+  /** Columns the groups flow into on a laptop: a visitor's short list needs two. */
+  columns: 2 | 3;
   /** Cards across the top of the panel, left to right. */
   cards: readonly AccountMenuCard[];
   /** Groups in reading order. The panel flows them down three columns. */
@@ -129,6 +131,7 @@ export function accountMenuPanel(account: WebsiteHeaderAccount): AccountMenuPane
   switch (account) {
     case "visitor":
       return {
+        columns: 2,
         cards: ["sign-in", "claim"],
         groups: [
           { id: "find-care", rows: ["search", "saved"] },
@@ -140,6 +143,7 @@ export function accountMenuPanel(account: WebsiteHeaderAccount): AccountMenuPane
       };
     case "parent":
       return {
+        columns: 3,
         cards: ["profile", "claim"],
         groups: [
           { id: "find-care", rows: ["search", "saved", "alerts"] },

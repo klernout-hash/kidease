@@ -324,7 +324,7 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
           style={{ fontFamily: '-apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}
           className={cn(
             "z-[90] rounded-2xl bg-white shadow-[0_8px_28px_rgba(0,0,0,0.16)] outline-none dark:bg-[#1c2538]",
-            panel ? "max-h-[calc(100dvh-96px)] w-[min(920px,calc(100vw-48px))] overflow-y-auto rounded-3xl p-6" : "w-[260px] py-2",
+            panel ? cn("max-h-[calc(100dvh-96px)] overflow-y-auto rounded-3xl p-6", panel.columns === 2 ? "w-[min(760px,calc(100vw-48px))]" : "w-[min(920px,calc(100vw-48px))]") : "w-[260px] py-2",
           )}
         >
           {panel ? (

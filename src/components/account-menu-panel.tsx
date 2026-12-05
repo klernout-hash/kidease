@@ -185,7 +185,7 @@ export function AccountMenuPanelContent({
           );
         })}
       </div>
-      <div className="mt-5 gap-x-8 [column-count:3]">
+      <div className={cn("mt-5 gap-x-8", panel.columns === 2 ? "[column-count:2]" : "[column-count:3]")}>
         {panel.groups.map((group) => {
           const rows = group.rows.map((marker) => rowFor(marker)).filter((row): row is PanelRow => row !== null);
           if (!rows.length) return null;
