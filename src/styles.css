@@ -10776,7 +10776,7 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
 /* Live smoke (5 Dec, after #1384/#1385): the saved cards used the narrow search list, whose
    columns depend on the window height and channel. A short laptop window got one full-width
    card with a 500px+ photo. Saved now has its own grid: the search card width, as many
-   columns as fit, one column on a phone, and the standard 20:19 card photo. */
+   columns as fit (one on a phone, where two never fit), and the standard 20:19 card photo. */
 .ke-saved-root .ke-saved-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
@@ -10788,12 +10788,6 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   aspect-ratio: var(--ke-card-photo-ratio);
   width: 100%;
   height: auto;
-}
-
-@media (max-width: 479px) {
-  .ke-saved-root .ke-saved-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .ke-saved-root > * {
