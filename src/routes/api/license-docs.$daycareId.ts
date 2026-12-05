@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
 import { asUploadPart, inferPrivateDocMime, PRIVATE_DOC_BAD_FILE } from "@/lib/private-docs";
-import { assertCentreCanMutateListing, loadCentreRole } from "@/lib/server/centre-access";
+import { assertCentreCanMutateListing } from "@/lib/server/centre-access";
 import {
   licenseObjectTail,
   loadPrivateDoc,
@@ -27,15 +27,11 @@ function fail(err: unknown, fallback = "Request failed") {
   return Response.json({ ok: false, error: message }, { status });
 }
 
-async function authorizeLicenseDoc(userId: string, daycareId: string, write: boolean): Promise<"admin" | "centre"> {
+/** The licence scan carries the holder's identity, so reading it needs the same owner-or-manager role as uploading it. */
+async function authorizeLicenseDoc(userId: string, daycareId: string): Promise<"admin" | "centre"> {
   const admin = (await resolveAdminAccess(userId)).ok;
   if (admin) return "admin";
-  if (write) {
-    await assertCentreCanMutateListing(await getSql(), userId, daycareId);
-    return "centre";
-  }
-  const role = await loadCentreRole(await getSql(), userId, daycareId);
-  if (!role) throw new Error("Not authorized");
+  await assertCentreCanMutateListing(await getSql(), userId, daycareId);
   return "centre";
 }
 
@@ -49,7 +45,7 @@ export const Route = createFileRoute("/api/license-docs/$daycareId")({
           const { assertSensitiveFileAccess } = await import("@/lib/server/second-factor");
           await assertSensitiveFileAccess(userId, "provider");
           const daycareId = params.daycareId;
-          await authorizeLicenseDoc(userId, daycareId, false);
+          await authorizeLicenseDoc(userId, daycareId);
           const sql = await getSql();
           const rows = await sql<{
             daycare_id: string;
@@ -76,7 +72,7 @@ export const Route = createFileRoute("/api/license-docs/$daycareId")({
           const { requireUserId } = await import("@/lib/auth/verify.server");
           const userId = await requireUserId();
           const daycareId = params.daycareId;
-          const actor = await authorizeLicenseDoc(userId, daycareId, true);
+          const actor = await authorizeLicenseDoc(userId, daycareId);
           if (actor === "admin") {
             const { assertRecentReauth } = await import("@/lib/server/reauth.server");
             assertRecentReauth(userId);
