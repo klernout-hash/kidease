@@ -3,7 +3,7 @@ import { isHomeDaycare } from "../home-address-privacy.ts";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql, type Sql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { listAccessibleDaycareIds } from "@/lib/server/centre-access";
+import { centreAreaGrantSql, listAccessibleDaycareIds } from "@/lib/server/centre-access";
 import { appOrigin, createCentreEnvelope, docusignConfig, voidCentreEnvelope } from "@/lib/server/docusign";
 import { coparentLinkEnabled, parentAgreementEnabled } from "@/lib/features";
 import { nid } from "@/lib/utils";
@@ -113,15 +113,30 @@ function toChip(row: AgreementRow): ParentAgreementChip {
   };
 }
 
-async function centreUserIds(sql: Sql, daycareId: string) {
-  const owners = await sql<{ user_id: string }>`
-    select user_id from provider_daycares where daycare_id = ${daycareId}
-  `.catch(() => []);
-  const members = await sql<{ user_id: string }>`
-    select user_id from centre_members
-    where daycare_id = ${daycareId} and status = 'active' and role <> 'read_only'
-  `.catch(() => []);
-  return [...new Set([...owners, ...members].map((row) => row.user_id).filter(Boolean))];
+/**
+ * SQL condition: `user` may read the child name and fees of agreements at `daycare`.
+ * The owner may. A member needs both the children and the bills view grants.
+ * Put it in the statement that reads the agreement rows, so a grant removed
+ * after an earlier lookup is never used.
+ */
+function agreementReaderSql(daycare: string, user: string) {
+  return `(${centreAreaGrantSql({ daycare, user, area: "children", need: "view" })}
+    and ${centreAreaGrantSql({ daycare, user, area: "bills", need: "view" })})`;
+}
+
+/** SQL condition: `user` is the centre owner, as loadCentreRole and centreCanAccessPrivileged decide. */
+function centreOwnerSql(daycare: string, user: string) {
+  return `(
+    exists (
+      select 1 from provider_daycares owner_row
+      where owner_row.daycare_id = ${daycare} and owner_row.user_id = ${user}
+    )
+    or exists (
+      select 1 from centre_members owner_member
+      where owner_member.daycare_id = ${daycare} and owner_member.user_id = ${user}
+        and owner_member.status = 'active' and btrim(owner_member.role) = 'owner'
+    )
+  )`;
 }
 
 /** v2: linked co-parents sign too (parallel with parent 1, before the director). */
@@ -153,28 +168,33 @@ async function linkedCoparentIds(sql: Sql, childId: string) {
   return rows.map((row) => row.user_id).filter(Boolean);
 }
 
-async function viewerCanRead(sql: Sql, viewerId: string, row: { parent_user_id: string; daycare_id: string; child_id: string | null }) {
-  const [centreIds, coparents] = await Promise.all([
-    centreUserIds(sql, row.daycare_id),
-    row.child_id ? linkedCoparentIds(sql, row.child_id) : Promise.resolve([]),
-  ]);
+/** `centre_can_read` must come from agreementReaderSql in the same statement that read the row. */
+async function viewerCanRead(
+  sql: Sql,
+  viewerId: string,
+  row: { parent_user_id: string; child_id: string | null; centre_can_read: boolean | null },
+) {
+  if (row.centre_can_read === true) return true;
+  const coparents = row.child_id ? await linkedCoparentIds(sql, row.child_id) : [];
   return canViewParentAgreement({
     viewerId,
     parentUserId: row.parent_user_id,
-    centreUserIds: centreIds,
+    centreUserIds: [],
     coparentUserIds: coparents,
     coparentFlag: coparentLinkEnabled(),
   });
 }
 
-const AGREEMENT_SELECT = `
+function agreementSelect(extraColumn = "") {
+  return `
   select a.id, a.contract_id, a.daycare_id, d.name as daycare_name, a.booking_id, a.child_id,
          a.parent_user_id, a.child_name, a.status, a.start_date, a.terms, c.signed_pdf_key,
-         c.envelope_id
+         c.envelope_id${extraColumn ? `, ${extraColumn}` : ""}
     from parent_enrolment_agreements a
     join daycares d on d.id = a.daycare_id
     join daycare_contracts c on c.id = a.contract_id
 `;
+}
 
 export const loadCentreAgreementEditor = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
@@ -198,11 +218,12 @@ export const loadCentreAgreementEditor = createServerFn({ method: "GET" })
       [writable],
     ).catch(() => []);
     const agreements = await sql.query<AgreementRow>(
-      `${AGREEMENT_SELECT}
+      `${agreementSelect()}
         where a.daycare_id = any($1::text[])
+          and ${centreOwnerSql("a.daycare_id", "$2::text")}
         order by a.updated_at desc
         limit 40`,
-      [writable],
+      [writable, context.userId],
     ).catch(() => []);
     const termsByCentre = new Map(stored.map((row) => [row.daycare_id, asTerms(row.terms)]));
     return {
@@ -245,10 +266,11 @@ export const listCentreAgreementChips = createServerFn({ method: "GET" })
     const ids = await listAccessibleDaycareIds(sql, context.userId);
     if (!ids.length) return { enabled: true as const, rows: [] as ParentAgreementChip[] };
     const rows = await sql.query<AgreementRow>(
-      `${AGREEMENT_SELECT}
+      `${agreementSelect()}
         where a.daycare_id = any($1::text[])
+          and ${agreementReaderSql("a.daycare_id", "$2::text")}
         order by a.updated_at desc`,
-      [ids],
+      [ids, context.userId],
     ).catch(() => []);
     return { enabled: true as const, rows: rows.map(toChip) };
   });
@@ -261,9 +283,10 @@ export const listChildAgreements = createServerFn({ method: "GET" })
     const childId = String(data.childId || "").trim();
     if (!childId) return { enabled: true as const, rows: [] as ParentAgreementChip[] };
     const sql = await getSql();
-    const rows = await sql.query<AgreementRow>(
-      `${AGREEMENT_SELECT} where a.child_id = $1 order by a.updated_at desc`,
-      [childId],
+    const rows = await sql.query<AgreementRow & { centre_can_read: boolean | null }>(
+      `${agreementSelect(`${agreementReaderSql("a.daycare_id", "$2::text")} as centre_can_read`)}
+        where a.child_id = $1 order by a.updated_at desc`,
+      [childId, context.userId],
     ).catch(() => []);
     const visible: ParentAgreementChip[] = [];
     for (const row of rows) {
@@ -516,12 +539,13 @@ export const sendParentAgreement = createServerFn({ method: "POST" })
   });
 
 export async function parentAgreementReadable(sql: Sql, viewerId: string, contractId: string) {
-  const rows = await sql.query<{ parent_user_id: string; daycare_id: string; child_id: string | null }>(
-    `select parent_user_id, daycare_id, child_id
-       from parent_enrolment_agreements
-      where contract_id = $1
+  const rows = await sql.query<{ parent_user_id: string; child_id: string | null; centre_can_read: boolean | null }>(
+    `select a.parent_user_id, a.child_id,
+            ${agreementReaderSql("a.daycare_id", "$2::text")} as centre_can_read
+       from parent_enrolment_agreements a
+      where a.contract_id = $1
       limit 1`,
-    [contractId],
+    [contractId, viewerId],
   ).catch(() => []);
   const row = rows[0];
   if (!row) return false;

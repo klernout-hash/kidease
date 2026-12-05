@@ -780,6 +780,7 @@
   "shareShortlistLeave": "用返我自己嘅清單",
   "shareShortlistBad": "呢條邀請連結無效。",
   "shareShortlistMismatch": "呢個邀請係俾另一個電郵。請用嗰個電郵登入。",
+  "shareShortlistUnverified": "請先確認你嘅電郵。然後再打開呢個邀請。",
   "shareShortlistUsed": "呢個邀請已經用過。",
   "shareShortlistAccepted": "你可以睇同改呢份清單。",
   "shareShortlistSelf": "請填夥伴電郵，唔好填自己嘅。",

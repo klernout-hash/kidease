@@ -780,6 +780,7 @@
   "shareShortlistLeave": "Usar mi propia lista",
   "shareShortlistBad": "Este enlace de invitación no es válido.",
   "shareShortlistMismatch": "Esta invitación es para otro correo. Entra con ese correo.",
+  "shareShortlistUnverified": "Primero confirma tu correo. Luego abre esta invitación otra vez.",
   "shareShortlistUsed": "Esta invitación ya se usó.",
   "shareShortlistAccepted": "Puedes ver y editar esta lista.",
   "shareShortlistSelf": "Usa el correo de tu pareja, no el tuyo.",
