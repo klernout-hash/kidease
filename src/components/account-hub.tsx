@@ -204,7 +204,7 @@ export function AccountHub(props: AccountHubProps) {
             type="button"
             data-ke="account-sign-out"
             onClick={props.onSignOut}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-fg bg-surface px-5 text-[15px] font-bold text-fg touch-manipulation lg:w-full"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-[1.5px] border-fg bg-surface px-5 text-[15px] font-bold text-fg touch-manipulation lg:w-full"
           >
             {t("signOut")}
           </button>
