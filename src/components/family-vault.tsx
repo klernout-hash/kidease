@@ -125,7 +125,7 @@ export function FamilyVaultPanel({ signedIn, showHeading = true }: { signedIn: b
   }
 
   if (enabled === null) {
-    return <p className="mt-4 text-sm text-muted">{t("familyDocsLoading")}</p>;
+    return <p className="sr-only" role="status">{t("familyDocsLoading")}</p>;
   }
   if (!enabled) {
     return (
@@ -182,7 +182,7 @@ export function FamilyVaultPanel({ signedIn, showHeading = true }: { signedIn: b
               {t("familyDocsUpload")}
             </Button>
           </form>
-          {!loaded ? <p className="mt-4 text-sm text-muted">{t("familyDocsLoading")}</p> : null}
+          {!loaded ? <p className="sr-only" role="status">{t("familyDocsLoading")}</p> : null}
           {loaded && documents.length === 0 ? <p className="mt-4 text-sm text-muted">{t("familyDocsEmpty")}</p> : null}
           <ul className="mt-4 space-y-3">
             {documents.map((doc) => (
