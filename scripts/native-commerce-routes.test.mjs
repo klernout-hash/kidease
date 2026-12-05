@@ -38,7 +38,7 @@ test("native commerce is guarded in the page and the component", () => {
   assert.match(claim, /\(nativeShell \|\| !showPayCtas\) && entry\[1\] === "perkPayLive"/);
   assert.match(account, /nativeShell && search\.section === "subscription"/);
   assert.doesNotMatch(account, /search\.section === "alerts"/);
-  assert.match(account, /section === "alerts" && user/);
+  assert.match(account, /section === "alerts" \|\| \(isParentRole && section === "email-sms"\)\) && user/);
   assert.match(account, /nativeShell && item\.id === "subscription"/);
   const shortlist = src("src/components/parent-shortlist.tsx");
   const parentDesk = src("src/components/parent-desk.tsx");

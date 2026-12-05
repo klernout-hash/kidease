@@ -84,7 +84,9 @@ test("parent phone tabs are Search, Saved, Requests, Messages, Account", () => {
   assert.equal(visibleSecondaryDeskNav("parent").some((item) => item.id === "upgrade"), false);
   assert.equal(secondary.includes("delete"), true);
   const accountGroup = visibleDeskGroups("parent", visibleDeskNav("parent", { subscriptionsEnabled: true })).find((row) => row.group.id === "account");
-  assert.deepEqual(accountGroup?.items.map((item) => item.id), ["profile", "appearance", "upgrade", "delete"]);
+  assert.deepEqual(accountGroup?.items.map((item) => item.id), ["profile", "appearance", "upgrade"]);
+  const settingsGroup = visibleDeskGroups("parent", visibleDeskNav("parent", { subscriptionsEnabled: true })).find((row) => row.group.id === "settings");
+  assert.equal(settingsGroup?.items.at(-1)?.id, "delete");
   const hiddenAccount = visibleDeskGroups("parent", visibleDeskNav("parent")).find((row) => row.group.id === "account");
   assert.equal(hiddenAccount?.items.some((item) => item.id === "upgrade"), false);
   assert.equal(secondary.includes("search"), false);

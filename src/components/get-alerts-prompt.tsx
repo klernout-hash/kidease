@@ -34,6 +34,14 @@ function urlBase64ToUint8Array(value: string): Uint8Array {
  * Web only. The first view in a tab does not ask. A later view shows Get alerts.
  * The system permission sheet opens only when the browser can register and push is armed.
  */
+const SUCCESS_WAIT_STEP_MS = 400;
+const SUCCESS_WAIT_MAX_MS = 12_000;
+
+/** A Good Job toast or success sheet is on screen. */
+export function successShowing(doc: Pick<Document, "querySelector"> = document): boolean {
+  return Boolean(doc.querySelector("[data-success-variant], [data-ke='success-toast']"));
+}
+
 export function GetAlertsPrompt() {
   const nativeShell = useInNativeShell();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -51,7 +59,17 @@ export function GetAlertsPrompt() {
     if (typeof window === "undefined" || nativeShell || isNative() || isPending || onGovDesk) return;
     if (!user?.id) return;
     const loadedAt = Date.now();
+    let waitTimer = 0;
+    let waitedMs = 0;
     const maybeShow = () => {
+      // A save opens its own confirmation first. Wait for it to close so the two
+      // never stack (Dec 5 E2E: the save confirmation covered Get alerts on laptop).
+      if (successShowing() && waitedMs < SUCCESS_WAIT_MAX_MS) {
+        waitedMs += SUCCESS_WAIT_STEP_MS;
+        window.clearTimeout(waitTimer);
+        waitTimer = window.setTimeout(maybeShow, SUCCESS_WAIT_STEP_MS);
+        return;
+      }
       const allowed = alertPromptAllowed({
         consent: readAnalyticsConsent(),
         cookieBannerOpen: document.documentElement.dataset.cookieBanner === "open",
@@ -94,6 +112,7 @@ export function GetAlertsPrompt() {
     }
     return () => {
       window.clearTimeout(signupTimer);
+      window.clearTimeout(waitTimer);
       window.removeEventListener(MEANINGFUL_ACTION_EVENT, onAction);
     };
   }, [user?.id, isPending, nativeShell, onGovDesk]);
