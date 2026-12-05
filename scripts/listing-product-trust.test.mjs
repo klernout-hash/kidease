@@ -213,7 +213,8 @@ test("create listing form can attach a storefront before publish", () => {
   const family = src("src/lib/server/family.ts");
   assert.match(family, /storefront\?: string/);
   assert.match(family, /prepareListingUploadPhoto\(data\.storefront\)/);
-  assert.match(family, /applyStorefrontPhoto\(STOCK_CREATE_PHOTOS, storefront\)/);
+  // New centres no longer get the starter pair (Kyle, 5 Dec 2026): only the uploaded storefront.
+  assert.match(family, /applyStorefrontPhoto\("", storefront\)/);
   const claims = src("src/lib/server/claims.ts");
   assert.match(claims, /prepareListingUploadPhoto\(data\.storefront\)/);
   assert.match(claims, /applyStorefrontPhoto\(current\[0\]\?\.photos \?\? "", storefront\)/);

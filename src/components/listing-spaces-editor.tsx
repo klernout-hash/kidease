@@ -18,17 +18,24 @@ import {
 } from "@/lib/listing-spaces";
 import { DaycareFacilitiesPicker } from "@/components/daycare-facilities-picker";
 import { facilityById } from "@/lib/daycare-facilities";
-import { MAX_LISTING_PHOTOS } from "@/lib/listing-photo";
+import { MAX_LISTING_PHOTOS, kidEaseListingPhoto } from "@/lib/listing-photo";
 import { LISTING_PHOTO_ACCEPT, ListingPhotoPrepareError } from "@/lib/listing-photo-downgrade";
 import { uploadCentrePhoto } from "@/lib/centre-photo-upload";
 import { AI_FLAGS } from "@/lib/ai/flags";
 import { useAiFeatureFlag } from "@/lib/ai/use-ai-flag";
 import { useCopy } from "@/lib/use-copy";
+import type { CopyKey } from "@/lib/copy";
 import type { Daycare } from "@/lib/types";
 
-function copyFor(locale: string) {
+function copyFor(locale: string, t: (key: CopyKey) => string) {
   const fr = locale === "fr";
   return {
+    // Photos grid (Kyle, 5 Dec 2026): copy keys, so every language gets them.
+    photos: t("listingPhotosTitle"),
+    roomsOptional: t("optional"),
+    photoTotal: (n: number) => t("photoCount").replace("{n}", String(n)).replace("{max}", String(MAX_LISTING_PHOTOS)),
+    addUpTo: t("addUpToPhotos").replace("{max}", String(MAX_LISTING_PHOTOS)),
+    kidEasePhoto: t("deskKidEasePhoto"),
     rooms: fr ? "Pièces et espaces" : "Rooms and spaces",
     roomsLead: fr
       ? "Groupez les photos du centre. Supprimer une pièce ne supprime pas les photos."
@@ -78,7 +85,7 @@ function copyFor(locale: string) {
 
 export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; onChanged: () => void }) {
   const { locale, t } = useCopy();
-  const copy = copyFor(locale);
+  const copy = copyFor(locale, t);
   const photoCheckOn = useAiFeatureFlag(AI_FLAGS.photoCheck);
   const [progress, setProgress] = useState<number | null>(null);
   const [group, setGroup] = useState<SpaceGroup | null>(null);
@@ -227,7 +234,7 @@ export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; 
 
   const full = Boolean(group && group.photos.length >= MAX_LISTING_PHOTOS);
   const addButton = (
-    <AddPhotosButton inputId={fileId} label={copy.addPhotos} disabled={full || uploading || busy} uploading={uploading} progress={progress} />
+    <AddPhotosButton inputId={fileId} label={copy.addUpTo} disabled={full || uploading || busy} uploading={uploading} progress={progress} />
   );
 
   if (!group) {
@@ -256,6 +263,7 @@ export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; 
       ) : null}
       {view === "grid" ? (
         <SpacesGrid
+          daycareId={daycare.id}
           group={group}
           copy={copy}
           locale={locale}
@@ -380,6 +388,7 @@ export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; 
 }
 
 function SpacesGrid({
+  daycareId,
   group,
   copy,
   locale,
@@ -397,6 +406,7 @@ function SpacesGrid({
   full,
   onOpen,
 }: {
+  daycareId: string;
   group: SpaceGroup;
   copy: ReturnType<typeof copyFor>;
   locale: string;
@@ -416,18 +426,65 @@ function SpacesGrid({
 }) {
   const nameId = useId();
   return (
-    <section aria-label={copy.rooms}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold">{copy.rooms}</h2>
-        <div className="flex items-center gap-2">
+    <>
+    {/* Photos first: the centre's own photos as a grid, the 40-photo limit on the button and the count.
+        With none of its own yet, the listing's KidEase picture shows here, labelled. It is never saved. */}
+    <section aria-label={copy.photos} data-ke="space-photos">
+      {/* The page title above already reads "Photos", so this section starts with the actions. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-ke="space-photo-count">
+        {addButton}
+        <span className="text-sm tabular-nums text-muted" aria-label={copy.photoTotal(group.photos.length)}>
+          {group.photos.length} / {MAX_LISTING_PHOTOS}
+        </span>
+        {group.photos.length ? (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             data-ke="space-all-photos"
             onClick={onAll}
           >
             {copy.allPhotos}
           </button>
+        ) : null}
+      </div>
+      {full ? <p className="mt-1 text-sm text-muted">{copy.full}</p> : <p className="mt-1 text-sm text-muted">{copy.child}</p>}
+      {group.photos.length ? (
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" data-ke="space-photo-grid">
+          {group.photos.map((src, index) => (
+            <li key={src}>
+              <button
+                type="button"
+                data-ke="space-photo-tile"
+                data-photo-group={index === 0 ? "cover" : "inside"}
+                className="relative block w-full overflow-hidden rounded-xl text-start touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${copy.allPhotos}: ${index + 1} / ${group.photos.length}`}
+                onClick={onAll}
+              >
+                <BuildingPhoto src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" width={480} height={360} />
+                {index === 0 ? (
+                  <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-fg">{copy.cover}</span>
+                ) : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-3 max-w-md" data-ke="desk-kidease-photo">
+          <span className="relative block overflow-hidden rounded-2xl ring-1 ring-border">
+            <BuildingPhoto src={kidEaseListingPhoto(daycareId)} alt="" className="aspect-[4/3] w-full object-cover" width={640} height={480} />
+            <span className="absolute bottom-2 left-2 right-2 w-fit max-w-[calc(100%-1rem)] rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-medium text-white">
+              {copy.kidEasePhoto}
+            </span>
+          </span>
+        </div>
+      )}
+    </section>
+    <section aria-label={copy.rooms} className="mt-6 border-t border-border pt-5" data-ke="space-rooms">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xl font-semibold">
+          {copy.rooms} <span className="text-sm font-normal text-muted">· {copy.roomsOptional}</span>
+        </h3>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-full bg-surface shadow-card ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -440,13 +497,6 @@ function SpacesGrid({
         </div>
       </div>
       <p className="mt-1 text-sm text-muted">{copy.roomsLead}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1" data-ke="space-photo-count">
-        {addButton}
-        <span className="text-sm text-muted">
-          {copy.photoCount(group.photos.length)} / {MAX_LISTING_PHOTOS}
-        </span>
-      </div>
-      {full ? <p className="mt-1 text-sm text-muted">{copy.full}</p> : <p className="mt-1 text-sm text-muted">{copy.child}</p>}
       {creating ? (
         <div className="mt-4 space-y-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="space-create">
           <label className="block text-sm font-medium" htmlFor={nameId}>
@@ -527,6 +577,7 @@ function SpacesGrid({
         </p>
       ) : null}
     </section>
+    </>
   );
 }
 

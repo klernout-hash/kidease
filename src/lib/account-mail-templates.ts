@@ -59,7 +59,7 @@ export function verifyEmailMail(input: {
       locale: fr ? "fr" : "en",
       preheader: fr ? "Un clic pour confirmer votre courriel." : "One tap to verify your email.",
       heading: fr ? "Confirmez votre courriel" : "Verify your email",
-      greeting: greet,
+      recipientName: input.name,
       blocks: [...lines.map((text) => ({ kind: "p" as const, text })), { kind: "note", text: note }],
       cta: httpsOnly(input.url) ? cta : undefined,
       reason: fr
