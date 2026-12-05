@@ -125,7 +125,7 @@ test("the header code draws the plan: tab bar marks, shells and standalone pages
   assert.match(chrome, /website \? !signedIn : showForDaycares/);
   assert.deepEqual(
     [...chrome.split("export function StandaloneSiteHeader")[0].matchAll(/<(\w+)\b/g)].map((match) => match[1]),
-    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "HeaderAccount", "Link", "LogIn", "DeskMenuButton"],
+    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "NotificationBell", "HeaderAccount", "Link", "LogIn", "DeskMenuPill", "DeskMenuButton"],
     "all shared header elements must be covered by this contract",
   );
   // Public pages draw the same header row on the website.
