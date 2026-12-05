@@ -3431,8 +3431,8 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     margin: 16px -24px 0;
     padding: 4px 24px 6px;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-floating-category {
     gap: 8px;
     min-height: 44px;
     padding: 0 16px 0 10px;
@@ -3444,14 +3444,13 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-size: 15px !important;
     font-weight: 500;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-floating-category span {
     color: inherit;
     font-size: 15px !important;
     font-weight: 500;
     line-height: 1;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips :is(.ke-home-chip, .ke-floating-category):is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
     border-color: var(--color-surface-2);
     background: var(--color-surface-2);
     box-shadow: none;
@@ -3994,8 +3993,8 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     margin-top: 18px;
     padding: 4px 4px 6px;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip,
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-home-chip,
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-floating-category {
     gap: 8px;
     min-height: 44px;
     padding: 0 16px 0 10px;
@@ -4007,14 +4006,13 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
     font-size: 15px !important;
     font-weight: 500;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category span {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips .ke-floating-category span {
     color: inherit;
     font-size: 15px !important;
     font-weight: 500;
     line-height: 1;
   }
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-home-chip[aria-current="page"],
-  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-chips .ke-floating-category[aria-current="page"] {
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]) .ke-home-chips :is(.ke-home-chip, .ke-floating-category):is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
     border-color: var(--color-surface-2);
     background: var(--color-surface-2);
     box-shadow: none;
@@ -5542,6 +5540,10 @@ html[data-desk="1"] [data-ke="search-page"] .ke-search-chip-row {
   align-items: center;
   gap: 12px;
   margin-top: 12px;
+}
+[data-ke="search-page"] .ke-home-chips :is(.ke-home-chip, .ke-floating-category):focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
 }
 /* The type chips inside the results list repeat the row above. */
 html[data-desk="1"] [data-ke="search-page"] [data-ke="search-result-list"] [data-ke="daycare-type-menu"] {
@@ -9950,6 +9952,10 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
       min-width: 0;
       --ke-home-laptop-max: min(100cqw, 70rem);
       container-type: inline-size;
+    }
+
+    & [data-ke="home-laptop-categories"] a {
+      justify-content: flex-start;
     }
 
     & [data-ke="home-laptop-categories"] .ke-category-art {
