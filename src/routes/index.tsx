@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { uniqueCentres } from "@/lib/same-centre";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
@@ -11,6 +12,7 @@ import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { CareCategoryIcon } from "@/components/care-category-icon";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
+import { HomeLaptopCategories } from "@/components/home-laptop-categories";
 import { HomeDiscovery } from "@/components/home-discovery";
 import { RecentlyViewedRow } from "@/components/recently-viewed-row";
 import { Button } from "@/components/ui/button";
@@ -294,7 +296,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   const strip = homeLiveStrip(liveCount, publicFeatured.length);
   const featuredAgreement = featuredHomeAgreement(publicFeatured.length);
   const shown = useMemo(
-    () => uniqueById(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
+    () => uniqueCentres(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
     [publicFeatured, liveOnly],
   );
   const recentPublic = useMemo(
@@ -308,8 +310,19 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   }, []);
   const basedOnCity = basedOnSearchCity(lastSearch, spotsOrigin.label);
 
+  const locationRole = chrome.pending ? "other" : chrome.role === "guest" ? "guest" : chrome.role === "parent" ? "parent" : "other";
+  const laptopClaim = (
+    <a href={localePath("/claim", locale)} data-ke="home-laptop-claim"
+      className="ke-home-laptop-only mt-5 flex min-h-11 touch-manipulation items-center justify-center rounded-xl bg-surface-2 px-4 text-center text-sm font-semibold text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
+      {t("homePromoClaim")}
+    </a>
+  );
   const featuredSearch = (
     <>
+      <div className="ke-home-laptop-only mb-4 text-center">
+        <h1 className="text-[clamp(2rem,3vw,2.75rem)] font-extrabold leading-tight tracking-tight">{t("homeLaptopTitle")}</h1>
+        <p className="mt-1.5 text-sm text-muted">{t("homeLaptopSubline")}</p>
+      </div>
       <MobileSearchHome
         origin={originSource ? origin : boot.origin}
         radiusKm={radiusKm}
@@ -319,6 +332,21 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
         }}
       />
+      <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+        <span>{t("homeLaptopShowing").replace("{city}", spotsCity || t("nearMe"))}</span>
+        <span aria-hidden="true">·</span>
+        <LocationPrompt
+          inline
+          bootSource={boot.origin.source}
+          bootLabel={boot.origin.label}
+          role={locationRole}
+          accountPending={parentAccount && !accountPlaceChecked}
+        />
+        <span aria-hidden="true">·</span>
+        <ChangePlaceLink inline />
+        <span aria-hidden="true">·</span>
+        <SmartMatchEntry homeLink />
+      </div>
       {/* One bubble under the search bar: "Find my match with AI" beside "Continue where
           you left off" (Kyle, 2 Dec 2026). It saves a row, so listings start higher. */}
       <div
@@ -357,7 +385,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <LocationPrompt
         bootSource={boot.origin.source}
         bootLabel={boot.origin.label}
-        role={chrome.pending ? "other" : chrome.role === "guest" ? "guest" : chrome.role === "parent" ? "parent" : "other"}
+        role={locationRole}
         accountPending={parentAccount && !accountPlaceChecked}
       />
       {/* Phones and tablets (approved mock-up, 3 Dec 2026): the "Continue your search" card. */}
@@ -428,6 +456,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           {featuredSearch}
         </div>
       </section>
+      <HomeLaptopCategories city={spotsOrigin.label} />
       <div className="ke-home-web ke-web-only w-full [[data-channel=app]_&]:hidden">
         {/* Clean look: centres this family opened sit right under the search. */}
         <div className="ke-clean-only ke-gutter mx-auto w-full pt-4">
@@ -463,6 +492,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
               shown={liveClaimed ? claimedLive : shown}
               publicFeatured={publicFeatured}
               placeLabel={spotsOrigin.label}
+              laptopClaim={laptopClaim}
               priorityFirst
               liveOnly={liveOnly}
               hasPublic={publicFeatured.length > 0}
@@ -472,7 +502,10 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
               city={spotsOrigin.label}
             />
           </div>
-          ) : null}
+          ) : laptopClaim}
+          <div className="ke-home-laptop-only" data-ke="home-laptop-recent">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
           <div className="ke-classic-only">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>

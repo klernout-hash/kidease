@@ -233,9 +233,9 @@ async function armField(page, base, path, selector, value) {
     return performance.timeOrigin;
   });
   if (selector.includes("msv2-where-input")) {
-    const entry = page.locator("[data-search-entry]");
+    const entry = page.locator("[data-search-entry]:visible");
     await page.waitForFunction(() => {
-      const pill = document.querySelector("[data-search-entry]");
+      const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
       return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
     });
     await entry.click();
@@ -390,27 +390,23 @@ async function windowsInputs(browser, base, problems) {
     const status = await openRoute(page, base, "/");
     if (status >= 500) problems.push(`win-mouse status ${status}`);
     else {
-      const hover = await page.evaluate(async () => {
+      await page.locator('header [data-menu="account-pill"]:visible').waitFor();
+      const hover = await page.evaluate(() => {
         window.dispatchEvent(new Event("resize"));
         const root = document.documentElement;
         const notes = [];
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) notes.push("pointer");
         if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel}`);
-        const signIn = document.querySelector("[data-ke='header-login']");
-        if (signIn && "focus" in signIn) signIn.focus({ focusVisible: true });
+        const pill = document.querySelector("header [data-menu='account-pill']");
+        pill?.focus({ focusVisible: true });
         const active = document.activeElement;
         const shadow = active ? getComputedStyle(active).boxShadow : "";
         const outline = active ? getComputedStyle(active).outlineStyle : "";
-        if (active?.getAttribute("data-ke") !== "header-login") notes.push("focus-target");
+        if (active !== pill) notes.push("focus-target");
         if ((!shadow || shadow === "none") && (!outline || outline === "none")) notes.push("focus-ring");
         return notes;
       });
-      // "For daycares" shows in one place per width. On a desk that is the tab bar;
-      // a marketing page keeps the header link. Check whichever one is on screen.
-      const headerLink = page.locator("[data-ke='list-your-daycare']");
-      const link = (await headerLink.isVisible().catch(() => false))
-        ? headerLink
-        : page.locator("[data-ke='app-tab-bar'] [data-nav='for-daycares']");
+      const link = page.locator("header [data-ke='list-your-daycare']:visible");
       if (await link.isVisible().catch(() => false)) {
         const hoverStyle = (el) => {
           const style = getComputedStyle(el);

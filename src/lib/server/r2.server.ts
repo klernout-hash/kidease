@@ -267,6 +267,13 @@ async function deleteObject(config: R2Config, key: string): Promise<void> {
   }
 }
 
+/** Remove one stored centre photo. Refuses every key outside `photos/centres/`. */
+export async function deleteListingPhotoObject(keyInput: string): Promise<void> {
+  const key = sanitizeObjectKey(keyInput);
+  if (!key.startsWith("photos/centres/")) throw new Error("Object not found.");
+  await deleteObject(requireConfig(), key);
+}
+
 export async function deleteFamilyDocObject(keyInput: string): Promise<void> {
   const key = sanitizeObjectKey(keyInput);
   if (!key.startsWith("family-docs/")) throw new Error("File not found");

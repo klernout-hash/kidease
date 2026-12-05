@@ -27,13 +27,13 @@ const chrome = option("chrome");
 const browser = await chromium.launch({ headless: true, ...(chrome ? { executablePath: chrome } : {}) });
 try {
   for (const locale of ["en", "fr"]) {
-    const home = locale === "fr" ? "/fr" : "/";
+    const home = locale === "fr" ? "/fr/about" : "/about";
     const destination = locale === "fr" ? "/fr/menu" : "/menu";
     for (const mode of ["native-no-js", "hydrated-drawer"]) {
       for (const activation of ["click", "Enter"]) {
         const row = { locale, mode, activation, passed: false };
         report.cases.push(row);
-        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== "native-no-js" });
+        const context = await browser.newContext({ viewport: { width: 1023, height: 800 }, javaScriptEnabled: mode !== "native-no-js" });
         await context.route("**/*", (route) => {
           const url = new URL(route.request().url());
           return url.origin !== base.origin || url.pathname === "/api/health" ? route.abort() : route.continue();

@@ -1,4 +1,4 @@
-import { memo, Suspense, useMemo, useState } from "react";
+import { Fragment, memo, Suspense, useMemo, useState, type ReactNode } from "react";
 import { DaycareCard } from "@/components/daycare-card";
 import { ListingRail } from "@/components/listing-rail";
 import { ChipButton } from "@/components/chip";
@@ -139,10 +139,13 @@ function StackResults(props: Omit<StackCardsProps, "start" | "end">) {
   );
 }
 
+type AfterFacilityRail = { type: BrowseDaycareType; content: ReactNode };
+
 /** Canada daycare-type rows. Same six-type menu on Explore and Search. */
 export function DaycareTypeRails({
   items,
   rows,
+  afterRail,
   eagerThumbs = false,
   visual = false,
   labelFar = false,
@@ -159,6 +162,7 @@ export function DaycareTypeRails({
 }: {
   items?: Card[];
   rows?: Partial<Record<BrowseDaycareType, Card[]>>;
+  afterRail?: AfterFacilityRail;
   eagerThumbs?: boolean;
   visual?: boolean;
   /** Name search labels far centres with province and kilometres. */
@@ -225,38 +229,40 @@ export function DaycareTypeRails({
           const row = resolved[kind] ?? [];
           const forced = active === kind;
           return (
-            <ListingRail
-              key={kind}
-              title={title}
-              items={row}
-              railId={kind}
-              expandable
-              pageSize={BROWSE_RAIL_PAGE}
-              seeAllHref={
-                seeAll
-                  ? localePath(
-                      `${
-                        kind === "before_after" ? "/search?cat=before-after" : `/search?fac=${kind}`
-                      }${city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : ""}`,
-                      locale,
-                    )
-                  : undefined
-              }
-              eagerThumbs={Boolean(eagerThumbs) && kind === kinds[0]}
-              visual={visual}
-              labelFar={labelFar}
-              ratingFloor={ratingFloor}
-              showFees={showFees}
-              persist={forced}
-              empty={
-                forced && !row.length
-                  ? {
-                      title,
-                      body: t("noFacilityTypeResultsLead").replace("{type}", title.toLowerCase()),
-                    }
-                  : undefined
-              }
-            />
+            <Fragment key={kind}>
+              <ListingRail
+                title={title}
+                items={row}
+                railId={kind}
+                expandable
+                pageSize={BROWSE_RAIL_PAGE}
+                seeAllHref={
+                  seeAll
+                    ? localePath(
+                        `${
+                          kind === "before_after" ? "/search?cat=before-after" : `/search?fac=${kind}`
+                        }${city?.trim() ? `&q=${encodeURIComponent(city.trim())}` : ""}`,
+                        locale,
+                      )
+                    : undefined
+                }
+                eagerThumbs={Boolean(eagerThumbs) && kind === kinds[0]}
+                visual={visual}
+                labelFar={labelFar}
+                ratingFloor={ratingFloor}
+                showFees={showFees}
+                persist={forced}
+                empty={
+                  forced && !row.length
+                    ? {
+                        title,
+                        body: t("noFacilityTypeResultsLead").replace("{type}", title.toLowerCase()),
+                      }
+                    : undefined
+                }
+              />
+              {kind === afterRail?.type ? afterRail.content : null}
+            </Fragment>
           );
         })}
       </div>
@@ -268,6 +274,7 @@ export function DaycareTypeRails({
 export function FacilityTypeRails(props: {
   items?: Card[];
   rows?: Partial<Record<BrowseDaycareType, Card[]>>;
+  afterRail?: AfterFacilityRail;
   eagerThumbs?: boolean;
   visual?: boolean;
   skipLiveLooking?: boolean;

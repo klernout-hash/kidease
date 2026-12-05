@@ -1,0 +1,115 @@
+{
+  "$comment": "BEFORE (main) / AFTER for KidEase Badges stage 1: the Badges desk tab (was Top Rated), the public /badges page and /fr/badges, and the footer link.",
+  "name": "badges",
+  "themes": [
+    "light"
+  ],
+  "screens": [
+    {
+      "role": "daycare",
+      "id": "desk-badges",
+      "path": "/provider?desk=top-rated",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3500
+        }
+      ]
+    },
+    {
+      "role": "daycare",
+      "id": "desk-badges-fr",
+      "path": "/provider?desk=top-rated",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3500
+        }
+      ],
+      "lang": "fr"
+    },
+    {
+      "role": "daycare",
+      "id": "desk-menu",
+      "path": "/menu",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "badges-page",
+      "path": "/badges",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "badges-page-fr",
+      "path": "/fr/badges",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ],
+      "lang": "fr"
+    },
+    {
+      "role": "guest",
+      "id": "footer",
+      "path": "/about",
+      "widths": [
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": "end"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "guest",
+      "id": "listing",
+      "path": "/daycare/e2e-qa-centre",
+      "widths": [
+        390,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 3000
+        }
+      ],
+      "viewportOnly": true
+    }
+  ]
+}

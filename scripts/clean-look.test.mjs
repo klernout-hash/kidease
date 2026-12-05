@@ -92,10 +92,11 @@ test("the tidy home keeps every part reachable", () => {
   assert.match(src("src/components/mobile-search-sheet.tsx"), /onNearby: \(\) => \{[\s\S]*?chooseNearMe\(\)/);
 });
 
-test("recently viewed shares photo cards while moving up only in the clean look", () => {
+test("recently viewed shares photo cards while moving up in the clean look outside Draft D", () => {
   const home = src("src/routes/index.tsx");
-  assert.equal(home.match(/<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 4);
+  assert.equal(home.match(/<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 5);
   assert.equal(home.match(/className="ke-classic-only[^"]*">\s*<RecentlyViewedRow items=\{recentPublic\} cards \/>/g)?.length, 2);
+  assert.match(home, /data-ke="home-laptop-recent">\s*<RecentlyViewedRow items=\{recentPublic\} cards \/>/);
   const row = src("src/components/recently-viewed-row.tsx");
   // The photo row uses the same card and row as every other home row, so the type matches.
   assert.match(row, /<ListingRail title=\{t\("recentlyViewed"\)\} items=\{rows\} eagerThumbs=\{false\} visual showFees=\{false\} \/>/);

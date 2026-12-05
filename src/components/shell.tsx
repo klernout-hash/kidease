@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -16,7 +16,13 @@ import { restoreMyAccount } from "@/lib/server/family";
 import { StaffInviteBanner } from "@/components/staff-invite-banner";
 import { MenuLeafBack } from "@/components/menu-leaf-back";
 import { isMenuLeafPath } from "@/lib/menu-leaf";
-import { NavDrawer } from "@/components/nav-drawer";
+import { lazyNamed } from "@/lib/lazy-retry";
+
+// Perf (start-up script work): the drawer renders nothing until it opens, so its code
+// (every menu of every desk) loads after the page is up instead of with it. It is
+// fetched when the browser is idle, or at the first tap on the menu button.
+const loadNavDrawer = () => import("@/components/nav-drawer");
+const NavDrawer = lazyNamed(loadNavDrawer, "NavDrawer");
 import { applyDocumentLocale } from "@/lib/languages";
 import { localePath, stripLocalePrefix } from "@/lib/locale-path";
 import { governmentHomePath, signOutTarget } from "@/lib/sign-out-target";
@@ -35,9 +41,10 @@ import { useFoldScrollAnchor } from "@/lib/use-fold-scroll-anchor";
 import { FacebookEmailPrompt } from "@/components/facebook-email-prompt";
 import { FacebookRoleBoot } from "@/components/facebook-role-boot";
 import { DeskHeaderChrome } from "@/components/desk-header";
-import { DeskWorkHeader, workDeskRole } from "@/components/desk-work-header";
+import { DeskWorkHeader, useDeskToolsBelowHeader, workDeskRole } from "@/components/desk-work-header";
 import { LanguageSelect } from "@/components/language-select";
 import { isDeskShellPath } from "@/lib/desk-shell-path";
+import { useWebsiteLayout } from "@/lib/use-website-layout";
 import { cn } from "@/lib/utils";
 
 const SHELL_FRAME =
@@ -53,6 +60,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   const { user } = useCurrentUserState();
   const locallyOut = useLocallySignedOut();
   const { session, sticky } = useSessionDesks();
+  const deskToolsBelowHeader = useDeskToolsBelowHeader();
+  const website = useWebsiteLayout();
   const chrome = useRoleChrome();
   const viewingGuest = chrome.guestView === true;
   const hideAdmin = useNativeHidesAdmin();
@@ -62,6 +71,15 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   const headerSignedIn = (Boolean(headerUser) || chrome.signedIn) && !locallyOut && !viewingGuest;
   const headerKnown = !chrome.pending || Boolean(headerUser);
   const [open, setOpen] = useState(false);
+  // The drawer's code loads on intent (hover, focus, touch on the menu
+  // button) and mounts on first open, so nothing extra runs while a page is
+  // loading or during its first tap.
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  // Keep the drawer mounted after its first open so closing can animate.
+  if (open && !drawerWanted) setDrawerWanted(true);
+  const prefetchDrawer = useCallback(() => {
+    void loadNavDrawer().catch(() => undefined);
+  }, []);
   const frameRef = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -128,14 +146,16 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          <DeskWorkHeader />
           <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
             <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={false} signedIn={headerSignedIn} />
           </div>
+          {deskToolsBelowHeader ? null : <DeskWorkHeader />}
         </header>
+        {deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
         <div className={cn("ke-page ke-desk-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
           {children}
         </div>
+        {website ? <AppTabBar /> : null}
       </div>
     );
   }
@@ -145,12 +165,14 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
-          {/* Same top row as every other desk page: switcher, search and bell on work desks. */}
-          <DeskWorkHeader />
+          {/* Same top row as every other desk page: switcher, search and bell on work desks.
+              The logo row comes first, so on the website it is the header's top line. */}
           <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
             <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={!headerSignedIn} signedIn={headerSignedIn} />
           </div>
+          {deskToolsBelowHeader ? null : <DeskWorkHeader />}
         </header>
+        {deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("ke-desk-page min-w-0", pageClassName)} data-ke="page">
             {children}
@@ -168,13 +190,20 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <header className={HEADER_BAR}>
         {deskShell === "desk" ? (
           <>
-            <DeskWorkHeader />
             <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
               <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
             </div>
+            {deskToolsBelowHeader ? null : <DeskWorkHeader />}
           </>
         ) : (
-        <div className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
+        <>
+        {/* The website (a laptop with a mouse) draws the same header here as on every other
+            page (styles.css ke-one-header). Phones and tablets keep the row below. */}
+        <div data-ke="website-header-row" className="hidden">
+          <DeskHeaderChrome homeTo={homeTo} locale={locale} showForDaycares={headerKnown && !headerSignedIn} signedIn={headerSignedIn} />
+        </div>
+        {website && !deskToolsBelowHeader ? <DeskWorkHeader /> : null}
+        <div data-ke="site-header-row" className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>
             {menuLeaf ? <MenuLeafBack /> : null}
             <Link to={homeTo} className="relative z-20 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
@@ -218,6 +247,9 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
                 aria-label={t("menu")}
                 aria-expanded={open}
                 aria-controls="ke-nav-drawer"
+                onPointerEnter={prefetchDrawer}
+                onFocus={prefetchDrawer}
+                onTouchStart={prefetchDrawer}
                 onClick={(e) => {
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   // Marketing pages open the drawer. A desk follows the link into /menu.
@@ -237,6 +269,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
             </div>
           </div>
         </div>
+        </>
         )}
       </header>
       {viewingGuest && chrome.guestViewKind === "daycare" ? (
@@ -280,6 +313,8 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
       <StaffInviteBanner />
       <FacebookRoleBoot />
       <FacebookEmailPrompt />
+      {drawerWanted || open ? (
+      <Suspense fallback={null}>
       <NavDrawer
         open={open}
         onClose={close}
@@ -298,6 +333,9 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         headerExtra={null}
         navExtra={null}
       />
+      </Suspense>
+      ) : null}
+      {deskShell === "desk" && deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
       <div data-ke="shell-content" className={cn("flex min-h-0 min-w-0 flex-col", !compact && "flex-1", !hideTabs && !compact && APP_TAB_PAD)}>
         <ApplyPendingShortlist />
         <ApplyReferral />

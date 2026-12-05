@@ -152,7 +152,10 @@ async function unlockedDaycareIds(sql: Sql, ids: string[]): Promise<string[]> {
 
 export async function sealPublicHomes<T>(value: T): Promise<T> {
   const viewer = await loadHomeViewer();
-  return sealHomeRecords(value, viewer);
+  const sealed = sealHomeRecords(value, viewer);
+  // Earned badges ride the same public path as every listing payload.
+  const { stampBadgeTiers } = await import("@/lib/server/badges.server");
+  return stampBadgeTiers(sealed);
 }
 
 

@@ -21,15 +21,17 @@ export const listCentrePipeline = createServerFn({ method: "GET" })
     );
     if (!owned.length) return [];
 
-    const conversations = await sql<{
-      id: string;
-      daycare_id: string;
-      daycare_name: string;
-      slug: string;
-      parent_user_id: string;
-      parent_name: string | null;
-      last_at: string;
-    }>`
+    // Three independent reads: run them side by side (they ran one after another).
+    const [conversations, tours, bookings] = await Promise.all([
+      sql<{
+        id: string;
+        daycare_id: string;
+        daycare_name: string;
+        slug: string;
+        parent_user_id: string;
+        parent_name: string | null;
+        last_at: string;
+      }>`
       select c.id, c.daycare_id, d.name as daycare_name, d.slug,
              c.user_id as parent_user_id, u.name as parent_name, c.last_at
       from conversations c
@@ -45,21 +47,20 @@ export const listCentrePipeline = createServerFn({ method: "GET" })
         )
       order by c.last_at desc
       limit 80
-    `.catch(() => []);
-
-    const tours = await sql<{
-      id: string;
-      conversation_id: string;
-      daycare_id: string;
-      daycare_name: string;
-      slug: string;
-      parent_user_id: string;
-      parent_name: string | null;
-      child_name: string | null;
-      status: "pending" | "accepted" | "declined";
-      created_at: string;
-      hold_expires_at: string | null;
-    }>`
+    `.catch(() => []),
+      sql<{
+        id: string;
+        conversation_id: string;
+        daycare_id: string;
+        daycare_name: string;
+        slug: string;
+        parent_user_id: string;
+        parent_name: string | null;
+        child_name: string | null;
+        status: "pending" | "accepted" | "declined";
+        created_at: string;
+        hold_expires_at: string | null;
+      }>`
       select t.id, t.conversation_id, t.daycare_id, d.name as daycare_name, d.slug,
              t.user_id as parent_user_id, u.name as parent_name, t.child_name,
              t.status, t.created_at, t.hold_expires_at
@@ -76,20 +77,19 @@ export const listCentrePipeline = createServerFn({ method: "GET" })
         )
       order by t.created_at desc
       limit 80
-    `.catch(() => []);
-
-    const bookings = await sql<{
-      id: string;
-      conversation_id: string | null;
-      daycare_id: string;
-      daycare_name: string;
-      slug: string;
-      parent_user_id: string;
-      parent_name: string | null;
-      child_name: string | null;
-      status: string;
-      created_at: string;
-    }>`
+    `.catch(() => []),
+      sql<{
+        id: string;
+        conversation_id: string | null;
+        daycare_id: string;
+        daycare_name: string;
+        slug: string;
+        parent_user_id: string;
+        parent_name: string | null;
+        child_name: string | null;
+        status: string;
+        created_at: string;
+      }>`
       select b.id, b.conversation_id, b.daycare_id, d.name as daycare_name, d.slug,
              b.user_id as parent_user_id, b.parent_name, ch.name as child_name, b.status, b.created_at
       from bookings b
@@ -105,7 +105,8 @@ export const listCentrePipeline = createServerFn({ method: "GET" })
         )
       order by b.created_at desc
       limit 80
-    `.catch(() => []);
+    `.catch(() => []),
+    ]);
 
     const now = Date.now();
     const rows: PipelineInput[] = [

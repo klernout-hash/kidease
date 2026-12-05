@@ -80,6 +80,6 @@ test("catalogue hydrate keeps storefront honesty when no interiors exist", () =>
     "/photos/wpg/1052-logo.png",
   ]);
   assert.equal(classifyListingPhotos(["/photos/community.jpg", "/photos/playroom.jpg"]).interiors.length, 0);
-  assert.equal(MAX_LISTING_PHOTOS, 10);
+  assert.equal(MAX_LISTING_PHOTOS, 40);
   assert.equal(MAX_INTERIOR_PHOTOS, MAX_LISTING_PHOTOS - 1);
 });

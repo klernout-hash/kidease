@@ -13,6 +13,7 @@ const PRECACHE = [
   "/favicon.svg",
   "/icon-512.png",
   "/fonts/plus-jakarta-sans-latin.woff2",
+  "/fonts/plus-jakarta-sans-latin-ext.woff2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -225,6 +226,10 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request)),
+      // A network failure with nothing cached used to resolve undefined, which
+      // the browser reports as a failed request (the latin-ext font was never
+      // precached). Use the cached copy, else ask the network once more so the
+      // page gets a real response or the real network error.
+      .catch(() => caches.match(request).then((cached) => cached || fetch(request))),
   );
 });
