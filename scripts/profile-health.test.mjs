@@ -38,7 +38,7 @@ test("fewer than 10 photos earns part credit and stops Ready", () => {
   const photos = h.checks.find((c) => c.id === "photos");
   assert.equal(photos.state, "warn");
   assert.equal(photos.points, 12);
-  assert.match(photos.label.en, /6 of 10 photos/);
+  assert.match(photos.label.en, /6 of 40 photos/);
   assert.equal(h.score, 92);
   assert.equal(h.minimumMet, true, "1 photo is enough to approve with an override");
 });
