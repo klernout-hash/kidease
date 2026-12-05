@@ -12,14 +12,18 @@ import { useCopy } from "@/lib/use-copy";
 
 const SmartMatchChat = lazyNamed(() => import("@/components/smart-match-chat"), "SmartMatchChat");
 
-export function SmartMatchEntry({ inline = false, quiet = false, card = false, promo = false }: { inline?: boolean; quiet?: boolean; card?: boolean; promo?: boolean }) {
+export function SmartMatchEntry({ inline = false, quiet = false, card = false, promo = false, homeLink = false }: { inline?: boolean; quiet?: boolean; card?: boolean; promo?: boolean; homeLink?: boolean }) {
   const { user } = useCurrentUserState();
   const { t } = useCopy();
   const on = useAiFeatureFlag(AI_FLAGS.smartMatch);
   const [open, setOpen] = useState(false);
 
   // Phone and tablet home (approved mock-up, 3 Dec 2026): a wide promo card that opens the same dialog.
-  const button = promo ? (
+  const button = homeLink ? (
+    <button type="button" className="ke-home-place-link text-primary" data-ke="smart-match-open" data-flag={on ? "on" : "off"}>
+      <span aria-hidden="true">✦ </span>{t("homeLaptopMatch")}
+    </button>
+  ) : promo ? (
     <button type="button" className="ke-home-promo" data-ke="smart-match-promo" data-flag={on ? "on" : "off"}>
       <span className="ke-home-promo-text">
         <span className="ke-home-promo-title">{t("smartMatchCta")}</span>
@@ -65,7 +69,7 @@ export function SmartMatchEntry({ inline = false, quiet = false, card = false, p
         <div data-ke="smart-match-card" className="mx-auto mt-3 flex w-full justify-center">
           {trigger}
         </div>
-      ) : inline || promo ? trigger : <div className="mt-3 flex justify-center">{trigger}</div>}
+      ) : inline || promo || homeLink ? trigger : <div className="mt-3 flex justify-center">{trigger}</div>}
       {open ? <SmartMatchDialog onClose={() => setOpen(false)} signedIn={Boolean(user)} visitorId={user?.id} /> : null}
     </Dialog.Root>
   );

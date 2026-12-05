@@ -23,7 +23,8 @@ function officialLicenceNumber(raw, id) {
 test("home has one visible heading and cards name their photo links", () => {
   const home = src("src/routes/index.tsx");
   const headings = home.match(/<h1\b[^>]*>/g) || [];
-  assert.equal(headings.length, 1);
+  assert.equal(headings.length, 2);
+  assert.match(home, /className="ke-home-laptop-only[^"]*"[^>]*>\s*<h1[^>]*>\{t\("homeLaptopTitle"\)\}/);
   assert.doesNotMatch(headings[0], /sr-only/);
   assert.doesNotMatch(headings[0], /\bhidden\b/);
   assert.match(home, /<main\b/);

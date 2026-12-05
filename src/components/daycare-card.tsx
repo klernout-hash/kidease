@@ -23,6 +23,7 @@ import { cardPlaceLine } from "@/lib/home-phone";
 import { originIsParentLocation } from "@/lib/presence";
 import { honestCardDistance } from "@/lib/plausible-distance";
 import { listingAgeChips, parentAgeLabel } from "@/lib/parent-listing";
+import { listingAgeRangeText } from "@/lib/listing-ages";
 import { standardAgeLabelsForListing } from "@/lib/standard-age-groups";
 import { classifyFacilityType, facilityTypeSeoKind } from "@/lib/facility-type";
 import { publicLicenseBadge } from "@/lib/license-verify";
@@ -395,6 +396,7 @@ export const DaycareCard = memo(function DaycareCard({
   if (presentation === "visual") {
     const areaPlace = cardArea(item);
     const cardVerified = showLicenceVerifiedBadge(item);
+    const laptopAges = listingAgeRangeText(item, "short", loc);
     const cardFeeProgram = subsidy ? (locale === "fr" ? subsidy.subsidy_label_fr : subsidy.subsidy_label) : "";
     const areaLine = [areaPlace, away].filter(Boolean).join(" · ");
     // Phone and tablet home (approved mock-up, 3 Dec 2026). Two grey lines under the name:
@@ -473,6 +475,9 @@ export const DaycareCard = memo(function DaycareCard({
               areaLine || "\u00a0"
             )}
           </p>
+          <span className="ke-home-laptop-only">
+            {[awayShort, item.city].filter(Boolean).join(" · ")}
+          </span>
           <span data-ke="card-phone-lines" className="hidden">
             <span data-ke="card-phone-place">
               {wide ? [phonePlace, awayShort].filter(Boolean).join(" · ") : phonePlace || "\u00a0"}
@@ -491,9 +496,11 @@ export const DaycareCard = memo(function DaycareCard({
               {wide && !phoneFact && !cardVerified ? "\u00a0" : null}
             </span>
           </span>
-          {/* Coloured badges, each shown only when the centre has earned it (approved draft):
-              Verified (navy) when KidEase approved the licence document, and the cited fee
-              program (green), for example CA$10 / Day. */}
+          {laptopAges ? (
+            <span className="ke-home-laptop-only" data-ke="home-laptop-fee-ages">
+              {laptopAges}
+            </span>
+          ) : null}
           {cardVerified || cardFeeProgram ? (
             <p className="mt-0.5 flex min-h-5 flex-wrap gap-x-2 text-[13px] font-bold leading-5" data-ke="card-badges">
               {cardVerified ? <span className="text-primary" data-ke="card-badge-verified">{t("badgeVerified")}</span> : null}

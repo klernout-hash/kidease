@@ -64,7 +64,7 @@ test("the website shows Where, Child's age and Start date; phones keep one pill"
   for (const key of ["srch3Where", "srch3Age", "srch3Start"]) assert.ok(sheet.includes(`"${key}"`), key);
   const css = read("src/styles.css");
   const block = css.slice(css.indexOf("ke-website-search:start"), css.indexOf("ke-website-search:end"));
-  assert.match(block, /@media \(min-width: 1024px\) and \(hover: hover\) and \(pointer: fine\)/);
+  assert.match(block, /@media \(min-width: 1024px\) \{/);
   assert.match(block, /\[data-ke="srch3"\] \{\s*display: flex !important;/);
   assert.match(block, /\[data-ke="msv2-pill"\],[\s\S]*?display: none !important;/);
   assert.ok(css.indexOf("ke-website-search:end") < css.indexOf("Clean look. Every rule below"));

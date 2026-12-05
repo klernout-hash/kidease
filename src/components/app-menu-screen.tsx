@@ -35,6 +35,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useAirbnbUi } from "@/lib/use-airbnb-ui";
 import { OwnerComplianceMenu, PhoneCategoryMenu } from "@/components/phone-category-menu";
 import { MonthBars } from "@/components/month-bars";
+import { DaycareMenu, ParentProfile, VisitorProfile } from "@/components/profile-menu";
 import { TimeZoneSetting } from "@/components/time-zone-setting";
 import { HapticsSetting } from "@/components/haptics-setting";
 
@@ -83,6 +84,17 @@ export function AppMenuScreen({
   const adminMenu = chrome.role === "admin" || chrome.role === "support";
   const staffMenu = staffViewer && !govMenu && !adminMenu;
   const parentMenu = highlight === "find" && !govMenu && !adminMenu && !staffMenu;
+  // Approved 4 Dec 2026: visitor Profile (A), parent Profile (A) and daycare Menu (B).
+  // Government, admin and staff keep their own Menu below.
+  const profileKind = govMenu || adminMenu || staffMenu
+    ? null
+    : !signedIn
+      ? "visitor"
+      : highlight === "create" && !staffViewer
+        ? "daycare"
+        : parentMenu
+          ? "parent"
+          : null;
 
   if (section) {
     return (
@@ -111,8 +123,46 @@ export function AppMenuScreen({
               marker={link.to === "/get-app" ? "store-coming-soon" : `more-${link.to.replace(/^\//, "")}`}
             />
           ))}
+          {section === "help" ? (
+            // Guides, Resources and Share KidEase live under Get help, so the shorter
+            // Profile and Menu lists still reach every page the old Menu listed.
+            <div data-ke="menu-help-more" className="contents">
+              <MenuRow to={menuDeskPath(pathname)} search={{ section: "guides" }} label={t("menuGuides")} icon="howItWorks" marker="help-guides" />
+              <MenuRow to={menuDeskPath(pathname)} search={{ section: "resources" }} label={t("menuResources")} icon="daycare" marker="help-resources" />
+              <ShareKidEaseButton appearance="row" />
+            </div>
+          ) : null}
         </nav>
+        {section === "help" ? <AppStoreStatus compact /> : null}
       </main>
+    );
+  }
+
+  if (profileKind) {
+    return (
+      <>
+        {airbnb ? (
+          <div className="ke-airbnb-phone-only">
+            <PhoneCategoryMenu host={showCreate} />
+          </div>
+        ) : null}
+        <main
+          className={`ke-menu-main ke-profile ke-screen-enter mx-auto flex w-full flex-col pb-5${airbnb ? " ke-airbnb-hide-phone" : ""}`}
+          data-ke="app-menu"
+          data-role={chrome.role}
+          data-profile={profileKind}
+        >
+          <div className="ke-profile-col">
+            {profileKind === "visitor" ? (
+              <VisitorProfile />
+            ) : profileKind === "daycare" ? (
+              <DaycareMenu summary={hostCards ? <HostCards initialEarnings={earnings} initialInsights={insights} /> : null} />
+            ) : (
+              <ParentProfile plansOn={plansOn} />
+            )}
+          </div>
+        </main>
+      </>
     );
   }
 
