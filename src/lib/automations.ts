@@ -879,9 +879,13 @@ export function invoiceLetter(input: {
         locale: input.locale,
         heading: subject,
         text: fr
-          ? `Votre paiement pour la facture ${input.number} (${input.centreName}) n’a pas été accepté. Mettez à jour votre carte et nous réessaierons une fois : ${update} . Vous pouvez aussi payer de nouveau : ${payHref(input.locale)}`
-          : `Your payment for bill ${input.number} (${input.centreName}) didn't go through. Update your card and we'll try once more: ${update} . You can also pay again: ${payHref(input.locale)}`,
+          ? `Votre paiement pour la facture ${input.number} (${input.centreName}) n’a pas été accepté. Mettez à jour votre carte et nous réessaierons une fois. Vous pouvez aussi payer de nouveau.`
+          : `Your payment for bill ${input.number} (${input.centreName}) didn't go through. Update your card and we'll try once more. You can also pay again.`,
         cta: { label: fr ? "Mettre à jour la carte" : "Update your card", href: update },
+        secondary: {
+          label: fr ? "Payer de nouveau" : "Pay again",
+          href: payHref(input.locale),
+        },
         reason: fr
           ? "Vous recevez ce courriel parce que vous avez une facture ouverte sur KidEase."
           : "You get this because you have an open bill on KidEase.",

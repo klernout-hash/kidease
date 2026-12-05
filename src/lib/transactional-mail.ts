@@ -237,6 +237,8 @@ export type TransactionalMailDeps = {
   env?: EnvMap;
   log?: (line: string) => void;
   nowMs?: number;
+  /** Name on the account for an address, for the "Hi Sam," line. Defaults to the account table. */
+  recipientName?: (email: string) => Promise<string | null>;
 };
 
 let lastHealth: OtpMailHealth = {
@@ -459,6 +461,11 @@ const defaultSendTitan = createServerOnlyFn(
   },
 );
 
+const defaultRecipientName = createServerOnlyFn(async (email: string): Promise<string | null> => {
+  const { recipientNameForEmail } = await import("./server/recipient-name.server.ts");
+  return recipientNameForEmail(email);
+});
+
 /**
  * Sign-in and account codes go Titan SMTP first, From kyle@kidease.ca,
  * when TITAN_APP_PASSWORD is set. A missing password or a Titan error
@@ -472,6 +479,7 @@ export async function sendTransactionalMail(
   const env = deps.env ?? process.env;
   const fetchFn = deps.fetch ?? fetch;
   let to = normalizeEmail(input.to);
+  const requestedTo = to;
   const replyTo = transactionalReplyTo(input.replyTo, env);
   const providers = otpProvidersFromEnv(env);
   recordOtpMailHealth({ ...providers, lastEvent: lastHealth.lastEvent ?? "logged" });
@@ -502,6 +510,16 @@ export async function sendTransactionalMail(
     }
     to = normalizeEmail(g.to);
     input = { ...input, subject: g.subject };
+  }
+  // Personalise: when the sender gave no greeting and no name, use the name on the account for
+  // this address ("Hi Amelia,"). No account or no name keeps the "Hi there," fallback.
+  if (input.branded && input.branded.greeting === undefined && !input.branded.recipientName && !input.branded.blocks.some((b) => b.kind === "code")) {
+    try {
+      const name = await (deps.recipientName ?? defaultRecipientName)(normalizeEmail(requestedTo));
+      if (name) input = { ...input, branded: { ...input.branded, recipientName: name } };
+    } catch {
+      /* the fallback greeting is fine */
+    }
   }
   const body = await prepareMailBody(input, env);
   input = { ...input, text: body.text, html: body.html };
