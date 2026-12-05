@@ -1071,6 +1071,7 @@ export const en = {
     shareShortlistLeave: "Use my own shortlist",
     shareShortlistBad: "This invite link is not valid.",
     shareShortlistMismatch: "This invite is for a different email. Sign in with that email.",
+    shareShortlistUnverified: "Confirm your email first. Then open this invite again.",
     shareShortlistUsed: "This invite was already used.",
     shareShortlistAccepted: "You can view and edit this shortlist.",
     shareShortlistSelf: "Use a partner email, not your own.",

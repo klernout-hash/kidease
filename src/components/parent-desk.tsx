@@ -388,7 +388,9 @@ export function ParentDesk({
           const key =
             result.reason === "email"
               ? "shareShortlistMismatch"
-              : result.reason === "used"
+              : result.reason === "unverified"
+                ? "shareShortlistUnverified"
+                : result.reason === "used"
                 ? "shareShortlistUsed"
                 : result.reason === "self"
                   ? "shareShortlistSelf"
