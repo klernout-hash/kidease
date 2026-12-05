@@ -799,14 +799,14 @@ async function runRoleFixture(page, base) {
       },
     );
     await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    await shot(page, "guest-desktop", 1280, "h1");
+    await shot(page, "guest-desktop", 1280, "h1:visible");
     await page.keyboard.press("Escape");
     await openAppMenu(page);
     const appMenu = page.locator('main[data-ke="app-menu"]');
     guestNav = `${guestNav}\n${await appMenu.innerText()}`;
     await page.screenshot({ path: join(dirname(outDir), "shots", "guest-menu.png"), fullPage: false });
     await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    await shot(page, "guest-390", 390, "h1");
+    await shot(page, "guest-390", 390, "h1:visible");
     const guestClaim = await page.locator('a[href="/claim"]').count();
     const guestOk =
       /sign in/i.test(guestNav) &&
@@ -855,7 +855,7 @@ async function runRoleFixture(page, base) {
       note: page.url(),
       status: parentWrong?.status() ?? 0,
     });
-    await page.locator('[data-ke="parent-explore-hello"], h1').first().waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="parent-explore-hello"]:visible, h1:visible').first().waitFor({ timeout: timeoutMs });
     const parentCardNew = await page.locator('[data-ke="upgrade-card"]').count();
     record("parent-card-new", parentCardNew === 0, { note: `cards ${parentCardNew}` });
     await page.setViewportSize({ width: 390, height: 844 });
