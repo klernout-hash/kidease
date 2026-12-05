@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link, Navigate, useLoaderData, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -632,7 +633,6 @@ function ProfilePane() {
   });
   const sections = [
     { id: "profile" as const, label: t("profile") },
-    { id: "delete" as const, label: t("deleteAccount") },
     { id: "alerts" as const, label: t("accountAlerts") },
     { id: "security" as const, label: t("loginSecurity") },
     { id: "export" as const, label: t("accountExport") },
@@ -642,6 +642,8 @@ function ProfilePane() {
     { id: "appearance" as const, label: t("appearance") },
     { id: "refer" as const, label: t("referFriend") },
     { id: "subscription" as const, label: t("navUpgrade") },
+    // Last, as a quiet danger row (Dec 5 E2E). Wallet stays where it was.
+    { id: "delete" as const, label: t("deleteAccount") },
   ].filter((item) => {
     if (item.id === "wallet" && (!connect.enabled || !user)) return false;
     if (nativeShell && item.id === "subscription") return false;
@@ -763,7 +765,8 @@ function ProfilePane() {
 
   return (
     <AccountDeskFrame desk={desk} section={section}>
-      <main className={desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
+      {/* Parent laptop: the account column is centred, like the rest of the parent desk (Dec 5 E2E). */}
+      <main className={desk === "parent" ? "mx-auto max-w-lg pb-3" : desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
         <FirstRunMenuLinks />
         {user ? (
           <input
@@ -897,7 +900,10 @@ function ProfilePane() {
                     to={accountTo}
                     search={sectionSearch(item.id)}
                     data-ke={`account-section-${item.id}`}
-                    className="flex min-h-11 items-center justify-between gap-3 border-b border-border text-[15px] touch-manipulation"
+                    className={cn(
+                      "flex min-h-11 items-center justify-between gap-3 border-b border-border text-[15px] touch-manipulation",
+                      item.id === "delete" && "mt-4 border-b-0 text-sm text-danger",
+                    )}
                   >
                     {item.label}
                     <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />

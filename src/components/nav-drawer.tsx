@@ -315,9 +315,10 @@ export function NavDrawer({
                         const plan = item.id === "upgrade" || item.id === "subscription";
                         const label = item.labelKey ? t(item.labelKey) : item.label;
                         const on = deskMenu.active === item.id;
+                        const danger = item.id === "delete";
                         const rowClass = cn(
                           "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-start text-base font-medium",
-                          on ? "bg-primary text-primary-fg" : "text-fg hover:bg-surface",
+                          on ? "bg-primary text-primary-fg" : danger ? "text-sm font-normal text-danger hover:bg-surface" : "text-fg hover:bg-surface",
                         );
                         const body = (
                           <>

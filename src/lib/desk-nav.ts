@@ -508,8 +508,9 @@ export const DESK_GROUPS: Record<DeskId, DeskGroup[]> = {
     { id: "team", label: "Team", labelKey: "navTeam", itemIds: ["employees", "hours", "screening", "learning", "tools", "centre-care"] },
     { id: "compliance", label: "Compliance and funding", labelKey: "navComplianceFunding", open: true, itemIds: ["inspection-sync", "subsidy", "licence", "centre-documents", "contract"] },
     { id: "grow", label: "Grow", labelKey: "navGrow", itemIds: ["post-job", "add", "claim"] },
-    { id: "account", label: "Account", labelKey: "account", open: true, itemIds: ["profile", "appearance", "subscription", "delete"] },
-    { id: "settings", label: "Settings", labelKey: "settings", itemIds: ["notify-prefs", "security", "email-sms"] },
+    { id: "account", label: "Account", labelKey: "account", open: true, itemIds: ["profile", "appearance", "subscription"] },
+    // Delete account sits last, under Settings, as a quiet danger row (Dec 5 E2E).
+    { id: "settings", label: "Settings", labelKey: "settings", itemIds: ["notify-prefs", "security", "email-sms", "delete"] },
   ],
   admin: [
     { id: "ops", label: "Operations", labelKey: "navOperations", open: true, itemIds: ["queue", "people", "connect", "mail"] },
