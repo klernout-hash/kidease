@@ -450,15 +450,49 @@ describe("PostHog client wiring", () => {
       posthogUpstreamUrl("/ingest/array/flags"),
       "https://us-assets.i.posthog.com/array/flags",
     );
-    const vercel = read("vercel.json");
-    assert.match(vercel, /"source": "\/ingest\/static\/:path\(\.\*\)"/);
-    assert.match(vercel, /"destination": "https:\/\/us-assets\.i\.posthog\.com\/static\/:path"/);
-    assert.match(vercel, /"source": "\/ingest\/array\/:path\(\.\*\)"/);
-    assert.match(vercel, /"source": "\/ingest\/:path\(\.\*\)"/);
-    assert.match(vercel, /"destination": "https:\/\/us\.i\.posthog\.com\/:path"/);
+    const vercel = JSON.parse(read("vercel.json"));
+    const edgeRules = [...(vercel.rewrites || []), ...(vercel.routes || [])];
+    assert.deepEqual(
+      edgeRules.filter((rule) => /ingest|posthog/i.test(JSON.stringify(rule))),
+      [],
+      "an edge rewrite would forward session cookies before the app proxy runs",
+    );
+
+    const { proxyPosthogRequest } = await import("../src/lib/server/posthog-proxy.ts");
+    const previousFetch = globalThis.fetch;
+    let outbound = null;
+    globalThis.fetch = async (url, init) => {
+      outbound = { url: String(url), headers: new Headers(init?.headers) };
+      return new Response("{}", { status: 200, headers: { "content-type": "application/json", "content-encoding": "gzip" } });
+    };
+    try {
+      const response = await proxyPosthogRequest(
+        new Request("https://www.kidease.ca/ingest/e/?ip=1", {
+          method: "POST",
+          headers: {
+            cookie: "__Secure-better-auth.session_token=placeholder",
+            authorization: "Bearer placeholder",
+            "x-vercel-oidc-token": "placeholder",
+            "content-type": "text/plain",
+            "user-agent": "test-agent",
+            "x-forwarded-for": "203.0.113.7",
+          },
+          body: "{}",
+        }),
+      );
+      assert.equal(response.headers.get("content-encoding"), null);
+    } finally {
+      globalThis.fetch = previousFetch;
+    }
+    assert.equal(outbound.url, "https://us.i.posthog.com/e/?ip=1");
+    assert.equal(outbound.headers.get("cookie"), null);
+    assert.equal(outbound.headers.get("authorization"), null);
+    assert.equal(outbound.headers.get("x-vercel-oidc-token"), null);
+    assert.equal(outbound.headers.get("content-type"), "text/plain");
+    assert.equal(outbound.headers.get("user-agent"), "test-agent");
+    assert.equal(outbound.headers.get("x-forwarded-for"), "203.0.113.7");
+
     const proxy = read("src/lib/server/posthog-proxy.ts");
-    assert.match(proxy, /headers\.delete\("cookie"\)|key === "cookie"/);
-    assert.match(proxy, /authorization/);
     assert.match(proxy, /access-control-allow-origin/);
     assert.match(proxy, /applyIngestCors/);
     assert.match(read("server/middleware/ingest-proxy.ts"), /proxyPosthogRequest/);

@@ -55,8 +55,8 @@ function pgliteBootstrapPlugin(): Plugin {
  * (full-page OAuth redirect), so `apply: "serve"` is enough.
  */
 /**
- * Dev-only `/ingest` reverse proxy. Production uses vercel.json rewrites;
- * `vite preview` uses server/middleware/ingest-proxy.ts.
+ * Dev-only `/ingest` reverse proxy. Production and `vite preview` use
+ * server/middleware/ingest-proxy.ts.
  */
 function posthogIngestPlugin(): Plugin {
   return {

@@ -7,7 +7,9 @@
  *
  * Order:
  * 1. Decode. A buffer sharp cannot read throws `ListingPhotoPolishError`
- *    so the save fails instead of storing a broken image.
+ *    so the save fails instead of storing a broken image. A header over
+ *    `UPLOAD_IMAGE_MAX_PIXELS` throws before any bitmap is built, and only
+ *    `POLISH_CONCURRENCY` decodes run at once.
  * 2. Optional vision hook (`LISTING_PHOTO_VISION_URL` + `LISTING_PHOTO_VISION_KEY`).
  *    Missing keys, or a failed call, fall through to the deterministic pass.
  * 3. Deterministic deskew (dominant edges), content crop around the subject,
@@ -21,12 +23,16 @@
 import sharp, { type Sharp } from "sharp";
 import { decodeWindowsBmp } from "../bmp-decode.ts";
 import { splitPhotoList } from "../listing-photo.ts";
-import { LISTING_PHOTO_MAX_BYTES } from "../upload-limits.ts";
+import { LISTING_PHOTO_MAX_BYTES, UPLOAD_IMAGE_MAX_PIXELS } from "../upload-limits.ts";
 
 export const LISTING_PHOTO_VISION_URL_ENV = "LISTING_PHOTO_VISION_URL";
 export const LISTING_PHOTO_VISION_KEY_ENV = "LISTING_PHOTO_VISION_KEY";
 
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+const TOO_LARGE = "That photo is too large to process.";
+/** Full-size decodes running at once on one instance, and how many may wait. */
+const POLISH_CONCURRENCY = 2;
+const POLISH_QUEUE_MAX = 8;
 const MAX_OUTPUT_EDGE = 1600;
 const SEARCH_LIMIT_DEG = 12;
 const SEARCH_STEP_DEG = 0.5;
@@ -209,6 +215,7 @@ async function normalizeSpecialContainers(input: Buffer, mime: string): Promise<
   if (isBmpUpload(mime, input)) {
     const decoded = decodeWindowsBmp(input);
     if (!decoded) throw new ListingPhotoPolishError();
+    assertDecodablePixels(decoded.width, decoded.height);
     const png = await sharp(Buffer.from(decoded.rgb), {
       raw: { width: decoded.width, height: decoded.height, channels: 3 },
     })
@@ -218,11 +225,23 @@ async function normalizeSpecialContainers(input: Buffer, mime: string): Promise<
   }
   if (isHeicFamily(mime, input)) {
     try {
-      const decodeHeic = (await import("heic-decode")).default;
-      const decoded = await decodeHeic({ buffer: input });
+      const { all } = await import("heic-decode");
+      const images = await all({ buffer: input });
+      let decoded: { width: number; height: number; data: Uint8ClampedArray };
+      try {
+        const first = images[0];
+        if (!first?.width || !first.height || first.width < 8 || first.height < 8) {
+          throw new ListingPhotoPolishError();
+        }
+        assertDecodablePixels(first.width, first.height);
+        decoded = await first.decode();
+      } finally {
+        images.dispose();
+      }
       if (!decoded.width || !decoded.height || decoded.width < 8 || decoded.height < 8) {
         throw new ListingPhotoPolishError();
       }
+      assertDecodablePixels(decoded.width, decoded.height);
       const png = await sharp(Buffer.from(decoded.data), {
         raw: { width: decoded.width, height: decoded.height, channels: 4 },
       })
@@ -238,11 +257,43 @@ async function normalizeSpecialContainers(input: Buffer, mime: string): Promise<
   return { buffer: input, mime, transcoded: false };
 }
 
+function assertDecodablePixels(width: number, height: number) {
+  if (!(width > 0 && height > 0 && width * height <= UPLOAD_IMAGE_MAX_PIXELS)) {
+    throw new ListingPhotoPolishError(TOO_LARGE);
+  }
+}
+
+let polishRunning = 0;
+const polishQueue: Array<() => void> = [];
+
+/** Bounds full-size decodes on one instance. A full queue refuses instead of piling up. */
+async function withPolishSlot<T>(work: () => Promise<T>): Promise<T> {
+  if (polishRunning >= POLISH_CONCURRENCY) {
+    if (polishQueue.length >= POLISH_QUEUE_MAX) {
+      throw new ListingPhotoPolishError("Photos are busy right now. Try again in a minute.");
+    }
+    await new Promise<void>((resolve) => polishQueue.push(resolve));
+  } else {
+    polishRunning += 1;
+  }
+  try {
+    return await work();
+  } finally {
+    const next = polishQueue.shift();
+    if (next) next();
+    else polishRunning -= 1;
+  }
+}
+
 async function polishListingPhotoBuffer(input: Buffer, mime: string, opts?: PolishOptions): Promise<BufferOutcome> {
   if (!input.byteLength) throw new ListingPhotoPolishError("That photo was empty.");
   if (input.byteLength > MAX_INPUT_BYTES) {
-    throw new ListingPhotoPolishError("That photo is too large to process.");
+    throw new ListingPhotoPolishError(TOO_LARGE);
   }
+  return withPolishSlot(() => polishDecodedBuffer(input, mime, opts));
+}
+
+async function polishDecodedBuffer(input: Buffer, mime: string, opts?: PolishOptions): Promise<BufferOutcome> {
   const normalized = await normalizeSpecialContainers(input, mime);
   const source = normalized.buffer;
   const sourceMime = normalized.mime;
@@ -250,12 +301,18 @@ async function polishListingPhotoBuffer(input: Buffer, mime: string, opts?: Poli
   let width = 0;
   let height = 0;
   try {
-    const decoded = sharp(source, { failOn: "none", pages: 1, animated: false }).rotate();
-    const meta = await decoded.metadata();
+    // Header only. Sharp's own pixel limit would throw a generic error here.
+    const meta = await sharp(source, { failOn: "none", pages: 1, animated: false }).metadata();
     if (!meta.width || !meta.height || meta.width < 8 || meta.height < 8) {
       throw new ListingPhotoPolishError();
     }
-    oriented = await sharp(source, { failOn: "none", pages: 1, animated: false })
+    assertDecodablePixels(meta.width, meta.height);
+    oriented = await sharp(source, {
+      failOn: "none",
+      pages: 1,
+      animated: false,
+      limitInputPixels: UPLOAD_IMAGE_MAX_PIXELS,
+    })
       .rotate()
       .flatten({ background: "#ffffff" })
       .toBuffer();
