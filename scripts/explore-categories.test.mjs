@@ -114,7 +114,10 @@ function exploreCategoryToSearchAge(cat) {
 function csvTokens(value) {
   if (Array.isArray(value)) return value.map((item) => String(item || "").trim()).filter(Boolean);
   if (typeof value !== "string") return [];
-  return value.split(",").map((part) => part.trim()).filter(Boolean);
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
 }
 
 function parseExploreRailAges(search) {
@@ -127,7 +130,9 @@ function parseExploreRailAges(search) {
 }
 
 function formatExploreRailAges(ages) {
-  const unique = ["infant", "toddler", "preschool", "school-age"].filter((age) => ages.includes(age));
+  const unique = ["infant", "toddler", "preschool", "school-age"].filter((age) =>
+    ages.includes(age),
+  );
   return unique.length ? unique.join(",") : undefined;
 }
 
@@ -381,10 +386,13 @@ test("search and explore wire one Top 7 chip row and ?cat=", () => {
   assert.match(lib, /toggleExploreRailAge/);
   assert.match(search, /normalizeSearchResultFilters/);
   assert.match(search, /category: incoming\.cat/);
-  assert.match(src("src/lib/search-result-filters.ts"), /filters\.category && !listingMatchesExploreFilter\(row, filters\.category\)/);
+  assert.match(
+    src("src/lib/search-result-filters.ts"),
+    /filters\.category && !listingMatchesExploreFilter\(row, filters\.category\)/,
+  );
   assert.match(src("src/lib/server/daycares.ts"), /filterSearchResults\(all/);
   assert.doesNotMatch(lib, /Tiny Tots/);
-  assert.match(search, /ExploreCategoryChips/);
+  assert.match(search, /<HomeLaptopCategories/);
   assert.match(search, /searchFor/);
   assert.match(search, /writeCategorySearch/);
   assert.match(search, /writeRailSelection/);
@@ -406,8 +414,11 @@ test("search and explore wire one Top 7 chip row and ?cat=", () => {
   assert.match(chips, /RAIL_AGES/);
   assert.match(lib, /listingAgeUnknown/);
   assert.match(chips, /standardAgeLabel/);
-  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /catInfants: "Infants"/);
-  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /catBeforeAfter: "Before & after"/);
+  assert.match(src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"), /catInfants: "Infants"/);
+  assert.match(
+    src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+    /catBeforeAfter: "Before & after"/,
+  );
   assert.match(explore, /redirect\(\{ to: "\/search" \}\)/);
   assert.doesNotMatch(rails, /FacilityTypeRails/);
   assert.match(src("src/lib/care-type.ts"), /export function isBeforeAfterProgram/);

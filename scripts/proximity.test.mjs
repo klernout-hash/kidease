@@ -3,12 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  defaultDistanceUnit,
-  displayDistance,
-  kmToMi,
-  miToKm,
-} from "../src/lib/units.ts";
+import { defaultDistanceUnit, displayDistance, kmToMi, miToKm } from "../src/lib/units.ts";
 import { isBackgroundLocationRequested } from "../src/lib/location-consent.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -116,7 +111,7 @@ describe("dual chrome and map clustering stay in place", () => {
   it("keeps app sheet + website side-by-side and existing clusters", () => {
     const search = read("src/routes/search.tsx");
     const shell = read("src/components/shell.tsx");
-    assert.match(search, /ExploreCategoryChips/);
+    assert.match(search, /<HomeLaptopCategories/);
     assert.match(shell, /data-channel=app/);
     assert.match(search, /ke-gutter mx-auto max-w-7xl/);
     const map = read("src/components/map-view.tsx");

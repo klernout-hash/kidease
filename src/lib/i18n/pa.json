@@ -215,6 +215,8 @@
   "locationConsentBody": "KidEase ਤੁਹਾਡਾ ਸਹੀ ਟਿਕਾਣਾ ਸਿਰਫ਼ ਉਦੋਂ ਵਰਤਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਖੋਜ ਕਰਦੇ ਹੋ। ਅਸੀਂ ਕਦੇ ਪਿਛੋਕੜ ਵਿੱਚ ਟਿਕਾਣਾ ਨਹੀਂ ਮੰਗਦੇ।",
   "locationConsentAllow": "ਸਹੀ ਟਿਕਾਣਾ ਵਰਤੋ",
   "locationConsentLater": "ਹੁਣ ਨਹੀਂ",
+  "searchHideMap": "ਨਕਸ਼ਾ ਲੁਕਾਓ",
+  "searchShowMap": "ਨਕਸ਼ਾ ਦਿਖਾਓ",
   "map": "ਨਕਸ਼ਾ",
   "mapLoading": "ਨਕਸ਼ਾ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
   "mapRoad": "ਨਕਸ਼ਾ",

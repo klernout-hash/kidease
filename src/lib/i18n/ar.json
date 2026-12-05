@@ -215,6 +215,8 @@
   "locationConsentBody": "تستخدم KidEase موقعك الدقيق فقط أثناء البحث. لا نطلب أبدًا الموقع في الخلفية.",
   "locationConsentAllow": "استخدم الموقع الدقيق",
   "locationConsentLater": "ليس الآن",
+  "searchHideMap": "إخفاء الخريطة",
+  "searchShowMap": "عرض الخريطة",
   "map": "الخريطة",
   "mapLoading": "جارٍ تحميل الخريطة…",
   "mapRoad": "خريطة",

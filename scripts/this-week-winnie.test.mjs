@@ -19,7 +19,7 @@ test("THIS WEEK acceptance: age+start+place gate, hollow-free rails, Top7, vacan
   const listing = src("src/routes/daycare.$slug.tsx");
   const compare = src("src/routes/compare.tsx");
   const card = src("src/components/daycare-card.tsx");
-  const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
+  const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
   const flags = src("src/lib/flags.ts");
   const stats = JSON.parse(src("src/lib/data/catalog-stats.json"));
   const readiness = src("src/lib/listing-readiness.ts");
@@ -37,10 +37,13 @@ test("THIS WEEK acceptance: age+start+place gate, hollow-free rails, Top7, vacan
   assert.match(search, /splitSearchResults/);
   assert.match(search, /search_filters_applied/);
   assert.match(search, /search_results_shown/);
-  assert.match(search, /ExploreCategoryChips/);
+  assert.match(search, /<HomeLaptopCategories/);
   assert.match(search, /category: incoming\.cat/);
   assert.match(search, /filters: resultFilters/);
-  assert.match(src("src/lib/search-result-filters.ts"), /listingMatchesExploreFilter\(row, filters\.category\)/);
+  assert.match(
+    src("src/lib/search-result-filters.ts"),
+    /listingMatchesExploreFilter\(row, filters\.category\)/,
+  );
   assert.match(src("src/lib/server/daycares.ts"), /filterSearchResults\(all/);
   assert.match(search, /n_age_unknown/);
   assert.match(search, /showSearchEmpty/);
@@ -57,7 +60,10 @@ test("THIS WEEK acceptance: age+start+place gate, hollow-free rails, Top7, vacan
   assert.match(readiness, /feeConfirmed: hasCitedListingFee\(d\)/);
 
   assert.match(listing, /requestInfo/);
-  assert.match(listing, /const primaryLabel = tourReady \? t\("requestTour"\) : t\("requestInfo"\)/);
+  assert.match(
+    listing,
+    /const primaryLabel = tourReady \? t\("requestTour"\) : t\("requestInfo"\)/,
+  );
   assert.match(listing, /const primaryAction = tourReady \? onTour : onInfo/);
   assert.match(listing, /RequestTourSheet/);
   assert.match(listing, /claimFreeListing/);

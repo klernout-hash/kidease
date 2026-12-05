@@ -215,6 +215,8 @@
   "locationConsentBody": "Habang naghahanap ka lang ginagamit ng KidEase ang eksaktong lokasyon mo. Hindi kami kailanman humihingi ng background location.",
   "locationConsentAllow": "Gamitin ang eksaktong lokasyon",
   "locationConsentLater": "Hindi muna",
+  "searchHideMap": "Itago ang mapa",
+  "searchShowMap": "Ipakita ang mapa",
   "map": "Mapa",
   "mapLoading": "Nilo-load ang mapa…",
   "mapRoad": "Mapa",

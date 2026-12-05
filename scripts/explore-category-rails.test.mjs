@@ -74,7 +74,7 @@ test("Explore list is stacked category rails with arrows, not a grid", () => {
   const rails = src("src/components/explore-category-rails.tsx");
   const lib = src("src/lib/explore-category-rails.ts");
   const listingRail = src("src/components/listing-rail.tsx");
-  const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
+  const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
 
   assert.doesNotMatch(search, /<ExploreCategoryRails/);
   assert.match(search, /railItems/);
@@ -87,7 +87,7 @@ test("Explore list is stacked category rails with arrows, not a grid", () => {
   assert.doesNotMatch(search, /licensedNotLiveTitle/);
   assert.doesNotMatch(search, /licensedNotLiveLead/);
   assert.doesNotMatch(search, /wayfindChildProfile/);
-  assert.match(search, /selected=\{selectedAges\}/);
+  assert.match(search, /on=\{selectedAges.includes\(age\)\}/);
 
   assert.match(rails, /data-ke="explore-category-rails"/);
   assert.match(rails, /railId="near-you"/);
@@ -161,7 +161,10 @@ test("deselecting ages restores Near you only — no ghost age rails", () => {
   assert.match(lib, /: \[\]/);
   assert.match(rails, /exploreRailsToShow\(picked\)/);
   assert.match(search, /ages: \[\]/);
-  assert.match(search, /writeAgeSearch\(cat && isRailAge\(cat\) \? cat : undefined\)/);
+  assert.match(
+    search,
+    /selectedAges.length \? chip\(false, t\("catAll"\), \(\) => writeAgeSearch\(\)\)/,
+  );
 });
 
 test("phone and desktop rail chrome stays first-class", () => {
