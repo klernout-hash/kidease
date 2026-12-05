@@ -25,6 +25,7 @@ import {
   isEarlierPeriod,
   monthlyFeeTaxInvoiceBody,
   monthlyFeeTaxLine,
+  invoiceModeFor,
   parentInvoiceBody,
   provinceCodeFromPlace,
   parentInvoiceLine,
@@ -673,7 +674,10 @@ async function payModeFor(sql: Sql, parentUserId: string, daycareId: string): Pr
 }
 
 /** Called when a centre sends a bill. Flag off or a live key: no Stripe call. */
-export async function attachConnectBill(billId: string): Promise<{ ok: boolean; reason?: string }> {
+export async function attachConnectBill(
+  billId: string,
+  opts: { manualIfNoSavedMethod?: boolean } = {},
+): Promise<{ ok: boolean; reason?: string }> {
   const sql = await getSql();
   const rows = await sql<{
     id: string;
@@ -731,7 +735,11 @@ export async function attachConnectBill(billId: string): Promise<{ ok: boolean; 
     const invoice = await stripeRequest<{ id?: string; payment_intent?: string | { id?: string } | null }>(
       "/invoices",
       parentInvoiceBody({
-        mode,
+        mode: invoiceModeFor({
+          mode,
+          defaultPaymentMethod: fallback,
+          manualIfNoSavedMethod: opts.manualIfNoSavedMethod,
+        }),
         customerId,
         destination,
         invoiceCents,

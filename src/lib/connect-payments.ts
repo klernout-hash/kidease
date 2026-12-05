@@ -536,6 +536,23 @@ export function parsePayMode(raw: unknown): PayMode {
   return raw === "automatic" ? "automatic" : "manual";
 }
 
+/**
+ * Which collection mode an invoice uses. Normally the parent's own choice. The
+ * monthly bills job passes manualIfNoSavedMethod so an automatic parent with no
+ * saved default payment method gets a normal send_invoice bill (a pay link)
+ * instead of an automatic charge that has nothing to charge.
+ */
+export function invoiceModeFor(input: {
+  mode: PayMode;
+  defaultPaymentMethod?: string | null;
+  manualIfNoSavedMethod?: boolean;
+}): PayMode {
+  if (input.mode !== "automatic") return "manual";
+  const method = clean(input.defaultPaymentMethod);
+  if (input.manualIfNoSavedMethod && !method.startsWith("pm_")) return "manual";
+  return "automatic";
+}
+
 /** Billing invoice. Smart Retries stay on Stripe's Billing setting for charge_automatically. */
 export function parentInvoiceBody(input: {
   mode: PayMode;

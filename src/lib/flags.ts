@@ -243,6 +243,8 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_STAFF_JOB_BOARD",
   "FEATURE_OFFLINE_QUEUE",
   "FEATURE_JURISDICTION_IN",
+  "FEATURE_AUTO_MONTHLY_BILLS",
+  "FEATURE_AUTO_MONTHLY_BILLS_LIVE",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
@@ -702,6 +704,10 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
    * env value alone: a remote value can force it off and can never turn it on.
    */
   FEATURE_JURISDICTION_IN: false,
+  /** Monthly bills job for active bookings (one-off Stripe Connect invoices, never subscriptions). Off. Dry-run until _LIVE. */
+  FEATURE_AUTO_MONTHLY_BILLS: false,
+  /** Lets the monthly bills job write bills and send them. Off. Without it the job only logs what it would bill. */
+  FEATURE_AUTO_MONTHLY_BILLS_LIVE: false,
 };
 
 /**
@@ -1689,6 +1695,20 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/jurisdictions.md",
     summary:
       "India market switch (one-city pilot). Off. Env only: a remote value can turn it off, never on. Changes no page today.",
+  },
+  {
+    key: "FEATURE_AUTO_MONTHLY_BILLS",
+    defaultOn: false,
+    docs: "docs/auto-monthly-bills.md",
+    summary:
+      "Monthly bills job: each active booking at an allow-listed centre gets one bill a month as a one-off Stripe invoice. Default off. Dry-run (logs only) until FEATURE_AUTO_MONTHLY_BILLS_LIVE. Never a Stripe subscription.",
+  },
+  {
+    key: "FEATURE_AUTO_MONTHLY_BILLS_LIVE",
+    defaultOn: false,
+    docs: "docs/auto-monthly-bills.md",
+    summary:
+      "Lets the monthly bills job create and send real bills. Default off. Needs FEATURE_AUTO_MONTHLY_BILLS and AUTO_BILLS_ONLY_DAYCARE_IDS.",
   },
 ];
 

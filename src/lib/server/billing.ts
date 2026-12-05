@@ -703,6 +703,103 @@ export const listBillParties = createServerFn({ method: "GET" })
     return [...map.values()];
   });
 
+export type CreateBillCoreInput = {
+  daycareId: string;
+  parentUserId: string;
+  childId?: string | null;
+  bookingId?: string | null;
+  amountCad: number;
+  period?: string;
+  dueAt?: string | null;
+  memo?: string | null;
+  /** A user id for a staff bill, or "system:auto-bills" for the monthly job. */
+  createdBy: string;
+};
+
+/** Thrown when a non-void bill already exists for the booking and period. */
+export const BILL_DUPLICATE_MESSAGE = "A bill for this period already exists.";
+
+/**
+ * Writes one draft bill. No auth check: callers (createBill for staff, the
+ * monthly bills job for the system) decide who may call it. Nothing is sent.
+ */
+export async function createBillCore(sql: Sql, data: CreateBillCoreInput): Promise<Bill> {
+  if (!canCreateBillForCentre([data.daycareId], data.daycareId)) {
+    throw new Error("Not your listing");
+  }
+  const amountCad = Math.round(Number(data.amountCad));
+  if (!Number.isFinite(amountCad) || amountCad < 1) throw new Error("Enter an amount in Canadian dollars");
+  const parent = await sql<{ id: string }>`
+    select id from "user" where id = ${data.parentUserId} limit 1
+  `;
+  if (!parent[0]) throw new Error("Parent not found");
+  const linked = await sql<{ id: string }>`
+    select id from bookings
+    where user_id = ${data.parentUserId} and daycare_id = ${data.daycareId}
+    limit 1
+  `;
+  if (!linked[0]) throw new Error("This parent does not have a request at your centre");
+  let childId = data.childId?.trim() || null;
+  if (childId) {
+    const kid = await sql<{ id: string }>`
+      select id from children where id = ${childId} and user_id = ${data.parentUserId} limit 1
+    `;
+    if (!kid[0]) childId = null;
+  }
+  let bookingId = data.bookingId?.trim() || null;
+  if (bookingId) {
+    const bk = await sql<{ id: string }>`
+      select id from bookings
+      where id = ${bookingId} and user_id = ${data.parentUserId} and daycare_id = ${data.daycareId}
+      limit 1
+    `;
+    if (!bk[0]) bookingId = null;
+  }
+  const amountCents = dollarsToCents(amountCad);
+  const provinceRows = await sql<{ province: string }>`select province from daycares where id = ${data.daycareId} limit 1`.catch(() => []);
+  const quote = parentChargeQuote({
+    invoiceCents: amountCents,
+    province: provinceRows[0]?.province,
+    daycareId: data.daycareId,
+  });
+  const feeDollars = Math.round(quote.kidEaseFeeCents / 100);
+  const period = (data.period || currentPeriod()).trim() || currentPeriod();
+  const dueAt = data.dueAt?.trim() || null;
+  const memo = data.memo?.trim() || null;
+  if (bookingId) {
+    const clash = await sql<{ id: string }>`
+      select id from invoices
+      where booking_id = ${bookingId} and period = ${period} and status <> ${"void"}
+      limit 1
+    `.catch(() => []);
+    if (clash[0]) throw new Error(BILL_DUPLICATE_MESSAGE);
+  }
+  const id = nid("bl");
+  const number = nextBillNumber(id);
+  await sql`
+    insert into invoices (
+      id, number, booking_id, parent_user_id, daycare_id, child_id, period, status, currency,
+      subtotal, platform_fee, total, amount_cents, platform_fee_cents, net_cents,
+      due_at, issued_by, memo, created_by
+    ) values (
+      ${id}, ${number}, ${bookingId}, ${data.parentUserId}, ${data.daycareId}, ${childId},
+      ${period}, ${"draft"}, ${"cad"}, ${amountCad}, ${feeDollars}, ${amountCad},
+      ${amountCents}, ${quote.kidEaseFeeCents}, ${quote.centreReceivesCents}, ${dueAt}, ${"provider"}, ${memo}, ${data.createdBy}
+    )
+  `;
+  const row = await loadInvoice(sql, id);
+  if (!row) throw new Error("Could not save bill");
+  const { noteMonthlyUnchecked } = await import("@/lib/server/compliance-fees");
+  await noteMonthlyUnchecked({
+    daycareId: data.daycareId,
+    province: provinceRows[0]?.province || "",
+    monthlyCents: amountCents,
+    userId: data.createdBy,
+    source: "invoice",
+  }).catch(() => undefined);
+  return mapBill(row);
+}
+
 export const createBill = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(
@@ -721,81 +818,87 @@ export const createBill = createServerFn({ method: "POST" })
     const sql = await getSql();
     const { assertStaffArea } = await import("@/lib/server/centre-access");
     await assertStaffArea(sql, context.userId, data.daycareId, "bills", "edit");
-    if (!canCreateBillForCentre([data.daycareId], data.daycareId)) {
-      throw new Error("Not your listing");
-    }
-    const amountCad = Math.round(Number(data.amountCad));
-    if (!Number.isFinite(amountCad) || amountCad < 1) throw new Error("Enter an amount in Canadian dollars");
-    const parent = await sql<{ id: string }>`
-      select id from "user" where id = ${data.parentUserId} limit 1
-    `;
-    if (!parent[0]) throw new Error("Parent not found");
-    const linked = await sql<{ id: string }>`
-      select id from bookings
-      where user_id = ${data.parentUserId} and daycare_id = ${data.daycareId}
-      limit 1
-    `;
-    if (!linked[0]) throw new Error("This parent does not have a request at your centre");
-    let childId = data.childId?.trim() || null;
-    if (childId) {
-      const kid = await sql<{ id: string }>`
-        select id from children where id = ${childId} and user_id = ${data.parentUserId} limit 1
-      `;
-      if (!kid[0]) childId = null;
-    }
-    let bookingId = data.bookingId?.trim() || null;
-    if (bookingId) {
-      const bk = await sql<{ id: string }>`
-        select id from bookings
-        where id = ${bookingId} and user_id = ${data.parentUserId} and daycare_id = ${data.daycareId}
-        limit 1
-      `;
-      if (!bk[0]) bookingId = null;
-    }
-    const amountCents = dollarsToCents(amountCad);
-    const provinceRows = await sql<{ province: string }>`select province from daycares where id = ${data.daycareId} limit 1`.catch(() => []);
-    const quote = parentChargeQuote({
-      invoiceCents: amountCents,
-      province: provinceRows[0]?.province,
-      daycareId: data.daycareId,
-    });
-    const feeDollars = Math.round(quote.kidEaseFeeCents / 100);
-    const period = (data.period || currentPeriod()).trim() || currentPeriod();
-    const dueAt = data.dueAt?.trim() || null;
-    const memo = data.memo?.trim() || null;
-    if (bookingId) {
-      const clash = await sql<{ id: string }>`
-        select id from invoices
-        where booking_id = ${bookingId} and period = ${period} and status <> ${"void"}
-        limit 1
-      `.catch(() => []);
-      if (clash[0]) throw new Error("A bill for this period already exists.");
-    }
-    const id = nid("bl");
-    const number = nextBillNumber(id);
-    await sql`
-      insert into invoices (
-        id, number, booking_id, parent_user_id, daycare_id, child_id, period, status, currency,
-        subtotal, platform_fee, total, amount_cents, platform_fee_cents, net_cents,
-        due_at, issued_by, memo, created_by
-      ) values (
-        ${id}, ${number}, ${bookingId}, ${data.parentUserId}, ${data.daycareId}, ${childId},
-        ${period}, ${"draft"}, ${"cad"}, ${amountCad}, ${feeDollars}, ${amountCad},
-        ${amountCents}, ${quote.kidEaseFeeCents}, ${quote.centreReceivesCents}, ${dueAt}, ${"provider"}, ${memo}, ${context.userId}
-      )
-    `;
-    const row = await loadInvoice(sql, id);
-    if (!row) throw new Error("Could not save bill");
-    const { noteMonthlyUnchecked } = await import("@/lib/server/compliance-fees");
-    await noteMonthlyUnchecked({
-      daycareId: data.daycareId,
-      province: provinceRows[0]?.province || "",
-      monthlyCents: amountCents,
-      userId: context.userId,
-      source: "invoice",
-    }).catch(() => undefined);
-    return mapBill(row);
+    return createBillCore(sql, { ...data, createdBy: context.userId });
   });
+
+/**
+ * Marks a bill sent, posts the thread message, attaches the Stripe Connect
+ * invoice and tells the parent. No auth check: callers decide who may call it.
+ * actorUserId is the staff member who sent it (null for the monthly bills job).
+ * autoBill: the monthly job asks for a pay link when an automatic parent has no saved method.
+ */
+export async function sendBillCore(
+  sql: Sql,
+  billId: string,
+  actorUserId?: string | null,
+  opts: { autoBill?: boolean } = {},
+): Promise<Bill> {
+  const row = await loadInvoice(sql, billId);
+  if (!row) throw new Error("Bill not found");
+  const current = parseBillStatus(row.status);
+  if (current === "paid" || current === "void" || current === "refunded") {
+    throw new Error("This bill can no longer be sent");
+  }
+  await sql`
+    update invoices
+    set status = ${"sent"}, sent_at = coalesce(sent_at, now()), updated_at = now()
+    where id = ${billId}
+  `;
+  const fresh = mapBill((await loadInvoice(sql, billId))!);
+  await postBillMessage(sql, fresh, "sent");
+  try {
+    const { attachConnectBill } = await import("@/lib/server/connect-payments");
+    await attachConnectBill(fresh.id, opts.autoBill ? { manualIfNoSavedMethod: true } : {});
+  } catch (err) {
+    console.error("[kidease-connect] bill attach skipped", err);
+  }
+  // Tier 2 (bill due): email + push + bell row, in the parent's own language and zone.
+  const parentFacts = await sql<{ locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }>`
+    select p.locale, p.locale_chosen, p.time_zone, d.province
+    from daycares d
+    left join profiles p on p.user_id = ${fresh.parentUserId}
+    where d.id = ${fresh.daycareId}
+    limit 1
+  `.catch(() => [] as { locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }[]);
+  const { recipientLocale, provinceTimeZone } = await import("@/lib/notification-routing");
+  const parentLocale = recipientLocale(
+    parentFacts[0] ? { locale: parentFacts[0].locale, localeChosen: parentFacts[0].locale_chosen } : null,
+  );
+  const parentZone = (parentFacts[0]?.time_zone || "").trim() || provinceTimeZone(parentFacts[0]?.province);
+  try {
+    await notifyParentBill({
+      to: fresh.parentEmail,
+      parentName: fresh.parentName,
+      daycareName: fresh.daycareName,
+      amountLabel: formatPlanCad(Math.round(fresh.amountCents / 100), parentLocale),
+      period: fresh.period,
+      dueAt: fresh.dueAt,
+      payUrl: `${appOrigin()}/pay/bill/${fresh.id}`,
+      locale: parentLocale,
+      timeZone: parentZone,
+    });
+  } catch (err) {
+    console.error("[kidease-bill] send mail failed", err);
+  }
+  try {
+    const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
+    await dispatchCustomerAlert({
+      userId: fresh.parentUserId,
+      category: "billing",
+      tier: 2,
+      billScope: "family_bill",
+      actorUserId: actorUserId ?? null,
+      locale: parentLocale,
+      vars: { name: fresh.daycareName, status: "new" },
+      href: `/pay/bill/${fresh.id}`,
+      dedupeKey: `bill:${fresh.id}:sent`,
+      emailFallback: false,
+    });
+  } catch (err) {
+    console.error("[kidease-bill] bill alert skipped", err instanceof Error ? err.message : "failed");
+  }
+  return fresh;
+}
 
 export const sendBill = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
@@ -806,69 +909,7 @@ export const sendBill = createServerFn({ method: "POST" })
     if (!row) throw new Error("Bill not found");
     const { assertStaffArea } = await import("@/lib/server/centre-access");
     await assertStaffArea(sql, context.userId, row.daycare_id, "bills", "edit");
-    const current = parseBillStatus(row.status);
-    if (current === "paid" || current === "void" || current === "refunded") {
-      throw new Error("This bill can no longer be sent");
-    }
-    await sql`
-      update invoices
-      set status = ${"sent"}, sent_at = coalesce(sent_at, now()), updated_at = now()
-      where id = ${billId}
-    `;
-    const fresh = mapBill((await loadInvoice(sql, billId))!);
-    await postBillMessage(sql, fresh, "sent");
-    try {
-      const { attachConnectBill } = await import("@/lib/server/connect-payments");
-      await attachConnectBill(fresh.id);
-    } catch (err) {
-      console.error("[kidease-connect] bill attach skipped", err);
-    }
-    // Tier 2 (bill due): email + push + bell row, in the parent's own language and zone.
-    const parentFacts = await sql<{ locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }>`
-      select p.locale, p.locale_chosen, p.time_zone, d.province
-      from daycares d
-      left join profiles p on p.user_id = ${fresh.parentUserId}
-      where d.id = ${fresh.daycareId}
-      limit 1
-    `.catch(() => [] as { locale: string | null; locale_chosen: unknown; time_zone: string | null; province: string | null }[]);
-    const { recipientLocale, provinceTimeZone } = await import("@/lib/notification-routing");
-    const parentLocale = recipientLocale(
-      parentFacts[0] ? { locale: parentFacts[0].locale, localeChosen: parentFacts[0].locale_chosen } : null,
-    );
-    const parentZone = (parentFacts[0]?.time_zone || "").trim() || provinceTimeZone(parentFacts[0]?.province);
-    try {
-      await notifyParentBill({
-        to: fresh.parentEmail,
-        parentName: fresh.parentName,
-        daycareName: fresh.daycareName,
-        amountLabel: formatPlanCad(Math.round(fresh.amountCents / 100), parentLocale),
-        period: fresh.period,
-        dueAt: fresh.dueAt,
-        payUrl: `${appOrigin()}/pay/bill/${fresh.id}`,
-        locale: parentLocale,
-        timeZone: parentZone,
-      });
-    } catch (err) {
-      console.error("[kidease-bill] send mail failed", err);
-    }
-    try {
-      const { dispatchCustomerAlert } = await import("@/lib/server/alert-dispatch");
-      await dispatchCustomerAlert({
-        userId: fresh.parentUserId,
-        category: "billing",
-        tier: 2,
-        billScope: "family_bill",
-        actorUserId: context.userId,
-        locale: parentLocale,
-        vars: { name: fresh.daycareName, status: "new" },
-        href: `/pay/bill/${fresh.id}`,
-        dedupeKey: `bill:${fresh.id}:sent`,
-        emailFallback: false,
-      });
-    } catch (err) {
-      console.error("[kidease-bill] bill alert skipped", err instanceof Error ? err.message : "failed");
-    }
-    return fresh;
+    return sendBillCore(sql, billId, context.userId);
   });
 
 /**

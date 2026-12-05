@@ -475,6 +475,16 @@ export function payrollAlertsLiveEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_PAYROLL_ALERTS_LIVE", env);
 }
 
+/** Monthly bills job. Default off. Without _LIVE it only logs what it would bill. */
+export function autoMonthlyBillsEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_AUTO_MONTHLY_BILLS", env);
+}
+
+/** Lets the monthly bills job write and send real bills. Default off. */
+export function autoMonthlyBillsLiveEnabled(env?: EnvMap): boolean {
+  return evaluateFeatureFlag("FEATURE_AUTO_MONTHLY_BILLS_LIVE", env);
+}
+
 /** Centre reply under a public parent review. Default off. No email. */
 export function reviewRepliesEnabled(env?: EnvMap): boolean {
   return evaluateFeatureFlag("FEATURE_REVIEW_REPLIES", env);
