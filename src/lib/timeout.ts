@@ -5,6 +5,13 @@ export const SESSION_SETTLE_MS = 8000;
 export const SQL_SETTLE_MS = 6000;
 export const LOADER_SETTLE_MS = 6000;
 /**
+ * /provider server render only. The daycare desk's first HTML waits at most
+ * this long for its data, then sends the shell and the browser loads Today
+ * through the same server functions. At 6 s (plus the page around it) the
+ * document took 12 s or more on production (Dec 4).
+ */
+export const PROVIDER_FIRST_PAINT_MS = 2500;
+/**
  * SSR must flush the shell before catalogue / SQL settle. A warm query still
  * lands in the document; a slow one does not hold the white screen.
  */
