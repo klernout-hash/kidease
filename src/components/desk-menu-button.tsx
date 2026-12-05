@@ -44,11 +44,11 @@ export function DeskMenuPill() {
       to={menuDeskPath(pathname)}
       search={{}}
       data-ke="desk-menu-button"
-      aria-label={t("menu")}
       aria-current={onMenu ? "page" : undefined}
-      title={t("menu")}
       className="relative flex h-12 min-h-11 shrink-0 touch-manipulation items-center gap-2.5 rounded-full border border-[#dddddd] bg-white pl-3.5 pr-1.5 text-[#222] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow duration-150 ease-out hover:shadow-[0_2px_12px_rgba(0,0,0,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:bg-[#1c2538] dark:text-fg"
     >
+      {/* The name comes from this text alone; the icon and photo are decoration (WCAG 2.5.3). */}
+      <span className="sr-only">{t("menu")}</span>
       <Menu className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
       <span data-ke="header-avatar" aria-hidden="true" className="contents">
         {user ? (
