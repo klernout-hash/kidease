@@ -737,7 +737,13 @@ async function runRoleFixture(page, base) {
     if ((await openHeaderMenu(page)) !== ACCOUNT_MENU_ROOT) throw new Error("Desktop did not open the account menu");
     await checkWebsiteHeader(page, "guest");
     const guestRows = await accountMenuRows(page);
-    record("guest-account-menu", guestRows.join(",") === "sign-in,create-account,claim,help,language", { note: guestRows.join(",") });
+    // The grouped Menu panel (approved 5 Dec 2026): the old five rows stay, and a guest never sees the parent-only Blocked list.
+    const guestNeeds = ["sign-in", "create-account", "claim", "help", "language", "saved", "search"];
+    record(
+      "guest-account-menu",
+      guestNeeds.every((row) => guestRows.includes(row)) && !guestRows.includes("blocked") && !guestRows.includes("upgrade") && (await page.locator('[data-ke="account-menu-panel"]').count()) === 1,
+      { note: guestRows.join(",") },
+    );
     let guestNav = await page.locator(ACCOUNT_MENU_ROOT).innerText();
     let guestPricing = await page.locator('[data-ke="optional-upgrades"]').count();
     const guestFooterLink = page.locator('footer a[href="/plans"]');
@@ -894,9 +900,8 @@ async function runRoleFixture(page, base) {
     const parentChrome = await page.locator("body").innerText();
     const parentSignIn = /parent sign in|daycare sign in/i.test(parentChrome);
     const subscriptionsOff = plansHidden;
-    const parentUpgradeOk = subscriptionsOff
-      ? parentPlaces.header === "" && parentPlaces.panel === "" && parentPlaces.drawer === ""
-      : parentPlaces.drawer === "Upgrade";
+    // Kyle, 5 Dec 2026: no Upgrade or My plan item in any menu for now, with subscriptions on or off.
+    const parentUpgradeOk = parentPlaces.header === "" && parentPlaces.panel === "" && parentPlaces.drawer === "";
     record(
       "menu-parent",
       parentExplore &&
@@ -955,7 +960,7 @@ async function runRoleFixture(page, base) {
     record("nav-desktop-shell", headerAvatar === 1 && switcher === 0 && oldSidebar === 0 && hiddenTabs && pillDot && homeHref === "/" && counts.every((count) => /^(\d+|99\+)$/.test(count)), {
       note: `avatar=${headerAvatar} switcher=${switcher} sidebar=${oldSidebar} hiddenTabs=${hiddenTabs} dot=${pillDot} home=${homeHref} counts=${counts}`,
     });
-    record("sidebar-parent", oldSidebar === 0 && rows.join(",") === "messages,tours,saved,profile,account,claim,help,sign-out", { note: rows.join(",") });
+    record("sidebar-parent", oldSidebar === 0 && ["messages", "tours", "saved", "profile", "account", "claim", "help", "sign-out", "pay", "payments", "language", "delete-account"].every((row) => rows.includes(row)) && !rows.includes("upgrade"), { note: rows.join(",") });
     const parentDeskQuiet = await pageIsQuiet(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
@@ -976,7 +981,7 @@ async function runRoleFixture(page, base) {
     await childrenRow.waitFor({ timeout: timeoutMs }).catch(() => {});
     const drawerUpgrade = await upgradeRow.count();
     const phoneSwitcher = await page.locator('[data-ke="desk-switcher"]').count();
-    const phoneUpgradeOk = subscriptionsOff ? drawerUpgrade === 0 : drawerUpgrade > 0;
+    const phoneUpgradeOk = drawerUpgrade === 0;
     record(
       "nav-phone-shell",
       !oldHeaderMenu &&
@@ -1044,8 +1049,8 @@ async function runRoleFixture(page, base) {
     const paidCheckout = await page.locator('[data-ke="plan-checkout"]').count();
     let managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
     if (!subscriptionsOff) {
-      await openWebsiteMenu(page);
-      await clickDrawerUpgrade(page);
+      // No menu row for My plan (paused 5 Dec 2026): open the plan panel by its address.
+      await page.goto(new URL("/parent?tab=subscription", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       await page.locator('[data-ke="manage-or-cancel"]').waitFor({ timeout: timeoutMs }).catch(() => {});
       managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
     }
@@ -1053,7 +1058,7 @@ async function runRoleFixture(page, base) {
       "upgrade-my-plan-parent",
       subscriptionsOff
         ? paidPlaces.header === "" && paidPlaces.panel === "" && paidPlaces.drawer === "" && !managed && paidCheckout === 0
-        : paidPlaces.drawer === "My plan" && managed,
+        : paidPlaces.drawer === "" && managed,
       { note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} ${JSON.stringify(paidPlaces)} checkout=${paidCheckout}` },
     );
 
@@ -1216,9 +1221,10 @@ async function runRoleFixture(page, base) {
         parentSubscription === 0;
       parentPlusNote = `subscriptions-off label=${parentHeaderUpgrade || "none"} links=${parentUpgradeCount} left=${page.url()} checkout=${parentCheckout} panel=${parentSubscription}`;
     } else {
+      // The menu has no Upgrade row now (paused 5 Dec 2026); the plan panel still opens by its address.
       await openAppMenu(page);
-      const parentHeaderUpgrade = ((await page.locator('[data-ke="app-menu"] [data-nav="upgrade"]:visible').first().innerText().catch(() => "")) || "").trim();
-      await page.locator('[data-ke="app-menu"] [data-nav="upgrade"]').click();
+      const parentMenuUpgrade = await page.locator('[data-ke="app-menu"] [data-nav="upgrade"]').count();
+      await page.goto(new URL("/parent?tab=subscription", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const deskPlus = page.locator('[data-ke="plan-checkout"]:visible').first();
       await deskPlus.waitFor({ timeout: timeoutMs }).catch(() => {});
@@ -1227,8 +1233,7 @@ async function runRoleFixture(page, base) {
       const parentDeskReached = Boolean(await parentDeskHit);
       await settleMockCheckout(page);
       await gotoSettled(page, new URL("/parent", base).href);
-      await openWebsiteMenu(page);
-      await clickDrawerUpgrade(page);
+      await page.goto(new URL("/parent?tab=subscription", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const homePlus = page.locator('[data-ke="plan-checkout"]:visible').first();
       await homePlus.waitFor({ timeout: timeoutMs }).catch(() => {});
@@ -1236,8 +1241,8 @@ async function runRoleFixture(page, base) {
       if ((await homePlus.count()) > 0) await homePlus.click();
       const parentHomeReached = Boolean(await parentHomeHit);
       await settleMockCheckout(page);
-      parentPlusOk = parentHeaderUpgrade === "Upgrade" && parentDeskReached && parentHomeReached;
-      parentPlusNote = `subscriptions-on ${parentHeaderUpgrade} desk=${parentDeskReached} home=${parentHomeReached}`;
+      parentPlusOk = parentMenuUpgrade === 0 && parentDeskReached && parentHomeReached;
+      parentPlusNote = `subscriptions-on menuUpgrade=${parentMenuUpgrade} desk=${parentDeskReached} home=${parentHomeReached}`;
     }
     record("parent-plus-two-clicks", parentPlusOk, { note: parentPlusNote });
 

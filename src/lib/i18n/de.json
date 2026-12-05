@@ -3974,5 +3974,12 @@
   "accountHubOn": "An",
   "accountHubOff": "Aus",
   "accountHubAddCard": "Karte hinzufügen",
-  "accountHubLanguageHeading": "Sprache"
+  "accountHubLanguageHeading": "Sprache",
+  "menuFindCare": "Betreuung finden",
+  "menuYourCare": "Ihre Betreuung",
+  "menuViewProfile": "Profil ansehen",
+  "menuRequestsTours": "Anfragen und Besichtigungen",
+  "menuTakeTour": "Rundgang starten",
+  "menuPanelLanguage": "Sprache",
+  "menuGroupCompliance": "Einhaltung und Förderung"
 }

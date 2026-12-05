@@ -3974,5 +3974,12 @@
   "accountHubOn": "Attive",
   "accountHubOff": "Disattivate",
   "accountHubAddCard": "Aggiungi una carta",
-  "accountHubLanguageHeading": "Lingua"
+  "accountHubLanguageHeading": "Lingua",
+  "menuFindCare": "Trova assistenza",
+  "menuYourCare": "La tua assistenza",
+  "menuViewProfile": "Vedi profilo",
+  "menuRequestsTours": "Richieste e visite",
+  "menuTakeTour": "Fai il tour",
+  "menuPanelLanguage": "Lingua",
+  "menuGroupCompliance": "Conformità e finanziamenti"
 }

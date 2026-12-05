@@ -75,7 +75,115 @@ export type AccountMenuMarker =
   | "inspections"
   | "reports"
   | "menu"
+  | "search"
+  | "appearance"
+  | "accessibility"
+  | "guides"
+  | "tour"
+  | "terms"
+  | "privacy"
+  | "alerts"
+  | "requests"
+  | "tour-calendar"
+  | "waitlists"
+  | "daily-care"
+  | "centre-tools"
+  | "children"
+  | "family"
+  | "documents"
+  | "stories"
+  | "notifications"
+  | "payments"
+  | "pay"
+  | "resources"
+  | "blocked"
+  | "legal"
+  | "delete-account"
+  | "profile-card"
+  | "hours-spots"
+  | "badges"
+  | "inspection-sync"
+  | "subsidy"
   | "sep";
+
+/** One column block of the laptop menu panel (Kyle approved, 5 Dec 2026). */
+export type AccountMenuGroupId =
+  | "find-care"
+  | "your-care"
+  | "your-family"
+  | "settings"
+  | "help"
+  | "legal"
+  | "your-centre"
+  | "compliance"
+  | "account";
+export type AccountMenuCard = "sign-in" | "profile" | "claim" | "see-as-parent";
+export type AccountMenuPanel = {
+  /** Columns the groups flow into on a laptop: a visitor's short list needs two. */
+  columns: 2 | 3;
+  /** Cards across the top of the panel, left to right. */
+  cards: readonly AccountMenuCard[];
+  /** Groups in reading order. The panel flows them down three columns. */
+  groups: readonly { id: AccountMenuGroupId; rows: readonly AccountMenuMarker[] }[];
+  /** Quiet rows at the foot: Sign out, Delete account. */
+  footer: readonly AccountMenuMarker[];
+};
+
+/**
+ * The grouped "Menu" panel a laptop opens from the menu pill, for a visitor and a parent.
+ * Phones and tablets keep their own Menu page. Blocked list is left out for a visitor:
+ * there is nobody to block until they sign in. No Upgrade or My plan row.
+ */
+export function accountMenuPanel(account: WebsiteHeaderAccount): AccountMenuPanel | null {
+  switch (account) {
+    case "visitor":
+      return {
+        columns: 2,
+        cards: ["sign-in", "claim"],
+        groups: [
+          { id: "find-care", rows: ["search", "saved"] },
+          { id: "settings", rows: ["language", "appearance", "accessibility"] },
+          { id: "help", rows: ["help", "guides", "tour"] },
+          { id: "legal", rows: ["terms", "privacy"] },
+        ],
+        footer: [],
+      };
+    case "parent":
+      return {
+        columns: 3,
+        cards: ["profile", "claim"],
+        groups: [
+          { id: "find-care", rows: ["search", "saved", "alerts"] },
+          { id: "your-care", rows: ["messages", "tours", "tour-calendar", "waitlists", "daily-care", "centre-tools"] },
+          { id: "your-family", rows: ["children", "family", "documents", "stories"] },
+          { id: "settings", rows: ["account", "notifications", "payments", "pay", "language"] },
+          { id: "help", rows: ["help", "guides", "resources", "blocked"] },
+          { id: "legal", rows: ["legal"] },
+        ],
+        footer: ["sign-out", "delete-account"],
+      };
+    case "daycare":
+      return {
+        columns: 3,
+        cards: ["profile", "see-as-parent"],
+        groups: [
+          { id: "your-centre", rows: ["hours-spots", "team", "licence-documents", "badges", "earnings"] },
+          { id: "compliance", rows: ["inspection-sync", "subsidy"] },
+          { id: "account", rows: ["account", "notifications", "language", "help", "legal"] },
+        ],
+        footer: ["sign-out", "delete-account"],
+      };
+    default:
+      return null;
+  }
+}
+
+const CARD_MARKERS: Record<AccountMenuCard, readonly AccountMenuMarker[]> = {
+  "sign-in": ["sign-in", "create-account"],
+  profile: ["profile"],
+  claim: ["claim"],
+  "see-as-parent": ["see-as-parent"],
+};
 
 /**
  * The menu pill's list, in order, for each account. "sep" is a divider line. Rows whose page
@@ -83,13 +191,14 @@ export type AccountMenuMarker =
  * Everything a tab used to reach on the website is in this list or in the daycare tabs.
  */
 export function accountMenuPlan(account: WebsiteHeaderAccount): readonly AccountMenuMarker[] {
+  const panel = accountMenuPanel(account);
+  if (panel) return [...panel.cards.flatMap((card) => CARD_MARKERS[card]), ...panel.groups.flatMap((group) => group.rows), ...panel.footer];
   switch (account) {
     case "visitor":
-      return ["sign-in", "create-account", "sep", "claim", "help", "language"];
     case "parent":
-      return ["messages", "tours", "saved", "sep", "profile", "account", "claim", "sep", "help", "sign-out"];
+      return [];
     case "daycare":
-      return ["team", "licence-documents", "earnings", "sep", "see-as-parent", "account", "sep", "help", "sign-out"];
+      return [];
     case "staff":
       return ["today", "room", "messages", "sep", "menu", "account", "sep", "help", "sign-out"];
     case "admin":

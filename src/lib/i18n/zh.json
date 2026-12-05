@@ -3974,5 +3974,12 @@
   "accountHubOn": "开",
   "accountHubOff": "关",
   "accountHubAddCard": "添加一张卡",
-  "accountHubLanguageHeading": "语言"
+  "accountHubLanguageHeading": "语言",
+  "menuFindCare": "找托育",
+  "menuYourCare": "您的托育",
+  "menuViewProfile": "查看个人资料",
+  "menuRequestsTours": "申请与参观",
+  "menuTakeTour": "查看导览",
+  "menuPanelLanguage": "语言",
+  "menuGroupCompliance": "合规与资助"
 }

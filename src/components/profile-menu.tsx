@@ -5,8 +5,10 @@ import {
   Ban,
   Bell,
   BookOpen,
+  BadgeCheck,
   Building2,
   Calendar,
+  ClipboardCheck,
   ChevronRight,
   CircleHelp,
   Clock,
@@ -15,12 +17,14 @@ import {
   FileText,
   Globe,
   Heart,
+  Layers,
+  MessageCircle,
   LogOut,
   Settings,
   Share2,
+  Search,
   Shield,
   ShieldCheck,
-  Sparkles,
   Sprout,
   Sun,
   Users,
@@ -37,7 +41,7 @@ import { HapticsSetting } from "@/components/haptics-setting";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { signOut } from "@/lib/auth/client";
 import { accountSearch, deskQueryForViewer } from "@/lib/desks";
-import { accountDeskPath, deskHrefForLocale, menuDeskPath, parentDeskPath, providerDeskPath, visibleDeskNav } from "@/lib/desk-nav";
+import { accountDeskPath, deskHrefForLocale, inboxListPath, menuDeskPath, parentDeskPath, providerDeskPath, visibleDeskNav } from "@/lib/desk-nav";
 import { startGuestViewCookie } from "@/lib/guest-view";
 import { localePath } from "@/lib/locale-path";
 import { notificationSettingsCopy } from "@/lib/notification-settings-copy";
@@ -275,53 +279,63 @@ export function VisitorProfile() {
   );
 }
 
-export function ParentProfile({ plansOn }: { plansOn: boolean }) {
+export function ParentProfile() {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const chrome = useRoleChrome();
   const { user } = useCurrentUserState();
   const { session, sticky } = useSessionDesks();
   const menu = menuDeskPath(pathname);
   const parent = parentDeskPath(pathname);
   const account = accountDeskPath(pathname);
   const accountQuery = accountSearch(sticky, session?.centreRole);
+  const family = (tab: string) => ({ tab });
+  // The same groups, rows and order as the laptop's Menu panel (accountMenuPanel in
+  // src/lib/website-header.ts): Kyle approved one Menu for every device on 5 Dec 2026.
   return (
     <>
-      <h1 className="ke-profile-title">{t("profile")}</h1>
-      <ProfileCard to={account} search={accountQuery} subtitle={t("profileShowProfile")} />
+      <h1 className="ke-profile-title">{t("navMenu")}</h1>
+      <ProfileCard to={account} search={accountQuery} subtitle={t("menuViewProfile")} />
       <ClaimCard />
+      <Group title={t("menuFindCare")}>
+        <ProfileRow icon={Search} label={t("search")} to={localePath("/search", locale)} marker="search" />
+        <ProfileRow icon={Heart} label={t("saved")} to={parent} search={family("saved")} marker="saved" />
+        {user ? <ProfileRow icon={Bell} label={t("searchAlerts")} to={parent} search={family("alerts")} marker="alerts" /> : null}
+      </Group>
+      <Group title={t("menuYourCare")}>
+        <ProfileRow icon={MessageCircle} label={t("messages")} to={inboxListPath(pathname)} search={{ view: "family" }} marker="messages" />
+        <ProfileRow icon={ClipboardCheck} label={t("menuRequestsTours")} to={parent} search={family("enrolled")} marker="tours" />
+        {user ? <ProfileRow icon={Calendar} label={t("inboxTourCalendar")} to={parent} search={family("tours")} marker="tour-calendar" /> : null}
+        <ProfileRow icon={BadgeCheck} label={t("navWaitlists")} to={parent} search={family("waitlists")} marker="waitlists" />
+        <ProfileRow icon={BookOpen} label={t("dailyCare")} to={parent} search={family("care")} marker="daily-care" />
+        {user ? <ProfileRow icon={Building2} label={t("parentCentreToolsNav")} to={parent} search={family("centre")} marker="centre-tools" /> : null}
+      </Group>
+      <Group title={t("menuGroupFamily")}>
+        <ProfileRow icon={Users} label={t("children")} to={parent} search={family("children")} marker="children" />
+        {user ? (
+          <>
+            <ProfileRow icon={Share2} label={t("shareFamilyNav")} to={parent} search={family("family")} marker="family" />
+            <ProfileRow icon={FileText} label={t("familyDocs")} to={parent} search={family("documents")} marker="documents" />
+            <ProfileRow icon={Sprout} label={t("parentStoriesNav")} to={parent} search={family("stories")} marker="stories" />
+          </>
+        ) : null}
+      </Group>
       <Group title={t("menuGroupSettings")}>
         <ProfileRow icon={Settings} label={t("menuAccountSettings")} to={account} search={accountQuery} marker="account" />
         {user ? (
           <ProfileRow icon={Bell} label={notificationSettingsCopy(locale).title} to={menu} search={{ screen: "notifications" }} marker="notification-settings" />
         ) : null}
-        <LanguageRow />
         {user ? <ProfileRow icon={CreditCard} label={t("earningsPayments")} to={menu} search={{ screen: "payments" }} marker="payments" /> : null}
-        {user ? <ProfileRow icon={Wallet} label={t("payments")} to={parent} search={{ tab: "payments" }} marker="payments" /> : null}
-        {plansOn && chrome.role === "parent" ? (
-          <ProfileRow icon={Sparkles} label={t(chrome.paid ? "navMyPlan" : "navUpgrade")} to="/parent" search={{ tab: "subscription" }} marker="upgrade" />
-        ) : null}
-      </Group>
-      <Group title={t("menuGroupFamily")}>
-        <ProfileRow icon={Users} label={t("children")} to={parent} search={{ tab: "children" }} marker="children" />
-        {user ? (
-          <>
-            <ProfileRow icon={Share2} label={t("shareFamilyNav")} to={parent} search={{ tab: "family" }} marker="family" />
-            <ProfileRow icon={FileText} label={t("familyDocs")} to={parent} search={{ tab: "documents" }} marker="documents" />
-            <ProfileRow icon={Bell} label={t("searchAlerts")} to={parent} search={{ tab: "alerts" }} marker="alerts" />
-            <ProfileRow icon={Calendar} label={t("inboxTourCalendar")} to={parent} search={{ tab: "tours" }} marker="tour-calendar" />
-            <ProfileRow icon={Heart} label={t("parentCentreToolsNav")} to={parent} search={{ tab: "centre" }} marker="centre-tools" />
-            <ProfileRow icon={Sprout} label={t("parentStoriesNav")} to={parent} search={{ tab: "stories" }} marker="stories" />
-          </>
-        ) : null}
+        {user ? <ProfileRow icon={Wallet} label={t("payments")} to={parent} search={family("payments")} marker="pay" /> : null}
+        <LanguageRow />
       </Group>
       <Group title={t("menuGroupHelp")}>
         <ProfileRow icon={CircleHelp} label={t("menuGetHelp")} to={menu} search={{ section: "help" }} marker="help" />
         <ProfileRow icon={BookOpen} label={t("menuGuides")} to={menu} search={{ section: "guides" }} marker="guides" />
+        <ProfileRow icon={Layers} label={t("menuResources")} to={menu} search={{ section: "resources" }} marker="resources" />
+        <ProfileRow icon={Ban} label={safetyText(locale).blockedListTitle} to={menu} search={{ screen: "blocked" }} marker="blocked" />
       </Group>
       <Group title={t("menuGroupLegal")}>
         <ProfileRow icon={Shield} label={t("menuPrivacyLegal")} to={menu} search={{ section: "legal" }} marker="legal" />
-        <ProfileRow icon={Ban} label={safetyText(locale).blockedListTitle} to={menu} search={{ screen: "blocked" }} marker="blocked" />
       </Group>
       <FirstRunMenuLinks />
       <DeskSwitcher />

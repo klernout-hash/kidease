@@ -141,13 +141,14 @@ export function AppMenuScreen({
   if (profileKind) {
     return (
       <>
-        {airbnb ? (
+        {/* A parent's Menu is the same grouped list on every device (approved 5 Dec 2026), so the phone's own category list is not drawn for a parent. */}
+        {airbnb && profileKind !== "parent" ? (
           <div className="ke-airbnb-phone-only">
             <PhoneCategoryMenu host={showCreate} />
           </div>
         ) : null}
         <main
-          className={`ke-menu-main ke-profile ke-screen-enter mx-auto flex w-full flex-col pb-5${airbnb ? " ke-airbnb-hide-phone" : ""}`}
+          className={`ke-menu-main ke-profile ke-screen-enter mx-auto flex w-full flex-col pb-5${airbnb && profileKind !== "parent" ? " ke-airbnb-hide-phone" : ""}`}
           data-ke="app-menu"
           data-role={chrome.role}
           data-profile={profileKind}
@@ -158,7 +159,7 @@ export function AppMenuScreen({
             ) : profileKind === "daycare" ? (
               <DaycareMenu summary={hostCards ? <HostCards initialEarnings={earnings} initialInsights={insights} /> : null} />
             ) : (
-              <ParentProfile plansOn={plansOn} />
+              <ParentProfile />
             )}
           </div>
         </main>

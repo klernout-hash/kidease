@@ -4,7 +4,7 @@ import { AppTabBar } from "@/components/app-tab-bar";
 import { DeskWorkHeader, useDeskToolsBelowHeader } from "@/components/desk-work-header";
 import { AccountMenuPill } from "@/components/account-menu-pill";
 import { BrandMark } from "@/components/brand-mark";
-import { DeskMenuButton } from "@/components/desk-menu-button";
+import { DeskMenuButton, DeskMenuPill } from "@/components/desk-menu-button";
 import { HeaderAccount } from "@/components/header-account";
 import { NotificationBell } from "@/components/notification-bell";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -34,6 +34,9 @@ export function DeskHeaderChrome({
 }) {
   const { t } = useCopy();
   const website = useWebsiteLayout();
+  const chrome = useRoleChrome();
+  // A parent on a phone or tablet gets one menu pill beside the bell (approved 5 Dec 2026).
+  const parentPill = !website && signedIn && chrome.role === "parent" && !chrome.guestView;
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full max-w-none items-center gap-2 py-2">
       <Link to={homeTo} data-ke="header-logo" className="inline-flex min-h-11 min-w-11 shrink-0 items-center" aria-label="KidEase">
@@ -54,6 +57,8 @@ export function DeskHeaderChrome({
             {signedIn ? <NotificationBell /> : null}
             <AccountMenuPill signedIn={signedIn} />
           </>
+        ) : parentPill ? (
+          <NotificationBell />
         ) : signedIn ? (
           <HeaderAccount />
         ) : (
@@ -66,7 +71,7 @@ export function DeskHeaderChrome({
             {t("signIn")}
           </Link>
         )}
-        {website ? null : <DeskMenuButton />}
+        {website ? null : parentPill ? <DeskMenuPill /> : <DeskMenuButton />}
       </div>
     </div>
   );

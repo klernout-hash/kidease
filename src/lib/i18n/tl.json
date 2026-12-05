@@ -3974,5 +3974,12 @@
   "accountHubOn": "Naka-on",
   "accountHubOff": "Naka-off",
   "accountHubAddCard": "Magdagdag ng card",
-  "accountHubLanguageHeading": "Wika"
+  "accountHubLanguageHeading": "Wika",
+  "menuFindCare": "Maghanap ng pangangalaga",
+  "menuYourCare": "Ang iyong pangangalaga",
+  "menuViewProfile": "Tingnan ang profile",
+  "menuRequestsTours": "Mga kahilingan at tour",
+  "menuTakeTour": "Sumabay sa tour",
+  "menuPanelLanguage": "Wika",
+  "menuGroupCompliance": "Pagsunod at pondo"
 }
