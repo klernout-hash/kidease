@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLoaderData, useNavigate, useRouterSta
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
 import { centreCanAccessPrivileged, centreCanWriteLeads } from "@/lib/centre-roles";
 import { canUseOperatorTools } from "@/lib/operator-tools";
@@ -12,6 +12,8 @@ import { FirstRunExample } from "@/components/first-run";
 import { Shell } from "@/components/shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
 import { DeskShell } from "@/components/desk-shell";
+import { RoomyAvatar, RoomyColumn, RoomyHeading, RoomyTitle, roomyCard } from "@/components/desk-roomy";
+import { RowMoreMenu } from "@/components/row-more-menu";
 import { AuditDeskLink } from "@/components/audit-desk-link";
 import { Phase5Desk } from "@/components/phase5-desk";
 import { Button } from "@/components/ui/button";
@@ -689,6 +691,7 @@ export function ProviderPage() {
     {search.preview === "support" && operatorTools ? <SupportPreviewBanner /> : null}
     <DeskShell
       desk="daycare"
+      roomy={desk === "requests" || desk === "money"}
       pageClassName="ke-provider-page"
       headingMode={listingState === "ready" && hostListing && !listingEditorOpen ? "aside" : "page"}
       active={desk}
@@ -956,81 +959,137 @@ export function ProviderPage() {
         </TodayMore>
       ) : null}
       {desk === "requests" ? (
-        <div className="min-w-0 max-w-full space-y-6" data-tour="provider-requests">
-        <h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>
-        {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
-          <EmptyState title={t("enquiriesEmptyTitle")} body={t("enquiriesEmptyLead")} extra={<FirstRunExample id="provider-requests" />} />
-        ) : (
-        <section className="space-y-8">
-          {leads.length ? <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} /> : null}
-          {pipeline.length ? <CentrePipeline cards={pipeline} /> : null}
-          {tours.length ? (
-          <div>
-            <h2 className="font-display text-2xl">{t("pendingTours")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("pendingToursLead")}</p>
-            <ul className="mt-4 space-y-3">
-              {tours.map((tour) => (
-                <li key={tour.id}>
-                  <TourCard tour={tour} canRespond onChanged={() => void load()} />
-                </li>
-              ))}
-            </ul>
-          </div>
-          ) : null}
-          {waiting.length ? (
-          <div>
-            <h2 className="font-display text-2xl">{t("directorNudgeTitle")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("requestsWaitingLead")}</p>
-            <RequestList
-              items={waiting}
-              empty={t("providerRequestsEmpty")}
-              canWrite={canWrite}
-              canContracts={canContracts}
-              onDecide={async (id, decision) => {
-                await decideParentRequest({ data: { bookingId: id, decision } });
-                confirmSuccess({
-                  variant: "toast",
-                  title:
-                    decision === "approve"
-                      ? t("requestApprovedToast")
-                      : decision === "decline"
-                        ? t("requestDeclinedToast")
-                        : t("requestWaitingToast"),
+        <RoomyColumn className="space-y-8" data-tour="provider-requests">
+          <div className="space-y-3">
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full pr-3 text-[15px] font-semibold text-primary lg:hidden"
+              data-ke="requests-back"
+              onClick={() => {
+                setDesk("today");
+                void navigate({
+                  to: deskPath,
+                  search: { ...search, desk: "today" },
+                  replace: true,
                 });
-                await load();
               }}
-              onChanged={() => void load()}
-              locale={locale}
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+              {t("todayHome")}
+            </button>
+            <RoomyTitle
+              dataKe="provider-requests-title"
+              title={t("navRequests")}
+              lead={
+                locale === "fr"
+                  ? "Demandes de visite, de liste d’attente et de place des familles. Répondez, confirmez ou refusez, avec une courte note si vous voulez."
+                  : "Tour, waitlist and spot requests from families. Reply, confirm or decline, and add a short note if you like."
+              }
             />
           </div>
-          ) : null}
-          {later.length ? (
-          <div>
-            <h2 className="font-display text-2xl">{t("requestsDecidedTitle")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("requestsDecidedLead")}</p>
-            <RequestList
-              items={later}
-              empty={t("requestsDecidedEmpty")}
-              canWrite={canWrite}
-              canContracts={canContracts}
-              onDecide={async (id, decision) => {
-                await decideParentRequest({ data: { bookingId: id, decision } });
-                confirmSuccess({ variant: "toast", title: t("requestUpdatedToast") });
-                await load();
-              }}
-              onChanged={() => void load()}
-              locale={locale}
+          {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
+            <EmptyState
+              title={t("enquiriesEmptyTitle")}
+              body={t("enquiriesEmptyLead")}
+              extra={<FirstRunExample id="provider-requests" />}
             />
-          </div>
-          ) : null}
-        </section>
-        )}
-        {/* Family documents come after the enquiries. The block hides itself when there are none. */}
-        {/* The lead inbox is the work, so it comes first. Sharing a form sits below it. */}
-        {canWrite ? <FormSharePreview /> : null}
-        {canWrite ? <CentreFamilyDocs hideWhenEmpty /> : null}
-        {canWrite ? <CentreWithdrawalNotices hideWhenEmpty /> : null}
-        </div>
+          ) : (
+            <div className="space-y-8">
+              {leads.length ? <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} part="open" /> : null}
+              {pipeline.length ? <CentrePipeline cards={pipeline} /> : null}
+              {tours.length ? (
+                <section className="space-y-4">
+                  <RoomyHeading
+                    title={t("pendingTours")}
+                    count={
+                      locale === "fr"
+                        ? `${tours.length} en attente`
+                        : `${tours.length} waiting`
+                    }
+                    hint={t("pendingToursLead")}
+                  />
+                  <ul className="space-y-4">
+                    {tours.map((tour) => (
+                      <li key={tour.id}>
+                        <TourCard
+                          tour={tour}
+                          canRespond
+                          roomy
+                          onChanged={() => void load()}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              {waiting.length ? (
+                <section className="space-y-4">
+                  <RoomyHeading
+                    title={t("directorNudgeTitle")}
+                    count={
+                      locale === "fr"
+                        ? `${waiting.length} en attente`
+                        : `${waiting.length} waiting`
+                    }
+                    hint={t("requestsWaitingLead")}
+                  />
+                  <RequestList
+                    items={waiting}
+                    empty={t("providerRequestsEmpty")}
+                    canWrite={canWrite}
+                    canContracts={canContracts}
+                    onDecide={async (id, decision) => {
+                      await decideParentRequest({ data: { bookingId: id, decision } });
+                      confirmSuccess({
+                        variant: "toast",
+                        title:
+                          decision === "approve"
+                            ? t("requestApprovedToast")
+                            : decision === "decline"
+                              ? t("requestDeclinedToast")
+                              : t("requestWaitingToast"),
+                      });
+                      await load();
+                    }}
+                    onChanged={() => void load()}
+                    locale={locale}
+                  />
+                </section>
+              ) : null}
+              {later.length ? (
+                <section className="space-y-4">
+                  <RoomyHeading
+                    title={t("requestsDecidedTitle")}
+                    count={
+                      locale === "fr" ? `${later.length} avant` : `${later.length} earlier`
+                    }
+                    hint={t("requestsDecidedLead")}
+                  />
+                  <RequestList
+                    items={later}
+                    empty={t("requestsDecidedEmpty")}
+                    canWrite={canWrite}
+                    canContracts={canContracts}
+                    onDecide={async (id, decision) => {
+                      await decideParentRequest({ data: { bookingId: id, decision } });
+                      confirmSuccess({ variant: "toast", title: t("requestUpdatedToast") });
+                      await load();
+                    }}
+                    onChanged={() => void load()}
+                    locale={locale}
+                  />
+                </section>
+              ) : null}
+              {/* Updated (answered or closed enquiries) goes last. */}
+              {leads.length ? <DaycareLeadInbox items={leads} onChanged={() => void load()} canWrite={canWrite} part="later" /> : null}
+            </div>
+          )}
+          {/* Family documents come after the enquiries. The block hides itself when there are none. */}
+          {/* The lead inbox is the work, so it comes first. Sharing a form sits below it. */}
+          {canWrite ? <FormSharePreview /> : null}
+          {canWrite ? <CentreFamilyDocs hideWhenEmpty /> : null}
+          {canWrite ? <CentreWithdrawalNotices hideWhenEmpty /> : null}
+        </RoomyColumn>
       ) : null}
 
       {desk === "tours" ? (
@@ -1573,7 +1632,7 @@ export function ProviderPage() {
 
       {desk === "money" ? (
         canBills && !staffDesk ? (
-          <div className="space-y-6">
+          <RoomyColumn className="space-y-8">
             <ProviderMoneyPanel showPayouts={centreOwner} canEdit={canEditBills} />
             {centreOwner && moneyChoice.needsPick ? (
               <section className="rounded-xl bg-surface p-5 ring-1 ring-border" data-ke="money-centre-pick">
@@ -1605,7 +1664,7 @@ export function ProviderPage() {
             ) : null}
             {centreOwner ? <CwelccPanel /> : null}
             {centreOwner ? <TaxReceiptStudio desk="centre" /> : null}
-          </div>
+          </RoomyColumn>
         ) : (
           <OwnerAccessNotice pending={ownerPending} unknown={ownerUnknown} />
         )
@@ -1701,89 +1760,124 @@ function RequestList({
   const { t } = useCopy();
   const agreements = useCentreAgreementChips();
   if (!items.length) {
-    return <p className="mt-4 rounded-xl bg-surface px-5 py-8 text-center text-muted ring-1 ring-border">{empty}</p>;
+    return (
+      <p className="rounded-[22px] bg-surface px-5 py-8 text-center text-muted ring-1 ring-border">
+        {empty}
+      </p>
+    );
   }
   return (
-    <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-border">
+    <ul className="space-y-4">
       {items.map((r) => (
-        <li key={r.id} className="p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium">
-                  {r.parentName ?? t("parentLabel")} · {r.childName ?? t("child")}
-                </p>
+        <li key={r.id} className={roomyCard} data-ke="request-card">
+          <div className="flex items-start gap-3.5">
+            <RoomyAvatar name={r.parentName} />
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-bold leading-[22px]">
+                {r.parentName ?? t("parentLabel")} · {r.childName ?? t("child")}
+              </p>
+              <p className="mt-0.5 text-sm leading-[21px] text-muted">
+                {r.daycareName} ·{" "}
+                {r.birthdate ? formatAgeLabel(r.birthdate, locale as "en") : t(r.ageGroup)} ·{" "}
+                {formatStart(r.startDate ?? r.startMonth, locale as "en")} ·{" "}
+                {scheduleLabel(r.schedule, r.days, locale as "en")}
+              </p>
+              <div className="mt-2">
                 <StatusBadge status={r.status} />
               </div>
-              <p className="mt-1 text-sm text-muted">
-                {r.daycareName} · {r.birthdate ? formatAgeLabel(r.birthdate, locale as "en") : t(r.ageGroup)} ·{" "}
-                {formatStart(r.startDate ?? r.startMonth, locale as "en")} · {scheduleLabel(r.schedule, r.days, locale as "en")}
-              </p>
             </div>
             {r.conversationId ? (
-              <Button size="sm" variant="secondary" asChild>
+              <Button size="md" variant="secondary" asChild className="shrink-0">
                 <Link to="/inbox/$id" params={{ id: r.conversationId }} search={{ view: "centre" }}>
                   {t("viewRespond")}
                 </Link>
               </Button>
             ) : null}
           </div>
-          {canWrite && r.parentUserId ? (
-            <BlockFamilyButton parentUserId={r.parentUserId} daycareId={r.daycareId} />
-          ) : null}
-          <ChildPacket child={r.child} allergies={r.allergies} epiPen={r.epiPen} note={r.parentNote} />
-          {canWrite ? (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["accepted", "declined", "active", "cancelled"].includes(r.status) ? (
-              <p className="text-xs text-muted">{t("requestAlready").replace("{status}", requestStatusLabel(r.status, t))}</p>
-            ) : (
-              <>
-            <Button
-              type="button"
-              size="sm"
-              variant={r.status === "accepted" ? "primary" : "secondary"}
-              onClick={() =>
-                void onDecide(r.id, "approve").catch((err) => {
-                  const message = err instanceof Error ? err.message : "";
-                  toast.error(
-                    message === "portfolio:incomplete"
-                      ? portfolioCopy(locale).approveBlocked
-                      : message === "safety_blocked"
-                        ? custodyCopy(locale).blockedFamily
-                        : message || t("requestUpdateFailed"),
-                  );
-                })
-              }
-            >
-              {t("approveRequest")}
-            </Button>
-            <Button
-              size="sm"
-              variant={r.status === "under_review" || r.status === "requested" ? "primary" : "secondary"}
-              onClick={() => void onDecide(r.id, "waiting").catch((err) => toast.error(err instanceof Error ? err.message : t("requestUpdateFailed")))}
-            >
-              {t("waitingRequest")}
-            </Button>
-            <Button
-              size="sm"
-              variant={r.status === "declined" ? "primary" : "secondary"}
-              onClick={() => void onDecide(r.id, "decline").catch((err) => toast.error(err instanceof Error ? err.message : t("requestUpdateFailed")))}
-            >
-              {t("declineRequest")}
-            </Button>
-              </>
-            )}
-          </div>
-          ) : null}
-          {canWrite ? <CentreRequestGuard request={r} onChanged={onChanged ?? (() => undefined)} /> : null}
-          {canContracts ? (
-          <AgreementRequestAction
-            bookingId={r.id}
-            bookingStatus={r.status}
-            chip={agreements.chipFor(r.id)}
-            enabled={agreements.enabled}
-            onSent={agreements.refresh}
+          <ChildPacket
+            child={r.child}
+            allergies={r.allergies}
+            epiPen={r.epiPen}
+            note={r.parentNote}
           />
+          {canWrite ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
+              {["accepted", "declined", "active", "cancelled"].includes(r.status) ? (
+                <p className="text-xs text-muted">
+                  {t("requestAlready").replace("{status}", requestStatusLabel(r.status, t))}
+                </p>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    size="md"
+                    className="max-md:w-full"
+                    variant={r.status === "accepted" ? "primary" : "secondary"}
+                    onClick={() =>
+                      void onDecide(r.id, "approve").catch((err) => {
+                        const message = err instanceof Error ? err.message : "";
+                        toast.error(
+                          message === "portfolio:incomplete"
+                            ? portfolioCopy(locale).approveBlocked
+                            : message === "safety_blocked"
+                              ? custodyCopy(locale).blockedFamily
+                              : message || t("requestUpdateFailed"),
+                        );
+                      })
+                    }
+                  >
+                    {t("approveRequest")}
+                  </Button>
+                  <Button
+                    size="md"
+                    variant={
+                      r.status === "under_review" || r.status === "requested"
+                        ? "primary"
+                        : "secondary"
+                    }
+                    onClick={() =>
+                      void onDecide(r.id, "waiting").catch((err) =>
+                        toast.error(err instanceof Error ? err.message : t("requestUpdateFailed")),
+                      )
+                    }
+                  >
+                    {t("waitingRequest")}
+                  </Button>
+                  <Button
+                    size="md"
+                    variant={r.status === "declined" ? "primary" : "outline"}
+                    onClick={() =>
+                      void onDecide(r.id, "decline").catch((err) =>
+                        toast.error(err instanceof Error ? err.message : t("requestUpdateFailed")),
+                      )
+                    }
+                  >
+                    {t("declineRequest")}
+                  </Button>
+                </>
+              )}
+              {r.parentUserId ? (
+                <RowMoreMenu label={locale === "fr" ? "Plus d’options" : "More options"}>
+                  <BlockFamilyButton
+                    parentUserId={r.parentUserId}
+                    daycareId={r.daycareId}
+                    appearance="menu"
+                  />
+                </RowMoreMenu>
+              ) : null}
+            </div>
+          ) : null}
+          {canWrite ? (
+            <CentreRequestGuard request={r} onChanged={onChanged ?? (() => undefined)} />
+          ) : null}
+          {canContracts ? (
+            <AgreementRequestAction
+              bookingId={r.id}
+              bookingStatus={r.status}
+              chip={agreements.chipFor(r.id)}
+              enabled={agreements.enabled}
+              onSent={agreements.refresh}
+            />
           ) : null}
         </li>
       ))}

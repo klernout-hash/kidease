@@ -155,7 +155,7 @@ export function AppTabBar() {
               bare={bare}
               desk={desk}
               view={view}
-              menuActive={menuActive}
+              menuActive={menuActive || (bare.startsWith("/provider") && desk === "money")}
               hostListing={session?.hostListing === true}
               grants={session?.centreOwner ? null : session?.centreGrants}
               headerTabs={headerTabs}
@@ -170,7 +170,10 @@ export function AppTabBar() {
                 label={t("todayHome")}
                 icon={Home}
                 marker="today"
-                active={(bare === "/provider" || bare === "/provider/") && (!desk || desk === "today")}
+                active={
+                  (bare === "/provider" || bare === "/provider/") &&
+                  (!desk || desk === "today" || desk === "requests")
+                }
               />
               <Tab
                 to={providerDeskPath(pathname)}
@@ -348,7 +351,10 @@ function DaycareTabs({
           icon={Building2}
           marker="today"
           headerTab={headerTabs.includes("today")}
-          active={(bare === "/provider" || bare === "/provider/") && (!desk || desk === "today")}
+          active={
+            (bare === "/provider" || bare === "/provider/") &&
+            (!desk || desk === "today" || desk === "requests")
+          }
         />
       ) : null}
       {plan.includes("calendar") ? (

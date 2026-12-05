@@ -4797,6 +4797,7 @@ html[data-channel="app"] [data-ke="desk-layout"] > aside {
   border: 0 !important;
 }
 html[data-desk="1"] .ke-dense,
+html[data-desk="1"] .ke-roomy,
 html[data-desk="1"] [data-ke="desk-layout"] > div {
   max-width: none;
   width: 100%;
@@ -6747,7 +6748,8 @@ html[data-desk="1"] [data-ke="health-second-factor"] {
   margin-bottom: 0.75rem;
   padding: 0.75rem;
 }
-html[data-desk="1"] .ke-provider-page .ke-dense {
+html[data-desk="1"] .ke-provider-page .ke-dense,
+html[data-desk="1"] .ke-provider-page .ke-roomy {
   width: 100%;
   max-width: none;
 }
