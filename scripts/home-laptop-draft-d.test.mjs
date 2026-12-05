@@ -182,7 +182,7 @@ if (process.env.DRAFT_D_SCREENSHOTS) {
   for (const [width, height] of [[1512, 900], [1280, 800]]) {
     test(`Signed-in parent opens Draft D at ${width}×${height}`, options, async () => {
       await visit({ width, height }, async (page) => {
-        await expect(page.locator('[data-bar="parent"]')).toBeVisible();
+        await expect(page.locator('header [data-menu="account-pill"]')).toBeVisible();
         await expect(page.locator(marker("home-laptop-location"))).toBeVisible();
         await expect(page.locator(`${marker("home-rows")} [data-slug="draft-d-centre-0"]`)).toBeVisible();
       }, { parent: true });
