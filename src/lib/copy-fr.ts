@@ -1078,6 +1078,7 @@ export const fr = {
     shareShortlistLeave: "Utiliser ma propre liste",
     shareShortlistBad: "Ce lien d’invitation n’est pas valide.",
     shareShortlistMismatch: "Cette invitation est pour un autre courriel. Connectez-vous avec ce courriel.",
+    shareShortlistUnverified: "Confirmez d’abord votre courriel. Ensuite, ouvrez de nouveau cette invitation.",
     shareShortlistUsed: "Cette invitation a déjà été utilisée.",
     shareShortlistAccepted: "Vous pouvez voir et modifier cette liste.",
     shareShortlistSelf: "Utilisez le courriel d’un partenaire, pas le vôtre.",
