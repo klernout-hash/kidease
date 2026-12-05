@@ -21,6 +21,7 @@ import { runPhoneViewportPass, runMobileLayoutRegression, runPhoneIssuePass } fr
 import { runFoldResizePass } from "./fold-resize.mjs";
 import { STORE_GROUP_NAMES, runStoreViewportPass } from "./store-viewports.mjs";
 import { runDesktopVisualPass } from "./desktop-visual.mjs";
+import { daycareHeaderGeometry, daycareHeaderWidths } from "./fixtures/daycare-header-geometry.mjs";
 import { captureAppStoreAvailability } from "./app-store-availability.mjs";
 import { checkedOutputPath, checkedUrl, smokeAllowedOutputDirs } from "./browser-guard.mjs";
 import { withNetRetry } from "./e2e-net.mjs";
@@ -1122,6 +1123,7 @@ async function runRoleFixture(page, base) {
       { note: `role=provider ${daycareBar}` },
     );
     await page.setViewportSize({ width: 1512, height: 900 });
+    await setFixture(context, base, { role: "provider", engagement: true });
     await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="app-tab-bar"]').waitFor({ timeout: timeoutMs });
     const daycareSide = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
@@ -1137,6 +1139,18 @@ async function runRoleFixture(page, base) {
       await page.keyboard.press("Escape");
       daycareMenuOk = !/\bMenu\b/.test(daycareSide) && pillRows === 2 && !/\bUpgrade\b/.test(pillText);
       daycareMenuNote = `pill rows=${pillRows} list=${pillText.slice(0, 160)}`;
+    }
+    await page.locator('[data-ke="tab-web-badge"]').waitFor({ state: "visible", timeout: timeoutMs });
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of daycareHeaderWidths) {
+      await page.setViewportSize({ width, height: 900 });
+      const geometry = await page.evaluate(daycareHeaderGeometry);
+      record(
+        `daycare-header-geometry-${width}`,
+        Boolean(geometry && geometry.offset <= 4 && geometry.clearsSides &&
+          /^(?:[1-9]\d*|99\+)$/.test(geometry.count) && !geometry.overlapsIcon && !geometry.overlapsLabel),
+        { note: JSON.stringify(geometry) },
+      );
     }
     record(
       "sidebar-daycare",

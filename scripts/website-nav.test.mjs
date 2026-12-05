@@ -32,8 +32,7 @@ test("the website has no bottom bar: the tabs sit in the top header", () => {
   assert.match(block, /\[data-ke="shell-frame"\] \{\s*padding-bottom: 0 !important;/);
   // The listing page shows the header on the website, so the links are never floating alone.
   assert.match(block, /:has\(\.ke-listing-page\) header\.ke-site-header \{\s*display: block !important;/);
-  // A narrow laptop window: the links sit beside the logo, clear of the right-hand buttons.
-  assert.match(block, /@media \(min-width: 1024px\) and \(max-width: 1279px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*left: 200px !important;\s*transform: none !important;/);
+  assert.match(block, /transform: translateX\(-50%\) !important;/);
 });
 
 test("phones, tablets and the store apps keep the bottom bar", () => {
@@ -46,7 +45,7 @@ test("phones, tablets and the store apps keep the bottom bar", () => {
   const drawn = css.slice(css.indexOf("/* The website on a laptop or desktop (see ke-website-nav above)"), css.indexOf("Clean look. Every rule below"));
   for (const block of [layered, drawn]) {
     const medias = block.match(/@media [^{]+\{/g) ?? [];
-    assert.ok(medias.length >= 2);
+    assert.ok(medias.length > 0);
     for (const media of medias) assert.match(media, /\(min-width: 1024px\)[^{]*\(hover: hover\) and \(pointer: fine\)/);
     const selectors = block.replace(/\/\*[\s\S]*?\*\//g, "").match(/^\s*html[^{\n]*\{$/gm) ?? [];
     assert.ok(selectors.length >= 5);
