@@ -3960,5 +3960,12 @@
   "moneyDoneCount": "{n} sa kabuuan",
   "moneySendReminder": "Magpadala ng paalala",
   "deskWaitingCount": "{n} naghihintay",
-  "requestsPageLead": "Mga kahilingan ng pamilya para sa pagbisita, waitlist at puwesto. Sumagot, kumpirmahin o tanggihan, at magdagdag ng maikling tala kung gusto."
+  "requestsPageLead": "Mga kahilingan ng pamilya para sa pagbisita, waitlist at puwesto. Sumagot, kumpirmahin o tanggihan, at magdagdag ng maikling tala kung gusto.",
+  "menuFindCare": "Maghanap ng pangangalaga",
+  "menuYourCare": "Ang iyong pangangalaga",
+  "menuViewProfile": "Tingnan ang profile",
+  "menuRequestsTours": "Mga kahilingan at tour",
+  "menuTakeTour": "Sumabay sa tour",
+  "menuPanelLanguage": "Wika",
+  "menuGroupCompliance": "Pagsunod at pondo"
 }

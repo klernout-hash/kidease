@@ -3960,5 +3960,12 @@
   "moneyDoneCount": "{n} في المجموع",
   "moneySendReminder": "إرسال تذكير",
   "deskWaitingCount": "{n} في الانتظار",
-  "requestsPageLead": "طلبات الزيارة وقائمة الانتظار والأماكن من العائلات. ردّ أو أكّد أو ارفض، وأضف ملاحظة قصيرة إن أردت."
+  "requestsPageLead": "طلبات الزيارة وقائمة الانتظار والأماكن من العائلات. ردّ أو أكّد أو ارفض، وأضف ملاحظة قصيرة إن أردت.",
+  "menuFindCare": "ابحث عن رعاية",
+  "menuYourCare": "رعايتك",
+  "menuViewProfile": "عرض الملف الشخصي",
+  "menuRequestsTours": "الطلبات والزيارات",
+  "menuTakeTour": "ابدأ الجولة",
+  "menuPanelLanguage": "اللغة",
+  "menuGroupCompliance": "الامتثال والتمويل"
 }
