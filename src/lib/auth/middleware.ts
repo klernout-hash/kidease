@@ -70,6 +70,17 @@ export const authMiddleware = createMiddleware({ type: "function" })
   });
 
 /**
+ * Cheap first step for costly signed-in actions: a request with no session
+ * credential at all is refused before the auth stack loads. List it before
+ * `authMiddleware`, never instead of it.
+ */
+export const sessionCredentialMiddleware = createMiddleware({ type: "function" }).server(async ({ next, context }) => {
+  const { assertSessionCredentialSent } = await import("./credential.server");
+  assertSessionCredentialSent((context as { bearerToken?: string } | undefined)?.bearerToken);
+  return next();
+});
+
+/**
  * The caller's own email-code step (`/verify-2fa`). Same checks as
  * `authMiddleware`, but a government account may use it: the government desk
  * needs this code before any government read, and these calls only touch the
