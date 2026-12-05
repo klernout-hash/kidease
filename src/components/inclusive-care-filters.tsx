@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dedupedQuery, QUERY_STALE_MS } from "@/lib/fn-query";
 import { ChipButton } from "@/components/chip";
 import {
   CARE_DECLARATION_NOTE,
@@ -28,7 +29,7 @@ export function InclusiveCareFilters({
 
   useEffect(() => {
     let live = true;
-    void inclusiveFiltersFlag()
+    void dedupedQuery("inclusive-filters-flag", QUERY_STALE_MS, () => inclusiveFiltersFlag())
       .then((on) => {
         if (live) setFlagOn(Boolean(on));
       })

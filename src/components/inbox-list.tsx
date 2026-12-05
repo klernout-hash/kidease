@@ -2,7 +2,8 @@ import { useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { retryReadOnce } from "@/lib/fn-query";
+import { dedupedQuery, retryReadOnce } from "@/lib/fn-query";
+import { useRoleChrome } from "@/components/role-chrome";
 import { Shell } from "@/components/shell";
 import { DeskShell } from "@/components/desk-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -26,6 +27,9 @@ import { cn } from "@/lib/utils";
 import { cachedRead } from "@/lib/offline-client";
 import { OfflineCopyNote } from "@/components/offline-banner";
 
+/** The early read is reused if it lands before the session does. Try again is always fresh. */
+const INBOX_EARLY_SHARE_MS = 5_000;
+
 export function InboxList({ bare = false }: { bare?: boolean }) {
   const { user, isPending } = useCurrentUserState();
   const { t } = useCopy();
@@ -44,12 +48,23 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
   // FEATURE_OFFLINE_QUEUE: when offline, the last saved list and its time.
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
+  const chrome = useRoleChrome();
+  // Dec 5 E2E (parent Messages > 4 s): the list waited for the browser's session
+  // check before it asked for threads. A parent's role comes with the server page,
+  // so ask at once; the read below joins this request when the session arrives.
+  const readInbox = (forView: InboxView, fresh = false) =>
+    dedupedQuery(`inbox-list:${forView}`, INBOX_EARLY_SHARE_MS, () => retryReadOnce(() => listInbox({ data: { view: forView } })), { fresh });
+  const earlyInbox = chrome.role === "parent" && view === "family" && !user?.id;
+  useEffect(() => {
+    if (earlyInbox) void readInbox("family").catch(() => undefined);
+  }, [earlyInbox]);
+
   useEffect(() => {
     if (!user?.id) return;
     let live = true;
     setItems(null);
     setLoadFailed(false);
-    void cachedRead(`inbox-${view}`, user.id, () => retryReadOnce(() => listInbox({ data: { view } })))
+    void cachedRead(`inbox-${view}`, user.id, () => readInbox(view, reload > 0))
       .then(({ data: rows, savedAt: copyAt }) => {
         if (!live) return;
         setSavedAt(copyAt);

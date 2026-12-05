@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { dedupedQuery } from "@/lib/fn-query";
+import { WAITLIST_PULSE_SHARE_MS, waitlistPulseKey } from "@/lib/centre-desk-reads";
 import { toast } from "sonner";
 import { confirmSuccess } from "@/lib/success-confirm";
 import { Button } from "@/components/ui/button";
@@ -38,7 +40,8 @@ export function WaitlistPulseButton({
 
   useEffect(() => {
     let live = true;
-    void getWaitlistPulseStatus({ data: daycareId })
+    // In flight once per centre: Listings mounted this button and Today together (6 calls).
+    void dedupedQuery(waitlistPulseKey(daycareId), WAITLIST_PULSE_SHARE_MS, () => getWaitlistPulseStatus({ data: daycareId }))
       .then((row) => {
         if (live) setStatus(row);
       })
@@ -52,6 +55,8 @@ export function WaitlistPulseButton({
 
   function finishPulse() {
     confirmSuccess({ variant: "toast", title: t("waitlistPulseSent") });
+    // Replace the shared copy so Today and a remounted button see the cooldown.
+    void dedupedQuery(waitlistPulseKey(daycareId), 0, () => getWaitlistPulseStatus({ data: daycareId }), { fresh: true }).catch(() => undefined);
     setStatus((cur) => ({
       lastPulsedAt: new Date().toISOString(),
       cooldownUntil: null,

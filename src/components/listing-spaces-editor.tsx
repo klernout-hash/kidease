@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { dedupedQuery } from "@/lib/fn-query";
+import { LISTING_SPACES_SHARE_MS } from "@/lib/centre-desk-reads";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { BuildingPhoto } from "@/components/building-photo";
 import {
@@ -104,9 +106,14 @@ export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; 
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // The first read shares Today's copy of the rooms (Listings asked three times,
+  // Dec 5). A later run (new photos) always asks the server again.
+  const spacesRead = useRef(false);
   useEffect(() => {
     let live = true;
-    void listListingSpaces({ data: { daycareId: daycare.id } })
+    const fresh = spacesRead.current;
+    spacesRead.current = true;
+    void dedupedQuery(`listing-spaces:${daycare.id}`, LISTING_SPACES_SHARE_MS, () => listListingSpaces({ data: { daycareId: daycare.id } }), { fresh })
       .then((next) => {
         if (live) setGroup(next);
       })
