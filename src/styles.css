@@ -10752,6 +10752,34 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
 }
 
 
+/* Parent Saved on every device (approved draft, 5 Dec 2026): a centred column, the saved centres
+   first, and the compact "Request a spot" box below them. */
+.ke-saved-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 66rem;
+  margin-inline: auto;
+}
+
+.ke-saved-root > * {
+  margin-block: 0;
+}
+
+.ke-saved-root > [data-ke="saved-list"] {
+  order: 1;
+}
+
+.ke-saved-root > [data-ke="saved-request"] {
+  order: 2;
+}
+
+.ke-saved-root [data-ke="multi-apply"] {
+  margin-block-start: 0;
+  padding: 0.875rem 1rem;
+}
+
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets
   data-look="clean" on <html>. Without it, today's look is unchanged.
@@ -11214,33 +11242,4 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 }
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
-}
-
-
-/* Parent Saved on every device (approved draft, 5 Dec 2026): a centred column, the saved centres
-   first, and the compact "Request a spot" box below them. */
-.ke-saved-root {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 66rem;
-  margin-inline: auto;
-}
-
-.ke-saved-root > * {
-  margin-block: 0;
-}
-
-.ke-saved-root > [data-ke="saved-list"] {
-  order: 1;
-}
-
-.ke-saved-root > [data-ke="saved-request"] {
-  order: 2;
-}
-
-.ke-saved-root [data-ke="multi-apply"] {
-  margin-block-start: 0;
-  padding: 0.875rem 1rem;
 }
