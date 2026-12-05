@@ -3925,7 +3925,6 @@ export const fr = {
     accountHubOff: "Désactivées",
     accountHubAddCard: "Ajouter une carte",
     accountHubLanguageHeading: "Langue",
-    accountHubChildrenDocs: "Documents",
     walletTitle: "Portefeuille",
     walletLead: "Enregistrez une carte ou un débit bancaire pour payer une garderie au Canada.",
     walletAdd: "Ajouter un mode de paiement",

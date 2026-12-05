@@ -1000,7 +1000,7 @@ function ProfilePane() {
             <nav data-ke="account-sections" aria-label={t("menuAccountSettings")} className="mt-8 border-t border-border">
               <h2 className="px-1 pb-1 pt-4 text-sm font-semibold">{t("menuAccountSettings")}</h2>
               {sections
-                .filter((item) => item.id !== "profile")
+                .filter((item) => item.id !== "profile" && item.id !== "children")
                 .map((item) => (
                   <Link
                     key={item.id}
@@ -1051,7 +1051,6 @@ function ProfilePane() {
           <div data-ke="account-children">
             <ProfileChildren ready={profileDesk?.ok === true} children={profileDesk?.ok ? profileDesk.children : []} />
             <ChildCheckHistory />
-            <h2 className="mb-1 mt-8 text-sm font-semibold">{t("accountHubChildrenDocs")}</h2>
             <FamilyVaultPanel signedIn={Boolean(user)} />
           </div>
         ) : null}

@@ -224,7 +224,7 @@ export function AccountHub(props: AccountHubProps) {
       <nav
         data-ke="account-sections"
         aria-label={t("menuAccountSettings")}
-        className="order-2 mt-3 space-y-3 md:mt-5 md:space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:space-y-4 lg:pt-[3.55rem]"
+        className="order-2 mt-3 space-y-3 md:mt-5 md:space-y-5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:space-y-4"
       >
         {ACCOUNT_HUB_GROUPS.map((group) => {
           const rows = group.rows.filter((row) => props.rows.has(row));

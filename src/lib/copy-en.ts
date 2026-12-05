@@ -3910,7 +3910,6 @@ export const en = {
     accountHubOff: "Off",
     accountHubAddCard: "Add a card",
     accountHubLanguageHeading: "Language",
-    accountHubChildrenDocs: "Documents",
     walletTitle: "Wallet",
     walletLead: "Save a card or bank debit to pay a daycare in Canada.",
     walletAdd: "Add payment method",
