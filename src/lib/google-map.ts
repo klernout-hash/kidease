@@ -9,10 +9,11 @@
  *   autocomplete, or place photos. POI clicks stay off so a pin tap
  *   cannot open a Places bill.
  * - Street View controls and panorama requests stay off.
- * - `gm_authFailure` or a script error rejects so the caller can use OpenFreeMap.
+ * - `gm_authFailure`, a quota stop or a script error rejects. The caller shows
+ *   the "map is not available" note. There is no second map provider.
  */
 import { readClientStoreChannel } from "./native-entitlements.ts";
-import { browserGoogleMapsKey, forceMapProvider } from "./map-provider.ts";
+import { browserGoogleMapsKey } from "./map-provider.ts";
 
 const SCRIPT_WAIT_MS = 8_000;
 const AUTH_GRACE_MS = 500;
@@ -92,7 +93,7 @@ export type GoogleMapInput = {
   cooperative?: boolean;
   tileWaitMs?: number;
   signal?: AbortSignal;
-  /** Fired if Google rejects the key after the map was shown. Provider is already OpenFreeMap. */
+  /** Fired if Google rejects the key after the map was shown. The caller shows the "map not available" note. */
   onAuthFailure?: () => void;
 };
 
@@ -259,7 +260,6 @@ export async function createGoogleKidEaseMap(el: HTMLElement, input: GoogleMapIn
   Object.defineProperty(map, MARK, { value: true });
   live = { destroy };
   onLate = () => {
-    forceMapProvider("openfreemap");
     destroy();
     input.onAuthFailure?.();
   };

@@ -1,4 +1,5 @@
 import { openInMapsHref, mapsPlatformFromSignals, type MapsPlatform } from "@/lib/open-in-maps";
+import { mapUnavailableCopy } from "@/lib/map-unavailable-copy";
 import { useCopy } from "@/lib/use-copy";
 import { useStoreChannel } from "@/lib/use-native-shell";
 
@@ -46,11 +47,15 @@ export function OpenInMapsLink({
   );
 }
 
-/** Shown when an embedded map does not load. Does not name the map provider. */
+/**
+ * Shown when the Google map does not load. Does not name the map provider
+ * and never swaps in a second map. On search (not compact) it points to the
+ * list of centres on the same page.
+ */
 export function MapUnavailable({ address, lat, lng, compact = false }: Props) {
   const { locale } = useCopy();
   const channel = useStoreChannel();
-  const fr = locale === "fr";
+  const copy = mapUnavailableCopy(locale);
   const platform: MapsPlatform =
     typeof navigator === "undefined"
       ? mapsPlatformFromSignals({ channel })
@@ -73,12 +78,12 @@ export function MapUnavailable({ address, lat, lng, compact = false }: Props) {
       role="status"
     >
       <div className="max-w-sm">
-        <p className="font-medium text-fg">{fr ? "Carte non disponible" : "Map unavailable"}</p>
+        <p className="font-medium text-fg">{copy.title}</p>
         {place ? <p className="mt-2 text-sm text-fg">{place}</p> : null}
-        <p className="mt-2 text-sm text-muted">
-          {fr ? "La liste des garderies reste sur cette page." : "The daycare list stays on this page."}
-        </p>
-        <OpenInMapsLink href={href} label={fr ? "Ouvrir dans Plans" : "Open in Maps"} />
+        {compact ? null : <p className="mt-2 text-sm text-muted">{copy.listNote}</p>}
+        <div className="mt-3">
+          <OpenInMapsLink href={href} label={copy.openInMaps} />
+        </div>
       </div>
     </div>
   );

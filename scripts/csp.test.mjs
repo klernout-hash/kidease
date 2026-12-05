@@ -37,8 +37,8 @@ test("nonce CSP drops script-src unsafe-inline and keeps product hosts", () => {
   assert.match(csp, /connect-src 'self' data:/);
   assert.match(csp, /connect-src[^;]*\bdata:/, "Turnstile fetches data: URLs");
   assert.match(csp, /connect-src[^;]*blob:/);
-  assert.match(csp, /connect-src[^;]*https:\/\/tiles\.openfreemap\.org/);
-  assert.match(csp, /connect-src[^;]*https:\/\/tiles\.maps\.eox\.at/);
+  assert.doesNotMatch(csp, /openfreemap/);
+  assert.doesNotMatch(csp, /tiles\.maps\.eox\.at/);
   assert.match(csp, /connect-src[^;]*https:\/\/maps\.googleapis\.com/);
   assert.match(csp, /connect-src[^;]*https:\/\/maps\.gstatic\.com/);
   assert.match(csp, /script-src[^;]*https:\/\/maps\.googleapis\.com/);

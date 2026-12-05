@@ -867,11 +867,10 @@ test("logo pins are smaller at the radius-fit zoom and full size from zoom 12", 
   assert.match(css, /\.ke-cluster-bubble/);
 });
 
-test("the map still waits on the OpenFreeMap loader", () => {
+test("the map waits on the Google-only map loader", () => {
   const view = read("src/components/map-view.tsx");
   const loader = read("src/lib/osm-map.ts");
   assert.match(view, /createKidEaseMap\(/);
-  assert.match(view, /preloadOsmMap|createKidEaseMap/);
   assert.doesNotMatch(view, /loadGoogleMaps\(/);
   assert.match(view, /mapPinsInView/);
   assert.match(view, /MAP_FETCH_DEBOUNCE_MS/);
@@ -889,6 +888,7 @@ test("the map still waits on the OpenFreeMap loader", () => {
   assert.match(view, /ke-logo-pin is-active/);
   assert.doesNotMatch(view, /className = "ke-map-dot"/);
   assert.match(view, /ke-logo-pin/);
-  assert.match(loader, /tiles\.openfreemap\.org/);
+  assert.match(loader, /createGoogleKidEaseMap/);
+  assert.doesNotMatch(loader, /openfreemap|maplibre/i);
   assert.match(loader, /MAP_VIEW_WAIT_MS/);
 });

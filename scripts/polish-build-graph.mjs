@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const HEAVY_SDK = /(?:^|\/)node_modules\/(?:maplibre-gl|recharts|twilio-video|@twilio\/|posthog-js|@sentry\/|monaco-editor|@tiptap\/|@ckeditor\/|lexical(?:\/|$)|quill(?:\/|$))/;
+const HEAVY_SDK = /(?:^|\/)node_modules\/(?:recharts|twilio-video|@twilio\/|posthog-js|@sentry\/|monaco-editor|@tiptap\/|@ckeditor\/|lexical(?:\/|$)|quill(?:\/|$))/;
 const inside = (root, file) => {
   const rel = relative(root, file);
   return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`));

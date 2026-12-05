@@ -81,7 +81,7 @@ import {
   createListingOverlay,
   createYouAreHereDot,
   mapHostStyle,
-  osmMapTypeId,
+  mapTypeIdFor,
   MAP_VIEW_WAIT_MS,
   MAP_LOAD_TIMEOUT,
   whenMapHostVisible,
@@ -355,7 +355,7 @@ function OsmMapView({
         const created = await createKidEaseMap(el, {
           center: { lat: framed.lat, lng: framed.lng },
           zoom: mapZoomForRadius(radiusRef.current),
-          mapTypeId: osmMapTypeId(readMapBase()),
+          mapTypeId: mapTypeIdFor(readMapBase()),
           signal: ac.signal,
           onAuthFailure: () => {
             if (cancelled) return;
@@ -434,7 +434,7 @@ function OsmMapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    map.setMapTypeId(osmMapTypeId(base));
+    map.setMapTypeId(mapTypeIdFor(base));
     writeMapBase(base);
   }, [base, ready]);
 

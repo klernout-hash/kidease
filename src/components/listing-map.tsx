@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { preferredMapProvider } from "@/lib/map-provider";
 import {
-  LISTING_MAP_TILE_WAIT_MS,
   MAP_STYLE_WAIT_MS,
   createKidEaseMap,
   createListingOverlay,
@@ -9,7 +7,6 @@ import {
   mapHostHasSize,
   mapHostStyle,
   waitForMapHost,
-  webglMapAvailable,
   whenMapHostVisible,
 } from "@/lib/osm-map";
 import { useCopy } from "@/lib/use-copy";
@@ -38,16 +35,16 @@ type Props = {
   radiusM?: number | null;
 };
 
-/** Listing preview. Google Maps by default, loaded when this box is on screen. */
+/** Listing preview. Google Maps, loaded when this box is on screen. */
 export function ListingMap(props: Props) {
   const channel = useStoreChannel();
   const publicMap = useRuntimeSwitches().publicMap;
   if (!publicMap) return <RuntimePaused id="publicMap" compact />;
   if (channel === "huawei") return <StoreMapFallback compact />;
-  return <OsmListingMap {...props} />;
+  return <GoogleListingMap {...props} />;
 }
 
-function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
+function GoogleListingMap({ lat, lng, title, address, radiusM }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const valid = Number.isFinite(lat) && Number.isFinite(lng);
   const { t } = useCopy();
@@ -57,12 +54,10 @@ function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
 
   useEffect(() => {
     const el = host.current;
-    const webgl = preferredMapProvider() === "google" || webglMapAvailable();
     if (
       !el ||
       listingMapGiveUp({
         validCoords: valid,
-        webgl,
         hostSized: true,
         sawTile: false,
         elapsedMs: 0,
@@ -81,7 +76,7 @@ function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
     let resizeObserver: ResizeObserver | null = null;
     let watchdog = 0;
     const ac = new AbortController();
-    const budget = preferredMapProvider() === "google" ? MAP_STYLE_WAIT_MS : LISTING_MAP_TILE_WAIT_MS;
+    const budget = MAP_STYLE_WAIT_MS;
     let started = Date.now();
     const giveUp = () => {
       if (cancelled) return;
@@ -110,7 +105,6 @@ function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
         if (
           listingMapGiveUp({
             validCoords: true,
-            webgl: true,
             hostSized: sized,
             sawTile: false,
             elapsedMs: Date.now() - started,
@@ -128,7 +122,6 @@ function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
           mapTypeId: "roadmap",
           cooperative: true,
           tileWaitMs: Math.max(250, remaining()),
-          requireTiles: true,
           signal: ac.signal,
           onAuthFailure: () => {
             if (!cancelled) setAttempt((n) => n + 1);
@@ -150,7 +143,6 @@ function OsmListingMap({ lat, lng, title, address, radiusM }: Props) {
             !grew ||
             listingMapGiveUp({
               validCoords: true,
-              webgl: true,
               hostSized: mapHostHasSize(el),
               sawTile: true,
               elapsedMs: Date.now() - started,

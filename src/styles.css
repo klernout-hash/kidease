@@ -2346,13 +2346,11 @@ html[data-channel="website"] .ke-web-grid > article {
   }
 }
 
-/* Dark color-scheme can leave map tiles unpainted. Keep the canvas in light.
-   translateZ gives WKWebView a compositing layer so WebGL is not stuck on the
-   style background inside overflow:hidden + border-radius.
-   `.maplibregl-map { position: relative }` is unlayered and beats Tailwind
-   `absolute`, which collapses this host to 0px and shows the beige parent. */
-.ke-map-host,
-.ke-map-host.maplibregl-map {
+/* Dark color-scheme can leave map tiles unpainted. Keep the map in light.
+   translateZ gives WKWebView a compositing layer so the map is not stuck on
+   the background inside overflow:hidden + border-radius. The host must stay
+   absolute and full size, or it collapses to 0px and shows the beige parent. */
+.ke-map-host {
   color-scheme: only light;
   transform: translateZ(0);
   position: absolute !important;
@@ -2361,14 +2359,12 @@ html[data-channel="website"] .ke-web-grid > article {
   height: 100% !important;
 }
 
-.maplibregl-map img,
 .ke-map-host img {
   max-width: none !important;
   max-height: none !important;
   height: unset !important;
 }
 
-.maplibregl-map canvas,
 .ke-map-host canvas {
   max-width: none !important;
 }
@@ -2416,38 +2412,6 @@ dialog.msv2-dialog::backdrop {
   [data-msv2-hide="mobile"] {
     display: none;
   }
-}
-
-.ke-map-host .maplibregl-ctrl-bottom-left {
-  max-width: min(100% - 3.25rem, 18rem);
-  margin: 0 0 max(0.25rem, env(safe-area-inset-bottom)) 0.25rem;
-  z-index: 3;
-}
-
-.ke-map-host .maplibregl-ctrl-attrib {
-  font-size: 10px;
-  line-height: 1.35;
-  max-width: 100%;
-  background: rgb(255 255 255 / 0.92);
-}
-
-.ke-map-host .maplibregl-ctrl-attrib-inner {
-  white-space: normal;
-}
-
-.ke-map-host .maplibregl-ctrl-attrib a {
-  color: #1a3790;
-}
-
-.ke-osm-overlay {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
 }
 
 .ke-map-skel {

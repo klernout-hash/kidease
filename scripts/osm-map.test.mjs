@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MapBounds, circleRing } from "../src/lib/osm-map.ts";
 import {
   CANADA_BBOX,
   decodePhotonPlaceId,
@@ -10,27 +9,6 @@ import {
   photonToPlace,
   photonWaitMs,
 } from "../src/lib/photon.ts";
-
-test("a search circle stays near its centre and closes", () => {
-  const ring = circleRing({ lat: 49.895, lng: -97.138 }, 5000, 16);
-  assert.equal(ring.length, 17);
-  assert.deepEqual(ring[0], ring[ring.length - 1]);
-  for (const [lng, lat] of ring) {
-    assert.ok(Math.abs(lat - 49.895) < 0.08);
-    assert.ok(Math.abs(lng + 97.138) < 0.12);
-  }
-});
-
-test("bounds extend and report north-east and south-west", () => {
-  const box = new MapBounds({ lat: 49, lng: -98 }, { lat: 50, lng: -96 });
-  assert.equal(box.isEmpty(), false);
-  box.extend({ lat: 51, lng: -95 });
-  assert.equal(box.getNorthEast().lat(), 51);
-  assert.equal(box.getNorthEast().lng(), -95);
-  assert.equal(box.getSouthWest().lat(), 49);
-  assert.equal(box.getSouthWest().lng(), -98);
-  assert.equal(new MapBounds().isEmpty(), true);
-});
 
 test("Photon urls stay in Canada and place ids round-trip", () => {
   const url = photonSearchUrl("123 Main Street Winnipeg", { lat: 49.9, lng: -97.1 }, 5);

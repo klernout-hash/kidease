@@ -99,7 +99,8 @@ test("sample tax receipts, OSM commute, and DocuSign demo stay honest", () => {
   assert.ok(rl);
   assert.match(rl.join("\n"), /Garderie/);
   const map = src("src/lib/osm-map.ts");
-  assert.match(map, /openfreemap|openstreetmap/i);
+  assert.doesNotMatch(map, /openfreemap|openstreetmap|maplibre/i);
+  assert.match(map, /createGoogleKidEaseMap/);
   assert.doesNotMatch(map, /maps\.googleapis\.com/);
   assert.match(src("src/lib/server/contracts.ts"), /demo_/);
   assert.match(src("docs/feature-readiness.md"), /FEATURE_SPOT_OFFER_MAIL/);

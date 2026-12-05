@@ -86,7 +86,8 @@ test("map fallback stays provider-agnostic and opens the device maps app", () =>
   assert.match(listing, /MapUnavailable/);
   assert.match(search, /MapUnavailable/);
   assert.doesNotMatch(search, /Google Maps timed out/);
-  assert.match(src("src/components/map-unavailable.tsx"), /Map unavailable/);
+  assert.match(src("src/components/map-unavailable.tsx"), /mapUnavailableCopy/);
+  assert.match(src("src/lib/map-unavailable-copy.ts"), /The map is not available right now\./);
   assert.match(src("src/components/map-unavailable.tsx"), /Open in Maps/);
   assert.doesNotMatch(src("src/routes/daycare.\$slug.tsx"), /google\.com\/maps/);
 });

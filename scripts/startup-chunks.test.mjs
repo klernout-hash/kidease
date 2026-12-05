@@ -28,13 +28,13 @@ test("real emitted chunks preserve startup effects and keep optional map/desk mo
       import { helperValue } from "/repo/src/lib/utils.ts";
       globalThis.__keChunkEffects.push("entry");
       export const answer = timeoutValue + helperValue;
-      export const openMap = () => import("/repo/node_modules/maplibre-gl/index.js").then(m => m.value);
+      export const openMap = () => import("/repo/src/lib/google-map.ts").then(m => m.value);
       export const openDesk = () => import("/repo/src/lib/server/earnings-desk.ts").then(m => m.value);
       export const openFeature = () => import("/repo/src/lib/features.ts").then(m => m.value);
     `],
     ["/repo/src/lib/timeout.ts", 'globalThis.__keChunkEffects.push("timeout"); export const timeoutValue = 20;'],
     ["/repo/src/lib/utils.ts", 'globalThis.__keChunkEffects.push("helper"); export const helperValue = 22;'],
-    ["/repo/node_modules/maplibre-gl/index.js", 'globalThis.__keChunkEffects.push("map"); export const value = "map-ready";'],
+    ["/repo/src/lib/google-map.ts", 'globalThis.__keChunkEffects.push("map"); export const value = "map-ready";'],
     ["/repo/src/lib/server/earnings-desk.ts", 'globalThis.__keChunkEffects.push("desk"); export const value = "desk-ready";'],
     ["/repo/src/lib/features.ts", 'globalThis.__keChunkEffects.push("feature"); export const value = "feature-ready";'],
   ]);
