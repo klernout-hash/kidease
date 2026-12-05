@@ -4,6 +4,8 @@
  * Seeing a tour once is permanent. Replay opens it on purpose and does not clear that.
  */
 
+import { hasOwnerUploadedPhoto } from "./listing-photo.ts";
+
 export const SETUP_CALL_URL = "https://calendly.com/kidease/kidease-demo";
 export const ONBOARDING_STORAGE_KEY = "kidease-first-run";
 
@@ -462,16 +464,9 @@ function finite(value: number | null | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** Only the centre's own uploads. Stock, collected street views, logos and placeholders do not tick this. */
 function hasPhoto(photos: string | null): boolean {
-  const parts = String(photos || "")
-    .split(/[,|\n]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  return parts.some((src) => {
-    const value = src.toLowerCase();
-    if (!value || value.includes("placeholder") || value.includes("-logo")) return false;
-    return true;
-  });
+  return hasOwnerUploadedPhoto(photos);
 }
 
 function hasFee(facts: ProviderSetupFacts): boolean {

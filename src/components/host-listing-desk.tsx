@@ -7,7 +7,7 @@ import { CapacityForm } from "@/components/provider-listing-forms";
 import { KidEaseApprovalStrip } from "@/components/kidease-approval";
 import { ProviderTrustChecklist } from "@/components/provider-trust";
 import { publicApprovalEligible } from "@/lib/approve-live";
-import { managedListingPhotos, realManagedListingPhotos } from "@/lib/listing-photo";
+import { MAX_LISTING_PHOTOS, kidEaseListingPhoto, realManagedListingPhotos } from "@/lib/listing-photo";
 import { centrePublication, filterOwnedCentres } from "@/lib/host-listings-overview";
 import { listingCompleteness } from "@/lib/listing-readiness";
 import {
@@ -517,7 +517,7 @@ function CentreRow({
   layout: "cards" | "rows";
   onOpen: () => void;
 }) {
-  const photo = managedListingPhotos(row.photos)[0] ?? "";
+  const photo = realManagedListingPhotos(row.photos)[0] ?? "";
   const published = centrePublication(row.live) === "listed";
   const fr = copy.listed === "Publiée";
   const status = published ? (fr ? "En ligne" : "Live") : fr ? "Brouillon" : "Draft";
@@ -806,10 +806,10 @@ function HostEditor({
         <span className="block text-[16px] font-semibold leading-[22px]">{locale === "fr" ? "Visite photo" : "Photo tour"}</span>
         <span className="mt-0.5 block text-[14px] leading-5 text-muted">
           {photos.length
-            ? `${photos.length} ${locale === "fr" ? "photos" : photos.length === 1 ? "photo" : "photos"}`
+            ? `${photos.length} ${locale === "fr" ? "photos" : photos.length === 1 ? "photo" : "photos"} / ${MAX_LISTING_PHOTOS}`
             : locale === "fr"
-              ? "Photo non disponible"
-              : "Photo not available"}
+              ? `Aucune photo à vous · 0 / ${MAX_LISTING_PHOTOS}`
+              : `No photos of your own yet · 0 / ${MAX_LISTING_PHOTOS}`}
         </span>
         {cover ? (
           <span className="relative mt-3 block h-48" data-ke="photo-tour-stack">
@@ -829,8 +829,24 @@ function HostEditor({
             </span>
           </span>
         ) : (
-          <span className="mt-3 grid min-h-36 place-items-center rounded-[16px] bg-[#F7F8FA] px-4 text-center text-sm text-muted dark:bg-[#11151C]" data-ke="host-cover-empty">
-            {locale === "fr" ? "Ajouter des photos du centre. Pas de photo d’enfant." : "Add photos of the centre. Do not add a photo of a child."}
+          // No photos of its own: show the listing's KidEase picture, labelled, never saved.
+          // If that picture cannot load, BuildingPhoto paints the branded frame ("Photo not available").
+          <span className="mt-3 block" data-ke="host-cover-empty">
+            <span className="relative block h-48" data-ke="desk-kidease-photo">
+              <BuildingPhoto
+                src={kidEaseListingPhoto(daycare.id)}
+                alt=""
+                className="h-full w-full rounded-2xl object-cover ring-1 ring-border"
+                width={640}
+                height={400}
+              />
+              <span className="absolute bottom-2 left-2 right-2 z-[1] w-fit max-w-[calc(100%-1rem)] rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-medium text-white">
+                {t("deskKidEasePhoto")}
+              </span>
+            </span>
+            <span className="mt-2 block text-sm text-muted">
+              {locale === "fr" ? "Ajouter des photos du centre. Pas de photo d’enfant." : "Add photos of the centre. Do not add a photo of a child."}
+            </span>
           </span>
         )}
         <span className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">

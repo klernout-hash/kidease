@@ -3,6 +3,8 @@
  * A step is done only when that fact is on the listing. Missing stays open.
  */
 
+import { hasOwnerUploadedPhoto } from "./listing-photo.ts";
+
 export const CLAIM_PROGRESS_STEPS = ["photos", "fees", "ages", "spots"] as const;
 export type ClaimProgressStepId = (typeof CLAIM_PROGRESS_STEPS)[number];
 
@@ -32,14 +34,9 @@ export type ClaimProgress = {
   complete: boolean;
 };
 
+/** Only the centre's own uploads. Stock, collected street views, logos and placeholders do not tick this. */
 function hasPhoto(photos?: readonly string[] | null) {
-  return (photos || []).some((src) => {
-    const value = (src || "").trim();
-    if (!value) return false;
-    if (value.includes("placeholder")) return false;
-    if (value.includes("-logo")) return false;
-    return true;
-  });
+  return hasOwnerUploadedPhoto(photos ? [...photos] : []);
 }
 
 function hasFee(input: ClaimProgressInput) {
