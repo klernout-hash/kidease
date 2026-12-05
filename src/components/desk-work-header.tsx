@@ -4,6 +4,8 @@ import { NotificationBell } from "@/components/notification-bell";
 import { deskWorkSnapshot, publishDeskSearch, subscribeDeskWork } from "@/lib/desk-work";
 import { useRoleChrome } from "@/components/role-chrome";
 import { stripLocalePrefix } from "@/lib/locale-path";
+import { useSessionDesks } from "@/components/desk-switcher";
+import { useWebsiteLayout } from "@/lib/use-website-layout";
 import { useCopy } from "@/lib/use-copy";
 import { useRouterState } from "@tanstack/react-router";
 
@@ -19,8 +21,16 @@ export function workDeskRole(role: string | null | undefined): boolean {
   return role === "provider" || role === "admin" || role === "government" || role === "support";
 }
 
-/** iPad and landscape header for daycare, admin, and government desks. */
-export function DeskWorkHeader() {
+/** On desktop, staff and oversight desks keep their tools just below the site header. */
+export function useDeskToolsBelowHeader(): boolean {
+  const website = useWebsiteLayout();
+  const { role } = useRoleChrome();
+  const { session } = useSessionDesks();
+  return website && (role !== "provider" || session?.centreRole === "staff" || session?.centreRole === "read_only");
+}
+
+/** Centre switcher and search for work desks. */
+export function DeskWorkHeader({ belowHeader = false }: { belowHeader?: boolean }) {
   const chrome = useRoleChrome();
   const { locale } = useCopy();
   const fr = locale === "fr";
@@ -75,7 +85,7 @@ export function DeskWorkHeader() {
           onFocus={(event) => event.currentTarget.scrollIntoView({ block: "center" })}
         />
       </label>
-      <NotificationBell />
+      {belowHeader ? null : <NotificationBell />}
     </div>
   );
 }

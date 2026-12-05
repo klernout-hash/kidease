@@ -61,12 +61,12 @@ test("the footer is back on the public website pages and nowhere else", () => {
   assert.match(css, /html\[data-channel="app"\] \.ke-site-footer,\s*html\[data-runtime="ios"\] \.ke-site-footer,/);
 });
 
-test("a visitor's website header has no row of links; signed-in accounts keep theirs", () => {
+test("the website header has no row of links, except a daycare's four tabs (Kyle, 4 Dec 2026)", () => {
   const nav = css.slice(css.indexOf("ke-website-nav:start"), css.indexOf("/* ke-website-nav:end */"));
-  assert.match(nav, /\[data-ke="app-tab-bar"\]\[data-bar="guest"\],[^{]*\{\s*display: none !important;/);
-  // Only the visitor's bar is hidden: no rule hides a parent's, a daycare's or an admin's links.
-  assert.doesNotMatch(nav, /\[data-bar="(parent|daycare|admin|government|staff)"\][^{]*\{\s*display: none/);
+  // Every bar without the daycare's mark is hidden, and so is every tab that is not one of its four.
+  assert.match(nav, /\[data-ke="app-tab-bar"\]:not\(\[data-website-tabs\]\),[\s\S]*?\[data-ke="app-tab"\]:not\(\[data-header-tab\]\) \{\s*display: none !important;/);
   assert.match(bar, /data-bar=\{storeTabs \? "store" : kind\}/);
+  assert.match(bar, /data-website-tabs=\{headerTabs\.length \? "" : undefined\}/);
 });
 
 test("Tours and Messages never show before sign-in", () => {
