@@ -486,7 +486,6 @@ function Tab({
         ) : null}
         {dot ? <span data-ke="tab-dot" className="hidden" aria-hidden="true" /> : null}
         <CountBadge count={badge} className="absolute -end-1.5 -top-1.5" />
-        <CountBadge count={webBadge} marker="tab-web-badge" className="absolute -end-1.5 -top-1.5 hidden" />
       </span>
       <span className="w-full break-words text-[11px] font-semibold leading-tight">
         {phoneLabel && phoneLabel !== label ? (
@@ -499,6 +498,7 @@ function Tab({
         ) : (
           label
         )}
+        <CountBadge count={webBadge} marker="tab-web-badge" className="hidden" />
       </span>
     </Link>
   );

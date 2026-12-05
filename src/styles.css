@@ -280,14 +280,6 @@
       pointer-events: auto !important;
     }
   }
-  /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
-     so they can never run into the buttons on the right in any language. */
-  @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
-    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
-      left: 200px !important;
-      transform: none !important;
-    }
-  }
   /* ke-website-nav:end */
   html[data-desk="1"] .ke-home-app.ke-app-only {
     display: block !important;
@@ -10374,6 +10366,13 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-work-header"] [data-ke="notification-bell"] {
     display: none !important;
   }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header [data-ke="notification-bell"] [data-ke="notification-unread"] {
+    top: 0;
+    transform: translateY(-25%);
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header [data-ke="account-pill-dot"] {
+    top: 0;
+  }
 }
 /* ke-one-header:end */
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
@@ -10418,6 +10417,14 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
     font-size: 15px !important;
     font-weight: 600;
     white-space: nowrap;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:has(> [data-ke="tab-web-badge"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] [data-ke="tab-web-badge"] {
+    color: var(--color-primary-fg);
   }
   html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
     background: var(--color-soft);

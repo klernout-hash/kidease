@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
+import { daycareHeaderGeometry, daycareHeaderWidths } from "./fixtures/daycare-header-geometry.mjs";
 import {
   BOTTOM_BAR_TABS,
   DAYCARE_HEADER_TABS,
@@ -98,25 +99,30 @@ test("the header code draws the plan: tab bar marks, shells and standalone pages
   }
 });
 
-function tabsMarkup(account) {
+function tabsMarkup(account, withUnread) {
   const bar = BARS[account];
   const header = new Set(websiteHeaderTabs(account));
   const tabs = bar.tabs
-    .map(([marker, label]) => `<a href="#${marker}" data-ke="app-tab" data-nav="${marker}"${header.has(marker) ? ' data-header-tab=""' : ""}><span><svg width="20" height="20"></svg></span><span>${label}</span></a>`)
+    .map(([marker, label]) => {
+      const badge = withUnread && marker === "messages"
+        ? '<span data-ke="tab-web-badge" style="display:none;min-width:20px;height:20px">99+</span>'
+        : "";
+      return `<a href="#${marker}" data-ke="app-tab" data-nav="${marker}"${header.has(marker) ? ' data-header-tab=""' : ""}><span><svg width="20" height="20"></svg></span><span>${label}${badge}</span></a>`;
+    })
     .join("");
   return `<nav data-ke="app-tab-bar" data-bar="${bar.kind}"${header.size ? ' data-website-tabs=""' : ""} class="ke-app-only"><div>${tabs}</div></nav>`;
 }
 
-function pageMarkup(account, shell) {
+function pageMarkup(account, shell, withUnread) {
   const signedIn = account !== "visitor";
   const work = ["daycare", "staff", "admin", "government"].includes(account);
   const right = `${signedIn ? "" : '<a href="/claim" data-ke="list-your-daycare">For daycares</a>'}${signedIn ? '<a href="/notifications" data-ke="notification-bell">Bell</a>' : ""}<a href="/menu" data-ke="desk-menu-button" data-menu="account-pill" aria-label="Account menu"><svg width="18" height="18"></svg><span data-ke="header-avatar"></span></a>`;
-  const guest = `<div data-ke="${shell === "site" ? "website-header-row" : "desk-guest-header"}"${work && shell === "desk" ? ' data-overlay="1"' : ""}><div class="ke-gutter"><a href="/" data-ke="header-logo" aria-label="KidEase">KidEase</a><div>${right}</div></div></div>`;
+  const guest = `<div data-ke="${shell === "site" ? "website-header-row" : "desk-guest-header"}"${work && shell === "desk" ? ' data-overlay="1"' : ""}><div class="ke-gutter" style="display:flex;align-items:center;justify-content:space-between"><a href="/" data-ke="header-logo" aria-label="KidEase">KidEase</a><div>${right}</div></div></div>`;
   const workRow = work && (account === "daycare" || shell === "desk") ? '<div data-ke="desk-work-header"><details><summary class="switcher" data-ke="centre-switcher">Centre</summary></details><label class="search"><input type="search" data-ke="desk-work-search"></label><a href="/notifications" data-ke="notification-bell">Bell</a></div>' : "";
-  return `<div data-ke="shell-frame" data-ke-shell="${shell}"><header class="ke-site-header">${guest}${account === "daycare" ? workRow : ""}${shell === "site" ? '<div data-ke="site-header-row"><button>Menu</button></div>' : ""}</header>${account === "daycare" ? "" : workRow.replace('<a href="/notifications" data-ke="notification-bell">Bell</a>', "")}<div data-ke="page"><main><h1>Page</h1></main></div>${tabsMarkup(account)}</div>`;
+  return `<div data-ke="shell-frame" data-ke-shell="${shell}"><header class="ke-site-header">${guest}${account === "daycare" ? workRow : ""}${shell === "site" ? '<div data-ke="site-header-row"><button>Menu</button></div>' : ""}</header>${account === "daycare" ? "" : workRow.replace('<a href="/notifications" data-ke="notification-bell">Bell</a>', "")}<div data-ke="page"><main><h1>Page</h1></main></div>${tabsMarkup(account, withUnread)}</div>`;
 }
 
-describe("at 1512px wide, in Chromium with the real styles.css", () => {
+describe("desktop widths in Chromium with the real styles.css", () => {
   let browser = null;
   let css = "";
   before(async () => {
@@ -133,12 +139,12 @@ describe("at 1512px wide, in Chromium with the real styles.css", () => {
     await browser?.close();
   });
 
-  async function draw(account, shell) {
-    const context = await browser.newContext({ viewport: { width: 1512, height: 900 } });
+  async function draw(account, shell, { width = 1512, withUnread = false } = {}) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
     await context.route("**/*", (route) => route.abort("blockedbyclient"));
     const page = await context.newPage();
     await page.setContent(
-      `<!doctype html><html lang="en" data-desk="${shell === "desk" ? "1" : "0"}" data-channel="${shell === "desk" ? "app" : "website"}" data-runtime="web" data-theme="light" data-resolved-theme="light"><head><style>${css}</style></head><body>${pageMarkup(account, shell)}</body></html>`,
+      `<!doctype html><html lang="en" data-desk="${shell === "desk" ? "1" : "0"}" data-channel="${shell === "desk" ? "app" : "website"}" data-runtime="web" data-theme="light" data-resolved-theme="light"><head><style>${css}</style></head><body style="margin:0">${pageMarkup(account, shell, withUnread)}</body></html>`,
     );
     const seen = await page.evaluate(() => {
       const visible = (el) => {
@@ -154,6 +160,7 @@ describe("at 1512px wide, in Chromium with the real styles.css", () => {
         .map((el) => el.getAttribute("data-ke") || el.textContent.trim() || el.tagName);
       return { tabs, controls };
     });
+    if (withUnread) seen.geometry = await page.evaluate(daycareHeaderGeometry);
     await context.close();
     return seen;
   }
@@ -173,6 +180,19 @@ describe("at 1512px wide, in Chromium with the real styles.css", () => {
         assert.deepEqual(seen.tabs.map(({ label }) => label), account === "daycare" ? ["Today", "Calendar", "Listings", "Messages"] : [], `${account} / ${shell}`);
         for (const tab of seen.tabs) assert.ok(tab.top < 72, `${tab.label} sits in the top header line`);
       }
+    }
+  });
+
+  test("the daycare tabs stay centred and the unread count clears the Messages icon and text", async (t) => {
+    if (!browser) return t.skip("Chromium is not installed here");
+    for (const width of daycareHeaderWidths) {
+      const { geometry } = await draw("daycare", "desk", { width, withUnread: true });
+      assert.ok(geometry, `missing header elements at ${width}px`);
+      assert.ok(geometry.offset <= 4, `offset ${geometry.offset}px at ${width}px`);
+      assert.ok(geometry.clearsSides, `tabs overlap side controls at ${width}px`);
+      assert.equal(geometry.count, "99+", `${width}px`);
+      assert.equal(geometry.overlapsIcon, false, `${width}px`);
+      assert.equal(geometry.overlapsLabel, false, `${width}px`);
     }
   });
 });
