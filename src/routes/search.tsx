@@ -1101,7 +1101,7 @@ export function SearchScreen({
   // cards. Never fall back to nationwide viewport tiles on a radius search.
   const mapScope = currentMapResult
     ? { searchPins: searchMapPins }
-    : { itemsOnly: true as const };
+    : { itemsOnly: true as const, itemsSource: "results" as const };
   useEffect(() => {
     // The laptop split map shows while view is still "list", so it needs the scoped pins too.
     if (!mapShown || !mapCanSearch) return;

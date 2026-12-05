@@ -138,6 +138,12 @@ type Props = {
   items: DaycareCard[];
   /** Draw only these items, without loading nearby directory listings. */
   itemsOnly?: boolean;
+  /**
+   * What the itemsOnly items are. "saved" is a parent's shortlist. "results" is
+   * the search page drawing its listed cards while the scoped pins load: it must
+   * not say "Saved centres only" (a daycare saw that on search, Dec 5 E2E).
+   */
+  itemsSource?: "saved" | "results";
   /** Complete filtered search set. An empty array is a scoped, empty search. */
   searchPins?: MapPin[];
   origin: { lat: number; lng: number };
@@ -188,6 +194,7 @@ export function MapView(props: Props) {
 function OsmMapView({
   items,
   itemsOnly = false,
+  itemsSource = "saved",
   searchPins: searchPinsIn,
   origin,
   secondOrigin,
@@ -863,7 +870,7 @@ function OsmMapView({
         map,
         zoom,
         pins: dotPins.filter((item) => item.id !== picked && item.slug !== picked),
-        label: itemsOnly ? t("mapSavedCount").replace("{n}", String(markerCount(drawn.markers))) : undefined,
+        label: itemsOnly && itemsSource === "saved" ? t("mapSavedCount").replace("{n}", String(markerCount(drawn.markers))) : undefined,
         locale: locale === "fr" ? "fr" : "en",
         onPick: (item) => openPinRef.current(item),
       });
@@ -905,7 +912,7 @@ function OsmMapView({
       maps.event.removeListener(idle);
       pinHitRef.current = () => null;
     };
-  }, [items, itemsOnly, locale, picked, ready, zoom, viewData, mapEpoch, t, searchPins, searchScoped]);
+  }, [items, itemsOnly, itemsSource, locale, picked, ready, zoom, viewData, mapEpoch, t, searchPins, searchScoped]);
 
   useEffect(() => {
     const maps = mapsApiRef.current;
@@ -1109,7 +1116,7 @@ function OsmMapView({
 
       <div className="pointer-events-none absolute left-3 top-[4.6rem] z-[400] lg:top-3">
         <span className="inline-flex items-center rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-fg shadow-card ring-1 ring-border">
-          {itemsOnly
+          {itemsOnly && itemsSource === "saved"
             ? t("mapSavedOnly")
             : t("mapSearchRadius")
                 .replace("{n}", displayDistanceFor(radiusKm, "km", locale))

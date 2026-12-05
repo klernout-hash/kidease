@@ -101,7 +101,7 @@ import { CompareBar } from "@/components/compare-bar";
 import { EmptyState } from "@/components/empty-state";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useRoleChrome } from "@/components/role-chrome";
-import { listingActionMode, showsOwnListingEdit, showsParentListingActions } from "@/lib/role-access";
+import { listingActionModeForChrome, showsListingClaimStatus, showsOwnListingEdit, showsParentListingActions } from "@/lib/role-access";
 import { isPublicListing } from "@/lib/listing-visibility";
 import { suppressionReasonLabel } from "@/lib/listing-suppression";
 import { ListingCategoryChips } from "@/components/parent-category-filters";
@@ -569,10 +569,7 @@ export function Listing() {
 
   const d = data.daycare;
   const ownsListing = chrome.ownedSlugs.includes(d.slug);
-  const actionMode = listingActionMode({
-    role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest",
-    ownsListing,
-  });
+  const actionMode = listingActionModeForChrome(chrome, ownsListing);
   const parentActions = showsParentListingActions(actionMode);
   const ownEdit = showsOwnListingEdit(actionMode, ownsListing);
   const km = doorDistanceKm(origin, { lat: d.lat, lng: d.lng });
@@ -1068,8 +1065,9 @@ export function Listing() {
         <ListingJumpNav />
         <div className="mt-6">
         <div id="listing-overview" className="ke-listing-sections min-w-0 scroll-mt-24">
-            {!live && d.claimStatus && d.claimStatus !== "unclaimed" ? (
-              <ListingStatusBadge claimStatus={d.claimStatus} live={live} />
+            {/* Claim review status is the owner's (and admin's) business. Parents saw a stray "WAITING" bar here. */}
+            {!live && d.claimStatus && d.claimStatus !== "unclaimed" && showsListingClaimStatus(actionMode, ownsListing) ? (
+              <ListingStatusBadge claimStatus={d.claimStatus} live={live} className="inline-block w-fit" />
             ) : null}
             {ownEdit ? <CompletenessBanner item={d} /> : null}
 
@@ -1761,10 +1759,7 @@ function ListingFirstPaint({
   const chrome = useRoleChrome();
   const fr = locale === "fr";
   const ownsListing = chrome.ownedSlugs.includes(d.slug);
-  const actionMode = listingActionMode({
-    role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest",
-    ownsListing,
-  });
+  const actionMode = listingActionModeForChrome(chrome, ownsListing);
   const parentActions = showsParentListingActions(actionMode);
   const name = displayCentreName(fr ? d.nameFr : d.name);
   const desc = displayListingText(fr ? d.descriptionFr : d.description);
@@ -2040,6 +2035,9 @@ function ListingFirstPaint({
  */
 function EarlyListingActions({ locale }: { locale: string }) {
   const fr = locale === "fr";
+  const chrome = useRoleChrome();
+  // Same rule as the loaded page: a daycare (or a role still loading) gets no parent asks.
+  if (!showsParentListingActions(listingActionModeForChrome(chrome, false))) return null;
   return (
     <div className="mt-3 space-y-2" data-ke="listing-early-actions">
       <p className="sr-only">
