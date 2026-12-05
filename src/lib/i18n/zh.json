@@ -778,6 +778,7 @@
   "shareShortlistLeave": "使用我自己的清单",
   "shareShortlistBad": "这个邀请链接无效。",
   "shareShortlistMismatch": "这个邀请是给另一个邮箱的。请用那个邮箱登录。",
+  "shareShortlistUnverified": "请先确认你的邮箱。然后再打开这个邀请。",
   "shareShortlistUsed": "这个邀请已经用过了。",
   "shareShortlistAccepted": "您可以查看并编辑这份清单。",
   "shareShortlistSelf": "请填写伙伴的邮箱，不要填自己的。",

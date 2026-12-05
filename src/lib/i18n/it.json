@@ -778,6 +778,7 @@
   "shareShortlistLeave": "Usa il mio elenco",
   "shareShortlistBad": "Questo link di invito non è valido.",
   "shareShortlistMismatch": "Questo invito è per un'altra email. Accedi con quella email.",
+  "shareShortlistUnverified": "Prima conferma la tua email. Poi apri di nuovo questo invito.",
   "shareShortlistUsed": "Questo invito è già stato usato.",
   "shareShortlistAccepted": "Puoi vedere e modificare questo elenco.",
   "shareShortlistSelf": "Usa l'email di un partner, non la tua.",

@@ -778,6 +778,7 @@
   "shareShortlistLeave": "استخدام قائمتي",
   "shareShortlistBad": "رابط الدعوة غير صالح.",
   "shareShortlistMismatch": "هذه الدعوة لبريد آخر. سجل الدخول بذلك البريد.",
+  "shareShortlistUnverified": "أكّد بريدك أولاً. ثم افتح هذه الدعوة مرة أخرى.",
   "shareShortlistUsed": "استُخدمت هذه الدعوة من قبل.",
   "shareShortlistAccepted": "يمكنك عرض هذه القائمة وتعديلها.",
   "shareShortlistSelf": "استخدم بريد الشريك، وليس بريدك.",
