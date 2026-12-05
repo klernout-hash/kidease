@@ -66,6 +66,7 @@ const en: CoparentCopy = {
     closed: "This invite is no longer open.",
     self: "Open this link with the other parent's login.",
     busy: "This login is already linked to a family.",
+    unverified: "Confirm your email first. Then open this invite again.",
     denied: "Only the main parent can change this.",
   },
 };
@@ -108,6 +109,7 @@ const fr: CoparentCopy = {
     closed: "Cette invitation n’est plus ouverte.",
     self: "Ouvrez ce lien avec le compte de l’autre parent.",
     busy: "Ce compte est déjà lié à une famille.",
+    unverified: "Confirmez d’abord votre courriel. Ensuite, ouvrez de nouveau cette invitation.",
     denied: "Seul le parent principal peut changer ceci.",
   },
 };

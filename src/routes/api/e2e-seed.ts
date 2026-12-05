@@ -297,7 +297,10 @@ async function seed(request: Request) {
               on conflict (id) do update set name = excluded.name, daycare_id = excluded.daycare_id, amenities = excluded.amenities, accessibility = excluded.accessibility
             `.catch(() => undefined);
           }
-          const photo = centreId === "e2e-qa-centre" ? "/photos/buildings/mb-1206.jpg" : centreId === "e2e-north-centre" ? "" : "/photos/buildings/mb-1150.jpg";
+          // Fixture centres hold a photo of their own (the /photos/demo/ set counts as the centre's own on demo
+          // and test centres). Collected /photos/buildings/ files no longer count toward the desk's photos or
+          // the "at least 1 photo" approval check (Kyle, 5 Dec 2026).
+          const photo = centreId === "e2e-qa-centre" ? "/photos/demo/daycare-05.webp" : centreId === "e2e-north-centre" ? "" : "/photos/demo/daycare-06.webp";
           await sql`update daycares set photos = ${photo} where id = ${centreId}`.catch(() => undefined);
         }
         await sql`
@@ -394,7 +397,7 @@ async function seed(request: Request) {
         ${"5 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
         ${49.896}, ${-97.139},
         ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
-        ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, ${1},
+        ${6}, ${72}, ${"/photos/demo/daycare-06.webp"}, ${"waiting"}, ${0}, ${1},
         ${"MB-CLAIM-1"}, ${"matched"}, ${"2028-12-31"}, ${"admin"},
         ${900}, ${850}, ${800}, ${1}
       )
@@ -442,7 +445,7 @@ async function seed(request: Request) {
         ${"2 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
         ${49.89}, ${-97.14},
         ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
-        ${6}, ${72}, ${"/photos/buildings/mb-1206.jpg"}, ${1}, ${"approved"}, ${0}
+        ${6}, ${72}, ${"/photos/demo/daycare-05.webp"}, ${1}, ${"approved"}, ${0}
       )
       on conflict (slug) do update set photos = excluded.photos, is_test = 0, claim_status = 'approved'
     `.catch(() => undefined);
@@ -876,7 +879,7 @@ async function seed(request: Request) {
           ${"1 Main St"}, ${"Winnipeg"}, ${"MB"}, ${"R3C 0A1"},
           ${49.89}, ${-97.14},
           ${"7:30 a.m. – 5:30 p.m."}, ${"7 h 30 – 17 h 30"},
-          ${6}, ${72}, ${"/photos/buildings/mb-1150.jpg"}, ${"waiting"}, ${0}, now(),
+          ${6}, ${72}, ${"/photos/demo/daycare-06.webp"}, ${"waiting"}, ${0}, now(),
           ${`MB-Q-${row.qid}`}, ${"matched"}, ${"2028-12-31"}
         )
         on conflict (slug) do update set

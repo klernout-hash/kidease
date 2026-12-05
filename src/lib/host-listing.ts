@@ -3,7 +3,7 @@
  */
 
 import { facilitySummary } from "./daycare-facilities.ts";
-import { managedListingPhotos } from "./listing-photo.ts";
+import { realManagedListingPhotos } from "./listing-photo.ts";
 import type { Daycare } from "./types.ts";
 import { spotTotal } from "./host-calendar.ts";
 import { fillCount, hostCopy, type HostCopy } from "./host-listing-copy.ts";
@@ -126,7 +126,7 @@ export function sectionSummary(section: HostSection, daycare: Daycare, locale: s
   const blank = copy.notYet;
   switch (section) {
     case "photos": {
-      const n = managedListingPhotos(daycare.photos).length;
+      const n = realManagedListingPhotos(daycare.photos).length;
       return n ? fillCount(copy.photosCount, n) : blank;
     }
     case "name":

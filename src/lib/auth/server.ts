@@ -98,6 +98,7 @@ import {
   NATIVE_APP_ORIGINS,
   PRODUCTION_AUTH_HOSTS,
   PRODUCTION_AUTH_ORIGINS,
+  resetCallbackAllowed,
 } from "./trusted-origins";
 
 // Kick (and share) PGLite bootstrap as soon as the auth server module loads.
@@ -190,7 +191,9 @@ const baseURL = {
   allowedHosts: productionAuth
     ? [...PRODUCTION_AUTH_HOSTS]
     : [...PRODUCTION_HOSTS, ...previewAllowedHosts, "localhost", "127.0.0.1", "[::1]"],
-  protocol: "auto" as const,
+  // "auto" makes Better Auth trust http:// for every allowed host, so reset
+  // and sign-in callbacks could point at plain http on the public site.
+  protocol: productionAuth ? ("https" as const) : ("auto" as const),
   fallback: explicitBaseURL ?? "https://www.kidease.ca",
 };
 
@@ -232,7 +235,9 @@ const trustedOrigins = (request?: Request) => {
   if (origin) {
     try {
       // URL.host keeps the port (`127.0.0.1:8081`). hostAllowed compares hostnames.
-      if (hostAllowed(new URL(origin).hostname)) extra.push(origin);
+      const parsed = new URL(origin);
+      if (productionAuth && parsed.protocol !== "https:") return [...staticTrustedOrigins];
+      if (hostAllowed(parsed.hostname)) extra.push(origin);
     } catch {
       /* ignore */
     }
@@ -516,6 +521,26 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/request-password-reset") {
+        const body = ctx.body as { redirectTo?: unknown } | undefined;
+        if (!resetCallbackAllowed(body?.redirectTo)) {
+          throw APIError.from("FORBIDDEN", {
+            message: "That reset link address is not allowed.",
+            code: "INVALID_REDIRECT_URL",
+          });
+        }
+        return;
+      }
+      if (ctx.path === "/reset-password/:token") {
+        const query = ctx.query as { callbackURL?: unknown } | undefined;
+        if (!resetCallbackAllowed(query?.callbackURL)) {
+          throw APIError.from("FORBIDDEN", {
+            message: "That reset link address is not allowed.",
+            code: "INVALID_CALLBACK_URL",
+          });
+        }
+        return;
+      }
       if (ctx.path !== "/sign-in/social") return;
       const body = ctx.body as { provider?: string; scopes?: unknown } | undefined;
       if (
