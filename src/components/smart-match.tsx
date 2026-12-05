@@ -18,10 +18,11 @@ export function SmartMatchEntry({ inline = false, quiet = false, card = false, p
   const on = useAiFeatureFlag(AI_FLAGS.smartMatch);
   const [open, setOpen] = useState(false);
 
-  // Phone and tablet home (approved mock-up, 3 Dec 2026): a wide promo card that opens the same dialog.
+  // homeLink: the laptop 'Match me with AI' pill under the location line (approved draft, 5 Dec 2026). promo: the phone and tablet home card (approved 3 Dec 2026). Both open the same dialog.
   const button = homeLink ? (
-    <button type="button" className="ke-home-place-link text-primary" data-ke="smart-match-open" data-flag={on ? "on" : "off"}>
-      <span aria-hidden="true">✦ </span>{t("homeLaptopMatch")}
+    <button type="button" className="ke-home-ai-pill" data-ke="smart-match-open" data-flag={on ? "on" : "off"}>
+      <Sparkles className="size-4" aria-hidden="true" />
+      {t("homeLaptopMatch")}
     </button>
   ) : promo ? (
     <button type="button" className="ke-home-promo" data-ke="smart-match-promo" data-flag={on ? "on" : "off"}>

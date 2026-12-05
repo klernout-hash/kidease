@@ -737,7 +737,13 @@ async function runRoleFixture(page, base) {
     if ((await openHeaderMenu(page)) !== ACCOUNT_MENU_ROOT) throw new Error("Desktop did not open the account menu");
     await checkWebsiteHeader(page, "guest");
     const guestRows = await accountMenuRows(page);
-    record("guest-account-menu", guestRows.join(",") === "sign-in,create-account,claim,help,language", { note: guestRows.join(",") });
+    // The grouped Menu panel (approved 5 Dec 2026): the old five rows stay, and a guest never sees the parent-only Blocked list.
+    const guestNeeds = ["sign-in", "create-account", "claim", "help", "language", "saved", "search"];
+    record(
+      "guest-account-menu",
+      guestNeeds.every((row) => guestRows.includes(row)) && !guestRows.includes("blocked") && !guestRows.includes("upgrade") && (await page.locator('[data-ke="account-menu-panel"]').count()) === 1,
+      { note: guestRows.join(",") },
+    );
     let guestNav = await page.locator(ACCOUNT_MENU_ROOT).innerText();
     let guestPricing = await page.locator('[data-ke="optional-upgrades"]').count();
     const guestFooterLink = page.locator('footer a[href="/plans"]');
@@ -955,7 +961,7 @@ async function runRoleFixture(page, base) {
     record("nav-desktop-shell", headerAvatar === 1 && switcher === 0 && oldSidebar === 0 && hiddenTabs && pillDot && homeHref === "/" && counts.every((count) => /^(\d+|99\+)$/.test(count)), {
       note: `avatar=${headerAvatar} switcher=${switcher} sidebar=${oldSidebar} hiddenTabs=${hiddenTabs} dot=${pillDot} home=${homeHref} counts=${counts}`,
     });
-    record("sidebar-parent", oldSidebar === 0 && rows.join(",") === "messages,tours,saved,profile,account,claim,help,sign-out", { note: rows.join(",") });
+    record("sidebar-parent", oldSidebar === 0 && ["messages", "tours", "saved", "profile", "account", "claim", "help", "sign-out", "pay", "payments", "language", "delete-account"].every((row) => rows.includes(row)) && !rows.includes("upgrade"), { note: rows.join(",") });
     const parentDeskQuiet = await pageIsQuiet(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});

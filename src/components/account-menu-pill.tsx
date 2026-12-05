@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, UserRound } from "lucide-react";
+import { AccountMenuPanelContent, PANEL_ICONS, startTour, type PanelRow } from "@/components/account-menu-panel";
 import { CountBadge } from "@/components/count-badge";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -19,10 +20,14 @@ import { governmentHomePath, signOutTarget } from "@/lib/sign-out-target";
 import type { Locale } from "@/lib/types";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
+import { notificationSettingsCopy } from "@/lib/notification-settings-copy";
+import { safetyText } from "@/lib/safety";
 import {
+  accountMenuPanel,
   accountMenuPlan,
   accountMenuUnreadRows,
   websiteHeaderAccount,
+  type AccountMenuGroupId,
   type AccountMenuMarker,
   type WebsiteHeaderAccount,
 } from "@/lib/website-header";
@@ -31,8 +36,9 @@ import {
  * Website header on a laptop (Kyle, 4 Dec 2026): one round button, menu lines and the
  * photo, like Airbnb's. It opens a short list for the person who is looking. The order
  * of every list is accountMenuPlan (src/lib/website-header.ts):
- * - Visitor: Sign in, Create account, Claim your daycare, Get help, Language.
- * - Parent: Messages, Tours, Saved, Profile, Account settings, Claim your daycare, Get help, Sign out.
+ * - Visitor and parent: the grouped "Menu" panel (src/components/account-menu-panel.tsx),
+ *   rows from accountMenuPanel. Kyle approved the draft on 5 Dec 2026. A visitor keeps Sign in,
+ *   Create account, Claim your daycare, Get help and Language; Blocked list is parent-only.
  * - Daycare: Team, Licence and documents, Earnings, See KidEase as a parent, Account settings,
  *   Get help, Sign out. Today, Calendar, Listings and Messages are the header's centred tabs.
  * - Centre staff, admin and government: the links their tabs had, then Menu, Account settings,
@@ -166,6 +172,83 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
         return { kind: "link", label: t("navInspections"), to: gov("/gov/inspection-sync"), bold: true, marker };
       case "reports":
         return { kind: "link", label: t("navReports"), to: gov("/gov/reports"), bold: true, marker };
+      default:
+        return null;
+    }
+  };
+
+  const panel = accountMenuPanel(account);
+  const groupTitles: Record<AccountMenuGroupId, string> = {
+    "find-care": t("menuFindCare"),
+    "your-care": t("menuYourCare"),
+    "your-family": t("menuGroupFamily"),
+    settings: t("menuGroupSettings"),
+    help: t("menuGroupHelp"),
+    legal: t("menuGroupLegal"),
+  };
+  const panelRow = (marker: AccountMenuMarker): PanelRow | null => {
+    const icon = PANEL_ICONS[marker];
+    if (!icon) return null;
+    const base = { marker, icon };
+    switch (marker) {
+      case "search":
+        return { ...base, label: t("search"), to: localePath("/search", locale) };
+      case "saved":
+        return { ...base, label: t("saved"), to: parent, search: { tab: "saved" } };
+      case "alerts":
+        return { ...base, label: t("searchAlerts"), to: parent, search: { tab: "alerts" } };
+      case "messages":
+        return { ...base, label: t("messages"), to: inboxListPath(pathname), search: { view: "family" }, count: countRows.has("messages") ? unread.messages : 0 };
+      case "tours":
+        return { ...base, label: t("menuRequestsTours"), to: parent, search: { tab: "enrolled" }, count: countRows.has("tours") ? unread.tours : 0 };
+      case "tour-calendar":
+        return { ...base, label: t("inboxTourCalendar"), to: parent, search: { tab: "tours" } };
+      case "waitlists":
+        return { ...base, label: t("navWaitlists"), to: parent, search: { tab: "waitlists" } };
+      case "daily-care":
+        return { ...base, label: t("dailyCare"), to: parent, search: { tab: "care" } };
+      case "centre-tools":
+        return { ...base, label: t("parentCentreToolsNav"), to: parent, search: { tab: "centre" } };
+      case "children":
+        return { ...base, label: t("children"), to: parent, search: { tab: "children" } };
+      case "family":
+        return { ...base, label: t("shareFamilyNav"), to: parent, search: { tab: "family" } };
+      case "documents":
+        return { ...base, label: t("familyDocs"), to: parent, search: { tab: "documents" } };
+      case "stories":
+        return { ...base, label: t("parentStoriesNav"), to: parent, search: { tab: "stories" } };
+      case "account":
+        return { ...base, label: t("menuAccountSettings"), to: accountTo, search: accountQuery };
+      case "notifications":
+        return { ...base, label: notificationSettingsCopy(locale).title, to: menu, search: { screen: "notifications" } };
+      case "payments":
+        return { ...base, label: t("earningsPayments"), to: menu, search: { screen: "payments" } };
+      case "pay":
+        return { ...base, label: t("payments"), to: parent, search: { tab: "payments" } };
+      case "language":
+        return { ...base, label: t("menuPanelLanguage"), to: menu, value: languageMeta(locale as Locale).native };
+      case "appearance":
+        return { ...base, label: t("appearance"), to: menu };
+      case "accessibility":
+        return { ...base, label: t("menuAccessibility"), to: localePath("/accessibility", locale) };
+      case "help":
+        return { ...base, label: t("menuGetHelp"), to: help };
+      case "guides":
+        return { ...base, label: t("menuGuides"), to: menu, search: { section: "guides" } };
+      case "tour":
+        return { ...base, label: t("menuTakeTour"), to: menu, onSelect: startTour };
+      case "resources":
+        return { ...base, label: t("menuResources"), to: menu, search: { section: "resources" } };
+      case "blocked":
+        return { ...base, label: safetyText(locale).blockedListTitle, to: menu, search: { screen: "blocked" } };
+      case "legal":
+        return { ...base, label: t("menuPrivacyLegal"), to: menu, search: { section: "legal" } };
+      case "privacy":
+        return { ...base, label: t("privacy"), to: menu, search: { section: "legal" } };
+      case "terms":
+        return { ...base, label: t("menuTermsOfUse"), to: localePath("/terms", locale) };
+      default:
+        return null;
     }
   };
 
@@ -239,9 +322,41 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
           sideOffset={10}
           data-ke="account-menu"
           style={{ fontFamily: '-apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}
-          className="z-[90] w-[260px] rounded-2xl bg-white py-2 shadow-[0_8px_28px_rgba(0,0,0,0.16)] outline-none dark:bg-[#1c2538]"
+          className={cn(
+            "z-[90] rounded-2xl bg-white shadow-[0_8px_28px_rgba(0,0,0,0.16)] outline-none dark:bg-[#1c2538]",
+            panel ? "max-h-[calc(100dvh-96px)] w-[min(920px,calc(100vw-48px))] overflow-y-auto rounded-3xl p-6" : "w-[260px] py-2",
+          )}
         >
-          {entries.map((entry) => {
+          {panel ? (
+            <AccountMenuPanelContent
+              panel={panel}
+              title={t("navMenu")}
+              groupTitle={(id) => groupTitles[id]}
+              rowFor={panelRow}
+              cards={{
+                signIn: {
+                  title: t("menuSignInCard"),
+                  body: t("profileSignInBody"),
+                  signIn: t("signIn"),
+                  createAccount: t("profileCreateAccount"),
+                  signInTo: localePath("/login", locale),
+                  createTo: localePath("/login", locale),
+                },
+                profile: {
+                  name: headerUser?.displayName || headerUser?.primaryEmail || t("account"),
+                  subtitle: t("menuViewProfile"),
+                  to: accountTo,
+                  avatar: avatar,
+                },
+                claim: { title: t("profileClaimTitle"), body: t("profileClaimBody"), to: claim },
+              }}
+              signOut={doSignOut}
+              signOutLabel={t("signOut")}
+              deleteHref={localePath("/delete-account", locale)}
+              deleteLabel={t("deleteAccount")}
+            />
+          ) : null}
+          {(panel ? [] : entries).map((entry) => {
             if (entry.kind === "sep") return <DropdownMenu.Separator key={entry.marker} className="my-2 h-px bg-[#ebebeb] dark:bg-border" />;
             if (entry.kind === "action") {
               return (
