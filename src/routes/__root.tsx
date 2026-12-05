@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, startTransition, useEffect, useState, type ReactNode } from "react";
 import { lazyNamed } from "@/lib/lazy-retry";
 import { keepLangParam, type LangSearch } from "@/lib/locale-search";
 import {
@@ -313,17 +313,20 @@ function AfterFirstPaint({ children }: { children: ReactNode }) {
     const start = () => {
       if (open) return;
       open = true;
-      setShow(true);
+      startTransition(() => setShow(true));
     };
+    // Mount them after the tap has painted, as a low-priority update, so the tap
+    // itself stays quick (INP).
+    const afterPaint = () => requestAnimationFrame(() => window.setTimeout(start, 0));
     const opts = { once: true, passive: true } as const;
-    window.addEventListener("pointerdown", start, opts);
-    window.addEventListener("keydown", start, opts);
+    window.addEventListener("pointerdown", afterPaint, opts);
+    window.addEventListener("keydown", afterPaint, opts);
     const idle =
       typeof requestIdleCallback === "function" ? requestIdleCallback(start, { timeout: 4000 }) : undefined;
     const timer = window.setTimeout(start, 4000);
     return () => {
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
+      window.removeEventListener("pointerdown", afterPaint);
+      window.removeEventListener("keydown", afterPaint);
       if (idle !== undefined) cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
@@ -369,6 +372,9 @@ function RootDocument() {
   const huaweiReview = Route.useRouteContext({ select: (s) => s.huaweiReview === true });
   // The signed-in account the server saw for this request: desks paint on the first render.
   const sessionUser = Route.useRouteContext({ select: (s) => s.roleChrome?.sessionUser ?? null });
+  const guestView = Route.useRouteContext({
+    select: (s) => Boolean(s.roleChrome && "guestView" in s.roleChrome && s.roleChrome.guestView === true),
+  });
   const copy = useCopy();
   const { locale, t } = copy;
   const deskShell = isDeskShellPath(pathname);
@@ -446,7 +452,7 @@ function RootDocument() {
         {/* Bump v when theme-boot.js changes (edge keeps boot scripts a long time). */}
         <script src="/theme-boot.js?v=3" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
-        <script src="/look-boot.js?v=1" />
+        <script src="/look-boot.js?v=2" />
         {/* iOS / Android / web conventions (message bubbles, status wording). Bump v when ui-platform-boot.js changes. */}
         <script src="/ui-platform-boot.js?v=1" />
       </head>
@@ -454,7 +460,7 @@ function RootDocument() {
         <SkipLink enabled={a11yPass && !nativeShell} />
         <PreviewHostBridge />
         <CopyProvider value={copy}>
-        <SsrSessionUserProvider user={usesSsrSessionUser(pathname) ? sessionUser : null}>
+        <SsrSessionUserProvider user={usesSsrSessionUser(pathname) ? sessionUser : null} guestView={guestView}>
         <AuthProvider>
           <ViewAsProvider>
           <ThemeBoot />

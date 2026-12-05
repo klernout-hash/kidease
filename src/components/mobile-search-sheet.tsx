@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { List, Map, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { isInCanada } from "@/lib/canada-origin";
@@ -201,10 +201,13 @@ export function MobileSearchHome({
   origin,
   radiusKm,
   onCommit,
+  follow,
 }: {
   origin?: { lat: number; lng: number; label?: string | null };
   radiusKm: number;
   onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
+  /** Home page only: keep a small search pill on screen once this bar has scrolled away. */
+  follow?: "guest" | "account";
 }) {
   const { t, locale } = useCopy();
   const [draft, setDraft] = useState<MobileSearchDraft>(emptyMobileSearch);
@@ -213,11 +216,77 @@ export function MobileSearchHome({
     setDraft((current) => ({ ...current, km: radiusKm }));
     setOpen(true);
   };
-  const filled = [whereAnswer(draft), whenAnswer(draft, locale), whoAnswer(draft, locale)].filter(Boolean).join(" · ");
+  // Website three-field bar (Kyle, 2 Dec 2026): each field opens the search at its own step.
+  const openAt = (step: "where" | "when" | "who") => {
+    setDraft((current) => setStep({ ...current, km: radiusKm }, step));
+    setOpen(true);
+  };
+  // The search stays with the reader (Kyle, 3 Dec 2026, "as Airbnb does"): when the bar
+  // has scrolled out of view a small pill takes its place at the top of the screen, and
+  // leaves again when the bar is back. Nothing is shown twice, and nothing moves on scroll.
+  const barRef = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  const [coveredTop, setCoveredTop] = useState(0);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!follow || !bar || typeof IntersectionObserver === "undefined") return;
+    let watch: IntersectionObserver | null = null;
+    const start = () => {
+      watch?.disconnect();
+      // Whatever is pinned over the top of the page (the header, when this screen has one).
+      const header = document.querySelector<HTMLElement>("header.ke-site-header");
+      const covered = header && getComputedStyle(header).display !== "none" ? Math.round(header.getBoundingClientRect().bottom) : 0;
+      const top = Math.max(0, covered);
+      setCoveredTop(top);
+      watch = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) return;
+          // Only a bar that left through the top counts; one still below the fold does not.
+          setAway(!entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1);
+        },
+        { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
+      );
+      watch.observe(bar);
+    };
+    start();
+    window.addEventListener("resize", start);
+    return () => {
+      window.removeEventListener("resize", start);
+      watch?.disconnect();
+    };
+  }, [follow]);
+  // Same order as the website bar: where · child's age · start.
+  const filled = [whereAnswer(draft), whoAnswer(draft, locale), whenAnswer(draft, locale)].filter(Boolean).join(" · ");
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
-      <div className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
+      <div ref={barRef} className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
         <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
+          {/* Website only (shown by styles.css, ke-website-search): Where · Child's age · Start date. */}
+          <div data-ke="srch3" role="search" aria-label={t("msv2FindNear")} className="hidden">
+            {(
+              [
+                ["where", "srch3Where", whereAnswer(draft) || origin?.label?.split(",")[0].trim() || t("srch3WhereHint")],
+                ["who", "srch3Age", whoAnswer(draft, locale) || t("srch3AgeHint")],
+                ["when", "srch3Start", whenAnswer(draft, locale) || t("srch3StartHint")],
+              ] as const
+            ).map(([step, label, value]) => (
+              <button
+                key={step}
+                type="button"
+                data-ke={`srch3-${step}`}
+                {...(step === "where" ? { "data-search-entry": "" } : {})}
+                className="srch3-seg touch-manipulation"
+                aria-haspopup="dialog"
+                onClick={() => openAt(step)}
+              >
+                <span className="srch3-label">{t(label)}</span>
+                <span className="srch3-value">{value}</span>
+              </button>
+            ))}
+            <button type="button" data-ke="srch3-go" className="srch3-go touch-manipulation" aria-label={t("srch3Search")} onClick={() => openAt("where")}>
+              <Search className="size-5" strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          </div>
           <button
             type="button"
             data-ke="msv2-pill"
@@ -284,6 +353,33 @@ export function MobileSearchHome({
           })}
         </div>
       </div>
+      {follow && away && !open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              data-ke="msv2-follow"
+              data-follow={follow}
+              data-under-header={coveredTop > 0 ? "" : undefined}
+              className="ke-search-follow"
+              style={{ "--ke-follow-top": `${coveredTop}px` } as CSSProperties}
+            >
+              <button
+                type="button"
+                data-ke="msv2-follow-pill"
+                data-search-entry=""
+                className="ke-search-follow-pill touch-manipulation"
+                aria-label={filled ? `${t("msv2FindNear")}: ${filled}` : t("msv2FindNear")}
+                onClick={openSheet}
+              >
+                <span className="ke-search-follow-icon" aria-hidden="true">
+                  <Search className="size-[18px]" strokeWidth={2.4} />
+                </span>
+                <span className="ke-search-follow-wide min-w-0 truncate">{filled || t("msv2PillTitle")}</span>
+                <span className="ke-search-follow-phone min-w-0 truncate">{filled || t("homeStartSearch")}</span>
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
       {open ? (
         <SearchSheet
           draft={draft}
@@ -314,6 +410,7 @@ export function MobileSearchResults({
   onMap,
   chips,
   nearYou = false,
+  exploreLook = false,
 }: {
   draft: MobileSearchDraft;
   origin?: { lat: number; lng: number; label?: string | null };
@@ -328,6 +425,12 @@ export function MobileSearchResults({
   chips: { id: string; label: string; on: boolean; onToggle: () => void }[];
   /** A care word ("daycare") with no place: say "near you", not "in daycare". */
   nearYou?: boolean;
+  /**
+   * The Explore look (3 Dec 2026): the category chips with their pictures sit under the
+   * search pill, the quick filters move into the Filters sheet, and the Map control is the
+   * page's floating pill. When this is on, the old quick-chip row and Map button are not drawn.
+   */
+  exploreLook?: boolean;
 }) {
   const { t, locale } = useCopy();
   const [open, setOpen] = useState(false);
@@ -354,18 +457,41 @@ export function MobileSearchResults({
           data-ke="msv2-summary"
           data-search-entry=""
           data-tour="search-where"
-          className="min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border"
+          className={cn(
+            "min-h-14 min-w-0 flex-1 touch-manipulation rounded-full bg-surface px-4 py-2 text-start ring-1 ring-border",
+            exploreLook && "flex items-center gap-3",
+          )}
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             setOpen(true);
           }}
         >
+          {exploreLook ? <Search className="ke-search-pill-icon size-[18px] shrink-0" strokeWidth={2.4} aria-hidden /> : null}
+          <span className={exploreLook ? "block min-w-0 flex-1" : "contents"}>
           <span className="block truncate text-base font-semibold text-fg">{headline}</span>
           {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
+          </span>
         </button>
+        {exploreLook ? (
+          <button
+            type="button"
+            data-ke="msv2-filters"
+            className="ke-search-filters-round relative grid size-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full bg-surface text-fg ring-1 ring-border"
+            aria-label={filterCount ? `${t("filters")} · ${filterCount}` : t("filters")}
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={onFilters}
+          >
+            <SlidersHorizontal className="size-5" aria-hidden />
+            {filterCount ? (
+              <span className="ke-search-filters-count" aria-hidden="true">{filterCount}</span>
+            ) : null}
+          </button>
+        ) : null}
       </div>
       {/* From 768px the wide filter row below owns the chips, Filters and Map, and the
           page heading owns the count, so this row and count show only on a phone. */}
+      {exploreLook ? null : (
       <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
         <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
           {chips.map((chip) => (
@@ -409,6 +535,7 @@ export function MobileSearchResults({
           </button>
         ) : null}
       </div>
+      )}
       {countLabel ? (
         <p className="px-1 pt-1 text-base text-muted md:hidden" data-ke="msv2-count">
           {countLabel}

@@ -25,7 +25,7 @@ test("English aliases strip only the leading English prefix", () => {
   assert.equal(englishAliasPath("/en/daycare/example"), "/daycare/example");
   assert.equal(englishAliasPath("/enrolment"), null);
   assert.equal(englishAliasPath("/fr/en"), null);
-  assert.match(source("src/server.ts"), /englishAliasRedirect\(request\) \?\? signinRedirect\(request\)/);
+  assert.match(source("src/server.ts"), /englishAliasRedirect\(request\) \?\? frenchAddressRedirect\(request\) \?\? signinRedirect\(request\)/);
   assert.match(source("src/server.ts"), /Response\.redirect\(url, 301\)/);
 });
 

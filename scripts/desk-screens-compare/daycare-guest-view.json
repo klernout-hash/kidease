@@ -1,0 +1,12 @@
+{
+  "$comment": "BEFORE (main) / AFTER: a daycare can see KidEase as a parent (Kyle, 3 Dec 2026). The daycare Menu has 'See KidEase as a parent'; it opens the public site as a signed-out visitor with a white bar 'Back to my daycare'. Before, the item does not exist, so the click step fails quietly and the before side shows the Menu.",
+  "name": "daycare-guest-view",
+  "themes": ["light"],
+  "screens": [
+    { "role": "daycare", "id": "menu", "path": "/menu", "widths": [390], "steps": [{ "wait": 2500 }] },
+    { "role": "daycare", "id": "guest-home", "path": "/menu", "widths": [390, 1512], "steps": [{ "wait": 2500 }, { "click": "[data-ke='menu-see-as-parent']", "optional": true }, { "wait": 3500 }] },
+    { "role": "daycare", "id": "guest-listing", "path": "/menu", "widths": [390], "steps": [{ "wait": 2500 }, { "click": "[data-ke='menu-see-as-parent']", "optional": true }, { "wait": 2000 }, { "goto": "/daycare/e2e-qa-centre" }, { "wait": 3500 }] },
+    { "role": "daycare", "id": "back-to-daycare", "path": "/menu", "widths": [390], "steps": [{ "wait": 2500 }, { "click": "[data-ke='menu-see-as-parent']", "optional": true }, { "wait": 3000 }, { "click": "[data-ke='daycare-guest-view-exit']", "optional": true }, { "wait": 3500 }] },
+    { "role": "daycare", "id": "listings-desk", "path": "/provider?desk=listings", "widths": [1512], "steps": [{ "wait": 3000 }, { "click": "[data-ke='host-view-fab']", "optional": true }, { "wait": 3500 }] }
+  ]
+}

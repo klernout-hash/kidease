@@ -8,10 +8,14 @@
  * stays at or under 1600px and the bytes stay under the upload budget so a
  * normal camera-roll photo is never rejected for size.
  */
-import { MAX_LISTING_PHOTOS } from "./listing-photo.ts";
+import { MAX_INLINE_LISTING_PHOTOS } from "./listing-photo.ts";
 
 export const LISTING_PHOTO_TARGET_BYTES = 1_000_000;
 export const LISTING_PHOTO_MAX_EDGE = 1600;
+/** A photo stored on its own (one per request) keeps far more detail than one inside the listing. */
+export const LISTING_PHOTO_STORED_TARGET_BYTES = 1_500_000;
+/** The copy the photo check looks at; it must stay under the check's 480 KB preview limit. */
+export const LISTING_PHOTO_CHECK_TARGET_BYTES = 320_000;
 /**
  * Binary budget for every photo in one updateListing body.
  * Base64 expands by 4/3, and Vercel rejects request bodies near 4.5 MB.
@@ -103,7 +107,7 @@ const FORMAT_MIME: Record<ListingImageFormat, string> = {
 };
 
 export function listingPhotoByteBudget(photoSlots = 1): number {
-  const slots = Math.min(MAX_LISTING_PHOTOS, Math.max(1, Math.floor(photoSlots) || 1));
+  const slots = Math.min(MAX_INLINE_LISTING_PHOTOS, Math.max(1, Math.floor(photoSlots) || 1));
   return Math.min(LISTING_PHOTO_TARGET_BYTES, Math.max(80_000, Math.floor(LISTING_PHOTO_BODY_BUDGET_BYTES / slots)));
 }
 
@@ -451,7 +455,7 @@ export async function downgradeListingPhotoFile(
     throw new ListingPhotoPrepareError("unreadable");
   }
   progress(58);
-  const targetBytes = opts?.targetBytes ?? listingPhotoByteBudget(MAX_LISTING_PHOTOS);
+  const targetBytes = opts?.targetBytes ?? listingPhotoByteBudget(MAX_INLINE_LISTING_PHOTOS);
   const run = async (preferWebp: boolean) => {
     const shrunk = await shrinkListingRaster({
       srcWidth: bitmap.width,

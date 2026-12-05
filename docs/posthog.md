@@ -17,7 +17,7 @@ Capacitor (iOS / Android WebView) does **not** record sessions unless you set `V
 If the list is empty after a production deploy:
 
 1. Confirm [Replay settings](https://us.posthog.com/project/594559/replay/settings) has **Record user sessions** on. The SDK cannot record if the project toggle is off.
-2. Confirm Vercel **kidease-git** has `VITE_PUBLIC_POSTHOG_KEY` (same public `phc_…` already used for analytics). Browser ingest is first-party `/ingest` on kidease.ca (rewritten to `us.i.posthog.com`). `POSTHOG_HOST=https://us.i.posthog.com` is the **upstream** for that proxy and for server flags — leave it. Redeploy after changing env. Do **not** invent a key or put a personal API key in the app.
+2. Confirm Vercel **kidease-git** has `VITE_PUBLIC_POSTHOG_KEY` (same public `phc_…` already used for analytics). Browser ingest is first-party `/ingest` on kidease.ca (proxied to `us.i.posthog.com` by the app). `POSTHOG_HOST=https://us.i.posthog.com` is the **upstream** for that proxy and for server flags — leave it. Redeploy after changing env. Do **not** invent a key or put a personal API key in the app.
 3. Confirm [session-replay-web](https://us.posthog.com/project/594559/feature_flags/870864) is **enabled**. Turning that flag **off** stops recordings without a redeploy. Deleting it does **not** stop them (sampled replay stays on).
 4. Remember the default sample rate is **20%**. Most visits will not produce a recording. Raise `VITE_PUBLIC_POSTHOG_REPLAY_SAMPLE` (see below) if you need more, then redeploy.
 
@@ -43,7 +43,7 @@ Public-by-design values only. Never commit real keys. Never prefix a personal AP
 | Name | Required | Notes |
 | --- | --- | --- |
 | `VITE_PUBLIC_POSTHOG_KEY` | yes, to record | Same public project key already on Production. Leave unset locally to disable all PostHog. |
-| `POSTHOG_HOST` | no | Upstream US ingest (`https://us.i.posthog.com`). Server flags + `/ingest` rewrite destination. |
+| `POSTHOG_HOST` | no | Upstream US ingest (`https://us.i.posthog.com`). Server flags. The `/ingest` proxy targets the US hosts in `src/lib/posthog-proxy.ts`. |
 | `VITE_PUBLIC_POSTHOG_HOST` | no | Client override. Leave unset so the browser uses first-party `/ingest`. A default US host is treated as “use the proxy”. |
 | `VITE_PUBLIC_POSTHOG_REPLAY` | no | Unset = **on** (web). `0` / `false` stops recordings and keeps pageviews. |
 | `VITE_PUBLIC_POSTHOG_REPLAY_SAMPLE` | no | `0`–`1` (or `0`–`100`). Default **0.2**. |
@@ -109,9 +109,9 @@ Day-7 code slice: homepage **Pick up where you left off** (`ResumeVisitCard`) wh
 ## What is wired
 
 - `src/lib/posthog.ts` — init, sample rate, consent gate, native gate, masking, `capturePostHogEvent`, first-party `api_host` (`https://www.kidease.ca/ingest` in the browser) + `ui_host`.
-- `src/lib/posthog-proxy.ts` + `server/middleware/ingest-proxy.ts` — Nitro fallback proxy (preview / if the rewrite is skipped).
+- `src/lib/posthog-proxy.ts` + `server/middleware/ingest-proxy.ts` — the `/ingest` proxy for production (Vercel), `vite preview` and Nitro.
 - `vite.config.ts` `posthogIngestPlugin` — local `vite dev` `/ingest` proxy.
-- `vercel.json` rewrites — `/ingest/static|array` → `us-assets.i.posthog.com`, `/ingest/*` → `us.i.posthog.com`.
+- No `vercel.json` rewrite for `/ingest`. An edge rewrite forwards every request header, including the session cookies, so it must not come back.
 - `src/lib/auth/login-funnel.ts` — login → dest steps (`continued` / `desk_landed`).
 - `src/lib/marketplace-funnel.ts` — `marketplace_funnel` steps `search` / `explore` → `listing_view` → `share` | `contact` | `tour_request` | `zero_result` | `claim`. Coarse `dest_path` only (no slugs). Internal QA sessions set `internal_qa` and `$is_internal`. `$exception` is captured for unhandled errors and the route error screen.
 - NOW-loop events (after analytics consent): `search_filters_applied` `{ age_band, start, has_place }`, `search_results_shown` `{ n, n_age_known }`, `listing_request_started`, `listing_request_submitted`, `provider_request_opened`. Preview-only until this ships to Production.
@@ -126,9 +126,9 @@ PostHog health flags **No reverse proxy detected** when `$lib_custom_api_host` i
 
 `sanitizePostHogProperties` **preserves `$lib_*` keys** (including `$lib_custom_api_host`) so the privacy sanitizer cannot strip the health signal.
 
-Vercel already rewrites `/ingest/static|array` → `us-assets.i.posthog.com` and `/ingest/*` → `us.i.posthog.com` in `vercel.json`. No extra env is required for the proxy hop itself. The remaining health warning is a **traffic mix**: older `$pageview`s still arrive with `$lib_custom_api_host` unset until first-party traffic dominates after this ships.
+The app proxy sends `/ingest/static|array` to `us-assets.i.posthog.com` and every other `/ingest/*` path to `us.i.posthog.com`. No extra env is required for the proxy hop itself. The remaining health warning is a **traffic mix**: older `$pageview`s still arrive with `$lib_custom_api_host` unset until first-party traffic dominates after this ships.
 
-The Nitro / Vite proxy also forwards `X-Forwarded-Host`, `X-Forwarded-Proto`, and `X-Forwarded-For`, and still strips `Cookie` / `Authorization`.
+The proxy forwards only a short header allowlist (content type, user agent, origin, and similar) plus `X-Forwarded-Host`, `X-Forwarded-Proto`, and `X-Forwarded-For`. It never forwards `Cookie`, `Authorization`, or platform headers.
 
 Verify after production traffic: [Project health](https://us.posthog.com/project/594559/health) should clear `reverse_proxy`. In insights, `$lib_custom_api_host` on new `$pageview` / `$web_vitals` events should be `https://www.kidease.ca/ingest` (not unset, not `us.i.posthog.com`).
 - Client flag helper `isPostHogFlagEnabled`. Server SMS / push / video gates stay on `docs/flags.md`.

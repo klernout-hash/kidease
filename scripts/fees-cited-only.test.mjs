@@ -69,10 +69,11 @@ test("KB-55: Ask the centre copy in English and Canadian French; no fee pills on
   assert.match(card, /t\("feeAskCentre"\)/);
   assert.doesNotMatch(card, /live \|\| Boolean\(item\.feeConfirmed\) \|\| Boolean\(subsidy\)/);
   const home = src("src/components/home-discovery.tsx");
-  // Every row on the home page hides fee pills, however many rows there are.
-  const homeRows = (home.match(/<(ListingRail|FacilityTypeRails)\b/g) || []).length;
-  assert.equal(homeRows, 6);
-  assert.equal((home.match(/showFees=\{false\}/g) || []).length, homeRows);
+  // Draft D groups rows into shared render sites. Each site must opt out of prices.
+  const homeRails = [...home.matchAll(/<(?:ListingRail|FacilityTypeRails)\b[\s\S]*?\/>/g)];
+  assert.equal(homeRails.length, 3);
+  for (const [rail] of homeRails) assert.match(rail, /showFees=\{false\}/);
+  assert.match(card, /data-ke="home-laptop-fee-ages">\s*\{laptopAges\}/);
   assert.match(src("src/routes/daycare.$slug.tsx"), /feeAskCentre/);
 });
 

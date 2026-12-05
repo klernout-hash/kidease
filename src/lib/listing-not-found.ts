@@ -28,6 +28,7 @@ export function shouldNotFoundListing(seo: { slug?: string | null } | null | und
 }
 
 export type ListingLoaderHidden =
+  | { kind: "keeper"; slug: string }
   | { kind: "city"; city: string }
   | { kind: "search"; q: string }
   | null;
@@ -56,6 +57,9 @@ export function decideListingLoader<T extends { slug?: string | null }>(
     return { type: "redirect-keeper", slug: seo.slug };
   }
   if (!seo?.slug) {
+    if (hidden?.kind === "keeper" && hidden.slug.trim().toLowerCase() !== requestedSlug.trim().toLowerCase()) {
+      return { type: "redirect-keeper", slug: hidden.slug };
+    }
     if (hidden?.kind === "city") return { type: "redirect-city", city: hidden.city };
     if (hidden?.kind === "search") return { type: "redirect-search", q: hidden.q };
     return { type: "not-found" };

@@ -75,7 +75,7 @@ test("Live on KidEase is a shareable claim-verified filter", () => {
   assert.match(src("src/routes/index.tsx"), /live \? \{ live: 1 as const \}/);
   assert.match(search, /live: claimVerifiedOnly \|\| readLiveSearchFlag\(incoming\.live\)/);
   assert.match(src("src/lib/server/daycares.ts"), /query\.live \? found\.rows\.filter\(\(card\) => isClaimVerified\(card\) && !card\.isTest\)/);
-  assert.match(src("src/lib/server/daycares.ts"), /withSearchRows\(found, filterSearchResults\(all/);
+  assert.match(src("src/lib/server/daycares.ts"), /withSearchRows\(found, uniqueCentres\(filterSearchResults\(all/);
   assert.match(src("src/lib/search-result-filters.ts"), /filters\.claimVerifiedOnly && !isClaimVerified\(row\)/);
   assert.match(search, /writeLiveClaimed/);
   assert.match(search, /liveSearchParam\(liveOn\)/);
@@ -123,7 +123,10 @@ test("large city searches overlay the nearest cards first", () => {
   const server = src("src/lib/server/daycares.ts");
   assert.match(server, /overlayCap = 192/);
   assert.match(server, /settleSearchRead\(livePromise, full\.kind === "result" && full\.batch\.rows\.length > 0 \? 80 : 400\)/);
-  assert.match(src("src/routes/search.tsx"), /cached && !fresh \? 160 : 0/);
+  // A cached page still revalidates after 160 ms; a new search runs at once; only the
+  // first revalidation of the server's own rows waits for an idle moment (perf).
+  assert.match(src("src/routes/search.tsx"), /cached && !fresh \? 160 : revalidateBoot \? 1500 : 0/);
+  assert.match(src("src/routes/search.tsx"), /requestIdleCallback\(run, \{ timeout: 2500 \}\)/);
   assert.match(src("src/routes/search.tsx"), /refresh: fresh/);
 });
 

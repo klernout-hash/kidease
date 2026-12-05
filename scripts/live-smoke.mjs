@@ -93,10 +93,23 @@ export function rollbackRequest(config, deploymentId) {
   };
 }
 
-async function probe(base, check, fetchImpl) {
+/**
+ * The checker's request headers. When LIVE_SMOKE_PASS is set (a GitHub secret),
+ * it is sent as `x-kidease-smoke`; a Cloudflare custom rule lets only requests
+ * with that exact value skip the bot check. Without it, nothing changes and a
+ * challenge is still reported as "not checked". The value is never logged.
+ */
+export function smokeHeaders(env = process.env) {
+  const headers = { "User-Agent": "KidEase-LiveSmoke/1.0 (+https://github.com/klernout-hash/kidease)" };
+  const pass = String(env.LIVE_SMOKE_PASS || "").trim();
+  if (pass) headers["x-kidease-smoke"] = pass;
+  return headers;
+}
+
+async function probe(base, check, fetchImpl, env = process.env) {
   const response = await fetchImpl(`${base}${check.path}`, {
     redirect: "manual",
-    headers: { "User-Agent": "KidEase-LiveSmoke/1.0 (+https://github.com/klernout-hash/kidease)" },
+    headers: smokeHeaders(env),
   });
   const status = response.status;
   const needBody = check.must || check.forbid || status === 403 || status === 503 || status === 429;
@@ -132,12 +145,36 @@ async function listProductionDeployments(config, fetchImpl) {
   return json.deployments || [];
 }
 
+/**
+ * A challenged probe was not checked at all, so a run with challenges is never
+ * reported as green (scorecard 2a, 3 Dec 2026). It still does not fail the run
+ * or roll production back: the challenge is the bot protection, not the site.
+ */
+export function challengedHeadline(challenged, results) {
+  const names = challenged.map((row) => (row.name === "home" ? "home page" : row.name)).join(", ");
+  return `CHALLENGED: ${challenged.length} of ${results.length} probes not checked (${names}). Not green.`;
+}
+
+/** Markdown for the GitHub step summary. Probe names and notes only. */
+export function smokeSummary(verdict) {
+  const rows = verdict.results || [];
+  const challenged = rows.filter((row) => row.challenged);
+  const failed = rows.filter((row) => !row.ok && !row.challenged);
+  const head = failed.length
+    ? `## Live smoke: FAILED (${failed.length} of ${rows.length})`
+    : challenged.length
+      ? `## Live smoke: NOT CHECKED, ${challengedHeadline(challenged, rows)}`
+      : `## Live smoke: all ${rows.length} probes ok`;
+  const lines = rows.map((row) => `| ${row.name} | ${row.ok ? "ok" : row.challenged ? "not checked (Cloudflare challenge)" : "FAIL"} | ${String(row.note || "").replace(/\|/g, "/")} |`);
+  return [head, "", "| Probe | Result | Note |", "| --- | --- | --- |", ...lines, ""].join("\n");
+}
+
 export async function runLiveSmoke({ env = process.env, fetchImpl = fetch, log = console.log } = {}) {
   const config = smokeConfig(env);
   const results = [];
   for (const check of CHECKS) {
     try {
-      results.push(await probe(config.base, check, fetchImpl));
+      results.push(await probe(config.base, check, fetchImpl, env));
     } catch (err) {
       results.push({ name: check.name, ok: false, note: err instanceof Error ? err.message : String(err) });
     }
@@ -152,8 +189,10 @@ export async function runLiveSmoke({ env = process.env, fetchImpl = fetch, log =
       log(
         `::warning title=Live smoke challenged::Cloudflare challenged ${challenged.length} of ${results.length} probes from the GitHub runner. This is the bot-protection posture, not a site failure. No rollback.`,
       );
+      log(`[live-smoke] RESULT: ${challengedHeadline(challenged, results)}`);
       return { ok: true, challenged: true, rolledBack: false, results };
     }
+    log(`[live-smoke] RESULT: all ${results.length} probes checked and ok.`);
     return { ok: true, challenged: false, rolledBack: false, results };
   }
 
@@ -194,5 +233,11 @@ const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.arg
 
 if (invoked) {
   const verdict = await runLiveSmoke();
+  const { appendFileSync } = await import("node:fs");
+  const challengedCount = (verdict.results || []).filter((row) => row.challenged).length;
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${smokeSummary(verdict)}\n`);
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `challenged=${challengedCount}\ntotal=${(verdict.results || []).length}\n`);
+  }
   process.exitCode = verdict.ok ? 0 : 1;
 }

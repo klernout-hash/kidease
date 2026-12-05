@@ -84,7 +84,8 @@ test("listing detail and cards save or remove, guests keep intent", () => {
   assert.match(card, /SaveListingButton/);
   assert.match(listing, /SaveListingButton/);
   assert.match(listing, /appearance="ghost"/);
-  assert.match(listing, /appearance="bar"/);
+  // The bottom bar no longer repeats Save: the heart stays on the photo (approved layout, 3 Dec 2026).
+  assert.match(src("src/components/listing-hero-gallery.tsx"), /SaveListingButton/);
   assert.match(button, /stashPendingSave/);
   assert.match(button, /parentSignupSearch/);
   assert.match(button, /addGuestShortlist/);

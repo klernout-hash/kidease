@@ -22,16 +22,40 @@ jobs:
        contains(fromJSON('["Production","production"]'), github.event.deployment.environment))
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    # checks: write only to post the grey "not checked" result below.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
       - name: Probe www.kidease.ca (challenge-aware; rollback off by default)
+        id: probe
         env:
           SMOKE_BASE_URL: https://www.kidease.ca
+          # Optional pass header for the Cloudflare skip rule; empty = old behaviour.
+          LIVE_SMOKE_PASS: ${{ secrets.LIVE_SMOKE_PASS }}
           LIVE_SMOKE_AUTO_ROLLBACK: ${{ vars.LIVE_SMOKE_AUTO_ROLLBACK }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
         run: node scripts/live-smoke.mjs
+      # A challenged probe was not checked. Post a neutral (grey) check on the deployed
+      # commit so the run never reads as green, without failing it or rolling back.
+      - name: Mark challenged probes as not checked
+        if: always() && steps.probe.outputs.challenged != '' && steps.probe.outputs.challenged != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.deployment.sha || github.sha }}
+          CHALLENGED: ${{ steps.probe.outputs.challenged }}
+          TOTAL: ${{ steps.probe.outputs.total }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/check-runs" \
+            -f name="Live smoke: probes not checked" \
+            -f head_sha="${HEAD_SHA}" \
+            -f status=completed \
+            -f conclusion=neutral \
+            -f "output[title]=CHALLENGED: ${CHALLENGED} of ${TOTAL} probes not checked" \
+            -f "output[summary]=Cloudflare challenged ${CHALLENGED} of ${TOTAL} probes from the GitHub runner, so they were not checked. This is not a pass. No rollback."

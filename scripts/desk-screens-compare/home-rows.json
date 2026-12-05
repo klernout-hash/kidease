@@ -12,7 +12,10 @@
       "widths": [
         375,
         440,
+        768,
         834,
+        1024,
+        1280,
         1512,
         1920
       ],
@@ -42,6 +45,7 @@
       "path": "/",
       "widths": [
         440,
+        834,
         1512
       ],
       "steps": [
@@ -55,7 +59,8 @@
       "id": "home-returning",
       "path": "/",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {
@@ -107,7 +112,8 @@
       "id": "home-recent",
       "path": "/search",
       "widths": [
-        440
+        440,
+        1512
       ],
       "steps": [
         {
@@ -126,6 +132,105 @@
           "wait": 3500
         }
       ]
+    },
+    {
+      "role": "guest",
+      "id": "home-touch",
+      "path": "/",
+      "widths": [
+        1024,
+        1180
+      ],
+      "touch": true,
+      "steps": [
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-2",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": 1300
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-3",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": 2600
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-4",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": 3900
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
+    },
+    {
+      "role": "guest",
+      "id": "home-rows-5",
+      "path": "/",
+      "widths": [
+        440,
+        1512
+      ],
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": 5200
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "viewportOnly": true
     }
   ]
 }

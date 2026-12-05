@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, House, School, ToyBrick } from "lucide-react";
 import type { DaycareCard as Card } from "@/lib/types";
 import { ListingShadowArt } from "@/components/building-photo";
 import { DaycareCard } from "@/components/daycare-card";
 import { useCopy } from "@/lib/use-copy";
+import { uniqueCentres } from "@/lib/same-centre";
 import { cn } from "@/lib/utils";
+
+/** Cards a row renders at first: enough for the widest common screen (a 1920 laptop shows 7 and a peek). */
+const FIRST_CARDS = 9;
 
 export function ListingRail({
   title,
-  items,
+  items: rawItems,
   limit = 12,
   pageSize = 12,
   expandable = false,
   seeAllHref,
+  laptopTitleHref,
   hideTitle = false,
   eagerThumbs = true,
   className,
@@ -34,6 +39,7 @@ export function ListingRail({
   /** Keep later centres out of the row until the listing card at the end is clicked. */
   expandable?: boolean;
   seeAllHref?: string;
+  laptopTitleHref?: string;
   hideTitle?: boolean;
   /** Off on marketing home so hidden app rails do not preload against the LCP hero. */
   eagerThumbs?: boolean;
@@ -54,6 +60,8 @@ export function ListingRail({
   /** Phone home: the wide cards of the "Based on your search" row (approved mock-up). */
   wide?: boolean;
 }) {
+  // Last pass: one card per centre, even if a list upstream repeats one.
+  const items = useMemo(() => uniqueCentres(rawItems), [rawItems]);
   const { t } = useCopy();
   const scroller = useRef<HTMLDivElement>(null);
   const [extra, setExtra] = useState(0);
@@ -64,8 +72,24 @@ export function ListingRail({
     setEnteredFrom(0);
   }, [sig]);
 
+  // Perf (home TBT/INP): a home page can hold eleven rows of twelve cards. Each row
+  // first renders the cards a wide screen can show (nine), then the rest of its row
+  // when the browser is idle, so start-up is shorter and a tap is answered sooner.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (expandable || items.length <= FIRST_CARDS) return;
+    const done = () => startTransition(() => setSettled(true));
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(done, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(done, 1200);
+    return () => window.clearTimeout(id);
+  }, [expandable, items.length]);
   const page = Math.max(1, pageSize);
-  const shownCount = expandable ? Math.min(items.length, page + extra) : Math.min(items.length, limit);
+  const shownCount = expandable
+    ? Math.min(items.length, page + extra)
+    : Math.min(items.length, limit, settled ? limit : FIRST_CARDS);
   const shown = items.slice(0, shownCount);
   const more = expandable && items.length > shown.length;
   if (!shown.length && !empty && !persist) return null;
@@ -118,7 +142,12 @@ export function ListingRail({
                 visual ? "text-lg md:text-xl" : "text-base md:text-[1.05rem]",
               )}
             >
-              {title}
+              {laptopTitleHref || seeAllHref ? (
+                <>
+                  <span className="ke-home-laptop-hide-title">{title}</span>
+                  <a href={laptopTitleHref || seeAllHref} className="ke-home-laptop-only ke-home-row-title">{title}</a>
+                </>
+              ) : title}
             </h2>
           )}
           <div className="flex shrink-0 items-center gap-[8px]">

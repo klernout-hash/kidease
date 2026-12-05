@@ -39,6 +39,13 @@ export const DEV_USER: AppUser = {
 const SsrSessionUserContext = createContext<AppUser | null>(null);
 
 /**
+ * True while an operator or a daycare looks at the public pages as a visitor
+ * (guest view). The page then behaves as signed out: Save, Request a tour and
+ * the rest ask the person to sign in instead of acting as the daycare.
+ */
+const GuestViewContext = createContext(false);
+
+/**
  * Only the two desks use the server's account on the first render. Other
  * pages keep waiting for the browser session, so their buttons still appear
  * only once the page can respond to them.
@@ -49,9 +56,11 @@ export function usesSsrSessionUser(pathname: string | null | undefined): boolean
 
 export function SsrSessionUserProvider({
   user,
+  guestView = false,
   children,
 }: {
   user: { id: string; name?: string | null; email?: string | null; image?: string | null; emailVerified?: boolean | null } | null | undefined;
+  guestView?: boolean;
   children: ReactNode;
 }) {
   const value = useMemo(
@@ -59,7 +68,11 @@ export function SsrSessionUserProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [user?.id, user?.name, user?.email, user?.image, user?.emailVerified],
   );
-  return createElement(SsrSessionUserContext.Provider, { value }, children);
+  return createElement(
+    GuestViewContext.Provider,
+    { value: guestView === true },
+    createElement(SsrSessionUserContext.Provider, { value: guestView ? null : value }, children),
+  );
 }
 
 /** `useCurrentUserState()` result: the user plus the session-loading flag. */
@@ -96,8 +109,12 @@ export type CurrentUserState = {
  * `SESSION_SETTLE_MS` we treat the visitor as signed out so the shell paints.
  */
 export function useCurrentUserState(): CurrentUserState {
-  return useSettledUser(SESSION_SETTLE_MS);
+  const guestView = useContext(GuestViewContext);
+  const state = useSettledUser(SESSION_SETTLE_MS);
+  return guestView ? GUEST_VIEW_STATE : state;
 }
+
+const GUEST_VIEW_STATE: CurrentUserState = { user: null, isPending: false };
 
 /** True from the moment this tab starts signing out until a new session is confirmed. */
 export function useLocallySignedOut(): boolean {

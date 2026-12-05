@@ -21,6 +21,7 @@ import {
 } from "@/lib/licence-document";
 import { licenceApprovalGrantsBadge } from "@/lib/licence-compliance";
 import { resolvePrivateR2Config } from "@/lib/server/r2";
+import { UPLOAD_IMAGE_MAX_PIXELS } from "@/lib/upload-limits";
 import { writeTrustEvent } from "@/lib/server/trust";
 import { nid } from "@/lib/utils";
 
@@ -91,7 +92,7 @@ async function modelImage(body: Buffer): Promise<string | null> {
       [1200, 70],
       [900, 62],
     ] as const) {
-      const out = await sharp(body)
+      const out = await sharp(body, { limitInputPixels: UPLOAD_IMAGE_MAX_PIXELS })
         .rotate()
         .resize({ width: edge, height: edge, fit: "inside", withoutEnlargement: true })
         .jpeg({ quality })

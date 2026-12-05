@@ -38,10 +38,14 @@ export async function runDeskShellPass(browser, base) {
           problems.push(`${label} status ${res?.status()}`);
           continue;
         }
+        if (vp.width >= 1024) {
+          await page.locator('header [data-menu="account-pill"]:visible').waitFor({ timeout: 25000 });
+        }
         const found = await page.evaluate(() => {
           window.dispatchEvent(new Event("resize"));
           const root = document.documentElement;
           const notes = [];
+          const website = matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
           if (root.dataset.desk !== "1") notes.push(`desk ${root.dataset.desk || "missing"}`);
           if (root.dataset.channel !== "app") notes.push(`channel ${root.dataset.channel || "missing"}`);
           const path = location.pathname.replace(/^\/fr(?=\/|$)/, "") || "/";
@@ -56,8 +60,13 @@ export async function runDeskShellPass(browser, base) {
             const style = getComputedStyle(bar);
             // The website (a mouse, 1024 wide and up) has no bottom bar: the same tabs are
             // links in the top header (Kyle, 3 Dec 2026). Phones and tablets keep the bottom bar.
-            const website = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-            if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
+            // One header (Kyle, 4 Dec 2026): on the website only a daycare keeps tab links in
+            // the header (data-website-tabs, src/lib/website-header.ts). A visitor, parent, centre
+            // staff, admin and government have none; their links live in the menu pill.
+            const noHeaderTabs = !bar.hasAttribute("data-website-tabs");
+            if (website && noHeaderTabs) {
+              if (style.display !== "none" && box.height >= 8) notes.push(`${bar.getAttribute("data-bar") || "account"} links in the website header`);
+            } else if (style.display === "none" || box.height < 8) notes.push("tab bar hidden");
             else if (website) {
               if (box.top > 8 || box.height > 100) notes.push(`not a top nav top=${Math.round(box.top)} height=${Math.round(box.height)}`);
               const first = bar.querySelector("[data-ke='app-tab']");
@@ -87,14 +96,19 @@ export async function runDeskShellPass(browser, base) {
           if (shown(headerLang)) notes.push("old header language");
           // The home page on a phone or tablet has no header row (approved draft, 2 Dec 2026):
           // sign-in, the account and the Menu live in the last bottom tab, like Airbnb's Profile tab.
-          const phoneHome = Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900;
-          const menuButton = document.querySelector("header [data-ke='desk-menu-button']");
+          // The search page in the Explore look (3 Dec 2026) is the same on a phone or tablet:
+          // no header row, the account lives in the last bottom tab.
+          const phoneHome =
+            (Boolean(document.querySelector("[data-ke='home-discovery-surface']")) && window.innerWidth < 900) ||
+            (Boolean(document.querySelector("[data-ke='search-page']")) &&
+              window.matchMedia("(max-width: 1023px), (hover: none), (pointer: coarse)").matches);
+          const menuButton = document.querySelector(website ? "header [data-menu='account-pill']" : "header [data-ke='desk-menu-button']");
           if (phoneHome) {
             const accountTab = bar ? bar.querySelector("[data-nav='profile'], [data-nav='me'], [data-nav='menu']") : null;
             if (!shown(accountTab)) notes.push("home account tab missing");
           } else {
             const signIn = document.querySelector("header [data-ke='header-login'], header [data-ke='header-avatar']");
-            if (!shown(signIn)) notes.push("header sign-in missing");
+            if (!website && !shown(signIn)) notes.push("header sign-in missing");
             // Item 1: a top-right Menu button on every desk and width, opening /menu.
             if (!shown(menuButton)) notes.push("header menu button missing");
             else {
@@ -122,11 +136,26 @@ export async function runDeskShellPass(browser, base) {
           if (!login && bar) {
             const box = bar.getBoundingClientRect();
             // On the website the tabs are links in the top header, so there is nothing to pin to the bottom.
-            const websiteNav = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-            if (!websiteNav && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
+            if (!website && box.bottom < window.innerHeight - 8) notes.push(`tab not pinned ${Math.round(box.bottom)}`);
           }
           const marketing = document.querySelector(".ke-home-web");
           if (marketing && getComputedStyle(marketing).display !== "none") notes.push("marketing home visible");
+          // The website's lower half (video, sign-up chooser, footer) shows on the website
+          // only; phones, tablets and the apps never get it (Kyle, 3 Dec 2026).
+          const lower = document.querySelector("[data-ke='home-web-bottom']");
+          const footer = document.querySelector("footer.ke-site-footer[data-web-footer]");
+          const lowerShown = Boolean(lower) && getComputedStyle(lower).display !== "none";
+          const footerShown = Boolean(footer) && getComputedStyle(footer).display !== "none" && footer.getBoundingClientRect().height > 40;
+          if (path === "/") {
+            if (website && !lowerShown) notes.push("website home: lower half missing");
+            if (!website && lowerShown) notes.push("website lower half on a phone or tablet");
+          }
+          if (path === "/" || path === "/help" || path === "/claim") {
+            if (website && !footerShown) notes.push("website footer missing");
+            if (!website && footerShown) notes.push("website footer on a phone or tablet");
+          }
+          const anyFooter = document.querySelector("footer.ke-site-footer");
+          if (anyFooter && !anyFooter.hasAttribute("data-web-footer") && getComputedStyle(anyFooter).display !== "none") notes.push("footer on a desk page");
           return notes;
         });
         for (const note of found) problems.push(`${label} ${note}`);

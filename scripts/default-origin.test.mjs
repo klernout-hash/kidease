@@ -253,7 +253,7 @@ describe("wiring keeps explicit search and documents the fallback", () => {
     const home = read("src/routes/index.tsx");
     const boot = read("src/lib/search-origin.ts");
     assert.match(search, /resolveRequestSearchOrigin/);
-    assert.match(search, /bootSearchOrigin\(place, boot\.origin\)/);
+    assert.match(search, /bootSearchOrigin\(place, boot\.origin, \{ guess: place \? autoPlaceSource\(place\) : null \}\)/);
     assert.match(search, /incoming\.q \|\| ""/);
     assert.match(search, /incoming\.city/);
     assert.match(home, /resolveRequestSearchOrigin/);

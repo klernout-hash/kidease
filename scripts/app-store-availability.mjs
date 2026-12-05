@@ -40,7 +40,7 @@ export async function captureAppStoreAvailability(browser, base, outDir) {
     for (const locale of ["en", "fr"]) for (const look of ["classic", "clean"]) {
       for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
         const height = width === 390 ? 844 : 900;
-        const path = locale === "fr" ? "/fr/get-app" : "/get-app";
+        const path = locale === "fr" ? "/fr/application" : "/get-app"; // French address since 3 Dec 2026
         const file = `${locale}-${look}-${theme}-${width}.png`;
         const row = { file, path, locale, look, theme, viewport: { width, height }, ok: false };
         manifest.captures.push(row);

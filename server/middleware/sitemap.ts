@@ -9,6 +9,7 @@ import listingSlugs from "../../src/lib/data/sitemap-listing-slugs.json" with { 
 import { isSeedSuppressedCatalogRow } from "../../src/lib/catalog-fallback.ts";
 import {
   isListingSitemapPath,
+  listingLastmod,
   listingSitemapXmlForPath,
   LISTING_SITEMAP_TOTAL_CAP,
   publicSitemapSlugs,
@@ -25,7 +26,30 @@ const XML_HEADERS = {
 const cachedXml = new Map<string, { at: number; xml: string }>();
 const SLUG_TTL_MS = 10 * 60 * 1000;
 
-let slugCache: { at: number; slugs: string[] } | null = null;
+let slugCache: { at: number; slugs: string[]; lastmods?: Map<string, string> } | null = null;
+
+/** Real per-listing days, read separately so a missing date column never hides the slugs. */
+async function readListingLastmods(
+  sql: Pick<import("../../src/lib/db.ts").Sql, "query">,
+  publicSql: string,
+): Promise<Map<string, string> | undefined> {
+  try {
+    const rows = await sql.query<{ slug: string | null; claimed_at: unknown; spots_updated_at: unknown; last_vacancy_updated_at: unknown; last_photo_updated_at: unknown }>(
+      `select slug, claimed_at, spots_updated_at, last_vacancy_updated_at, last_photo_updated_at
+         from daycares
+        where ${publicSql}`,
+    );
+    const map = new Map<string, string>();
+    for (const row of rows) {
+      const slug = String(row.slug || "").trim();
+      const day = listingLastmod([row.claimed_at, row.spots_updated_at, row.last_vacancy_updated_at, row.last_photo_updated_at]);
+      if (slug && day) map.set(slug, day);
+    }
+    return map;
+  } catch {
+    return undefined;
+  }
+}
 
 function bundledPublicSlugs(): string[] {
   return stableListingSitemapSlugs(
@@ -93,11 +117,16 @@ export async function resolveListingSitemapSlugs(): Promise<string[]> {
         LISTING_SITEMAP_TOTAL_CAP,
       ),
     );
-    slugCache = { at: now, slugs };
+    slugCache = { at: now, slugs, lastmods: await readListingLastmods(sql, PUBLIC_LISTING_SQL) };
     return slugs;
   } catch {
     return fallback;
   }
+}
+
+/** The index files list today's date: their listing pages are generated on request. */
+function todaySitemapDay(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export async function listingSitemapXml(pathname = SITEMAP_LISTINGS_PATH): Promise<string> {
@@ -105,7 +134,8 @@ export async function listingSitemapXml(pathname = SITEMAP_LISTINGS_PATH): Promi
   const cached = cachedXml.get(pathname);
   if (cached && now - cached.at < SLUG_TTL_MS) return cached.xml;
   const slugs = await resolveListingSitemapSlugs();
-  const xml = listingSitemapXmlForPath(slugs, pathname);
+  // Database dates when they were read; otherwise listings carry no lastmod (never a fake one).
+  const xml = listingSitemapXmlForPath(slugs, pathname, todaySitemapDay(), slugCache?.lastmods ?? new Map());
   if (xml === "") {
     cachedXml.set(pathname, { at: now, xml: "" });
     return "";

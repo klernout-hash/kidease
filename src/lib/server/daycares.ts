@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { sealPublicHomes } from "@/lib/server/home-address-privacy";
+import { homeSearchPoint } from "@/lib/home-address-seal";
 import { eceJobsEnabled, hostListingEnabled, inclusiveFiltersEnabled, reviewReportsEnabled } from "@/lib/features";
 import { patchAvailabilityMonth } from "@/lib/host-calendar";
 import { filterByLocationLock, resolveLocationLock } from "@/lib/location-lock";
-import { cardSortKm, cityPinForStrayListing, includeCardInRadius } from "@/lib/card-distance";
+import { cardSortKm, cityPinForStrayListing, includeCardInRadius, isDoorPin } from "@/lib/card-distance";
 import { DEFAULT_SEARCH_RADIUS_KM } from "@/lib/search-radius";
 import { pinsWithinRadius } from "@/lib/search-map-state";
 import { catchmentMatch, clampRadiusKm, compareProximity, recommendedRank } from "@/lib/proximity";
@@ -64,6 +65,7 @@ import { isPlatformLive } from "@/lib/live";
 import { defaultTrustFields, isClaimVerified, normalizeLicenseStatus, normalizeMatchState } from "@/lib/trust";
 import { applyLocalRegistryTrust } from "@/lib/server/license-match";
 import { listingThumb, ownerUploadedPhotos } from "@/lib/photo";
+import { centreKeySet, sameCentreKeys, uniqueCentres } from "@/lib/same-centre";
 import { uniqueById } from "@/lib/utils";
 import { LOADER_SETTLE_MS, withTimeoutFallback } from "@/lib/timeout";
 import { pageFromSearch, sliceSearchPage } from "@/lib/search-page";
@@ -282,10 +284,20 @@ function toDaycare(d: CatalogDaycare): Daycare {
   });
 }
 
+/** The card as the radius filter sees it: a protected home at its approximate point. */
+function searchPointCard<T extends DaycareCard>(card: T): T {
+  // A city-centre stand-in pin is not a door: nothing to protect, keep it as is.
+  if (!isDoorPin(card.lat, card.lng)) return card;
+  const point = homeSearchPoint(card);
+  return point.approximate ? { ...card, lat: point.lat, lng: point.lng } : card;
+}
+
 function toCard(d: NearbyListing, origin: { lat: number; lng: number }, originFsa?: string): DaycareCard {
   // A regional stand-in pin far from the listing's own city moves to that city's centre.
   const stray = cityPinForStrayListing(d);
-  const point = stray ?? { lat: d.lat, lng: d.lng };
+  // A home daycare with a protected street is measured from its map pin's approximate
+  // point, never its door: distance and the radius filter must not reveal the door.
+  const point = stray ?? (isDoorPin(d.lat, d.lng) ? homeSearchPoint(d) : { lat: d.lat, lng: d.lng });
   const daycare = stray ? { ...toDaycare(d), lat: stray.lat, lng: stray.lng } : toDaycare(d);
   const km = cardSortKm(origin, point);
   const catchm = catchmentMatch(origin, { lat: point.lat, lng: point.lng, postalCode: d.postalCode }, km, originFsa);
@@ -479,10 +491,10 @@ async function liveCardsForSearchResult(data: SearchInput): Promise<SearchCandid
     label: data.label || data.q,
   }, { refresh: data.refresh });
   const listed = publicListings(uniqueById(batch.rows.map((row) => toCard(row, origin, data.fsa)))).filter((card) =>
-    includeCardInRadius(card, origin, data.radiusKm),
+    includeCardInRadius(searchPointCard(card), origin, data.radiusKm),
   );
   const claimed = await overlayClaimedSearchResult(listed, mergeClaimedCard);
-  const pinned = await stampPaidPlacement(publicListings(claimed.rows));
+  const pinned = await stampPaidPlacement(uniqueCentres(publicListings(claimed.rows)));
   return {
     rows: (await withProvincial(pinned)).map(slimCard),
     evidence: mergeSearchEvidence(batch.evidence, claimed.evidence),
@@ -651,7 +663,7 @@ async function runSearch(data: SearchInput): Promise<SearchCandidates> {
   // A city hub lists the whole city. A tighter radius ("Within 5 km") must
   // still narrow it, or the radius chips never change the count.
   else if (data.radiusKm < DEFAULT_SEARCH_RADIUS_KM) {
-    cards = cards.filter((card) => includeCardInRadius(card, origin, data.radiusKm));
+    cards = cards.filter((card) => includeCardInRadius(searchPointCard(card), origin, data.radiusKm));
   }
   if (corridor?.rows.length) {
     const kept = new Set(cards.map((card) => card.id));
@@ -896,13 +908,15 @@ async function filteredSearchRows(query: SearchInput): Promise<SearchBatch<Dayca
   // The top-level name is authoritative, including loader calls without filters.
   filters.name = query.name || filters.name;
   const aligned = alignedSearchInput(query);
-  return withSearchRows(found, filterSearchResults(all, {
+  // List pages and the map read this one set. One centre under two records
+  // (registry row and approved listing) stays one card and one pin.
+  return withSearchRows(found, uniqueCentres(filterSearchResults(all, {
     origin: { lat: aligned.lat, lng: aligned.lng },
     secondOrigin: typeof query.lat2 === "number" && typeof query.lng2 === "number" ? { lat: query.lat2, lng: query.lng2 } : null,
     mode: query.mode,
     radiusKm: query.radiusKm,
     filters,
-  }));
+  })));
 }
 
 /** Same ranking as searchDaycares, filtered before one page of 96 cards. */
@@ -964,9 +978,10 @@ async function loadFeatured(
     ? await overlayFeaturedCity(await overlayPriority(scored))
     : await overlayFeaturedCity(scored);
   const ranked = (sponsoredPinsFirst() ? sortFeaturedCityAfterPriority(withPins) : withPins).filter((card) =>
-    includeCardInRadius(card, origin, radius),
+    includeCardInRadius(searchPointCard(card), origin, radius),
   );
-  return withProvincial(publicListings(uniqueById(filterByLocationLock(ranked, lock))).slice(0, HOME_TYPE_POOL)).then((rows) => rows.map(slimCard));
+  // Nearby, approved-city and pinned lists can carry one centre under two records.
+  return withProvincial(uniqueCentres(publicListings(uniqueById(filterByLocationLock(ranked, lock)))).slice(0, HOME_TYPE_POOL)).then((rows) => rows.map(slimCard));
 }
 
 export const featuredDaycares = createServerFn({ method: "GET" })
@@ -1010,11 +1025,13 @@ export const getDaycare = createServerFn({ method: "GET" })
     if (hideListingFromPublicPage(found, { admin: adminView, testAccount })) return null;
     const origin = { lat: found.lat, lng: found.lng };
     // The nearest 400 within 40 km include every centre the 15 km query would return.
-    const metroPeers = uniqueById(
+    // "Also nearby" never shows this centre again under another record, nor one centre twice.
+    const thisCentre = centreKeySet([found]);
+    const metroPeers = uniqueCentres(
       (await catalogNear(origin, 40))
         .filter((d) => d.id !== found.id)
         .map((d) => toCard(d, origin)),
-    );
+    ).filter((card) => !sameCentreKeys(card).some((key) => thisCentre.has(key)));
     const nearby = metroPeers.filter((card) => card.distanceKm <= 15).slice(0, 4);
     const catalogDaycare = toDaycare(found);
     const stampHidden = <T extends { visibility?: "public" | "admin_only"; isTest?: boolean; suppressionReason?: string | null }>(daycare: T): T => ({
@@ -1186,12 +1203,59 @@ export const getDaycare = createServerFn({ method: "GET" })
 export const getHiddenReviewRedirect = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
-    const { neonHiddenReviewPlace } = await import("@/lib/server/catalog-neon");
+    const { neonHiddenReviewPlace, neonSuppressedDuplicateKeeper } = await import("@/lib/server/catalog-neon");
     const { hiddenReviewRedirectTarget } = await import("@/lib/hidden-review");
+    // A listing hidden as a duplicate goes to the listing we kept (301), not a city page.
+    const keeper = await neonSuppressedDuplicateKeeper(slug);
+    if (keeper) return { kind: "keeper" as const, slug: keeper };
     const place = await neonHiddenReviewPlace(slug);
     if (!place) return null;
     return hiddenReviewRedirectTarget(place.city, place.province);
   });
+
+/**
+ * The listing as the page will first draw it, before reviews, openings by month and nearby
+ * centres arrive. Same row choice as getDaycare: the centre's own row once it has joined,
+ * otherwise the catalogue row. One short read; if the database is slow the catalogue row is
+ * used and `joined` stays null, so the page draws a placeholder card instead of guessing.
+ */
+async function listingFirstPaintDaycare(found: CatalogDaycare): Promise<{ joined: boolean | null; daycare: Daycare }> {
+  const stamp = (daycare: Daycare): Daycare => ({
+    ...daycare,
+    visibility: found.visibility,
+    isTest: found.isTest,
+    suppressionReason: found.suppressionReason ?? null,
+  });
+  const catalogue = toDaycare(found);
+  try {
+    const sql = await Promise.race([getSql(), rejectAfter(1500, "listing-first-paint-timeout")]);
+    const rows = await Promise.race([
+      sql<DaycareRow & { has_owner: boolean }>`
+        select d.*, exists (select 1 from provider_daycares pd where pd.daycare_id = d.id) as has_owner
+        from daycares d
+        where d.id = ${found.id}
+          and (
+            d.claimed_at is not null
+            or exists (select 1 from provider_daycares pd where pd.daycare_id = d.id)
+            or exists (select 1 from listing_claims lc where lc.daycare_id = d.id)
+          )
+        limit 1
+      `,
+      rejectAfter(1500, "listing-first-paint-timeout"),
+    ]);
+    const row = rows[0];
+    const daycare = row ? mapDaycare(row) : catalogue;
+    if (row?.has_owner || listingHasOwnerClaim(daycare)) daycare.claimed = true;
+    if (!daycare.reviewCount) {
+      daycare.ratingX10 = found.ratingX10;
+      daycare.reviewCount = found.reviewCount;
+    }
+    daycare.googlePlaceId = found.googlePlaceId ?? daycare.googlePlaceId;
+    return { joined: Boolean(daycare.live) || listingHasOwnerClaim(daycare), daycare: stamp(daycare) };
+  } catch {
+    return { joined: null, daycare: stamp(catalogue) };
+  }
+}
 
 /** Slim catalogue snapshot for listing <head> / JSON-LD. No view increment. */
 export const getListingSeo = createServerFn({ method: "GET" })
@@ -1204,8 +1268,12 @@ export const getListingSeo = createServerFn({ method: "GET" })
       callerIsTestAccount(),
     ]);
     if (hideListingFromPublicPage(found, { admin: adminView, testAccount })) return null;
-    const sealed = await sealPublicHomes(toDaycare(found));
+    const { joined, daycare: previewDaycare } = await listingFirstPaintDaycare(found);
+    // One seal for both, so the first paint hides a home's street exactly as the page does.
+    const { base: sealed, preview } = await sealPublicHomes({ base: toDaycare(found), preview: previewDaycare });
     return {
+      preview,
+      joined,
       noindex: isExactSlugDemoListing(found),
       id: sealed.id,
       slug: sealed.slug,

@@ -14,7 +14,9 @@ test("search map stays a short pane and the listing bar has two actions", () => 
   const listing = src("src/routes/daycare.$slug.tsx");
   const bar = listing.slice(listing.indexOf('data-ke="listing-sticky-bar"'));
   assert.match(bar, /data-ke="listing-sticky-cta"/);
-  assert.match(bar, /data-ke="listing-sticky-tour"/);
+  // Approved layout, 3 Dec 2026: the bar has Message and the main button; the second request is in the action card.
+  assert.match(bar, /data-ke="listing-sticky-message-button"/);
+  assert.match(src("src/components/listing-action-card.tsx"), /data-ke="listing-sticky-tour"/);
   assert.match(bar, /flex-1/);
   assert.equal(isOntarioCapMonthly(477), true);
   assert.equal(publicMonthlyFee(477, { province: "ON" }), null);
