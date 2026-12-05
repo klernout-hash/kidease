@@ -14,7 +14,7 @@ function heldLine(locale: string, rest: string) {
  * Previews for the held Phase 0 notes. Nothing on this page sends mail.
  */
 export function TourFollowupPreview({ centreName, address }: { centreName: string; address?: string | null }) {
-  const { locale } = useCopy();
+  const { t, locale } = useCopy();
   const fr = locale === "fr";
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -32,7 +32,7 @@ export function TourFollowupPreview({ centreName, address }: { centreName: strin
     parentName: "Sam Rivera",
     tourAt: new Date(Date.now() - 86_400_000).toISOString(),
     timeZone: "America/Winnipeg",
-    address: address?.trim() || (fr ? "Adresse du centre, Winnipeg, MB" : "Centre address, Winnipeg, MB"),
+    address: address?.trim() || t("mailPreviewSampleAddress"),
   });
   return (
     <section className="rounded-xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="tour-followup-preview">
@@ -43,15 +43,15 @@ export function TourFollowupPreview({ centreName, address }: { centreName: strin
           : "Preview of the email a family gets about a day after a completed tour. The name and tour are samples. This page does not send it."}
       </p>
       <dl className="mt-3 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 text-sm" data-ke="tour-followup-headers">
-        <dt className="text-muted">{fr ? "De" : "From"}</dt>
+        <dt className="text-muted">{t("mailPreviewFrom")}</dt>
         <dd className="min-w-0 break-words">{DEFAULT_TRANSACTIONAL_MAIL_FROM}</dd>
-        <dt className="text-muted">{fr ? "À" : "To"}</dt>
+        <dt className="text-muted">{t("mailPreviewTo")}</dt>
         <dd className="min-w-0 break-words">Sam Rivera &lt;sam@example.com&gt;</dd>
-        <dt className="text-muted">{fr ? "Objet" : "Subject"}</dt>
+        <dt className="text-muted">{t("mailPreviewSubject")}</dt>
         <dd className="min-w-0 break-words font-medium">{letter.subject}</dd>
       </dl>
       <iframe
-        title={fr ? "Aperçu du courriel après la visite" : "After-visit email preview"}
+        title={t("mailPreviewFrameTitle")}
         sandbox=""
         srcDoc={letter.html}
         className="mt-3 h-[720px] w-full rounded-lg border border-border bg-white"
