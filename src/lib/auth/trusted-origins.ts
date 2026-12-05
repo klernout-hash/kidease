@@ -24,6 +24,27 @@ export function authHostAllowed(host: string, env: { VERCEL_ENV?: string } = pro
   return previewAuthHostAllowed(h);
 }
 
+/**
+ * Where a password-reset link may send its token. The token rides in the query
+ * string, so it must never land on plain http for the public site. Production
+ * allows only a same-site path or https on kidease.ca / www.kidease.ca.
+ */
+export function resetCallbackAllowed(raw: unknown, env: { VERCEL_ENV?: string } = process.env): boolean {
+  if (raw === undefined || raw === null || raw === "") return true;
+  if (typeof raw !== "string") return false;
+  let dest: URL;
+  try {
+    dest = new URL(raw, "https://www.kidease.ca");
+  } catch {
+    return false;
+  }
+  if (dest.username || dest.password) return false;
+  const host = dest.hostname.toLowerCase();
+  const publicHost = (PRODUCTION_AUTH_HOSTS as readonly string[]).includes(host);
+  if (isProductionAuthEnv(env)) return dest.protocol === "https:" && publicHost && !dest.port;
+  return !(publicHost && dest.protocol !== "https:");
+}
+
 /** Stay on this site after sign-in. A lookalike origin becomes the home page. */
 export function safePostLoginUrl(raw: string, currentOrigin: string): string {
   try {
