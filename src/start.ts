@@ -1,7 +1,7 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { reportError } from "@/lib/observe";
 import { nativeAdminRedirectTarget } from "@/lib/native-admin";
-import { clientIpFromHeaders, consumeServerFnBudget } from "@/lib/server-fn-throttle";
+import { clientIpFromHeaders, consumeServerFnBudget, serverFnRequiresVisitorIp } from "@/lib/server-fn-throttle";
 import { bareServerFnRequest } from "@/lib/server-fn-request";
 import { privateHttpZoneForPath } from "@/lib/gov/access";
 import { privateHttpUnavailableResponse } from "@/lib/gov/http-isolation";
@@ -95,7 +95,8 @@ const sentryFunctionMiddleware = createMiddleware({ type: "function" }).server(a
 /**
  * Shed a stuck tab before it reaches Neon. Runs on the HTTP `/_serverFn/`
  * request so a method mismatch (an old tab still POSTing) is counted too.
- * A normal desk load fits in the burst. No CF-Connecting-IP → allow.
+ * A normal desk load fits in the burst. No CF-Connecting-IP → allow, except
+ * the image functions in `serverFnRequiresVisitorIp`, which get a 429.
  */
 /** A plain visit to /_serverFn/ has no route component and used to 500. */
 const bareServerFnMiddleware = createMiddleware({ type: "request" }).server(async ({ next, request }) => {
@@ -123,11 +124,16 @@ const serverFnThrottleMiddleware = createMiddleware({ type: "request" }).server(
   } catch {
     return next();
   }
+  const ip = clientIpFromHeaders(request.headers);
   let decision: { ok: true } | { ok: false; retryAfterSec: number } = { ok: true };
-  try {
-    decision = consumeServerFnBudget(clientIpFromHeaders(request.headers), fnId);
-  } catch {
-    return next();
+  if (!ip && (await serverFnRequiresVisitorIp(fnId).catch(() => true))) {
+    decision = { ok: false, retryAfterSec: 60 };
+  } else {
+    try {
+      decision = consumeServerFnBudget(ip, fnId);
+    } catch {
+      return next();
+    }
   }
   if (!decision.ok) {
     return new Response("Too many requests", {

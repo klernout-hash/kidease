@@ -57,7 +57,7 @@ test("a row holds each centre once and at most 18", () => {
 test("the home page shows the three rows, each only when it has centres, in every language", () => {
   const home = src("src/components/home-discovery.tsx");
   for (const key of ["homeRowInfant", "homeRowVerified", "homeRowNew"]) {
-    assert.match(home, new RegExp(`title=\\{t\\("${key}"\\)\\}`), key);
+    assert.ok(home.includes(`title: t("${key}")`), key);
     assert.match(src("src/lib/copy-en.ts"), new RegExp(`\\n    ${key}: "`));
     assert.match(src("src/lib/copy-fr.ts"), new RegExp(`\\n    ${key}: "`));
     for (const lang of ["ar", "de", "es", "it", "pa", "tl", "yue", "zh"]) {
@@ -135,7 +135,10 @@ test("two rows side by side never open with the same three centres", async () =>
 
 test("the home page shows the rows in one fixed order, each with its title in every language", () => {
   const full = src("src/components/home-discovery.tsx");
-  const home = full.slice(full.indexOf('<ListingRail title={t("availableNow")}'));
+  const lead = full.slice(full.indexOf("const leadRows"), full.indexOf("const trailingRows"));
+  const trailing = full.slice(full.indexOf("const trailingRows"), full.indexOf("const typeKeys"));
+  const home = [lead, "<FacilityTypeRails", trailing].join("");
+  assert.match(full, /leadRows\.map[\s\S]*?<FacilityTypeRails[\s\S]*?trailingRows\.map/);
   const order = ["availableNow", "homeRowClosest", "availableNextMonth", "homeRowTenDollar", "homeRowInfant", "homeRowToddler", "homeRowPreschool", "<FacilityTypeRails", "homeRowVerified", "homeRowNew"];
   let last = -1;
   for (const key of order) {

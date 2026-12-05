@@ -3,6 +3,23 @@ import { isPosthogProxyPath, posthogUpstreamUrl } from "../posthog-proxy.ts";
 const HOP =
   /^(host|connection|keep-alive|proxy-authenticate|proxy-authorization|te|trailers|transfer-encoding|upgrade|content-length)$/i;
 
+/**
+ * Only these request headers reach PostHog. Everything else (Cookie,
+ * Authorization, platform headers such as x-vercel-oidc-token) stays here.
+ */
+const FORWARDED_REQUEST_HEADERS = new Set([
+  "accept",
+  "accept-language",
+  "cache-control",
+  "content-encoding",
+  "content-type",
+  "if-modified-since",
+  "if-none-match",
+  "origin",
+  "referer",
+  "user-agent",
+]);
+
 function rewriteSetCookie(value: string): string {
   return value
     .split(";")
@@ -13,7 +30,9 @@ function rewriteSetCookie(value: string): string {
 
 /**
  * Forward a first-party `/ingest` request to PostHog US.
- * Drops incoming Cookie / Authorization so session cookies never leave kidease.ca.
+ * Never forwards Cookie / Authorization, so session cookies never leave kidease.ca.
+ * Production must reach PostHog through this function, not an edge rewrite,
+ * because an edge rewrite forwards every incoming header.
  */
 export async function proxyPosthogRequest(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -24,8 +43,7 @@ export async function proxyPosthogRequest(request: Request): Promise<Response> {
   const dest = posthogUpstreamUrl(url.pathname, url.search);
   const headers = new Headers();
   request.headers.forEach((value, key) => {
-    if (HOP.test(key)) return;
-    if (key === "cookie" || key === "authorization") return;
+    if (!FORWARDED_REQUEST_HEADERS.has(key.toLowerCase())) return;
     headers.set(key, value);
   });
   headers.set("host", new URL(dest).host);
@@ -49,7 +67,8 @@ export async function proxyPosthogRequest(request: Request): Promise<Response> {
   const upstream = await fetch(dest, init);
   const out = new Headers();
   upstream.headers.forEach((value, key) => {
-    if (HOP.test(key) || key === "set-cookie") return;
+    // fetch() already decoded the body, so the upstream encoding no longer applies.
+    if (HOP.test(key) || key === "set-cookie" || key === "content-encoding") return;
     out.set(key, value);
   });
   const setCookies =

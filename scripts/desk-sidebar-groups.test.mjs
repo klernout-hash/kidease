@@ -63,6 +63,8 @@ const DAYCARE_ON = [
   "/provider?desk=requests",
   "/provider?desk=screening",
   "/provider?desk=today",
+  // Badges (stage 1): every owner sees it, no flag. Staff do not (owner-only desk).
+  "/provider?desk=top-rated",
   "/provider?desk=tours",
   "id:add",
 ];

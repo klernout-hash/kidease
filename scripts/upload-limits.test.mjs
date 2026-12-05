@@ -38,8 +38,8 @@ test("EN + FR helper copy names the real size and recommended photo resolution",
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.match(copy, /uploadDocHint: "PDF or image · max 4 MB"/);
   assert.match(copy, /uploadDocHint: "PDF ou image · max 4 Mo"/);
-  assert.match(copy, /uploadPhotoHint: "JPG, PNG, HEIC, WebP, AVIF, GIF, BMP, or TIFF\. Phone photos are resized automatically\. Up to 10 photos\."/);
-  assert.match(copy, /uploadPhotoHint: "JPG, PNG, HEIC, WebP, AVIF, GIF, BMP ou TIFF\. Les photos du téléphone sont réduites automatiquement\. Jusqu’à 10 photos\."/);
+  assert.match(copy, /uploadPhotoHint: "JPG, PNG, HEIC, WebP, AVIF, GIF, BMP, or TIFF\. Phone photos are resized automatically\. Up to 40 photos\."/);
+  assert.match(copy, /uploadPhotoHint: "JPG, PNG, HEIC, WebP, AVIF, GIF, BMP ou TIFF\. Les photos du téléphone sont réduites automatiquement\. Jusqu’à 40 photos\."/);
   assert.match(copy, /uploadClaimDocHint: "PDF or image · max 1\.8 MB"/);
   assert.match(copy, /uploadClaimDocHint: "PDF ou image · max 1,8 Mo"/);
   assert.match(copy, /photoTooBig: "That file isn't a photo KidEase can use\. Choose a JPG, PNG, HEIC, WebP, AVIF, GIF, BMP, or TIFF\."/);

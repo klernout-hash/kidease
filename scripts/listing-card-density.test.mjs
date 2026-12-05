@@ -92,7 +92,9 @@ test("classic and clean home retain their Recently Viewed placement with the sam
   const home = src("src/routes/index.tsx");
   const web = home.slice(home.indexOf('className="ke-home-web'), home.indexOf('className="ke-home-app'));
   const app = home.slice(home.indexOf('className="ke-home-app'));
-  for (const channel of [web, app]) {
+  const draftD = /<div className="ke-home-laptop-only" data-ke="home-laptop-recent">\s*<RecentlyViewedRow items=\{recentPublic\} cards \/>\s*<\/div>/;
+  assert.match(app, draftD);
+  for (const channel of [web, app.replace(draftD, "")]) {
     assert.equal((channel.match(/<RecentlyViewedRow items=\{recentPublic\} cards \/>/g) ?? []).length, 2);
     for (const look of ["classic", "clean"]) {
       assert.match(channel, new RegExp(`className="ke-${look}-only[^"]*">\\s*<RecentlyViewedRow items=\\{recentPublic\\} cards \\/>`));

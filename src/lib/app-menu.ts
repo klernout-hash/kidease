@@ -13,6 +13,7 @@ const GROUP: Record<string, MenuGroupId> = {
   "/start-a-daycare": "resources",
   "/jobs": "resources",
   "/about": "resources",
+  "/badges": "resources",
   "/team": "resources",
   "/donate": "resources",
   "/get-app": "resources",

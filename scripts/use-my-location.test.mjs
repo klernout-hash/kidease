@@ -145,7 +145,8 @@ test("the card is a labelled region with real buttons and a polite status line",
   const card = src("src/components/location-prompt.tsx");
   assert.match(card, /className="ke-place-prompt"\s+data-ke="place-prompt"/);
   assert.match(card, /aria-label=\{holdSpace \? undefined : t\("placePromptLabel"\)\}/);
-  assert.equal(card.match(/<button\s+type="button"/g)?.length ?? 0, 4);
+  const prompt = card.slice(card.indexOf('className="ke-place-prompt"'), card.indexOf("</section>"));
+  assert.equal(prompt.match(/<button\s+type="button"/g)?.length ?? 0, 3);
   assert.match(card, /<button type="button" className="ke-place-prompt-choose"/);
   assert.match(card, /role="status" aria-live="polite"/);
   assert.doesNotMatch(card, /autoFocus|\.focus\(/);

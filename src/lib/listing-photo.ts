@@ -98,8 +98,49 @@ function paintableR2DevSrc(src: string): string {
 /** Default photos for a newly listed centre before a real storefront is uploaded. */
 export const STOCK_CREATE_PHOTOS = "/photos/community.jpg,/photos/playroom.jpg";
 
-/** Cover (storefront) plus interiors. Logos do not count toward this cap. */
-export const MAX_LISTING_PHOTOS = 10;
+/**
+ * Cover (storefront) plus interiors. Logos do not count toward this cap.
+ * Kyle raised it from 10 to 40 on 3 Dec 2026, once each new photo is stored on
+ * its own in KidEase's photo storage (see CENTRE_PHOTO_DIR) instead of inside the listing.
+ */
+export const MAX_LISTING_PHOTOS = 40;
+
+/**
+ * Photos kept inside the listing itself (`data:image/…`) still travel in one save
+ * request, so at most this many of them. New uploads go to photo storage instead
+ * and do not count toward it; this only applies when storage is not available.
+ */
+export const MAX_INLINE_LISTING_PHOTOS = 10;
+
+/** Public address folder for photos a centre uploads: `/photos/centres/<id>/<sha256>.<ext>`. */
+export const CENTRE_PHOTO_DIR = "/photos/centres";
+
+const CENTRE_PHOTO_ID_RE = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
+const CENTRE_PHOTO_RE = /^\/photos\/centres\/([a-z0-9][a-z0-9_-]{0,79})\/([a-f0-9]{64})\.(webp|jpe?g|png|gif|avif)$/i;
+
+/** Folder-safe form of a listing id (ids are letters, digits, dashes and underscores). */
+export function centrePhotoFolderId(daycareId: string): string | null {
+  const id = String(daycareId || "").trim();
+  return CENTRE_PHOTO_ID_RE.test(id) ? id.toLowerCase() : null;
+}
+
+/** The public address of a stored centre photo. */
+export function centrePhotoSrc(daycareId: string, sha256: string, ext: string): string | null {
+  const folder = centrePhotoFolderId(daycareId);
+  const hash = String(sha256 || "").toLowerCase();
+  const kind = String(ext || "").toLowerCase().replace(/^jpeg$/, "jpg");
+  if (!folder || !/^[a-f0-9]{64}$/.test(hash) || !/^(webp|jpg|png|gif|avif)$/.test(kind)) return null;
+  return `${CENTRE_PHOTO_DIR}/${folder}/${hash}.${kind}`;
+}
+
+/** True for a stored centre photo address; with an id, only that centre's own. */
+export function isCentreStoredPhotoSrc(src: string, daycareId?: string): boolean {
+  const match = CENTRE_PHOTO_RE.exec(String(src || "").trim());
+  if (!match) return false;
+  if (daycareId === undefined) return true;
+  const folder = centrePhotoFolderId(daycareId);
+  return Boolean(folder && match[1].toLowerCase() === folder);
+}
 
 /** Interiors that sit after the cover. Together they stay within MAX_LISTING_PHOTOS. */
 export const MAX_INTERIOR_PHOTOS = MAX_LISTING_PHOTOS - 1;
@@ -226,6 +267,7 @@ export function isInteriorEligiblePhoto(src: string) {
   if (p.includes("/photos/wpg/")) return false;
   if (p.startsWith("/photos/buildings/")) return false;
   if (p.startsWith("data:image")) return true;
+  if (isCentreStoredPhotoSrc(p)) return true;
   if (p.startsWith("/img/")) return true;
   if (/^https?:\/\//i.test(p)) return true;
   if (p.startsWith("/") && !p.startsWith("/photos/")) return true;
@@ -400,6 +442,28 @@ export function listingPhotoRoom(count: number): number {
  * Replace the cover and interiors. Logos on the current listing stay at the end.
  * Pass an empty list to clear managed photos. Fee saves must not call this.
  */
+/**
+ * The photos a centre may save, in its own order: at most MAX_LISTING_PHOTOS, at most
+ * MAX_INLINE_LISTING_PHOTOS still kept inside the listing, and never a stored photo from
+ * another centre's folder.
+ */
+export function screenManagedPhotos(daycareId: string, ordered: readonly string[]): string[] {
+  const out: string[] = [];
+  let inline = 0;
+  for (const raw of ordered) {
+    const p = (raw || "").trim();
+    if (!p || out.includes(p)) continue;
+    if (p.startsWith(`${CENTRE_PHOTO_DIR}/`) && !isCentreStoredPhotoSrc(p, daycareId)) continue;
+    if (/^data:/i.test(p)) {
+      if (inline >= MAX_INLINE_LISTING_PHOTOS) continue;
+      inline += 1;
+    }
+    out.push(p);
+    if (out.length >= MAX_LISTING_PHOTOS) break;
+  }
+  return out;
+}
+
 export function applyManagedListingPhotos(current: string, ordered: string[]): string {
   const { logos } = classifyListingPhotos(current);
   const next: string[] = [];

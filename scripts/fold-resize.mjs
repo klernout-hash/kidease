@@ -73,9 +73,9 @@ export async function runFoldResizePass(browser, base) {
         continue;
       }
       if (route.field?.includes("msv2-where-input")) {
-        const entry = page.locator("[data-search-entry]");
+        const entry = page.locator("[data-search-entry]:visible");
         await page.waitForFunction(() => {
-          const pill = document.querySelector("[data-search-entry]");
+          const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
           return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
         });
         await entry.click();
@@ -546,7 +546,7 @@ async function duoSheetUnfold(page, base, poses) {
     const opener = page.locator("[data-ke='msv2-summary']").first();
     await opener.waitFor({ state: "visible", timeout: 6000 });
     await page.waitForFunction(() => {
-      const pill = document.querySelector("[data-search-entry]");
+      const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
       return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$"));
     });
     await opener.click();

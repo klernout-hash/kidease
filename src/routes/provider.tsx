@@ -24,7 +24,7 @@ import { LoginFunnelDeskLand } from "@/lib/auth/login-funnel";
 import { useLocallySignedOut, useSettledUser } from "@/lib/auth/use-current-user";
 import { createListing, getProvider } from "@/lib/server/family";
 import { getProviderFirstPaint } from "@/lib/server/provider-first-paint";
-import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
+import { PROVIDER_FIRST_PAINT_MS, withTimeout } from "@/lib/timeout";
 import { setOrgCentre } from "@/lib/server/org-occupancy";
 import { setDeskWork } from "@/lib/desk-work";
 import { DeskHeader } from "@/components/desk-kit";
@@ -230,8 +230,8 @@ const HostCalendarDesk = lazy(() =>
 const ProviderInsightsDesk = lazy(() =>
   import("@/components/provider-insights-desk").then((m) => ({ default: m.ProviderInsightsDesk })),
 );
-const TopRatedDesk = lazy(() =>
-  import("@/components/top-rated-desk").then((m) => ({ default: m.TopRatedDesk })),
+const BadgesDesk = lazy(() =>
+  import("@/components/badges-desk").then((m) => ({ default: m.BadgesDesk })),
 );
 const AgreementRequestAction = lazy(() =>
   import("@/components/parent-agreement-panel").then((m) => ({ default: m.AgreementRequestAction })),
@@ -321,7 +321,7 @@ export async function providerLoader({
   // Nested pages (subscription, leads, families) render their own screens.
   if (/\/provider\/(subscription|leads|families)(\/|$)/.test(location?.pathname || "")) return { viewerId: null, first: null };
   try {
-    const first = await withTimeout(getProviderFirstPaint(), LOADER_SETTLE_MS, "provider-ssr-first-paint");
+    const first = await withTimeout(getProviderFirstPaint(), PROVIDER_FIRST_PAINT_MS, "provider-ssr-first-paint");
     if (!first?.viewerId || !first.desk || !Array.isArray(first.desk.listings) || first.desk.viewerId !== first.viewerId) {
       return { viewerId: null, first: null };
     }
@@ -390,7 +390,6 @@ export function ProviderPage() {
     centreRole === "manager";
   const hostListingKnown = session != null && typeof session.hostListing === "boolean";
   const hostListing = session?.hostListing === true;
-  const topRated = session?.topRated === true;
   const [listingEditorScope, setListingEditorScope] = useState<string | null>(null);
   const [createListingOpen, setCreateListingOpen] = useState(false);
   useEffect(() => {
@@ -743,7 +742,8 @@ export function ProviderPage() {
         <OwnerOnlyNotice />
       ) : null}
       {desk === "insights" && !staffDesk ? <ProviderInsightsDesk /> : null}
-      {desk === "top-rated" && !staffDesk ? <TopRatedDesk on={topRated} /> : null}
+      {/* The desk id stays "top-rated": Gold Star Elite replaces Top Rated (badge program, stage 1). */}
+      {desk === "top-rated" && !staffDesk ? <BadgesDesk centreId={focusedId ?? search.centre ?? null} /> : null}
       {desk === "today" && !deskSettled ? (
         <div role="status" aria-live="polite" aria-label={t("loading")} data-ke="provider-today-loading">
           <DeskSkeleton />
