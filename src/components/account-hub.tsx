@@ -81,6 +81,9 @@ export type AccountHubProps = {
   rows: ReadonlySet<AccountHubRowId>;
   /** Short preview on the right of a row (Visa ···· 4242, English, On). */
   values: Partial<Record<AccountHubRowId, string>>;
+  /** Rows whose preview is still loading show a quiet skeleton instead of an empty value. */
+  pending?: Partial<Record<AccountHubRowId, boolean>>;
+  cityPending?: boolean;
   showDelete: boolean;
   accountTo: string;
   sectionSearch: (section: AccountHubSection) => Record<string, unknown>;
@@ -92,6 +95,7 @@ function HubRow({
   id,
   label,
   value,
+  pending,
   to,
   search,
   helpTo,
@@ -99,6 +103,7 @@ function HubRow({
   id: AccountHubRowId;
   label: string;
   value?: string;
+  pending?: boolean;
   to: string;
   search: Record<string, unknown>;
   helpTo: string;
@@ -114,6 +119,8 @@ function HubRow({
         <span className="ms-auto max-w-[45%] truncate text-sm font-medium text-subtle" data-ke={`account-hub-value-${id}`}>
           {value}
         </span>
+      ) : pending ? (
+        <span className="ms-auto h-3.5 w-20 animate-pulse rounded-full ke-skeleton motion-reduce:animate-none" aria-hidden data-ke={`account-hub-skeleton-${id}`} />
       ) : (
         <span className="ms-auto" aria-hidden />
       )}
@@ -182,7 +189,12 @@ export function AccountHub(props: AccountHubProps) {
             <p className="truncate text-[17px] font-extrabold md:text-xl lg:mt-1 lg:text-[22px]" data-ke="account-hub-name">
               {props.name}
             </p>
-            {sub ? <p className="truncate text-[12.5px] text-subtle md:text-sm lg:mt-1">{sub}</p> : null}
+            {sub || props.cityPending ? (
+              <p className="flex items-center gap-1.5 truncate text-[12.5px] text-subtle md:text-sm lg:mt-1 lg:justify-center">
+                <span className="truncate">{sub}</span>
+                {props.cityPending ? <span className="inline-block h-3 w-14 animate-pulse rounded-full ke-skeleton motion-reduce:animate-none" aria-hidden data-ke="account-hub-skeleton-city" /> : null}
+              </p>
+            ) : null}
             {props.email ? <p className="hidden truncate text-sm text-subtle md:block lg:mt-0.5" data-ke="account-hub-email">{props.email}</p> : null}
           </div>
           <Link
@@ -242,6 +254,7 @@ export function AccountHub(props: AccountHubProps) {
                       id={row}
                       label={labels[row]}
                       value={props.values[row]}
+                      pending={props.pending?.[row] === true}
                       to={props.accountTo}
                       search={props.sectionSearch(section)}
                       helpTo={helpTo}

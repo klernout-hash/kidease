@@ -6,7 +6,6 @@ import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { toast } from "sonner";
 import { confirmAction } from "@/lib/success-confirm";
-import { FirstRunMenuLinks } from "@/components/first-run";
 import { Shell } from "@/components/shell";
 import { DeskShell } from "@/components/desk-shell";
 import { DeskSkeleton } from "@/components/page-skeleton";
@@ -225,6 +224,21 @@ export function AccountPage() {
   return <ProfilePane />;
 }
 
+/** One quiet retry, so a first soft navigation that races the session still fills the previews. */
+async function loadOnce<T>(fn: () => Promise<T>, good: (value: T) => boolean = () => true): Promise<{ value: T | null; ok: boolean }> {
+  let last: T | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      last = await fn();
+      if (good(last)) return { value: last, ok: true };
+    } catch {
+      /* try once more */
+    }
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 1200));
+  }
+  return { value: last, ok: false };
+}
+
 function AccountDeskFrame({ desk, section, children }: {
   desk: DeskKey | null;
   section: NonNullable<AccountSearch["section"]>;
@@ -360,6 +374,9 @@ function ProfilePane() {
   const [smsNote, setSmsNote] = useState("");
   // The hub shows "On" or "Off" for notifications only once the saved choice has loaded.
   const [consentsReady, setConsentsReady] = useState(false);
+  // Which hub previews have finished loading (successfully or not), so a skeleton never hangs.
+  const [hubSettled, setHubSettled] = useState({ children: false, consents: false, wallet: false, city: false });
+  const settle = (key: "children" | "consents" | "wallet" | "city") => setHubSettled((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
   const [walletPreview, setWalletPreview] = useState<string | null>(null);
   const origin = useAppStore((s) => s.origin);
   const workOrigin = useAppStore((s) => s.workOrigin);
@@ -413,8 +430,8 @@ function ProfilePane() {
       .catch(() => {
         /* keep session name/email */
       });
-    void getMyCaslConsents()
-      .then((row) => {
+    void loadOnce(() => getMyCaslConsents()).then(({ value: row }) => {
+      if (row) {
         const next = {
           smsService: row.smsService,
           emailService: row.emailService,
@@ -423,10 +440,11 @@ function ProfilePane() {
         savedConsents.current = next;
         setConsents(next);
         setConsentsReady(true);
-      })
-      .catch(() => undefined);
-    void getMySearchAnchors()
-      .then((saved) => {
+      }
+      settle("consents");
+    });
+    void loadOnce(() => getMySearchAnchors()).then(({ value: saved }) => {
+      if (saved) {
         setSavedHome(saved.home);
         savedWorkLabel.current = saved.work?.label ?? "";
         if (saved.work) {
@@ -434,8 +452,9 @@ function ProfilePane() {
           setWorkQuery(saved.work.label);
         }
         if (saved.mode) setAnchorMode(saved.mode);
-      })
-      .catch(() => undefined);
+      }
+      settle("city");
+    });
   }, [user?.id]);
 
   async function uploadProfilePhoto(file: File) {
@@ -714,13 +733,14 @@ function ProfilePane() {
   useEffect(() => {
     if (!parentHub || !walletOn || !userId) return;
     let live = true;
-    void listWalletMethods()
-      .then((res) => {
-        if (!live || !res.ok) return;
+    void loadOnce(() => listWalletMethods(), (res) => res.ok).then(({ value: res }) => {
+      if (!live) return;
+      if (res?.ok) {
         const method = res.methods.find((m) => m.isDefault) ?? [...res.methods].sort((a, b) => (b.created ?? 0) - (a.created ?? 0))[0];
         setWalletPreview(method ? `${method.brand} ···· ${method.last4}` : t("accountHubAddCard"));
-      })
-      .catch(() => undefined);
+      }
+      settle("wallet");
+    });
     return () => {
       live = false;
     };
@@ -757,13 +777,11 @@ function ProfilePane() {
       return;
     }
     let live = true;
-    void loadProfileDesk()
-      .then((desk) => {
-        if (live) setProfileDesk(desk);
-      })
-      .catch(() => {
-        if (live) setProfileDesk(null);
-      });
+    void loadOnce(() => loadProfileDesk(), (desk) => desk.ok).then(({ value: desk }) => {
+      if (!live) return;
+      setProfileDesk(desk);
+      settle("children");
+    });
     return () => {
       live = false;
     };
@@ -799,6 +817,11 @@ function ProfilePane() {
     notifications: consentsReady ? (consents.emailService || consents.smsService || consents.emailCommercial ? t("accountHubOn") : t("accountHubOff")) : undefined,
     wallet: walletPreview ?? undefined,
     language: languageMeta(locale as Locale).native,
+  };
+  const hubPending: Partial<Record<AccountHubRowId, boolean>> = {
+    children: !hubSettled.children && !profileDesk?.ok,
+    notifications: !hubSettled.consents && !consentsReady,
+    wallet: walletOn && !hubSettled.wallet && walletPreview === null,
   };
 
   function discardEdits() {
@@ -857,7 +880,6 @@ function ProfilePane() {
     <AccountDeskFrame desk={desk} section={section}>
       {/* Parent laptop: the account column is centred, like the rest of the parent desk (Dec 5 E2E). */}
       <main className={parentHub ? (desk ? "mx-auto w-full pb-3" : "ke-gutter mx-auto w-full max-w-[1120px] pb-5 pt-6") : desk === "parent" ? "mx-auto max-w-lg pb-3" : desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
-        <FirstRunMenuLinks />
         {user ? (
           <input
             ref={inputRef}
@@ -955,6 +977,8 @@ function ProfilePane() {
             city={cityFromPlaceLabel(savedHome?.label ?? workQuery)}
             rows={hubRows}
             values={hubValues}
+            pending={hubPending}
+            cityPending={!hubSettled.city && savedHome === undefined}
             showDelete={sections.some((item) => item.id === "delete")}
             accountTo={accountTo}
             sectionSearch={(next: AccountHubSection) => sectionSearch(next)}
