@@ -25,6 +25,7 @@ import { daycareHeaderGeometry, daycareHeaderWidths } from "./fixtures/daycare-h
 import { captureAppStoreAvailability } from "./app-store-availability.mjs";
 import { checkedOutputPath, checkedUrl, smokeAllowedOutputDirs } from "./browser-guard.mjs";
 import { withNetRetry } from "./e2e-net.mjs";
+import { isSearchMapServerFnPath } from "./server-fn-ids.mjs";
 import {
   ADMIN_API_SMOKE_PATHS,
   classifyAdminApiGate,
@@ -1856,6 +1857,47 @@ const RADIUS_LABEL_WIDTHS = [320, 360, 390, 412, 430, 480, 640, 767, 834, 1023, 
 const RADIUS_LABEL_OPTIONS = ["5", "10", "25", "50"];
 
 /** Every home radius option stays fully visible from 320px up. Desktop width stays capped. */
+/**
+ * Laptop split map (clean look, 1120px+): the Map pill opens the map beside the list while
+ * view stays "list". That map must still read the scoped search pins (searchDaycareMap);
+ * before this guard it never asked and showed "0 daycares" next to a full list.
+ */
+async function laptopSplitMapPinsSmoke(browser, base) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-CA", reducedMotion: "reduce" });
+  const origin = new URL(base).origin;
+  const mapReads = [];
+  page.on("response", (response) => {
+    const url = new URL(response.url());
+    if (url.origin === origin && isSearchMapServerFnPath(url.pathname)) mapReads.push(response.status());
+  });
+  let note = "";
+  let ok = false;
+  try {
+    await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await dismissCookieBar(page);
+    await page.locator('[data-ke="search-count"]:visible').first().waitFor({ timeout: timeoutMs }).catch(() => {});
+    const pill = page.locator('[data-ke="explore-map-toggle"]:visible').first();
+    await pill.waitFor({ state: "visible", timeout: timeoutMs });
+    const split = page.locator('[data-ke="search-split-map"]');
+    // The pill works once the page has hydrated: tap again until the split map opens.
+    for (let attempt = 0; attempt < 6 && !(await split.isVisible().catch(() => false)); attempt += 1) {
+      await pill.click({ timeout: timeoutMs }).catch(() => {});
+      await split.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    }
+    const splitOpen = await split.isVisible().catch(() => false);
+    const deadline = Date.now() + timeoutMs;
+    while (splitOpen && !mapReads.some((status) => status === 200) && Date.now() < deadline) await page.waitForTimeout(200);
+    const listMode = new URL(page.url()).searchParams.get("view") !== "map";
+    ok = splitOpen && mapReads.some((status) => status === 200);
+    note = `split=${splitOpen} listView=${listMode} mapReads=${mapReads.join(",") || "none"}`;
+  } catch (error) {
+    note = `error: ${error instanceof Error ? error.message : String(error)}`;
+  } finally {
+    await page.close().catch(() => {});
+  }
+  record("laptop-split-map-pins", ok, { note });
+}
+
 async function radiusLabelSmoke(page, base) {
   const misses = [];
   for (const width of RADIUS_LABEL_WIDTHS) {
@@ -2524,6 +2566,7 @@ try {
   await clientHandlerSmoke(page, base);
   await radiusLabelSmoke(page, base);
   await rankingSortSmoke(page, base);
+  await laptopSplitMapPinsSmoke(browser, base);
   await frenchCityHubSmoke(page, base);
   await frenchChromeSmoke(page, base);
   if (args.startPreview && !args.explicitUrl) await daycareLicensingSmoke(browser, base);

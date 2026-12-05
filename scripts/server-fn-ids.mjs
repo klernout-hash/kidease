@@ -46,3 +46,26 @@ export function idMap(rows) {
 
 export const CATALOGUE_FN_IDS = idMap(CATALOGUE_SERVER_FNS);
 export const LISTING_FN_IDS = idMap(LISTING_SERVER_FNS);
+
+/** The scoped pin read behind every search map (phone map view and laptop split map). */
+export const SEARCH_MAP_FN_ID = productionServerFnId("src/lib/server/daycares.ts", "searchDaycareMap");
+
+/** True when a /_serverFn/ path is searchDaycareMap: the production sha256 id, or a dev base64 id naming it. */
+export function isSearchMapServerFnPath(pathname) {
+  const path = String(pathname || "");
+  const marker = "/_serverFn/";
+  const at = path.indexOf(marker);
+  if (at < 0) return false;
+  let id = path.slice(at + marker.length).split("/")[0] ?? "";
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    /* keep the raw id */
+  }
+  if (id === SEARCH_MAP_FN_ID) return true;
+  try {
+    return /--searchDaycareMap_createServerFn_handler\b/.test(Buffer.from(id, "base64").toString("utf8"));
+  } catch {
+    return false;
+  }
+}
