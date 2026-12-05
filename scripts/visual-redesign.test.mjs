@@ -123,7 +123,8 @@ test("provider editor is photo-led with a published preview", () => {
   const editor = src("src/components/host-listing-desk.tsx");
   assert.match(editor, /data-ke="host-cover"/);
   assert.match(editor, /data-ke="host-cover-empty"/);
-  assert.match(editor, /Photo not available/);
+  assert.match(editor, /data-ke="desk-kidease-photo"/);
+  assert.match(editor, /t\("deskKidEasePhoto"\)/);
   assert.match(editor, /copy\.listed/);
   assert.match(src("src/lib/host-listing-copy.ts"), /listed: "Listed"/);
   assert.match(editor, /Preview published listing/);
