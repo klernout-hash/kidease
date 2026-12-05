@@ -15,26 +15,14 @@ export function useSplitMap() {
     const web = window.matchMedia(SPLIT_MAP_QUERY);
     const app = window.matchMedia(APP_SPLIT_MAP_QUERY);
     const read = () => {
-      const native =
-        root.dataset.native === "1" ||
-        root.dataset.runtime === "ios" ||
-        root.dataset.runtime === "android";
-      setLayout(
-        !native && web.matches
-          ? "laptop"
-          : root.dataset.channel === "app" && app.matches
-            ? "app"
-            : "list",
-      );
+      const native = root.dataset.native === "1" || root.dataset.runtime === "ios" || root.dataset.runtime === "android";
+      setLayout(!native && web.matches ? "laptop" : root.dataset.channel === "app" && app.matches ? "app" : "list");
     };
     read();
     web.addEventListener("change", read);
     app.addEventListener("change", read);
     const observer = new MutationObserver(read);
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["data-channel", "data-native", "data-runtime"],
-    });
+    observer.observe(root, { attributes: true, attributeFilter: ["data-channel", "data-native", "data-runtime"] });
     return () => {
       web.removeEventListener("change", read);
       app.removeEventListener("change", read);

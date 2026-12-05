@@ -48,24 +48,18 @@ test("legacy centre/home enums and US aliases map — they do not stay as chips"
 });
 
 test("Nursery, home, and group home come from amenities or the desk column — names never assign", () => {
-  assert.deepEqual(
-    classifyFacilityType({ amenities: "licensed,nursery", name: "Alonsa Nursery School" }),
-    {
-      type: "nursery_preschool",
-      source: "amenity",
-      nameHint: "nursery_preschool",
-      gap: false,
-    },
-  );
-  assert.deepEqual(
-    classifyFacilityType({ amenities: "licensed,home", name: "Solid Touch Dayhome" }),
-    {
-      type: "family_home",
-      source: "amenity",
-      nameHint: "family_home",
-      gap: false,
-    },
-  );
+  assert.deepEqual(classifyFacilityType({ amenities: "licensed,nursery", name: "Alonsa Nursery School" }), {
+    type: "nursery_preschool",
+    source: "amenity",
+    nameHint: "nursery_preschool",
+    gap: false,
+  });
+  assert.deepEqual(classifyFacilityType({ amenities: "licensed,home", name: "Solid Touch Dayhome" }), {
+    type: "family_home",
+    source: "amenity",
+    nameHint: "family_home",
+    gap: false,
+  });
   assert.equal(classifyFacilityType({ amenities: "licensed,group-home" }).type, "group_home");
   const dayNursery = classifyFacilityType({
     amenities: "licensed,funded",
@@ -76,35 +70,17 @@ test("Nursery, home, and group home come from amenities or the desk column — n
   assert.equal(dayNursery.gap, true);
   assert.equal(dayNursery.nameHint, null);
   assert.equal(facilityTypeNameHint("Knox Day Nursery"), null);
-  assert.equal(
-    facilityTypeNameHint("West St. Paul Nursery School Co-op Inc."),
-    "nursery_preschool",
-  );
-  assert.equal(
-    listingFacilityType({ amenities: "licensed", name: "Kims Home Daycare" }),
-    "child_care_centre",
-  );
+  assert.equal(facilityTypeNameHint("West St. Paul Nursery School Co-op Inc."), "nursery_preschool");
+  assert.equal(listingFacilityType({ amenities: "licensed", name: "Kims Home Daycare" }), "child_care_centre");
   assert.equal(facilityTypeNameHint("Kims Home Daycare"), "family_home");
   assert.equal(matchesFacilityType({ amenities: "licensed,nursery" }, "nursery"), true);
   assert.equal(matchesFacilityType({ amenities: "licensed,nursery" }, "nursery_preschool"), true);
   assert.equal(matchesFacilityType({ amenities: "licensed,nursery" }, "child_care_centre"), false);
   assert.equal(classifyFacilityType({ amenities: "licensed,in-school" }).type, "school_age");
-  assert.equal(
-    classifyFacilityType({ amenities: "licensed", facilityType: "school" }).type,
-    "school_age",
-  );
-  assert.equal(
-    classifyFacilityType({ amenities: "licensed", facilityType: "school_age" }).source,
-    "column",
-  );
-  assert.equal(
-    classifyFacilityType({ amenities: "licensed", facilityType: "centre" }).type,
-    "child_care_centre",
-  );
-  assert.equal(
-    classifyFacilityType({ amenities: "licensed,home", name: "Group Family Home" }).type,
-    "family_home",
-  );
+  assert.equal(classifyFacilityType({ amenities: "licensed", facilityType: "school" }).type, "school_age");
+  assert.equal(classifyFacilityType({ amenities: "licensed", facilityType: "school_age" }).source, "column");
+  assert.equal(classifyFacilityType({ amenities: "licensed", facilityType: "centre" }).type, "child_care_centre");
+  assert.equal(classifyFacilityType({ amenities: "licensed,home", name: "Group Family Home" }).type, "family_home");
 });
 
 test("Explore facility chips persist desk types and hide empty US aliases", () => {
@@ -130,15 +106,9 @@ test("Explore wires facility-type categories and listing copy", () => {
   assert.match(src("src/routes/verify.tsx"), /facilityTypeLeadNursery/);
   assert.match(src("src/routes/verify.tsx"), /facilityTypeLeadGroupHome/);
   assert.match(src("src/routes/verify.tsx"), /verifyFacilityTitle/);
-  assert.match(src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"), /Show Centres/);
-  assert.match(
-    src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
-    /Afficher les prématernelles/,
-  );
-  assert.match(
-    src("src/routes/admin.tsx") + "\n" + src("src/components/admin-desk-page.tsx"),
-    /data-facility-type-taxonomy/,
-  );
+  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /Show Centres/);
+  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /Afficher les prématernelles/);
+  assert.match((src("src/routes/admin.tsx") + "\n" + src("src/components/admin-desk-page.tsx")), /data-facility-type-taxonomy/);
   const care = src("src/lib/care-type.ts");
   assert.match(care, /nursery/);
   assert.match(care, /classifyFacilityType/);
@@ -148,7 +118,7 @@ test("Explore wires facility-type categories and listing copy", () => {
   assert.doesNotMatch(explore, /Highest rated/);
   assert.doesNotMatch(explore, /Garderies près/);
   assert.doesNotMatch(explore, /Mieux notées/);
-  const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
+  const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.match(copy, /railDaycareCentres: "Child care centres"/);
   assert.match(copy, /railNursery: "Nursery schools"/);
   assert.match(copy, /railNursery: "Prématernelles"/);

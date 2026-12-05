@@ -96,13 +96,9 @@ function RadiusField({ value, onChange }: { value: number; onChange: (km: number
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
-        {[...new Set([...RADIUS_KM_OPTIONS, value])]
-          .sort((a, b) => a - b)
-          .map((km) => (
-            <option key={km} value={km}>
-              {km} km
-            </option>
-          ))}
+        {[...new Set([...RADIUS_KM_OPTIONS, value])].sort((a, b) => a - b).map((km) => (
+          <option key={km} value={km}>{km} km</option>
+        ))}
       </select>
     </label>
   );
@@ -188,11 +184,7 @@ function MonthCalendar({
               aria-pressed={on}
               className={cn(
                 "mx-auto grid size-11 place-items-center rounded-full text-base",
-                on
-                  ? "bg-primary font-semibold text-primary-fg"
-                  : past
-                    ? "text-muted/40"
-                    : "text-fg",
+                on ? "bg-primary font-semibold text-primary-fg" : past ? "text-muted/40" : "text-fg",
               )}
               onClick={() => onPick(iso)}
             >
@@ -248,10 +240,7 @@ export function MobileSearchHome({
       watch?.disconnect();
       // Whatever is pinned over the top of the page (the header, when this screen has one).
       const header = document.querySelector<HTMLElement>("header.ke-site-header");
-      const covered =
-        header && getComputedStyle(header).display !== "none"
-          ? Math.round(header.getBoundingClientRect().bottom)
-          : 0;
+      const covered = header && getComputedStyle(header).display !== "none" ? Math.round(header.getBoundingClientRect().bottom) : 0;
       const top = Math.max(0, covered);
       setCoveredTop(top);
       watch = new IntersectionObserver(
@@ -272,25 +261,16 @@ export function MobileSearchHome({
     };
   }, [follow]);
   // Same order as the website bar: where · child's age · start.
-  const filled = [whereAnswer(draft), whoAnswer(draft, locale), whenAnswer(draft, locale)]
-    .filter(Boolean)
-    .join(" · ");
+  const filled = [whereAnswer(draft), whoAnswer(draft, locale), whenAnswer(draft, locale)].filter(Boolean).join(" · ");
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
-      <div
-        ref={barRef}
-        className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md"
-      >
+      <div ref={barRef} className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
         <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
           {/* Website only (shown by styles.css, ke-website-search): Where · Child's age · Start date. */}
           <div data-ke="srch3" role="search" aria-label={t("msv2FindNear")} className="hidden">
             {(
               [
-                [
-                  "where",
-                  "srch3Where",
-                  whereAnswer(draft) || origin?.label?.split(",")[0].trim() || t("srch3WhereHint"),
-                ],
+                ["where", "srch3Where", whereAnswer(draft) || origin?.label?.split(",")[0].trim() || t("srch3WhereHint")],
                 ["who", "srch3Age", whoAnswer(draft, locale) || t("srch3AgeHint")],
                 ["when", "srch3Start", whenAnswer(draft, locale) || t("srch3StartHint")],
               ] as const
@@ -308,13 +288,7 @@ export function MobileSearchHome({
                 <span className="srch3-value">{value}</span>
               </button>
             ))}
-            <button
-              type="button"
-              data-ke="srch3-go"
-              className="srch3-go touch-manipulation"
-              aria-label={t("srch3Search")}
-              onClick={() => openAt("where")}
-            >
+            <button type="button" data-ke="srch3-go" className="srch3-go touch-manipulation" aria-label={t("srch3Search")} onClick={() => openAt("where")}>
               <Search className="size-5" strokeWidth={2.6} aria-hidden="true" />
             </button>
           </div>
@@ -329,38 +303,23 @@ export function MobileSearchHome({
               openSheet();
             }}
           >
-            <span
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1A3790] text-white"
-              aria-hidden="true"
-            >
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1A3790] text-white" aria-hidden="true">
               <Search className="size-5" strokeWidth={2.4} />
             </span>
             {/* Phone and tablet home (approved mock-up, 3 Dec 2026): one centred line,
                 magnifier and "Start your search". Shown by styles.css; hidden elsewhere. */}
-            <span
-              data-ke="msv2-pill-start"
-              className="hidden min-w-0 flex-1 items-center justify-center gap-2.5"
-            >
+            <span data-ke="msv2-pill-start" className="hidden min-w-0 flex-1 items-center justify-center gap-2.5">
               <Search className="size-[18px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
               <span className="min-w-0 truncate">{filled || t("homeStartSearch")}</span>
             </span>
             <span data-ke="msv2-pill-text" className="min-w-0 flex-1">
               <span className="sr-only">{t("msv2FindNear")}</span>
               {filled ? (
-                <span className="block truncate text-[15px] font-bold leading-tight text-fg">
-                  {filled}
-                </span>
+                <span className="block truncate text-[15px] font-bold leading-tight text-fg">{filled}</span>
               ) : (
                 <>
-                  <span className="block truncate text-[15px] font-bold leading-tight text-fg">
-                    {t("msv2PillTitle")}
-                  </span>
-                  <span
-                    data-ke="msv2-pill-hint"
-                    className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted"
-                  >
-                    {t("msv2PillHint")}
-                  </span>
+                  <span className="block truncate text-[15px] font-bold leading-tight text-fg">{t("msv2PillTitle")}</span>
+                  <span data-ke="msv2-pill-hint" className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted">{t("msv2PillHint")}</span>
                 </>
               )}
             </span>
@@ -419,12 +378,8 @@ export function MobileSearchHome({
                 <span className="ke-search-follow-icon" aria-hidden="true">
                   <Search className="size-[18px]" strokeWidth={2.4} />
                 </span>
-                <span className="ke-search-follow-wide min-w-0 truncate">
-                  {filled || t("msv2PillTitle")}
-                </span>
-                <span className="ke-search-follow-phone min-w-0 truncate">
-                  {filled || t("homeStartSearch")}
-                </span>
+                <span className="ke-search-follow-wide min-w-0 truncate">{filled || t("msv2PillTitle")}</span>
+                <span className="ke-search-follow-phone min-w-0 truncate">{filled || t("homeStartSearch")}</span>
               </button>
             </div>,
             document.body,
@@ -489,10 +444,7 @@ export function MobileSearchResults({
   const headline = resultsHeadline(whereAnswer(draft), locale, nearYou);
   const sub = resultsSubline(draft, locale);
   return (
-    <div
-      data-ke="msv2-results"
-      className="sticky top-[var(--ke-header-h,3.5rem)] z-30 bg-bg/95 pb-2 backdrop-blur-md"
-    >
+    <div data-ke="msv2-results" className="sticky top-[var(--ke-header-h,3.5rem)] z-30 bg-bg/95 pb-2 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[45rem] items-center gap-2">
         <button
           type="button"
@@ -519,16 +471,10 @@ export function MobileSearchResults({
             setOpen(true);
           }}
         >
-          {exploreLook ? (
-            <Search
-              className="ke-search-pill-icon size-[18px] shrink-0"
-              strokeWidth={2.4}
-              aria-hidden
-            />
-          ) : null}
+          {exploreLook ? <Search className="ke-search-pill-icon size-[18px] shrink-0" strokeWidth={2.4} aria-hidden /> : null}
           <span className={exploreLook ? "block min-w-0 flex-1" : "contents"}>
-            <span className="block truncate text-base font-semibold text-fg">{headline}</span>
-            {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
+          <span className="block truncate text-base font-semibold text-fg">{headline}</span>
+          {sub ? <span className="block truncate text-base text-muted">{sub}</span> : null}
           </span>
         </button>
         {exploreLook ? (
@@ -543,9 +489,7 @@ export function MobileSearchResults({
           >
             <SlidersHorizontal className="size-5" aria-hidden />
             {filterCount ? (
-              <span className="ke-search-filters-count" aria-hidden="true">
-                {filterCount}
-              </span>
+              <span className="ke-search-filters-count" aria-hidden="true">{filterCount}</span>
             ) : null}
           </button>
         ) : null}
@@ -553,59 +497,49 @@ export function MobileSearchResults({
       {/* From 768px the wide filter row below owns the chips, Filters and Map, and the
           page heading owns the count, so this row and count show only on a phone. */}
       {exploreLook ? null : (
-        <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
-          <div
-            data-ke="msv2-result-chips"
-            className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
-            role="group"
-            aria-label={t("searchRowFilters")}
-          >
-            {chips.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={chip.on}
-                className={cn(
-                  "inline-flex h-11 shrink-0 items-center rounded-full px-3 text-base font-semibold",
-                  chip.on ? "bg-primary text-primary-fg" : "bg-surface text-fg ring-1 ring-border",
-                )}
-                onClick={chip.onToggle}
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-          {showMobileActions ? (
+      <div className="mt-2 flex items-center gap-2 md:hidden" data-ke="msv2-view-controls">
+        <div data-ke="msv2-result-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label={t("searchRowFilters")}>
+          {chips.map((chip) => (
             <button
+              key={chip.id}
               type="button"
-              data-ke="msv2-filters"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
-              aria-expanded={filtersOpen}
-              aria-controls="search-filters"
-              onClick={onFilters}
-            >
-              <SlidersHorizontal className="size-4" aria-hidden />
-              {t("filters")}
-              {filterCount ? ` · ${filterCount}` : ""}
-            </button>
-          ) : null}
-          {showMobileActions && onMap ? (
-            <button
-              type="button"
-              data-ke="msv2-map-toggle"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
-              aria-pressed={mapOn}
-              onClick={onMap}
-            >
-              {mapOn ? (
-                <List className="size-4" aria-hidden />
-              ) : (
-                <Map className="size-4" aria-hidden />
+              aria-pressed={chip.on}
+              className={cn(
+                "inline-flex h-11 shrink-0 items-center rounded-full px-3 text-base font-semibold",
+                chip.on ? "bg-primary text-primary-fg" : "bg-surface text-fg ring-1 ring-border",
               )}
-              {mapOn ? t("list") : t("map")}
+              onClick={chip.onToggle}
+            >
+              {chip.label}
             </button>
-          ) : null}
+          ))}
         </div>
+        {showMobileActions ? (
+          <button
+            type="button"
+            data-ke="msv2-filters"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={onFilters}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            {t("filters")}{filterCount ? ` · ${filterCount}` : ""}
+          </button>
+        ) : null}
+        {showMobileActions && onMap ? (
+          <button
+            type="button"
+            data-ke="msv2-map-toggle"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-fg ring-1 ring-border md:hidden"
+            aria-pressed={mapOn}
+            onClick={onMap}
+          >
+            {mapOn ? <List className="size-4" aria-hidden /> : <Map className="size-4" aria-hidden />}
+            {mapOn ? t("list") : t("map")}
+          </button>
+        ) : null}
+      </div>
       )}
       {countLabel ? (
         <p className="px-1 pt-1 text-base text-muted md:hidden" data-ke="msv2-count">
@@ -650,11 +584,7 @@ function SearchSheet({
   origin?: { lat: number; lng: number; label?: string | null };
   onChange: (next: MobileSearchDraft) => void;
   onClose: () => void;
-  onCommit: (
-    params: MobileSearchParams,
-    draft: MobileSearchDraft,
-    place?: SearchSheetPlace,
-  ) => void;
+  onCommit: (params: MobileSearchParams, draft: MobileSearchDraft, place?: SearchSheetPlace) => void;
 }) {
   const { t, locale } = useCopy();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -749,8 +679,7 @@ function SearchSheet({
     if (submitting) return;
     setSubmitting(true);
     const query = selection.where.trim();
-    const hit =
-      selected?.label === query ? selected : query ? await resolveLocationQuery(query) : null;
+    const hit = selected?.label === query ? selected : query ? await resolveLocationQuery(query) : null;
     if (!dialogRef.current?.open) {
       setSubmitting(false);
       return;
@@ -761,13 +690,10 @@ function SearchSheet({
       onChange(setStep(selection, "where"));
       return;
     }
-    const resolved: SearchSheetPlace | undefined = hit
-      ? {
-          ...hit,
-          label: postalSearchLabel(query) || hit.label,
-          source: selected?.label === query ? selected.source : "manual",
-        }
-      : undefined;
+    const resolved: SearchSheetPlace | undefined = hit ? {
+      ...hit, label: postalSearchLabel(query) || hit.label,
+      source: selected?.label === query ? selected.source : "manual",
+    } : undefined;
     const next = resolved ? { ...selection, where: resolved.label } : selection;
     const saved = rememberMobileSearch(recent, next);
     writeMobileSearches(saved);
@@ -864,39 +790,19 @@ function SearchSheet({
             </div>
             {askLocation ? (
               <div className="mt-3">
-                <LocationConsentCard
-                  onAllow={() => void chooseNearMe()}
-                  onLater={() => setAskLocation(false)}
-                />
+                <LocationConsentCard onAllow={() => void chooseNearMe()} onLater={() => setAskLocation(false)} />
               </div>
             ) : null}
-            {locationError ? (
-              <p id={`${whereId}-error`} role="alert" className="mt-2 text-sm text-danger">
-                {t("searchWhereNotFound")}
-              </p>
-            ) : null}
+            {locationError ? <p id={`${whereId}-error`} role="alert" className="mt-2 text-sm text-danger">{t("searchWhereNotFound")}</p> : null}
             {recent.length ? (
               <div className="mt-3 space-y-1" data-ke="msv2-recents">
                 {recent.map((item) => (
-                  <ListButton
-                    key={`${item.where}-${item.at}`}
-                    label={item.where}
-                    hint={locale === "fr" ? "Récent" : "Recent"}
+                  <ListButton key={`${item.where}-${item.at}`} label={item.where} hint={locale === "fr" ? "Récent" : "Recent"}
                     onClick={() => {
                       setPlace(undefined);
                       setLocationError(false);
                       const { where, from, dateFlex, schedule, counts } = savedToDraft(item);
-                      onChange({
-                        ...draft,
-                        where,
-                        from,
-                        to: "",
-                        dateFlex,
-                        schedule,
-                        counts,
-                        start: "",
-                        nearMe: false,
-                      });
+                      onChange({ ...draft, where, from, to: "", dateFlex, schedule, counts, start: "", nearMe: false });
                     }}
                   />
                 ))}
@@ -905,9 +811,7 @@ function SearchSheet({
             <div className="mt-4 grid gap-3" data-ke="msv2-where-extra">
               <RadiusField value={draft.km} onChange={(km) => onChange({ ...draft, km })} />
               <div className="grid gap-1" data-ke="msv2-name-field">
-                <label id={`${nameId}-label`} htmlFor={nameId} className="text-sm font-semibold">
-                  {t("searchDaycare")}
-                </label>
+                <label id={`${nameId}-label`} htmlFor={nameId} className="text-sm font-semibold">{t("searchDaycare")}</label>
                 <DaycareNameField
                   id={nameId}
                   labelId={`${nameId}-label`}
@@ -929,72 +833,51 @@ function SearchSheet({
             onOpen={() => onChange(setStep(draft, "when"))}
           >
             <div data-ke="msv2-when-body">
-              <div className="mb-3 flex gap-2" role="tablist" aria-label={t("msv2When")}>
-                <Tab
-                  on={draft.dateFlex === "" || draft.dateFlex === "exact"}
-                  label={t("msv2StartTab")}
-                  onClick={() => onChange({ ...draft, dateFlex: "exact" })}
-                />
-                <Tab
-                  on={
-                    draft.dateFlex === "two-weeks" ||
-                    draft.dateFlex === "month" ||
-                    draft.dateFlex === "school-year"
-                  }
-                  label={t("msv2Flexible")}
-                  onClick={() => onChange(applyDateFlex(draft, "two-weeks"))}
-                />
-              </div>
-              <div className="mb-3 flex flex-wrap gap-2" data-ke="msv2-starts">
-                {SEARCH_STARTS.map((start) => (
-                  <Chip
-                    key={start}
-                    on={draft.start === start}
-                    label={t(START_COPY[start])}
-                    onClick={() =>
-                      onChange({
-                        ...draft,
-                        start: draft.start === start ? "" : start,
-                        from: "",
-                        to: "",
-                        dateFlex: "",
-                      })
-                    }
-                  />
-                ))}
-              </div>
-              <MonthCalendar
-                selected={draft.from}
-                locale={locale}
-                onPick={(iso) => onChange(pickStartDate(draft, iso))}
+            <div className="mb-3 flex gap-2" role="tablist" aria-label={t("msv2When")}>
+              <Tab
+                on={draft.dateFlex === "" || draft.dateFlex === "exact"}
+                label={t("msv2StartTab")}
+                onClick={() => onChange({ ...draft, dateFlex: "exact" })}
               />
-              <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-flex">
-                {DATE_FLEX.map((id) => (
-                  <Chip
-                    key={id}
-                    dataFlex={id}
-                    on={draft.dateFlex === id}
-                    label={t(FLEX_KEY[id])}
-                    onClick={() =>
-                      onChange(
-                        applyDateFlex({ ...draft, from: draft.from || isoDay(new Date()) }, id),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-schedule">
-                {SCHEDULES.map((id) => (
-                  <Chip
-                    key={id}
-                    on={draft.schedule === id}
-                    label={t(SCHEDULE_KEY[id])}
-                    onClick={() =>
-                      onChange({ ...draft, schedule: draft.schedule === id ? "" : id })
-                    }
-                  />
-                ))}
-              </div>
+              <Tab
+                on={draft.dateFlex === "two-weeks" || draft.dateFlex === "month" || draft.dateFlex === "school-year"}
+                label={t("msv2Flexible")}
+                onClick={() => onChange(applyDateFlex(draft, "two-weeks"))}
+              />
+            </div>
+            <div className="mb-3 flex flex-wrap gap-2" data-ke="msv2-starts">
+              {SEARCH_STARTS.map((start) => (
+                <Chip key={start} on={draft.start === start} label={t(START_COPY[start])}
+                  onClick={() => onChange({ ...draft, start: draft.start === start ? "" : start, from: "", to: "", dateFlex: "" })}
+                />
+              ))}
+            </div>
+            <MonthCalendar
+              selected={draft.from}
+              locale={locale}
+              onPick={(iso) => onChange(pickStartDate(draft, iso))}
+            />
+            <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-flex">
+              {DATE_FLEX.map((id) => (
+                <Chip
+                  key={id}
+                  dataFlex={id}
+                  on={draft.dateFlex === id}
+                  label={t(FLEX_KEY[id])}
+                  onClick={() => onChange(applyDateFlex({ ...draft, from: draft.from || isoDay(new Date()) }, id))}
+                />
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2" data-ke="msv2-schedule">
+              {SCHEDULES.map((id) => (
+                <Chip
+                  key={id}
+                  on={draft.schedule === id}
+                  label={t(SCHEDULE_KEY[id])}
+                  onClick={() => onChange({ ...draft, schedule: draft.schedule === id ? "" : id })}
+                />
+              ))}
+            </div>
             </div>
           </StepCard>
 
@@ -1022,10 +905,7 @@ function SearchSheet({
                       >
                         −
                       </button>
-                      <span
-                        className="w-6 text-center text-base font-semibold"
-                        data-ke={`msv2-count-${band}`}
-                      >
+                      <span className="w-6 text-center text-base font-semibold" data-ke={`msv2-count-${band}`}>
                         {count}
                       </span>
                       <button
@@ -1082,13 +962,7 @@ function SearchSheet({
               } else if (draft.step === "when") {
                 onChange({ ...draft, from: "", to: "", start: "", dateFlex: "", schedule: "" });
               } else {
-                onChange({
-                  ...draft,
-                  where: "",
-                  name: "",
-                  nearMe: false,
-                  km: emptyMobileSearch().km,
-                });
+                onChange({ ...draft, where: "", name: "", nearMe: false, km: emptyMobileSearch().km });
                 setPlace(undefined);
                 setLocationError(false);
               }
@@ -1157,39 +1031,17 @@ function StepCard({
     );
   }
   return (
-    <section
-      data-ke="msv2-open"
-      className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card dark:bg-[#1c2538]"
-      aria-labelledby={titleId}
-    >
-      <h2 id={titleId} className="mb-3 text-xl font-semibold">
-        {title}
-      </h2>
+    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card dark:bg-[#1c2538]" aria-labelledby={titleId}>
+      <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>
   );
 }
 
-function ListButton({
-  label,
-  hint,
-  onClick,
-}: {
-  label: string;
-  hint?: string;
-  onClick: () => void;
-}) {
+function ListButton({ label, hint, onClick }: { label: string; hint?: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      data-ke="msv2-recent-row"
-      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start touch-manipulation"
-      onClick={onClick}
-    >
-      <span
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433] dark:text-[#E6EBF5]"
-        aria-hidden="true"
-      >
+    <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start touch-manipulation" onClick={onClick}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433] dark:text-[#E6EBF5]" aria-hidden="true">
         <MapPin className="size-5" strokeWidth={2} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -1217,17 +1069,7 @@ function Tab({ on, label, onClick }: { on: boolean; label: string; onClick: () =
   );
 }
 
-function Chip({
-  on,
-  label,
-  onClick,
-  dataFlex,
-}: {
-  on: boolean;
-  label: string;
-  onClick: () => void;
-  dataFlex?: string;
-}) {
+function Chip({ on, label, onClick, dataFlex }: { on: boolean; label: string; onClick: () => void; dataFlex?: string }) {
   return (
     <button
       type="button"

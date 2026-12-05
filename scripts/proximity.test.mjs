@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defaultDistanceUnit, displayDistance, kmToMi, miToKm } from "../src/lib/units.ts";
+import {
+  defaultDistanceUnit,
+  displayDistance,
+  kmToMi,
+  miToKm,
+} from "../src/lib/units.ts";
 import { isBackgroundLocationRequested } from "../src/lib/location-consent.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

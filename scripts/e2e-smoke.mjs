@@ -17,11 +17,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { runDeskShellPass } from "./desk-shell-viewports.mjs";
 import { runIpadViewportPass } from "./ipad-viewports.mjs";
-import {
-  runPhoneViewportPass,
-  runMobileLayoutRegression,
-  runPhoneIssuePass,
-} from "./phone-viewports.mjs";
+import { runPhoneViewportPass, runMobileLayoutRegression, runPhoneIssuePass } from "./phone-viewports.mjs";
 import { runFoldResizePass } from "./fold-resize.mjs";
 import { STORE_GROUP_NAMES, runStoreViewportPass } from "./store-viewports.mjs";
 import { runDesktopVisualPass } from "./desktop-visual.mjs";
@@ -62,9 +58,7 @@ let quarantineChecks = [];
 try {
   quarantineChecks = loadQuarantine(join(root, "e2e/quarantine.json"));
 } catch (err) {
-  console.error(
-    JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }, null, 2),
-  );
+  console.error(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }, null, 2));
   process.exit(1);
 }
 if (args.error) {
@@ -102,19 +96,17 @@ const WEBSITE_LAYOUT_QUERY = "(min-width: 1024px) and (hover: hover) and (pointe
  * hydration, so decide from the window, never from whether the pill is on screen yet.
  */
 async function onWebsiteHeader(page) {
-  return page.evaluate((query) => {
-    const runtime = document.documentElement.dataset.runtime || "";
-    return matchMedia(query).matches && runtime !== "ios" && runtime !== "android";
-  }, WEBSITE_LAYOUT_QUERY);
+  return page
+    .evaluate((query) => {
+      const runtime = document.documentElement.dataset.runtime || "";
+      return matchMedia(query).matches && runtime !== "ios" && runtime !== "android";
+    }, WEBSITE_LAYOUT_QUERY);
 }
 
 /** Waits for the menu pill on the website. Returns false on phones and tablets. */
 async function websitePill(page) {
   if (!(await onWebsiteHeader(page))) return false;
-  await page
-    .locator(`${ACCOUNT_PILL_SELECTOR}:visible`)
-    .first()
-    .waitFor({ state: "visible", timeout: timeoutMs });
+  await page.locator(`${ACCOUNT_PILL_SELECTOR}:visible`).first().waitFor({ state: "visible", timeout: timeoutMs });
   return true;
 }
 const results = [];
@@ -123,74 +115,45 @@ let previewChild = null;
 async function dismissCookieBar(page) {
   const bar = page.locator('[data-ke="cookie-consent"]');
   if ((await bar.count()) === 0) return;
-  await page
-    .locator('[data-ke="cookie-essential"]')
-    .click({ timeout: 5000 })
-    .catch(() => {});
-  const hidden = await bar
-    .waitFor({ state: "hidden", timeout: 3000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!hidden)
-    await page.evaluate(() => document.querySelector('[data-ke="cookie-consent"]')?.remove());
+  await page.locator('[data-ke="cookie-essential"]').click({ timeout: 5000 }).catch(() => {});
+  const hidden = await bar.waitFor({ state: "hidden", timeout: 3000 }).then(() => true).catch(() => false);
+  if (!hidden) await page.evaluate(() => document.querySelector('[data-ke="cookie-consent"]')?.remove());
 }
 
 async function compactSurfaceSpacingSmoke(browser, base) {
-  const widths = [
-    [320, 568],
-    [390, 844],
-    [768, 1024],
-    [1024, 768],
-    [1366, 1024],
-  ];
+  const widths = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1366, 1024]];
   const problems = [];
   for (const [width, height] of widths) {
-    const page = await browser.newPage({
-      viewport: { width, height },
-      locale: "en-CA",
-      hasTouch: true,
-      reducedMotion: "reduce",
-    });
+    const page = await browser.newPage({ viewport: { width, height }, locale: "en-CA", hasTouch: true, reducedMotion: "reduce" });
     try {
       for (const path of ["/login", "/fr/login", "/menu", "/signup"]) {
         const label = `${path} ${width}x${height}`;
         try {
           const url = new URL(path, base);
           url.searchParams.set("app", "1");
-          const response = await page.goto(url.href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
+          const response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
           if (response?.status() !== 200) throw new Error(`HTTP ${response?.status()}`);
           await dismissCookieBar(page);
-          const selector =
-            path === "/menu"
-              ? '[data-ke="app-menu"], [data-ke="phone-menu-groups"]'
-              : path === "/signup"
-                ? 'main:has([data-ke="parent-signup"]) > div'
-                : '[data-ke="login-split"] > div:last-child > div';
+          const selector = path === "/menu"
+            ? '[data-ke="app-menu"], [data-ke="phone-menu-groups"]'
+            : path === "/signup"
+              ? 'main:has([data-ke="parent-signup"]) > div'
+              : '[data-ke="login-split"] > div:last-child > div';
           const surface = page.locator(selector).filter({ visible: true }).first();
           await surface.waitFor({ timeout: timeoutMs });
           await page.evaluate(async () => {
             document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
             await document.fonts.ready;
-            const frame = () =>
-              new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             await frame();
             window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
             await frame();
           });
           const layout = await surface.evaluate((node, route) => {
-            const visible = (el) =>
-              el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
-            const items = [
-              ...node.querySelectorAll("a, button, input, select, summary, p, li"),
-            ].filter(
-              (el) =>
-                visible(el) &&
-                el.getBoundingClientRect().height > 1 &&
-                !el.closest("[hidden], .sr-only"),
-            );
+            const visible = (el) => el && el.getClientRects().length > 0 &&
+              getComputedStyle(el).visibility === "visible";
+            const items = [...node.querySelectorAll("a, button, input, select, summary, p, li")]
+              .filter((el) => visible(el) && el.getBoundingClientRect().height > 1 && !el.closest("[hidden], .sr-only"));
             if (!items.length) throw new Error("No visible content in the surface");
             const lastBottom = Math.max(...items.map((el) => el.getBoundingClientRect().bottom));
             const shell = node.closest('[data-ke="shell-frame"]');
@@ -203,11 +166,7 @@ async function compactSurfaceSpacingSmoke(browser, base) {
               // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
               // The tab bar is a short bar along the bottom on phones and tablets. On the
               // website it sits in the top header and never ends the surface.
-              if (
-                visible(tabs) &&
-                tabs.getBoundingClientRect().height < innerHeight * 0.5 &&
-                tabs.getBoundingClientRect().top > innerHeight * 0.5
-              ) {
+              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5) {
                 end = tabs.getBoundingClientRect().top;
               } else if (document.scrollingElement.scrollHeight <= innerHeight) {
                 end = innerHeight;
@@ -215,18 +174,8 @@ async function compactSurfaceSpacingSmoke(browser, base) {
                 end = shell.getBoundingClientRect().bottom;
               }
             }
-            const safe =
-              parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
-            return {
-              gap: end - lastBottom,
-              max:
-                24 +
-                (visible(tabs) &&
-                tabs.getBoundingClientRect().height < innerHeight * 0.5 &&
-                tabs.getBoundingClientRect().top > innerHeight * 0.5
-                  ? 0
-                  : safe),
-            };
+            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
+            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5 ? 0 : safe) };
           }, path);
           if (layout.gap < -1 || layout.gap > layout.max + 1) {
             throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
@@ -247,10 +196,7 @@ async function daycareLicensingSmoke(browser, base) {
   const prefix = "kidease.daycare-licensing.v1.";
   const regionKey = prefix + "last-region";
   const open = async (path) => {
-    const response = await page.goto(new URL(path, base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     if (response?.status() !== 200) throw new Error("Expected a public licensing guide");
     await dismissCookieBar(page);
   };
@@ -263,53 +209,36 @@ async function daycareLicensingSmoke(browser, base) {
     const checklist = page.getByRole("region", { name: "Your licensing checklist" });
     await checklist.waitFor({ timeout: timeoutMs });
     await page.waitForFunction((key) => localStorage.getItem(key) === "AB", regionKey);
-    if ((await checklist.getByRole("checkbox").count()) !== 6)
-      throw new Error("Expected six checklist steps");
+    if (await checklist.getByRole("checkbox").count() !== 6) throw new Error("Expected six checklist steps");
     const first = checklist.getByRole("checkbox").first();
     await first.focus();
     await page.keyboard.press("Space");
     await page.waitForFunction((key) => localStorage.getItem(key) === '["pathway"]', prefix + "AB");
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
-    await page.waitForFunction(
-      () => document.querySelector('input[aria-describedby="licensing-detail-pathway"]')?.checked,
-    );
+    await page.waitForFunction(() => document.querySelector('input[aria-describedby="licensing-detail-pathway"]')?.checked);
     await assertFits(checklist);
-    await checklist.screenshot({
-      path: join(dirname(outDir), "licensing-checklist-390.png"),
-      timeout: timeoutMs,
-    });
+    await checklist.screenshot({ path: join(dirname(outDir), "licensing-checklist-390.png"), timeout: timeoutMs });
 
     await open("/start-a-daycare?pt=PE#start-daycare-pt");
     await page.waitForFunction((key) => localStorage.getItem(key) === "PE", regionKey);
     if (await first.isChecked()) throw new Error("Progress crossed jurisdiction boundaries");
     await open("/start-a-daycare");
-    await page
-      .getByRole("link", { name: "Continue: Prince Edward Island" })
-      .waitFor({ timeout: timeoutMs });
+    await page.getByRole("link", { name: "Continue: Prince Edward Island" }).waitFor({ timeout: timeoutMs });
 
     await open("/start-a-daycare?pt=MB#start-daycare-pt");
-    const mbCentre = checklist.getByRole("link", {
-      name: "Centre or nursery school information session",
-    });
-    const mbHome = checklist.getByRole("link", {
-      name: "Home-based child care information session",
-    });
+    const mbCentre = checklist.getByRole("link", { name: "Centre or nursery school information session" });
+    const mbHome = checklist.getByRole("link", { name: "Home-based child care information session" });
     await mbCentre.waitFor({ timeout: timeoutMs });
     await mbHome.waitFor({ timeout: timeoutMs });
-    if (
-      !(await mbCentre.getAttribute("href"))?.includes("/centrebased_childcare/") ||
-      !(await mbHome.getAttribute("href"))?.includes("/homebased_childcare/")
-    ) {
+    if (!(await mbCentre.getAttribute("href"))?.includes("/centrebased_childcare/") ||
+        !(await mbHome.getAttribute("href"))?.includes("/homebased_childcare/")) {
       throw new Error("Manitoba's English centre and home links must point to their own sessions");
     }
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await open("/fr/start-a-daycare?pt=MB#start-daycare-pt");
     const mbFr = page.getByRole("region", { name: "Votre liste de vérification pour le permis" });
-    for (const [name, path] of [
-      ["Séance d’information : centre ou prématernelle", "/centrebased_childcare/"],
-      ["Séance d’information : garderie familiale", "/homebased_childcare/"],
-    ]) {
+    for (const [name, path] of [["Séance d’information : centre ou prématernelle", "/centrebased_childcare/"], ["Séance d’information : garderie familiale", "/homebased_childcare/"]]) {
       const session = mbFr.getByRole("link", { name });
       await session.waitFor({ timeout: timeoutMs });
       const href = await session.getAttribute("href");
@@ -321,21 +250,12 @@ async function daycareLicensingSmoke(browser, base) {
     await open("/fr/start-a-daycare?pt=AB#start-daycare-pt");
     const french = page.getByRole("region", { name: "Votre liste de vérification pour le permis" });
     await french.waitFor({ timeout: timeoutMs });
-    await page.waitForFunction(
-      () => document.querySelector('input[aria-describedby="licensing-detail-pathway"]')?.checked,
-    );
+    await page.waitForFunction(() => document.querySelector('input[aria-describedby="licensing-detail-pathway"]')?.checked);
     await assertFits(french);
-    await french.screenshot({
-      path: join(dirname(outDir), "licensing-checklist-1280-fr.png"),
-      timeout: timeoutMs,
-    });
-    record("daycare-licensing-guest", true, {
-      note: "390 EN and 1280 FR, keyboard, reload, remembered jurisdiction, isolated progress and distinct Manitoba links",
-    });
+    await french.screenshot({ path: join(dirname(outDir), "licensing-checklist-1280-fr.png"), timeout: timeoutMs });
+    record("daycare-licensing-guest", true, { note: "390 EN and 1280 FR, keyboard, reload, remembered jurisdiction, isolated progress and distinct Manitoba links" });
   } catch (err) {
-    record("daycare-licensing-guest", false, {
-      note: err instanceof Error ? err.message : String(err),
-    });
+    record("daycare-licensing-guest", false, { note: err instanceof Error ? err.message : String(err) });
   } finally {
     await page.close();
   }
@@ -349,24 +269,13 @@ async function settleMockCheckout(page) {
   });
 }
 
-async function setFixture(
-  context,
-  base,
-  { role, plan, own, activity, attention, engagement } = {},
-) {
+async function setFixture(context, base, { role, plan, own, activity, attention, engagement } = {}) {
   await context.clearCookies();
   // Up to 2 retries on CI and locally for ECONNRESET and the same connection errors.
   const res = await withNetRetry(
     () =>
       context.request.post(new URL("/api/e2e-seed", base).href, {
-        data: {
-          role,
-          paid: plan === "paid",
-          ownSlug: own || "",
-          activity: Boolean(activity),
-          attention: Boolean(attention),
-          engagement: Boolean(engagement),
-        },
+        data: { role, paid: plan === "paid", ownSlug: own || "", activity: Boolean(activity), attention: Boolean(attention), engagement: Boolean(engagement) },
         headers: { origin: base, "content-type": "application/json" },
       }),
     { retries: 2, label: `seed ${role || "parent"}` },
@@ -415,9 +324,7 @@ async function gotoSettled(page, url) {
  * token into the loopback preview cookie the server accepts for this fixture.
  */
 async function pinWebkitE2eSession(context, base, response) {
-  const headers = response
-    .headersArray()
-    .filter((header) => header.name.toLowerCase() === "set-cookie");
+  const headers = response.headersArray().filter((header) => header.name.toLowerCase() === "set-cookie");
   const cookies = [];
   for (const header of headers) {
     const pair = header.value.split(";")[0] ?? "";
@@ -458,9 +365,7 @@ async function pageIsDesk(page) {
 /** Desk Menu is a tab (or /menu itself). Marketing pages still open the drawer. */
 async function openAppMenu(page) {
   if (bareSmokePath(page.url()) === "/menu") {
-    await page
-      .locator('main[data-ke="app-menu"]')
-      .waitFor({ state: "visible", timeout: timeoutMs });
+    await page.locator('main[data-ke="app-menu"]').waitFor({ state: "visible", timeout: timeoutMs });
     return;
   }
   if (await onWebsiteHeader(page)) {
@@ -468,9 +373,7 @@ async function openAppMenu(page) {
     await followPillToMenu(page);
     return;
   }
-  const tab = page
-    .locator("[data-ke='app-tab-bar'] a[href$='/menu'], [data-ke='app-tab-bar'] a[href*='/menu?']")
-    .first();
+  const tab = page.locator("[data-ke='app-tab-bar'] a[href$='/menu'], [data-ke='app-tab-bar'] a[href*='/menu?']").first();
   if (await tab.isVisible().catch(() => false)) {
     await Promise.all([
       page.waitForURL((url) => bareSmokePath(url.href) === "/menu", { timeout: timeoutMs }),
@@ -478,10 +381,7 @@ async function openAppMenu(page) {
     ]);
   } else {
     const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
-    await page.goto(new URL(`${prefix}/menu`, page.url()).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL(`${prefix}/menu`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   }
   await page.locator('main[data-ke="app-menu"]').waitFor({ state: "visible", timeout: timeoutMs });
 }
@@ -495,10 +395,7 @@ async function openWebsiteMenu(page) {
   const trigger = page.locator(HEADER_MENU_SELECTOR).first();
   if (!(await onWebsiteHeader(page)) && !(await trigger.isVisible().catch(() => false))) {
     const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
-    await page.goto(new URL(`${prefix}/about`, page.url()).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL(`${prefix}/about`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   }
   return openHeaderMenu(page);
 }
@@ -516,17 +413,11 @@ async function openHeaderMenu(page) {
   await menu.waitFor({ state: "visible", timeout: timeoutMs });
   const list = page.locator(root);
   // Both controls are links to /menu. A click before hydration follows the link instead.
-  await page.waitForFunction(
-    (sel) => {
-      const element = [...document.querySelectorAll(sel)].find(
-        (node) => node.getClientRects().length > 0,
-      );
-      const key = element && Object.keys(element).find((name) => name.startsWith("__reactProps$"));
-      return Boolean(key && typeof element[key]?.onClick === "function");
-    },
-    selector,
-    { timeout: timeoutMs },
-  );
+  await page.waitForFunction((sel) => {
+    const element = [...document.querySelectorAll(sel)].find((node) => node.getClientRects().length > 0);
+    const key = element && Object.keys(element).find((name) => name.startsWith("__reactProps$"));
+    return Boolean(key && typeof element[key]?.onClick === "function");
+  }, selector, { timeout: timeoutMs });
   let lastError = null;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     if (await list.isVisible().catch(() => false)) return root;
@@ -538,13 +429,7 @@ async function openHeaderMenu(page) {
       await page.waitForTimeout(250);
       continue;
     }
-    if (
-      await list
-        .waitFor({ state: "visible", timeout: 1500 })
-        .then(() => true)
-        .catch(() => false)
-    )
-      return root;
+    if (await list.waitFor({ state: "visible", timeout: 1500 }).then(() => true).catch(() => false)) return root;
   }
   if (lastError) throw lastError;
   await list.waitFor({ timeout: timeoutMs });
@@ -552,31 +437,21 @@ async function openHeaderMenu(page) {
 }
 
 async function checkWebsiteHeader(page, role) {
-  const actual = await page
-    .locator(
-      'header.ke-site-header :is(a, button, input, select, summary, [tabindex]):visible, [data-ke="app-tab"]:visible',
-    )
-    .evaluateAll((items) =>
-      items.map((item) => item.dataset.nav ?? item.dataset.ke ?? item.tagName),
-    );
+  const actual = await page.locator(
+    'header.ke-site-header :is(a, button, input, select, summary, [tabindex]):visible, [data-ke="app-tab"]:visible',
+  ).evaluateAll((items) => items.map((item) => item.dataset.nav ?? item.dataset.ke ?? item.tagName));
   const daycare = role === "daycare";
   const expected = [
     "header-logo",
     role === "guest" ? "list-your-daycare" : "notification-bell",
     "desk-menu-button",
-    ...(daycare
-      ? ["SUMMARY", "desk-work-search", "today", "calendar", "listings", "messages"]
-      : []),
+    ...(daycare ? ["SUMMARY", "desk-work-search", "today", "calendar", "listings", "messages"] : []),
   ];
-  record(`website-header-${role}`, actual.join(",") === expected.join(","), {
-    note: `${new URL(page.url()).pathname}: ${actual.join(",")}`,
-  });
+  record(`website-header-${role}`, actual.join(",") === expected.join(","), { note: `${new URL(page.url()).pathname}: ${actual.join(",")}` });
 }
 
 async function accountMenuRows(page) {
-  return page
-    .locator(`${ACCOUNT_MENU_ROOT} [data-nav]:visible`)
-    .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-nav")));
+  return page.locator(`${ACCOUNT_MENU_ROOT} [data-nav]:visible`).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-nav")));
 }
 
 /**
@@ -588,10 +463,7 @@ async function followPillToMenu(page) {
   const href = await pill.getAttribute("href", { timeout: timeoutMs });
   if (!href) throw new Error("The menu pill has no link to the full Menu");
   await page.keyboard.press("Escape");
-  await page.goto(new URL(href, page.url()).href, {
-    waitUntil: "domcontentloaded",
-    timeout: timeoutMs,
-  });
+  await page.goto(new URL(href, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   await page.locator('main[data-ke="app-menu"]').waitFor({ state: "visible", timeout: timeoutMs });
 }
 
@@ -633,12 +505,7 @@ async function roleNavText(page) {
   const count = await nav.count();
   const parts = [];
   for (let i = 0; i < count; i += 1) {
-    parts.push(
-      await nav
-        .nth(i)
-        .innerText()
-        .catch(() => ""),
-    );
+    parts.push(await nav.nth(i).innerText().catch(() => ""));
   }
   return parts.join("\n");
 }
@@ -649,9 +516,7 @@ function mentions(text, phrases) {
 }
 
 async function waitUntilEditClosed(page) {
-  await page.waitForFunction(() => !new URL(location.href).searchParams.has("edit"), {
-    timeout: timeoutMs,
-  });
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has("edit"), { timeout: timeoutMs });
 }
 
 async function appBarText(page, href) {
@@ -664,28 +529,13 @@ async function appBarText(page, href) {
 
 async function openAccountGroup(page, root) {
   const link = page.locator(`${root} [data-nav="upgrade"]`);
-  if (
-    await link
-      .first()
-      .isVisible()
-      .catch(() => false)
-  )
-    return;
+  if (await link.first().isVisible().catch(() => false)) return;
   const summary = page.locator(`${root} summary`).filter({ hasText: /^Account$/ });
-  if ((await summary.count()) > 0)
-    await summary
-      .first()
-      .click()
-      .catch(() => {});
+  if ((await summary.count()) > 0) await summary.first().click().catch(() => {});
 }
 
 async function upgradePlaces(page) {
-  const header = (
-    (await page
-      .locator('header [data-ke="role-nav"] [data-nav="upgrade"]')
-      .innerText({ timeout: 3000 })
-      .catch(() => "")) || ""
-  ).trim();
+  const header = ((await page.locator('header [data-ke="role-nav"] [data-nav="upgrade"]').innerText({ timeout: 3000 }).catch(() => "")) || "").trim();
   const panel = "";
   let drawer = "";
   const menu = page.locator(`${HEADER_MENU_SELECTOR}:visible`).first();
@@ -694,9 +544,7 @@ async function upgradePlaces(page) {
     const back = page.url();
     await openAppMenu(page);
     const row = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
-    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "")
-      .replace(/\s+/g, " ")
-      .trim();
+    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "").replace(/\s+/g, " ").trim();
     if (bareSmokePath(back) !== "/menu") {
       await page.goto(back, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     }
@@ -705,9 +553,7 @@ async function upgradePlaces(page) {
     await openAccountGroup(page, "#ke-nav-drawer");
     const row = page.locator('#ke-nav-drawer [data-nav="upgrade"]');
     await row.waitFor({ timeout: 8000 }).catch(() => {});
-    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "")
-      .replace(/\s+/g, " ")
-      .trim();
+    drawer = ((await row.innerText({ timeout: 3000 }).catch(() => "")) || "").replace(/\s+/g, " ").trim();
     await page.keyboard.press("Escape");
   }
   return { header, panel, drawer };
@@ -719,16 +565,8 @@ async function shot(page, name, width, content) {
   await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
   const ready =
     width < 1024 ? page.locator('[data-ke="app-tab-bar"]') : page.locator(VISIBLE_HEADER_MENU);
-  await ready
-    .first()
-    .waitFor({ timeout: timeoutMs })
-    .catch(() => {});
-  if (content)
-    await page
-      .locator(content)
-      .first()
-      .waitFor({ timeout: timeoutMs })
-      .catch(() => {});
+  await ready.first().waitFor({ timeout: timeoutMs }).catch(() => {});
+  if (content) await page.locator(content).first().waitFor({ timeout: timeoutMs }).catch(() => {});
   const dir = join(dirname(outDir), "shots");
   mkdirSync(dir, { recursive: true });
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: false }).catch(() => {});
@@ -739,42 +577,22 @@ async function captureCentreLeadWorkerView(page, base, locale) {
   mkdirSync(dir, { recursive: true });
   const path = locale === "fr" ? "/fr/provider/leads" : "/provider/leads";
   const title = locale === "fr" ? "Familles de votre centre" : "Families at your centre";
-  const offBody =
-    locale === "fr"
-      ? "Cette page est fermée. Vos messages, visites et listes d’attente fonctionnent encore."
-      : "This page is turned off. Your messages, tours, and waitlist still work.";
+  const offBody = locale === "fr"
+    ? "Cette page est fermée. Vos messages, visites et listes d’attente fonctionnent encore."
+    : "This page is turned off. Your messages, tours, and waitlist still work.";
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-    await page.goto(new URL(path, base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .getByRole("heading", { level: 1, name: title, exact: true })
-      .waitFor({ timeout: timeoutMs });
+    await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor({ timeout: timeoutMs });
     await page.getByText(offBody, { exact: true }).waitFor({ timeout: timeoutMs });
     // Static off-page content can precede hydration and the seeded session.
     await page.locator('[data-ke="app-tab-bar"]').waitFor({ timeout: timeoutMs });
-    await page
-      .locator('[data-ke="header-avatar"]')
-      .getByText("ED", { exact: true })
-      .waitFor({ timeout: timeoutMs });
-    await page
-      .locator('[data-ke="desk-switcher-slot"]')
-      .waitFor({ state: "detached", timeout: timeoutMs });
-    await page
-      .locator('header [data-ke="book-a-tour"]')
-      .waitFor({ state: "detached", timeout: timeoutMs });
-    if (width === 1280)
-      await page
-        .locator('[data-ke="app-tab-bar"] [data-nav="today"]')
-        .waitFor({ timeout: timeoutMs });
-    if (!(await pageIsQuiet(page)))
-      throw new Error("Tracker capture did not reach the default-off synthetic view");
-    await page.screenshot({
-      path: join(dir, `tracker-worker-${locale}-${width}.png`),
-      fullPage: false,
-    });
+    await page.locator('[data-ke="header-avatar"]').getByText("ED", { exact: true }).waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="desk-switcher-slot"]').waitFor({ state: "detached", timeout: timeoutMs });
+    await page.locator('header [data-ke="book-a-tour"]').waitFor({ state: "detached", timeout: timeoutMs });
+    if (width === 1280) await page.locator('[data-ke="app-tab-bar"] [data-nav="today"]').waitFor({ timeout: timeoutMs });
+    if (!(await pageIsQuiet(page))) throw new Error("Tracker capture did not reach the default-off synthetic view");
+    await page.screenshot({ path: join(dir, `tracker-worker-${locale}-${width}.png`), fullPage: false });
   }
   await page.setViewportSize({ width: 1280, height: 800 });
 }
@@ -784,15 +602,11 @@ async function searchSmokeSnapshot(page) {
     const visible = (node) => {
       const box = node.getBoundingClientRect();
       const style = getComputedStyle(node);
-      return (
-        box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden"
-      );
+      return box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden";
     };
     const coverage = [...document.querySelectorAll('[data-ke="search-coverage"]')].find(visible);
     const cards = [...document.querySelectorAll("[data-slug]")].filter(visible);
-    const anchors = [
-      ...document.querySelectorAll('a[href*="/daycare/"]:not([href*="/daycare/city"])'),
-    ];
+    const anchors = [...document.querySelectorAll('a[href*="/daycare/"]:not([href*="/daycare/city"])')];
     const first = anchors[0];
     const firstBox = first?.getBoundingClientRect();
     const countNode = document.querySelector('[data-ke="search-count"]');
@@ -800,25 +614,19 @@ async function searchSmokeSnapshot(page) {
     return {
       count: (countNode?.textContent || "").replace(/\s+/g, " ").trim(),
       coverage: coverage?.getAttribute("data-coverage") || (loading ? "pending" : "complete"),
-      warning: (coverage?.querySelector("span")?.textContent || "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 240),
+      warning: (coverage?.querySelector("span")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 240),
       cards: cards.length,
       seededLiveCard: cards.some((card) => card.getAttribute("data-slug") === "e2e-centre"),
       phase: loading ? "loading" : cards.length ? "results" : "empty",
       viewport: { width: innerWidth, height: innerHeight, scrollY },
       mobileVariantPresent: Boolean(document.querySelector('[data-ke="msv2-split"]')),
       links: { total: anchors.length, visible: anchors.filter(visible).length },
-      firstLink: first
-        ? {
-            path: (first.getAttribute("href") || "").split(/[?#]/)[0].slice(0, 160),
-            visible: visible(first),
-            width: firstBox.width,
-            height: firstBox.height,
-            mobile: Boolean(first.closest('[data-ke="msv2-split"]')),
-          }
-        : null,
+      firstLink: first ? {
+        path: (first.getAttribute("href") || "").split(/[?#]/)[0].slice(0, 160),
+        visible: visible(first),
+        width: firstBox.width, height: firstBox.height,
+        mobile: Boolean(first.closest('[data-ke="msv2-split"]')),
+      } : null,
     };
   });
 }
@@ -829,10 +637,7 @@ function positiveLiveSearchCount(snapshot) {
   if (snapshot.coverage === "complete") return licensed && !atLeast;
   if (!snapshot.warning || !snapshot.seededLiveCard) return false;
   if (snapshot.coverage === "partial") return atLeast;
-  return (
-    snapshot.coverage === "unverified" &&
-    /\b[1-9]\d*\s+listings? available to view\b/i.test(snapshot.count)
-  );
+  return snapshot.coverage === "unverified" && /\b[1-9]\d*\s+listings? available to view\b/i.test(snapshot.count);
 }
 
 async function roleListingFromSearch(page, waitMs = timeoutMs) {
@@ -844,11 +649,7 @@ async function roleListingFromSearch(page, waitMs = timeoutMs) {
   const onResponse = (response) => {
     const url = new URL(response.url());
     if (url.origin === origin && url.pathname.startsWith("/_serverFn/")) {
-      requests.push({
-        path: url.pathname,
-        method: response.request().method(),
-        status: response.status(),
-      });
+      requests.push({ path: url.pathname, method: response.request().method(), status: response.status() });
       if (requests.length > 12) requests.shift();
     }
   };
@@ -861,23 +662,14 @@ async function roleListingFromSearch(page, waitMs = timeoutMs) {
     const before = await searchSmokeSnapshot(page);
     if (!href && ["partial", "unverified", "error"].includes(before.coverage)) {
       // One user-visible search recovery only; never reload or bypass the UI.
-      const retry = page
-        .locator(".ke-search-results")
-        .getByRole("button", { name: /^(Retry|Réessayer)$/ })
-        .first();
-      if (
-        (await retry.isVisible().catch(() => false)) &&
-        (await retry.isEnabled().catch(() => false))
-      ) {
+      const retry = page.locator(".ke-search-results").getByRole("button", { name: /^(Retry|Réessayer)$/ }).first();
+      if (await retry.isVisible().catch(() => false) && await retry.isEnabled().catch(() => false)) {
         await retry.click({ timeout: 5000 });
         retried = true;
         href = (await listing.getAttribute("href", { timeout: waitMs }).catch(() => "")) || "";
       }
     }
-    return {
-      href,
-      diagnostics: { before, after: await searchSmokeSnapshot(page), retried, requests },
-    };
+    return { href, diagnostics: { before, after: await searchSmokeSnapshot(page), retried, requests } };
   } finally {
     page.off("response", onResponse);
   }
@@ -898,43 +690,20 @@ async function runRoleListingDiscoveryRegression(browser) {
       <div class="desktop ke-search-results"><article data-slug="fixture-desktop"><a href="/daycare/fixture-desktop">Desktop listing</a></article></div>`);
       const found = await roleListingFromSearch(page, 300);
       const expected = width < 768 ? "/daycare/fixture-mobile" : "/daycare/fixture-desktop";
-      record(
-        `role-search-visible-copy-${width}`,
-        found.href === expected && !found.diagnostics.retried,
-        { search: found.diagnostics },
-      );
+      record(`role-search-visible-copy-${width}`, found.href === expected && !found.diagnostics.retried, { search: found.diagnostics });
     }
     for (const state of ["hidden", "empty", "loading"]) {
-      await page.setContent(
-        `<div data-ke="search-count">${state === "loading" ? '<span class="ke-skel">Loading centres…</span>' : "0 listings available to view"}</div>${state === "hidden" ? '<div hidden><article data-slug="fixture-hidden"><a href="/daycare/fixture-hidden">Hidden listing</a></article></div>' : ""}`,
-      );
+      await page.setContent(`<div data-ke="search-count">${state === "loading" ? '<span class="ke-skel">Loading centres…</span>' : "0 listings available to view"}</div>${state === "hidden" ? '<div hidden><article data-slug="fixture-hidden"><a href="/daycare/fixture-hidden">Hidden listing</a></article></div>' : ""}`);
       const found = await roleListingFromSearch(page, 150);
-      record(
-        `role-search-rejects-${state}`,
-        found.href === "" &&
-          !found.diagnostics.retried &&
-          (state !== "loading" || found.diagnostics.after.coverage === "pending"),
-        { search: found.diagnostics },
-      );
+      record(`role-search-rejects-${state}`, found.href === "" && !found.diagnostics.retried && (state !== "loading" || found.diagnostics.after.coverage === "pending"), { search: found.diagnostics });
     }
-    await page.setContent(
-      '<div data-ke="search-count"><span class="ke-skel">Loading centres…</span></div>',
-    );
-    await page.evaluate(() =>
-      setTimeout(() => {
-        document.body.innerHTML =
-          '<div data-ke="search-count">1 listing available to view</div><article data-slug="fixture-loaded"><a href="/daycare/fixture-loaded">Loaded listing</a></article>';
-      }, 50),
-    );
+    await page.setContent('<div data-ke="search-count"><span class="ke-skel">Loading centres…</span></div>');
+    await page.evaluate(() => setTimeout(() => {
+      document.body.innerHTML = '<div data-ke="search-count">1 listing available to view</div><article data-slug="fixture-loaded"><a href="/daycare/fixture-loaded">Loaded listing</a></article>';
+    }, 50));
     const loaded = await roleListingFromSearch(page, 500);
-    record(
-      "role-search-waits-for-visible-result",
-      loaded.href === "/daycare/fixture-loaded" && !loaded.diagnostics.retried,
-      { search: loaded.diagnostics },
-    );
-    await page.setContent(
-      '<div data-ke="search-count">1 listing available to view</div><article data-slug="fixture-before-refresh"><a href="/daycare/fixture-before-refresh">Visible listing</a></article>',
-    );
+    record("role-search-waits-for-visible-result", loaded.href === "/daycare/fixture-loaded" && !loaded.diagnostics.retried, { search: loaded.diagnostics });
+    await page.setContent('<div data-ke="search-count">1 listing available to view</div><article data-slug="fixture-before-refresh"><a href="/daycare/fixture-before-refresh">Visible listing</a></article>');
     const evaluate = page.evaluate.bind(page);
     let refreshed = false;
     // Reproduce a UI refresh between the diagnostic and the later href read
@@ -943,23 +712,13 @@ async function runRoleListingDiscoveryRegression(browser) {
       const result = await evaluate(...parameters);
       if (!refreshed) {
         refreshed = true;
-        await evaluate(() => {
-          document.body.innerHTML =
-            '<div data-ke="search-count"><span class="ke-skel">Loading centres…</span></div>';
-        });
+        await evaluate(() => { document.body.innerHTML = '<div data-ke="search-count"><span class="ke-skel">Loading centres…</span></div>'; });
       }
       return result;
     };
     try {
       const captured = await roleListingFromSearch(page, 300);
-      record(
-        "role-search-captures-visible-link-before-refresh",
-        captured.href === "/daycare/fixture-before-refresh" &&
-          captured.diagnostics.before.cards === 1 &&
-          captured.diagnostics.after.coverage === "pending" &&
-          !captured.diagnostics.retried,
-        { search: captured.diagnostics },
-      );
+      record("role-search-captures-visible-link-before-refresh", captured.href === "/daycare/fixture-before-refresh" && captured.diagnostics.before.cards === 1 && captured.diagnostics.after.coverage === "pending" && !captured.diagnostics.retried, { search: captured.diagnostics });
     } finally {
       page.evaluate = evaluate;
     }
@@ -972,46 +731,25 @@ async function runRoleFixture(page, base) {
   const context = page.context();
   try {
     await page.setViewportSize({ width: 1512, height: 900 });
-    await page.goto(new URL("/about", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/about", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     // At 1512 with a mouse, the website uses one header with the menu pill, no drawer button
     // (Kyle, 4 Dec 2026). The pill's list must open and show a visitor's rows.
-    if ((await openHeaderMenu(page)) !== ACCOUNT_MENU_ROOT)
-      throw new Error("Desktop did not open the account menu");
+    if ((await openHeaderMenu(page)) !== ACCOUNT_MENU_ROOT) throw new Error("Desktop did not open the account menu");
     await checkWebsiteHeader(page, "guest");
     const guestRows = await accountMenuRows(page);
-    record(
-      "guest-account-menu",
-      guestRows.join(",") === "sign-in,create-account,claim,help,language",
-      { note: guestRows.join(",") },
-    );
+    record("guest-account-menu", guestRows.join(",") === "sign-in,create-account,claim,help,language", { note: guestRows.join(",") });
     let guestNav = await page.locator(ACCOUNT_MENU_ROOT).innerText();
     let guestPricing = await page.locator('[data-ke="optional-upgrades"]').count();
     const guestFooterLink = page.locator('footer a[href="/plans"]');
     const guestFooterPlans = await guestFooterLink.count();
-    const guestFooterLabel = (
-      (await guestFooterLink
-        .first()
-        .innerText()
-        .catch(() => "")) || ""
-    )
-      .replace(/\s+/g, " ")
-      .trim();
+    const guestFooterLabel = ((await guestFooterLink.first().innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
 
     await page.keyboard.press("Escape");
     // Check Plans in the tablet drawer and desktop footer.
     await page.setViewportSize({ width: 1023, height: 900 });
-    await page.goto(new URL("/about", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    if ((await openHeaderMenu(page)) !== "#ke-nav-drawer")
-      throw new Error("1023px did not open the nav drawer");
-    await page
-      .locator('#ke-nav-drawer [data-ke="role-nav"][data-role="guest"]')
-      .waitFor({ timeout: timeoutMs });
+    await page.goto(new URL("/about", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    if ((await openHeaderMenu(page)) !== "#ke-nav-drawer") throw new Error("1023px did not open the nav drawer");
+    await page.locator('#ke-nav-drawer [data-ke="role-nav"][data-role="guest"]').waitFor({ timeout: timeoutMs });
     for (let i = 0; i < 8; i += 1) {
       const summary = page.locator("#ke-nav-drawer details:not([open]) > summary").first();
       if (!(await summary.isVisible().catch(() => false))) break;
@@ -1021,14 +759,7 @@ async function runRoleFixture(page, base) {
     guestPricing += await page.locator('[data-ke="optional-upgrades"]').count();
     const guestPlanLink = page.locator('#ke-nav-drawer a[href="/plans"]');
     const guestPlans = await guestPlanLink.count();
-    const guestPlanLabel = (
-      (await guestPlanLink
-        .first()
-        .innerText({ timeout: 3000 })
-        .catch(() => "")) || ""
-    )
-      .replace(/\s+/g, " ")
-      .trim();
+    const guestPlanLabel = ((await guestPlanLink.first().innerText({ timeout: 3000 }).catch(() => "")) || "").replace(/\s+/g, " ").trim();
     await page.setViewportSize({ width: 1280, height: 900 });
     record("guest-no-pricing", guestPricing === 0, { note: `pricing blocks ${guestPricing}` });
     // Preview forces SUBSCRIPTIONS_ENABLED=1. Production and a default dev server leave it off.
@@ -1049,20 +780,13 @@ async function runRoleFixture(page, base) {
     });
     if (plansHidden) {
       await page
-        .waitForURL(
-          (url) => {
-            const path = new URL(url).pathname.replace(/\/$/, "") || "/";
-            return path === "/" || path === "/fr";
-          },
-          { timeout: timeoutMs },
-        )
+        .waitForURL((url) => {
+          const path = new URL(url).pathname.replace(/\/$/, "") || "/";
+          return path === "/" || path === "/fr";
+        }, { timeout: timeoutMs })
         .catch(() => {});
     } else {
-      await page
-        .locator("[data-ke='plans-page']")
-        .first()
-        .waitFor({ timeout: timeoutMs })
-        .catch(() => {});
+      await page.locator("[data-ke='plans-page']").first().waitFor({ timeout: timeoutMs }).catch(() => {});
     }
     const plansPath = new URL(page.url()).pathname.replace(/\/$/, "") || "/";
     const plansPage = await page.locator("[data-ke='plans-page']").count();
@@ -1070,8 +794,7 @@ async function runRoleFixture(page, base) {
     const catalogue = plansPath === "/plans" && plansPage > 0;
     record(
       "plans-follows-flag",
-      (plansResp?.status() ?? 0) < 500 &&
-        ((plansHidden && redirectedHome) || (!plansHidden && catalogue)),
+      (plansResp?.status() ?? 0) < 500 && ((plansHidden && redirectedHome) || (!plansHidden && catalogue)),
       {
         note: `${plansHidden ? "off" : "on"} ${plansPath}`,
         status: plansResp?.status() ?? 0,
@@ -1083,10 +806,7 @@ async function runRoleFixture(page, base) {
     await openAppMenu(page);
     const appMenu = page.locator('main[data-ke="app-menu"]');
     guestNav = `${guestNav}\n${await appMenu.innerText()}`;
-    await page.screenshot({
-      path: join(dirname(outDir), "shots", "guest-menu.png"),
-      fullPage: false,
-    });
+    await page.screenshot({ path: join(dirname(outDir), "shots", "guest-menu.png"), fullPage: false });
     await page.goto(new URL("/", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await shot(page, "guest-390", 390, "h1:visible");
     const guestClaim = await page.locator('a[href="/claim"]').count();
@@ -1127,25 +847,17 @@ async function runRoleFixture(page, base) {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
-    await page
-      .waitForURL(
-        (url) => {
-          const path = new URL(url).pathname.replace(/\/$/, "") || "/";
-          return path === "/" || path === "/fr";
-        },
-        { timeout: timeoutMs },
-      )
-      .catch(() => {});
+    await page.waitForURL((url) => {
+      const path = new URL(url).pathname.replace(/\/$/, "") || "/";
+      return path === "/" || path === "/fr";
+    }, { timeout: timeoutMs }).catch(() => {});
     const parentExplorePath = new URL(page.url()).pathname.replace(/\/$/, "") || "/";
     const parentExplore = parentExplorePath === "/" || parentExplorePath === "/fr";
     record("redirect-parent-from-daycare", parentExplore, {
       note: page.url(),
       status: parentWrong?.status() ?? 0,
     });
-    await page
-      .locator('[data-ke="parent-explore-hello"]:visible, h1:visible')
-      .first()
-      .waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="parent-explore-hello"]:visible, h1:visible').first().waitFor({ timeout: timeoutMs });
     const parentCardNew = await page.locator('[data-ke="upgrade-card"]').count();
     record("parent-card-new", parentCardNew === 0, { note: `cards ${parentCardNew}` });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1153,10 +865,7 @@ async function runRoleFixture(page, base) {
       new URL("/compare?slugs=a-a-daycare-centre-1288", base).href,
       { waitUntil: "domcontentloaded", timeout: timeoutMs },
     );
-    await page
-      .locator("[data-ke='compare-page']")
-      .waitFor({ timeout: timeoutMs })
-      .catch(() => {});
+    await page.locator("[data-ke='compare-page']").waitFor({ timeout: timeoutMs }).catch(() => {});
     const compareText = await page.locator("body").innerText();
     const compareUp = (compareResp?.status() ?? 0) < 500 && /compare centres/i.test(compareText);
     const named = /a & a daycare/i.test(compareText);
@@ -1179,16 +888,8 @@ async function runRoleFixture(page, base) {
     const parentMenu = await page.locator('main[data-ke="app-menu"]').innerText();
     const parentBarNow = await page.locator('[data-ke="app-tab-bar"]').innerText();
     const parentNav = `${parentBarNow}\n${parentMenu}`;
-    await page.goto(new URL("/parent", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    const parentCross = mentions(parentNav, [
-      "My listing",
-      "Enquiries",
-      "I'm a daycare",
-      "Get more with Pro",
-    ]);
+    await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    const parentCross = mentions(parentNav, ["My listing", "Enquiries", "I'm a daycare", "Get more with Pro"]);
     const parentPlaces = await upgradePlaces(page);
     const parentChrome = await page.locator("body").innerText();
     const parentSignIn = /parent sign in|daycare sign in/i.test(parentChrome);
@@ -1203,9 +904,7 @@ async function runRoleFixture(page, base) {
         /explore/i.test(parentNav) &&
         !parentSignIn &&
         parentUpgradeOk,
-      {
-        note: parentSignIn ? "sign-in leak" : parentCross.join(",") || JSON.stringify(parentPlaces),
-      },
+      { note: parentSignIn ? "sign-in leak" : parentCross.join(",") || JSON.stringify(parentPlaces) },
     );
     const parentBar = await appBarText(page, new URL("/parent", base).href);
     record(
@@ -1234,85 +933,43 @@ async function runRoleFixture(page, base) {
     await page.setViewportSize({ width: 1512, height: 900 });
     await setFixture(context, base, { role: "provider", engagement: true });
     await setFixture(context, base, { role: "parent", attention: true });
-    await page.goto(new URL("/parent", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .locator('[data-ke="parent-home"]')
-      .waitFor({ timeout: timeoutMs })
-      .catch(() => {});
+    await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs }).catch(() => {});
     const root = await openHeaderMenu(page);
     if (root !== ACCOUNT_MENU_ROOT) throw new Error("Desktop did not open the parent account menu");
     await checkWebsiteHeader(page, "parent");
     const rows = await accountMenuRows(page);
-    const badgeFor = (row) =>
-      page.locator(`${root} [data-nav="${row}"] [data-ke="account-menu-count"]`);
-    const counts = await Promise.all(
-      ["messages", "tours"].map(async (row) => {
-        const badge = badgeFor(row);
-        await badge.waitFor({ timeout: timeoutMs });
-        return (await badge.innerText()).trim();
-      }),
-    );
-    const pillDot = await page
-      .locator(`${ACCOUNT_PILL_SELECTOR} [data-ke="account-pill-dot"]`)
-      .isVisible();
+    const badgeFor = (row) => page.locator(`${root} [data-nav="${row}"] [data-ke="account-menu-count"]`);
+    const counts = await Promise.all(["messages", "tours"].map(async (row) => {
+      const badge = badgeFor(row);
+      await badge.waitFor({ timeout: timeoutMs });
+      return (await badge.innerText()).trim();
+    }));
+    const pillDot = await page.locator(`${ACCOUNT_PILL_SELECTOR} [data-ke="account-pill-dot"]`).isVisible();
     await page.keyboard.press("Escape");
-    const headerAvatar = await page
-      .locator(`${ACCOUNT_PILL_SELECTOR} [data-ke="header-avatar"]`)
-      .count();
+    const headerAvatar = await page.locator(`${ACCOUNT_PILL_SELECTOR} [data-ke="header-avatar"]`).count();
     const switcher = await page.locator('header [data-ke="desk-work-header"]:visible').count();
     const oldSidebar = await page.locator('[data-ke="desk-desktop-nav"]').count();
     const hiddenTabs = !(await page.locator('[data-ke="app-tab-bar"]').isVisible());
-    const homeHref = await page
-      .locator('header [data-ke="header-logo"]:visible')
-      .getAttribute("href");
-    record(
-      "nav-desktop-shell",
-      headerAvatar === 1 &&
-        switcher === 0 &&
-        oldSidebar === 0 &&
-        hiddenTabs &&
-        pillDot &&
-        homeHref === "/" &&
-        counts.every((count) => /^(\d+|99\+)$/.test(count)),
-      {
-        note: `avatar=${headerAvatar} switcher=${switcher} sidebar=${oldSidebar} hiddenTabs=${hiddenTabs} dot=${pillDot} home=${homeHref} counts=${counts}`,
-      },
-    );
-    record(
-      "sidebar-parent",
-      oldSidebar === 0 &&
-        rows.join(",") === "messages,tours,saved,profile,account,claim,help,sign-out",
-      { note: rows.join(",") },
-    );
+    const homeHref = await page.locator('header [data-ke="header-logo"]:visible').getAttribute("href");
+    record("nav-desktop-shell", headerAvatar === 1 && switcher === 0 && oldSidebar === 0 && hiddenTabs && pillDot && homeHref === "/" && counts.every((count) => /^(\d+|99\+)$/.test(count)), {
+      note: `avatar=${headerAvatar} switcher=${switcher} sidebar=${oldSidebar} hiddenTabs=${hiddenTabs} dot=${pillDot} home=${homeHref} counts=${counts}`,
+    });
+    record("sidebar-parent", oldSidebar === 0 && rows.join(",") === "messages,tours,saved,profile,account,claim,help,sign-out", { note: rows.join(",") });
     const parentDeskQuiet = await pageIsQuiet(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
     const phoneMenuButton = page.locator(HEADER_MENU_SELECTOR);
     const oldHeaderMenu = await phoneMenuButton.isVisible().catch(() => false);
-    const meTab = await page
-      .locator("[data-ke='app-tab-bar']")
-      .getByRole("link", { name: /^(Me|Moi|Profile|Profil)$/ })
-      .isVisible()
-      .catch(() => false);
-    const tabPinned = await page
-      .locator("[data-ke='app-tab-bar']")
-      .evaluate((bar) => {
-        const box = bar.getBoundingClientRect();
-        return box.height > 40 && box.bottom >= window.innerHeight - 8;
-      })
-      .catch(() => false);
-    const requestsBadge = page.locator(
-      '[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]',
-    );
+    const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^(Me|Moi|Profile|Profil)$/ }).isVisible().catch(() => false);
+    const tabPinned = await page.locator("[data-ke='app-tab-bar']").evaluate((bar) => {
+      const box = bar.getBoundingClientRect();
+      return box.height > 40 && box.bottom >= window.innerHeight - 8;
+    }).catch(() => false);
+    const requestsBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
     await requestsBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
     const drawerBadge = ((await requestsBadge.innerText().catch(() => "")) || "").trim();
-    await page.goto(new URL("/menu", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const upgradeRow = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
     const childrenRow = page.locator('[data-ke="app-menu"] [data-nav="children"]');
     const accountRow = page.locator('[data-ke="app-menu"] [data-nav="account"]');
@@ -1335,29 +992,17 @@ async function runRoleFixture(page, base) {
       },
     );
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(new URL("/account?tab=profile&section=delete", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/account?tab=profile&section=delete", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const deleteConfirm = page.locator('[data-ke="account-delete"] [data-ke="delete-confirm"]');
     await deleteConfirm.waitFor({ timeout: timeoutMs }).catch(() => {});
     const deleteOnAccount = await deleteConfirm.count();
-    await page.goto(new URL("/parent", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs });
     const sidebarOnParent = await page.locator('[data-ke="desk-desktop-nav"]').count();
-    const deleteConfirmOnHome = await page
-      .locator('[data-ke="parent-home"] [data-ke="delete-confirm"]')
-      .count();
-    record(
-      "delete-account-on-account",
-      deleteOnAccount > 0 && deleteConfirmOnHome === 0 && sidebarOnParent === 0,
-      {
-        note: `account=${deleteOnAccount} confirmOnHome=${deleteConfirmOnHome} sidebar=${sidebarOnParent}`,
-      },
-    );
+    const deleteConfirmOnHome = await page.locator('[data-ke="parent-home"] [data-ke="delete-confirm"]').count();
+    record("delete-account-on-account", deleteOnAccount > 0 && deleteConfirmOnHome === 0 && sidebarOnParent === 0, {
+      note: `account=${deleteOnAccount} confirmOnHome=${deleteConfirmOnHome} sidebar=${sidebarOnParent}`,
+    });
 
     await page.goto(new URL("/account?tab=profile&section=profile&desk=parent", base).href, {
       waitUntil: "domcontentloaded",
@@ -1383,49 +1028,33 @@ async function runRoleFixture(page, base) {
     await page.locator('[data-ke="profile-edit-about"]').click();
     await bioBox.waitFor({ timeout: timeoutMs });
     // Contact details load asynchronously after the editor becomes visible.
-    await page
-      .waitForFunction((expected) => document.querySelector("textarea")?.value === expected, bio, {
-        timeout: timeoutMs,
-      })
-      .catch(() => {});
+    await page.waitForFunction((expected) => document.querySelector("textarea")?.value === expected, bio, {
+      timeout: timeoutMs,
+    }).catch(() => {});
     const keptBio = await bioBox.inputValue();
-    const accountCrash = /Something went wrong/.test(
-      (await page.locator("body").innerText()) || "",
-    );
+    const accountCrash = /Something went wrong/.test((await page.locator("body").innerText()) || "");
     record("account-save-details", photoSignIn === 0 && !accountCrash && keptBio.includes(bio), {
       note: `photoSignIn=${photoSignIn} bio=${keptBio.slice(0, 80)}`,
     });
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "parent", plan: "paid" });
-    await page.goto(new URL("/parent", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const paidPlaces = await upgradePlaces(page);
     const paidCheckout = await page.locator('[data-ke="plan-checkout"]').count();
     let managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
     if (!subscriptionsOff) {
       await openWebsiteMenu(page);
       await clickDrawerUpgrade(page);
-      await page
-        .locator('[data-ke="manage-or-cancel"]')
-        .waitFor({ timeout: timeoutMs })
-        .catch(() => {});
+      await page.locator('[data-ke="manage-or-cancel"]').waitFor({ timeout: timeoutMs }).catch(() => {});
       managed = (await page.locator('[data-ke="manage-or-cancel"]').count()) > 0;
     }
     record(
       "upgrade-my-plan-parent",
       subscriptionsOff
-        ? paidPlaces.header === "" &&
-            paidPlaces.panel === "" &&
-            paidPlaces.drawer === "" &&
-            !managed &&
-            paidCheckout === 0
+        ? paidPlaces.header === "" && paidPlaces.panel === "" && paidPlaces.drawer === "" && !managed && paidCheckout === 0
         : paidPlaces.drawer === "My plan" && managed,
-      {
-        note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} ${JSON.stringify(paidPlaces)} checkout=${paidCheckout}`,
-      },
+      { note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} ${JSON.stringify(paidPlaces)} checkout=${paidCheckout}` },
     );
 
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -1444,18 +1073,13 @@ async function runRoleFixture(page, base) {
       note: page.url(),
       status: daycareDesk?.status() ?? 0,
     });
-    await page
-      .locator('[data-ke="daycare-desk"][data-settled="1"]:visible')
-      .first()
-      .waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="daycare-desk"][data-settled="1"]:visible').first().waitFor({ timeout: timeoutMs });
     const operatorLeaks = await page
       .locator(
         '[data-ke="guest-view"], [data-ke="view-as-picker"], [data-ke="test-listing-toggle"], [data-ke="site-health"], [data-ke="location-checker"], [data-ke="people-search"]',
       )
       .count();
-    record("operator-tools-hidden-provider", operatorLeaks === 0, {
-      note: `widgets ${operatorLeaks}`,
-    });
+    record("operator-tools-hidden-provider", operatorLeaks === 0, { note: `widgets ${operatorLeaks}` });
     const daycareCardNew = await page.locator('[data-ke="upgrade-card"]').count();
     record("daycare-card-new", daycareCardNew === 0, { note: `cards ${daycareCardNew}` });
     await shot(page, "daycare-390", 390, '[data-ke="daycare-desk"]');
@@ -1464,16 +1088,8 @@ async function runRoleFixture(page, base) {
     const daycareMenu = await page.locator('main[data-ke="app-menu"]').innerText();
     const daycareBarNow = await page.locator('[data-ke="app-tab-bar"]').innerText();
     const daycareNav = `${daycareBarNow}\n${daycareMenu}`;
-    await page.goto(new URL("/provider", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    const daycareCross = mentions(daycareNav, [
-      "Saved",
-      "Requests & tours",
-      "I'm a parent",
-      "Try Parent Plus",
-    ]);
+    await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    const daycareCross = mentions(daycareNav, ["Saved", "Requests & tours", "I'm a parent", "Try Parent Plus"]);
     const daycarePlaces = await upgradePlaces(page);
     const daycareChrome = await page.locator("body").innerText();
     const daycareSignIn = /parent sign in|daycare sign in/i.test(daycareChrome);
@@ -1486,11 +1102,7 @@ async function runRoleFixture(page, base) {
         daycarePlaces.header === "" &&
         daycarePlaces.panel === "" &&
         daycarePlaces.drawer === "",
-      {
-        note: daycareSignIn
-          ? "sign-in leak"
-          : daycareCross.join(",") || JSON.stringify(daycarePlaces),
-      },
+      { note: daycareSignIn ? "sign-in leak" : daycareCross.join(",") || JSON.stringify(daycarePlaces) },
     );
     // Pure daycare fixture (role=provider), not an admin who also owns centres.
     const daycareBar = await appBarText(page, new URL("/provider", base).href);
@@ -1513,17 +1125,9 @@ async function runRoleFixture(page, base) {
     );
     await page.setViewportSize({ width: 1512, height: 900 });
     await setFixture(context, base, { role: "provider", engagement: true });
-    await page.goto(new URL("/provider", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="app-tab-bar"]').waitFor({ timeout: timeoutMs });
-    const daycareSide = (
-      (await page
-        .locator('[data-ke="app-tab-bar"]')
-        .innerText()
-        .catch(() => "")) || ""
-    ).replace(/\s+/g, " ");
+    const daycareSide = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
     // One header (4 Dec 2026): on the website the daycare's Menu tab is the menu pill, so the
     // header shows exactly Today, Calendar, Listings, Messages and the pill's list must open.
     let daycareMenuOk = /\bMenu\b/.test(daycareSide);
@@ -1531,37 +1135,21 @@ async function runRoleFixture(page, base) {
     if (await websitePill(page)) {
       const root = await openHeaderMenu(page);
       await checkWebsiteHeader(page, "daycare");
-      const pillRows = await page
-        .locator(`${root} [data-nav="account"]:visible, ${root} [data-nav="sign-out"]:visible`)
-        .count();
-      const pillText = (
-        (await page
-          .locator(root)
-          .innerText()
-          .catch(() => "")) || ""
-      ).replace(/\s+/g, " ");
+      const pillRows = await page.locator(`${root} [data-nav="account"]:visible, ${root} [data-nav="sign-out"]:visible`).count();
+      const pillText = ((await page.locator(root).innerText().catch(() => "")) || "").replace(/\s+/g, " ");
       await page.keyboard.press("Escape");
-      daycareMenuOk =
-        !/\bMenu\b/.test(daycareSide) && pillRows === 2 && !/\bUpgrade\b/.test(pillText);
+      daycareMenuOk = !/\bMenu\b/.test(daycareSide) && pillRows === 2 && !/\bUpgrade\b/.test(pillText);
       daycareMenuNote = `pill rows=${pillRows} list=${pillText.slice(0, 160)}`;
     }
-    await page
-      .locator('[data-ke="tab-web-badge"]')
-      .waitFor({ state: "visible", timeout: timeoutMs });
+    await page.locator('[data-ke="tab-web-badge"]').waitFor({ state: "visible", timeout: timeoutMs });
     await page.evaluate(() => document.fonts.ready);
     for (const width of daycareHeaderWidths) {
       await page.setViewportSize({ width, height: 900 });
       const geometry = await page.evaluate(daycareHeaderGeometry);
       record(
         `daycare-header-geometry-${width}`,
-        Boolean(
-          geometry &&
-          geometry.offset <= 4 &&
-          geometry.clearsSides &&
-          /^(?:[1-9]\d*|99\+)$/.test(geometry.count) &&
-          !geometry.overlapsIcon &&
-          !geometry.overlapsLabel,
-        ),
+        Boolean(geometry && geometry.offset <= 4 && geometry.clearsSides &&
+          /^(?:[1-9]\d*|99\+)$/.test(geometry.count) && !geometry.overlapsIcon && !geometry.overlapsLabel),
         { note: JSON.stringify(geometry) },
       );
     }
@@ -1577,47 +1165,34 @@ async function runRoleFixture(page, base) {
         !/\bUpgrade\b/.test(daycareSide),
       { note: `${daycareSide.slice(0, 200)} | ${daycareMenuNote}` },
     );
-    record("signed-in-desks-no-error", parentDeskQuiet && (await pageIsQuiet(page)), {
-      note: "parent and provider rendered",
-    });
+    record(
+      "signed-in-desks-no-error",
+      parentDeskQuiet && (await pageIsQuiet(page)),
+      { note: "parent and provider rendered" },
+    );
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "provider", plan: "paid" });
-    await page.goto(new URL("/provider", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const daycarePaidPlaces = await upgradePlaces(page);
     record(
       "upgrade-my-plan-daycare",
-      daycarePaidPlaces.header === "" &&
-        daycarePaidPlaces.panel === "" &&
-        daycarePaidPlaces.drawer === "",
+      daycarePaidPlaces.header === "" && daycarePaidPlaces.panel === "" && daycarePaidPlaces.drawer === "",
       { note: JSON.stringify(daycarePaidPlaces) },
     );
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "provider" });
-    await page.goto(new URL("/provider", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="daycare-desk"]:visible').first().waitFor({ timeout: timeoutMs });
     const daycareUpgrade = await page.locator('[data-nav="upgrade"]').count();
-    await page.goto(new URL("/provider/subscription", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/provider/subscription", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.waitForURL(/\/provider/i, { timeout: timeoutMs }).catch(() => {});
     const daycareCheckout = await page.locator('[data-ke="plan-checkout"]').count();
     const leftSubscription = !/\/provider\/subscription/i.test(page.url());
-    record(
-      "daycare-checkout-two-clicks",
-      daycareUpgrade === 0 && daycareCheckout === 0 && leftSubscription,
-      {
-        note: `upgrade=${daycareUpgrade} checkout=${daycareCheckout} url=${page.url()}`,
-      },
-    );
+    record("daycare-checkout-two-clicks", daycareUpgrade === 0 && daycareCheckout === 0 && leftSubscription, {
+      note: `upgrade=${daycareUpgrade} checkout=${daycareCheckout} url=${page.url()}`,
+    });
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "parent" });
@@ -1626,22 +1201,10 @@ async function runRoleFixture(page, base) {
     let parentPlusOk = false;
     let parentPlusNote = "";
     if (subscriptionsOff) {
-      const parentHeaderUpgrade = (
-        (await page
-          .locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]')
-          .innerText()
-          .catch(() => "")) || ""
-      ).trim();
+      const parentHeaderUpgrade = ((await page.locator('[data-ke="desk-desktop-nav"] [data-nav="upgrade"]').innerText().catch(() => "")) || "").trim();
       const parentUpgradeCount = await page.locator('[data-nav="upgrade"]').count();
-      await page.goto(new URL("/parent?tab=subscription", base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
-      await page
-        .waitForFunction(() => new URL(location.href).searchParams.get("tab") !== "subscription", {
-          timeout: timeoutMs,
-        })
-        .catch(() => {});
+      await page.goto(new URL("/parent?tab=subscription", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      await page.waitForFunction(() => new URL(location.href).searchParams.get("tab") !== "subscription", { timeout: timeoutMs }).catch(() => {});
       const stayedOffSubscription = !/tab=subscription/i.test(page.url());
       const parentCheckout = await page.locator('[data-ke="plan-checkout"]').count();
       const parentSubscription = await page.locator('[data-ke="parent-subscription"]').count();
@@ -1654,20 +1217,12 @@ async function runRoleFixture(page, base) {
       parentPlusNote = `subscriptions-off label=${parentHeaderUpgrade || "none"} links=${parentUpgradeCount} left=${page.url()} checkout=${parentCheckout} panel=${parentSubscription}`;
     } else {
       await openAppMenu(page);
-      const parentHeaderUpgrade = (
-        (await page
-          .locator('[data-ke="app-menu"] [data-nav="upgrade"]:visible')
-          .first()
-          .innerText()
-          .catch(() => "")) || ""
-      ).trim();
+      const parentHeaderUpgrade = ((await page.locator('[data-ke="app-menu"] [data-nav="upgrade"]:visible').first().innerText().catch(() => "")) || "").trim();
       await page.locator('[data-ke="app-menu"] [data-nav="upgrade"]').click();
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const deskPlus = page.locator('[data-ke="plan-checkout"]:visible').first();
       await deskPlus.waitFor({ timeout: timeoutMs }).catch(() => {});
-      const parentDeskHit = page
-        .waitForRequest((req) => req.url().includes("cs_test_e2e_mock"), { timeout: timeoutMs })
-        .catch(() => null);
+      const parentDeskHit = page.waitForRequest((req) => req.url().includes("cs_test_e2e_mock"), { timeout: timeoutMs }).catch(() => null);
       if ((await deskPlus.count()) > 0) await deskPlus.click();
       const parentDeskReached = Boolean(await parentDeskHit);
       await settleMockCheckout(page);
@@ -1677,9 +1232,7 @@ async function runRoleFixture(page, base) {
       await page.waitForURL(/tab=subscription/i, { timeout: timeoutMs }).catch(() => {});
       const homePlus = page.locator('[data-ke="plan-checkout"]:visible').first();
       await homePlus.waitFor({ timeout: timeoutMs }).catch(() => {});
-      const parentHomeHit = page
-        .waitForRequest((req) => req.url().includes("cs_test_e2e_mock"), { timeout: timeoutMs })
-        .catch(() => null);
+      const parentHomeHit = page.waitForRequest((req) => req.url().includes("cs_test_e2e_mock"), { timeout: timeoutMs }).catch(() => null);
       if ((await homePlus.count()) > 0) await homePlus.click();
       const parentHomeReached = Boolean(await parentHomeHit);
       await settleMockCheckout(page);
@@ -1690,10 +1243,7 @@ async function runRoleFixture(page, base) {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await setFixture(context, base, { role: "parent", activity: true });
-    await page.goto(new URL("/parent", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/parent", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs });
     await shot(page, "parent-active", 1280, '[data-ke="parent-home"]');
     if (!subscriptionsOff) {
@@ -1702,9 +1252,7 @@ async function runRoleFixture(page, base) {
     const parentCardNow = await page.locator('[data-ke="upgrade-card"]').count();
     if (parentCardNow > 0 || !subscriptionsOff) {
       await page.locator('[data-ke="upgrade-card-dismiss"]').click();
-      await page
-        .locator('[data-ke="upgrade-card"]')
-        .waitFor({ state: "hidden", timeout: timeoutMs });
+      await page.locator('[data-ke="upgrade-card"]').waitFor({ state: "hidden", timeout: timeoutMs });
     }
     await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="parent-home"]').waitFor({ timeout: timeoutMs });
@@ -1712,56 +1260,37 @@ async function runRoleFixture(page, base) {
     record(
       "parent-card-dismissed",
       (subscriptionsOff ? parentCardNow === 0 : parentCardNow > 0) && parentCardAfter === 0,
-      {
-        note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} before=${parentCardNow} after=${parentCardAfter}`,
-      },
+      { note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} before=${parentCardNow} after=${parentCardAfter}` },
     );
 
     await setFixture(context, base, { role: "provider", activity: true });
-    await page.goto(new URL("/provider", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/provider", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await page.locator('[data-ke="daycare-desk"]:visible').first().waitFor({ timeout: timeoutMs });
     const daycareCardAfter = await page.locator('[data-ke="upgrade-card"]').count();
     record("daycare-card-dismissed", daycareCardAfter === 0, { note: `cards ${daycareCardAfter}` });
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.context().clearCookies();
-    await page.goto(new URL("/search?q=Winnipeg%2C+MB", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/search?q=Winnipeg%2C+MB", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const listingSearch = await roleListingFromSearch(page);
     const listingHref = listingSearch.href;
     if (!listingHref) {
-      record("listing-role-actions", false, {
-        note: "no public listing link on /search",
-        search: listingSearch.diagnostics,
-      });
+      record("listing-role-actions", false, { note: "no public listing link on /search", search: listingSearch.diagnostics });
     } else {
-      if (listingSearch.diagnostics.retried)
-        record("listing-search-retry", true, { search: listingSearch.diagnostics });
+      if (listingSearch.diagnostics.retried) record("listing-search-retry", true, { search: listingSearch.diagnostics });
       const listingUrl = new URL(listingHref, base).href;
       const slug = listingHref.split("/daycare/")[1]?.split(/[?#]/)[0] || "";
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(listingUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       await dismissCookieBar(page);
-      await page
-        .locator('[data-ke="listing-parent-actions"]:visible')
-        .first()
-        .waitFor({ timeout: timeoutMs })
-        .catch(() => {});
+      await page.locator('[data-ke="listing-parent-actions"]:visible').first().waitFor({ timeout: timeoutMs }).catch(() => {});
       const guestActions = await page.locator('[data-ke="listing-parent-actions"]:visible').count();
-      const save = page
-        .getByRole("link", { name: /^save$/i })
-        .or(page.getByRole("button", { name: /^save$/i }));
+      const save = page.getByRole("link", { name: /^save$/i }).or(page.getByRole("button", { name: /^save$/i }));
       const tour = page.getByRole("button", { name: /book a tour/i });
       if (await save.count()) await save.first().click();
       else if (await tour.count()) await tour.first().click();
       const guestSheet = page.locator('[data-ke="save-signin-sheet"]');
-      if (await guestSheet.count())
-        await guestSheet.getByRole("button", { name: /^sign in$/i }).click();
+      if (await guestSheet.count()) await guestSheet.getByRole("button", { name: /^sign in$/i }).click();
       await page.waitForURL(/\/login/i, { timeout: timeoutMs }).catch(() => {});
       record("listing-guest-signin", guestActions > 0 && /\/login/i.test(page.url()), {
         note: `actions=${guestActions} save=${await save.count()} tour=${await tour.count()} url=${page.url()}`,
@@ -1769,11 +1298,7 @@ async function runRoleFixture(page, base) {
 
       await setFixture(context, base, { role: "provider" });
       await page.goto(listingUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-      await page
-        .locator("h1")
-        .first()
-        .waitFor({ timeout: timeoutMs })
-        .catch(() => {});
+      await page.locator("h1").first().waitFor({ timeout: timeoutMs }).catch(() => {});
       const otherParent = await page.locator('[data-ke="listing-parent-actions"]').count();
       const otherEdit = await page.locator('[data-ke="listing-edit"]').count();
       record("listing-daycare-other", otherParent === 0 && otherEdit === 0, {
@@ -1782,11 +1307,7 @@ async function runRoleFixture(page, base) {
 
       await setFixture(context, base, { role: "provider", own: slug });
       await page.goto(listingUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-      await page
-        .locator('[data-ke="listing-edit"]')
-        .first()
-        .waitFor({ timeout: timeoutMs })
-        .catch(() => {});
+      await page.locator('[data-ke="listing-edit"]').first().waitFor({ timeout: timeoutMs }).catch(() => {});
       const ownParent = await page.locator('[data-ke="listing-parent-actions"]').count();
       const ownEdit = await page.locator('[data-ke="listing-edit"]').count();
       record("listing-daycare-own", ownParent === 0 && ownEdit > 0, {
@@ -1804,20 +1325,8 @@ async function runRoleFixture(page, base) {
     // Explore look (3 Dec 2026): the quick filters live inside the Filters sheet.
     // The button works once the page has hydrated: tap again until the sheet opens.
     for (let attempt = 0; attempt < 8; attempt += 1) {
-      await page
-        .locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible')
-        .first()
-        .click({ timeout: timeoutMs });
-      if (
-        await page
-          .locator("#search-filters")
-          .waitFor({ state: "visible", timeout: 4000 })
-          .then(
-            () => true,
-            () => false,
-          )
-      )
-        break;
+      await page.locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible').first().click({ timeout: timeoutMs });
+      if (await page.locator("#search-filters").waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) break;
     }
     const liveChip = page.locator('[data-ke="live-on-kidease"]').first();
     await liveChip.waitFor({ state: "visible", timeout: timeoutMs });
@@ -1837,11 +1346,7 @@ async function runRoleFixture(page, base) {
     const countText = liveSnapshot.count;
     const liveCountOk = positiveLiveSearchCount(liveSnapshot);
     const browse = page.locator('[data-ke="browse-directory"]');
-    const browseHref =
-      (await browse
-        .first()
-        .getAttribute("href")
-        .catch(() => "")) || "";
+    const browseHref = (await browse.first().getAttribute("href").catch(() => "")) || "";
     const browseOk = /\/daycare\/city\/winnipeg(?:[/?#]|$)/.test(browseHref);
     record("live-chip-url", liveParam && !liveQuoted && liveCountOk && browseOk, {
       note: `${liveUrl} count=${countText} browse=${browseHref}`,
@@ -1853,10 +1358,7 @@ async function runRoleFixture(page, base) {
     await page.goto("about:blank");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(liveUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    await page
-      .locator('[data-ke="msv2-list"]:visible, [data-ke="search-count"]:visible')
-      .first()
-      .waitFor({ timeout: timeoutMs });
+    await page.locator('[data-ke="msv2-list"]:visible, [data-ke="search-count"]:visible').first().waitFor({ timeout: timeoutMs });
     await page.screenshot({ path: join(shots, "live-chip-390.png"), fullPage: false });
 
     await page.goto("about:blank");
@@ -1875,32 +1377,17 @@ async function runRoleFixture(page, base) {
       .waitFor({ state: "visible", timeout: timeoutMs })
       .then(() => true)
       .catch(() => false);
-    const edmontonBrowse =
-      (await page
-        .locator('[data-ke="browse-directory"]')
-        .first()
-        .getAttribute("href")
-        .catch(() => "")) || "";
-    record(
-      "live-edmonton-kids-world",
-      edmontonParam &&
-        !edmontonQuoted &&
-        kidsWorldVisible &&
-        /\/daycare\/city\/edmonton(?:[/?#]|$)/.test(edmontonBrowse),
-      {
-        note: `${edmontonUrl} card=${kidsWorldVisible} browse=${edmontonBrowse}`,
-      },
-    );
+    const edmontonBrowse = (await page.locator('[data-ke="browse-directory"]').first().getAttribute("href").catch(() => "")) || "";
+    record("live-edmonton-kids-world", edmontonParam && !edmontonQuoted && kidsWorldVisible && /\/daycare\/city\/edmonton(?:[/?#]|$)/.test(edmontonBrowse), {
+      note: `${edmontonUrl} card=${kidsWorldVisible} browse=${edmontonBrowse}`,
+    });
 
     await setFixture(context, base, { role: "parent" });
     const parentAdmin = await page.goto(new URL("/admin", base).href, {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
-    const parentAdminBody = await page
-      .locator("body")
-      .innerText()
-      .catch(() => "");
+    const parentAdminBody = await page.locator("body").innerText().catch(() => "");
     const parentAdminGate = classifyAdminGate({
       finalUrl: page.url(),
       status: parentAdmin?.status() ?? 0,
@@ -1915,33 +1402,23 @@ async function runRoleFixture(page, base) {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
-    const parentFeaturesBody = await page
-      .locator("body")
-      .innerText()
-      .catch(() => "");
+    const parentFeaturesBody = await page.locator("body").innerText().catch(() => "");
     const parentFeaturesGate = classifyAdminGate({
       finalUrl: page.url(),
       status: parentFeatures?.status() ?? 0,
       bodyText: parentFeaturesBody,
     });
-    record(
-      "admin-features-parent-404",
-      parentFeaturesGate.ok && parentFeaturesGate.kind === "not-found",
-      {
-        note: parentFeaturesGate.kind,
-        status: parentFeatures?.status() ?? 0,
-      },
-    );
+    record("admin-features-parent-404", parentFeaturesGate.ok && parentFeaturesGate.kind === "not-found", {
+      note: parentFeaturesGate.kind,
+      status: parentFeatures?.status() ?? 0,
+    });
 
     await context.clearCookies();
     const signedOutAdmin = await page.goto(new URL("/admin", base).href, {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
-    const signedOutBody = await page
-      .locator("body")
-      .innerText()
-      .catch(() => "");
+    const signedOutBody = await page.locator("body").innerText().catch(() => "");
     const signedOutGate = classifyAdminGate({
       finalUrl: page.url(),
       status: signedOutAdmin?.status() ?? 0,
@@ -1953,20 +1430,9 @@ async function runRoleFixture(page, base) {
     });
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(new URL("/login?role=admin", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    const adminLoginTitle = (
-      (await page
-        .locator("h1")
-        .first()
-        .innerText()
-        .catch(() => "")) || ""
-    ).trim();
-    record("login-role-admin-plain", !/operator|admin/i.test(adminLoginTitle), {
-      note: adminLoginTitle,
-    });
+    await page.goto(new URL("/login?role=admin", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    const adminLoginTitle = ((await page.locator("h1").first().innerText().catch(() => "")) || "").trim();
+    record("login-role-admin-plain", !/operator|admin/i.test(adminLoginTitle), { note: adminLoginTitle });
     const emailInput = page.locator('input[type="email"]');
     await emailInput.waitFor({ state: "visible", timeout: timeoutMs });
     const ownerEmail = "kyle@kidease.ca";
@@ -1979,49 +1445,26 @@ async function runRoleFixture(page, base) {
         .then(() => true)
         .catch(() => false);
     }
-    const ownerTitle = (
-      (await page
-        .locator("h1")
-        .first()
-        .innerText()
-        .catch(() => "")) || ""
-    ).trim();
+    const ownerTitle = ((await page.locator("h1").first().innerText().catch(() => "")) || "").trim();
     const ownerValue = await emailInput.inputValue().catch(() => "");
     const ownerSocial = await page.locator('[data-ke="social-sign-in"]').count();
-    record(
-      "owner-email-password",
-      ownerForm && ownerSocial === 0 && !/operator|admin/i.test(ownerTitle),
-      {
-        note: `${ownerTitle} value=${ownerValue} social=${ownerSocial}`,
-      },
-    );
+    record("owner-email-password", ownerForm && ownerSocial === 0 && !/operator|admin/i.test(ownerTitle), {
+      note: `${ownerTitle} value=${ownerValue} social=${ownerSocial}`,
+    });
     const twoFactorPath = `/${"verify"}-${"2fa"}`;
     await page.goto(`${new URL(twoFactorPath, base).href}?next=/admin`, {
       waitUntil: "domcontentloaded",
       timeout: timeoutMs,
     });
     await page.waitForURL(/\/login/i, { timeout: timeoutMs }).catch(() => {});
-    const verifyTitle = (
-      (await page
-        .locator("h1")
-        .first()
-        .innerText()
-        .catch(() => "")) || ""
-    ).trim();
-    record(
-      "verify-2fa-admin-next-plain",
-      /\/login/i.test(page.url()) && !/operator|admin/i.test(verifyTitle),
-      {
-        note: `${page.url()} ${verifyTitle}`,
-      },
-    );
+    const verifyTitle = ((await page.locator("h1").first().innerText().catch(() => "")) || "").trim();
+    record("verify-2fa-admin-next-plain", /\/login/i.test(page.url()) && !/operator|admin/i.test(verifyTitle), {
+      note: `${page.url()} ${verifyTitle}`,
+    });
   } catch (err) {
     record("role-fixture", false, { note: err instanceof Error ? err.message : String(err) });
   } finally {
-    await page
-      .context()
-      .clearCookies()
-      .catch(() => {});
+    await page.context().clearCookies().catch(() => {});
     await page.setViewportSize({ width: 1280, height: 800 }).catch(() => {});
   }
 }
@@ -2037,21 +1480,10 @@ async function openSearchPanel(page) {
   // there, and the one pill is the entry everywhere else. Exactly one is visible.
   const entry = page.locator("[data-search-entry]:visible");
   const panel = page.locator('[data-ke="msv2-sheet"][open]');
-  await page.waitForFunction(
-    () => {
-      const pill = [...document.querySelectorAll("[data-search-entry]")].find(
-        (el) => el.offsetParent !== null,
-      );
-      return (
-        pill &&
-        Object.keys(pill).some(
-          (key) => key.startsWith("__reactProps$") && typeof pill[key]?.onClick === "function",
-        )
-      );
-    },
-    undefined,
-    { timeout: timeoutMs },
-  );
+  await page.waitForFunction(() => {
+    const pill = [...document.querySelectorAll("[data-search-entry]")].find((el) => el.offsetParent !== null);
+    return pill && Object.keys(pill).some((key) => key.startsWith("__reactProps$") && typeof pill[key]?.onClick === "function");
+  }, undefined, { timeout: timeoutMs });
   await entry.click();
   await panel.waitFor({ timeout: timeoutMs });
   return panel;
@@ -2062,55 +1494,32 @@ async function singleSearchSmoke(page, base) {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
     for (const path of ["/", "/search", "/fr"]) {
-      await page.goto(new URL(path, base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
+      await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const result = await page.evaluate(() => ({
-        pills: [...document.querySelectorAll("[data-search-entry]")].filter(
-          (el) => el.offsetParent !== null,
-        ).length,
+        pills: [...document.querySelectorAll("[data-search-entry]")].filter((el) => el.offsetParent !== null).length,
         oldHooks: document.querySelectorAll(
           '[data-search-row="where-when-name"],[data-ke="where-field"],[data-ke="where-controls"],[data-ke="when-calendar"],[data-ke="search-pill"],[data-ke="search-radius"],[data-ke="search-submit"]',
         ).length,
-        segmentedForm: [...document.querySelectorAll('form,[role="search"]')].some(
-          (form) =>
-            [...form.querySelectorAll('button,[role="button"]')].filter((button) =>
-              /^(where|when|who|où|quand|qui)\s*\??$/i.test(
-                (button.getAttribute("aria-label") || button.innerText || "").trim(),
-              ),
-            ).length >= 2,
+        segmentedForm: [...document.querySelectorAll('form,[role="search"]')].some((form) =>
+          [...form.querySelectorAll('button,[role="button"]')].filter((button) =>
+            /^(where|when|who|où|quand|qui)\s*\??$/i.test((button.getAttribute("aria-label") || button.innerText || "").trim()),
+          ).length >= 2,
         ),
       }));
-      if (
-        result.pills !== 1 ||
-        result.oldHooks ||
-        result.segmentedForm ||
-        !(await page.locator("[data-search-entry]:visible").first().isVisible())
-      ) {
+      if (result.pills !== 1 || result.oldHooks || result.segmentedForm || !(await page.locator("[data-search-entry]:visible").first().isVisible())) {
         misses.push(`${path}@${width}: ${JSON.stringify(result)}`);
       }
     }
   }
-  record("single-search-entry", misses.length === 0, {
-    note: misses.join(" | ") || "Home, results and French home at 390 and 1280",
-  });
+  record("single-search-entry", misses.length === 0, { note: misses.join(" | ") || "Home, results and French home at 390 and 1280" });
 }
 
 async function responsiveSearchTopSmoke(browser, base) {
   const page = await browser.newPage({ locale: "en-CA", reducedMotion: "reduce" });
   const misses = [];
   try {
-    await page.route(/^https:\/\/(?:maps\.googleapis\.com|maps\.gstatic\.com)\//, (route) =>
-      route.abort(),
-    );
-    for (const [width, height] of [
-      [390, 844],
-      [768, 1024],
-      [1024, 768],
-      [1280, 800],
-      [1440, 900],
-    ]) {
+    await page.route(/^https:\/\/(?:maps\.googleapis\.com|maps\.gstatic\.com)\//, (route) => route.abort());
+    for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       const response = await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, {
         waitUntil: "domcontentloaded",
@@ -2123,13 +1532,8 @@ async function responsiveSearchTopSmoke(browser, base) {
       await searchEntry.first().waitFor({ timeout: timeoutMs });
       await page.evaluate(() => document.fonts.ready);
       const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-      if (
-        !response?.ok() ||
-        !fits ||
-        (await hero.isVisible()) !== laptop ||
-        (await categories.isVisible()) !== laptop ||
-        (await searchEntry.count()) !== 1
-      ) {
+      if (!response?.ok() || !fits || await hero.isVisible() !== laptop ||
+          await categories.isVisible() !== laptop || await searchEntry.count() !== 1) {
         misses.push(`${width}×${height}: unexpected search layout or document width`);
       }
     }
@@ -2138,9 +1542,7 @@ async function responsiveSearchTopSmoke(browser, base) {
   } finally {
     await page.close();
   }
-  record("responsive-search-top", misses.length === 0, {
-    note: misses.join(" | ") || "390, 768, 1024, 1280 and 1440 wide",
-  });
+  record("responsive-search-top", misses.length === 0, { note: misses.join(" | ") || "390, 768, 1024, 1280 and 1440 wide" });
 }
 
 /** Search, Save, language, and login must work with JavaScript, and a missed handler must not put a password in the URL. */
@@ -2164,66 +1566,42 @@ async function clientHandlerSmoke(page, base) {
     const save = page.locator("[data-ke=save-listing]").first();
     await save.waitFor({ timeout: timeoutMs });
     const saveHref = (await save.getAttribute("href")) || "";
-    record("save-opens-login", /\/login/.test(saveHref) && /why=save/.test(saveHref), {
-      note: "href",
-    });
+    record("save-opens-login", /\/login/.test(saveHref) && /why=save/.test(saveHref), { note: "href" });
     await dismissCookieBar(page);
     await save.click();
     const saveSheet = page.locator('[data-ke="save-signin-sheet"]');
-    if (await saveSheet.count())
-      await saveSheet.getByRole("button", { name: /^sign in$/i }).click();
+    if (await saveSheet.count()) await saveSheet.getByRole("button", { name: /^sign in$/i }).click();
     await page.waitForURL(/\/login/i, { timeout: timeoutMs }).catch(() => {});
-    record("save-click-login", /\/login/i.test(page.url()) && /why=save/.test(page.url()), {
-      note: "login",
-    });
+    record("save-click-login", /\/login/i.test(page.url()) && /why=save/.test(page.url()), { note: "login" });
 
     await page.goto(new URL("/menu", base).href, { waitUntil: "networkidle", timeout: timeoutMs });
-    const lang = page
-      .locator("main[data-ke='app-menu'] select")
-      .filter({ has: page.locator("option[value=fr]") })
-      .first();
+    const lang = page.locator("main[data-ke='app-menu'] select").filter({ has: page.locator("option[value=fr]") }).first();
     await lang.waitFor({ timeout: timeoutMs });
-    await page.waitForFunction(
-      () => {
-        const sel = [...document.querySelectorAll("select")].find((node) =>
-          [...node.options].some((option) => option.value === "fr"),
-        );
-        return Boolean(sel && Object.keys(sel).some((key) => key.startsWith("__reactProps")));
-      },
-      { timeout: timeoutMs },
-    );
+    await page.waitForFunction(() => {
+      const sel = [...document.querySelectorAll("select")].find((node) =>
+        [...node.options].some((option) => option.value === "fr"),
+      );
+      return Boolean(sel && Object.keys(sel).some((key) => key.startsWith("__reactProps")));
+    }, { timeout: timeoutMs });
     await lang.selectOption("fr");
     await page.waitForURL(/\/fr(\/|$)/i, { timeout: timeoutMs }).catch(() => {});
-    record("locale-switch", /\/fr(\/|$)/i.test(new URL(page.url()).pathname), {
-      note: new URL(page.url()).pathname,
-    });
+    record("locale-switch", /\/fr(\/|$)/i.test(new URL(page.url()).pathname), { note: new URL(page.url()).pathname });
 
-    await page.goto(new URL("/login", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/login", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const form = page.locator("[data-ke=email-sign-in]");
     await form.waitFor({ timeout: timeoutMs });
     const method = await form.getAttribute("method");
     await page.locator('input[name="password"]').fill("not-a-real-secret");
-    await page
-      .locator("[data-ke=email-primary]")
-      .click({ timeout: 8000 })
-      .catch(() => {});
+    await page.locator("[data-ke=email-primary]").click({ timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(600);
     record("login-no-password-query", method === "post" && !page.url().includes("password="), {
       note: `method=${method || "missing"}`,
     });
-    await page
-      .context()
-      .clearCookies()
-      .catch(() => {});
-    await page
-      .evaluate(() => {
-        sessionStorage.clear();
-        localStorage.clear();
-      })
-      .catch(() => {});
+    await page.context().clearCookies().catch(() => {});
+    await page.evaluate(() => {
+      sessionStorage.clear();
+      localStorage.clear();
+    }).catch(() => {});
   } catch (err) {
     record("client-handlers", false, { note: err instanceof Error ? err.message : String(err) });
   }
@@ -2327,11 +1705,11 @@ function stopPreview() {
 
 async function runBrowserSmoke(url) {
   const shot = join(dirname(outDir), "browser-smoke.png");
-  const child = spawn(process.execPath, [join(root, "scripts/browser-smoke.mjs"), url, shot], {
-    cwd: root,
-    stdio: "inherit",
-    env: process.env,
-  });
+  const child = spawn(
+    process.execPath,
+    [join(root, "scripts/browser-smoke.mjs"), url, shot],
+    { cwd: root, stdio: "inherit", env: process.env },
+  );
   const code = await new Promise((resolve) => {
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
@@ -2394,22 +1772,14 @@ async function adminHttpGate(base) {
 }
 
 async function openExploreFilters(page) {
-  const toggle = page
-    .locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible')
-    .first();
+  const toggle = page.locator('[data-ke="explore-filters-toggle"]:visible, [data-ke="msv2-filters"]:visible').first();
   const sheet = page.locator('[data-ke="explore-filters-sheet"]');
-  const ready = await toggle
-    .waitFor({ state: "visible", timeout: timeoutMs })
-    .then(() => true)
-    .catch(() => false);
+  const ready = await toggle.waitFor({ state: "visible", timeout: timeoutMs }).then(() => true).catch(() => false);
   if (!ready) return false;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     if (await sheet.isVisible().catch(() => false)) return true;
     await toggle.click({ timeout: timeoutMs }).catch(() => {});
-    const seen = await sheet
-      .waitFor({ state: "visible", timeout: 5000 })
-      .then(() => true)
-      .catch(() => false);
+    const seen = await sheet.waitFor({ state: "visible", timeout: 5000 }).then(() => true).catch(() => false);
     if (seen) return true;
   }
   return false;
@@ -2422,10 +1792,7 @@ async function rankingSortSmoke(page, base) {
     waitUntil: "domcontentloaded",
     timeout: timeoutMs,
   });
-  await page
-    .getByRole("button", { name: /^Essential$/ })
-    .click({ timeout: 4000 })
-    .catch(() => {});
+  await page.getByRole("button", { name: /^Essential$/ }).click({ timeout: 4000 }).catch(() => {});
   const opened = await openExploreFilters(page);
   const bestOn = await page
     .locator('[data-ke="sort-best"]')
@@ -2436,20 +1803,12 @@ async function rankingSortSmoke(page, base) {
   const bestCount = await page.locator('[data-ke="sort-best"]').count();
   const nearestCount = await page.locator('[data-ke="sort-nearest"]').count();
   const whyCount = await page.locator('[data-ke="why-match"]').count();
-  await page
-    .screenshot({ path: join(shotDir, "ranking-best-390.png"), fullPage: false })
-    .catch(() => {});
+  await page.screenshot({ path: join(shotDir, "ranking-best-390.png"), fullPage: false }).catch(() => {});
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page
-    .screenshot({ path: join(shotDir, "ranking-best-1280.png"), fullPage: false })
-    .catch(() => {});
-  record(
-    "ranking-best-sort",
-    (bestResp?.status() ?? 0) < 500 && opened && bestOn && bestCount > 0 && nearestCount > 0,
-    {
-      note: `status=${bestResp?.status() ?? 0} best=${bestCount} nearest=${nearestCount} why=${whyCount}`,
-    },
-  );
+  await page.screenshot({ path: join(shotDir, "ranking-best-1280.png"), fullPage: false }).catch(() => {});
+  record("ranking-best-sort", (bestResp?.status() ?? 0) < 500 && opened && bestOn && bestCount > 0 && nearestCount > 0, {
+    note: `status=${bestResp?.status() ?? 0} best=${bestCount} nearest=${nearestCount} why=${whyCount}`,
+  });
 
   await page.goto(new URL("/search?rank=nearest", base).href, {
     waitUntil: "domcontentloaded",
@@ -2495,20 +1854,13 @@ async function frenchChromeSmoke(page, base) {
   ];
   const misses = [];
   for (const [path, canonicalIncludes] of pages) {
-    const res = await page.goto(new URL(path, base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    const res = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const status = res?.status() ?? 0;
     const landed = new URL(page.url()).pathname;
-    const canonical = await page
-      .locator('link[rel="canonical"]')
-      .first()
-      .getAttribute("href")
-      .catch(() => "");
-    const langs = await page
-      .locator('link[rel="alternate"]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("hreflang")).filter(Boolean));
+    const canonical = await page.locator('link[rel="canonical"]').first().getAttribute("href").catch(() => "");
+    const langs = await page.locator('link[rel="alternate"]').evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("hreflang")).filter(Boolean),
+    );
     const text = await page.evaluate(() => {
       const bits = [];
       for (const sel of ["header", "main h1", "footer"]) {
@@ -2523,13 +1875,7 @@ async function frenchChromeSmoke(page, base) {
     });
     const hit = FR_CHROME_BANNED.find((re) => re.test(text));
     const hreflangOk = ["en", "fr", "x-default"].every((lang) => langs.includes(lang));
-    if (
-      status >= 400 ||
-      !landed.startsWith(canonicalIncludes) ||
-      !String(canonical).includes(canonicalIncludes) ||
-      !hreflangOk ||
-      hit
-    ) {
+    if (status >= 400 || !landed.startsWith(canonicalIncludes) || !String(canonical).includes(canonicalIncludes) || !hreflangOk || hit) {
       misses.push(`${path}:${status}:${landed}:${hit ? hit.source : canonicalIncludes}`);
     }
   }
@@ -2548,31 +1894,19 @@ const RADIUS_LABEL_OPTIONS = ["5", "10", "25", "50"];
  * before this guard it never asked and showed "0 daycares" next to a full list.
  */
 async function laptopSplitMapPinsSmoke(browser, base) {
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 900 },
-    locale: "en-CA",
-    reducedMotion: "reduce",
-  });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-CA", reducedMotion: "reduce" });
   const origin = new URL(base).origin;
   const mapReads = [];
   page.on("response", (response) => {
     const url = new URL(response.url());
-    if (url.origin === origin && isSearchMapServerFnPath(url.pathname))
-      mapReads.push(response.status());
+    if (url.origin === origin && isSearchMapServerFnPath(url.pathname)) mapReads.push(response.status());
   });
   let note = "";
   let ok = false;
   try {
-    await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await dismissCookieBar(page);
-    await page
-      .locator('[data-ke="search-count"]:visible')
-      .first()
-      .waitFor({ timeout: timeoutMs })
-      .catch(() => {});
+    await page.locator('[data-ke="search-count"]:visible').first().waitFor({ timeout: timeoutMs }).catch(() => {});
     const pill = page.locator('[data-ke="search-map-visibility"]');
     const split = page.locator('[data-ke="search-split-map"]');
     await split.waitFor({ state: "visible", timeout: timeoutMs });
@@ -2582,8 +1916,7 @@ async function laptopSplitMapPinsSmoke(browser, base) {
     await split.waitFor({ state: "visible", timeout: timeoutMs });
     const splitOpen = await split.isVisible();
     const deadline = Date.now() + timeoutMs;
-    while (splitOpen && !mapReads.some((status) => status === 200) && Date.now() < deadline)
-      await page.waitForTimeout(200);
+    while (splitOpen && !mapReads.some((status) => status === 200) && Date.now() < deadline) await page.waitForTimeout(200);
     const listMode = new URL(page.url()).searchParams.get("view") !== "map";
     ok = splitOpen && listMode && mapReads.some((status) => status === 200);
     note = `split=${splitOpen} listView=${listMode} mapReads=${mapReads.join(",") || "none"}`;
@@ -2626,8 +1959,7 @@ async function radiusLabelSmoke(page, base) {
           const textW = ctx.measureText(label).width;
           const padL = parseFloat(cs.paddingLeft) || 0;
           const padR = parseFloat(cs.paddingRight) || 0;
-          const border =
-            (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+          const border = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
           const appearance = cs.appearance || cs.webkitAppearance || "";
           const arrow = appearance === "none" ? 0 : 28;
           const available = select.clientWidth - padL - padR - border - arrow;
@@ -2672,11 +2004,7 @@ async function frenchCityHubSmoke(page, base) {
 const FIXTURE_PASSWORD = "E2e-role-fixture-pass-1";
 
 async function pageIsQuiet(page) {
-  const body =
-    (await page
-      .locator("body")
-      .innerText()
-      .catch(() => "")) || "";
+  const body = (await page.locator("body").innerText().catch(() => "")) || "";
   return !/Something went wrong|Une erreur est survenue/i.test(body);
 }
 
@@ -2704,13 +2032,10 @@ async function passwordLogin(page, base, email, locale) {
   await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   const emailBox = page.locator('input[type="email"]');
   await emailBox.waitFor({ state: "visible", timeout: timeoutMs });
-  await page.waitForFunction(
-    () => {
-      const form = document.querySelector('[data-ke="email-sign-in"]');
-      return Boolean(form && Object.keys(form).some((key) => key.startsWith("__react")));
-    },
-    { timeout: timeoutMs },
-  );
+  await page.waitForFunction(() => {
+    const form = document.querySelector('[data-ke="email-sign-in"]');
+    return Boolean(form && Object.keys(form).some((key) => key.startsWith("__react")));
+  }, { timeout: timeoutMs });
   await emailBox.fill(email);
   await page.locator('input[type="password"]').fill(FIXTURE_PASSWORD);
   const posted = page.waitForResponse(
@@ -2733,12 +2058,7 @@ async function passwordLogin(page, base, email, locale) {
       dismissedOffer = true;
       await offer.getByRole("button", { name: /not now|pas maintenant/i }).click();
     }
-    const err = (
-      (await page
-        .locator('[data-ke="auth-error"]')
-        .innerText()
-        .catch(() => "")) || ""
-    ).trim();
+    const err = ((await page.locator('[data-ke="auth-error"]').innerText().catch(() => "")) || "").trim();
     if (err) throw new Error(err);
     await page.waitForTimeout(250);
   }
@@ -2752,10 +2072,7 @@ async function passwordLogin(page, base, email, locale) {
  */
 async function signOutFromMenu(page) {
   const prefix = new URL(page.url()).pathname.startsWith("/fr") ? "/fr" : "";
-  await page.goto(new URL(`${prefix}/menu`, page.url()).href, {
-    waitUntil: "domcontentloaded",
-    timeout: timeoutMs,
-  });
+  await page.goto(new URL(`${prefix}/menu`, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   const button = page.locator('[data-ke="menu-sign-out"]');
   await button.waitFor({ state: "visible", timeout: timeoutMs });
   await button.click();
@@ -2768,17 +2085,11 @@ async function openProfileAbout(page) {
   const edit = page.locator('[data-ke="profile-edit"]').first();
   if ((await about.count()) === 0) {
     await edit.click();
-    const opened = await about
-      .waitFor({ timeout: 8000 })
-      .then(() => true)
-      .catch(() => false);
+    const opened = await about.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     if (!opened) {
       const href = await edit.getAttribute("href");
       if (!href) throw new Error("profile edit link has no address");
-      await page.goto(new URL(href, page.url()).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
+      await page.goto(new URL(href, page.url()).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     }
   }
   await about.waitFor({ timeout: timeoutMs });
@@ -2788,10 +2099,7 @@ async function openSupportCase(page, base, path, width) {
   await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
   await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
   const caseText = page.getByText("This case is only for KidEase support staff");
-  const shown = await caseText
-    .waitFor({ state: "visible", timeout: timeoutMs })
-    .then(() => true)
-    .catch(() => false);
+  const shown = await caseText.waitFor({ state: "visible", timeout: timeoutMs }).then(() => true).catch(() => false);
   const inbox = await page.locator('[data-ke="support-inbox"]').count();
   const marker = await page.locator('[data-ke="support-case"]').count();
   const label = `support-case-${width}${path.startsWith("/fr") ? "-fr" : ""}`;
@@ -2805,38 +2113,21 @@ async function captureTourReadViews(page, base, item, tag) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     if (item.role === "parent") {
       const tourPath = item.locale === "fr" ? "/fr/parent?tab=requests" : "/parent?tab=requests";
-      await page.goto(new URL(tourPath, base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
+      await page.goto(new URL(tourPath, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const tour = page.locator("#tour-e2e-eng-tour");
       await tour.waitFor({ timeout: timeoutMs });
       await tour.scrollIntoViewIfNeeded();
-      if (!(await pageIsQuiet(page)))
-        throw new Error("Tour screenshot did not reach the synthetic view");
-      await page.screenshot({
-        path: join(dir, `tour-read-${tag}-tours-${width}.png`),
-        fullPage: false,
-      });
+      if (!(await pageIsQuiet(page))) throw new Error("Tour screenshot did not reach the synthetic view");
+      await page.screenshot({ path: join(dir, `tour-read-${tag}-tours-${width}.png`), fullPage: false });
     }
     const inboxPath = item.locale === "fr" ? `/fr${item.inbox}` : item.inbox;
-    await page.goto(new URL(inboxPath, base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .locator(item.role === "parent" ? '[data-ke="inbox-split"]' : '[data-ke="centre-inbox"]')
-      .first()
-      .waitFor({ timeout: timeoutMs });
+    await page.goto(new URL(inboxPath, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.locator(item.role === "parent" ? '[data-ke="inbox-split"]' : '[data-ke="centre-inbox"]').first().waitFor({ timeout: timeoutMs });
     const thread = page.locator('[data-ke="inbox-row"][href*="/inbox/e2e-eng-thread"]');
     await thread.waitFor({ timeout: timeoutMs });
     await thread.scrollIntoViewIfNeeded();
-    if (!(await pageIsQuiet(page)))
-      throw new Error("Inbox screenshot did not reach the synthetic view");
-    await page.screenshot({
-      path: join(dir, `tour-read-${tag}-inbox-${width}.png`),
-      fullPage: false,
-    });
+    if (!(await pageIsQuiet(page))) throw new Error("Inbox screenshot did not reach the synthetic view");
+    await page.screenshot({ path: join(dir, `tour-read-${tag}-inbox-${width}.png`), fullPage: false });
   }
   await page.setViewportSize({ width: 1280, height: 800 });
 }
@@ -2889,47 +2180,28 @@ async function runSignedInSessions(page, base) {
       await passwordLogin(page, base, item.email, item.locale);
       if (item.role === "parent") {
         const landed = new URL(page.url()).pathname.replace(/\/$/, "") || "/";
-        const exploreOn = await page
-          .locator('[data-ke="app-tab"][data-nav="explore"][aria-current="page"]')
-          .count();
-        record(
-          `signed-in-explore-${item.locale}`,
-          (landed === "/" || landed === "/fr") && exploreOn > 0,
-          { note: page.url() },
-        );
+        const exploreOn = await page.locator('[data-ke="app-tab"][data-nav="explore"][aria-current="page"]').count();
+        record(`signed-in-explore-${item.locale}`, (landed === "/" || landed === "/fr") && exploreOn > 0, { note: page.url() });
       }
       await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
       const reloaded = !/\/login\/?$/i.test(new URL(page.url()).pathname);
-      record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), {
-        note: page.url(),
-      });
+      record(`signed-in-reload-${tag}`, reloaded && (await pageIsQuiet(page)), { note: page.url() });
 
-      const barText = (
-        (await page
-          .locator('[data-ke="app-tab-bar"]')
-          .innerText()
-          .catch(() => "")) || ""
-      ).replace(/\s+/g, " ");
+      const barText = ((await page.locator('[data-ke="app-tab-bar"]').innerText().catch(() => "")) || "").replace(/\s+/g, " ");
       if (await websitePill(page)) {
         // The website (1024px and wider with a mouse): the menu pill replaces the bar's Menu/Me tab.
         const root = await openHeaderMenu(page);
         const signOutRow = await page.locator(`${root} [data-nav="sign-out"]:visible`).count();
         const accountRow = await page.locator(`${root} [data-nav="account"]:visible`).count();
         await page.keyboard.press("Escape");
-        record(`signed-in-menu-${tag}`, signOutRow === 1 && accountRow === 1, {
-          note: `pill sign-out=${signOutRow} account=${accountRow}`,
-        });
+        record(`signed-in-menu-${tag}`, signOutRow === 1 && accountRow === 1, { note: `pill sign-out=${signOutRow} account=${accountRow}` });
       } else {
-        record(`signed-in-menu-${tag}`, /\b(Menu|Me|Moi|Profile|Profil)\b/.test(barText), {
-          note: barText || item.menu,
-        });
+        record(`signed-in-menu-${tag}`, /\b(Menu|Me|Moi|Profile|Profil)\b/.test(barText), { note: barText || item.menu });
       }
 
       const homeUrl = new URL(item.locale === "fr" ? `/fr${item.home}` : item.home, base).href;
       await gotoSettled(page, homeUrl);
-      record(`signed-in-desk-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), {
-        note: page.url(),
-      });
+      record(`signed-in-desk-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), { note: page.url() });
       const deskSwitcher = page.locator('[data-ke="desk-switcher"], [data-ke="desk-switch-tab"]');
       const deskSwitchers = await deskSwitcher.count();
       await openAppMenu(page);
@@ -2939,14 +2211,8 @@ async function runSignedInSessions(page, base) {
       await gotoSettled(page, new URL(item.locale === "fr" ? "/fr/menu" : "/menu", base).href);
       await page.locator('[data-ke="menu-sign-out"]:visible').waitFor({ timeout: timeoutMs });
       const menuSwitchers = await deskSwitcher.count();
-      const deskCheck =
-        item.role === "provider"
-          ? "signed-in-no-desk-switch-provider"
-          : "signed-in-no-desk-switch-parent";
-      const menuCheck =
-        item.role === "provider"
-          ? "signed-in-no-desk-switch-provider-menu"
-          : "signed-in-no-desk-switch-parent-menu";
+      const deskCheck = item.role === "provider" ? "signed-in-no-desk-switch-provider" : "signed-in-no-desk-switch-parent";
+      const menuCheck = item.role === "provider" ? "signed-in-no-desk-switch-provider-menu" : "signed-in-no-desk-switch-parent-menu";
       record(`${deskCheck}-${item.locale}`, deskSwitchers === 0 && drawerSwitchers === 0, {
         note: `desk=${deskSwitchers}, drawer=${drawerSwitchers}`,
       });
@@ -2964,54 +2230,31 @@ async function runSignedInSessions(page, base) {
         const shotDir = join(dirname(outDir), "shots");
         mkdirSync(shotDir, { recursive: true });
         await page.setViewportSize({ width: 1280, height: 900 });
-        await page
-          .screenshot({ path: join(shotDir, "signed-in-parent-1280.png"), fullPage: false })
-          .catch(() => {});
+        await page.screenshot({ path: join(shotDir, "signed-in-parent-1280.png"), fullPage: false }).catch(() => {});
         await page.setViewportSize({ width: 390, height: 844 });
         await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs }).catch(() => {});
-        await page
-          .screenshot({ path: join(shotDir, "signed-in-parent-390.png"), fullPage: false })
-          .catch(() => {});
+        await page.screenshot({ path: join(shotDir, "signed-in-parent-390.png"), fullPage: false }).catch(() => {});
         await page.setViewportSize({ width: 1280, height: 800 });
         await openSupportCase(page, base, "/support/sc_e2e", 1280);
         await openSupportCase(page, base, "/support/sc_e2e", 390);
         await openSupportCase(page, base, "/fr/support/sc_e2e", 390);
       }
 
-      await page.goto(new URL(item.inbox, base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
-      record(
-        `signed-in-messages-${tag}`,
-        !/\/login/i.test(page.url()) && (await pageIsQuiet(page)),
-        { note: page.url() },
-      );
+      await page.goto(new URL(item.inbox, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      record(`signed-in-messages-${tag}`, !/\/login/i.test(page.url()) && (await pageIsQuiet(page)), { note: page.url() });
       await captureTourReadViews(page, base, item, tag);
-      record(`tour-read-screenshots-${tag}`, true, {
-        note: "Synthetic tour/inbox views at 390 and 1280",
-      });
+      record(`tour-read-screenshots-${tag}`, true, { note: "Synthetic tour/inbox views at 390 and 1280" });
 
-      await page.goto(new URL(item.account, base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
-      const photo = await page
-        .getByRole("link", {
-          name: /sign in to add a photo|connectez-vous pour ajouter une photo/i,
-        })
-        .count();
+      await page.goto(new URL(item.account, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      const photo = await page.getByRole("link", { name: /sign in to add a photo|connectez-vous pour ajouter une photo/i }).count();
       await openProfileAbout(page);
       const bioBox = page.locator("textarea").first();
       if (tag === "parent-en") {
-        await page.waitForFunction(
-          () => {
-            const box = document.querySelector('[data-ke="profile-name-value"]');
-            const text = box?.textContent?.trim() || "";
-            return text.length > 0 && text !== "—";
-          },
-          { timeout: timeoutMs },
-        );
+        await page.waitForFunction(() => {
+          const box = document.querySelector('[data-ke="profile-name-value"]');
+          const text = box?.textContent?.trim() || "";
+          return text.length > 0 && text !== "—";
+        }, { timeout: timeoutMs });
         let rewroteSession = false;
         const watchUpdate = (req) => {
           if (req.url().includes("/update-user")) rewroteSession = true;
@@ -3020,9 +2263,7 @@ async function runSignedInSessions(page, base) {
         let afterSave = page.url();
         try {
           await page.locator('[data-ke="account-save-details"]').click();
-          await page
-            .locator('[data-ke="success-toast"]')
-            .waitFor({ state: "visible", timeout: timeoutMs });
+          await page.locator('[data-ke="success-toast"]').waitFor({ state: "visible", timeout: timeoutMs });
           // The toast follows the contact save, before consent/profile work finishes.
           // Do not reload the edit URL while the successful save is still closing it.
           await waitUntilEditClosed(page);
@@ -3037,13 +2278,9 @@ async function runSignedInSessions(page, base) {
           .waitFor({ state: "visible", timeout: timeoutMs })
           .then(() => !/\/login/i.test(page.url()))
           .catch(() => false);
-        record(
-          `signed-in-account-unchanged-${tag}`,
-          stayed && stillIn && (await pageIsQuiet(page)),
-          {
-            note: `${page.url()} updateUser=${rewroteSession}`,
-          },
-        );
+        record(`signed-in-account-unchanged-${tag}`, stayed && stillIn && (await pageIsQuiet(page)), {
+          note: `${page.url()} updateUser=${rewroteSession}`,
+        });
         if (!stayed || !stillIn) throw new Error(`unchanged save left ${page.url()}`);
       }
       await openProfileAbout(page);
@@ -3064,61 +2301,29 @@ async function runSignedInSessions(page, base) {
       await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
       await openProfileAbout(page);
       await page.locator('[data-ke="profile-edit-about"]').click();
-      await page.waitForFunction(
-        (expected) => {
-          const box = document.querySelector("textarea");
-          return Boolean(box && box.value.includes(expected));
-        },
-        bio,
-        { timeout: timeoutMs },
-      );
+      await page.waitForFunction((expected) => {
+        const box = document.querySelector("textarea");
+        return Boolean(box && box.value.includes(expected));
+      }, bio, { timeout: timeoutMs });
       const kept = await page.locator("textarea").first().inputValue();
-      record(
-        `signed-in-account-${tag}`,
-        photo === 0 && kept.includes(bio) && (await pageIsQuiet(page)),
-        {
-          note: `photo=${photo} bio=${kept.slice(0, 72)}`,
-        },
-      );
+      record(`signed-in-account-${tag}`, photo === 0 && kept.includes(bio) && (await pageIsQuiet(page)), {
+        note: `photo=${photo} bio=${kept.slice(0, 72)}`,
+      });
       if (item.role === "provider") {
         await captureCentreLeadWorkerView(page, base, item.locale);
-        record(`tracker-worker-screenshots-${item.locale}`, true, {
-          note: "Default-off Families page at 390 and 1280",
-        });
+        record(`tracker-worker-screenshots-${item.locale}`, true, { note: "Default-off Families page at 390 and 1280" });
       }
       if (tag === "parent-en") {
-        await page.goto(new URL("/parent?tab=saved", base).href, {
-          waitUntil: "domcontentloaded",
-          timeout: timeoutMs,
-        });
-        const savedText = await page
-          .locator("body")
-          .innerText()
-          .catch(() => "");
+        await page.goto(new URL("/parent?tab=saved", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+        const savedText = await page.locator("body").innerText().catch(() => "");
         const savedOk = !/something went wrong/i.test(savedText) && (await pageIsQuiet(page));
         record("signed-in-parent-saved", savedOk, { note: page.url() });
-        await page.goto(new URL("/parent?tab=not-a-real-tab", base).href, {
-          waitUntil: "domcontentloaded",
-          timeout: timeoutMs,
+        await page.goto(new URL("/parent?tab=not-a-real-tab", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+        await page.waitForFunction(() => !location.search.includes("not-a-real-tab"), { timeout: timeoutMs }).catch(() => {});
+        const badTab = await page.locator("body").innerText().catch(() => "");
+        record("signed-in-parent-bad-tab", !/something went wrong/i.test(badTab) && !/not-a-real-tab/.test(page.url()) && (await pageIsQuiet(page)), {
+          note: page.url(),
         });
-        await page
-          .waitForFunction(() => !location.search.includes("not-a-real-tab"), {
-            timeout: timeoutMs,
-          })
-          .catch(() => {});
-        const badTab = await page
-          .locator("body")
-          .innerText()
-          .catch(() => "");
-        record(
-          "signed-in-parent-bad-tab",
-          !/something went wrong/i.test(badTab) &&
-            !/not-a-real-tab/.test(page.url()) &&
-            (await pageIsQuiet(page)),
-          {
-            note: page.url(),
-          },
-        );
         await page.goto(new URL("/account?tab=profile&section=alerts&desk=parent", base).href, {
           waitUntil: "domcontentloaded",
           timeout: timeoutMs,
@@ -3127,25 +2332,14 @@ async function runSignedInSessions(page, base) {
         await summary.waitFor({ state: "visible", timeout: timeoutMs });
         const summaryText = ((await summary.innerText()) || "").trim();
         const openAttr = await page.locator('[data-ke="alert-settings"]').getAttribute("open");
-        record(
-          "signed-in-alert-summary",
-          openAttr != null && /^\d+ of \d+ alerts on$/.test(summaryText),
-          {
-            note: summaryText,
-          },
-        );
+        record("signed-in-alert-summary", openAttr != null && /^\d+ of \d+ alerts on$/.test(summaryText), {
+          note: summaryText,
+        });
         await signOutFromMenu(page);
         await passwordLogin(page, base, item.email, item.locale);
-        const lead = (
-          (await page
-            .locator('[data-ke="login-lead"]')
-            .innerText()
-            .catch(() => "")) || ""
-        ).trim();
+        const lead = ((await page.locator('[data-ke="login-lead"]').innerText().catch(() => "")) || "").trim();
         const backIn = !/\/login/i.test(page.url()) && !/opening your desk/i.test(lead);
-        record(`signed-in-again-${tag}`, backIn && (await pageIsQuiet(page)), {
-          note: `${page.url()} lead=${lead}`,
-        });
+        record(`signed-in-again-${tag}`, backIn && (await pageIsQuiet(page)), { note: `${page.url()} lead=${lead}` });
         if (!backIn) throw new Error(`sign-in hung on ${page.url()} ${lead}`);
       }
     } catch (err) {
@@ -3175,47 +2369,27 @@ async function runSignedInSessions(page, base) {
           columns: gridTemplateColumns.split(" ").length,
           ids: tabs.map((tab) => tab.getAttribute("data-nav")).join(","),
           touchTargets: boxes.every((box) => box.width >= 44 && box.height >= 44),
-          centered:
-            boxes.length > 0 &&
-            Math.abs(boxes[0].left - frame.left - (frame.right - boxes.at(-1).right)) <= 1,
+          centered: boxes.length > 0 && Math.abs((boxes[0].left - frame.left) - (frame.right - boxes.at(-1).right)) <= 1,
           stacked: boxes.every((box, i) => i === 0 || box.top >= boxes[i - 1].bottom),
         };
       });
-      record(
-        `gov-app-tabs-${pose}`,
-        layout.ids === "overview,centres,inspections,reports,menu" &&
-          layout.touchTargets &&
-          layout.display === "grid" &&
-          layout.columns === 5 &&
-          layout.centered &&
-          !layout.stacked,
-        { note: JSON.stringify(layout) },
-      );
+      record(`gov-app-tabs-${pose}`,
+        layout.ids === "overview,centres,inspections,reports,menu" && layout.touchTargets &&
+          layout.display === "grid" && layout.columns === 5 && layout.centered && !layout.stacked,
+        { note: JSON.stringify(layout) });
     }
     for (const width of [1280, 820, 390]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
-      await page.goto(new URL("/gov", base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
+      await page.goto(new URL("/gov", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const menu = await page.locator('[data-ke="gov-menu"]').count();
       const shell = await page.locator('[data-ke="app-tab-bar"]').count();
-      const heading = (
-        (await page
-          .locator('[data-ke="gov-heading"]')
-          .innerText()
-          .catch(() => "")) || ""
-      ).trim();
+      const heading = ((await page.locator('[data-ke="gov-heading"]').innerText().catch(() => "")) || "").trim();
       if (!heading) {
         record(`gov-width-${width}`, menu === 0, { note: "desk gated" });
         continue;
       }
       const tasks = await page.locator('[data-ke="gov-task"]').count();
-      record(
-        `gov-width-${width}`,
-        menu === 0 && shell > 0 && tasks === 5 && heading === "Overview",
-        { note: `${page.url()} tasks=${tasks} ${heading}` },
-      );
+      record(`gov-width-${width}`, menu === 0 && shell > 0 && tasks === 5 && heading === "Overview", { note: `${page.url()} tasks=${tasks} ${heading}` });
     }
     const deskOpen = await page.locator('[data-ke="gov-menu"]').count();
     for (const blocked of ["/admin", "/provider", "/parent"]) {
@@ -3223,40 +2397,22 @@ async function runSignedInSessions(page, base) {
         record(`gov-blocked-${blocked.slice(1)}`, true, { note: "no gov session" });
         continue;
       }
-      await page.goto(new URL(blocked, base).href, {
-        waitUntil: "domcontentloaded",
-        timeout: timeoutMs,
-      });
+      await page.goto(new URL(blocked, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
       const path = new URL(page.url()).pathname;
       const stayed = path === blocked || path.startsWith(`${blocked}/`);
       record(`gov-blocked-${blocked.slice(1)}`, !stayed, { note: page.url() });
     }
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(new URL("/gov", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .waitForURL((url) => !url.pathname.startsWith("/gov"), { timeout: timeoutMs })
-      .catch(() => {});
+    await page.goto(new URL("/gov", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.waitForURL((url) => !url.pathname.startsWith("/gov"), { timeout: timeoutMs }).catch(() => {});
     const govPath = new URL(page.url()).pathname;
     const govHidden = !govPath.startsWith("/gov") && !govPath.startsWith("/fr/gov");
     record("gov-dashboard", govHidden, { note: page.url() });
-    await page.goto(new URL("/gov/login", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .waitForURL((url) => !url.pathname.includes("/gov"), { timeout: timeoutMs })
-      .catch(() => {});
+    await page.goto(new URL("/gov/login", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.waitForURL((url) => !url.pathname.includes("/gov"), { timeout: timeoutMs }).catch(() => {});
     record("gov-login", !new URL(page.url()).pathname.includes("/gov"), { note: page.url() });
-    await page.goto(new URL("/vacancy-index", base).href, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
-    await page
-      .waitForURL((url) => !url.pathname.includes("vacancy-index"), { timeout: timeoutMs })
-      .catch(() => {});
+    await page.goto(new URL("/vacancy-index", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    await page.waitForURL((url) => !url.pathname.includes("vacancy-index"), { timeout: timeoutMs }).catch(() => {});
     record("vacancy-index-hidden", !page.url().includes("vacancy-index"), { note: page.url() });
   } catch (err) {
     record("gov-dashboard", false, { note: err instanceof Error ? err.message : String(err) });
@@ -3289,29 +2445,17 @@ async function runWebkitSearchGuard(base) {
         }
       }
       await page
-        .locator(
-          '[data-ke="safe-error"], [data-ke="search-count"], [data-ke="search-result-list"], [data-ke="parent-identity"], [data-ke="saved-fallback"]',
-        )
+        .locator('[data-ke="safe-error"], [data-ke="search-count"], [data-ke="search-result-list"], [data-ke="parent-identity"], [data-ke="saved-fallback"]')
         .first()
         .waitFor({ timeout: timeoutMs })
         .catch(() => {});
       await page.waitForTimeout(1500);
-      const text =
-        (await page
-          .locator("body")
-          .innerText()
-          .catch(() => "")) || "";
+      const text = (await page.locator("body").innerText().catch(() => "")) || "";
       const safe = await page.locator('[data-ke="safe-error"]').count();
       const fallback = await page.locator('[data-ke="saved-fallback"]').count();
-      const threw = crashes.some((message) =>
-        /trim is not a function|something went wrong/i.test(message),
-      );
+      const threw = crashes.some((message) => /trim is not a function|something went wrong/i.test(message));
       return {
-        ok:
-          safe === 0 &&
-          fallback === 0 &&
-          !/Something went wrong|Une erreur est survenue/i.test(text) &&
-          !threw,
+        ok: safe === 0 && fallback === 0 && !/Something went wrong|Une erreur est survenue/i.test(text) && !threw,
         note: `${page.url()} safe=${safe} fallback=${fallback} ${crashes[0] || ""}`.trim(),
       };
     }
@@ -3331,21 +2475,11 @@ async function runWebkitSearchGuard(base) {
         }
       }
       await page.waitForTimeout(400);
-      const text =
-        (await page
-          .locator("body")
-          .innerText()
-          .catch(() => "")) || "";
-      const threw = crashes.some((message) =>
-        /trim is not a function|something went wrong/i.test(message),
-      );
+      const text = (await page.locator("body").innerText().catch(() => "")) || "";
+      const threw = crashes.some((message) => /trim is not a function|something went wrong/i.test(message));
       const status = response?.status() ?? 0;
       return {
-        ok:
-          status > 0 &&
-          status < 500 &&
-          !/Something went wrong|Une erreur est survenue/i.test(text) &&
-          !threw,
+        ok: status > 0 && status < 500 && !/Something went wrong|Une erreur est survenue/i.test(text) && !threw,
         note: `${status} ${page.url()} ${crashes[0] || ""}`.trim(),
       };
     }
@@ -3376,9 +2510,7 @@ async function runWebkitSearchGuard(base) {
       const seeded = await setFixture(context, base, { role: "parent" });
       await pinWebkitE2eSession(context, base, seeded);
     } catch (err) {
-      record("webkit-parent-saved", false, {
-        note: err instanceof Error ? err.message : String(err),
-      });
+      record("webkit-parent-saved", false, { note: err instanceof Error ? err.message : String(err) });
       return;
     }
     const saved = await quiet("/parent?tab=saved");
@@ -3391,13 +2523,10 @@ async function runWebkitSearchGuard(base) {
 
 let browser = null;
 // One check must not sit for 50 minutes. The step limit in CI is the backstop.
-const suiteTimer = setTimeout(
-  () => {
-    console.error("[e2e] FAIL  suite — stopped after 40 minutes");
-    process.exit(1);
-  },
-  Number(process.env.E2E_SUITE_MS || 40 * 60 * 1000),
-);
+const suiteTimer = setTimeout(() => {
+  console.error("[e2e] FAIL  suite — stopped after 40 minutes");
+  process.exit(1);
+}, Number(process.env.E2E_SUITE_MS || 40 * 60 * 1000));
 suiteTimer.unref();
 try {
   if (args.startPreview && !args.explicitUrl) {
@@ -3433,453 +2562,331 @@ try {
       page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     }
     results.length = 0;
-    await page
-      .context()
-      .clearCookies()
-      .catch(() => {});
+    await page.context().clearCookies().catch(() => {});
     try {
-      if (args.signedIn) {
-        await runSignedInSessions(page, base);
-      } else if (args.desktopVisualOnly) {
-        const appStores = await captureAppStoreAvailability(
-          browser,
-          base,
-          join(root, "artifacts/e2e/desktop-actual/app-store-availability"),
-        );
-        record("app-store-availability", appStores.skipped || appStores.captures === 16, {
-          note: appStores.skipped
-            ? appStores.reason
-            : "EN/FR, 390/1280, classic/clean, light/dark; actual public routes",
+    if (args.signedIn) {
+      await runSignedInSessions(page, base);
+    } else if (args.desktopVisualOnly) {
+      const appStores = await captureAppStoreAvailability(browser, base, join(root, "artifacts/e2e/desktop-actual/app-store-availability"));
+      record("app-store-availability", appStores.skipped || appStores.captures === 16, {
+        note: appStores.skipped ? appStores.reason : "EN/FR, 390/1280, classic/clean, light/dark; actual public routes",
+      });
+      const desktopProblems = await runDesktopVisualPass(browser, base);
+      record("desktop-visual", desktopProblems.length === 0, {
+        note: desktopProblems.length ? desktopProblems.slice(0, 6).join(" | ") : "1280 to 2560",
+      });
+    } else {
+    if (smokeGroupSelected(args, "public")) {
+  const homeResp = await page.goto(new URL(SMOKE_PATHS.home, base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  await page.getByRole("heading", { level: 1, name: /Find licensed daycares near you/i }).waitFor({
+    timeout: timeoutMs,
+  });
+  const home = homepageLooksLive({
+    title: await page.title(),
+    bodyText: await page.locator("body").innerText().catch(() => ""),
+    status: homeResp?.status() ?? 0,
+  });
+  await page.screenshot({ path: join(dirname(outDir), "home.png"), fullPage: false }).catch(() => {});
+  record("homepage", home.ok, { note: home.reason, status: homeResp?.status() ?? 0 });
+
+  await singleSearchSmoke(page, base);
+  await responsiveSearchTopSmoke(browser, base);
+  await clientHandlerSmoke(page, base);
+  await radiusLabelSmoke(page, base);
+  await rankingSortSmoke(page, base);
+  await laptopSplitMapPinsSmoke(browser, base);
+  await frenchCityHubSmoke(page, base);
+  await frenchChromeSmoke(page, base);
+  if (args.startPreview && !args.explicitUrl) await daycareLicensingSmoke(browser, base);
+
+  const healthResp = await page.request.get(new URL(HEALTH_SMOKE_PATH, base).href).catch(() => null);
+  const healthBody = (await healthResp?.text().catch(() => "")) || "";
+  const health = classifyPublicHealth({
+    status: healthResp?.status() ?? 0,
+    bodyText: healthBody,
+  });
+  record("api-health", health.ok, {
+    note: health.kind === "ok" ? health.kind : health.reason,
+    status: healthResp?.status() ?? 0,
+  });
+
+  await page.context().clearCookies().catch(() => {});
+  await page.context().addCookies([
+    { name: "kidease-locale", value: "en", url: base },
+  ]).catch(() => {});
+  await page.evaluate(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  }).catch(() => {});
+  const loginResp = await page.goto(new URL(SMOKE_PATHS.login, base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  await page.getByRole("heading", { level: 1, name: /Sign in/i }).waitFor({ timeout: timeoutMs });
+  const email = page.locator('input[type="email"]');
+  await email.waitFor({ timeout: timeoutMs });
+  const login = loginPageLooksLive({
+    title: await page.title(),
+    bodyText: await page.locator("body").innerText().catch(() => ""),
+    hasEmail: (await email.count()) > 0,
+    status: loginResp?.status() ?? 0,
+  });
+  await page.screenshot({ path: join(dirname(outDir), "login.png"), fullPage: false }).catch(() => {});
+  record("login", login.ok, { note: login.reason, status: loginResp?.status() ?? 0 });
+  const robotsMeta = await page.locator('meta[name="robots"]').evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("content") || "").join(" "),
+  ).catch(() => "");
+  const loginHtml = /noindex/i.test(robotsMeta) ? "" : await page.content().catch(() => "");
+  const robots = `${robotsMeta}\n${loginHtml}`;
+  record("login-noindex", /noindex/i.test(robots), { note: robotsMeta || "html" });
+  const jobsResp = await page.goto(new URL("/jobs", base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  const jobsText = await page.locator("body").innerText().catch(() => "");
+  const jobsCheck = gapJobsPageOk({ status: jobsResp?.status() ?? 0, bodyText: jobsText });
+  const overflow = async () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  const wideOverflow = await overflow();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrowOverflow = await overflow();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  record("gap-jobs", jobsCheck.ok && !wideOverflow && !narrowOverflow, {
+    note: jobsCheck.ok ? "390 and 1280" : jobsCheck.reason,
+    status: jobsResp?.status() ?? 0,
+  });
+  for (const privatePath of ["/signup", "/forgot-password", "/reset-password", "/offer/e2e-token", "/sign/e2e-id"]) {
+    const resp = await page.request.get(new URL(privatePath, base).href).catch(() => null);
+    const html = (await resp?.text().catch(() => "")) || "";
+    record(`noindex:${privatePath}`, (resp?.status() ?? 500) < 500 && /noindex/i.test(html), {
+      note: String(resp?.status() ?? 0),
+      status: resp?.status() ?? 0,
+    });
+  }
+  for (const closedPath of ["/gov", "/gov/login", "/fr/gov/login", "/vacancy-index", "/fr/vacancy-index"]) {
+    const resp = await page.request.get(new URL(closedPath, base).href).catch(() => null);
+    const status = resp?.status() ?? 0;
+    let finalPath = closedPath;
+    try {
+      finalPath = new URL(resp?.url() || closedPath, base).pathname;
+    } catch {
+      finalPath = closedPath;
+    }
+    const left =
+      status < 500 &&
+      !finalPath.startsWith("/gov") &&
+      !finalPath.startsWith("/fr/gov") &&
+      !finalPath.includes("vacancy-index");
+    record(`closed:${closedPath}`, left, { note: `${status} ${finalPath}`, status });
+  }
+  const seedResp = await page.request.get(new URL("/api/e2e-seed", base).href).catch(() => null);
+  const seedBody = (await seedResp?.text().catch(() => "")) || "";
+  record("e2e-seed-get-404", (seedResp?.status() ?? 0) === 404 && !/<html/i.test(seedBody), {
+    note: seedBody.slice(0, 80),
+    status: seedResp?.status() ?? 0,
+  });
+  // India switch closed (every deployment today): the India paths are the normal 404.
+  for (const indiaPath of ["/in", "/in/tours", "/in/centres/syn-blr-a", "/in?hl=kn"]) {
+    const indiaResp = await page.request.get(new URL(indiaPath, base).href).catch(() => null);
+    const indiaBody = (await indiaResp?.text().catch(() => "")) || "";
+    record(`india-closed-404:${indiaPath}`, (indiaResp?.status() ?? 0) === 404 && !/data-market="IN"|india-shell/.test(indiaBody), {
+      note: indiaBody.slice(0, 80),
+      status: indiaResp?.status() ?? 0,
+    });
+  }
+  await page.goto(new URL("/search", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+  const searchUrl = page.url();
+  const searchText = await page.locator("body").innerText().catch(() => "");
+  const neutral = /daycares across canada/i.test(searchText) || !/[?&]q=/.test(searchUrl);
+  record("search-no-winnipeg-default", !/winnipeg/i.test(searchUrl) && neutral && (await pageIsQuiet(page)), {
+    note: searchUrl,
+  });
+  await page.goto(new URL("/search?q=qa-test-daycare-listing-zitu", base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  const zituLinks = await page.locator('a[href*="/daycare/qa-test-daycare-listing-zitu"]').count();
+  record("qa-zitu-not-public", zituLinks === 0 && (await pageIsQuiet(page)), { note: `links ${zituLinks}` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: join(dirname(outDir), "search-canada-390.png"), fullPage: false }).catch(() => {});
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.screenshot({ path: join(dirname(outDir), "search-canada-1280.png"), fullPage: false }).catch(() => {});
+
+  const adminResp = await page.goto(new URL(SMOKE_PATHS.admin, base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  await page
+    .getByText(/page not found/i)
+    .first()
+    .waitFor({ timeout: timeoutMs })
+    .catch(() => {});
+  const adminBody = await page.locator("body").innerText().catch(() => "");
+  const adminGate = classifyAdminGate({
+    finalUrl: page.url(),
+    status: adminResp?.status() ?? 0,
+    bodyText: adminBody,
+    locationHeader: adminResp?.headers()?.location ?? "",
+  });
+  await page.screenshot({ path: join(dirname(outDir), "admin.png"), fullPage: false }).catch(() => {});
+  record("admin-guest-gate", adminGate.ok, {
+    note: adminGate.kind === "unknown" ? adminGate.reason : adminGate.kind,
+    status: adminResp?.status() ?? 0,
+    url: page.url(),
+  });
+
+  await adminHttpGate(base);
+
+  const parentResp = await page.goto(new URL(SMOKE_PATHS.parent, base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  await page.waitForURL(/\/login|\/parent/i, { timeout: timeoutMs }).catch(() => {});
+  const parentBody = await page.locator("body").innerText().catch(() => "");
+  const parentGate = classifyParentGuestGate({
+    finalUrl: page.url(),
+    status: parentResp?.status() ?? 0,
+    bodyText: parentBody,
+    locationHeader: parentResp?.headers()?.location ?? "",
+  });
+  await page.screenshot({ path: join(dirname(outDir), "parent-guest.png"), fullPage: false }).catch(() => {});
+  record("parent-guest-gate", parentGate.ok, {
+    note: parentGate.kind === "unknown" || parentGate.kind === "open" ? parentGate.reason : parentGate.kind,
+    status: parentResp?.status() ?? 0,
+    url: page.url(),
+  });
+
+  const providerResp = await page.goto(new URL(SMOKE_PATHS.provider, base).href, {
+    waitUntil: "domcontentloaded",
+    timeout: timeoutMs,
+  });
+  const providerBody = await page.locator("body").innerText().catch(() => "");
+  const providerGate = classifyProviderGuestGate({
+    finalUrl: page.url(),
+    status: providerResp?.status() ?? 0,
+    bodyText: providerBody,
+    locationHeader: providerResp?.headers()?.location ?? "",
+  });
+  await page.screenshot({ path: join(dirname(outDir), "provider-guest.png"), fullPage: false }).catch(() => {});
+  record("provider-guest-gate", providerGate.ok, {
+    note: providerGate.kind === "unknown" || providerGate.kind === "open" ? providerGate.reason : providerGate.kind,
+    status: providerResp?.status() ?? 0,
+    url: page.url(),
+  });
+
+  for (const apiPath of ADMIN_API_SMOKE_PATHS) {
+    const apiResp = await page.request.get(new URL(apiPath, base).href).catch(() => null);
+    const apiStatus = apiResp?.status() ?? 0;
+    const apiBody = (await apiResp?.text().catch(() => "")) || "";
+    const apiGate = classifyAdminApiGate({
+      status: apiStatus,
+      locationHeader: apiResp?.headers()?.location ?? "",
+      bodyText: apiBody,
+      finalUrl: apiResp?.url() ?? "",
+    });
+    record(`admin-api-guest:${apiPath}`, apiGate.ok, {
+      note: apiGate.kind === "unknown" || apiGate.kind === "open" ? apiGate.reason : apiGate.kind,
+      status: apiStatus,
+    });
+  }
+
+  if (args.browserSmoke) {
+    await runBrowserSmoke(base);
+  }
+    }
+
+  if (smokeGroupSelected(args, "role")) {
+    await runRoleListingDiscoveryRegression(browser);
+    await runRoleFixture(page, base);
+  }
+  if (smokeGroupSelected(args, "webkit")) {
+    await runWebkitSearchGuard(base);
+  }
+
+  const firstWave = [];
+  if (smokeGroupSelected(args, "ipad")) {
+    firstWave.push(
+      runIpadViewportPass(browser, base).then((ipadProblems) => {
+        record("ipad-viewports", ipadProblems.length === 0, {
+          note: ipadProblems.length ? ipadProblems.slice(0, 6).join(" | ") : `${7} sizes`,
         });
-        const desktopProblems = await runDesktopVisualPass(browser, base);
+      }),
+    );
+  }
+  if (smokeGroupSelected(args, "phone")) {
+    firstWave.push(
+      compactSurfaceSpacingSmoke(browser, base).then((problems) => {
+        record("compact-surface-spacing", problems.length === 0, {
+          note: problems.length ? problems.join(" | ") : "20 auth and guest Menu layouts",
+        });
+      }),
+    );
+    firstWave.push(
+      runPhoneViewportPass(browser, base).then((phoneProblems) => {
+        record("phone-viewports", phoneProblems.length === 0, {
+          note: phoneProblems.length ? phoneProblems.slice(0, 8).join(" | ") : "iphone sizes",
+        });
+      }),
+    );
+    firstWave.push(
+      runDeskShellPass(browser, base).then((shellProblems) => {
+        record("desk-shell", shellProblems.length === 0, {
+          note: shellProblems.length ? shellProblems.slice(0, 8).join(" | ") : "six desks, five sizes",
+        });
+      }),
+    );
+    firstWave.push(
+      runMobileLayoutRegression(browser, base).then((layoutProblems) => {
+        record("mobile-layout-390", layoutProblems.length === 0, {
+          note: layoutProblems.length ? layoutProblems.slice(0, 8).join(" | ") : "390x844 single nav, no overflow",
+        });
+      }),
+    );
+    firstWave.push(
+      runPhoneIssuePass(browser, base).then((issueProblems) => {
+        record("phone-issues-390", issueProblems.length === 0, {
+          note: issueProblems.length ? issueProblems.slice(0, 8).join(" | ") : "390 photos, back chrome, privacy, map, help",
+        });
+      }),
+    );
+  }
+  if (smokeGroupSelected(args, "fold")) {
+    firstWave.push(
+      runFoldResizePass(browser, base).then((foldProblems) => {
+        record("fold-resize", foldProblems.length === 0, {
+          note: foldProblems.length ? foldProblems.slice(0, 8).join(" | ") : "live resize",
+        });
+      }),
+    );
+  }
+  await Promise.all(firstWave);
+
+  const secondWave = [];
+  const stores = selectedStores(args, STORE_GROUP_NAMES);
+  if (stores.length > 0) {
+    secondWave.push(
+      runStoreViewportPass(browser, base, stores).then((storeProblems) => {
+        record("store-viewports", storeProblems.length === 0, {
+          note: storeProblems.length ? storeProblems.slice(0, 8).join(" | ") : "android and windows",
+        });
+      }),
+    );
+  }
+  if (smokeGroupSelected(args, "visual")) {
+    secondWave.push(
+      runDesktopVisualPass(browser, base).then((desktopProblems) => {
         record("desktop-visual", desktopProblems.length === 0, {
           note: desktopProblems.length ? desktopProblems.slice(0, 6).join(" | ") : "1280 to 2560",
         });
-      } else {
-        if (smokeGroupSelected(args, "public")) {
-          const homeResp = await page.goto(new URL(SMOKE_PATHS.home, base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          await page
-            .getByRole("heading", { level: 1, name: /Find licensed daycares near you/i })
-            .waitFor({
-              timeout: timeoutMs,
-            });
-          const home = homepageLooksLive({
-            title: await page.title(),
-            bodyText: await page
-              .locator("body")
-              .innerText()
-              .catch(() => ""),
-            status: homeResp?.status() ?? 0,
-          });
-          await page
-            .screenshot({ path: join(dirname(outDir), "home.png"), fullPage: false })
-            .catch(() => {});
-          record("homepage", home.ok, { note: home.reason, status: homeResp?.status() ?? 0 });
-
-          await singleSearchSmoke(page, base);
-          await responsiveSearchTopSmoke(browser, base);
-          await clientHandlerSmoke(page, base);
-          await radiusLabelSmoke(page, base);
-          await rankingSortSmoke(page, base);
-          await laptopSplitMapPinsSmoke(browser, base);
-          await frenchCityHubSmoke(page, base);
-          await frenchChromeSmoke(page, base);
-          if (args.startPreview && !args.explicitUrl) await daycareLicensingSmoke(browser, base);
-
-          const healthResp = await page.request
-            .get(new URL(HEALTH_SMOKE_PATH, base).href)
-            .catch(() => null);
-          const healthBody = (await healthResp?.text().catch(() => "")) || "";
-          const health = classifyPublicHealth({
-            status: healthResp?.status() ?? 0,
-            bodyText: healthBody,
-          });
-          record("api-health", health.ok, {
-            note: health.kind === "ok" ? health.kind : health.reason,
-            status: healthResp?.status() ?? 0,
-          });
-
-          await page
-            .context()
-            .clearCookies()
-            .catch(() => {});
-          await page
-            .context()
-            .addCookies([{ name: "kidease-locale", value: "en", url: base }])
-            .catch(() => {});
-          await page
-            .evaluate(() => {
-              sessionStorage.clear();
-              localStorage.clear();
-            })
-            .catch(() => {});
-          const loginResp = await page.goto(new URL(SMOKE_PATHS.login, base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          await page
-            .getByRole("heading", { level: 1, name: /Sign in/i })
-            .waitFor({ timeout: timeoutMs });
-          const email = page.locator('input[type="email"]');
-          await email.waitFor({ timeout: timeoutMs });
-          const login = loginPageLooksLive({
-            title: await page.title(),
-            bodyText: await page
-              .locator("body")
-              .innerText()
-              .catch(() => ""),
-            hasEmail: (await email.count()) > 0,
-            status: loginResp?.status() ?? 0,
-          });
-          await page
-            .screenshot({ path: join(dirname(outDir), "login.png"), fullPage: false })
-            .catch(() => {});
-          record("login", login.ok, { note: login.reason, status: loginResp?.status() ?? 0 });
-          const robotsMeta = await page
-            .locator('meta[name="robots"]')
-            .evaluateAll((nodes) =>
-              nodes.map((node) => node.getAttribute("content") || "").join(" "),
-            )
-            .catch(() => "");
-          const loginHtml = /noindex/i.test(robotsMeta) ? "" : await page.content().catch(() => "");
-          const robots = `${robotsMeta}\n${loginHtml}`;
-          record("login-noindex", /noindex/i.test(robots), { note: robotsMeta || "html" });
-          const jobsResp = await page.goto(new URL("/jobs", base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          const jobsText = await page
-            .locator("body")
-            .innerText()
-            .catch(() => "");
-          const jobsCheck = gapJobsPageOk({ status: jobsResp?.status() ?? 0, bodyText: jobsText });
-          const overflow = async () =>
-            page.evaluate(
-              () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-            );
-          const wideOverflow = await overflow();
-          await page.setViewportSize({ width: 390, height: 844 });
-          const narrowOverflow = await overflow();
-          await page.setViewportSize({ width: 1280, height: 800 });
-          record("gap-jobs", jobsCheck.ok && !wideOverflow && !narrowOverflow, {
-            note: jobsCheck.ok ? "390 and 1280" : jobsCheck.reason,
-            status: jobsResp?.status() ?? 0,
-          });
-          for (const privatePath of [
-            "/signup",
-            "/forgot-password",
-            "/reset-password",
-            "/offer/e2e-token",
-            "/sign/e2e-id",
-          ]) {
-            const resp = await page.request.get(new URL(privatePath, base).href).catch(() => null);
-            const html = (await resp?.text().catch(() => "")) || "";
-            record(
-              `noindex:${privatePath}`,
-              (resp?.status() ?? 500) < 500 && /noindex/i.test(html),
-              {
-                note: String(resp?.status() ?? 0),
-                status: resp?.status() ?? 0,
-              },
-            );
-          }
-          for (const closedPath of [
-            "/gov",
-            "/gov/login",
-            "/fr/gov/login",
-            "/vacancy-index",
-            "/fr/vacancy-index",
-          ]) {
-            const resp = await page.request.get(new URL(closedPath, base).href).catch(() => null);
-            const status = resp?.status() ?? 0;
-            let finalPath = closedPath;
-            try {
-              finalPath = new URL(resp?.url() || closedPath, base).pathname;
-            } catch {
-              finalPath = closedPath;
-            }
-            const left =
-              status < 500 &&
-              !finalPath.startsWith("/gov") &&
-              !finalPath.startsWith("/fr/gov") &&
-              !finalPath.includes("vacancy-index");
-            record(`closed:${closedPath}`, left, { note: `${status} ${finalPath}`, status });
-          }
-          const seedResp = await page.request
-            .get(new URL("/api/e2e-seed", base).href)
-            .catch(() => null);
-          const seedBody = (await seedResp?.text().catch(() => "")) || "";
-          record(
-            "e2e-seed-get-404",
-            (seedResp?.status() ?? 0) === 404 && !/<html/i.test(seedBody),
-            {
-              note: seedBody.slice(0, 80),
-              status: seedResp?.status() ?? 0,
-            },
-          );
-          // India switch closed (every deployment today): the India paths are the normal 404.
-          for (const indiaPath of ["/in", "/in/tours", "/in/centres/syn-blr-a", "/in?hl=kn"]) {
-            const indiaResp = await page.request
-              .get(new URL(indiaPath, base).href)
-              .catch(() => null);
-            const indiaBody = (await indiaResp?.text().catch(() => "")) || "";
-            record(
-              `india-closed-404:${indiaPath}`,
-              (indiaResp?.status() ?? 0) === 404 && !/data-market="IN"|india-shell/.test(indiaBody),
-              {
-                note: indiaBody.slice(0, 80),
-                status: indiaResp?.status() ?? 0,
-              },
-            );
-          }
-          await page.goto(new URL("/search", base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          const searchUrl = page.url();
-          const searchText = await page
-            .locator("body")
-            .innerText()
-            .catch(() => "");
-          const neutral = /daycares across canada/i.test(searchText) || !/[?&]q=/.test(searchUrl);
-          record(
-            "search-no-winnipeg-default",
-            !/winnipeg/i.test(searchUrl) && neutral && (await pageIsQuiet(page)),
-            {
-              note: searchUrl,
-            },
-          );
-          await page.goto(new URL("/search?q=qa-test-daycare-listing-zitu", base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          const zituLinks = await page
-            .locator('a[href*="/daycare/qa-test-daycare-listing-zitu"]')
-            .count();
-          record("qa-zitu-not-public", zituLinks === 0 && (await pageIsQuiet(page)), {
-            note: `links ${zituLinks}`,
-          });
-          await page.setViewportSize({ width: 390, height: 844 });
-          await page
-            .screenshot({ path: join(dirname(outDir), "search-canada-390.png"), fullPage: false })
-            .catch(() => {});
-          await page.setViewportSize({ width: 1280, height: 800 });
-          await page
-            .screenshot({ path: join(dirname(outDir), "search-canada-1280.png"), fullPage: false })
-            .catch(() => {});
-
-          const adminResp = await page.goto(new URL(SMOKE_PATHS.admin, base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          await page
-            .getByText(/page not found/i)
-            .first()
-            .waitFor({ timeout: timeoutMs })
-            .catch(() => {});
-          const adminBody = await page
-            .locator("body")
-            .innerText()
-            .catch(() => "");
-          const adminGate = classifyAdminGate({
-            finalUrl: page.url(),
-            status: adminResp?.status() ?? 0,
-            bodyText: adminBody,
-            locationHeader: adminResp?.headers()?.location ?? "",
-          });
-          await page
-            .screenshot({ path: join(dirname(outDir), "admin.png"), fullPage: false })
-            .catch(() => {});
-          record("admin-guest-gate", adminGate.ok, {
-            note: adminGate.kind === "unknown" ? adminGate.reason : adminGate.kind,
-            status: adminResp?.status() ?? 0,
-            url: page.url(),
-          });
-
-          await adminHttpGate(base);
-
-          const parentResp = await page.goto(new URL(SMOKE_PATHS.parent, base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          await page.waitForURL(/\/login|\/parent/i, { timeout: timeoutMs }).catch(() => {});
-          const parentBody = await page
-            .locator("body")
-            .innerText()
-            .catch(() => "");
-          const parentGate = classifyParentGuestGate({
-            finalUrl: page.url(),
-            status: parentResp?.status() ?? 0,
-            bodyText: parentBody,
-            locationHeader: parentResp?.headers()?.location ?? "",
-          });
-          await page
-            .screenshot({ path: join(dirname(outDir), "parent-guest.png"), fullPage: false })
-            .catch(() => {});
-          record("parent-guest-gate", parentGate.ok, {
-            note:
-              parentGate.kind === "unknown" || parentGate.kind === "open"
-                ? parentGate.reason
-                : parentGate.kind,
-            status: parentResp?.status() ?? 0,
-            url: page.url(),
-          });
-
-          const providerResp = await page.goto(new URL(SMOKE_PATHS.provider, base).href, {
-            waitUntil: "domcontentloaded",
-            timeout: timeoutMs,
-          });
-          const providerBody = await page
-            .locator("body")
-            .innerText()
-            .catch(() => "");
-          const providerGate = classifyProviderGuestGate({
-            finalUrl: page.url(),
-            status: providerResp?.status() ?? 0,
-            bodyText: providerBody,
-            locationHeader: providerResp?.headers()?.location ?? "",
-          });
-          await page
-            .screenshot({ path: join(dirname(outDir), "provider-guest.png"), fullPage: false })
-            .catch(() => {});
-          record("provider-guest-gate", providerGate.ok, {
-            note:
-              providerGate.kind === "unknown" || providerGate.kind === "open"
-                ? providerGate.reason
-                : providerGate.kind,
-            status: providerResp?.status() ?? 0,
-            url: page.url(),
-          });
-
-          for (const apiPath of ADMIN_API_SMOKE_PATHS) {
-            const apiResp = await page.request.get(new URL(apiPath, base).href).catch(() => null);
-            const apiStatus = apiResp?.status() ?? 0;
-            const apiBody = (await apiResp?.text().catch(() => "")) || "";
-            const apiGate = classifyAdminApiGate({
-              status: apiStatus,
-              locationHeader: apiResp?.headers()?.location ?? "",
-              bodyText: apiBody,
-              finalUrl: apiResp?.url() ?? "",
-            });
-            record(`admin-api-guest:${apiPath}`, apiGate.ok, {
-              note:
-                apiGate.kind === "unknown" || apiGate.kind === "open"
-                  ? apiGate.reason
-                  : apiGate.kind,
-              status: apiStatus,
-            });
-          }
-
-          if (args.browserSmoke) {
-            await runBrowserSmoke(base);
-          }
-        }
-
-        if (smokeGroupSelected(args, "role")) {
-          await runRoleListingDiscoveryRegression(browser);
-          await runRoleFixture(page, base);
-        }
-        if (smokeGroupSelected(args, "webkit")) {
-          await runWebkitSearchGuard(base);
-        }
-
-        const firstWave = [];
-        if (smokeGroupSelected(args, "ipad")) {
-          firstWave.push(
-            runIpadViewportPass(browser, base).then((ipadProblems) => {
-              record("ipad-viewports", ipadProblems.length === 0, {
-                note: ipadProblems.length ? ipadProblems.slice(0, 6).join(" | ") : `${7} sizes`,
-              });
-            }),
-          );
-        }
-        if (smokeGroupSelected(args, "phone")) {
-          firstWave.push(
-            compactSurfaceSpacingSmoke(browser, base).then((problems) => {
-              record("compact-surface-spacing", problems.length === 0, {
-                note: problems.length ? problems.join(" | ") : "20 auth and guest Menu layouts",
-              });
-            }),
-          );
-          firstWave.push(
-            runPhoneViewportPass(browser, base).then((phoneProblems) => {
-              record("phone-viewports", phoneProblems.length === 0, {
-                note: phoneProblems.length ? phoneProblems.slice(0, 8).join(" | ") : "iphone sizes",
-              });
-            }),
-          );
-          firstWave.push(
-            runDeskShellPass(browser, base).then((shellProblems) => {
-              record("desk-shell", shellProblems.length === 0, {
-                note: shellProblems.length
-                  ? shellProblems.slice(0, 8).join(" | ")
-                  : "six desks, five sizes",
-              });
-            }),
-          );
-          firstWave.push(
-            runMobileLayoutRegression(browser, base).then((layoutProblems) => {
-              record("mobile-layout-390", layoutProblems.length === 0, {
-                note: layoutProblems.length
-                  ? layoutProblems.slice(0, 8).join(" | ")
-                  : "390x844 single nav, no overflow",
-              });
-            }),
-          );
-          firstWave.push(
-            runPhoneIssuePass(browser, base).then((issueProblems) => {
-              record("phone-issues-390", issueProblems.length === 0, {
-                note: issueProblems.length
-                  ? issueProblems.slice(0, 8).join(" | ")
-                  : "390 photos, back chrome, privacy, map, help",
-              });
-            }),
-          );
-        }
-        if (smokeGroupSelected(args, "fold")) {
-          firstWave.push(
-            runFoldResizePass(browser, base).then((foldProblems) => {
-              record("fold-resize", foldProblems.length === 0, {
-                note: foldProblems.length ? foldProblems.slice(0, 8).join(" | ") : "live resize",
-              });
-            }),
-          );
-        }
-        await Promise.all(firstWave);
-
-        const secondWave = [];
-        const stores = selectedStores(args, STORE_GROUP_NAMES);
-        if (stores.length > 0) {
-          secondWave.push(
-            runStoreViewportPass(browser, base, stores).then((storeProblems) => {
-              record("store-viewports", storeProblems.length === 0, {
-                note: storeProblems.length
-                  ? storeProblems.slice(0, 8).join(" | ")
-                  : "android and windows",
-              });
-            }),
-          );
-        }
-        if (smokeGroupSelected(args, "visual")) {
-          secondWave.push(
-            runDesktopVisualPass(browser, base).then((desktopProblems) => {
-              record("desktop-visual", desktopProblems.length === 0, {
-                note: desktopProblems.length
-                  ? desktopProblems.slice(0, 6).join(" | ")
-                  : "1280 to 2560",
-              });
-            }),
-          );
-        }
-        await Promise.all(secondWave);
-      }
+      }),
+    );
+  }
+  await Promise.all(secondWave);
+    }
     } catch (err) {
-      record("suite", false, {
-        note: err instanceof Error ? err.message.split("\n")[0] : String(err),
-      });
+      record("suite", false, { note: err instanceof Error ? err.message.split("\n")[0] : String(err) });
     }
 
     lastSplit = splitSmokeResults(results, quarantineChecks);
@@ -3900,13 +2907,10 @@ try {
   const summaryFile = process.env.GITHUB_STEP_SUMMARY;
   if (summaryFile) {
     const lines = [];
-    if (args.shard)
-      lines.push(`Shard ${args.shard.index}/${args.shard.total} (${args.shard.groups.join(", ")})`);
+    if (args.shard) lines.push(`Shard ${args.shard.index}/${args.shard.total} (${args.shard.groups.join(", ")})`);
     if (flakyNames.length) lines.push(`Flaky (passed on retry): ${flakyNames.join(", ")}`);
     if (lastSplit.quarantined.length) {
-      lines.push(
-        `Quarantined (not blocking): ${lastSplit.quarantined.map((row) => row.name).join(", ")}`,
-      );
+      lines.push(`Quarantined (not blocking): ${lastSplit.quarantined.map((row) => row.name).join(", ")}`);
     }
     if (lines.length) writeFileSync(summaryFile, `${lines.join("\n")}\n`, { flag: "a" });
   }
@@ -3918,9 +2922,7 @@ try {
   const outputFile = process.env.GITHUB_OUTPUT;
   if (outputFile && args.desktopVisualOnly) {
     const mismatch = failedNames.includes("desktop-visual");
-    writeFileSync(outputFile, `visual_outcome=${mismatch ? "failure" : "success"}\n`, {
-      flag: "a",
-    });
+    writeFileSync(outputFile, `visual_outcome=${mismatch ? "failure" : "success"}\n`, { flag: "a" });
   }
   if (!blocks && failedNames.includes("desktop-visual")) {
     console.log("[e2e] desktop-visual mismatch is reported and does not fail this pull request");

@@ -19,7 +19,7 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   const carousel = src("src/components/chip-carousel.tsx");
   const filters = src("src/components/explore-filter-chips.tsx");
   const css = src("src/styles.css");
-  const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
+  const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   const explore = src("src/routes/explore.tsx");
 
   assert.match(carousel, /overflow-x: auto|ke-chip-carousel/);
@@ -69,10 +69,7 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   assert.doesNotMatch(chips, /ChipCarousel/);
 
   // The filter bar is drawn by renderFilterBar (Explore look, 3 Dec 2026): read it with the chrome.
-  const chrome = search.slice(
-    search.indexOf("const renderFilterBar"),
-    search.indexOf("{askLocation"),
-  );
+  const chrome = search.slice(search.indexOf("const renderFilterBar"), search.indexOf("{askLocation"));
   assert.match(chrome, /ExploreFilterBar/);
   assert.match(chrome, /RAIL_AGES\.map/);
   assert.doesNotMatch(chrome, /onLiveOnly=\{setLiveOnly\}/);
@@ -115,10 +112,7 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
   const stripBlock = search.slice(stripStart, search.indexOf("PioneerFilterRail", stripStart));
   // Explore look (3 Dec 2026): the strip draws the Filters part of the one filter bar.
   assert.match(stripBlock, /renderFilterBar\(/);
-  assert.match(
-    search.slice(search.indexOf("const renderFilterBar")),
-    /^const renderFilterBar[^\n]*\n\s*<ExploreFilterBar/,
-  );
+  assert.match(search.slice(search.indexOf("const renderFilterBar")), /^const renderFilterBar[^\n]*\n\s*<ExploreFilterBar/);
   assert.doesNotMatch(stripBlock, /CommuteDetourBar/);
   assert.match(search, /<CommuteDetourBar/);
   assert.doesNotMatch(css, /\.ke-explore-filter-strip \{[^}]*position:\s*(sticky|fixed)/);
@@ -141,17 +135,9 @@ test("Explore filter chrome is one Airbnb/Maps bar, not three pill rows", () => 
 
 test("each listing card has one accessible details action and its role-gated save control", () => {
   const card = src("src/components/daycare-card.tsx");
-  const source = ts.createSourceFile(
-    "daycare-card.tsx",
-    card,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
-  const attribute = (node, name) =>
-    node.openingElement.attributes.properties.find(
-      (prop) => ts.isJsxAttribute(prop) && prop.name.getText(source) === name,
-    )?.initializer?.text;
+  const source = ts.createSourceFile("daycare-card.tsx", card, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const attribute = (node, name) => node.openingElement.attributes.properties
+    .find((prop) => ts.isJsxAttribute(prop) && prop.name.getText(source) === name)?.initializer?.text;
   const articles = [];
   const visit = (node) => {
     if (ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === "article") {
@@ -169,10 +155,7 @@ test("each listing card has one accessible details action and its role-gated sav
     assert.equal((markup.match(/t\("viewDetails"\)/g) || []).length, 1, presentation);
     assert.equal((markup.match(/<SaveListingButton\b/g) || []).length, 1, presentation);
     assert.match(markup, /parentActions \? <SaveListingButton/);
-    assert.doesNotMatch(
-      markup,
-      /card-book-tour|card-request-info|card-join-waitlist|ClaimListingCta|CompareChip|ShareListingButton/,
-    );
+    assert.doesNotMatch(markup, /card-book-tour|card-request-info|card-join-waitlist|ClaimListingCta|CompareChip|ShareListingButton/);
   }
   assert.match(card, /to=\{localePath\(`\/daycare\/\$\{slug\}`, locale\)\}/);
   assert.match(card, /label=\{`\$\{t\("viewDetails"\)\} · \$\{name\}`\}/);
@@ -182,40 +165,21 @@ test("each listing card has one accessible details action and its role-gated sav
 
 test("Filters badge counts only picked filters, not the commute anchor or age rail", async () => {
   await register(new URL("./alias-loader.mjs", import.meta.url), import.meta.url);
-  const { activeFilterCount, pickedFilterCount, searchSheetFilterCount, EMPTY_SEARCH_FILTERS } =
-    await import("../src/lib/saved-search.ts");
+  const { activeFilterCount, pickedFilterCount, searchSheetFilterCount, EMPTY_SEARCH_FILTERS } = await import(
+    "../src/lib/saved-search.ts"
+  );
   const none = { avail: "any", ten: false, meals: false };
   // No URL filters and a saved work anchor: the count is 0.
-  assert.equal(
-    searchSheetFilterCount({
-      filters: none,
-      careType: "any",
-      urlFacilityCategory: false,
-      pioneer: {},
-    }),
-    0,
-  );
+  assert.equal(searchSheetFilterCount({ filters: none, careType: "any", urlFacilityCategory: false, pioneer: {} }), 0);
   // Picking Meals shows 1.
-  assert.equal(
-    searchSheetFilterCount({ filters: { ...none, meals: true }, careType: "any", pioneer: {} }),
-    1,
-  );
+  assert.equal(searchSheetFilterCount({ filters: { ...none, meals: true }, careType: "any", pioneer: {} }), 1);
   // `?cat=home` and `?care=home` are each one explicit choice.
   assert.equal(searchSheetFilterCount({ filters: none, urlFacilityCategory: true }), 1);
   assert.equal(searchSheetFilterCount({ filters: none, careType: "home" }), 1);
-  assert.equal(
-    searchSheetFilterCount({ filters: none, pioneer: { cwelcc: "1", spoken: "fr" } }),
-    2,
-  );
+  assert.equal(searchSheetFilterCount({ filters: none, pioneer: { cwelcc: "1", spoken: "fr" } }), 2);
   // Saved-search badge shares the same filter list.
   assert.equal(pickedFilterCount({ avail: "open", ten: true }), 2);
-  assert.equal(
-    activeFilterCount(
-      { ...EMPTY_SEARCH_FILTERS, avail: "open", ten: true, liveOnly: true },
-      "infant",
-    ),
-    4,
-  );
+  assert.equal(activeFilterCount({ ...EMPTY_SEARCH_FILTERS, avail: "open", ten: true, liveOnly: true }, "infant"), 4);
   assert.equal(activeFilterCount(EMPTY_SEARCH_FILTERS, "any"), 0);
 
   const search = src("src/routes/search.tsx");
@@ -224,10 +188,7 @@ test("Filters badge counts only picked filters, not the commute anchor or age ra
   const block = search.slice(start, search.indexOf("};", start));
   assert.doesNotMatch(block, /workOrigin|anchorMode/);
   assert.doesNotMatch(block, /resolvedExploreCategory/);
-  assert.match(
-    block,
-    /urlFacilityCategory: isFacilityExploreCategory\(canonicalExploreCategory\(incoming\.cat\)\)/,
-  );
+  assert.match(block, /urlFacilityCategory: isFacilityExploreCategory\(canonicalExploreCategory\(incoming\.cat\)\)/);
   // The commute anchor is its own chip.
   // ...and only when the search really uses a work place (no stale default commute).
   assert.match(search, /const commuteAnchorOn = Boolean\(workForSearch && anchorMode !== "home"\)/);
@@ -235,9 +196,6 @@ test("Filters badge counts only picked filters, not the commute anchor or age ra
 });
 
 test("public search preserves readable age details and touch targets", () => {
-  assert.match(
-    src("src/components/daycare-card.tsx"),
-    /whitespace-normal break-words[^>]+data-ke="card-age-range"/,
-  );
+  assert.match(src("src/components/daycare-card.tsx"), /whitespace-normal break-words[^>]+data-ke="card-age-range"/);
   assert.match(src("src/components/mobile-search-sheet.tsx"), /min-h-14[^"]*touch-manipulation/);
 });

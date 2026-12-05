@@ -74,7 +74,7 @@ test("Explore list is stacked category rails with arrows, not a grid", () => {
   const rails = src("src/components/explore-category-rails.tsx");
   const lib = src("src/lib/explore-category-rails.ts");
   const listingRail = src("src/components/listing-rail.tsx");
-  const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
+  const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
 
   assert.doesNotMatch(search, /<ExploreCategoryRails/);
   assert.match(search, /railItems/);
@@ -161,10 +161,7 @@ test("deselecting ages restores Near you only — no ghost age rails", () => {
   assert.match(lib, /: \[\]/);
   assert.match(rails, /exploreRailsToShow\(picked\)/);
   assert.match(search, /ages: \[\]/);
-  assert.match(
-    search,
-    /selectedAges.length \? chip\(false, t\("catAll"\), \(\) => writeAgeSearch\(\)\)/,
-  );
+  assert.match(search, /selectedAges.length \? chip\(false, t\("catAll"\), \(\) => writeAgeSearch\(\)\)/);
 });
 
 test("phone and desktop rail chrome stays first-class", () => {
