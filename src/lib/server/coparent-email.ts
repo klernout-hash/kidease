@@ -36,6 +36,20 @@ async function actorEmail(sql: Sql, userId: string) {
   return (rows[0]?.email || "").trim().toLowerCase();
 }
 
+/**
+ * Email sign-up and email change both leave the address unconfirmed, so an email
+ * match only proves the mailbox once that same user row has emailVerified.
+ */
+async function actorMailbox(sql: Sql, userId: string) {
+  const rows = await sql<{ email: string | null; emailVerified: boolean | null }>`
+    select email, "emailVerified" from "user" where id = ${userId} limit 1
+  `.catch(() => []);
+  return {
+    email: (rows[0]?.email || "").trim().toLowerCase(),
+    verified: rows[0]?.emailVerified === true,
+  };
+}
+
 async function localeFor(sql: Sql, userId: string) {
   const rows = await sql<{ locale: string | null }>`
     select locale from profiles where user_id = ${userId} limit 1
@@ -254,13 +268,18 @@ export async function guardCoparentAccept(sql: Sql, actorId: string, link: LinkR
       mapped.ownerUserId,
     );
   }
-  return decideEmailAccept({
+  const mailbox = await actorMailbox(sql, actorId);
+  const decision = decideEmailAccept({
     actorId,
-    actorEmail: await actorEmail(sql, actorId),
+    actorEmail: mailbox.verified ? mailbox.email : "",
     link: mapped,
     actorHasOpenFamily,
     pairBlocked: blocked,
   });
+  if (!decision.ok && decision.error === "email" && emailsMatch(mailbox.email, mapped?.inviteEmail)) {
+    return { ok: false as const, error: "unverified" as const };
+  }
+  return decision;
 }
 
 export async function afterCoparentAccepted(sql: Sql, link: { id: string; ownerUserId: string; memberUserId: string }) {

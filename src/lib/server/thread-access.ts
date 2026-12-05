@@ -10,7 +10,7 @@ import {
   type CentreRecipientRow,
   type RouteLocale,
 } from "@/lib/notification-routing";
-import type { StaffArea } from "@/lib/staff-permissions";
+import { centreAreaGrantSql, type StaffArea } from "@/lib/staff-permissions";
 
 export type ConversationRow = {
   id: string;
@@ -63,9 +63,61 @@ export async function loadConversation(
   return rows[0] ?? null;
 }
 
-/** Active owner or employee — desk / inbox / leads. Not money. */
-export async function isCentreOwner(sql: Sql, userId: string, daycareId: string): Promise<boolean> {
-  return (await loadCentreRole(sql, userId, daycareId)) !== null;
+class CentreGrant {
+  readonly daycare: string;
+  readonly userId: string;
+  readonly area: StaffArea;
+  readonly need: "view" | "edit";
+
+  constructor(daycare: string, userId: string, area: StaffArea, need: "view" | "edit") {
+    this.daycare = daycare;
+    this.userId = userId;
+    this.area = area;
+    this.need = need;
+  }
+}
+
+/**
+ * Condition for `sqlWithCentreGrant`: `userId` owns the centre in column
+ * `daycare`, or is an active member whose grant for `area` meets `need`.
+ * `daycare` must be a column reference, never caller text.
+ */
+export function centreGrant(daycare: string, userId: string, area: StaffArea, need: "view" | "edit"): CentreGrant {
+  return new CentreGrant(daycare, userId, area, need);
+}
+
+const GRANT_USER = "\u0000grant_user\u0000";
+
+/**
+ * Tagged-template `sql` that expands each `centreGrant(...)` value into
+ * `centreAreaGrantSql`, so the grant is read by the same statement that
+ * reads or writes the guarded rows. Other values stay bound parameters.
+ */
+export function sqlWithCentreGrant(sql: Sql) {
+  return <T = Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> => {
+    const parts = [strings[0]];
+    const params: unknown[] = [];
+    values.forEach((value, index) => {
+      if (value instanceof CentreGrant) {
+        const [head, ...rest] = centreAreaGrantSql({
+          daycare: value.daycare,
+          user: GRANT_USER,
+          area: value.area,
+          need: value.need,
+        }).split(GRANT_USER);
+        parts[parts.length - 1] += head;
+        for (const segment of rest) {
+          params.push(value.userId);
+          parts.push(`::text${segment}`);
+        }
+        parts[parts.length - 1] += strings[index + 1];
+        return;
+      }
+      params.push(value);
+      parts.push(strings[index + 1]);
+    });
+    return sql<T>(Object.assign(parts, { raw: [...parts] }) as unknown as TemplateStringsArray, ...params);
+  };
 }
 
 export async function resolveConversationAccess(

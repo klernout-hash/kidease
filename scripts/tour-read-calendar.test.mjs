@@ -57,6 +57,7 @@ async function fixture() {
       ('other-tenant-overdue', 'other', 'b', 'b-open', 'pending', now() - interval '49 hours', null);
   `);
   const effects = { writes: [], expiry: 0, email: 0, push: 0, outbox: 0 };
+  const grant = Symbol("grant");
   let readOnly = true;
   const run = async (text, params = []) => {
     if (!/^\s*select\b/i.test(text)) {
@@ -119,7 +120,16 @@ async function fixture() {
       },
     },
     "@/lib/server/thread-access": {
-      isCentreOwner: async (_sql, userId, daycareId) => userId === `owner-${daycareId}`,
+      centreGrant: (daycare, userId) => ({ [grant]: daycare, userId }),
+      sqlWithCentreGrant: (sql) => (strings, ...values) => {
+        const parts = [...strings];
+        const params = values.map((value, index) => {
+          if (!value?.[grant]) return value;
+          parts[index] += `('owner-' || ${value[grant]}) = `;
+          return value.userId;
+        });
+        return sql(parts, ...params);
+      },
       listCentreOwnerEmails: async () => [],
       listCentreRecipients: async () => [],
     },

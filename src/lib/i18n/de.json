@@ -780,6 +780,7 @@
   "shareShortlistLeave": "Meine eigene Liste nutzen",
   "shareShortlistBad": "Dieser Einladungslink ist ungültig.",
   "shareShortlistMismatch": "Diese Einladung ist für eine andere E-Mail. Melden Sie sich mit dieser E-Mail an.",
+  "shareShortlistUnverified": "Bestätigen Sie zuerst Ihre E-Mail. Öffnen Sie dann diese Einladung noch einmal.",
   "shareShortlistUsed": "Diese Einladung wurde schon verwendet.",
   "shareShortlistAccepted": "Sie können diese Liste ansehen und ändern.",
   "shareShortlistSelf": "Nutzen Sie die E-Mail eines Partners, nicht Ihre eigene.",

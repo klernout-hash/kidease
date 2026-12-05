@@ -41,7 +41,7 @@ test("provider writes and private downloads reject the wrong role", () => {
     ["src/lib/server/parent-agreement.ts", /sendParentAgreement[\s\S]*assertCentreAction\([\s\S]*"contracts"/],
     ["src/lib/server/family-vault.ts", /loadFamilyDocumentFor[\s\S]*familyFileAccess\(/],
     ["src/lib/server/centre-access.ts", /familyFileAccess[\s\S]*role === "read_only"[\s\S]*area: "documents"/],
-    ["src/lib/server/parent-agreement.ts", /role <> 'read_only'/],
+    ["src/lib/server/parent-agreement.ts", /agreementReaderSql[\s\S]*area: "children"[\s\S]*area: "bills"/],
     ["src/routes/provider.tsx", /canWrite \? <CentreFamilyDocs/],
     ["src/routes/invite.$token.tsx", /data-ke="invite-role"/],
     ["src/lib/server/centre-members.ts", /canRevoke: false/],
