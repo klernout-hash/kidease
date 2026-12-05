@@ -114,8 +114,8 @@ test("parent and daycare groups stay on the live headings", () => {
       ["explore", "saved", "bookings", "waitlists", "messages"],
       ["children", "family", "care", "payments", "documents", "stories", "tour-calendar", "centre-tools"],
       ["search", "alerts"],
-      ["profile", "appearance", "upgrade", "delete"],
-      ["notify-prefs", "security", "email-sms"],
+      ["profile", "appearance", "upgrade"],
+      ["notify-prefs", "security", "email-sms", "delete"],
     ],
   );
   assert.deepEqual(

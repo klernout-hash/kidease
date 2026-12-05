@@ -3960,5 +3960,20 @@
   "moneyDoneCount": "{n} في المجموع",
   "moneySendReminder": "إرسال تذكير",
   "deskWaitingCount": "{n} في الانتظار",
-  "requestsPageLead": "طلبات الزيارة وقائمة الانتظار والأماكن من العائلات. ردّ أو أكّد أو ارفض، وأضف ملاحظة قصيرة إن أردت."
+  "requestsPageLead": "طلبات الزيارة وقائمة الانتظار والأماكن من العائلات. ردّ أو أكّد أو ارفض، وأضف ملاحظة قصيرة إن أردت.",
+  "accountHubParentRole": "ولي أمر",
+  "accountHubViewProfile": "عرض الملف الشخصي",
+  "accountHubPersonalInfo": "المعلومات الشخصية",
+  "accountHubNotifications": "الإشعارات",
+  "accountHubLanguage": "اللغة والمظهر",
+  "accountHubPrivacy": "الخصوصية والبيانات",
+  "accountHubGroupFamily": "العائلة",
+  "accountHubGroupAccount": "الحساب",
+  "accountHubGroupPrefs": "التفضيلات",
+  "accountHubGroupSupport": "الدعم",
+  "accountHubOn": "مفعّلة",
+  "accountHubOff": "متوقفة",
+  "accountHubAddCard": "إضافة بطاقة",
+  "accountHubLanguageHeading": "اللغة",
+  "accountHubChildrenDocs": "المستندات"
 }

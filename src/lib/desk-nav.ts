@@ -498,8 +498,9 @@ export const DESK_GROUPS: Record<DeskId, DeskGroup[]> = {
     { id: "family", label: "Family desk", labelKey: "familyDeskTitle", open: true, itemIds: ["explore", "saved", "bookings", "waitlists", "messages"] },
     { id: "my-family", label: "My family", labelKey: "navMyFamily", open: true, itemIds: ["children", "family", "care", "payments", "documents", "stories", "tour-calendar", "centre-tools"] },
     { id: "search-tools", label: "Search tools", labelKey: "navSearchTools", open: true, itemIds: ["search", "alerts"] },
-    { id: "account", label: "Account", labelKey: "account", open: true, itemIds: ["profile", "appearance", "upgrade", "delete"] },
-    { id: "settings", label: "Settings", labelKey: "settings", open: true, itemIds: ["notify-prefs", "security", "email-sms"] },
+    { id: "account", label: "Account", labelKey: "account", open: true, itemIds: ["profile", "appearance", "upgrade"] },
+    // Delete account sits last, under Settings, as a quiet danger row on every desk (Dec 5).
+    { id: "settings", label: "Settings", labelKey: "settings", open: true, itemIds: ["notify-prefs", "security", "email-sms", "delete"] },
   ],
   daycare: [
     // The five places a director uses every day, like a host's Today, Calendar, Listings, Messages.
@@ -519,8 +520,8 @@ export const DESK_GROUPS: Record<DeskId, DeskGroup[]> = {
     { id: "support", label: "Support", labelKey: "support", itemIds: ["support", "support-inbox", "triage"] },
     { id: "people", label: "People and money", labelKey: "navPeopleMoney", itemIds: ["money", "quickbooks", "payroll", "subsidy-tool", "contracts", "government"] },
     { id: "system", label: "System", labelKey: "navSystem", itemIds: ["site-tools", "activity", "ai", "features", "outbound", "demo", "email-health", "chat"] },
-    { id: "account", label: "Account", labelKey: "account", itemIds: ["profile", "appearance", "delete"] },
-    { id: "settings", label: "Settings", labelKey: "settings", itemIds: ["notify-prefs", "security", "email-sms"] },
+    { id: "account", label: "Account", labelKey: "account", itemIds: ["profile", "appearance"] },
+    { id: "settings", label: "Settings", labelKey: "settings", itemIds: ["notify-prefs", "security", "email-sms", "delete"] },
   ],
   support: [
     { id: "cases", label: "Support", labelKey: "support", open: true, itemIds: ["inbox", "support-inbox", "new"] },

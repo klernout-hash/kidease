@@ -3960,5 +3960,20 @@
   "moneyDoneCount": "{n} insgesamt",
   "moneySendReminder": "Erinnerung senden",
   "deskWaitingCount": "{n} wartend",
-  "requestsPageLead": "Anfragen von Familien zu Besuchen, Warteliste und Plätzen. Antworten, bestätigen oder ablehnen, gern mit einer kurzen Notiz."
+  "requestsPageLead": "Anfragen von Familien zu Besuchen, Warteliste und Plätzen. Antworten, bestätigen oder ablehnen, gern mit einer kurzen Notiz.",
+  "accountHubParentRole": "Elternteil",
+  "accountHubViewProfile": "Profil ansehen",
+  "accountHubPersonalInfo": "Persönliche Angaben",
+  "accountHubNotifications": "Benachrichtigungen",
+  "accountHubLanguage": "Sprache und Darstellung",
+  "accountHubPrivacy": "Datenschutz und Daten",
+  "accountHubGroupFamily": "Familie",
+  "accountHubGroupAccount": "Konto",
+  "accountHubGroupPrefs": "Einstellungen",
+  "accountHubGroupSupport": "Hilfe",
+  "accountHubOn": "An",
+  "accountHubOff": "Aus",
+  "accountHubAddCard": "Karte hinzufügen",
+  "accountHubLanguageHeading": "Sprache",
+  "accountHubChildrenDocs": "Dokumente"
 }

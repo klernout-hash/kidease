@@ -62,7 +62,11 @@ import { listingHours, sharedNumber, sharedText } from "@/lib/profile-desk";
 import { loadProfileDesk } from "@/lib/server/profile-desk";
 import type { ProfileDesk } from "@/lib/server/profile-desk";
 import { ParentWallet } from "@/components/parent-wallet";
-import { connectPaymentsPublic } from "@/lib/server/connect-payments";
+import { AccountHub, cityFromPlaceLabel, type AccountHubRowId, type AccountHubSection } from "@/components/account-hub";
+import { LanguageSelect } from "@/components/language-select";
+import { languageMeta } from "@/lib/languages";
+import type { Locale } from "@/lib/types";
+import { connectPaymentsPublic, listWalletMethods } from "@/lib/server/connect-payments";
 import { OwnerOnlyNotice } from "@/components/owner-only-notice";
 
 export function accountBeforeLoad({
@@ -111,8 +115,10 @@ export function accountValidateSearch(s: Record<string, unknown>) {
     const out: {
       tab?: "saved" | "enrolled" | "profile" | "payments";
       desk?: "parent" | "director" | "staff" | "admin" | "support";
-      section?: "profile" | "alerts" | "appearance" | "subscription" | "delete" | "security" | "email-sms" | "documents" | "refer" | "wallet" | "export";
+      section?: "profile" | "children" | "alerts" | "appearance" | "subscription" | "delete" | "security" | "email-sms" | "documents" | "refer" | "wallet" | "export";
       edit?: "1";
+      /** Parent: "1" opens the full profile page instead of the Account hub. */
+      view?: "1";
       field?: "name" | "phone" | "email" | "work" | "about";
       /** PE-5: bill to retry after the parent saves a new card. */
       fix?: string;
@@ -122,6 +128,7 @@ export function accountValidateSearch(s: Record<string, unknown>) {
     const section = s.section;
     if (
       section === "profile" ||
+      section === "children" ||
       section === "alerts" ||
       section === "appearance" ||
       section === "subscription" ||
@@ -139,6 +146,8 @@ export function accountValidateSearch(s: Record<string, unknown>) {
     if (desk) out.desk = desk;
     const editRaw = typeof s.edit === "string" ? s.edit.replace(/^"|"$/g, "") : s.edit;
     if (editRaw === "1" || editRaw === 1) out.edit = "1";
+    const viewRaw = typeof s.view === "string" ? s.view.replace(/^"|"$/g, "") : s.view;
+    if (viewRaw === "1" || viewRaw === 1) out.view = "1";
     if (s.field === "name" || s.field === "phone" || s.field === "email" || s.field === "work" || s.field === "about") {
       out.field = s.field;
     }
@@ -349,6 +358,9 @@ function ProfilePane() {
     emailCommercial: false,
   });
   const [smsNote, setSmsNote] = useState("");
+  // The hub shows "On" or "Off" for notifications only once the saved choice has loaded.
+  const [consentsReady, setConsentsReady] = useState(false);
+  const [walletPreview, setWalletPreview] = useState<string | null>(null);
   const origin = useAppStore((s) => s.origin);
   const workOrigin = useAppStore((s) => s.workOrigin);
   const setWorkOrigin = useAppStore((s) => s.setWorkOrigin);
@@ -410,6 +422,7 @@ function ProfilePane() {
         };
         savedConsents.current = next;
         setConsents(next);
+        setConsentsReady(true);
       })
       .catch(() => undefined);
     void getMySearchAnchors()
@@ -625,7 +638,7 @@ function ProfilePane() {
           ? "profile"
           : (search.section ?? "profile");
   const sectionSearch = (
-    next: "profile" | "alerts" | "appearance" | "subscription" | "delete" | "security" | "email-sms" | "documents" | "refer" | "wallet" | "export",
+    next: "profile" | "children" | "alerts" | "appearance" | "subscription" | "delete" | "security" | "email-sms" | "documents" | "refer" | "wallet" | "export",
   ) => ({
     tab: "profile" as const,
     ...(search.desk ? { desk: search.desk } : {}),
@@ -633,19 +646,21 @@ function ProfilePane() {
   });
   const sections = [
     { id: "profile" as const, label: t("profile") },
-    { id: "alerts" as const, label: t("accountAlerts") },
+    { id: "children" as const, label: t("children") },
+    { id: "alerts" as const, label: profileRoleId(chrome.role, desk) === "parent" ? t("accountHubNotifications") : t("accountAlerts") },
     { id: "security" as const, label: t("loginSecurity") },
     { id: "export" as const, label: t("accountExport") },
     { id: "wallet" as const, label: t("walletTitle") },
     { id: "email-sms" as const, label: t("emailAndSms") },
     { id: "documents" as const, label: t("familyDocs") },
-    { id: "appearance" as const, label: t("appearance") },
+    { id: "appearance" as const, label: profileRoleId(chrome.role, desk) === "parent" ? t("accountHubLanguage") : t("appearance") },
     { id: "refer" as const, label: t("referFriend") },
     { id: "subscription" as const, label: t("navUpgrade") },
     // Last, as a quiet danger row (Dec 5 E2E). Wallet stays where it was.
     { id: "delete" as const, label: t("deleteAccount") },
   ].filter((item) => {
     if (item.id === "wallet" && (!connect.enabled || !user)) return false;
+    if (item.id === "children" && profileRoleId(chrome.role, desk) !== "parent") return false;
     if (nativeShell && item.id === "subscription") return false;
     if (item.id === "subscription" && hideUpgrade) return false;
     if (accountSectionHiddenForStaff(item.id, staffScope)) return false;
@@ -676,6 +691,10 @@ function ProfilePane() {
   }
   const roleId = profileRoleId(chrome.role, desk);
   const daycareStats = showProfileStats(roleId);
+  // Parent Account hub (option B). Everyone else keeps the account list. "view=1" opens the full profile page.
+  const isParentRole = roleId === "parent";
+  const parentHub = isParentRole && Boolean(user) && section === "profile" && !editing && search.view !== "1";
+  const parentViewing = isParentRole && section === "profile" && !editing && search.view === "1";
   const homeSearch = {
     tab: "profile" as const,
     ...(search.desk ? { desk: search.desk } : {}),
@@ -691,6 +710,22 @@ function ProfilePane() {
           : menuDeskPath(pathname);
 
   const userId = user?.id;
+  const walletOn = sections.some((item) => item.id === "wallet");
+  useEffect(() => {
+    if (!parentHub || !walletOn || !userId) return;
+    let live = true;
+    void listWalletMethods()
+      .then((res) => {
+        if (!live || !res.ok) return;
+        const method = res.methods.find((m) => m.isDefault) ?? [...res.methods].sort((a, b) => (b.created ?? 0) - (a.created ?? 0))[0];
+        setWalletPreview(method ? `${method.brand} ···· ${method.last4}` : t("accountHubAddCard"));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parentHub, walletOn, userId]);
   useEffect(() => {
     if (!daycareStats || !userId) {
       setReviewCount(null);
@@ -739,6 +774,33 @@ function ProfilePane() {
     focusFirstInvalid(formRef.current);
   }, [gapTick]);
 
+  // Every row opens a page that already exists. A row the viewer may not open stays out.
+  const hubRows = new Set<AccountHubRowId>(
+    (
+      [
+        ["personal", true],
+        ["children", true],
+        ["security", sections.some((item) => item.id === "security")],
+        ["notifications", sections.some((item) => item.id === "alerts" || item.id === "email-sms")],
+        ["wallet", walletOn],
+        ["language", sections.some((item) => item.id === "appearance")],
+        ["privacy", sections.some((item) => item.id === "export")],
+        ["help", true],
+        ["share", sections.some((item) => item.id === "refer")],
+      ] as const
+    )
+      .filter(([, show]) => show)
+      .map(([id]) => id),
+  );
+  const childNames = profileDesk?.ok ? profileDesk.children.map((child) => child.name).filter(Boolean) : [];
+  const hubValues: Partial<Record<AccountHubRowId, string>> = {
+    personal: name || user?.displayName || undefined,
+    children: childNames.length > 2 ? `${childNames.slice(0, 2).join(", ")} +${childNames.length - 2}` : childNames.join(", ") || undefined,
+    notifications: consentsReady ? (consents.emailService || consents.smsService || consents.emailCommercial ? t("accountHubOn") : t("accountHubOff")) : undefined,
+    wallet: walletPreview ?? undefined,
+    language: languageMeta(locale as Locale).native,
+  };
+
   function discardEdits() {
     const snap = savedContact.current;
     contactDirty.current = { name: false, phone: false, bio: false };
@@ -763,10 +825,38 @@ function ProfilePane() {
     void navigate({ to: accountTo, search: homeSearch, replace: true });
   }
 
+  const emailSmsForm = (
+      <form onSubmit={onSave} className="mt-8 space-y-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="account-email-sms">
+        <h2 className="font-display text-lg tracking-[-0.02em]">{t("emailAndSms")}</h2>
+        <p className="text-[13px] text-muted">{t("accountEmailNote")}</p>
+        <CaslConsentFields value={consents} onChange={setConsents} />
+        {smsNote ? (
+          <p className="text-sm text-danger" role="alert">
+            {smsNote}
+          </p>
+        ) : null}
+        <Button type="submit" className="w-full" disabled={saving}>
+          {saving ? t("loading") : t("accountSaveDetails")}
+        </Button>
+        <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
+          {saveOk && !saving ? t("accountSavedStatus") : ""}
+        </p>
+        <p className="text-[12px] text-subtle">
+          <Link
+            to="/unsubscribe"
+            search={{ token: undefined, channel: undefined }}
+            className="underline-offset-4 hover:underline"
+          >
+            {t("unsubscribe")}
+          </Link>
+        </p>
+      </form>
+  );
+
   return (
     <AccountDeskFrame desk={desk} section={section}>
       {/* Parent laptop: the account column is centred, like the rest of the parent desk (Dec 5 E2E). */}
-      <main className={desk === "parent" ? "mx-auto max-w-lg pb-3" : desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
+      <main className={parentHub ? (desk ? "mx-auto w-full pb-3" : "ke-gutter mx-auto w-full max-w-[1120px] pb-5 pt-6") : desk === "parent" ? "mx-auto max-w-lg pb-3" : desk ? "max-w-lg pb-3" : "ke-gutter mx-auto max-w-lg pb-5 pt-6"}>
         <FirstRunMenuLinks />
         {user ? (
           <input
@@ -781,6 +871,7 @@ function ProfilePane() {
             }}
           />
         ) : null}
+        {parentHub ? null : (
         <div className="flex items-center justify-between gap-3">
           {editing && editField ? (
             <button
@@ -794,10 +885,10 @@ function ProfilePane() {
             </button>
           ) : editing ? (
             <span className="size-11" aria-hidden />
-          ) : section !== "profile" ? (
+          ) : section !== "profile" || parentViewing ? (
             <HistoryBack
               fallbackHref={historyHref(accountTo, homeSearch)}
-              fallbackLabel={t("profile")}
+              fallbackLabel={isParentRole ? t("account") : t("profile")}
               fallbackAria={t("back")}
               marker="profile-back"
             />
@@ -854,7 +945,23 @@ function ProfilePane() {
             <span className="size-11" aria-hidden />
           ) : null}
         </div>
-        {section === "profile" && !editing && user ? (
+        )}
+        {parentHub ? (
+          <AccountHub
+            userId={user!.id}
+            photo={user!.profileImageUrl}
+            name={name || user!.displayName || t("profile")}
+            email={email || user!.primaryEmail || ""}
+            city={cityFromPlaceLabel(savedHome?.label ?? workQuery)}
+            rows={hubRows}
+            values={hubValues}
+            showDelete={sections.some((item) => item.id === "delete")}
+            accountTo={accountTo}
+            sectionSearch={(next: AccountHubSection) => sectionSearch(next)}
+            viewProfileSearch={{ ...homeSearch, section: "profile" as const, view: "1" as const }}
+            onSignOut={() => void signOut(signOutTarget({ role: chrome.role, pathname, locale }))}
+          />
+        ) : section === "profile" && !editing && user ? (
           <>
             <ProfileHeroCard
               userId={user.id}
@@ -940,17 +1047,32 @@ function ProfilePane() {
           )
         ) : null}
         {section === "documents" ? <FamilyVaultPanel signedIn={Boolean(user)} /> : null}
-        {section === "alerts" && user ? (
+        {section === "children" && user && isParentRole ? (
+          <div data-ke="account-children">
+            <ProfileChildren ready={profileDesk?.ok === true} children={profileDesk?.ok ? profileDesk.children : []} />
+            <ChildCheckHistory />
+            <h2 className="mb-1 mt-8 text-sm font-semibold">{t("accountHubChildrenDocs")}</h2>
+            <FamilyVaultPanel signedIn={Boolean(user)} />
+          </div>
+        ) : null}
+        {(section === "alerts" || (isParentRole && section === "email-sms")) && user ? (
           <>
           <AlertPushSettings
             audience={desk === "admin" ? "admin" : desk === "provider" ? "daycare" : "parent"}
             subscriptionsOn={chrome.subscriptionsEnabled === true}
           />
           {session?.hostListing ? <HostActionEmailPref /> : null}
+          {isParentRole ? emailSmsForm : null}
           </>
         ) : null}
         {section === "appearance" ? (
           <>
+          {isParentRole ? (
+            <section className="mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="account-language">
+              <h2 className="mb-3 text-sm font-semibold">{t("accountHubLanguageHeading")}</h2>
+              <LanguageSelect pill />
+            </section>
+          ) : null}
           <section className="mt-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border">
             <AppearanceControl />
           </section>
@@ -996,33 +1118,7 @@ function ProfilePane() {
           </div>
         ) : null}
         {section === "wallet" && user && connect.enabled && !staffBlockedSection ? <ParentWallet state={connect} fixBillId={search.fix ?? null} /> : null}
-        {section === "email-sms" && user ? (
-          <form onSubmit={onSave} className="mt-8 space-y-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-border" data-ke="account-email-sms">
-            <h2 className="font-display text-lg tracking-[-0.02em]">{t("emailAndSms")}</h2>
-            <p className="text-[13px] text-muted">{t("accountEmailNote")}</p>
-            <CaslConsentFields value={consents} onChange={setConsents} />
-            {smsNote ? (
-              <p className="text-sm text-danger" role="alert">
-                {smsNote}
-              </p>
-            ) : null}
-            <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? t("loading") : t("accountSaveDetails")}
-            </Button>
-            <p className="text-sm text-muted" role="status" aria-live="polite" data-ke="account-save-ok">
-              {saveOk && !saving ? t("accountSavedStatus") : ""}
-            </p>
-            <p className="text-[12px] text-subtle">
-              <Link
-                to="/unsubscribe"
-                search={{ token: undefined, channel: undefined }}
-                className="underline-offset-4 hover:underline"
-              >
-                {t("unsubscribe")}
-              </Link>
-            </p>
-          </form>
-        ) : null}
+        {section === "email-sms" && user && !isParentRole ? emailSmsForm : null}
         {section === "profile" && editing ? (
         <>
         {isPending && !user ? (
