@@ -42,7 +42,7 @@ export function DaycareLeadInbox({
     <section className="space-y-4" data-ke="lead-inbox-later">
       <RoomyHeading
         title={t("leadInboxLater")}
-        count={fr ? `${later.length} avant` : `${later.length} earlier`}
+        count={t("deskEarlierCount").replace("{n}", String(later.length))}
       />
       <LeadInboxList items={later} empty="" onChanged={onChanged} locale={locale} canAct={canWrite} />
     </section>
@@ -54,11 +54,7 @@ export function DaycareLeadInbox({
         <RoomyHeading
           title={t("leadInbox")}
           count={
-            waiting.length
-              ? fr
-                ? `${waiting.length} en attente`
-                : `${waiting.length} waiting`
-              : undefined
+            waiting.length ? t("deskWaitingCount").replace("{n}", String(waiting.length)) : undefined
           }
           hint={t("leadInboxLead")}
         />
@@ -184,7 +180,7 @@ function LeadActions({ lead, onChanged }: { lead: LeadRequest; onChanged: () => 
   if (!actions.length) {
     return lead.userId ? (
       <div className="mt-3 flex justify-end">
-        <RowMoreMenu label={locale === "fr" ? "Plus d’options" : "More options"}>
+        <RowMoreMenu label={t("deskMoreOptions")}>
           <BlockFamilyButton
             parentUserId={lead.userId}
             daycareId={lead.daycareId}
@@ -238,7 +234,7 @@ function LeadActions({ lead, onChanged }: { lead: LeadRequest; onChanged: () => 
           </Button>
         ) : null}
         {lead.userId ? (
-          <RowMoreMenu label={locale === "fr" ? "Plus d’options" : "More options"}>
+          <RowMoreMenu label={t("deskMoreOptions")}>
             <BlockFamilyButton
               parentUserId={lead.userId}
               daycareId={lead.daycareId}

@@ -3937,5 +3937,19 @@
   "homeRowTenDollar": "10 CA$ al giorno vicino a te",
   "homeRowReducedFees": "Tariffe ridotte vicino a te",
   "homeRowToddler": "Bambini piccoli",
-  "homeRowPreschool": "Età prescolare"
+  "homeRowPreschool": "Età prescolare",
+  "deskMoreOptions": "Altre opzioni",
+  "deskEarlierCount": "{n} precedenti",
+  "moneyOwedToYou": "Da ricevere",
+  "moneyPaidThisMonth": "Pagato questo mese",
+  "moneyAfterFee": "Dopo la commissione KidEase",
+  "moneyDrafts": "Bozze",
+  "moneyNewBill": "Nuova fattura",
+  "moneyOpenCount": "{n} aperte",
+  "moneyReminderFailed": "Il promemoria non è stato inviato.",
+  "moneyReminderSent": "Promemoria inviato al genitore.",
+  "moneyDoneCount": "{n} in totale",
+  "moneySendReminder": "Invia promemoria",
+  "deskWaitingCount": "{n} in attesa",
+  "requestsPageLead": "Richieste di visita, lista d’attesa e posto delle famiglie. Rispondi, conferma o rifiuta, con una breve nota se vuoi."
 }

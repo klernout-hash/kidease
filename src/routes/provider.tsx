@@ -966,10 +966,11 @@ export function ProviderPage() {
               className="inline-flex min-h-11 items-center gap-1 rounded-full pr-3 text-[15px] font-semibold text-primary lg:hidden"
               data-ke="requests-back"
               onClick={() => {
-                setDesk("today");
+                const home = "today" as const;
+                setDesk(home);
                 void navigate({
                   to: deskPath,
-                  search: { ...search, desk: "today" },
+                  search: { ...search, desk: home },
                   replace: true,
                 });
               }}
@@ -980,11 +981,7 @@ export function ProviderPage() {
             <RoomyTitle
               dataKe="provider-requests-title"
               title={t("navRequests")}
-              lead={
-                locale === "fr"
-                  ? "Demandes de visite, de liste d’attente et de place des familles. Répondez, confirmez ou refusez, avec une courte note si vous voulez."
-                  : "Tour, waitlist and spot requests from families. Reply, confirm or decline, and add a short note if you like."
-              }
+              lead={t("requestsPageLead")}
             />
           </div>
           {leads.length === 0 && tours.length === 0 && pipeline.length === 0 && waiting.length === 0 && later.length === 0 ? (
@@ -1002,9 +999,7 @@ export function ProviderPage() {
                   <RoomyHeading
                     title={t("pendingTours")}
                     count={
-                      locale === "fr"
-                        ? `${tours.length} en attente`
-                        : `${tours.length} waiting`
+                      t("deskWaitingCount").replace("{n}", String(tours.length))
                     }
                     hint={t("pendingToursLead")}
                   />
@@ -1027,9 +1022,7 @@ export function ProviderPage() {
                   <RoomyHeading
                     title={t("directorNudgeTitle")}
                     count={
-                      locale === "fr"
-                        ? `${waiting.length} en attente`
-                        : `${waiting.length} waiting`
+                      t("deskWaitingCount").replace("{n}", String(waiting.length))
                     }
                     hint={t("requestsWaitingLead")}
                   />
@@ -1061,7 +1054,7 @@ export function ProviderPage() {
                   <RoomyHeading
                     title={t("requestsDecidedTitle")}
                     count={
-                      locale === "fr" ? `${later.length} avant` : `${later.length} earlier`
+                      t("deskEarlierCount").replace("{n}", String(later.length))
                     }
                     hint={t("requestsDecidedLead")}
                   />
@@ -1857,7 +1850,7 @@ function RequestList({
                 </>
               )}
               {r.parentUserId ? (
-                <RowMoreMenu label={locale === "fr" ? "Plus d’options" : "More options"}>
+                <RowMoreMenu label={t("deskMoreOptions")}>
                   <BlockFamilyButton
                     parentUserId={r.parentUserId}
                     daycareId={r.daycareId}

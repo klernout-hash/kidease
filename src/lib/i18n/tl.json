@@ -3937,5 +3937,19 @@
   "homeRowTenDollar": "CA$10 kada araw malapit sa iyo",
   "homeRowReducedFees": "Mas mababang bayad malapit sa iyo",
   "homeRowToddler": "Pag-aalaga sa toddler",
-  "homeRowPreschool": "Pag-aalaga bago mag-aral"
+  "homeRowPreschool": "Pag-aalaga bago mag-aral",
+  "deskMoreOptions": "Higit pang opsyon",
+  "deskEarlierCount": "{n} na mas nauna",
+  "moneyOwedToYou": "Dapat matanggap",
+  "moneyPaidThisMonth": "Nabayaran ngayong buwan",
+  "moneyAfterFee": "Pagkatapos ng bayad ng KidEase",
+  "moneyDrafts": "Mga draft",
+  "moneyNewBill": "Bagong bill",
+  "moneyOpenCount": "{n} bukas",
+  "moneyReminderFailed": "Hindi naipadala ang paalala.",
+  "moneyReminderSent": "Naipadala ang paalala sa magulang.",
+  "moneyDoneCount": "{n} sa kabuuan",
+  "moneySendReminder": "Magpadala ng paalala",
+  "deskWaitingCount": "{n} naghihintay",
+  "requestsPageLead": "Mga kahilingan ng pamilya para sa pagbisita, waitlist at puwesto. Sumagot, kumpirmahin o tanggihan, at magdagdag ng maikling tala kung gusto."
 }

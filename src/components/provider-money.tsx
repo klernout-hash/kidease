@@ -123,7 +123,7 @@ export function ProviderMoneyPanel({
           <dl className="grid grid-cols-1 gap-3.5 sm:grid-cols-3" data-ke="earnings-summary">
             <div className={`${roomyCard} !p-[18px]`}>
               <dt className="text-[13px] font-medium text-muted">
-                {fr ? "À recevoir" : "Owed to you"}
+                {t("moneyOwedToYou")}
               </dt>
               <dd className="mt-1.5 font-display text-[28px] font-extrabold leading-9 tracking-[-0.02em] tabular-nums">
                 {money(summary.owedCents / 100, locale)}
@@ -136,17 +136,17 @@ export function ProviderMoneyPanel({
             </div>
             <div className={`${roomyCard} !p-[18px]`}>
               <dt className="text-[13px] font-medium text-muted">
-                {fr ? "Payé ce mois-ci" : "Paid this month"}
+                {t("moneyPaidThisMonth")}
               </dt>
               <dd className="mt-1.5 font-display text-[28px] font-extrabold leading-9 tracking-[-0.02em] tabular-nums">
                 {money(summary.paidThisMonthCents / 100, locale)}
               </dd>
               <dd className="mt-0.5 text-xs text-muted">
-                {fr ? "Après les frais KidEase" : "After the KidEase fee"}
+                {t("moneyAfterFee")}
               </dd>
             </div>
             <div className={`${roomyCard} !p-[18px]`}>
-              <dt className="text-[13px] font-medium text-muted">{fr ? "Brouillons" : "Drafts"}</dt>
+              <dt className="text-[13px] font-medium text-muted">{t("moneyDrafts")}</dt>
               <dd className="mt-1.5 font-display text-[28px] font-extrabold leading-9 tracking-[-0.02em] tabular-nums">
                 {summary.draftCount}
               </dd>
@@ -155,7 +155,7 @@ export function ProviderMoneyPanel({
                   href="#new-bill"
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  {fr ? "Nouvelle facture" : "New bill"}
+                  {t("moneyNewBill")}
                 </a>
               </dd>
             </div>
@@ -334,7 +334,7 @@ export function ProviderMoneyPanel({
       <BillList
         title={t("openBills")}
         countLabel={
-          open.length ? (fr ? `${open.length} ouverte(s)` : `${open.length} open`) : undefined
+          open.length ? t("moneyOpenCount").replace("{n}", String(open.length)) : undefined
         }
         empty={t("noBillsLead")}
         items={open}
@@ -363,13 +363,13 @@ export function ProviderMoneyPanel({
                   .then((res) => {
                     if (!res.ok) {
                       toast.error(
-                        fr ? "Le rappel n’a pas été envoyé." : "The reminder was not sent.",
+                        t("moneyReminderFailed"),
                       );
                       return;
                     }
                     if (res.result === "sent")
                       toast.success(
-                        fr ? "Rappel envoyé au parent." : "Reminder sent to the parent.",
+                        t("moneyReminderSent"),
                       );
                     else if (res.result === "duplicate")
                       toast.message(
@@ -416,7 +416,7 @@ export function ProviderMoneyPanel({
       <BillList
         title={t("paidBills")}
         countLabel={
-          done.length ? (fr ? `${done.length} au total` : `${done.length} in total`) : undefined
+          done.length ? t("moneyDoneCount").replace("{n}", String(done.length)) : undefined
         }
         empty={t("paidBillsEmpty")}
         items={done}
@@ -524,7 +524,7 @@ function BillList({
                     onClick={() => onRemind(b.id)}
                     data-ke="bill-send-reminder"
                   >
-                    {fr ? "Envoyer un rappel" : "Send reminder"}
+                    {t("moneySendReminder")}
                   </Button>
                 ) : null}
                 {onVoid ? (
