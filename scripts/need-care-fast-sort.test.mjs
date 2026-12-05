@@ -32,9 +32,10 @@ test("need care fast availability sort defaults off and does not use Google", ()
   assert.equal(normalizeNeedCareFastPage({ sort: "spots" }).sort, "spots");
   assert.match(needCareFastCopy("en").leadSpots, /does not load Google Maps/);
   assert.match(needCareFastCopy("en").leadSpots, /search map uses Google Maps/);
-  assert.match(needCareFastCopy("en").leadSpots, /OpenStreetMap/);
+  assert.doesNotMatch(needCareFastCopy("en").leadSpots, /OpenStreetMap|OpenFreeMap/);
   assert.match(needCareFastCopy("fr").leadSpots, /ne charge pas Google Maps/);
-  assert.match(needCareFastCopy("fr").leadSpots, /OpenStreetMap/);
+  assert.match(needCareFastCopy("fr").leadSpots, /carte de recherche utilise Google Maps/);
+  assert.doesNotMatch(needCareFastCopy("fr").leadSpots, /OpenStreetMap|OpenFreeMap/);
   assert.doesNotMatch(needCareFastCopy("fr").leadSpots, /n'utilise pas Google Maps|n’utilise pas Google Maps/);
   assert.match(needCareFastCopy("fr").help, /Aide/);
   const page = read("src/lib/server/need-care-fast-page.ts");

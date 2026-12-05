@@ -12,6 +12,14 @@ function read(rel) {
 }
 
 describe("Google Maps is the only map", () => {
+  it("privacy, cookies and search copy no longer promise a backup map", () => {
+    for (const file of ["src/lib/legal-copy.ts", "src/lib/need-care-fast-copy.ts"]) {
+      const copy = read(file);
+      assert.doesNotMatch(copy, /OpenFreeMap|OpenStreetMap tiles|tuiles OpenStreetMap|tile server|serveur de tuiles/i);
+      assert.doesNotMatch(copy, /OpenStreetMap if Google|OpenStreetMap si Google|Google Maps does not load|Google Maps ne charge pas/);
+    }
+  });
+
   it("has no OpenFreeMap / MapLibre fallback and no key in the helper", () => {
     const src = read("src/lib/osm-map.ts");
     assert.doesNotMatch(src, /openfreemap|maplibre|eox\.at|OpenStreetMap/i);
