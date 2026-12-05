@@ -3941,5 +3941,12 @@
   "homeRowTenDollar": "10 CA$ al día cerca de ti",
   "homeRowReducedFees": "Tarifas reducidas cerca de ti",
   "homeRowToddler": "Cuidado de niños pequeños",
-  "homeRowPreschool": "Cuidado preescolar"
+  "homeRowPreschool": "Cuidado preescolar",
+  "menuFindCare": "Buscar cuidado",
+  "menuYourCare": "Tu cuidado",
+  "menuViewProfile": "Ver perfil",
+  "menuRequestsTours": "Solicitudes y visitas",
+  "menuTakeTour": "Hacer el recorrido",
+  "menuPanelLanguage": "Idioma",
+  "menuGroupCompliance": "Cumplimiento y financiación"
 }

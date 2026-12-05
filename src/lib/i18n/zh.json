@@ -3941,5 +3941,12 @@
   "homeRowTenDollar": "你附近每天 CA$10",
   "homeRowReducedFees": "你附近减费",
   "homeRowToddler": "幼儿照护",
-  "homeRowPreschool": "学前照护"
+  "homeRowPreschool": "学前照护",
+  "menuFindCare": "找托育",
+  "menuYourCare": "您的托育",
+  "menuViewProfile": "查看个人资料",
+  "menuRequestsTours": "申请与参观",
+  "menuTakeTour": "查看导览",
+  "menuPanelLanguage": "语言",
+  "menuGroupCompliance": "合规与资助"
 }

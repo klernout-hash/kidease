@@ -3941,5 +3941,12 @@
   "homeRowTenDollar": "CA$10 kada araw malapit sa iyo",
   "homeRowReducedFees": "Mas mababang bayad malapit sa iyo",
   "homeRowToddler": "Pag-aalaga sa toddler",
-  "homeRowPreschool": "Pag-aalaga bago mag-aral"
+  "homeRowPreschool": "Pag-aalaga bago mag-aral",
+  "menuFindCare": "Maghanap ng pangangalaga",
+  "menuYourCare": "Ang iyong pangangalaga",
+  "menuViewProfile": "Tingnan ang profile",
+  "menuRequestsTours": "Mga kahilingan at tour",
+  "menuTakeTour": "Sumabay sa tour",
+  "menuPanelLanguage": "Wika",
+  "menuGroupCompliance": "Pagsunod at pondo"
 }

@@ -3941,5 +3941,12 @@
   "homeRowTenDollar": "10 دولارات كندية في اليوم بالقرب منك",
   "homeRowReducedFees": "رسوم مخفّضة بالقرب منك",
   "homeRowToddler": "رعاية الأطفال الصغار",
-  "homeRowPreschool": "رعاية ما قبل المدرسة"
+  "homeRowPreschool": "رعاية ما قبل المدرسة",
+  "menuFindCare": "ابحث عن رعاية",
+  "menuYourCare": "رعايتك",
+  "menuViewProfile": "عرض الملف الشخصي",
+  "menuRequestsTours": "الطلبات والزيارات",
+  "menuTakeTour": "ابدأ الجولة",
+  "menuPanelLanguage": "اللغة",
+  "menuGroupCompliance": "الامتثال والتمويل"
 }
