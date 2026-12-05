@@ -3783,6 +3783,7 @@ export const en = {
     menuRequestsTours: "Requests and tours",
     menuTakeTour: "Take the tour",
     menuPanelLanguage: "Language",
+    menuGroupCompliance: "Compliance and funding",
     accountMenuClaim: "Claim your daycare",
     accountMenuLabel: "Account menu",
     accountMenuLanguage: "Language: {name}",

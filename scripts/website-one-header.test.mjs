@@ -42,7 +42,11 @@ test("the menu pill's list for each account, as approved", () => {
   for (const marker of ["messages", "tours", "saved", "profile", "account", "claim", "help", "sign-out", "language", "payments", "pay", "delete-account"]) {
     assert.ok(rows("parent").includes(marker), `parent ${marker}`);
   }
-  assert.deepEqual(rows("daycare"), ["team", "licence-documents", "earnings", "see-as-parent", "account", "help", "sign-out"]);
+  // A daycare gets the grouped Menu panel too: Your centre, Compliance and funding, Account (approved 5 Dec 2026).
+  for (const marker of ["profile", "see-as-parent", "hours-spots", "team", "licence-documents", "badges", "earnings", "inspection-sync", "subsidy", "account", "notifications", "language", "help", "legal", "sign-out", "delete-account"]) {
+    assert.ok(rows("daycare").includes(marker), `daycare ${marker}`);
+  }
+  assert.equal(rows("daycare").filter((marker) => marker === "badges").length, 1, "Badges once");
   // The four centred tabs are not repeated in a daycare's list.
   for (const tab of DAYCARE_HEADER_TABS) assert.ok(!rows("daycare").includes(tab), tab);
   // Unread counts sit on Messages and Tours for parents; a daycare's sits on its Messages tab.
@@ -50,7 +54,7 @@ test("the menu pill's list for each account, as approved", () => {
   assert.deepEqual([...accountMenuUnreadRows("daycare")], []);
 });
 
-test("the grouped Menu panel for a visitor and a parent, as approved", () => {
+test("the grouped Menu panel for a visitor, a parent and a daycare, as approved", () => {
   const ids = (panel) => panel.groups.map((group) => group.id);
   const visitor = accountMenuPanel("visitor");
   const parent = accountMenuPanel("parent");
@@ -70,8 +74,13 @@ test("the grouped Menu panel for a visitor and a parent, as approved", () => {
     const all = [...panel.cards, ...rowsOf(panel), ...panel.footer];
     assert.equal(new Set(all).size, all.length);
   }
-  // Staff, daycare, admin and government keep their own lists.
-  for (const account of ["daycare", "staff", "admin", "government"]) assert.equal(accountMenuPanel(account), null, account);
+  const daycare = accountMenuPanel("daycare");
+  assert.deepEqual(daycare.cards, ["profile", "see-as-parent"]);
+  assert.deepEqual(ids(daycare), ["your-centre", "compliance", "account"]);
+  assert.deepEqual(daycare.footer, ["sign-out", "delete-account"]);
+  for (const marker of rowsOf(daycare)) assert.ok(!/upgrade|plan/.test(marker), marker);
+  // Staff, admin and government keep their own lists.
+  for (const account of ["staff", "admin", "government"]) assert.equal(accountMenuPanel(account), null, account);
 });
 
 test("the panel component draws every row from the plan and keeps the unread counts", () => {
