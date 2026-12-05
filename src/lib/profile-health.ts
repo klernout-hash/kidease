@@ -5,6 +5,8 @@
  */
 
 export const HEALTHY_PHOTO_COUNT = 10;
+/** The most photos a listing can hold (MAX_LISTING_PHOTOS in listing-photo.ts); the card shows "N of 40". */
+const PHOTO_CAP_SHOWN = 40;
 export const READY_SCORE = 90;
 /** Under this many days to expiry the licence shows amber. */
 export const LICENCE_EXPIRY_WARN_DAYS = 60;
@@ -28,7 +30,7 @@ export type HealthCheck = {
   /** Points earned out of `weight`. */
   points: number;
   weight: number;
-  /** Short line for the card, e.g. "6 of 10 photos". */
+  /** Short line for the card, e.g. "6 of 40 photos". */
   label: { en: string; fr: string };
 };
 
@@ -162,10 +164,10 @@ export function profileHealth(input: ProfileHealthInput, now: Date = new Date())
       "photos",
       "warn",
       (w.photos * photos) / HEALTHY_PHOTO_COUNT,
-      `${photos} of ${HEALTHY_PHOTO_COUNT} photos`,
-      `${photos} photos sur ${HEALTHY_PHOTO_COUNT}`,
+      `${photos} of ${PHOTO_CAP_SHOWN} photos`,
+      `${photos} photos sur ${PHOTO_CAP_SHOWN}`,
     );
-  else add("photos", "missing", 0, "No photos", "Aucune photo");
+  else add("photos", "missing", 0, `0 of ${PHOTO_CAP_SHOWN} photos`, `0 photo sur ${PHOTO_CAP_SHOWN}`);
 
   add("fees", input.hasFees ? "good" : "missing", input.hasFees ? w.fees : 0, input.hasFees ? "Monthly fees" : "No fees", input.hasFees ? "Frais mensuels" : "Aucuns frais");
   add("ages", input.hasAges ? "good" : "missing", input.hasAges ? w.ages : 0, input.hasAges ? "Ages they care for" : "Ages not set", input.hasAges ? "Âges accueillis" : "Âges à indiquer");

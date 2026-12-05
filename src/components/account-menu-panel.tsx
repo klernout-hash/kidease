@@ -3,6 +3,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link } from "@tanstack/react-router";
 import {
   Accessibility,
+  Award,
   Ban,
   Bell,
   BadgeCheck,
@@ -12,9 +13,12 @@ import {
   ChevronRight,
   CircleHelp,
   ClipboardCheck,
+  Clock,
   CreditCard,
   FileText,
+  Eye,
   Heart,
+  Landmark,
   Languages,
   Layers,
   MessageCircle,
@@ -23,6 +27,7 @@ import {
   Settings,
   Share2,
   Shield,
+  ShieldCheck,
   Sprout,
   Sun,
   Users,
@@ -56,7 +61,8 @@ export type PanelRow = {
 
 export type PanelCards = {
   signIn: { title: string; body: string; signIn: string; createAccount: string; signInTo: string; createTo: string };
-  profile: { name: string; subtitle: string; to: string; avatar: ReactNode };
+  profile: { name: string; subtitle: string; to: string; search?: Record<string, string>; avatar: ReactNode };
+  seeAsParent: { title: string; body: string; href: string; onSelect: () => void };
   claim: { title: string; body: string; to: string };
 };
 
@@ -93,11 +99,12 @@ function Row({ row }: { row: PanelRow }) {
   );
 }
 
-function CardLink({ to, marker, children, tone }: { to: string; marker: string; children: ReactNode; tone?: "plain" | "navy" }) {
+function CardLink({ to, search, marker, children, tone }: { to: string; search?: Record<string, string>; marker: string; children: ReactNode; tone?: "plain" | "navy" }) {
   return (
     <DropdownMenu.Item asChild>
       <Link
         to={to}
+        search={search}
         data-nav={marker}
         className={cn(
           "flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 outline-none",
@@ -161,7 +168,7 @@ export function AccountMenuPanelContent({
           }
           if (card === "profile") {
             return (
-              <CardLink key={card} to={cards.profile.to} marker="profile">
+              <CardLink key={card} to={cards.profile.to} search={cards.profile.search} marker="profile">
                 {cards.profile.avatar}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-bold">{cards.profile.name}</span>
@@ -169,6 +176,26 @@ export function AccountMenuPanelContent({
                 </span>
                 <ChevronRight className="size-[18px] shrink-0 text-[#8a8a8a]" aria-hidden="true" />
               </CardLink>
+            );
+          }
+          if (card === "see-as-parent") {
+            return (
+              <DropdownMenu.Item asChild key={card} onSelect={cards.seeAsParent.onSelect}>
+                <a
+                  href={cards.seeAsParent.href}
+                  data-nav="see-as-parent"
+                  className={cn("flex min-h-14 items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-fg outline-none", itemFocus)}
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-fg/15">
+                    <Eye className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-bold">{cards.seeAsParent.title}</span>
+                    <span className="block text-[13px] opacity-85">{cards.seeAsParent.body}</span>
+                  </span>
+                  <ChevronRight className="size-[18px] shrink-0" aria-hidden="true" />
+                </a>
+              </DropdownMenu.Item>
             );
           }
           return (
@@ -248,6 +275,13 @@ export const PANEL_ICONS: Partial<Record<AccountMenuMarker, LucideIcon>> = {
   privacy: Shield,
   terms: FileText,
   tour: Route,
+  "hours-spots": Clock,
+  team: Users,
+  "licence-documents": ShieldCheck,
+  badges: Award,
+  earnings: Wallet,
+  "inspection-sync": ClipboardCheck,
+  subsidy: Landmark,
 };
 
 export function startTour() {

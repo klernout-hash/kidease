@@ -8005,6 +8005,14 @@ html[data-desk="1"] [data-ke="today-tiles"] h3 {
   html[data-desk="1"] [data-ke="desk-work-header"] .search input:not(:focus)::placeholder {
     color: transparent;
   }
+  /* Collapsed, the magnifier sits in the middle of its round field (it sat off to the left). */
+  html[data-desk="1"] [data-ke="desk-work-header"] .search:not(:focus-within) > svg {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  html[data-desk="1"] [data-ke="desk-work-header"] .search:not(:focus-within) input {
+    padding-inline: 0;
+  }
   html[data-desk="1"] [data-ke="desk-work-header"] .switcher {
     min-width: 0;
     flex: 1 1 auto;
