@@ -3960,5 +3960,12 @@
   "moneyDoneCount": "{n} insgesamt",
   "moneySendReminder": "Erinnerung senden",
   "deskWaitingCount": "{n} wartend",
-  "requestsPageLead": "Anfragen von Familien zu Besuchen, Warteliste und Plätzen. Antworten, bestätigen oder ablehnen, gern mit einer kurzen Notiz."
+  "requestsPageLead": "Anfragen von Familien zu Besuchen, Warteliste und Plätzen. Antworten, bestätigen oder ablehnen, gern mit einer kurzen Notiz.",
+  "menuFindCare": "Betreuung finden",
+  "menuYourCare": "Ihre Betreuung",
+  "menuViewProfile": "Profil ansehen",
+  "menuRequestsTours": "Anfragen und Besichtigungen",
+  "menuTakeTour": "Rundgang starten",
+  "menuPanelLanguage": "Sprache",
+  "menuGroupCompliance": "Einhaltung und Förderung"
 }

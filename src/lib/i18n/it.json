@@ -3960,5 +3960,12 @@
   "moneyDoneCount": "{n} in totale",
   "moneySendReminder": "Invia promemoria",
   "deskWaitingCount": "{n} in attesa",
-  "requestsPageLead": "Richieste di visita, lista d’attesa e posto delle famiglie. Rispondi, conferma o rifiuta, con una breve nota se vuoi."
+  "requestsPageLead": "Richieste di visita, lista d’attesa e posto delle famiglie. Rispondi, conferma o rifiuta, con una breve nota se vuoi.",
+  "menuFindCare": "Trova assistenza",
+  "menuYourCare": "La tua assistenza",
+  "menuViewProfile": "Vedi profilo",
+  "menuRequestsTours": "Richieste e visite",
+  "menuTakeTour": "Fai il tour",
+  "menuPanelLanguage": "Lingua",
+  "menuGroupCompliance": "Conformità e finanziamenti"
 }

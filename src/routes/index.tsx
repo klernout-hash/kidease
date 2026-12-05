@@ -332,7 +332,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
         }}
       />
-      <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+      <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted">
         <span>{t("homeLaptopShowing").replace("{city}", spotsCity || t("nearMe"))}</span>
         <span aria-hidden="true">·</span>
         <LocationPrompt
@@ -344,7 +344,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         />
         <span aria-hidden="true">·</span>
         <ChangePlaceLink inline />
-        <span aria-hidden="true">·</span>
+        <span aria-hidden="true" className="basis-full" />
         <SmartMatchEntry homeLink />
       </div>
       {/* One bubble under the search bar: "Find my match with AI" beside "Continue where

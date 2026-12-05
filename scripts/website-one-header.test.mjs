@@ -6,6 +6,7 @@ import { daycareHeaderGeometry, daycareHeaderWidths } from "./fixtures/daycare-h
 import {
   BOTTOM_BAR_TABS,
   DAYCARE_HEADER_TABS,
+  accountMenuPanel,
   accountMenuPlan,
   accountMenuUnreadRows,
   websiteHeaderAccount,
@@ -36,14 +37,52 @@ test("the plan: no header tabs for anyone but a daycare, whose four are Today, C
 
 test("the menu pill's list for each account, as approved", () => {
   const rows = (account) => accountMenuPlan(account).filter((marker) => marker !== "sep");
-  assert.deepEqual(rows("visitor"), ["sign-in", "create-account", "claim", "help", "language"]);
-  assert.deepEqual(rows("parent"), ["messages", "tours", "saved", "profile", "account", "claim", "help", "sign-out"]);
+  // A visitor and a parent get the grouped Menu panel (approved 5 Dec 2026); every older row is still in it.
+  for (const marker of ["sign-in", "create-account", "claim", "help", "language", "saved"]) assert.ok(rows("visitor").includes(marker), `visitor ${marker}`);
+  for (const marker of ["messages", "tours", "saved", "profile", "account", "claim", "help", "sign-out", "language", "payments", "pay", "delete-account"]) {
+    assert.ok(rows("parent").includes(marker), `parent ${marker}`);
+  }
   assert.deepEqual(rows("daycare"), ["team", "licence-documents", "earnings", "see-as-parent", "account", "help", "sign-out"]);
   // The four centred tabs are not repeated in a daycare's list.
   for (const tab of DAYCARE_HEADER_TABS) assert.ok(!rows("daycare").includes(tab), tab);
   // Unread counts sit on Messages and Tours for parents; a daycare's sits on its Messages tab.
   assert.deepEqual([...accountMenuUnreadRows("parent")], ["messages", "tours"]);
   assert.deepEqual([...accountMenuUnreadRows("daycare")], []);
+});
+
+test("the grouped Menu panel for a visitor and a parent, as approved", () => {
+  const ids = (panel) => panel.groups.map((group) => group.id);
+  const visitor = accountMenuPanel("visitor");
+  const parent = accountMenuPanel("parent");
+  assert.deepEqual(visitor.cards, ["sign-in", "claim"]);
+  assert.deepEqual(ids(visitor), ["find-care", "settings", "help", "legal"]);
+  assert.deepEqual(visitor.footer, []);
+  assert.deepEqual(ids(parent), ["find-care", "your-care", "your-family", "settings", "help", "legal"]);
+  assert.deepEqual(parent.footer, ["sign-out", "delete-account"]);
+  const rowsOf = (panel) => panel.groups.flatMap((group) => group.rows);
+  // Blocked list is a parent row only; Wallet's Pay and Payments stay; there is no Upgrade or My plan.
+  assert.ok(!rowsOf(visitor).includes("blocked"));
+  assert.ok(rowsOf(parent).includes("blocked"));
+  assert.ok(rowsOf(parent).includes("pay") && rowsOf(parent).includes("payments"));
+  for (const panel of [visitor, parent]) for (const marker of rowsOf(panel)) assert.ok(!/upgrade|plan/.test(marker), marker);
+  // No row twice in one panel.
+  for (const panel of [visitor, parent]) {
+    const all = [...panel.cards, ...rowsOf(panel), ...panel.footer];
+    assert.equal(new Set(all).size, all.length);
+  }
+  // Staff, daycare, admin and government keep their own lists.
+  for (const account of ["daycare", "staff", "admin", "government"]) assert.equal(accountMenuPanel(account), null, account);
+});
+
+test("the panel component draws every row from the plan and keeps the unread counts", () => {
+  const pill = src("src/components/account-menu-pill.tsx");
+  assert.match(pill, /accountMenuPanel\(account\)/);
+  assert.match(pill, /data-ke="account-menu"/);
+  const panel = src("src/components/account-menu-panel.tsx");
+  assert.match(panel, /data-ke="account-menu-panel"/);
+  assert.match(panel, /data-nav=\{row\.marker\}/);
+  assert.match(panel, /marker="account-menu-count"/);
+  assert.doesNotMatch(panel, /upgrade|My plan/i);
 });
 
 test("nothing becomes unreachable: every tab a laptop lost is in the header or the list", () => {
@@ -86,7 +125,7 @@ test("the header code draws the plan: tab bar marks, shells and standalone pages
   assert.match(chrome, /website \? !signedIn : showForDaycares/);
   assert.deepEqual(
     [...chrome.split("export function StandaloneSiteHeader")[0].matchAll(/<(\w+)\b/g)].map((match) => match[1]),
-    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "HeaderAccount", "Link", "LogIn", "DeskMenuButton"],
+    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "NotificationBell", "HeaderAccount", "Link", "LogIn", "DeskMenuPill", "DeskMenuButton"],
     "all shared header elements must be covered by this contract",
   );
   // Public pages draw the same header row on the website.

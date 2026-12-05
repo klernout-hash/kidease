@@ -2364,7 +2364,7 @@ export function SearchScreen({
                 void navigate({ to: localePath("/search", locale), search: { ...params, ...compactSearchRadius({ km }) }, replace: true });
               }}
             />
-            <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+            <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted">
               <span>{t("homeLaptopShowing").replace("{city}", locationKnown ? city : t("nearMe"))}</span>
               <span aria-hidden="true">·</span>
               <LocationPrompt
@@ -2380,7 +2380,7 @@ export function SearchScreen({
               />
               <span aria-hidden="true">·</span>
               <ChangePlaceLink inline />
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true" className="basis-full" />
               <SmartMatchEntry homeLink />
             </div>
           </div>
@@ -2624,7 +2624,7 @@ export function SearchScreen({
         ) : null}
 
         {items !== null && pageCanSearch && (searchFailed || coverage.incomplete) ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status" data-ke="search-coverage" data-coverage={searchFailed ? "error" : coverage.evidence.status}>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm text-muted lg:justify-start lg:text-start" role="status" data-ke="search-coverage" data-coverage={searchFailed ? "error" : coverage.evidence.status}>
             <span>{searchFailed
               ? locale === "fr" ? "Les résultats n’ont pas pu être actualisés. Les fiches affichées peuvent ne plus être à jour." : "Results could not be refreshed. Any listings shown may be out of date."
               : coverage.detail}</span>

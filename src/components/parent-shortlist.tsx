@@ -129,8 +129,8 @@ export function ParentShortlist({
   }
 
   return (
-    <div className="mt-6 space-y-6">
-      <div>
+    <div className="ke-saved-root mt-6 space-y-6" data-ke="saved-root">
+      <div data-ke="saved-head">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl" data-tour="parent-saved">{t("saved")}</h2>
           <Button
@@ -188,8 +188,11 @@ export function ParentShortlist({
         onRemove={(id) => setPicked((cur) => cur.filter((x) => x !== id))}
       />
 
-      <MultiApplyPanel centres={visible} returnTo="/parent?tab=saved" />
+      <div data-ke="saved-request">
+        <MultiApplyPanel centres={visible} returnTo="/parent?tab=saved" />
+      </div>
 
+      <div data-ke="saved-list" className="space-y-6">
       {mapOn && !publicMap ? (
         <RuntimePaused id="publicMap" compact onContinue={() => setMapOn(false)} continueLabel={locale === "fr" ? "Voir la liste" : "Show the list"} />
       ) : mapOn ? (
@@ -253,6 +256,7 @@ export function ParentShortlist({
         })}
       </div>
       )}
+      </div>
     </div>
   );
 }

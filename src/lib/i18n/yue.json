@@ -3960,5 +3960,12 @@
   "moneyDoneCount": "合共 {n}",
   "moneySendReminder": "發送提醒",
   "deskWaitingCount": "{n} 項等緊",
-  "requestsPageLead": "家庭嘅參觀、輪候同學位申請。你可以回覆、確認或婉拒，亦可以加一句簡短備註。"
+  "requestsPageLead": "家庭嘅參觀、輪候同學位申請。你可以回覆、確認或婉拒，亦可以加一句簡短備註。",
+  "menuFindCare": "搵托兒",
+  "menuYourCare": "你嘅托兒",
+  "menuViewProfile": "睇個人資料",
+  "menuRequestsTours": "申請同參觀",
+  "menuTakeTour": "睇導覽",
+  "menuPanelLanguage": "語言",
+  "menuGroupCompliance": "合規同資助"
 }
