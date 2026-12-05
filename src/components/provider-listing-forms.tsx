@@ -12,10 +12,10 @@ import { ListingReadinessCoach } from "@/components/listing-readiness-coach";
 import { VacancyFreshness } from "@/components/vacancy-freshness";
 import {
   makeListingCover,
-  managedListingPhotos,
   MAX_INTERIOR_PHOTOS,
   MAX_LISTING_PHOTOS,
   moveListingPhoto,
+  realManagedListingPhotos,
   removeListingPhoto,
 } from "@/lib/listing-photo";
 import { LISTING_PHOTO_ACCEPT, ListingPhotoPrepareError } from "@/lib/listing-photo-downgrade";
@@ -390,7 +390,7 @@ export function CapacityForm({
     setLicenseError(null);
   }
   const savedParent = parentDeskFromDaycare(daycare);
-  const serverPhotos = managedListingPhotos(daycare.photos);
+  const serverPhotos = realManagedListingPhotos(daycare.photos);
   const galleryDirty =
     gallery !== null && (gallery.length !== serverPhotos.length || gallery.some((src, index) => src !== serverPhotos[index]));
   const feeHint = locale === "fr" ? "Laissez vide si inconnu. Zéro n’est pas gratuit." : "Leave blank if unknown. Zero is not free.";
@@ -534,7 +534,7 @@ export function CapacityForm({
     } else {
       setPhotoError(null);
     }
-    let local = gallery ?? managedListingPhotos(daycare.photos);
+    let local = gallery ?? realManagedListingPhotos(daycare.photos);
     for (const file of take) {
       const id = `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2, 8)}`;
       setPhotoJobs((jobs) => [...jobs, { id, name: file.name || t("storefrontPhoto"), progress: 8 }]);

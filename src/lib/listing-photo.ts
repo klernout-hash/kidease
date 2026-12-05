@@ -95,7 +95,11 @@ function paintableR2DevSrc(src: string): string {
   return src.startsWith(prefix) ? src : "";
 }
 
-/** Default photos for a newly listed centre before a real storefront is uploaded. */
+/**
+ * The starter pair older centres were created with. New centres start with no photos (the
+ * public listing and the desk show a KidEase picture instead, never saved). Kept so rows that
+ * still hold the pair are recognised as stock, not as the centre's photos.
+ */
 export const STOCK_CREATE_PHOTOS = "/photos/community.jpg,/photos/playroom.jpg";
 
 /**
@@ -427,10 +431,20 @@ export function ownerUploadedPhotos(photos: readonly (string | null | undefined)
   return own;
 }
 
-/** The photos the centre manages and the counts everyone shows: Photo tour, the photo manager
- *  and Profile health all use this, so "1 photo" and "No photos" can't disagree. */
+/** The photos the centre manages and the counts everyone shows: Photo tour, the photo manager,
+ *  the section summary, Profile health and the setup checklists all use this, so "1 photo" and
+ *  "No photos" can't disagree. Only the centre's own uploads count, the same rule the public
+ *  listing uses (ownerUploadedPhotos). The starter pair a new centre used to get
+ *  (STOCK_CREATE_PHOTOS), collected street views and building photos, logos and placeholders
+ *  are not the centre's photos: the desk used to count the starter cover as "1 photo" and then
+ *  paint nothing, because BuildingPhoto refuses stock (Kyle, 5 Dec 2026). */
 export function realManagedListingPhotos(raw: string | string[] | null | undefined): string[] {
-  return managedListingPhotos(raw).filter(isCentreListingPhoto);
+  return ownerUploadedPhotos(managedListingPhotos(raw));
+}
+
+/** True when the listing has at least one photo the centre uploaded itself. */
+export function hasOwnerUploadedPhoto(raw: string | string[] | null | undefined): boolean {
+  return realManagedListingPhotos(raw).length > 0;
 }
 
 export function listingPhotoRoom(count: number): number {
