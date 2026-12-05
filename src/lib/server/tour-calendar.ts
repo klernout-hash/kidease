@@ -13,7 +13,7 @@ import { resolveActorUserId } from "@/lib/server/actor-user";
 import { saveParentInAppNotice } from "@/lib/server/parent-notice";
 import { centreCanAcceptInquiry } from "@/lib/server/provider-entitlements";
 import { lookupUser, notifyPlatform, notifyThreadParty } from "@/lib/server/notify";
-import { isCentreOwner, listCentreRecipients } from "@/lib/server/thread-access";
+import { centreGrant, listCentreRecipients, sqlWithCentreGrant } from "@/lib/server/thread-access";
 import { serializePreferredTimes, tourSystemBody, type PreferredTime } from "@/lib/threads";
 import { holdExpiresAtIso } from "@/lib/tour-hold";
 import {
@@ -107,15 +107,6 @@ async function windowsForDaycare(
   return rows.map(mapWindow).filter((row): row is PublicTourSlot => Boolean(row));
 }
 
-async function requireOwnedDaycare(
-  sql: Awaited<ReturnType<typeof getSql>>,
-  userId: string,
-  daycareId: string,
-) {
-  const owned = await isCentreOwner(sql, userId, daycareId);
-  if (!owned) throw new Error("Not authorized");
-}
-
 async function signedInEmail(): Promise<string> {
   try {
     const { getSessionUser } = await import("@/lib/auth/verify.server");
@@ -156,12 +147,14 @@ export const listCentreTourWindows = createServerFn({ method: "GET" })
   .validator((input: { daycareId: string }) => input)
   .handler(async ({ context, data }) => {
     const sql = await getSql();
-    await requireOwnedDaycare(sql, context.userId, data.daycareId);
-    const tzRows = await sql<{ timezone: string | null }>`
-      select timezone from daycares where id = ${data.daycareId} limit 1
-    `.catch(() => [] as { timezone: string | null }[]);
+    const tzRows = await sqlWithCentreGrant(sql)<{ timezone: string | null }>`
+      select d.timezone from daycares d
+      where d.id = ${data.daycareId} and ${centreGrant("d.id", context.userId, "calendar", "view")}
+      limit 1
+    `;
+    if (!tzRows[0]) throw new Error("Not authorized");
     const listed = await catalogByIdGet(data.daycareId);
-    const timezone = resolveListingTourTimezone(tzRows[0]?.timezone, listed?.province);
+    const timezone = resolveListingTourTimezone(tzRows[0].timezone, listed?.province);
     const slots = slotsInListingZone(await windowsForDaycare(sql, data.daycareId, { upcomingOnly: false }), timezone).map(
       (slot) => ({
         ...slot,
@@ -177,10 +170,13 @@ export const setDaycareTimezone = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const timezone = resolveTourTimezone(data.timezone);
     const sql = await getSql();
-    await requireOwnedDaycare(sql, context.userId, data.daycareId);
-    await sql`
-      update daycares set timezone = ${timezone} where id = ${data.daycareId}
+    const guarded = sqlWithCentreGrant(sql);
+    const updated = await guarded<{ id: string }>`
+      update daycares d set timezone = ${timezone}
+      where d.id = ${data.daycareId} and ${centreGrant("d.id", context.userId, "calendar", "edit")}
+      returning d.id
     `;
+    if (!updated[0]) throw new Error("Not authorized");
     const windows = await sql<{ id: string; window_date: string | Date; start_time: string; end_time: string }>`
       select id, window_date, start_time, end_time from tour_windows where daycare_id = ${data.daycareId}
     `.catch(() => []);
@@ -195,10 +191,11 @@ export const setDaycareTimezone = createServerFn({ method: "POST" })
       const start = windowStartAt(draft, timezone);
       const end = windowEndAt(draft, timezone);
       if (!start || !end) continue;
-      await sql`
-        update tour_windows
+      await guarded`
+        update tour_windows w
         set timezone = ${timezone}, start_at = ${start.toISOString()}, end_at = ${end.toISOString()}, updated_at = now()
-        where id = ${row.id}
+        where w.id = ${row.id} and w.daycare_id = ${data.daycareId}
+          and ${centreGrant("w.daycare_id", context.userId, "calendar", "edit")}
       `;
     }
     return { ok: true as const, timezone };
@@ -206,6 +203,7 @@ export const setDaycareTimezone = createServerFn({ method: "POST" })
 
 async function insertWindow(
   sql: Awaited<ReturnType<typeof getSql>>,
+  userId: string,
   daycareId: string,
   draft: TourWindowDraft,
   timezone: string,
@@ -213,14 +211,14 @@ async function insertWindow(
   const start = windowStartAt(draft, timezone);
   const end = windowEndAt(draft, timezone);
   if (!start || !end) throw new Error("Pick a valid date and time");
-  const id = nid("tw");
-  await sql`
+  const rows = await sqlWithCentreGrant(sql)<{ id: string }>`
     insert into tour_windows (
       id, daycare_id, window_date, start_time, end_time, capacity, timezone, start_at, end_at
-    ) values (
-      ${id}, ${daycareId}, ${draft.date}, ${draft.startTime}, ${draft.endTime},
-      ${draft.capacity}, ${timezone}, ${start.toISOString()}, ${end.toISOString()}
     )
+    select ${nid("tw")}, d.id, ${draft.date}::date, ${draft.startTime}, ${draft.endTime},
+      ${draft.capacity}::int, ${timezone}, ${start.toISOString()}::timestamptz, ${end.toISOString()}::timestamptz
+    from daycares d
+    where d.id = ${daycareId} and ${centreGrant("d.id", userId, "calendar", "edit")}
     on conflict (daycare_id, window_date, start_time) do update set
       end_time = excluded.end_time,
       capacity = excluded.capacity,
@@ -228,8 +226,10 @@ async function insertWindow(
       start_at = excluded.start_at,
       end_at = excluded.end_at,
       updated_at = now()
+    returning id
   `;
-  return id;
+  if (!rows[0]) throw new Error("Not authorized");
+  return rows[0].id;
 }
 
 export const saveTourWindows = createServerFn({ method: "POST" })
@@ -248,7 +248,6 @@ export const saveTourWindows = createServerFn({ method: "POST" })
     const draft = normalizeTourWindow(data);
     if (!draft) throw new Error("Pick a date, start time, and end time");
     const sql = await getSql();
-    await requireOwnedDaycare(sql, context.userId, data.daycareId);
     const tzRows = await sql<{ timezone: string | null }>`
       select timezone from daycares where id = ${data.daycareId} limit 1
     `.catch(() => [] as { timezone: string | null }[]);
@@ -257,7 +256,7 @@ export const saveTourWindows = createServerFn({ method: "POST" })
     const drafts = data.repeatWeekly ? expandWeeklyRepeats(draft) : [draft];
     const ids: string[] = [];
     for (const item of drafts) {
-      ids.push(await insertWindow(sql, data.daycareId, item, timezone));
+      ids.push(await insertWindow(sql, context.userId, data.daycareId, item, timezone));
     }
     return { ok: true as const, ids, timezone };
   });
@@ -267,13 +266,12 @@ export const deleteTourWindow = createServerFn({ method: "POST" })
   .validator((input: { windowId: string }) => input)
   .handler(async ({ context, data }) => {
     const sql = await getSql();
-    const rows = await sql<{ id: string; daycare_id: string }>`
-      select id, daycare_id from tour_windows where id = ${data.windowId} limit 1
-    `.catch(() => []);
-    const row = rows[0];
-    if (!row) throw new Error("Tour time not found");
-    await requireOwnedDaycare(sql, context.userId, row.daycare_id);
-    await sql`delete from tour_windows where id = ${row.id}`;
+    const deleted = await sqlWithCentreGrant(sql)<{ id: string }>`
+      delete from tour_windows w
+      where w.id = ${data.windowId} and ${centreGrant("w.daycare_id", context.userId, "calendar", "edit")}
+      returning w.id
+    `;
+    if (!deleted[0]) throw new Error("Tour time not found");
     return { ok: true as const };
   });
 
