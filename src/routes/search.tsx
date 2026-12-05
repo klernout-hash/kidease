@@ -2646,6 +2646,22 @@ export function SearchScreen({
           </div>
         ) : null}
 
+        {/* Phones and tablets keep the floating location card, as on home. Laptops use the inline line in the hero. */}
+        {askLocation ? null : (
+          <div className="ke-search-mobile-location" data-ke="search-mobile-location">
+            <LocationPrompt
+              bootSource={typedPlace ? "manual" : boot.origin.source}
+              bootLabel={boot.origin.label}
+              role={roleChrome.pending ? "other" : roleChrome.role === "guest" ? "guest" : roleChrome.role === "parent" ? "parent" : "other"}
+              accountPending={userPending || (Boolean(user?.id) && !placeMemoryChecked)}
+              locate={(fix) => {
+                refreshLocationPermission((revision) => revision + 1);
+                followDevice(fix);
+              }}
+            />
+          </div>
+        )}
+
         {askLocation ? (
           <div className="mt-3">
             <LocationConsentCard

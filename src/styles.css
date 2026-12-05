@@ -9935,7 +9935,7 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
       backdrop-filter: none;
     }
 
-    & :is([data-ke="msv2-results"], [data-ke="search-chips"], [data-ke="search-map-float"], .ke-search-mobile-match, .ke-search-mobile-title) {
+    & :is([data-ke="msv2-results"], [data-ke="search-chips"], [data-ke="search-map-float"], .ke-search-mobile-match, .ke-search-mobile-title, .ke-search-mobile-location) {
       display: none !important;
     }
 
