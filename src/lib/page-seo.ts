@@ -9,7 +9,7 @@ import { SUPPORT_INBOX_EMAIL } from "./support.ts";
 import { COMPANY_CITY, COMPANY_COUNTRY_CODE, COMPANY_POSTAL_CODE, COMPANY_PROVINCE_CODE, COMPANY_STREET } from "./company.ts";
 import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from "./social.ts";
 import { SITEMAP_ORIGIN } from "./public-url.ts";
-import { hreflangLinks, pathLocale } from "./locale-path.ts";
+import { hreflangLinks, pathLocale, publicFrenchPath } from "./locale-path.ts";
 import { appAvailabilitySentence, appPlatformsLabel, liveAppStores } from "./app-stores.ts";
 
 export const HOME_SEO_TITLE = "KidEase · Licensed daycare near you";
@@ -39,7 +39,7 @@ export type PageSeoMeta = {
 };
 
 export function pageCanonicalUrl(path: string) {
-  const clean = path.startsWith("/") ? path : `/${path}`;
+  const clean = publicFrenchPath(path.startsWith("/") ? path : `/${path}`);
   if (clean === "/") return `${SITEMAP_ORIGIN}/`;
   return `${SITEMAP_ORIGIN}${clean}`;
 }
@@ -259,6 +259,12 @@ export const MARKETING_PAGE_SEO = {
       "KidEase is a Canadian company and a Canada-wide directory of licensed daycares. Real storefront photos and kilometre search: no nannies or sitters.",
     path: "/about",
   },
+  badges: {
+    title: "KidEase badges · Rising Star, Gold Star, Gold Star Elite",
+    description:
+      "How licensed daycares earn KidEase badges: parent ratings, reply speed, confirmed open spots and documents. Our own marks, not a government rating.",
+    path: "/badges",
+  },
   benefits: {
     title: "Child care benefits and subsidies · KidEase",
     description:
@@ -405,6 +411,12 @@ export const MARKETING_PAGE_SEO_FR = {
     description:
       "KidEase est une entreprise canadienne et un répertoire de garderies permises. Photos de devanture et recherche au kilomètre.",
     path: "/fr/about",
+  },
+  badges: {
+    title: "Badges KidEase · Étoile montante, Étoile d’or, Étoile d’or Élite",
+    description:
+      "Comment les garderies permises obtiennent les badges KidEase : notes des parents, rapidité des réponses, places confirmées et documents. Nos propres marques, pas une cote gouvernementale.",
+    path: "/fr/badges",
   },
   donate: {
     title: "Faire un don aux enfants · KidEase",

@@ -84,7 +84,8 @@ export function ListingHeroGallery({
     <HistoryBack
       fallbackHref={backHref}
       fallbackLabel={t("search")}
-      fallbackAria={t("backToExplore")}
+      // The spoken name starts with the words on the button ("Search"), then says where it goes.
+      fallbackAria={`${t("search")}: ${t("backToExplore")}`}
       marker="listing-back"
       className={count ? overlayControl : "text-fg"}
     />
@@ -152,7 +153,7 @@ export function ListingHeroGallery({
             </div>
           </div>
           <div className="absolute inset-x-0 bottom-3 flex justify-center">
-            <div className="flex items-center gap-0.5 rounded-full bg-surface/95 px-1 text-fg">
+            <div className={count > 1 ? "flex items-center gap-0.5 rounded-full bg-surface/95 px-1 text-fg" : "hidden"} data-ke="listing-photo-pager">
               {count > 1 ? (
                 <button type="button" className={countControl} aria-label={t("photoPrev")} onClick={() => step(-1)}>
                   <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
@@ -171,10 +172,11 @@ export function ListingHeroGallery({
           <button
             type="button"
             onClick={() => onOpenChange(true)}
+            data-ke="listing-show-all"
             className="absolute bottom-3 right-3 hidden min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl bg-surface px-3 text-sm font-medium text-fg shadow-card ring-1 ring-border touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
           >
             <Grid2X2 className="size-4" aria-hidden />
-            {locale === "fr" ? "Voir les photos" : "Show all photos"}
+            {t("listingShowAllPhotos").replace("{n}", String(count))}
           </button>
         </>
       ) : (

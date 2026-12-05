@@ -561,6 +561,37 @@ export async function neonCatalogBySlug(slug: string): Promise<CatalogDaycare | 
 }
 
 /**
+ * A listing hidden as a duplicate (listing_suppression reason `duplicate_of:<kept id>`,
+ * migration 0239) answers with the kept listing's slug, so its old URL can 301 there
+ * instead of 404. Only when the kept listing is public and not hidden itself. Read-only.
+ */
+export async function neonSuppressedDuplicateKeeper(slug: string): Promise<string | null> {
+  const keys = listingSlugLookupKeys(slug);
+  if (keys.length === 0) return null;
+  try {
+    const { PUBLIC_LISTING_SQL } = await import("@/lib/listing-visibility");
+    const sql = await Promise.race([getSql(), rejectAfter(6000, "catalog-sql-timeout")]);
+    const rows = await sql.query<{ slug: string; keeper: string | null }>(
+      `select d.slug, k.slug as keeper
+         from daycares d
+         join listing_suppression s on s.listing_id = d.id and s.lifted_at is null and s.reason like 'duplicate_of:%'
+         join daycares k on lower(k.id) = lower(substr(s.reason, length('duplicate_of:') + 1))
+        where d.slug = any($1::text[])
+          and k.id <> d.id
+          and exists (select 1 from daycares pub where pub.id = k.id and ${PUBLIC_LISTING_SQL})
+          and not exists (select 1 from listing_suppression ks where ks.listing_id = k.id and ks.lifted_at is null)
+        limit 5`,
+      [keys],
+    );
+    const exact = rows.find((row) => row.slug === slug) ?? rows[0];
+    const keeper = String(exact?.keeper ?? "").trim();
+    return keeper && keeper.toLowerCase() !== slug.trim().toLowerCase() ? keeper : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Slug of a hidden possible-second-site row. Does not follow merged_into.
  * A PEI name fault and a merged duplicate return null here.
  */

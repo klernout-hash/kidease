@@ -377,7 +377,7 @@ export const GROUPS = [
         concealed: false,
         vercel: "both",
         required: false,
-        notes: "Upstream US ingest for /ingest rewrite + server flags.",
+        notes: "Upstream US ingest for server flags and product events.",
       },
       {
         name: "VITE_PUBLIC_POSTHOG_HOST",
@@ -567,6 +567,13 @@ export const GROUPS = [
         vercel: "both",
         required: true,
         notes: "App Store Connect numeric id 6827660912 for ca.kidease.app. Public. See docs/store-readiness.md.",
+      },
+      {
+        name: "HOME_MAP_OFFSET_KEY",
+        concealed: true,
+        vercel: "both",
+        required: false,
+        notes: "HMAC key for the home daycare map circle offset (src/lib/home-address-seal.ts). openssl rand -hex 32. Unset = derived from BETTER_AUTH_SECRET. Set once and keep it: a change moves every home pin.",
       },
       {
         name: "MESSAGE_BODY_KEY",

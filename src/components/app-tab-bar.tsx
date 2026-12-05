@@ -20,12 +20,17 @@ import { governmentHomePath } from "@/lib/sign-out-target";
 import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 import { createAppTabOwnership } from "@/lib/app-tab-ownership";
+import { websiteHeaderAccount, websiteHeaderTabs } from "@/lib/website-header";
 
 const tabOwnership = createAppTabOwnership();
 
 /**
- * One tab set per desk, on the bottom bar at every width.
- * Guest: Explore, Saved, For daycares, Help, Sign in.
+ * One tab set per desk. Phones and tablets show it as the bottom bar. The website (a laptop
+ * with a mouse) shows only a daycare's Today, Calendar, Listings and Messages, centred in the
+ * top header; every other account gets no tab links there, and their links live in the menu
+ * pill (Kyle, 4 Dec 2026). `data-website-tabs` and `data-header-tab` mark what the website
+ * header may show (websiteHeaderTabs in src/lib/website-header.ts; styles.css ke-website-nav).
+ * Guest: Explore, Saved, Profile. No Tours and no Messages before sign-in.
  * Parent: Explore, Saved, Tours, Messages, Me.
  * Daycare: Today, Calendar, Listings, Messages, Menu.
  * Staff: Today, My room, Messages, Me.
@@ -103,6 +108,7 @@ export function AppTabBar() {
   const { user } = useCurrentUserState();
   const initials = tabInitials(chrome.guestView ? null : user?.displayName);
   const menuActive = bare === "/menu" || bare.startsWith("/menu/");
+  const headerTabs = storeTabs ? [] : websiteHeaderTabs(websiteHeaderAccount(kind, staffDesk));
 
   if (!primary) return null;
 
@@ -111,13 +117,16 @@ export function AppTabBar() {
       <nav
         data-ke="app-tab-bar"
         data-bar={storeTabs ? "store" : kind}
+        data-website-tabs={headerTabs.length ? "" : undefined}
         className="ke-app-only fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
       >
         <div
           className={cn(
             "mx-auto grid w-full max-w-none gap-x-[8px] px-1 pt-1",
-            // Guests: four tabs here; under 900px styles.css draws five (Tours is phone-only).
-            storeTabs || staffDesk || kind === "guest"
+            // Guests: three tabs. Tours and Messages are for signed-in accounts only.
+            kind === "guest" && !storeTabs
+              ? "grid-cols-3"
+              : storeTabs || staffDesk
               ? "grid-cols-4"
               : daycareTabs > 0 && daycareTabs !== 5
                 ? "grid-cols-[repeat(var(--ke-tab-cols),minmax(0,1fr))]"
@@ -149,6 +158,8 @@ export function AppTabBar() {
               menuActive={menuActive}
               hostListing={session?.hostListing === true}
               grants={session?.centreOwner ? null : session?.centreGrants}
+              headerTabs={headerTabs}
+              messageCount={attentionForItem(session?.attention, "messages")}
             />
           ) : null}
           {!storeTabs && staffDesk ? (
@@ -257,26 +268,9 @@ export function AppTabBar() {
                 marker="saved"
                 active={false}
               />
-              {/* Explore, Saved, Tours, Messages, Profile (approved mock-up, 3 Dec 2026). Sign in,
-                  For daycares, Help and language all live under Profile, like Airbnb's last tab. */}
-              <Tab
-                to={localePath("/login", locale)}
-                search={{ next: "/parent?tab=tours" }}
-                label={t("navTours")}
-                icon={Calendar}
-                marker="bookings"
-                phoneOnly
-                active={false}
-              />
-              <Tab
-                to={localePath("/login", locale)}
-                search={{ next: "/inbox" }}
-                label={t("messages")}
-                icon={MessageCircle}
-                phoneIcon={MessageSquare}
-                marker="messages"
-                active={false}
-              />
+              {/* Explore, Saved, Profile, like Airbnb's signed-out app. Tours and Messages never
+                  show for a visitor who is not signed in (Kyle, 3 Dec 2026). Sign in, For
+                  daycares, Help and language all live under Profile. */}
               <Tab
                 to={menuDeskPath(pathname)}
                 label={t("profile")}
@@ -328,6 +322,8 @@ function DaycareTabs({
   menuActive,
   hostListing,
   grants,
+  headerTabs,
+  messageCount,
 }: {
   pathname: string;
   bare: string;
@@ -336,6 +332,8 @@ function DaycareTabs({
   menuActive: boolean;
   hostListing: boolean;
   grants: StaffGrants | null | undefined;
+  headerTabs: readonly string[];
+  messageCount: number;
 }) {
   const { t } = useCopy();
   const calendarDesk = hostListing ? "calendar" : "tours";
@@ -349,6 +347,7 @@ function DaycareTabs({
           label={t("todayHome")}
           icon={Building2}
           marker="today"
+          headerTab={headerTabs.includes("today")}
           active={(bare === "/provider" || bare === "/provider/") && (!desk || desk === "today")}
         />
       ) : null}
@@ -359,6 +358,7 @@ function DaycareTabs({
           label={t("navCalendar")}
           icon={Calendar}
           marker="calendar"
+          headerTab={headerTabs.includes("calendar")}
           // Tours and the host calendar are the same tab: keep it lit on either.
           active={bare.startsWith("/provider") && (desk === "calendar" || desk === "tours")}
         />
@@ -370,6 +370,7 @@ function DaycareTabs({
           label={t("deskNavListings")}
           icon={ClipboardList}
           marker="listings"
+          headerTab={headerTabs.includes("listings")}
           active={bare.startsWith("/provider") && desk === "listings"}
         />
       ) : null}
@@ -380,6 +381,8 @@ function DaycareTabs({
           label={t("messages")}
           icon={MessageCircle}
           marker="messages"
+          headerTab={headerTabs.includes("messages")}
+          webBadge={messageCount}
           active={bare.startsWith("/inbox") && view !== "family"}
         />
       ) : null}
@@ -419,6 +422,8 @@ function Tab({
   phoneOnly = false,
   onClick,
   includeSearch = false,
+  headerTab = false,
+  webBadge = 0,
 }: {
   to: string;
   label: string;
@@ -439,6 +444,10 @@ function Tab({
   phoneOnly?: boolean;
   onClick?: () => void;
   includeSearch?: boolean;
+  /** One of the daycare's four tabs that the website header shows (styles.css ke-website-nav). */
+  headerTab?: boolean;
+  /** An unread count drawn on the website header only; phones and tablets keep their bar as it is. */
+  webBadge?: number;
 }) {
   return (
     <Link
@@ -451,6 +460,7 @@ function Tab({
       data-ke="app-tab"
       data-nav={marker}
       data-phone-only={phoneOnly ? "" : undefined}
+      data-header-tab={headerTab ? "" : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
         "ke-press relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 text-center text-[0.72rem] font-medium leading-[1.15] tracking-[-0.01em] touch-manipulation",
@@ -488,6 +498,7 @@ function Tab({
         ) : (
           label
         )}
+        <CountBadge count={webBadge} marker="tab-web-badge" className="hidden" />
       </span>
     </Link>
   );

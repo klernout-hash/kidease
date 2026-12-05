@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { test } from "node:test";
 import { mergeSearchEvidence, searchEvidence, withSearchRows } from "../src/lib/search-evidence.ts";
 import { haversineKm } from "../src/lib/geo.ts";
+import { centreKeySet, sameCentreKeys } from "../src/lib/same-centre.ts";
 
 let sequence = 0;
 const HOME = { lat: 49.5, lng: -117.28 };
@@ -45,6 +46,7 @@ async function moduleUnderTest(file, overrides = {}) {
     provinceSearchTokens: (v) => [v], haversineKm: () => 1,
     CATALOG_SELECT: "id,slug", catalogRowToListing: (v) => v,
     searchEvidence: (input = {}) => searchEvidence({ ...input, observedAt: input.observedAt ?? clock.now }), mergeSearchEvidence, withSearchRows,
+    centreKeySet, sameCentreKeys,
     Date: class extends Date { static now() { return clock.now; } },
     ...overrides,
   };

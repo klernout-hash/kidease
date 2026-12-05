@@ -32,6 +32,7 @@ export const LOCALE_PAIRED_PATHS = [
   "/terms",
   "/cookies",
   "/about",
+  "/badges",
   "/donate",
   "/faq",
   "/blog",
@@ -135,11 +136,62 @@ export function isFrPath(pathname: string | null | undefined): boolean {
   return path === FR_PREFIX || path.startsWith(`${FR_PREFIX}/`);
 }
 
+/**
+ * French web addresses for the main public pages (3 Dec 2026). The router keeps its
+ * English-named French routes (`/fr/search`); the address people see, share and that
+ * search engines index is the French one (`/fr/recherche`). The router rewrites one to
+ * the other (src/router.tsx) and the server sends a 301 from the old address
+ * (src/server.ts). Listing and city addresses are unchanged.
+ */
+export const FRENCH_PUBLIC_SLUGS: Readonly<Record<string, string>> = {
+  "/search": "/recherche",
+  "/claim": "/revendiquer",
+  "/help": "/aide",
+  "/about": "/a-propos",
+  "/compare": "/comparer",
+  "/get-app": "/application",
+};
+
+const FRENCH_PUBLIC_BY_SLUG: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(FRENCH_PUBLIC_SLUGS).map(([en, fr]) => [fr, en]),
+);
+
+function swapFirstSegment(path: string, table: Readonly<Record<string, string>>): string | null {
+  const cut = ["?", "#"].map((mark) => path.indexOf(mark)).filter((n) => n >= 0).sort((a, b) => a - b)[0] ?? path.length;
+  const bare = path.slice(0, cut);
+  const rest = path.slice(cut);
+  if (!bare.startsWith(`${FR_PREFIX}/`)) return null;
+  const tail = bare.slice(FR_PREFIX.length);
+  const match = /^\/[^/]+/.exec(tail);
+  if (!match) return null;
+  const swapped = table[match[0]];
+  if (!swapped) return null;
+  return `${FR_PREFIX}${swapped}${tail.slice(match[0].length)}${rest}`;
+}
+
+/** `/fr/search?x=1` → `/fr/recherche?x=1`. Any other path comes back unchanged. */
+export function publicFrenchPath(path: string): string {
+  return swapFirstSegment(path, FRENCH_PUBLIC_SLUGS) ?? path;
+}
+
+/** `/fr/recherche` → `/fr/search` (the route the router knows). Other paths unchanged. */
+export function routeFrenchPath(path: string): string {
+  return swapFirstSegment(path, FRENCH_PUBLIC_BY_SLUG) ?? path;
+}
+
+/** The French address to send an old `/fr/search`-style request to, or null. */
+export function frenchSlugRedirect(pathname: string): string | null {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (clean === `${FR_PREFIX}/for-daycares`) return `${FR_PREFIX}${FRENCH_PUBLIC_SLUGS["/claim"]}`;
+  const swapped = swapFirstSegment(clean, FRENCH_PUBLIC_SLUGS);
+  return swapped && swapped !== clean ? swapped : null;
+}
+
 export function stripLocalePrefix(pathname: string | null | undefined): string {
   const path = normalizePathname(pathname);
   if (path === FR_PREFIX) return "/";
   if (path.startsWith(`${FR_PREFIX}/`)) {
-    const rest = dropTrailingSlashes(path.slice(FR_PREFIX.length));
+    const rest = dropTrailingSlashes(routeFrenchPath(path).slice(FR_PREFIX.length));
     return rest.startsWith("/") ? rest : `/${rest}`;
   }
   return path;
@@ -376,7 +428,7 @@ export function hreflangLinks(
 }
 
 export function absoluteUrl(path: string, origin = "https://www.kidease.ca"): string {
-  const clean = path.startsWith("/") ? path : `/${path}`;
+  const clean = publicFrenchPath(path.startsWith("/") ? path : `/${path}`);
   if (clean === "/") return `${origin}/`;
   return `${origin}${clean}`;
 }

@@ -35,7 +35,7 @@ function hostGroups(pathname: string): Group[] {
         { en: "Hours and open spots", fr: "Heures et places", icon: "howItWorks", to: desk, search: { desk: "hours" }, marker: "hours" },
         { en: "Licence", fr: "Permis", icon: "verify", to: desk, search: { desk: "licence" }, marker: "licence" },
         { en: "Documents", fr: "Documents", icon: "privacy", to: desk, search: { desk: "documents" }, marker: "centre-documents" },
-        { en: "Top Rated", fr: "Mieux noté", icon: "rate", to: desk, search: { desk: "top-rated" }, marker: "top-rated" },
+        { en: "Badges", fr: "Badges", icon: "rate", to: desk, search: { desk: "top-rated" }, marker: "top-rated" },
       ],
     },
     {
@@ -150,12 +150,23 @@ export function OwnerComplianceMenu({ ownerDesk }: { ownerDesk: boolean }) {
     centreOwner: session?.centreOwner,
     centreRole: session?.centreRole,
     centreLinked: session?.centreLinked,
-  }).filter((item) => item.id === "inspection-sync" || item.id === "subsidy");
-  if (!entries.length) return null;
+  });
+  const compliance = entries.filter((item) => item.id === "inspection-sync" || item.id === "subsidy");
+  // Badges (stage 1): owners reach the Badges desk from the Menu. Staff never see it (owner-only).
+  const badges = entries.find((item) => item.id === "top-rated");
+  if (!compliance.length && !badges) return null;
   return (
+    <>
+    {badges ? (
+      <nav className="ke-menu-group mt-6" aria-label={t("navBusiness")} data-ke="owner-business-menu">
+        <h2 className="px-3 py-2 text-sm font-semibold">{t("navBusiness")}</h2>
+        <MenuRow to={deskHrefForLocale(badges.href!, pathname)} search={badges.search} label={t("badgesNav")} icon="rate" marker="top-rated" />
+      </nav>
+    ) : null}
+    {compliance.length ? (
     <nav className="ke-menu-group mt-6" aria-label={t("navComplianceFunding")} data-ke="owner-compliance-menu">
       <h2 className="px-3 py-2 text-sm font-semibold">{t("navComplianceFunding")}</h2>
-      {entries.map((item) => (
+      {compliance.map((item) => (
         <MenuRow
           key={item.id}
           to={deskHrefForLocale(item.href!, pathname)}
@@ -165,6 +176,8 @@ export function OwnerComplianceMenu({ ownerDesk }: { ownerDesk: boolean }) {
         />
       ))}
     </nav>
+    ) : null}
+    </>
   );
 }
 

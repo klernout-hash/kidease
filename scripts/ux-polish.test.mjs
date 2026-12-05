@@ -83,9 +83,10 @@ test("listing nearby uses a rail; compare and missing listing use EmptyState cop
   assert.match(copy, /noCompare: "Rien à comparer pour l’instant."/);
 });
 
-test("home rows follow the approved draft: three and a peek on a phone, five on a tablet, seven on a laptop", () => {
+// From 600px the cards across come from the ke-wide-home block (scripts/wide-home-look.test.mjs).
+test("home rows: the first sizing rule still stands for phones, with the 20:19 photo and a clean card", () => {
   const css = src("src/styles.css");
-  const start = css.indexOf("/* Home rows: one sizing rule for every screen");
+  const start = css.indexOf("/* Home rows: the first sizing rule");
   assert.ok(start > 0, "the home rows block exists");
   const block = css.slice(start, css.indexOf("/* Search map sheet", start));
   // The card width comes from the row's own width, so it is right at any window size.

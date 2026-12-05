@@ -10,6 +10,7 @@
  * small pan does not hit Neon again. Zooming in from area counts does.
  */
 
+import { HOME_SEARCH_WIDEN_KM, homeSearchPoint } from "@/lib/home-address-seal";
 import { createServerFn } from "@tanstack/react-start";
 import { loadHomeViewer, presentMapView, presentPin } from "@/lib/server/home-address-privacy";
 import { listRawMapPinsInBbox } from "@/lib/catalog";
@@ -202,11 +203,12 @@ function cached(key: string): MapViewData | null {
 async function queryNeonMap(sql: Sql, box: MapBbox, zoom: number): Promise<MapViewData> {
   const mode = mapLoadMode(zoom, box);
   if (mode === "pins") {
+    const wide = padForHomePins(box);
     const rows = await Promise.race([
-      sql.query<PinRow>(MAP_PINS_SQL, [box.minLat, box.maxLat, box.minLng, box.maxLng]),
+      sql.query<PinRow>(MAP_PINS_SQL, [wide.minLat, wide.maxLat, wide.minLng, wide.maxLng]),
       rejectAfter(5000, "map-pins-timeout"),
     ]);
-    const pins = rows.map(mapRowToPin).filter((pin): pin is MapPin => Boolean(pin));
+    const pins = keepPinsInBox(rows.map(mapRowToPin).filter((pin): pin is MapPin => Boolean(pin)), box);
     return { mode: "pins", pins, total: pins.length, truncated: false, bbox: box, zoom };
   }
   const mid = (box.minLat + box.maxLat) / 2;
@@ -258,6 +260,26 @@ async function queryNeonMap(sql: Sql, box: MapBbox, zoom: number): Promise<MapVi
   };
 }
 
+/**
+ * A protected home's pin is drawn at its approximate point, so it belongs to the box that
+ * holds that point, not the box that holds its door: otherwise asking for small boxes
+ * would show which one holds the door. Query a box padded by the most the point can
+ * move, then keep each pin by the point the map will show.
+ */
+export function padForHomePins(box: MapBbox): MapBbox {
+  const padLat = HOME_SEARCH_WIDEN_KM / 111;
+  const mid = ((box.minLat + box.maxLat) / 2) * (Math.PI / 180);
+  const padLng = HOME_SEARCH_WIDEN_KM / (111 * Math.max(0.2, Math.abs(Math.cos(mid))));
+  return { minLat: box.minLat - padLat, maxLat: box.maxLat + padLat, minLng: box.minLng - padLng, maxLng: box.maxLng + padLng };
+}
+
+export function keepPinsInBox(pins: readonly MapPin[], box: MapBbox): MapPin[] {
+  return pins.filter((pin) => {
+    const point = pin.protectedHome ? homeSearchPoint({ ...pin, protectedHome: true }) : { lat: pin.lat, lng: pin.lng };
+    return point.lat >= box.minLat && point.lat <= box.maxLat && point.lng >= box.minLng && point.lng <= box.maxLng;
+  });
+}
+
 async function queryMap(box: MapBbox, zoom: number): Promise<MapViewData> {
   if (dbSource === "neon") {
     try {
@@ -267,7 +289,7 @@ async function queryMap(box: MapBbox, zoom: number): Promise<MapViewData> {
       /* Bundled catalogue when Neon does not answer. */
     }
   }
-  const pins = (await listRawMapPinsInBbox(box))
+  const pins = (await listRawMapPinsInBbox(padForHomePins(box)))
     .map((pin) =>
       mapRowToPin({
         id: pin.id,
@@ -286,7 +308,7 @@ async function queryMap(box: MapBbox, zoom: number): Promise<MapViewData> {
       }),
     )
     .filter((pin): pin is MapPin => Boolean(pin));
-  return projectMapRows(pins, zoom, box);
+  return projectMapRows(keepPinsInBox(pins, box), zoom, box);
 }
 
 function exactTileBox(box: MapBbox): MapBbox {
@@ -393,7 +415,17 @@ export async function loadMapPinTileBatch(input: {
     const union = unionMapTiles(missing);
     const view = union && mapLoadMode(zoom) === "pins" ? await queryMap(union, zoom) : null;
     const pins = view?.mode === "pins" ? view.pins : [];
-    const split = splitMapPinsByTile(pins, missing, zoom);
+    // Split by the point each pin will be drawn at; hand the stored pin on for sealing.
+    const stored = new Map(pins.map((pin) => [pin.id, pin]));
+    const placed = pins.map((pin) => {
+      if (!pin.protectedHome) return pin;
+      const point = homeSearchPoint({ ...pin, protectedHome: true });
+      return { ...pin, lat: point.lat, lng: point.lng };
+    });
+    const split = splitMapPinsByTile(placed, missing, zoom).map((row) => ({
+      ...row,
+      pins: row.pins.map((pin) => stored.get(pin.id) ?? pin),
+    }));
     for (const tile of missing) {
       const key = mapTileKey(tile, zoom);
       const tilePins = split.find((row) => row.key === key)?.pins ?? [];

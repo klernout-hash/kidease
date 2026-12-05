@@ -80,9 +80,11 @@ test("marketing feel photos stay on existing /photos paths", () => {
   assert.doesNotMatch(web, /rel: "preload"/);
   assert.doesNotMatch(home, /login\.tsx/);
 
-  assert.match(readFileSync(join(root, "src/routes/claim.tsx"), "utf8"), /FeelBanner/);
-  assert.match(readFileSync(join(root, "src/routes/help.tsx"), "utf8"), /FeelBanner/);
-  assert.match(readFileSync(join(root, "src/routes/claim.tsx"), "utf8"), /\/photos\/brick\.jpg/);
-  assert.match(readFileSync(join(root, "src/routes/help.tsx"), "utf8"), /\/photos\/cottage\.jpg/);
+  // Help and Claim follow the layouts Kyle approved on 3 Dec 2026: no feel banner on Help,
+  // and the Claim page's one picture is a KidEase photo beside the headline on the website.
+  assert.doesNotMatch(readFileSync(join(root, "src/routes/claim.tsx"), "utf8"), /FeelBanner/);
+  assert.doesNotMatch(readFileSync(join(root, "src/routes/help.tsx"), "utf8"), /FeelBanner/);
+  assert.match(readFileSync(join(root, "src/routes/claim.tsx"), "utf8"), /\/photos\/demo\/daycare-03\.webp/);
+  assert.ok(statSync(join(root, "public/photos/demo/daycare-03.webp")).size > 8_000);
   assert.match(readFileSync(join(root, "src/routes/login.tsx"), "utf8"), /\/photos\/welcome\.jpg/);
 });

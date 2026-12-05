@@ -5,7 +5,7 @@
  *
  * Profile (Lighthouse "mobile" defaults): 390×844 phone, 4× CPU slowdown,
  * slow 4G (150 ms RTT, 1.6 Mbps down, 750 kbps up). Pages: home,
- * /search?q=Winnipeg, a listing, parent home, daycare Today.
+ * /search?q=Winnipeg, a listing, parent home, daycare Today, /menu, /login.
  *
  * Reports LCP, INP (one tap on the page), CLS and TBT (long tasks after FCP,
  * the part over 50 ms, until the page goes quiet). Budgets: LCP 2.5 s,
@@ -42,6 +42,25 @@ const OBSERVERS = `
   on('paint', (e) => { if (e.name === 'first-contentful-paint') m.fcp = e.startTime; });
   on('longtask', (e) => { m.long.push([e.startTime, e.duration]); m.lastLong = e.startTime + e.duration; });
   on('event', (e) => { if (e.interactionId) m.inp = Math.max(m.inp, e.duration); }, { durationThreshold: 16 });
+  // Where the long frames go (Chrome's Long Animation Frames API): script time by source
+  // and function, and the frame's own style and layout time. Diagnostics only.
+  m.scripts = {}; m.style = 0; m.forced = 0;
+  on('long-animation-frame', (e) => {
+    const render = e.renderStart ? Math.max(0, e.startTime + e.duration - e.renderStart) : 0;
+    m.style += render;
+    for (const sc of e.scripts || []) {
+      const file = String(sc.sourceURL || '').split('/').pop().split('?')[0] || sc.invokerType || 'inline';
+      const key = file + ' ' + (sc.sourceFunctionName || sc.invoker || '');
+      m.scripts[key] = (m.scripts[key] || 0) + sc.duration;
+      m.forced += sc.forcedStyleAndLayoutDuration || 0;
+      // Which code forces layout: file, function and character offset in the bundle.
+      if ((sc.forcedStyleAndLayoutDuration || 0) > 4) {
+        const fk = file + ' ' + (sc.sourceFunctionName || '?') + '@' + (sc.sourceCharPosition ?? '?');
+        m.forcedBy = m.forcedBy || {};
+        m.forcedBy[fk] = (m.forcedBy[fk] || 0) + sc.forcedStyleAndLayoutDuration;
+      }
+    }
+  });
 })();`;
 
 async function measure(browser, base, page, storage) {
@@ -79,7 +98,9 @@ async function measure(browser, base, page, storage) {
   const raw = await tab.evaluate(() => {
     const m = window.__kePerf || { long: [] };
     const tbt = (m.long || []).filter(([start]) => start >= (m.fcp || 0)).reduce((sum, [, d]) => sum + Math.max(0, d - 50), 0);
-    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length };
+    const forcedBy = Object.entries(m.forcedBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => [k.slice(0, 90), Math.round(v)]);
+    const top = Object.entries(m.scripts || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k.slice(0, 90), Math.round(v)]);
+    return { lcp: m.lcp, lcpTag: m.lcpTag, cls: m.cls, fcp: m.fcp, tbt, inp: m.inp, longTasks: (m.long || []).length, top, forcedBy, style: Math.round(m.style || 0), forced: Math.round(m.forced || 0) };
   });
   await context.close();
   return { status: res?.status() || 0, wallMs: Date.now() - started, ...raw };
@@ -119,6 +140,8 @@ try {
     { id: "listing", path: listing, storage: null },
     { id: "parent-home", path: "/parent", storage: parentState },
     { id: "daycare-today", path: "/provider?desk=today", storage: providerState },
+    { id: "menu", path: "/menu", storage: null },
+    { id: "login", path: "/login", storage: null },
   ];
   for (const page of pages) {
     const samples = [];
@@ -142,12 +165,24 @@ try {
       inp: Math.round(median(samples.map((s) => s.inp))),
       fcp: Math.round(median(samples.map((s) => s.fcp))),
       lcpElement: samples.at(-1).lcpTag,
+      top: samples.at(-1).top,
+      forcedBy: samples.at(-1).forcedBy,
+      style: samples.at(-1).style,
+      forced: samples.at(-1).forced,
       runs: samples.length,
     };
     row.over = Object.entries({ lcp: row.lcp > BUDGET.lcp, cls: row.cls > BUDGET.cls, tbt: row.tbt > BUDGET.tbt })
       .filter(([, over]) => over)
       .map(([key]) => key);
     results.push(row);
+    for (const [key] of [...(row.forcedBy || []), ...(row.top || []).slice(0, 2)]) {
+      const hit = /^(\S+\.js) .*@(\d+)$/.exec(key) || /^(\S+\.js) (\S+)$/.exec(key);
+      if (!hit || !/^\d+$/.test(hit[2] || "")) continue;
+      const code = await fetch(`${base}/assets/${hit[1]}`).then((r) => r.text()).catch(() => "");
+      const at = Number(hit[2]);
+      if (code) console.log(`[perf] ${row.id} code at ${hit[1]}@${at}: ${code.slice(Math.max(0, at - 60), at + 160).replace(/\s+/g, " ")}`);
+    }
+    console.log(`[perf] ${row.id} long-frame style+layout ${row.style} ms (forced ${row.forced} ms); top scripts: ${(row.top || []).map(([k, v]) => `${k} ${v}ms`).join(" | ")}; forced layout by: ${(row.forcedBy || []).map(([k, v]) => `${k} ${v}ms`).join(" | ") || "none"}`);
     console.log(`[perf] ${row.id} LCP ${row.lcp} ms · INP ${row.inp} ms · CLS ${row.cls} · TBT ${row.tbt} ms · FCP ${row.fcp} ms${row.over.length ? ` · OVER ${row.over.join(",")}` : ""} (LCP: ${row.lcpElement})`);
   }
 } finally {

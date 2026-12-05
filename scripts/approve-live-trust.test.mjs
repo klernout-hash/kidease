@@ -414,7 +414,8 @@ test("guest, parent, and daycare stay in sync with the approval strip", () => {
   assert.equal((page.match(/<ListingOverflowItems \/>/g) ?? []).length, 2);
   assert.doesNotMatch(page, /data-ke="listing-claim-prompt"|data-ke="listing-claim-button"/);
   assert.match(page, /offerClaim \? \(/);
-  assert.match(page, /data-ke="listing-sticky-tour"/);
+  // The second request moved from the bottom bar into the action card (approved layout, 3 Dec 2026).
+  assert.match(src("src/components/listing-action-card.tsx"), /data-ke="listing-sticky-tour"/);
   assert.match(page, /data-ke="listing-sticky-cta"/);
   assert.doesNotMatch(page, /license_photo|storage_ref/);
 

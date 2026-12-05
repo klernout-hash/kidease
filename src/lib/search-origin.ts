@@ -41,6 +41,11 @@ let bootGeneration = 0;
 export async function bootSearchOrigin(
   incomingQ?: string,
   ssrOrigin?: (SearchOrigin & { source?: OriginResolveSource | string }) | null,
+  /**
+   * `guess`: the place in the address is one this page wrote there itself from a guess (the
+   * network's city or the default). It is applied as that guess, never as the parent's pick.
+   */
+  opts?: { guess?: "ip" | "default" | null },
 ) {
   const generation = ++bootGeneration;
   const stale = () => generation !== bootGeneration;
@@ -53,13 +58,16 @@ export async function bootSearchOrigin(
     setQuery(incomingQ);
     const postal = postalSearchLabel(incomingQ);
     const local = geocode(incomingQ);
+    // A typed or picked place is the parent's choice. A guess read back from the address is not.
+    const source = opts?.guess ?? "manual";
+    const explicit = source === "manual";
     if (local) {
-      if (!stale()) setOrigin({ ...local, ...(postal ? { label: postal } : {}), explicit: true }, "manual");
+      if (!stale()) setOrigin({ ...local, ...(postal ? { label: postal } : {}), explicit }, source);
       return;
     }
     const hit = await resolveLocationQuery(incomingQ);
     if (stale()) return;
-    if (hit) setOrigin({ ...hit, ...(postal ? { label: postal } : {}), explicit: true }, "manual");
+    if (hit) setOrigin({ ...hit, ...(postal ? { label: postal } : {}), explicit }, source);
     return;
   }
 

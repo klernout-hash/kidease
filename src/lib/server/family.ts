@@ -1,4 +1,5 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { uniqueCentres } from "@/lib/same-centre";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { parseTrackStatus } from "@/lib/parent-tracker";
@@ -6,6 +7,7 @@ import { shortlistUserId } from "@/lib/server/parent-tracker";
 import { parentRequestSms } from "@/lib/sms-copy";
 import { nid } from "@/lib/utils";
 import { ensureSeed, upsertDaycare } from "./seed";
+import { loadProviderStatRows } from "./provider-desk-stats";
 import { lookupUser, notifyNewAccountFromUser, notifyPlatform, notifyProviderJoined } from "./notify";
 import { resolveSessionDesks, writeProfileRole } from "./roles";
 import { catalogByIdGet } from "@/lib/catalog";
@@ -386,7 +388,8 @@ export const getFamily = createServerFn({ method: "GET" })
         | "admin",
       children: viewedChildren.children,
       portfolioLocked: viewedChildren.fileLocked,
-      saved: (
+      // One card per centre: a parent who saved two records of one centre sees it once.
+      saved: uniqueCentres(
         await overlayParentRank(
           await overlayQuality(
             saved
@@ -410,7 +413,7 @@ export const getFamily = createServerFn({ method: "GET" })
               }),
           ),
           { distanceKnown: false, ageGroup: "any" },
-        )
+        ),
       ),
       bookings: bookings.map((b) => ({
         id: b.id,
@@ -1675,150 +1678,138 @@ async function overlayClaimLicensePhotos(sql: Awaited<ReturnType<typeof getSql>>
   });
 }
 
+/** Newest threads returned with the desk read. No screen lists more; it was unbounded. */
+const PROVIDER_INBOX_LIMIT = 80;
+
 export const getProvider = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
     await ensureSeed(sql);
-    const accessIds = await listAccessibleDaycareIds(sql, context.userId);
-    const ownedRows = accessIds.length
-      ? await sql.query<DaycareRow>(
-          `select d.* from daycares d where d.id = any($1::text[])`,
-          [accessIds],
-        )
-      : [];
-    const owned = await overlayClaimLicensePhotos(sql, ownedRows);
-    const entitlements = await loadProfileEntitlements(sql, context.userId);
+    // Dec 4: this read ran about 25 queries one after another (five per centre
+    // for the stat tiles), and the /provider server render waits on it. The
+    // reads below that do not need each other now run side by side, and the
+    // stat tiles are three grouped queries for all centres together.
+    const { healthAccessDecision } = await import("@/lib/server/second-factor");
+    const [accessIds, entitlements, viewer, healthCentres, upgradeRows, healthGate] = await Promise.all([
+      listAccessibleDaycareIds(sql, context.userId),
+      loadProfileEntitlements(sql, context.userId),
+      lookupUser(context.userId),
+      // #1207: birth date only for a shared, enrolled child at a centre with the children grant.
+      childHealthCentreIds(sql, context.userId),
+      sql<{ dismissed: boolean | null }>`
+        select upgrade_card_dismissed_at is not null as dismissed
+        from profiles where user_id = ${context.userId} limit 1
+      `,
+      // #1210: past the email-code grace, every care field on the row (and the request note) is cleared.
+      healthAccessDecision(context.userId, "provider"),
+    ]);
     const since = analyticsSinceDate(entitlements.analyticsDays);
     const weekSince = analyticsSinceDate(7);
-    const viewer = await lookupUser(context.userId);
-    const demoIds = new Set(
-      owned.filter((row) => Number((row as DaycareRow & { is_demo?: number | null }).is_demo) === 1).map((row) => row.id),
-    );
-    const listings = (
-      await overlayDemandSnapshots(
-        await overlayFeaturedCity(await overlayQuality(owned.map(mapDaycare))),
-      )
-    ).filter((d) =>
-      providerDeskListingVisible({ ...d, isDemo: demoIds.has(d.id) }, {
-        ownedByViewer: true,
-        viewerEmail: viewer.email,
-      }),
-    );
-    const stats = [];
-    for (const d of listings) {
-      const views = await sql<{ n: number }>`
-        select coalesce(sum(count),0)::int as n
-        from daycare_views
-        where daycare_id = ${d.id} and viewed_on >= ${since}
-      `;
-      const inquiries = await sql<{ n: number }>`
-        select count(*)::int as n
-        from conversations
-        where daycare_id = ${d.id} and last_at >= ${since}::timestamptz
-      `;
-      const requests = await sql<{ n: number }>`
-        select count(*)::int as n
-        from bookings
-        where daycare_id = ${d.id} and created_at >= ${since}::timestamptz
-      `;
-      const weekViews = await sql<{ n: number }>`
-        select coalesce(sum(count),0)::int as n
-        from daycare_views
-        where daycare_id = ${d.id} and viewed_on >= ${weekSince}
-      `;
-      const weekRequests = await sql<{ n: number }>`
-        select count(*)::int as n
-        from bookings
-        where daycare_id = ${d.id} and created_at >= ${weekSince}::timestamptz
-      `;
-      stats.push({
-        daycareId: d.id,
-        views: views[0]?.n ?? 0,
-        inquiries: inquiries[0]?.n ?? 0,
-        requests: requests[0]?.n ?? 0,
-        weekViews: weekViews[0]?.n ?? 0,
-        weekRequests: weekRequests[0]?.n ?? 0,
-        demand: d.demand,
-      });
-    }
-    const inquiryUsed = (
-      await Promise.all(listings.map((d) => countCentreInquiriesThisMonth(sql, d.id)))
-    ).reduce((sum, n) => sum + n, 0);
-    const inbox = await sql<{
-      id: string;
-      user_id: string;
-      daycare_id: string;
-      name: string;
-      last_at: string;
-    }>`
-      select c.id, c.user_id, c.daycare_id, d.name, c.last_at
-      from conversations c
-      join daycares d on d.id = c.daycare_id
-      where exists (
-          select 1 from provider_daycares p
-          where p.user_id = ${context.userId} and p.daycare_id = c.daycare_id
-        )
-         or exists (
-          select 1 from centre_members m
-          where m.user_id = ${context.userId} and m.daycare_id = c.daycare_id and m.status = 'active'
-        )
-      order by c.last_at desc
-    `;
-    // #1207: birth date only for a shared, enrolled child at a centre with the children grant.
-    const healthCentres = await childHealthCentreIds(sql, context.userId);
-    const requests = await sql.query<{
-      id: string;
-      daycare_id: string;
-      daycare_name: string;
-      slug: string;
-      child_name: string | null;
-      birthdate: string | null;
-      start_month: string;
-      start_date: string | null;
-      schedule: Schedule;
-      days: string | null;
-      parent_note: string | null;
-      parent_name: string | null;
-      conversation_id: string | null;
-      age_group: AgeGroup;
-      status: BookingStatus;
-      monthly_amount: number;
-      created_at: string;
-      child_id: string | null;
-      user_id: string | null;
-      payment_status: string | null;
-      health_ok: boolean | number | string | null;
-    }>(
-      `select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
-             b.child_id, b.user_id,
-             b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
-             b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
-             (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
-             ${requestHealthSql("b", "$2", "$3")} as health_ok
-      from bookings b
-      join daycares d on d.id = b.daycare_id
-      left join children ch on ch.id = b.child_id
-      where exists (select 1 from provider_daycares p where p.user_id = $1 and p.daycare_id = b.daycare_id)
-         or exists (select 1 from centre_members m where m.user_id = $1 and m.daycare_id = b.daycare_id and m.status = 'active')
-      order by b.created_at desc
-      limit 40`,
-      [context.userId, healthCentres, REQUEST_HEALTH_STATUSES],
-    );
+    // Centres this login may open: owner rows plus active memberships (the same
+    // rule as the old per-row exists checks), so each query can use its daycare_id index.
+    const loadListings = async () => {
+      if (!accessIds.length) return [];
+      const ownedRows = await sql.query<DaycareRow>(`select d.* from daycares d where d.id = any($1::text[])`, [accessIds]);
+      const owned = await overlayClaimLicensePhotos(sql, ownedRows);
+      const demoIds = new Set(
+        owned.filter((row) => Number((row as DaycareRow & { is_demo?: number | null }).is_demo) === 1).map((row) => row.id),
+      );
+      return (await overlayDemandSnapshots(await overlayFeaturedCity(await overlayQuality(owned.map(mapDaycare))))).filter((d) =>
+        providerDeskListingVisible({ ...d, isDemo: demoIds.has(d.id) }, {
+          ownedByViewer: true,
+          viewerEmail: viewer.email,
+        }),
+      );
+    };
+    const loadInbox = async () => {
+      if (!accessIds.length) return [];
+      return sql.query<{
+        id: string;
+        user_id: string;
+        daycare_id: string;
+        name: string;
+        last_at: string;
+      }>(
+        `select c.id, c.user_id, c.daycare_id, d.name, c.last_at
+         from conversations c
+         join daycares d on d.id = c.daycare_id
+         where c.daycare_id = any($1::text[])
+         order by c.last_at desc
+         limit ${PROVIDER_INBOX_LIMIT}`,
+        [accessIds],
+      );
+    };
+    const loadRequests = async () => {
+      if (!accessIds.length) return [];
+      return sql.query<{
+        id: string;
+        daycare_id: string;
+        daycare_name: string;
+        slug: string;
+        child_name: string | null;
+        birthdate: string | null;
+        start_month: string;
+        start_date: string | null;
+        schedule: Schedule;
+        days: string | null;
+        parent_note: string | null;
+        parent_name: string | null;
+        conversation_id: string | null;
+        age_group: AgeGroup;
+        status: BookingStatus;
+        monthly_amount: number;
+        created_at: string;
+        child_id: string | null;
+        user_id: string | null;
+        payment_status: string | null;
+        health_ok: boolean | number | string | null;
+      }>(
+        `select b.id, b.daycare_id, d.name as daycare_name, d.slug, ch.name as child_name, ch.birthdate,
+               b.child_id, b.user_id,
+               b.start_month, b.start_date, b.schedule, b.days, b.parent_note, b.parent_name,
+               b.conversation_id, b.age_group, b.status, b.monthly_amount, b.created_at,
+               (select p.status from payments p where p.booking_id = b.id order by p.created_at desc limit 1) as payment_status,
+               ${requestHealthSql("b", "$2", "$3")} as health_ok
+        from bookings b
+        join daycares d on d.id = b.daycare_id
+        left join children ch on ch.id = b.child_id
+        where b.daycare_id = any($1::text[])
+        order by b.created_at desc
+        limit 40`,
+        [accessIds, healthCentres, REQUEST_HEALTH_STATUSES],
+      );
+    };
+    const [listings, inbox, requests] = await Promise.all([loadListings(), loadInbox(), loadRequests()]);
+    const listingIds = listings.map((d) => d.id);
     // #1208/#1209: allergies and EpiPen come only from a child file this login may open.
     const { loadCentreChildFiles, centreChildFileKey } = await import("@/lib/server/centre-child-file");
-    const files = await loadCentreChildFiles(
-      sql,
-      context.userId,
-      requests
-        .filter((b) => sqlFlag(b.health_ok))
-        .map((b) => ({ childId: b.child_id, daycareId: b.daycare_id, parentUserId: b.user_id, status: b.status })),
-    );
+    const [statRows, inquiryCounts, files] = await Promise.all([
+      loadProviderStatRows(sql, listingIds, since, weekSince),
+      Promise.all(listingIds.map((id) => countCentreInquiriesThisMonth(sql, id))),
+      loadCentreChildFiles(
+        sql,
+        context.userId,
+        requests
+          .filter((b) => sqlFlag(b.health_ok))
+          .map((b) => ({ childId: b.child_id, daycareId: b.daycare_id, parentUserId: b.user_id, status: b.status })),
+      ),
+    ]);
+    const stats = listings.map((d) => {
+      const row = statRows.get(d.id);
+      return {
+        daycareId: d.id,
+        views: row?.views ?? 0,
+        inquiries: row?.inquiries ?? 0,
+        requests: row?.requests ?? 0,
+        weekViews: row?.weekViews ?? 0,
+        weekRequests: row?.weekRequests ?? 0,
+        demand: d.demand,
+      };
+    });
+    const inquiryUsed = inquiryCounts.reduce((sum, n) => sum + n, 0);
     const fileFor = (b: { child_id: string | null; daycare_id: string }) =>
       b.child_id ? files.get(centreChildFileKey(b.child_id, b.daycare_id)) : undefined;
-    // #1210: past the email-code grace, every care field on the row (and the request note) is cleared.
-    const { healthAccessDecision } = await import("@/lib/server/second-factor");
-    const healthGate = await healthAccessDecision(context.userId, "provider");
     return {
       /** The account this read is for (the desk checks it before using a server-render copy). */
       viewerId: context.userId,
@@ -1837,14 +1828,7 @@ export const getProvider = createServerFn({ method: "GET" })
         inquiryUsed,
         siteCount: listings.length,
       },
-      upgradeCardDismissed: Boolean(
-        (
-          await sql<{ dismissed: boolean | null }>`
-            select upgrade_card_dismissed_at is not null as dismissed
-            from profiles where user_id = ${context.userId} limit 1
-          `
-        )[0]?.dismissed,
-      ),
+      upgradeCardDismissed: Boolean(upgradeRows[0]?.dismissed),
       inbox,
       requests: requests.map((b) => {
         const row = {

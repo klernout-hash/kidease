@@ -151,7 +151,7 @@ export async function runIteration4Layout(argv = process.argv.slice(2)) {
         row.initialSurface = await page.evaluate(inspectFixtureSurface, { pageId });
         row.initialSurfaceHash = hash(row.initialSurface);
         row.headerHandlerAttached = await page.waitForFunction(() => {
-          const menu = document.querySelector('header [aria-controls="ke-nav-drawer"]');
+          const menu = [...document.querySelectorAll('header [data-menu="account-pill"], header [aria-controls="ke-nav-drawer"]')].find((node) => node.getClientRects().length > 0);
           const propsKey = menu && Object.keys(menu).find((key) => key.startsWith("__reactProps$"));
           return Boolean(propsKey && typeof menu[propsKey]?.onClick === "function");
         }, null, { timeout: 30000 }).then(() => true, () => false);

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { uniqueCentres } from "@/lib/same-centre";
 import { useInNativeShell } from "@/lib/use-native-shell";
 import { JsonLd } from "@/components/json-ld";
 import { MARKETING_PAGE_SEO, organizationGraphJsonLdScript, pageSeoHead } from "@/lib/page-seo";
@@ -11,6 +12,7 @@ import { Shell } from "@/components/shell";
 import { HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { CareCategoryIcon } from "@/components/care-category-icon";
 import { getHomeCareType, setHomeCareType, subscribeHomeCareType } from "@/lib/home-care-selection";
+import { HomeLaptopCategories } from "@/components/home-laptop-categories";
 import { HomeDiscovery } from "@/components/home-discovery";
 import { RecentlyViewedRow } from "@/components/recently-viewed-row";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,8 @@ import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
 import { MobileSearchHome } from "@/components/mobile-search-sheet";
+import { loadSearchMemory } from "@/lib/server/search-memory";
+import { ChangePlaceLink, LocationPrompt } from "@/components/location-prompt";
 import { SmartMatchEntry } from "@/components/smart-match";
 import { readLiveSearchFlag } from "@/lib/explore-search";
 import { compactSearchRadius } from "@/lib/search-radius";
@@ -204,6 +208,32 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
     setOrigin({ lat: next.lat, lng: next.lng, label: next.label }, next.source);
   }, [boot.origin.lat, boot.origin.lng, boot.origin.label, boot.origin.source, setOrigin]);
 
+  // A signed-in parent may have picked a place on another device. Their account remembers it
+  // (the search page already uses it); the home page now does too, so the network's guess
+  // never stands in for a city the parent chose. Until that is known, no "Use my location"
+  // prompt is shown to them.
+  const parentAccount = chrome.role === "parent" && !chrome.guestView;
+  const [accountPlaceChecked, setAccountPlaceChecked] = useState(false);
+  useEffect(() => {
+    if (!parentAccount) return;
+    let live = true;
+    void loadSearchMemory()
+      .catch(() => null)
+      .then((result) => {
+        if (!live) return;
+        const memory = result?.memory;
+        const state = useAppStore.getState();
+        const picked = state.originSource === "gps" || state.originSource === "manual" || state.originChosen;
+        if (memory?.chosen && !picked && !isChosenSavedOrigin(readSavedOrigin())) {
+          setOrigin({ lat: memory.lat, lng: memory.lng, label: memory.label, explicit: true }, "manual");
+        }
+        setAccountPlaceChecked(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [parentAccount, setOrigin]);
+
   useEffect(() => {
     const loc = originSource ? origin : boot.origin;
     let cancelled = false;
@@ -266,7 +296,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   const strip = homeLiveStrip(liveCount, publicFeatured.length);
   const featuredAgreement = featuredHomeAgreement(publicFeatured.length);
   const shown = useMemo(
-    () => uniqueById(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
+    () => uniqueCentres(liveOnly ? publicFeatured.filter((r) => r.live) : publicFeatured),
     [publicFeatured, liveOnly],
   );
   const recentPublic = useMemo(
@@ -280,16 +310,43 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
   }, []);
   const basedOnCity = basedOnSearchCity(lastSearch, spotsOrigin.label);
 
+  const locationRole = chrome.pending ? "other" : chrome.role === "guest" ? "guest" : chrome.role === "parent" ? "parent" : "other";
+  const laptopClaim = (
+    <a href={localePath("/claim", locale)} data-ke="home-laptop-claim"
+      className="ke-home-laptop-only mt-5 flex min-h-11 touch-manipulation items-center justify-center rounded-xl bg-surface-2 px-4 text-center text-sm font-semibold text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
+      {t("homePromoClaim")}
+    </a>
+  );
   const featuredSearch = (
     <>
+      <div className="ke-home-laptop-only mb-4 text-center">
+        <h1 className="text-[clamp(2rem,3vw,2.75rem)] font-extrabold leading-tight tracking-tight">{t("homeLaptopTitle")}</h1>
+        <p className="mt-1.5 text-sm text-muted">{t("homeLaptopSubline")}</p>
+      </div>
       <MobileSearchHome
         origin={originSource ? origin : boot.origin}
         radiusKm={radiusKm}
+        follow={chrome.role === "guest" && !chrome.pending ? "guest" : "account"}
         onCommit={({ km, ...params }, place) => {
           if (place) setOrigin({ ...place, explicit: true }, place.source);
           void navigate({ to: locale === "fr" ? "/fr/search" : "/search", search: { ...params, ...compactSearchRadius({ km }) } });
         }}
       />
+      <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+        <span>{t("homeLaptopShowing").replace("{city}", spotsCity || t("nearMe"))}</span>
+        <span aria-hidden="true">·</span>
+        <LocationPrompt
+          inline
+          bootSource={boot.origin.source}
+          bootLabel={boot.origin.label}
+          role={locationRole}
+          accountPending={parentAccount && !accountPlaceChecked}
+        />
+        <span aria-hidden="true">·</span>
+        <ChangePlaceLink inline />
+        <span aria-hidden="true">·</span>
+        <SmartMatchEntry homeLink />
+      </div>
       {/* One bubble under the search bar: "Find my match with AI" beside "Continue where
           you left off" (Kyle, 2 Dec 2026). It saves a row, so listings start higher. */}
       <div
@@ -323,6 +380,14 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </a>
         <HomeCareTypeRow compact toSearch selected={homeType} onSelect={setHomeCareType} city={spotsOrigin.label} />
       </div>
+      {/* The city may be only the network's guess (a Winnipeg connection that opens on
+          Regina): one small card offers the device's location or a city of their choice. */}
+      <LocationPrompt
+        bootSource={boot.origin.source}
+        bootLabel={boot.origin.label}
+        role={locationRole}
+        accountPending={parentAccount && !accountPlaceChecked}
+      />
       {/* Phones and tablets (approved mock-up, 3 Dec 2026): the "Continue your search" card. */}
       <HomeContinueCard />
       <ExploreAgeTiles audience={chrome.role === "parent" ? "parent" : "guest"} />
@@ -375,7 +440,10 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
       <DeskHomeTitle
         guest={
           <>
-            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">{spotsCity ? t("exploreEyebrowIn").replace("{city}", spotsCity) : t("exploreEyebrow")}</p>
+            <p className="ke-desk-eyebrow ke-gutter mx-auto hidden w-full pt-3 [[data-desk=1]_&]:block" data-ke="home-eyebrow">
+              {spotsCity ? t("exploreEyebrowIn").replace("{city}", spotsCity) : t("exploreEyebrow")}
+              {spotsCity ? <ChangePlaceLink /> : null}
+            </p>
             <h1 className="ke-desk-title ke-gutter mx-auto w-full pt-4 text-center text-[clamp(1.6rem,4.2vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
               <span data-ke="home-tagline">{t("tagline")}</span>
               <span data-ke="home-explore-headline">{t("exploreHeadline")}</span>
@@ -388,6 +456,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           {featuredSearch}
         </div>
       </section>
+      <HomeLaptopCategories city={spotsOrigin.label} />
       <div className="ke-home-web ke-web-only w-full [[data-channel=app]_&]:hidden">
         {/* Clean look: centres this family opened sit right under the search. */}
         <div className="ke-clean-only ke-gutter mx-auto w-full pt-4">
@@ -397,6 +466,88 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         {/* The rows by category now live once, in the block below, for every screen.
             A second copy here was built and hidden, which doubled the page for no one. */}
 
+        {/* Clean look: the claim line sits here, below the listings, instead of in the hero. */}
+        <div className="ke-clean-only ke-gutter mx-auto w-full pb-8">
+          <HeroClaimStrip lower />
+        </div>
+
+        <div className="ke-classic-only ke-gutter mx-auto w-full">
+          <RecentlyViewedRow items={recentPublic} cards />
+        </div>
+
+      </div>
+
+      <div className="ke-home-app ke-app-only hidden w-full [[data-channel=app]_&]:block">
+        <section className="ke-gutter mx-auto w-full pb-4 pt-2">
+          <div className="ke-clean-only pb-5">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
+          <ParentNextTour />
+          {/* Rows by category on every screen, phone to TV. Each row scrolls sideways;
+              the card size follows the sizing rule in styles.css ("Home rows"). */}
+          {!featuredReady || featuredAgreement.showSection ? (
+          <div id="featured" data-ke="home-rows">
+            <HomeDiscovery
+              ready={featuredReady}
+              shown={liveClaimed ? claimedLive : shown}
+              publicFeatured={publicFeatured}
+              placeLabel={spotsOrigin.label}
+              laptopClaim={laptopClaim}
+              priorityFirst
+              liveOnly={liveOnly}
+              hasPublic={publicFeatured.length > 0}
+              onShowAll={() => setLiveOnly(false)}
+              careType={homeType}
+              onCareType={(type) => setHomeCareType(type)}
+              city={spotsOrigin.label}
+            />
+          </div>
+          ) : laptopClaim}
+          <div className="ke-home-laptop-only" data-ke="home-laptop-recent">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
+          <div className="ke-classic-only">
+            <RecentlyViewedRow items={recentPublic} cards />
+          </div>
+          {/* Phones and tablets (approved mock-up, 3 Dec 2026): the promo cards, then the
+              "Based on your <city> search" row. styles.css shows them under 900px only. */}
+          <div data-ke="home-promos" className="ke-home-promos">
+            {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
+              <a href={localePath("/claim", locale)} className="ke-home-promo" data-ke="home-promo-claim">
+                <span className="ke-home-promo-text">
+                  <span className="ke-home-promo-title">{t("homePromoClaim")}</span>
+                  <span className="ke-home-promo-cta">{t("homePromoClaimCta")}</span>
+                </span>
+                <img src="/photos/care-icons/KidEase_Centres.png" alt="" width={104} height={104} loading="lazy" decoding="async" />
+              </a>
+            )}
+            <SmartMatchEntry promo />
+          </div>
+          {basedOnCity && featuredReady ? (
+            <div data-ke="home-based-on" className="ke-home-based-on">
+              <ListingRail
+                title={t("homeRowBasedOn").replace("{city}", basedOnCity)}
+                items={(liveClaimed ? claimedLive : shown).slice(0, 8)}
+                eagerThumbs={false}
+                visual
+                wide
+                showFees={false}
+              />
+            </div>
+          ) : null}
+          {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
+            <div data-ke="home-claim-strip-lower">
+              <HeroClaimStrip lower />
+            </div>
+          )}
+        </section>
+      </div>
+      {/* The website's lower half (a laptop or desktop browser with a mouse): how KidEase
+          works with the video, the sign-up chooser, why families trust it, what people
+          say, and the last call to sign up. It had been hidden since the home page became
+          a desk page at every width (30 Nov 2026); Kyle asked for it back on 3 Dec.
+          styles.css (ke-website-bottom) shows it on the website only. */}
+      <div data-ke="home-web-bottom" className="ke-home-web-bottom w-full">
         <section id="how" aria-labelledby="how-kidease-heading" className="ke-gutter mx-auto w-full py-10 md:py-16">
           <h2 id="how-kidease-heading" className="text-center text-xl tracking-[-0.03em] text-fg md:text-2xl">
             {t("howVideoTitle")}
@@ -428,15 +579,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
             />
           </div>
         </section>
-
-        {/* Clean look: the claim line sits here, below the listings, instead of in the hero. */}
-        <div className="ke-clean-only ke-gutter mx-auto w-full pb-8">
-          <HeroClaimStrip lower />
-        </div>
-
-        <div className="ke-classic-only ke-gutter mx-auto w-full">
-          <RecentlyViewedRow items={recentPublic} cards />
-        </div>
 
         <section className="bg-surface">
           <div className="ke-gutter mx-auto w-full py-16">
@@ -493,69 +635,6 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
               {t("enrollNow")}
             </Button>
           </div>
-        </section>
-
-      </div>
-
-      <div className="ke-home-app ke-app-only hidden w-full [[data-channel=app]_&]:block">
-        <section className="ke-gutter mx-auto w-full pb-4 pt-2">
-          <div className="ke-clean-only pb-5">
-            <RecentlyViewedRow items={recentPublic} cards />
-          </div>
-          <ParentNextTour />
-          {/* Rows by category on every screen, phone to TV. Each row scrolls sideways;
-              the card size follows the sizing rule in styles.css ("Home rows"). */}
-          {!featuredReady || featuredAgreement.showSection ? (
-          <div id="featured" data-ke="home-rows">
-            <HomeDiscovery
-              ready={featuredReady}
-              shown={liveClaimed ? claimedLive : shown}
-              publicFeatured={publicFeatured}
-              placeLabel={spotsOrigin.label}
-              priorityFirst
-              liveOnly={liveOnly}
-              hasPublic={publicFeatured.length > 0}
-              onShowAll={() => setLiveOnly(false)}
-              careType={homeType}
-              onCareType={(type) => setHomeCareType(type)}
-              city={spotsOrigin.label}
-            />
-          </div>
-          ) : null}
-          <div className="ke-classic-only">
-            <RecentlyViewedRow items={recentPublic} cards />
-          </div>
-          {/* Phones and tablets (approved mock-up, 3 Dec 2026): the promo cards, then the
-              "Based on your <city> search" row. styles.css shows them under 900px only. */}
-          <div data-ke="home-promos" className="ke-home-promos">
-            {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
-              <a href={localePath("/claim", locale)} className="ke-home-promo" data-ke="home-promo-claim">
-                <span className="ke-home-promo-text">
-                  <span className="ke-home-promo-title">{t("homePromoClaim")}</span>
-                  <span className="ke-home-promo-cta">{t("homePromoClaimCta")}</span>
-                </span>
-                <img src="/photos/care-icons/KidEase_Centres.png" alt="" width={104} height={104} loading="lazy" decoding="async" />
-              </a>
-            )}
-            <SmartMatchEntry promo />
-          </div>
-          {basedOnCity && featuredReady ? (
-            <div data-ke="home-based-on" className="ke-home-based-on">
-              <ListingRail
-                title={t("homeRowBasedOn").replace("{city}", basedOnCity)}
-                items={(liveClaimed ? claimedLive : shown).slice(0, 8)}
-                eagerThumbs={false}
-                visual
-                wide
-                showFees={false}
-              />
-            </div>
-          ) : null}
-          {chrome.role === "parent" || chrome.role === "provider" || chrome.ownedSlugs.length > 0 ? null : (
-            <div data-ke="home-claim-strip-lower">
-              <HeroClaimStrip lower />
-            </div>
-          )}
         </section>
       </div>
       </div>

@@ -44,6 +44,30 @@ export function suppressRows<T extends CountRow>(rows: readonly T[], k = K_ANONY
   );
 }
 
+/**
+ * A total printed next to its cells lets a reader subtract the visible
+ * cells and recover the hidden ones. Neighbour suppression does not stop
+ * that: a hidden cell is at least 1, so five hidden cells that total 5 are
+ * each 1. Release the total only when every cell is shown and the part the
+ * cells do not explain is 0 or at least K.
+ */
+export function releasedTotal(
+  total: number,
+  cells: readonly { n: number | null; suppressed?: boolean }[],
+  k = K_ANONYMITY,
+): number | null {
+  const released = suppressCount(total, k);
+  if (released == null) return null;
+  let shown = 0;
+  for (const cell of cells) {
+    if (cell.n == null || cell.suppressed) return null;
+    shown += cell.n;
+  }
+  const rest = Math.abs(released - shown);
+  if (rest > 0 && rest < k) return null;
+  return released;
+}
+
 /** A count the server may already have removed. Null stays hidden. */
 export function releasedCount(n: number | null | undefined, k = K_ANONYMITY): number | null {
   if (n == null) return null;

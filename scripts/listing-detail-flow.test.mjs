@@ -67,7 +67,10 @@ test("opened listing keeps enquire and drops rental wording", () => {
 });
 
 test("detail keeps one facts group and the same next step on phone and desktop", () => {
-  assert.equal((page.match(/<ListingHeaderPills /g) ?? []).length, 1);
+  // One facts group in the loaded page and the same one in its first paint.
+  assert.equal((page.match(/<ListingHeaderPills /g) ?? []).length, 2);
+  const loaded = page.slice(page.indexOf("  const d = data.daycare;"), page.indexOf("const LISTING_BAR_CLASS = "));
+  assert.equal((loaded.match(/<ListingHeaderPills /g) ?? []).length, 1);
   assert.doesNotMatch(page, /<ul[^>]+data-ke="listing-highlights"/);
   assert.equal((page.match(/onClick=\{primaryAction\}/g) ?? []).length, 2);
   assert.match(page, /const primaryAction = tourReady \? onTour : onInfo/);

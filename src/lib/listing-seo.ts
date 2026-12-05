@@ -16,6 +16,7 @@ import { isMissingCatalogueBuilding } from "./catalogue-buildings.ts";
 import { isUnflaggedSharedFallbackSrc } from "./photo-honesty.ts";
 import { SITEMAP_ORIGIN, sitemapListingPath } from "./public-url.ts";
 import { displayCentreName } from "./utils.ts";
+import type { Daycare } from "./types.ts";
 
 /** Official storefront or https media only. Placeholders and street-view stock stay out of OG.
  *  Winnipeg `/photos/wpg/` rows are street stock — they stay out, so many WPG listings
@@ -62,6 +63,12 @@ export type ListingSeoSource = {
   /** Home daycare whose street stays off this page. */
   addressProtected?: boolean | null;
   facilityType?: string | null;
+  /**
+   * The listing as the page first draws it (already sealed for this viewer), and whether
+   * the centre has joined KidEase. `joined` is null when the server could not tell in time.
+   */
+  preview?: Daycare | null;
+  joined?: boolean | null;
 };
 
 export type ListingSeoMeta = {

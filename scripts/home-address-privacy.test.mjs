@@ -115,8 +115,11 @@ test("guests lose the street and exact coordinates", () => {
   assert.equal(packed.includes("123 Secret Lane"), false);
   assert.equal(packed.includes("R3C 1A1"), false);
   assert.equal(packed.includes("R3C1A1"), false);
-  assert.equal(packed.includes(String(HOME.lat)), false);
-  assert.equal(packed.includes(String(HOME.lng)), false);
+  // Compare whole numbers, not text: the moved point can start with the same digits as
+  // the door ("-97.13841" contains "-97.1384") without revealing it.
+  const numbers = (packed.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  assert.equal(numbers.includes(HOME.lat), false);
+  assert.equal(numbers.includes(HOME.lng), false);
   const shown = protectHomeRecord(CENTRE, false);
   assert.equal(shown.address, CENTRE.address);
   assert.equal(shown.lat, CENTRE.lat);
@@ -177,7 +180,11 @@ test("public payloads from search, listing, seo, and the map hide the door", () 
   const packed = JSON.stringify(search);
   assert.equal(packed.includes("123 Secret Lane"), false);
   assert.equal(packed.includes("500 Portage Avenue"), true);
-  assert.equal(packed.includes(String(HOME.lat)), false);
+  // Compare numbers, not substrings: the random map offset can print digits that
+  // contain the exact latitude as text (see #1332).
+  const searchNumbers = (packed.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  assert.equal(searchNumbers.includes(HOME.lat), false);
+  assert.equal(searchNumbers.includes(HOME.lng), false);
   const listing = sealHomeRecords(
     {
       daycare: HOME,

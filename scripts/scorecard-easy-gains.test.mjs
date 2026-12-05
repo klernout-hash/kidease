@@ -49,10 +49,16 @@ test("desktop Playwright uses its versioned cache and unit components always get
   assert.match(desktop, /fonts-liberation/);
   assert.doesNotMatch(desktop, /playwright install-deps chromium webkit/);
   assert.doesNotMatch(desktop, /playwright install --with-deps/);
+  // Component tests always get Chromium: the install runs on every run (no cache-hit
+  // condition), with the browser and apt packages cached, a step timeout and retries.
+  assert.match(check, /actions\/playwright-version/);
+  assert.match(check, /actions\/cache@(?:v\d+|[0-9a-f]{40} # v\d+)/);
+  assert.match(check, /~\/\.cache\/ms-playwright/);
   assert.match(
     check,
-    /- name: Install Chromium for component tests\n {8}run: npx playwright install --with-deps chromium\n {6}- name: Unit tests\n {8}run: npm test/,
+    /- name: Install Chromium for component tests\n {8}timeout-minutes: 10\n[\s\S]*timeout 240 npx playwright install-deps chromium && timeout 180 npx playwright install chromium[\s\S]*- name: Unit tests\n {8}run: npm test/,
   );
+  assert.doesNotMatch(check, /playwright install --with-deps/);
   assert.doesNotMatch(check, /continue-on-error|^\s+if:/m);
   assert.doesNotMatch(versionStep, /package-lock\.json/);
 });

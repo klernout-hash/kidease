@@ -38,6 +38,7 @@ export const FOOTER_DAYCARES: FooterLinkDef[] = [
 /** KidEase column. No careers link: there is no KidEase careers page. */
 export const FOOTER_KIDEASE: FooterLinkDef[] = [
   copyLink("/about", "about", { localePaired: true }),
+  copyLink("/badges", "badgesNav", { localePaired: true }),
   copyLink("/team", "team"),
   copyLink("/donate", "donateToKids", { localePaired: true }),
   copyLink("/get-app", "getApp"),

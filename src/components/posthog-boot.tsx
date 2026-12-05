@@ -36,15 +36,18 @@ export function PostHogBoot({ captureExceptions = false }: { captureExceptions?:
       startPostHog({ captureExceptions });
       captureRetentionTouch();
     };
+    // A tap must paint first: starting analytics inside the tap's own frame made the
+    // very first tap on a page slow (INP). Start it just after the next paint instead.
+    const afterPaint = () => requestAnimationFrame(() => window.setTimeout(start, 0));
     const opts = { once: true, passive: true } as const;
-    window.addEventListener("pointerdown", start, opts);
-    window.addEventListener("keydown", start, opts);
+    window.addEventListener("pointerdown", afterPaint, opts);
+    window.addEventListener("keydown", afterPaint, opts);
     const idle =
       typeof requestIdleCallback === "function" ? requestIdleCallback(start, { timeout: 4000 }) : undefined;
     const timer = window.setTimeout(start, 4000);
     return () => {
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
+      window.removeEventListener("pointerdown", afterPaint);
+      window.removeEventListener("keydown", afterPaint);
       if (idle !== undefined) cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };

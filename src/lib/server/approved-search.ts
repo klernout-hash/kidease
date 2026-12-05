@@ -5,6 +5,7 @@
  * Province names and codes match (AB / Alberta, BC / British Columbia, …).
  */
 
+import { centreKeySet, sameCentreKeys } from "@/lib/same-centre";
 import { getSql } from "@/lib/db";
 import type { CatalogDaycare } from "@/lib/catalog";
 import { centresInLiveSearch, verifiedSearchPoint } from "@/lib/approve-live";
@@ -92,6 +93,9 @@ export async function mergeApprovedCityListingsResult(
     };
   }
   const seen = new Set(listings.map((row) => row.id));
+  // The same centre can sit in the primary list under another record (registry
+  // row vs approved listing). Skip it so search and home show it once.
+  const sameCentre = centreKeySet(listings);
   const merged = [...listings];
   const label = input.label || [lock.city, lock.province].filter(Boolean).join(", ");
   const candidates = rows
@@ -104,9 +108,12 @@ export async function mergeApprovedCityListingsResult(
     label,
   })) {
     if (seen.has(listing.id)) continue;
+    const keys = sameCentreKeys(listing);
+    if (keys.some((key) => sameCentre.has(key))) continue;
     const point = verifiedSearchPoint(listing);
     if (!point.eligible) continue;
     seen.add(listing.id);
+    for (const key of keys) sameCentre.add(key);
     const located: CatalogDaycare & { distanceKm: number } = {
       ...listing,
       lat: point.lat,
