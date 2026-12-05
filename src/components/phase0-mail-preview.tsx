@@ -3,6 +3,7 @@ import { useCopy } from "@/lib/use-copy";
 import { familyEmailSubject } from "@/lib/phase0-desk";
 import { loadDeskFeatureFlags } from "@/lib/server/desk-features";
 import { tourNextStepLetter } from "@/lib/tour-phase0";
+import { DEFAULT_TRANSACTIONAL_MAIL_FROM } from "@/lib/mail-from";
 
 function heldLine(locale: string, rest: string) {
   const held = locale === "fr" ? "Pas encore envoyé." : "Not sent yet.";
@@ -12,7 +13,7 @@ function heldLine(locale: string, rest: string) {
 /**
  * Previews for the held Phase 0 notes. Nothing on this page sends mail.
  */
-export function TourFollowupPreview({ centreName }: { centreName: string }) {
+export function TourFollowupPreview({ centreName, address }: { centreName: string; address?: string | null }) {
   const { locale } = useCopy();
   const fr = locale === "fr";
   const [on, setOn] = useState(false);
@@ -23,17 +24,39 @@ export function TourFollowupPreview({ centreName }: { centreName: string }) {
   }, []);
   if (!on) return null;
   const centre = centreName.trim() || (fr ? "Votre centre" : "Your centre");
-  const letter = tourNextStepLetter({ locale: fr ? "fr" : "en", centre, applyPath: "/parent?tab=enrolled" });
+  // A sample family and a sample tour, so the preview shows the real email: greeting, details card, button.
+  const letter = tourNextStepLetter({
+    locale: fr ? "fr" : "en",
+    centre,
+    applyPath: "/parent?tab=enrolled",
+    parentName: "Sam Rivera",
+    tourAt: new Date(Date.now() - 86_400_000).toISOString(),
+    timeZone: "America/Winnipeg",
+    address: address?.trim() || (fr ? "Adresse du centre, Winnipeg, MB" : "Centre address, Winnipeg, MB"),
+  });
   return (
     <section className="rounded-xl bg-surface p-4 shadow-card ring-1 ring-border" data-ke="tour-followup-preview">
       <h2 className="font-display text-xl">{fr ? "Après la visite" : "After the visit"}</h2>
       <p className="mt-1 text-sm text-muted">
         {fr
-          ? "Aperçu de la note qu’une famille reçoit environ un jour après une visite terminée. Cette page ne l’envoie pas."
-          : "Preview of the one note a family gets about a day after a completed tour. This page does not send it."}
+          ? "Aperçu du courriel qu’une famille reçoit environ un jour après une visite terminée. Le nom et la visite sont des exemples. Cette page ne l’envoie pas."
+          : "Preview of the email a family gets about a day after a completed tour. The name and tour are samples. This page does not send it."}
       </p>
-      <p className="mt-3 text-sm font-medium">{letter.subject}</p>
-      <p className="mt-2 whitespace-pre-wrap text-sm">{letter.text}</p>
+      <dl className="mt-3 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 text-sm" data-ke="tour-followup-headers">
+        <dt className="text-muted">{fr ? "De" : "From"}</dt>
+        <dd className="min-w-0 break-words">{DEFAULT_TRANSACTIONAL_MAIL_FROM}</dd>
+        <dt className="text-muted">{fr ? "À" : "To"}</dt>
+        <dd className="min-w-0 break-words">Sam Rivera &lt;sam@example.com&gt;</dd>
+        <dt className="text-muted">{fr ? "Objet" : "Subject"}</dt>
+        <dd className="min-w-0 break-words font-medium">{letter.subject}</dd>
+      </dl>
+      <iframe
+        title={fr ? "Aperçu du courriel après la visite" : "After-visit email preview"}
+        sandbox=""
+        srcDoc={letter.html}
+        className="mt-3 h-[720px] w-full rounded-lg border border-border bg-white"
+        data-ke="tour-followup-frame"
+      />
       <p className="mt-3 text-xs text-subtle">
         {heldLine(locale, fr ? "Une visite terminée est requise avant que la tâche puisse partir." : "A completed tour is required before the job can run.")}
       </p>

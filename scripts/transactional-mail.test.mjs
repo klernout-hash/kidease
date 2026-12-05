@@ -407,3 +407,38 @@ test("#1014 item 3: the 2FA email text matches its subject and stays short", () 
   assert.doesNotMatch(send, /unsubscribeUrl|bit\.ly|tinyurl|<img/i);
   assert.doesNotMatch(send, /console\.[a-z]+\([^)]*\bto\b/);
 });
+
+test("a branded mail without a greeting is greeted by the name on the account, and falls back to Hi there", async () => {
+  resetOtpMailHealth();
+  const sentHtml = [];
+  const deps = (name) => ({
+    fetch: async (_url, init) => {
+      sentHtml.push(JSON.parse(init.body));
+      return jsonResponse(200, { id: "email_1" });
+    },
+    env: { RESEND_API_KEY: "re_test", MAIL_FROM: "noreply@send.kidease.ca", ADMIN_EMAIL: "kyle@kidease.ca" },
+    log: () => undefined,
+    gate: null,
+    recipientName: async () => name,
+  });
+  const input = {
+    purpose: "customer_alert",
+    to: "parent@example.com",
+    subject: "Hello",
+    text: "Body",
+    html: "<p>Body</p>",
+    branded: brandedNotice({ heading: "Hello", text: "Body line.\n\nOpen it: https://www.kidease.ca/parent" }),
+  };
+  await sendTransactionalMail(input, deps("Amelia Wright"));
+  await sendTransactionalMail(input, deps(null));
+  // A sender's own greeting is left alone and the account is not asked.
+  let asked = 0;
+  await sendTransactionalMail({ ...input, branded: { ...input.branded, greeting: "Dear Sam," } }, { ...deps("Nobody"), recipientName: async () => { asked += 1; return "Nobody"; } });
+  assert.match(sentHtml[0].html, />Hi Amelia,</);
+  assert.match(sentHtml[0].text, /Hi Amelia,/);
+  assert.match(sentHtml[1].html, />Hi there,</);
+  assert.match(sentHtml[2].html, />Dear Sam,</);
+  assert.equal(asked, 0);
+  assert.doesNotMatch(sentHtml[0].html.replace(/<[^>]+>/g, " "), /https:\/\//);
+  assert.match(sentHtml[0].text, /Open it: https:\/\/www\.kidease\.ca\/parent/);
+});
