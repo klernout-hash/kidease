@@ -828,10 +828,18 @@ function normalizeSearchInput(input: SearchInput | null | undefined): SearchInpu
 }
 
 /** Hidden QA fixtures for a flagged test account. Never written into the public search memo. */
-async function loadTestFixtureCards(data: SearchInput): Promise<DaycareCard[]> {
-  try {
+// The fixture query is a full table scan (about 46 ms, 39k rows read, Dec 5) and
+// its rows do not depend on the search, so one copy per server instance is kept
+// for a minute instead of scanning on every signed-in test-account search.
+const TEST_FIXTURE_ROWS_MS = 60_000;
+let testFixtureRows: { at: number; rows: Promise<DaycareRow[]> } | null = null;
+
+function loadTestFixtureRows(): Promise<DaycareRow[]> {
+  const now = Date.now();
+  if (testFixtureRows && now - testFixtureRows.at < TEST_FIXTURE_ROWS_MS) return testFixtureRows.rows;
+  const rows = (async () => {
     const sql = await getSql();
-    const rows = await sql<DaycareRow>`
+    return sql<DaycareRow>`
       select * from daycares d
       where d.is_test = 1
          or d.slug ilike 'qa-%'
@@ -839,6 +847,19 @@ async function loadTestFixtureCards(data: SearchInput): Promise<DaycareCard[]> {
          or d.name ilike '%qa test%'
       limit 40
     `;
+  })();
+  const entry = { at: now, rows };
+  testFixtureRows = entry;
+  // A failed read is not kept.
+  rows.catch(() => {
+    if (testFixtureRows === entry) testFixtureRows = null;
+  });
+  return rows;
+}
+
+async function loadTestFixtureCards(data: SearchInput): Promise<DaycareCard[]> {
+  try {
+    const rows = await loadTestFixtureRows();
     const origin = { lat: data.lat, lng: data.lng };
     const nameQ = (data.name || "").trim().toLowerCase();
     const radius = clampRadiusKm(data.radiusKm);
@@ -866,9 +887,22 @@ async function loadTestFixtureCards(data: SearchInput): Promise<DaycareCard[]> {
   }
 }
 
-async function appendTestAccountFixtures(data: SearchInput, cards: DaycareCard[]): Promise<DaycareCard[]> {
-  if (!(await callerIsTestAccount())) return cards;
-  const extra = await loadTestFixtureCards(data);
+/** QA fixtures for a test account, or none. Start it beside the search, not after it. */
+async function testAccountFixtures(data: SearchInput): Promise<DaycareCard[]> {
+  if (!(await callerIsTestAccount().catch(() => false))) return [];
+  return loadTestFixtureCards(data);
+}
+
+/**
+ * Adds QA fixtures for a test account. Pass `early` (this function called with no
+ * cards before the search) so the session check runs beside the search.
+ */
+async function appendTestAccountFixtures(
+  data: SearchInput,
+  cards: DaycareCard[],
+  early?: Promise<DaycareCard[]>,
+): Promise<DaycareCard[]> {
+  const extra = await (early ?? testAccountFixtures(data));
   if (!extra.length) return cards;
   return uniqueById([...extra, ...cards]);
 }
@@ -885,23 +919,26 @@ function rankedSearchMemoKey(data: SearchInput): string {
 export const searchDaycares = createServerFn({ method: "GET" })
   .validator((input: SearchInput) => normalizeSearchInput(input))
   .handler(async ({ data }) => {
+    const fixtures = appendTestAccountFixtures(data, []);
     const found = await rememberSearch(
       rankedSearchMemoKey(data),
       () => searchIncludingLive(data),
       { refresh: data.refresh, cacheIf: (batch) => !batch.evidence.retryable },
     );
-    return sealPublicHomes(await appendTestAccountFixtures(data, found.rows));
+    return sealPublicHomes(await appendTestAccountFixtures(data, found.rows, fixtures));
   });
 
 /** Shared matched set. Ranking stays in searchIncludingLive; filters never reorder it. */
 async function filteredSearchRows(query: SearchInput): Promise<SearchBatch<DaycareCard>> {
+  // The session check and fixture read used to run after the search finished.
+  const fixtures = appendTestAccountFixtures(query, []);
   const found = await rememberSearch(
     rankedSearchMemoKey(query),
     () => searchIncludingLive(query),
     { refresh: query.refresh, cacheIf: (batch) => !batch.evidence.retryable },
   );
   const listed = query.live ? found.rows.filter((card) => isClaimVerified(card) && !card.isTest) : found.rows;
-  const all = await appendTestAccountFixtures(query, listed);
+  const all = await appendTestAccountFixtures(query, listed, fixtures);
   const filters = normalizeSearchResultFilters(query.filters);
   // Preserve the existing feature gate for declared dietary/support predicates.
   filters.diet = inclusiveFiltersEnabled() ? parseCareKeys([query.diet, filters.diet].filter(Boolean).join(",")).join(",") : "";

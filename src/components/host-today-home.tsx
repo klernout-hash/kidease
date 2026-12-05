@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { dedupedQuery } from "@/lib/fn-query";
+import { WAITLIST_PULSE_SHARE_MS, waitlistPulseKey } from "@/lib/centre-desk-reads";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { HostActionList } from "@/components/host-action-list";
@@ -43,7 +45,7 @@ export function HostTodayHome({
   useEffect(() => {
     if (!loadedId) return;
     let live = true;
-    void getWaitlistPulseStatus({ data: loadedId })
+    void dedupedQuery(waitlistPulseKey(loadedId), WAITLIST_PULSE_SHARE_MS, () => getWaitlistPulseStatus({ data: loadedId }))
       .then((row) => {
         if (live) setWaiting(row.interestCount);
       })

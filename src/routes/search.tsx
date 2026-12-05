@@ -678,10 +678,15 @@ export function SearchScreen({
     if (originSource === "gps" || originSource === "manual") clearAutoPlace();
   }, [originSource]);
   const memoryLoaded = useRef(false);
+  // Saved search place and home/work anchors are a parent's (and an admin's). A
+  // daycare checking competitors keeps them in this browser only: the account
+  // calls were 4 of the 19 requests on a daycare's search (Dec 5 E2E, 7-10 s).
+  const memoryOwner = user?.id && (roleChrome.role === "parent" || roleChrome.role === "admin") ? user.id : null;
+  const memoryPending = userPending || roleChrome.pending;
   // The "Use my location" prompt waits for a signed-in parent's remembered place.
   const [placeMemoryChecked, setPlaceMemoryChecked] = useState(false);
   useEffect(() => {
-    if (memoryLoaded.current || userPending) return;
+    if (memoryLoaded.current || memoryPending) return;
     let live = true;
     void (async () => {
       if (searchUrlOwnsMemory(incoming)) {
@@ -689,7 +694,7 @@ export function SearchScreen({
         setPlaceMemoryChecked(true);
         return;
       }
-      const memory = user?.id
+      const memory = memoryOwner
         ? (await loadSearchMemory().catch(() => null))?.memory
         : readSearchMemory(window.localStorage.getItem(SEARCH_MEMORY_KEY));
       if (!live) return;
@@ -712,10 +717,10 @@ export function SearchScreen({
     return () => {
       live = false;
     };
-  }, [userPending, user?.id, incoming, boot.origin, setAgeGroup, setOrigin, setQuery]);
+  }, [memoryPending, memoryOwner, incoming, boot.origin, setAgeGroup, setOrigin, setQuery]);
 
   useEffect(() => {
-    if (!memoryLoaded.current || userPending) return;
+    if (!memoryLoaded.current || memoryPending) return;
     const memory = parseSearchMemory({
       label: origin.label,
       lat: origin.lat,
@@ -726,9 +731,9 @@ export function SearchScreen({
       chosen: originChosen,
     });
     if (!memory) return;
-    if (user?.id) void saveSearchMemory({ data: memory }).catch(() => undefined);
+    if (memoryOwner) void saveSearchMemory({ data: memory }).catch(() => undefined);
     else window.localStorage.setItem(SEARCH_MEMORY_KEY, JSON.stringify(memory));
-  }, [origin.label, origin.lat, origin.lng, originChosen, ageGroup, budgetMonthly, user?.id, userPending]);
+  }, [origin.label, origin.lat, origin.lng, originChosen, ageGroup, budgetMonthly, memoryOwner, memoryPending]);
 
   useEffect(() => {
     if (readLiveSearchFlag(incoming.live)) setClaimVerifiedOnly(true);
@@ -774,7 +779,7 @@ export function SearchScreen({
   }, [setOrigin, navigate, setAgeGroup, setQuery, setLiveOnly]);
 
   useEffect(() => {
-    if (!user) {
+    if (!memoryOwner) {
       setAnchorsHydrated(true);
       return;
     }
@@ -797,20 +802,20 @@ export function SearchScreen({
     return () => {
       live = false;
     };
-  }, [user?.id, setWorkOrigin, setAnchorMode]);
+  }, [memoryOwner, setWorkOrigin, setAnchorMode]);
 
   useEffect(() => {
-    if (!user || !anchorsHydrated) return;
+    if (!memoryOwner || !anchorsHydrated) return;
     const payload = { home: origin, work: workOrigin, mode: anchorMode };
     const key = JSON.stringify(payload);
     const tmr = window.setTimeout(() => {
-      void dedupedQuery(`save-anchors:${user.id}:${key}`, QUERY_STALE_MS, () =>
+      void dedupedQuery(`save-anchors:${memoryOwner}:${key}`, QUERY_STALE_MS, () =>
         saveMySearchAnchors({ data: payload }).then(() => true),
       ).catch(() => undefined);
     }, 400);
     return () => window.clearTimeout(tmr);
   }, [
-    user?.id,
+    memoryOwner,
     anchorsHydrated,
     origin.lat,
     origin.lng,
@@ -938,6 +943,11 @@ export function SearchScreen({
   }, [dietParam]);
 
   const pageKey = searchCacheKey(cacheInput);
+  // Same search without the parent's fit. A fit that arrives after sign-in only
+  // re-ranks these rows, so they stay on screen while the ranked page loads.
+  const pageBaseKey = searchCacheKey({ ...cacheInput, parentFit: "" });
+  const fitPending = fitFacts.settled === false;
+  const lastPageBaseKey = useRef("");
   const searchMapKey = searchCacheKey({ ...cacheInput, page: 1 });
   const mapCanSearch = !unknownCity && !(boot.needsPlace && !requestedPlace && !(origin.label || "").trim());
   const pageCanSearch = mapCanSearch || Boolean(nameQuery.trim());
@@ -965,6 +975,14 @@ export function SearchScreen({
       setPageLimitReached(false);
       return;
     }
+    // Dec 5 E2E ("Couldn't load centres" on the first search after sign-in): the
+    // server rows were reused, then the parent's fit arrived a moment later, the key
+    // changed, the rows were cleared for "Loading centres…", and a cold ranked search
+    // ran into the watchdog. While a signed-in parent's fit is still loading, keep the
+    // server rows and send nothing; one request goes out once the fit is known.
+    if (fitPending && (bootRowsRef.current?.length ?? 0) > 0) return;
+    const sameRowsReRanked = lastPageBaseKey.current === pageBaseKey && (bootRowsRef.current?.length ?? 0) > 0;
+    lastPageBaseKey.current = pageBaseKey;
     const gate = pageGate.current;
     const ticket = gate.begin(pageKey);
     const controller = new AbortController();
@@ -1023,8 +1041,8 @@ export function SearchScreen({
     }
     bootServedThisPage.current = false;
     if (cached) apply(cached);
-    else if (keepBoot && (bootRowsRef.current?.length ?? 0) > 0) {
-      /* revalidating; server rows stay until the fresh page arrives */
+    else if ((keepBoot && (bootRowsRef.current?.length ?? 0) > 0) || sameRowsReRanked) {
+      /* revalidating; the rows on screen stay until the fresh page arrives */
     } else {
       setItems(null);
       setNextPage(null);
@@ -1044,7 +1062,9 @@ export function SearchScreen({
       setRefreshing(false);
     };
     // Never leave "Loading centres…" up: settle to the error state with Try again.
-    const watchdog = window.setTimeout(() => fail(), LOADER_WATCHDOG_MS);
+    // The clock starts when the request is sent, not during the idle wait below
+    // (up to 2.5 s), which used to eat a quarter of the budget.
+    let watchdog: number | undefined;
     // Perf (search TBT/INP): right after hydration the server's rows are already on
     // screen. Revalidating them at once parsed a second copy of the page and re-rendered
     // the grid while the page was still starting up, under the parent's first taps.
@@ -1053,6 +1073,7 @@ export function SearchScreen({
     let idleId: number | undefined;
     const run = () => {
       if (!current()) return;
+      watchdog = window.setTimeout(() => fail(), LOADER_WATCHDOG_MS);
       // Search reads use server memoization. Direct calls keep a fresh Retry out
       // of the generic client dedup cache, including its older pending reads.
       // One quiet retry before "Try again" (KIDEASE-8). The watchdog still caps the wait.
@@ -1092,7 +1113,7 @@ export function SearchScreen({
       if (idleId !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       window.clearTimeout(watchdog);
     };
-  }, [pageKey, pageCanSearch, retryRequest, cameraHome.lat, cameraHome.lng, cameraHome.label, radiusKm]);
+  }, [pageKey, pageCanSearch, retryRequest, cameraHome.lat, cameraHome.lng, cameraHome.label, radiusKm, fitPending]);
 
   const mapState = searchMapState({ canSearch: mapCanSearch, key: searchMapKey, result: mapResult, failedKey: mapFailedKey, pendingKey: mapPendingKey });
   const currentMapResult = mapState.result;
@@ -1105,6 +1126,8 @@ export function SearchScreen({
   useEffect(() => {
     // The laptop split map shows while view is still "list", so it needs the scoped pins too.
     if (!mapShown || !mapCanSearch) return;
+    // Wait for a parent's fit like the result list does, so the map asks once.
+    if (fitPending) return;
     const gate = mapGate.current;
     const ticket = gate.begin(searchMapKey);
     const controller = new AbortController();
@@ -1166,7 +1189,7 @@ export function SearchScreen({
       window.clearTimeout(watchdog);
       window.clearTimeout(retryTimer);
     };
-  }, [mapShown, searchMapKey, retryRequest, mapCanSearch]);
+  }, [mapShown, searchMapKey, retryRequest, mapCanSearch, fitPending]);
 
   const mapCoverage = searchCoverageCopy(currentMapResult?.evidence, locale);
   const mapStatus = mapState.kind === "location" ? (
