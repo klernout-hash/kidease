@@ -19,7 +19,10 @@ import {
 import { DaycareFacilitiesPicker } from "@/components/daycare-facilities-picker";
 import { facilityById } from "@/lib/daycare-facilities";
 import { MAX_LISTING_PHOTOS } from "@/lib/listing-photo";
-import { LISTING_PHOTO_ACCEPT, downgradeListingPhotoFile, listingPhotoByteBudget } from "@/lib/listing-photo-downgrade";
+import { LISTING_PHOTO_ACCEPT, ListingPhotoPrepareError } from "@/lib/listing-photo-downgrade";
+import { uploadCentrePhoto } from "@/lib/centre-photo-upload";
+import { AI_FLAGS } from "@/lib/ai/flags";
+import { useAiFeatureFlag } from "@/lib/ai/use-ai-flag";
 import { useCopy } from "@/lib/use-copy";
 import type { Daycare } from "@/lib/types";
 
@@ -74,8 +77,10 @@ function copyFor(locale: string) {
 }
 
 export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; onChanged: () => void }) {
-  const { locale } = useCopy();
+  const { locale, t } = useCopy();
   const copy = copyFor(locale);
+  const photoCheckOn = useAiFeatureFlag(AI_FLAGS.photoCheck);
+  const [progress, setProgress] = useState<number | null>(null);
   const [group, setGroup] = useState<SpaceGroup | null>(null);
   const [view, setView] = useState<"grid" | "all" | "room">("grid");
   const [roomId, setRoomId] = useState<string | null>(null);
@@ -174,27 +179,55 @@ export function ListingSpacesEditor({ daycare, onChanged }: { daycare: Daycare; 
     setNotice(null);
     setError(null);
     try {
+      // One photo per request: each is checked, then stored on its own at full quality,
+      // and the listing saves after each so a dropped connection loses one photo at most.
       let photos = group.photos.slice();
-      for (const file of take) {
-        const dataUrl = await downgradeListingPhotoFile(file, { targetBytes: listingPhotoByteBudget(MAX_LISTING_PHOTOS) });
-        photos = [...photos, dataUrl];
+      const added: string[] = [];
+      const problems: string[] = [];
+      for (const [index, file] of take.entries()) {
+        const base = (index / take.length) * 100;
+        setProgress(Math.round(base));
+        let result;
+        try {
+          result = await uploadCentrePhoto(file, {
+            daycareId: daycare.id,
+            current: photos,
+            photoCheckOn,
+            onProgress: (n) => setProgress(Math.round(base + n / take.length)),
+          });
+        } catch (err) {
+          problems.push(t(err instanceof ListingPhotoPrepareError && err.code === "unreadable" ? "photoUnreadable" : "photoTooBig"));
+          continue;
+        }
+        if (result.kind === "held") {
+          problems.push(t("photoCheckHeld"));
+          continue;
+        }
+        if (result.kind === "failed") {
+          problems.push(t(result.reason === "store" ? "photoStoreFailed" : "photoTooBig"));
+          continue;
+        }
+        // The server auto-enhances inline uploads (straighten, crop, sharpen) before it saves them.
+        const saved = await run(() => saveListingPhotoListFn({ data: { daycareId: daycare.id, photos: [...photos, result.src] } }));
+        if (!saved) break;
+        const fresh = saved.photos.filter((src) => !photos.includes(src));
+        added.push(...fresh);
+        photos = saved.photos.slice();
       }
-      // The server auto-enhances new uploads (straighten, crop, sharpen) before it saves them.
-      const saved = await run(() => saveListingPhotoListFn({ data: { daycareId: daycare.id, photos } }));
-      if (!saved) return;
-      const added = saved.photos.filter((src) => !group.photos.includes(src));
       if (added.length) setNotice(copy.added(added.length));
+      if (problems.length) setError([...new Set(problems)].join(" "));
       if (room && view === "room" && added.length) await orderRoom([...room.photos, ...added]);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : copy.savedError);
     } finally {
       setUploading(false);
+      setProgress(null);
     }
   }
 
   const full = Boolean(group && group.photos.length >= MAX_LISTING_PHOTOS);
   const addButton = (
-    <AddPhotosButton inputId={fileId} label={copy.addPhotos} disabled={full || uploading || busy} uploading={uploading} />
+    <AddPhotosButton inputId={fileId} label={copy.addPhotos} disabled={full || uploading || busy} uploading={uploading} progress={progress} />
   );
 
   if (!group) {
@@ -864,11 +897,13 @@ function AddPhotosButton({
   label,
   disabled,
   uploading,
+  progress,
 }: {
   inputId: string;
   label: string;
   disabled: boolean;
   uploading: boolean;
+  progress?: number | null;
 }) {
   return (
     <label
@@ -881,7 +916,13 @@ function AddPhotosButton({
       }
     >
       <Plus className="size-4" aria-hidden />
-      {uploading ? "…" : label}
+      {uploading ? (
+        <span className="tabular-nums" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress ?? 0} aria-label={label}>
+          {progress != null ? `${progress}%` : "…"}
+        </span>
+      ) : (
+        label
+      )}
     </label>
   );
 }

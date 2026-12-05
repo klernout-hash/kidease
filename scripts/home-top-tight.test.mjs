@@ -27,7 +27,7 @@ test("Find my match and Continue share one bubble under the search bar", () => {
 test("phones and tablets do not draw the headline, but it stays in the page", () => {
   const css = src("src/styles.css");
   const start = css.indexOf("/* Home top, tight like Airbnb");
-  const block = css.slice(start, css.indexOf("/* Home rows: one sizing rule", start));
+  const block = css.slice(start, css.indexOf("/* Draft D applies", start));
   assert.match(block, /@media \(max-width: 899px\) \{\s*\[data-ke="home-discovery-surface"\] \.ke-desk-title,\s*\[data-ke="home-discovery-surface"\] \.ke-desk-eyebrow \{[^}]*clip-path: inset\(50%\);/);
   assert.doesNotMatch(block, /display: none[^}]*\}\s*$/);
   assert.doesNotMatch(block, /\.ke-desk-title[^{]*\{[^}]*display: none/);

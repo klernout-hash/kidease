@@ -11,7 +11,13 @@ import {
   type PhotoCheckOutcome,
 } from "@/lib/ai/photo-check";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { applyManagedListingPhotos, managedListingPhotos, MAX_LISTING_PHOTOS, splitPhotoList } from "@/lib/listing-photo";
+import {
+  applyManagedListingPhotos,
+  managedListingPhotos,
+  MAX_INLINE_LISTING_PHOTOS,
+  MAX_LISTING_PHOTOS,
+  splitPhotoList,
+} from "@/lib/listing-photo";
 import { assertCentreCanMutateListing } from "@/lib/server/centre-access";
 import { getSql } from "@/lib/db";
 import { requireAdmin } from "@/lib/server/roles";
@@ -150,7 +156,16 @@ export const resolveHeldPhoto = createServerFn({ method: "POST" })
     `;
     const photos = current[0]?.photos ?? "";
     if (managedListingPhotos(photos).length >= MAX_LISTING_PHOTOS) return { ok: false as const, error: "full" };
-    const next = applyManagedListingPhotos(photos, [...managedListingPhotos(photos), row.preview]);
+    // Approved now, so it may become public: store it like any new photo. Without
+    // storage it stays inside the listing, while that still has room.
+    const { putCentrePhoto } = await import("@/lib/server/listing-photo-store");
+    const stored = await putCentrePhoto(row.daycare_id, row.preview);
+    const added = stored.ok ? stored.src : row.preview;
+    const kept = managedListingPhotos(photos);
+    if (!stored.ok && kept.filter((p) => p.startsWith("data:")).length >= MAX_INLINE_LISTING_PHOTOS) {
+      return { ok: false as const, error: "full" };
+    }
+    const next = applyManagedListingPhotos(photos, [...kept, added]);
     await sql`update daycares set photos = ${next} where id = ${row.daycare_id}`;
     await sql`update photo_checks set status = 'cleared' where id = ${row.id}`;
     return { ok: true as const, action: "allow" as const };

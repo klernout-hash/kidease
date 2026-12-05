@@ -1,6 +1,7 @@
 /**
- * First-party PostHog reverse proxy for Vite preview / Nitro when the
- * Vercel `/ingest` rewrite is not in front of the request.
+ * First-party PostHog reverse proxy for production (Vercel), Vite preview and
+ * Nitro. Do not add a vercel.json `/ingest` rewrite: it would run before this
+ * middleware and forward the visitor's session cookies to PostHog.
  */
 import { isPosthogProxyPath } from "../../src/lib/posthog-proxy";
 import { proxyPosthogRequest } from "../../src/lib/server/posthog-proxy";

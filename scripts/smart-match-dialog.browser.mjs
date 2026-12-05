@@ -94,10 +94,15 @@ try {
     await page.mouse.click(2, 2);
     await closedAndRestored(page, trigger);
     console.log(JSON.stringify({ width, homeDialogChecks: "passed" }));
-    // The same entry is nested inside the phone/desktop navigation drawer.
-    // Phone navigation uses /menu, so open the desktop drawer before resizing.
-    if (width < 1024) await page.setViewportSize({ width: 1280, height: 900 });
-    await page.locator('button[aria-controls="ke-nav-drawer"]:visible').click();
+    // Smart Match is in the marketing drawer below the desktop account-pill breakpoint.
+    await page.setViewportSize({ width: 1023, height: 900 });
+    await page.goto(new URL("/about?look=clean", base).href, { waitUntil: "domcontentloaded" });
+    const drawerButton = page.locator('header [aria-controls="ke-nav-drawer"]:visible');
+    await drawerButton.waitFor();
+    await page.waitForFunction((element) => Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.onClick === "function"
+    ), await drawerButton.elementHandle());
+    await drawerButton.click();
     const drawer = page.locator("#ke-nav-drawer");
     await drawer.waitFor();
     if (width < 1024) await page.setViewportSize({ width, height: 900 });

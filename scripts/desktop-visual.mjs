@@ -333,6 +333,7 @@ export async function captureDesktopShots(browser, base, outDir) {
         const status = await openRoute(page, base, route.path);
         if (status >= 500) notes.push(`${route.name} ${size.width} status ${status}`);
         else {
+          await page.locator('header [data-menu="account-pill"]:visible').waitFor({ timeout: 25000 });
           if (DYNAMIC_ROUTES.has(route.name)) {
             const rects = await dynamicMaskRects(page);
             writeFileSync(`${file}.masks.json`, JSON.stringify(rects));

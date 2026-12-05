@@ -30,6 +30,7 @@ export const SITEMAP_STATIC_PATHS = [
   "/terms",
   "/login",
   "/about",
+  "/badges",
   "/donate",
   "/verify",
   "/daycare-requirements",

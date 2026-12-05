@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { HEALTH_BANNER_HIDDEN_COOKIE, parseBannerHiddenDay } from "@/lib/second-factor-policy";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { LOADER_SETTLE_MS, withTimeout } from "@/lib/timeout";
+import { PROVIDER_FIRST_PAINT_MS, withTimeout } from "@/lib/timeout";
 
 function settled<T>(result: PromiseSettledResult<T>): T | null {
   return result.status === "fulfilled" ? result.value : null;
@@ -27,7 +27,7 @@ export const getProviderFirstPaint = createServerFn({ method: "GET" })
         import("@/lib/server/lead-requests"),
         import("@/lib/server/second-factor"),
       ]);
-    const timed = <T,>(work: Promise<T>, label: string) => withTimeout(work, LOADER_SETTLE_MS, `provider-first-paint-${label}`);
+    const timed = <T,>(work: Promise<T>, label: string) => withTimeout(work, PROVIDER_FIRST_PAINT_MS, `provider-first-paint-${label}`);
     const [desk, requests, tours, pipeline, leads, emailCode] = await Promise.allSettled([
       timed(getProvider(), "desk"),
       timed(listDaycareIncoming(), "requests"),
