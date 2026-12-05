@@ -354,6 +354,17 @@ export function listingActionModeForChrome(
   return listingActionMode({ role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest", ownsListing });
 }
 
+/**
+ * The short /c/ centre page (Dec 5 live smoke). Only parents and guests get "Request a
+ * tour" and "Join the waitlist" there. Daycares, admin, government and support never do,
+ * and nobody does while a role is still loading. Built on listingActionModeForChrome.
+ */
+export function showsCentrePageParentActions(chrome: { pending?: boolean; signedIn: boolean; role: ChromeRole }): boolean {
+  if (chrome.pending) return false;
+  if (chrome.signedIn && chrome.role !== "parent") return false;
+  return listingActionModeForChrome(chrome, false) === "parent";
+}
+
 /** Claim-review status ("Waiting", "Declined") is for the centre's owner and admin, never parents or guests. */
 export function showsListingClaimStatus(mode: ListingActionMode, ownsListing: boolean): boolean {
   return mode === "all" || (mode === "edit" && ownsListing);

@@ -236,7 +236,7 @@ test("parent unread badge follows the inbox view for the active desk", () => {
 
 test("shortlist chips wrap; phone desk nav is the hamburger, not a wrapping pill row", () => {
   const shortlist = src("src/components/parent-shortlist.tsx");
-  assert.match(shortlist, /ke-listings-narrow/);
+  assert.match(shortlist, /ke-saved-grid/);
   assert.match(shortlist, /min-w-0 max-w-full flex-wrap/);
   const shell = src("src/components/desk-shell.tsx");
   assert.doesNotMatch(shell, /data-ke="desk-tab-nav"/);

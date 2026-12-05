@@ -98,7 +98,7 @@ export function ParentShortlist({
         ? "Enregistré sur cet appareil. Reconnectez-vous pour actualiser."
         : "Saved on this device. Connect again to refresh.";
     return (
-      <div className="mt-6 w-full">
+      <div className="mx-auto mt-6 w-full max-w-[1120px]">
         <h2 className="font-display text-2xl" data-tour="parent-saved">{t("saved")}</h2>
         <ul className="mt-4 w-full space-y-2">
           {offline.map((row) => (
@@ -118,7 +118,7 @@ export function ParentShortlist({
 
   if (!items.length) {
     return (
-      <div className="mt-6 w-full">
+      <div className="mx-auto mt-6 w-full max-w-[1120px]">
         <h2 className="font-display text-2xl" data-tour="parent-saved">{t("saved")}</h2>
         <div className="mt-4 w-full">
           <EmptyState title={t("noSaved")} body={t(leadKey)} action={t("emptyFindCare")} actionTo="/search" extra={<FirstRunExample id="parent-saved" />} />
@@ -129,7 +129,7 @@ export function ParentShortlist({
   }
 
   return (
-    <div className="ke-saved-root mt-6 space-y-6" data-ke="saved-root">
+    <div className="ke-saved-root mt-6" data-ke="saved-root">
       <div data-ke="saved-head">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl" data-tour="parent-saved">{t("saved")}</h2>
@@ -217,7 +217,7 @@ export function ParentShortlist({
           )}
         </div>
       ) : (
-      <div className="ke-listings ke-listings-narrow">
+      <div className="ke-saved-grid" data-ke="saved-grid">
         {visible.map((item) => {
           const on = picked.includes(item.id);
           const atCap = !on && picked.length >= compareMax;
