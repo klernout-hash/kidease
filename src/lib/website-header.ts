@@ -100,6 +100,10 @@ export type AccountMenuMarker =
   | "legal"
   | "delete-account"
   | "profile-card"
+  | "hours-spots"
+  | "badges"
+  | "inspection-sync"
+  | "subsidy"
   | "sep";
 
 /** One column block of the laptop menu panel (Kyle approved, 5 Dec 2026). */
@@ -109,8 +113,11 @@ export type AccountMenuGroupId =
   | "your-family"
   | "settings"
   | "help"
-  | "legal";
-export type AccountMenuCard = "sign-in" | "profile" | "claim";
+  | "legal"
+  | "your-centre"
+  | "compliance"
+  | "account";
+export type AccountMenuCard = "sign-in" | "profile" | "claim" | "see-as-parent";
 export type AccountMenuPanel = {
   /** Columns the groups flow into on a laptop: a visitor's short list needs two. */
   columns: 2 | 3;
@@ -155,6 +162,17 @@ export function accountMenuPanel(account: WebsiteHeaderAccount): AccountMenuPane
         ],
         footer: ["sign-out", "delete-account"],
       };
+    case "daycare":
+      return {
+        columns: 3,
+        cards: ["profile", "see-as-parent"],
+        groups: [
+          { id: "your-centre", rows: ["hours-spots", "team", "licence-documents", "badges", "earnings"] },
+          { id: "compliance", rows: ["inspection-sync", "subsidy"] },
+          { id: "account", rows: ["account", "notifications", "language", "help", "legal"] },
+        ],
+        footer: ["sign-out", "delete-account"],
+      };
     default:
       return null;
   }
@@ -164,6 +182,7 @@ const CARD_MARKERS: Record<AccountMenuCard, readonly AccountMenuMarker[]> = {
   "sign-in": ["sign-in", "create-account"],
   profile: ["profile"],
   claim: ["claim"],
+  "see-as-parent": ["see-as-parent"],
 };
 
 /**
@@ -179,7 +198,7 @@ export function accountMenuPlan(account: WebsiteHeaderAccount): readonly Account
     case "parent":
       return [];
     case "daycare":
-      return ["team", "licence-documents", "earnings", "sep", "see-as-parent", "account", "sep", "help", "sign-out"];
+      return [];
     case "staff":
       return ["today", "room", "messages", "sep", "menu", "account", "sep", "help", "sign-out"];
     case "admin":

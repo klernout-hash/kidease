@@ -3817,6 +3817,7 @@ export const fr = {
     menuRequestsTours: "Demandes et visites",
     menuTakeTour: "Revoir la visite",
     menuPanelLanguage: "Langue",
+    menuGroupCompliance: "Conformité et financement",
     accountMenuClaim: "Réclamer votre garderie",
     accountMenuLabel: "Menu du compte",
     accountMenuLanguage: "Langue : {name}",

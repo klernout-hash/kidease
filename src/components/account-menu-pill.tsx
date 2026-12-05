@@ -185,12 +185,36 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
     settings: t("menuGroupSettings"),
     help: t("menuGroupHelp"),
     legal: t("menuGroupLegal"),
+    "your-centre": t("menuGroupCentre"),
+    compliance: t("menuGroupCompliance"),
+    account: t("menuGroupAccount"),
+  };
+  // A daycare row opens only when the account can open that desk page (same rule as the phone Menu).
+  const deskRow = (marker: AccountMenuMarker, label: string, ids: string[]): PanelRow | null => {
+    const icon = PANEL_ICONS[marker];
+    const item = ids.map((id) => deskEntries.find((entry) => entry.id === id)).find((entry) => entry?.href);
+    if (!icon || !item?.href) return null;
+    return { marker, icon, label, to: deskHrefForLocale(item.href, pathname), search: item.search };
   };
   const panelRow = (marker: AccountMenuMarker): PanelRow | null => {
     const icon = PANEL_ICONS[marker];
     if (!icon) return null;
     const base = { marker, icon };
     switch (marker) {
+      case "hours-spots":
+        return { ...base, label: t("menuHoursSpots"), to: desk, search: { desk: session?.hostListing === true ? "calendar" : "listings" } };
+      case "team":
+        return deskRow(marker, t("menuTeam"), ["employees", "screening"]);
+      case "licence-documents":
+        return deskRow(marker, t("menuLicenceDocs"), ["licence", "centre-documents"]);
+      case "badges":
+        return deskRow(marker, t("badgesNav"), ["top-rated"]);
+      case "inspection-sync":
+        return deskRow(marker, t("navInspectionSync"), ["inspection-sync"]);
+      case "subsidy":
+        return deskRow(marker, t("navProviderSubsidy"), ["subsidy"]);
+      case "earnings":
+        return deskEntries.some((entry) => entry.id === "money") ? { ...base, label: t("deskNavMoney"), to: menu, search: { screen: "earnings" } } : null;
       case "search":
         return { ...base, label: t("search"), to: localePath("/search", locale) };
       case "saved":
@@ -349,7 +373,14 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
                   name: headerUser?.displayName || headerUser?.primaryEmail || t("account"),
                   subtitle: t("menuViewProfile"),
                   to: accountTo,
+                  search: accountQuery,
                   avatar: avatar,
+                },
+                seeAsParent: {
+                  title: t("guestViewAsParent"),
+                  body: t("menuSeeAsParentBody"),
+                  href: localePath("/", locale),
+                  onSelect: () => startGuestViewCookie(),
                 },
                 claim: { title: t("profileClaimTitle"), body: t("profileClaimBody"), to: claim },
               }}
