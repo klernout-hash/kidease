@@ -292,10 +292,26 @@ export const acceptCoparentInvite = createServerFn({ method: "POST" })
       if (!decision.ok) fail(decision.error);
     }
     if (!link) fail("missing");
+    // The account's email or verification can change after the check above, so the
+    // statement that binds this login rechecks the token, expiry, and that this same
+    // user row has confirmed the invited mailbox.
     const saved = await sql<{ id: string }>`
       update coparent_links
       set member_user_id = ${context.userId}, status = 'active', accepted_at = now()
-      where id = ${link.id} and status = 'pending' and member_user_id is null
+      where id = ${link.id}
+        and invite_token = ${data.token}
+        and status = 'pending'
+        and member_user_id is null
+        and (expires_at is null or expires_at > now())
+        and (
+          nullif(btrim(coalesce(invite_email, '')), '') is null
+          or exists (
+            select 1 from "user" u
+            where u.id = ${context.userId}
+              and u."emailVerified" = true
+              and lower(btrim(u.email)) = lower(btrim(coparent_links.invite_email))
+          )
+        )
       returning id
     `;
     if (!saved[0]) fail("closed");
