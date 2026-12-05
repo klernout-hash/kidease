@@ -221,7 +221,7 @@
      floating bottom bar. These rules live in this layer so they win over the
      "every width" rules above. ke-website-nav:start */
   @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
       top: var(--ke-view-as-h, 0px) !important;
       bottom: auto !important;
       left: 50% !important;
@@ -234,10 +234,10 @@
       /* Just above the header (40) and under every sheet and dialog (50 and up). */
       z-index: 41 !important;
     }
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
       display: flex !important;
     }
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
+    html:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
       display: flex !important;
     }
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-frame"] {
@@ -250,13 +250,20 @@
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
       margin-bottom: 12px !important;
     }
-    /* A visitor who is not signed in gets Airbnb's header: the logo on the left, For
-       daycares, Sign in and the menu on the right, and no row of links (Kyle, 3 Dec 2026).
-       Signed-in accounts keep their links. The same wins while a text field has focus. */
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"][data-bar="guest"],
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"][data-bar="guest"].ke-app-only {
+    /* One header on every page for every account (Kyle, 4 Dec 2026): no tab links in the
+       header for a visitor, a parent, centre staff, admin or government; their links live in
+       the menu pill. A daycare keeps exactly four centred tabs: Today, Calendar, Listings and
+       Messages (data-header-tab, from websiteHeaderTabs). Its Menu tab is the pill. The same
+       wins while a text field has focus. */
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"]:not([data-website-tabs]),
+    html:not([data-runtime="ios"]):not([data-runtime="android"])[data-keyboard="open"] [data-ke="app-tab-bar"]:not([data-website-tabs]).ke-app-only,
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="app-tab"]:not([data-header-tab]) {
       display: none !important;
       pointer-events: none !important;
+    }
+    /* The daycare's unread messages count sits on its Messages tab on the website only. */
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] [data-ke="tab-web-badge"] {
+      display: inline-flex !important;
     }
     /* The website footer is back on the public pages (ke-website-bottom, further down).
        It sits in this layer so it wins over the rule that hides the footer in the app. */
@@ -276,7 +283,7 @@
   /* A narrow laptop window: the links sit beside the logo instead of the exact middle,
      so they can never run into the buttons on the right in any language. */
   @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
-    html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
+    html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] {
       left: 200px !important;
       transform: none !important;
     }
@@ -10229,6 +10236,405 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
 }
 /* ke-website-search:end */
 
+/*
+  Profile tab and daycare Menu (Kyle, 4 Dec 2026): white page, system font, #222 and
+  #6a6a6a text, cards with 24px corners, navy #1a3790. Light theme sets the page tokens so
+  the tab bar matches; dark theme keeps its own tokens.
+*/
+html:not([data-resolved-theme="dark"]):has(.ke-profile) {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-fg: #222222;
+  --color-muted: #6a6a6a;
+  --color-border: #ebebeb;
+}
+html main.ke-profile {
+  --kp-navy: #1a3790;
+  --kp-line: var(--color-border);
+  --kp-card-line: #eeeeee;
+  --kp-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-resolved-theme="dark"] .ke-profile {
+  --kp-card-line: var(--color-border);
+  --kp-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+/* (html main.ke-profile beats the desk-kit menu-content p and h2 sizes.)
+   A short Profile still reaches the tab bar: the column grows and its last item sits at the bottom. */
+[data-ke="menu-content"]:has(> main.ke-profile) {
+  flex-grow: 1;
+}
+main.ke-profile {
+  flex-grow: 1;
+}
+html main.ke-profile .ke-profile-col {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+html main.ke-profile .ke-profile-col > :last-child {
+  margin-top: auto;
+}
+html main.ke-profile .ke-profile-title {
+  margin: 0;
+  padding-top: 28px;
+  font-family: inherit;
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+html main.ke-profile .ke-profile-lead {
+  margin: 22px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html main.ke-profile .ke-profile-sub {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+}
+html main.ke-profile .ke-profile-btn {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 700;
+  touch-action: manipulation;
+  text-decoration: none;
+}
+html main.ke-profile .ke-profile-btn-navy {
+  margin-top: 22px;
+  background: var(--kp-navy);
+  color: #ffffff;
+}
+html main.ke-profile .ke-profile-btn-soft {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-fg);
+}
+html main.ke-profile .ke-profile-btn:focus-visible,
+html main.ke-profile .ke-profile-row:focus-visible,
+html main.ke-profile .ke-profile-card:focus-visible,
+html main.ke-profile .ke-profile-switch:focus-visible,
+html main.ke-profile .ke-profile-subrow:focus-visible,
+html main.ke-profile a:focus-visible {
+  outline: 2px solid var(--kp-navy);
+  outline-offset: 2px;
+}
+html main.ke-profile .ke-profile-fine {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-muted);
+}
+html main.ke-profile .ke-profile-fine a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html main.ke-profile .ke-profile-rows {
+  display: flex;
+  flex-direction: column;
+}
+html main.ke-profile .ke-profile-rows-top {
+  margin-top: 12px;
+  border-top: 1px solid var(--kp-line);
+}
+html main.ke-profile .ke-profile-row {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--kp-line);
+  color: var(--color-fg);
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+html main.ke-profile summary.ke-profile-row::-webkit-details-marker {
+  display: none;
+}
+html main.ke-profile .ke-profile-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--color-fg);
+}
+html main.ke-profile .ke-profile-label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+html main.ke-profile .ke-profile-value {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+html main.ke-profile .ke-profile-chevron {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  transition: transform 150ms ease-out;
+}
+html main.ke-profile .ke-profile-select select {
+  border: 0;
+  background-color: transparent;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+html main.ke-profile .ke-profile-hub[open] > summary .ke-profile-chevron {
+  transform: rotate(90deg);
+}
+html main.ke-profile .ke-profile-hub-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 16px 40px;
+  border-bottom: 1px solid var(--kp-line);
+}
+html main.ke-profile .ke-profile-subrow {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-fg);
+  font-size: 15.5px;
+  text-decoration: none;
+}
+html main.ke-profile .ke-profile-group {
+  margin-top: 34px;
+}
+html main.ke-profile .ke-profile-group h2 {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html main.ke-profile .ke-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--kp-card-line);
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: var(--kp-shadow);
+  color: var(--color-fg);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+html main.ke-profile .ke-profile-me {
+  margin-top: 22px;
+}
+html main.ke-profile .ke-profile-promo {
+  margin-top: 16px;
+}
+html main.ke-profile .ke-profile-avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #222222;
+  color: #ffffff;
+}
+html main.ke-profile .ke-profile-avatar span {
+  font-size: 26px;
+  font-weight: 700;
+}
+html main.ke-profile .ke-profile-avatar-navy {
+  background: var(--kp-navy);
+}
+html main.ke-profile .ke-profile-me-text {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+html main.ke-profile .ke-profile-me-text strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+html main.ke-profile .ke-profile-me-text > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+html main.ke-profile .ke-profile-promo .ke-profile-me-text strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+html main.ke-profile .ke-profile-promo .ke-profile-me-text > span {
+  margin-top: 3px;
+  font-size: 14.5px;
+}
+html main.ke-profile .ke-profile-art {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 18px;
+  background: #ebf0ff;
+  color: var(--kp-navy);
+}
+html main.ke-profile .ke-profile-switch {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--kp-navy);
+  color: #ffffff;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+html main.ke-profile .ke-profile-switch .ke-profile-me-text strong {
+  font-size: 17px;
+  color: #ffffff;
+}
+html main.ke-profile .ke-profile-switch .ke-profile-me-text > span {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+}
+html main.ke-profile .ke-profile-switch-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+}
+html main.ke-profile [data-ke="menu-summary"] {
+  gap: 12px;
+  margin-top: 16px;
+}
+html main.ke-profile [data-ke="menu-summary"] > a {
+  border-radius: 24px;
+  border: 1px solid var(--kp-card-line);
+  background: var(--color-surface);
+  box-shadow: var(--kp-shadow);
+}
+html main.ke-profile .ke-profile-out {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 28px;
+}
+html main.ke-profile .ke-profile-delete {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  align-self: flex-start;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html main.ke-profile .ke-profile-link {
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: 44px;
+  align-items: center;
+  padding-top: 10px;
+  color: var(--color-fg);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html main.ke-profile [data-ke="first-run-menu"] {
+  margin-top: 12px;
+}
+/* Laptop account button (4 Dec 2026): menu lines and photo side by side, also when the
+   work desk header lays the account controls over its right end. */
+html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][data-menu="account-pill"][href][aria-label] {
+  display: flex !important;
+  pointer-events: auto !important;
+}
+/* ke-one-header:start
+   One header on every page of the website (a laptop or desktop with a mouse, 1024px and
+   wider), for every account (Kyle, 4 Dec 2026): the logo on the left, a daycare's four tabs
+   in the middle, then For daycares (visitors), the bell (signed in) and the menu pill on the
+   right. Work desks (daycare, staff, admin, government) used to lay the logo row over the
+   end of their switcher row; on the website the logo row is the header's top line and the
+   daycare switcher and desk search sit under it, without a second bell. Other work desks
+   place their tools below the header. Public pages that are
+   not desks draw the same row instead of their own. Phones and tablets are unchanged. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="website-header-row"] {
+    display: block !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="site-header-row"] {
+    display: none !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    width: auto !important;
+    height: auto !important;
+    pointer-events: auto !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > :is([data-ke="desk-guest-header"], [data-ke="website-header-row"]) > div {
+    min-height: 72px !important;
+    gap: 0.5rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] a[data-ke="header-logo"] {
+    display: inline-flex !important;
+    pointer-events: auto !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-guest-header"] a[data-ke="notification-bell"] {
+    display: grid !important;
+    pointer-events: auto !important;
+  }
+  /* The switcher and desk search stay reachable under the header line; the bell is above. */
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="shell-frame"] [data-ke="desk-work-header"] {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0.5rem !important;
+    padding-left: max(48px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(48px, env(safe-area-inset-right, 0px)) !important;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) header.ke-site-header > [data-ke="desk-work-header"] [data-ke="notification-bell"] {
+    display: none !important;
+  }
+}
+/* ke-one-header:end */
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar
@@ -10236,7 +10642,7 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
    Kyle approved, 3 Dec 2026: the four links in the middle of the top header, logo 36px
    with a 22px name, header 72px, search bar 850 x 66, side margins 48px. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
     width: auto;
     height: auto;
     min-height: 0;
@@ -10248,7 +10654,7 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
     flex: 0 0 auto;
     width: auto;
     flex-direction: row;
@@ -10259,24 +10665,24 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
     overflow: visible;
     color: var(--color-muted);
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
     height: auto;
     min-width: 0;
     padding: 0;
     background: transparent;
   }
   /* !important on the sizes: an older desk rule pins small text to the caption size. */
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
     width: auto;
     font-size: 15px !important;
     font-weight: 600;
     white-space: nowrap;
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
     background: var(--color-soft);
     color: var(--color-fg);
   }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
     font-weight: 800;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header .ke-gutter {
@@ -10334,6 +10740,7 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
     padding: 0 10px;
   }
 }
+
 
 /*
   Clean look. Every rule below matches only when public/look-boot.js sets
@@ -10798,3 +11205,4 @@ html[data-look="clean"] [data-ke="msv2-back"] {
 html[data-look="clean"] [data-ke="msv2-summary"] {
   min-height: 44px;
 }
+
