@@ -215,6 +215,8 @@
   "locationConsentBody": "KidEase 仅在您搜索时使用精确位置。我们从不请求后台定位。",
   "locationConsentAllow": "使用精确位置",
   "locationConsentLater": "暂不",
+  "searchHideMap": "隐藏地图",
+  "searchShowMap": "显示地图",
   "map": "地图",
   "mapLoading": "正在加载地图…",
   "mapRoad": "地图",

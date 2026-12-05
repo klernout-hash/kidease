@@ -17,7 +17,17 @@ const categories = [
   ["before_after", "catBeforeAfter"],
 ] as const;
 
-export function HomeLaptopCategories({ city }: { city?: string | null }) {
+type Category = (typeof categories)[number][0];
+
+export function HomeLaptopCategories({
+  city,
+  selected = ["all"],
+  searchFor,
+}: {
+  city?: string | null;
+  selected?: readonly Category[];
+  searchFor?: (id: Category) => Record<string, unknown>;
+}) {
   const { t, locale } = useCopy();
   const port = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -51,9 +61,9 @@ export function HomeLaptopCategories({ city }: { city?: string | null }) {
           {categories.map(([id, label], index) => (
             <Link
               key={id}
-              to={localePath(id === "all" ? "/" : "/search", locale)}
-              search={id === "all" ? undefined : id === "open" ? { openings: "1", q: city || undefined } : browseTypeSearch(id, city ?? undefined)}
-              aria-current={id === "all" ? "page" : undefined}
+              to={localePath(id === "all" && !searchFor ? "/" : "/search", locale)}
+              search={searchFor ? searchFor(id) : id === "all" ? undefined : id === "open" ? { openings: "1", q: city || undefined } : browseTypeSearch(id, city ?? undefined)}
+              aria-current={selected.includes(id) ? "page" : undefined}
               className="flex min-h-[44px] w-[calc(var(--ke-home-laptop-max)/8)] shrink-0 touch-manipulation flex-col items-center justify-center gap-1 px-2 py-2 text-center text-sm font-semibold text-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
             >
               <CareCategoryIcon id={id} index={index} />

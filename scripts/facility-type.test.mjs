@@ -97,7 +97,7 @@ test("Explore facility chips persist desk types and hide empty US aliases", () =
 
 test("Explore wires facility-type categories and listing copy", () => {
   const search = src("src/routes/search.tsx");
-  assert.match(search, /ExploreCategoryChips/);
+  assert.match(search, /<HomeLaptopCategories/);
   assert.match(search, /noFacilityTypeResults/);
   assert.doesNotMatch(search, /showCentres/);
   assert.match(src("src/components/listing-badges.tsx"), /data-facility-type/);

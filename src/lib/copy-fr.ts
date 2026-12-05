@@ -324,6 +324,8 @@ export const fr = {
       "KidEase utilise votre position précise seulement pendant la recherche. Nous ne demandons jamais la position en arrière-plan.",
     locationConsentAllow: "Utiliser la position précise",
     locationConsentLater: "Pas maintenant",
+    searchHideMap: "Masquer la carte",
+    searchShowMap: "Afficher la carte",
     map: "Carte",
     mapLoading: "Chargement de la carte…",
     mapRoad: "Carte",

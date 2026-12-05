@@ -215,6 +215,8 @@
   "locationConsentBody": "KidEase usa tu ubicación precisa solo mientras buscas. Nunca pedimos la ubicación en segundo plano.",
   "locationConsentAllow": "Usar ubicación precisa",
   "locationConsentLater": "Ahora no",
+  "searchHideMap": "Ocultar el mapa",
+  "searchShowMap": "Mostrar el mapa",
   "map": "Mapa",
   "mapLoading": "Cargando el mapa…",
   "mapRoad": "Mapa",

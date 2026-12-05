@@ -17,11 +17,11 @@ test("the old segmented search component and its hooks stay out of src", () => {
   }
 });
 
-for (const [route, component] of [["index", "MobileSearchHome"], ["search", "MobileSearchResults"]]) {
-  test(`${route} renders one single search entry unconditionally`, () => {
+for (const [route, component] of [["index", "MobileSearchHome"], ["search", "MobileSearchResults"], ["search", "MobileSearchHome"]]) {
+  test(`${route} renders one ${component} entry for its layout`, () => {
     const path = `routes/${route}.tsx`;
     const source = readFileSync(new URL(path, src), "utf8");
-    assert.match(source, new RegExp(`import \\{ ${component}[^}]*\\} from "@/components/mobile-search-sheet"`));
+    assert.match(source, new RegExp(`import \\{[^}]*\\b${component}\\b[^}]*\\} from "@/components/mobile-search-sheet"`));
     const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     let count = 0;
     function visit(node) {

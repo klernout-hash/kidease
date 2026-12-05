@@ -14,7 +14,7 @@ import { listedDaycareTypeFromSearch } from "@/lib/care-type";
 import { DaycareTypeRails } from "@/components/facility-type-rail-list";
 import { BROWSE_RAIL_COPY, HomeCareTypeRow, type BrowseDaycareType } from "@/components/facility-type-rails";
 import { CareCategoryIcon } from "@/components/care-category-icon";
-import { ExploreCategoryChips } from "@/components/explore-category-chips";
+import { HomeLaptopCategories } from "@/components/home-laptop-categories";
 import { ExploreFilterBar } from "@/components/explore-filter-bar";
 import { ExploreFilterChips } from "@/components/explore-filter-chips";
 import { PioneerFilterRail } from "@/components/pioneer-filter-rail";
@@ -83,8 +83,8 @@ import { ChipButton } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
 import { LocationConsentCard } from "@/components/location-consent";
 import { DualAnchorBar } from "@/components/dual-anchor-bar";
-import { MobileSearchResults, type SearchSheetPlace } from "@/components/mobile-search-sheet";
-import { LocationPrompt } from "@/components/location-prompt";
+import { MobileSearchHome, MobileSearchResults, type SearchSheetPlace } from "@/components/mobile-search-sheet";
+import { ChangePlaceLink, LocationPrompt } from "@/components/location-prompt";
 import { autoPlaceSource, clearAutoPlace, noteAutoPlace } from "@/lib/location-prompt";
 import { useRoleChrome } from "@/components/role-chrome";
 import { draftFromParams, mergeMobileSearchParams, type MobileSearchParams } from "@/lib/mobile-search-v2";
@@ -133,6 +133,7 @@ import {
   isCareType,
   isRailAge,
   matchesRailAge,
+  RAIL_AGES,
   type CareType,
   type RailAge,
 } from "@/lib/care-type";
@@ -405,8 +406,6 @@ export function searchPageHead(
 }
 
 
-/** How the website shows the map beside search results. See websiteMapOpen. */
-const WEBSITE_SEARCH_MAP: "pill" | "split" = "pill";
 export const Route = createFileRoute("/search")({
   loader: searchLoader,
   staleTime: 60_000,
@@ -615,11 +614,10 @@ export function SearchScreen({
   const mapAbort = useRef<AbortController | null>(null);
   useLivePresence(locationConsent === "granted", locationPermissionRevision);
 
-  const splitMap = useSplitMap() && storeChannel !== "huawei";
-  // The website map (3 Dec 2026, Explore look). "pill": the results use the whole width
-  // at the home rows' card size and the floating Map pill opens the split view (list left,
-  // map right). "split": the split view from the draft is always open. Kyle is choosing.
-  const [websiteMapOpen, setWebsiteMapOpen] = useState(WEBSITE_SEARCH_MAP === "split");
+  const mapLayout = useSplitMap();
+  const splitMap = mapLayout !== "list" && storeChannel !== "huawei";
+  const [mapOpenChoice, setMapOpenChoice] = useState<boolean>();
+  const websiteMapOpen = mapOpenChoice ?? (mapLayout === "laptop");
   const showSplitMap = splitMap && view !== "map" && websiteMapOpen;
   // Any map on screen: the phone/tablet map view, or the laptop split map beside the list.
   // Both draw the same scoped search pins, so both must fetch them.
@@ -1435,29 +1433,31 @@ export function SearchScreen({
     void navigate({ search: exploreSearchPatch(next) });
   }
 
-  function writeBrowseType(type?: BrowseDaycareType) {
+  function browseSearchPatch(type?: BrowseDaycareType) {
     const keepAge = incoming.cat && !isFacilityExploreCategory(incoming.cat) ? incoming.cat : undefined;
     const cat = type === "before_after" ? ("before-after" as const) : keepAge;
     const fac = type && type !== "before_after" ? type : undefined;
-    void navigate({
-      search: {
-        ...withParentSearch({
-          q: incoming.q ?? query,
-          name: incoming.name,
-          from: incoming.from,
-          to: incoming.to,
-          sort: incoming.sort,
-          age: incoming.age,
-          start: incoming.start,
-          cat,
-          care: incoming.care,
-          favorites: incoming.favorites,
-          openings: incoming.openings,
-          live: liveSearchParam(liveOn),
-        }),
-        fac,
-      },
-    });
+    return {
+      ...withParentSearch({
+        q: incoming.q ?? query,
+        name: incoming.name,
+        from: incoming.from,
+        to: incoming.to,
+        sort: incoming.sort,
+        age: incoming.age,
+        start: incoming.start,
+        cat,
+        care: incoming.care,
+        favorites: incoming.favorites,
+        openings: incoming.openings,
+        live: liveSearchParam(liveOn),
+      }),
+      fac,
+    };
+  }
+
+  function writeBrowseType(type?: BrowseDaycareType) {
+    void navigate({ search: browseSearchPatch(type) });
   }
 
   /** Age chips 1–4 write `?age=`. All / facility chips clear the age band. */
@@ -2280,20 +2280,12 @@ export function SearchScreen({
                 </ChipButton>
               </>
             ) : null}
-            <ExploreCategoryChips
-              selected={selectedAges}
-              counts={exploreCatCounts}
-              searchFor={(cat) =>
-                cat
-                  ? exploreSearchPatch({ ages: toggleExploreRailAge(selectedAges, cat) })
-                  : exploreSearchPatch({
-                      ages: [],
-                      openings: false,
-                      cat: isFacilityExploreCategory(incoming.cat) ? incoming.cat : undefined,
-                    })
-              }
-              onSelect={(cat) => writeAgeSearch(cat && isRailAge(cat) ? cat : undefined)}
-            />
+            {selectedAges.length ? chip(false, t("catAll"), () => writeAgeSearch()) : null}
+            {RAIL_AGES.map((age) => (
+              <ChipButton key={age} on={selectedAges.includes(age)} aria-pressed={selectedAges.includes(age)} onClick={() => writeAgeSearch(age)}>
+                {standardAgeLabel(age, locale)}
+              </ChipButton>
+            ))}
             </>
           }
           nearMeOn={originSource === "gps" && anchorMode === "home"}
@@ -2319,11 +2311,13 @@ export function SearchScreen({
   const toggleMap = () => {
     dismissPopovers();
     if (splitMap && view !== "map") {
-      setWebsiteMapOpen((open) => !open);
+      setMapOpenChoice(!websiteMapOpen);
       return;
     }
     setView(view === "map" ? "list" : "map");
   };
+
+  const canToggleMap = !((storeChannel === "huawei" && !splitMap) || (!mapShown && items !== null && resultCount === 0));
 
   return (
     <SearchCardOriginProvider value={cardOrigin}>
@@ -2331,6 +2325,43 @@ export function SearchScreen({
     <SearchCardWorkProvider value={commuteAnchorOn ? workForSearch : null}>
     <Shell>
       <div className="ke-dense ke-gutter mx-auto max-w-7xl pb-6 pt-2" data-ke="search-page">
+        <section data-ke="home-search-hero" className="ke-home-laptop-only">
+          <div className="ke-gutter mx-auto w-full">
+            <MobileSearchHome
+              initialDraft={mobileDraft}
+              origin={origin}
+              radiusKm={radiusKm}
+              onCommit={({ km, ...params }, place) => {
+                if (place) {
+                  setAnchorMode("home");
+                  setOrigin({ ...place, explicit: true }, place.source);
+                  setQuery(place.label);
+                }
+                if (params.q) noteSearch(params.q);
+                void navigate({ to: localePath("/search", locale), search: { ...params, ...compactSearchRadius({ km }) }, replace: true });
+              }}
+            />
+            <div data-ke="home-laptop-location" className="ke-home-laptop-only flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+              <span>{t("homeLaptopShowing").replace("{city}", locationKnown ? city : t("nearMe"))}</span>
+              <span aria-hidden="true">·</span>
+              <LocationPrompt
+                inline
+                bootSource={typedPlace ? "manual" : boot.origin.source}
+                bootLabel={boot.origin.label}
+                role={roleChrome.pending ? "other" : roleChrome.role === "guest" ? "guest" : roleChrome.role === "parent" ? "parent" : "other"}
+                accountPending={userPending || (Boolean(user?.id) && !placeMemoryChecked)}
+                locate={(fix) => {
+                  refreshLocationPermission((revision) => revision + 1);
+                  followDevice(fix);
+                }}
+              />
+              <span aria-hidden="true">·</span>
+              <ChangePlaceLink inline />
+              <span aria-hidden="true">·</span>
+              <SmartMatchEntry homeLink />
+            </div>
+          </div>
+        </section>
         <MobileSearchResults
           draft={mobileDraft}
           origin={origin}
@@ -2418,8 +2449,15 @@ export function SearchScreen({
           ]}
         />
         <div className="ke-search-chip-row" data-ke="search-chip-row">
-          {/* The Explore look (3 Dec 2026): the home page's category chips with their
-              pictures; the quick filters live inside Filters; Map is the floating pill. */}
+          <HomeLaptopCategories
+            selected={[
+              ...(browseSelected ? [browseSelected] : openingsOn || parentFilters.fac.length ? [] : ["all" as const]),
+              ...(openingsOn ? ["open" as const] : []),
+            ]}
+            searchFor={(id) => id === "open"
+              ? exploreSearchPatch({ openings: !openingsOn })
+              : browseSearchPatch(id === "all" ? undefined : id)}
+          />
           <div data-ke="search-chips" className="ke-home-chips ke-search-chips" role="group" aria-label={t("railByCare")}>
             <button
               type="button"
@@ -2467,19 +2505,20 @@ export function SearchScreen({
             </div>
           </details>
         ) : null}
-        <SmartMatchEntry inline quiet />
+        <div className="ke-search-mobile-match"><SmartMatchEntry inline quiet /></div>
         </div>
-        <div className={cn("mt-2 flex items-end justify-between gap-3 max-md:flex-wrap max-md:gap-y-1", boot.mobileSearchV2 && "max-md:hidden")}>
+        <div data-ke="search-count-row" data-split={showSplitMap && mapEnabled || undefined} className={cn("mt-2 flex items-end justify-between gap-3 max-md:flex-wrap max-md:gap-y-1", boot.mobileSearchV2 && "max-md:hidden")}>
           <div className="min-w-0 max-md:max-w-full max-md:flex-1 max-md:basis-[min(100%,12rem)]">
             <h1
               className="font-display text-[1.35rem] leading-tight tracking-[-0.03em] text-balance max-md:break-words"
               data-search-h1=""
             >
-              {parentFilters.fac.length === 1
+              <span className="ke-search-mobile-title">{parentFilters.fac.length === 1
                 ? t(BROWSE_RAIL_COPY[parentFilters.fac[0]])
                 : incoming.cat === "before-after"
                   ? t(BROWSE_RAIL_COPY.before_after)
-                  : headingCity}
+                  : headingCity}</span>
+              <span className="ke-home-laptop-only">{headingCity}</span>
             </h1>
             <p className="mt-0.5 min-h-5 text-sm text-muted text-balance" aria-live="polite" data-ke="search-count">
               {items === null || refreshing ? (
@@ -2490,7 +2529,7 @@ export function SearchScreen({
               ) : (
                 <>
                   {(parentFilters.fac.length === 1 || incoming.cat === "before-after") && locationKnown
-                    ? `${city} · `
+                    ? <span className="ke-search-mobile-title">{city} · </span>
                     : ""}
                   {searchCountLine}
                   {showBrowseLink && browseHub ? (
@@ -2509,6 +2548,20 @@ export function SearchScreen({
               )}
             </p>
           </div>
+          {canToggleMap ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ke-home-laptop-only ke-search-map-inline min-h-11 shrink-0 touch-manipulation rounded-full"
+              data-ke="search-map-visibility"
+              aria-pressed={mapShown}
+              onClick={toggleMap}
+            >
+              <MapIcon className="size-4" aria-hidden="true" />
+              {mapShown ? t("searchHideMap") : t("searchShowMap")}
+            </Button>
+          ) : null}
         </div>
         {saveOpen ? (
           <div className="mt-3 rounded-xl bg-surface p-4 ring-1 ring-border">
@@ -2593,18 +2646,20 @@ export function SearchScreen({
           </div>
         ) : null}
 
-        {/* The place may be only the network's guess: offer the device's location or a city. */}
+        {/* Phones and tablets keep the floating location card, as on home. Laptops use the inline line in the hero. */}
         {askLocation ? null : (
-          <LocationPrompt
-            bootSource={typedPlace ? "manual" : boot.origin.source}
-            bootLabel={boot.origin.label}
-            role={roleChrome.pending ? "other" : roleChrome.role === "guest" ? "guest" : roleChrome.role === "parent" ? "parent" : "other"}
-            accountPending={userPending || (Boolean(user?.id) && !placeMemoryChecked)}
-            locate={(fix) => {
-              refreshLocationPermission((revision) => revision + 1);
-              followDevice(fix);
-            }}
-          />
+          <div className="ke-search-mobile-location" data-ke="search-mobile-location">
+            <LocationPrompt
+              bootSource={typedPlace ? "manual" : boot.origin.source}
+              bootLabel={boot.origin.label}
+              role={roleChrome.pending ? "other" : roleChrome.role === "guest" ? "guest" : roleChrome.role === "parent" ? "parent" : "other"}
+              accountPending={userPending || (Boolean(user?.id) && !placeMemoryChecked)}
+              locate={(fix) => {
+                refreshLocationPermission((revision) => revision + 1);
+                followDevice(fix);
+              }}
+            />
+          </div>
         )}
 
         {askLocation ? (
@@ -3032,7 +3087,7 @@ export function SearchScreen({
         {/* Map and List, as on Airbnb: one dark pill floating above the bottom bar. */}
         {/* No pill over an empty or failed search: there is nothing to put on a map, and the
             pill covered the empty state's Retry button on a phone. */}
-        {(storeChannel === "huawei" && !splitMap) || (!mapShown && items !== null && resultCount === 0) ? null : (
+        {canToggleMap ? (
           <div className="ke-search-map-float" data-ke="search-map-float">
             <button
               type="button"
@@ -3045,7 +3100,7 @@ export function SearchScreen({
               {mapShown ? <List className="size-[18px] shrink-0" aria-hidden="true" /> : <MapIcon className="size-[18px] shrink-0" aria-hidden="true" />}
             </button>
           </div>
-        )}
+        ) : null}
       </div>
       <Suspense fallback={null}>
         <CompareBar />

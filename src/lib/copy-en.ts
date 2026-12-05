@@ -322,6 +322,8 @@ export const en = {
       "KidEase uses your precise location only while you search. We never request background location.",
     locationConsentAllow: "Use precise location",
     locationConsentLater: "Not now",
+    searchHideMap: "Hide map",
+    searchShowMap: "Show map",
     map: "Map",
     mapLoading: "Loading map…",
     mapRoad: "Map",

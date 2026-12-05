@@ -159,7 +159,7 @@ test("the card is a labelled region with real buttons and a polite status line",
   assert.match(block, /max-width: 560px;/);
 });
 
-test("the home and search pages show the prompt, and the website headline has Change", () => {
+test("home shows the location prompt and laptop search uses the inline prompt", () => {
   const home = src("src/routes/index.tsx");
   assert.match(home, /<LocationPrompt\s+bootSource=\{boot\.origin\.source\}\s+bootLabel=\{boot\.origin\.label\}/);
   assert.match(home, /accountPending=\{parentAccount && !accountPlaceChecked\}/);
@@ -167,7 +167,7 @@ test("the home and search pages show the prompt, and the website headline has Ch
   // A signed-in parent's remembered place (from their account) wins over the network's guess.
   assert.match(home, /if \(memory\?\.chosen && !picked && !isChosenSavedOrigin\(readSavedOrigin\(\)\)\) \{\s*setOrigin\(\{ lat: memory\.lat, lng: memory\.lng, label: memory\.label, explicit: true \}, "manual"\);/);
   const search = src("src/routes/search.tsx");
-  assert.match(search, /<LocationPrompt\s+bootSource=\{typedPlace \? "manual" : boot\.origin\.source\}/);
+  assert.match(search, /<LocationPrompt\s+inline\s+bootSource=\{typedPlace \? "manual" : boot\.origin\.source\}/);
   assert.match(search, /followDevice\(fix\);/);
 });
 

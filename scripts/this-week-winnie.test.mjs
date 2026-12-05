@@ -37,7 +37,7 @@ test("THIS WEEK acceptance: age+start+place gate, hollow-free rails, Top7, vacan
   assert.match(search, /splitSearchResults/);
   assert.match(search, /search_filters_applied/);
   assert.match(search, /search_results_shown/);
-  assert.match(search, /ExploreCategoryChips/);
+  assert.match(search, /<HomeLaptopCategories/);
   assert.match(search, /category: incoming\.cat/);
   assert.match(search, /filters: resultFilters/);
   assert.match(src("src/lib/search-result-filters.ts"), /listingMatchesExploreFilter\(row, filters\.category\)/);

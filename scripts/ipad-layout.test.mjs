@@ -181,10 +181,10 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   assert.match(shell, /data-ke="shell-frame"/);
   assert.match(shell, /useFoldScrollAnchor/);
   assert.match(src("src/components/shell-lite.tsx"), /data-ke="shell-frame"/);
-  // List plus map in the app look from 900 wide; the website keeps 1120 and the clean look.
+  // List plus map in the app look from 900 wide; the website splits from 1024 wide.
   const split = src("src/lib/use-split-map.ts");
   assert.match(split, /export const APP_SPLIT_MAP_QUERY = "\(min-width: 900px\) and \(min-height: 480px\)"/);
-  assert.match(split, /export const SPLIT_MAP_QUERY = "\(min-width: 1120px\)"/);
+  assert.match(split, /export const SPLIT_MAP_QUERY = "\(min-width: 1024px\)"/);
   assert.match(split, /MutationObserver/);
   const search = src("src/routes/search.tsx");
   assert.match(search, /app-wide:grid-cols-2/);

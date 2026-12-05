@@ -198,11 +198,13 @@ function MonthCalendar({
 }
 
 export function MobileSearchHome({
+  initialDraft,
   origin,
   radiusKm,
   onCommit,
   follow,
 }: {
+  initialDraft?: MobileSearchDraft;
   origin?: { lat: number; lng: number; label?: string | null };
   radiusKm: number;
   onCommit: (params: MobileSearchParams, place?: SearchSheetPlace) => void;
@@ -210,7 +212,10 @@ export function MobileSearchHome({
   follow?: "guest" | "account";
 }) {
   const { t, locale } = useCopy();
-  const [draft, setDraft] = useState<MobileSearchDraft>(emptyMobileSearch);
+  const [draft, setDraft] = useState<MobileSearchDraft>(() => initialDraft ?? emptyMobileSearch());
+  useEffect(() => {
+    if (initialDraft) setDraft(initialDraft);
+  }, [initialDraft]);
   const [open, setOpen] = useState(false);
   const openSheet = () => {
     setDraft((current) => ({ ...current, km: radiusKm }));

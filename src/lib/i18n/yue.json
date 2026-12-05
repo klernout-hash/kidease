@@ -215,6 +215,8 @@
   "locationConsentBody": "KidEase 只會喺你搜尋嗰陣用你嘅精確位置。我哋永遠唔會要求背景位置。",
   "locationConsentAllow": "用精確位置",
   "locationConsentLater": "而家唔要",
+  "searchHideMap": "隱藏地圖",
+  "searchShowMap": "顯示地圖",
   "map": "地圖",
   "mapLoading": "載入緊地圖…",
   "mapRoad": "地圖",

@@ -1,6 +1,6 @@
 // The search results page in the Explore look (Kyle, 3 Dec 2026). Same card as the home
 // rows at the same scale, the picture category chips, quick filters inside Filters, and
-// one floating Map pill.
+// responsive map controls.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -34,29 +34,31 @@ test("cards follow the home rows' scale: 3 on a phone, 4, 5, 6, then 7 from 1440
   assert.match(block, /aspect-ratio: 20 \/ 19;/);
 });
 
-test("the picture chips, Filters and the floating Map pill are each drawn once", () => {
+test("the picture chips and Filters are reused and each viewport has a map control", () => {
   assert.match(search, /data-ke="search-chips" className="ke-home-chips ke-search-chips"/);
   assert.match(search, /<CareCategoryIcon id="all" \/>/);
   assert.match(search, /<HomeCareTypeRow compact selected=\{browseSelected\} onSelect=\{writeBrowseType\} \/>/);
   assert.match(search, /renderFilterBar\(\{ showChips: false, showMap: false \}\)/);
   assert.match(search, /renderFilterBar\(\{ showFilters: false, showMap: false, className: "ke-search-sheet-quick" \}\)/);
   assert.equal((search.match(/data-ke="explore-map-toggle"/g) || []).length, 1);
+  assert.match(search, /data-ke="search-map-visibility"/);
   assert.match(search, /data-ke="search-sheet-fast"/);
   assert.match(bar, /showChips = true,\s*showFilters = true,\s*showMap = true,/);
   assert.match(sheet, /exploreLook \? null : \(/);
 });
 
-test("the website map choice is one line, and the pill opens the split view", () => {
-  assert.match(search, /const WEBSITE_SEARCH_MAP: "pill" \| "split" = "pill";/);
+test("the laptop map defaults to split view and can be hidden", () => {
+  assert.match(search, /const websiteMapOpen = mapOpenChoice \?\? \(mapLayout === "laptop"\);/);
   assert.match(search, /const showSplitMap = splitMap && view !== "map" && websiteMapOpen;/);
-  assert.match(search, /setWebsiteMapOpen\(\(open\) => !open\)/);
+  assert.match(search, /setMapOpenChoice\(!websiteMapOpen\)/);
 });
 
 test("phones and tablets drop the logo row; the website keeps its header", () => {
-  assert.match(block, /@media \(max-width: 1023px\), \(hover: none\), \(pointer: coarse\) \{\s*html\[data-desk="1"\]:has\(\[data-ke="search-page"\]\) \.ke-site-header \{\s*display: none !important;/);
+  assert.match(block, /@media \(max-width: 1023px\) \{\s*html\[data-desk="1"\]:has\(\[data-ke="search-page"\]\) \.ke-site-header \{\s*display: none !important;/);
 });
 
 test("the Map pill is not drawn over an empty search", () => {
   const route = readFileSync(new URL("../src/routes/search.tsx", import.meta.url), "utf8");
-  assert.match(route, /\(!mapShown && items !== null && resultCount === 0\) \? null :/);
+  assert.match(route, /!mapShown && items !== null && resultCount === 0/);
+  assert.match(route, /\{canToggleMap \? \(\s*<div className="ke-search-map-float"/);
 });

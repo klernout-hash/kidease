@@ -1514,6 +1514,37 @@ async function singleSearchSmoke(page, base) {
   record("single-search-entry", misses.length === 0, { note: misses.join(" | ") || "Home, results and French home at 390 and 1280" });
 }
 
+async function responsiveSearchTopSmoke(browser, base) {
+  const page = await browser.newPage({ locale: "en-CA", reducedMotion: "reduce" });
+  const misses = [];
+  try {
+    await page.route(/^https:\/\/(?:maps\.googleapis\.com|maps\.gstatic\.com)\//, (route) => route.abort());
+    for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      const response = await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, {
+        waitUntil: "domcontentloaded",
+        timeout: timeoutMs,
+      });
+      const laptop = width >= 1024;
+      const hero = page.locator('[data-ke="home-search-hero"]');
+      const categories = page.locator('[data-ke="home-laptop-categories"]');
+      const searchEntry = page.locator("[data-search-entry]:visible");
+      await searchEntry.first().waitFor({ timeout: timeoutMs });
+      await page.evaluate(() => document.fonts.ready);
+      const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      if (!response?.ok() || !fits || await hero.isVisible() !== laptop ||
+          await categories.isVisible() !== laptop || await searchEntry.count() !== 1) {
+        misses.push(`${width}×${height}: unexpected search layout or document width`);
+      }
+    }
+  } catch (error) {
+    misses.push(error instanceof Error ? error.message : String(error));
+  } finally {
+    await page.close();
+  }
+  record("responsive-search-top", misses.length === 0, { note: misses.join(" | ") || "390, 768, 1024, 1280 and 1440 wide" });
+}
+
 /** Search, Save, language, and login must work with JavaScript, and a missed handler must not put a password in the URL. */
 async function clientHandlerSmoke(page, base) {
   try {
@@ -1876,19 +1907,18 @@ async function laptopSplitMapPinsSmoke(browser, base) {
     await page.goto(new URL("/search?q=Winnipeg%2C+MB&look=clean", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     await dismissCookieBar(page);
     await page.locator('[data-ke="search-count"]:visible').first().waitFor({ timeout: timeoutMs }).catch(() => {});
-    const pill = page.locator('[data-ke="explore-map-toggle"]:visible').first();
-    await pill.waitFor({ state: "visible", timeout: timeoutMs });
+    const pill = page.locator('[data-ke="search-map-visibility"]');
     const split = page.locator('[data-ke="search-split-map"]');
-    // The pill works once the page has hydrated: tap again until the split map opens.
-    for (let attempt = 0; attempt < 6 && !(await split.isVisible().catch(() => false)); attempt += 1) {
-      await pill.click({ timeout: timeoutMs }).catch(() => {});
-      await split.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-    }
-    const splitOpen = await split.isVisible().catch(() => false);
+    await split.waitFor({ state: "visible", timeout: timeoutMs });
+    await pill.click();
+    await split.waitFor({ state: "hidden", timeout: timeoutMs });
+    await pill.click();
+    await split.waitFor({ state: "visible", timeout: timeoutMs });
+    const splitOpen = await split.isVisible();
     const deadline = Date.now() + timeoutMs;
     while (splitOpen && !mapReads.some((status) => status === 200) && Date.now() < deadline) await page.waitForTimeout(200);
     const listMode = new URL(page.url()).searchParams.get("view") !== "map";
-    ok = splitOpen && mapReads.some((status) => status === 200);
+    ok = splitOpen && listMode && mapReads.some((status) => status === 200);
     note = `split=${splitOpen} listView=${listMode} mapReads=${mapReads.join(",") || "none"}`;
   } catch (error) {
     note = `error: ${error instanceof Error ? error.message : String(error)}`;
@@ -2563,6 +2593,7 @@ try {
   record("homepage", home.ok, { note: home.reason, status: homeResp?.status() ?? 0 });
 
   await singleSearchSmoke(page, base);
+  await responsiveSearchTopSmoke(browser, base);
   await clientHandlerSmoke(page, base);
   await radiusLabelSmoke(page, base);
   await rankingSortSmoke(page, base);
