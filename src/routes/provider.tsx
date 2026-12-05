@@ -1088,7 +1088,7 @@ export function ProviderPage() {
       {desk === "tours" ? (
         <div className="space-y-8">
           <TourCalendarPage audience="provider" />
-          <TourFollowupPreview centreName={listings[0]?.name || ""} />
+          <TourFollowupPreview centreName={listings[0]?.name || ""} address={[listings[0]?.city, listings[0]?.province].filter(Boolean).join(", ")} />
           <TourAvailabilityDesk listings={listings} onSaved={() => void load()} />
         </div>
       ) : null}

@@ -167,30 +167,66 @@ export function planTourFollowup(input: {
   return { send: true, reason: "ready", event: "tour_followup_sent" };
 }
 
+/** "Tuesday, December 8 at 10:00 a.m." in the centre's time zone (default Winnipeg). */
+export function formatTourWhen(iso: string | null | undefined, timeZone: string | null | undefined, locale: "en" | "fr"): string {
+  const at = iso ? new Date(iso) : null;
+  if (!at || Number.isNaN(at.getTime())) return "";
+  const zone = timeZone || "America/Winnipeg";
+  const tag = locale === "fr" ? "fr-CA" : "en-CA";
+  try {
+    const day = new Intl.DateTimeFormat(tag, { timeZone: zone, weekday: "long", month: "long", day: "numeric" }).format(at);
+    const time = new Intl.DateTimeFormat(tag, { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(at);
+    return locale === "fr" ? `${day} à ${time}` : `${day} at ${time}`;
+  } catch {
+    return "";
+  }
+}
+
 export function tourNextStepLetter(input: {
   locale: "en" | "fr";
   centre: string;
   applyPath: string;
+  /** The parent's name (full or first). "Hi Sam," when known, "Hi there," when not. */
+  parentName?: string | null;
+  /** When the tour happened (ISO). Shown in the centre's time zone. */
+  tourAt?: string | null;
+  /** IANA zone of the centre. Defaults to America/Winnipeg. */
+  timeZone?: string | null;
+  /** Street address line of the centre, e.g. "123 Main St, Winnipeg, MB". */
+  address?: string | null;
 }): { subject: string; text: string; html: string; branded: BrandedEmailInput } {
   const fr = input.locale === "fr";
   const subject = fr
     ? `Prochaine étape après la visite à ${input.centre}`
     : `Next step after your tour at ${input.centre}`;
+  const heading = fr ? `Merci d’avoir visité ${input.centre}` : `Thanks for visiting ${input.centre}`;
+  const when = formatTourWhen(input.tourAt, input.timeZone, input.locale);
+  const address = String(input.address || "").trim();
+  const base = brandedNotice({
+    locale: input.locale,
+    heading,
+    recipientName: input.parentName,
+    text: fr
+      ? "La visite est passée. Si vous voulez une place, demandez-la dans KidEase. Ceci n’est pas une offre."
+      : "The tour is over. If you want a spot, ask in KidEase. This is not an offer.",
+    cta: {
+      label: fr ? "Demander une place" : "Ask for a spot",
+      href: input.applyPath.startsWith("/") ? `${CASL_SENDER.web}${input.applyPath}` : input.applyPath,
+    },
+    reason: fr
+      ? "Vous recevez ce courriel parce que vous avez réservé une visite sur KidEase."
+      : "You get this because you booked a tour on KidEase.",
+  });
+  const rows = [
+    { label: fr ? "Centre" : "Centre", value: input.centre },
+    { label: fr ? "Visite" : "Tour", value: when },
+    { label: fr ? "Adresse" : "Address", value: address },
+  ];
   const branded: BrandedEmailInput = {
-    ...brandedNotice({
-      locale: input.locale,
-      heading: subject,
-      text: fr
-        ? "La visite est passée. Si vous voulez une place, demandez-la dans KidEase. Ceci n’est pas une offre."
-        : "The tour is over. If you want a spot, ask in KidEase. This is not an offer.",
-      cta: {
-        label: fr ? "Demander une place" : "Ask for a spot",
-        href: input.applyPath.startsWith("/") ? `${CASL_SENDER.web}${input.applyPath}` : input.applyPath,
-      },
-      reason: fr
-        ? "Vous recevez ce courriel parce que vous avez réservé une visite sur KidEase."
-        : "You get this because you booked a tour on KidEase.",
-    }),
+    ...base,
+    preheader: subject,
+    // The details card sits under the sentence and above the button.
+    blocks: [...base.blocks, ...(when || address ? [{ kind: "details" as const, rows }] : [])],
     unsubscribeUrl: `${CASL_SENDER.web}${CASL_SENDER.unsubscribePath}`,
   };
   return {

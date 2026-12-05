@@ -532,11 +532,18 @@ export async function runTourFollowupsJob(options: { dryRun?: boolean; now?: Dat
         cancelled: boolean;
         applied: boolean;
         waitlisted: boolean;
+        parent_name: string | null;
+        place: string | null;
       }>`
         select t.id,
                coalesce(nullif(trim(t.contact_email), ''), u.email) as email,
                p.locale, p.time_zone, d.province, d.name as centre, d.slug,
                coalesce(w.start_at, t.responded_at)::text as tour_at,
+               u.name as parent_name,
+               case when d.show_public_address is true
+                    then nullif(concat_ws(', ', nullif(trim(d.address), ''), nullif(trim(d.city), ''), nullif(trim(d.province), '')), '')
+                    else nullif(concat_ws(', ', nullif(trim(d.city), ''), nullif(trim(d.province), '')), '')
+               end as place,
                (t.status = 'declined') as cancelled,
                exists (
                  select 1 from enrolment_handoffs e
@@ -557,6 +564,7 @@ export async function runTourFollowupsJob(options: { dryRun?: boolean; now?: Dat
         limit 200
       `.catch(() => []);
       const { planTourFollowup, tourNextStepLetter } = await import("@/lib/tour-phase0");
+      const { provinceTimeZone } = await import("@/lib/notification-templates");
       const enabledAt = process.env.FEATURE_POST_TOUR_FOLLOWUP_SINCE || null;
       for (const row of tours) {
         const locale = centreLocale(row.province, row.locale);
@@ -579,6 +587,10 @@ export async function runTourFollowupsJob(options: { dryRun?: boolean; now?: Dat
           locale,
           centre: row.centre,
           applyPath: `${AUTOMATION_ORIGIN}${locale === "fr" ? "/fr" : ""}/daycare/${row.slug}`,
+          parentName: row.parent_name,
+          tourAt: row.tour_at,
+          timeZone: provinceTimeZone(row.province),
+          address: row.place,
         });
         const { deliverQaEmail } = await import("@/lib/server/qa-send-mail");
         const sent = await deliverQaEmail({

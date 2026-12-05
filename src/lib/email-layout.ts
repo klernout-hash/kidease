@@ -27,8 +27,13 @@ export type BrandedEmailInput = {
   cta?: { label: string; href: string };
   /** Optional quieter second action (outlined button). */
   secondary?: { label: string; href: string };
-  /** "Hi Kyle," — shown above the first paragraph. */
+  /** "Hi Kyle," — shown above the first paragraph. Pass "" to show no greeting at all. */
   greeting?: string;
+  /**
+   * The recipient's name (full or first). When there is no `greeting`, the layout writes "Hi Sam,"
+   * (or "Bonjour Sam,") from it, and "Hi there," / "Bonjour," when the name is unknown.
+   */
+  recipientName?: string | null;
   /** Sign-off. Defaults to "The KidEase team" / "L’équipe KidEase". Pass false to hide (sign-in codes). */
   signoff?: string | false;
   /** Bilingual (fr-qc): English copy shown under the French. */
@@ -56,53 +61,144 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function safeHref(href: string): string {
+const SITE_ORIGIN = "https://www.kidease.ca";
+
+/**
+ * Every link in a KidEase email is an absolute https link. "/parent?tab=tours" becomes
+ * "https://www.kidease.ca/parent?tab=tours", "http://" is upgraded, and anything else that is
+ * not https or mailto becomes "#" (tests fail on that, so a bad link never ships quietly).
+ */
+export function absoluteHref(href: string, origin: string = SITE_ORIGIN): string {
   const h = String(href || "").trim();
-  return /^https:\/\//i.test(h) || /^mailto:/i.test(h) ? escapeHtml(h) : "#";
+  if (/^https:\/\//i.test(h) || /^mailto:/i.test(h)) return h;
+  if (/^http:\/\//i.test(h)) return `https://${h.slice(7)}`;
+  if (h.startsWith("/") && !h.startsWith("//")) return `${origin.replace(/\/$/, "")}${h}`;
+  return "#";
+}
+
+function safeHref(href: string, origin: string = SITE_ORIGIN): string {
+  return escapeHtml(absoluteHref(href, origin));
+}
+
+/** "Amelia Wright" -> "Amelia". Emails, empty values and generic words give null. */
+export function firstNameOf(raw: string | null | undefined): string | null {
+  const name = String(raw ?? "").trim();
+  if (!name || name.includes("@")) return null;
+  const first = name.split(/\s+/)[0]?.replace(/[,;:]+$/, "") ?? "";
+  if (first.length < 2 || first.length > 40) return null;
+  if (/^(parent|family|famille|user|utilisateur|guest|invité|invite|there|admin)$/i.test(first)) return null;
+  if (!/\p{L}/u.test(first)) return null;
+  return first.charAt(0).toLocaleUpperCase() + first.slice(1);
+}
+
+const GREETING_START = /^(hi|hello|hey|dear|good (morning|afternoon|evening)|bonjour|bonsoir|salut|allô|cher|chère)\b/i;
+
+/** The greeting line: the sender's own, else "Hi Sam," from the name, else "Hi there,". */
+export function greetingFor(
+  locale: EmailLocale | "en",
+  explicit: string | undefined,
+  recipientName: string | null | undefined,
+  firstBlock: EmailBlock | undefined,
+  skip = false,
+): string | undefined {
+  if (explicit !== undefined) return explicit || undefined;
+  if (skip) return undefined;
+  if (firstBlock?.kind === "p" && GREETING_START.test(firstBlock.text.trim())) return undefined;
+  const first = firstNameOf(recipientName);
+  if (locale === "en") return first ? `Hi ${first},` : "Hi there,";
+  return first ? `Bonjour ${first},` : "Bonjour,";
+}
+
+/** The input with its greeting settled (and the English half of a Quebec email too). Pure. */
+function withGreeting(input: BrandedEmailInput): BrandedEmailInput {
+  const isCode = input.blocks.some((b) => b.kind === "code");
+  const skip = isCode || input.signoff === false;
+  const greeting = greetingFor(input.locale, input.greeting, input.recipientName, input.blocks[0], skip);
+  const en = input.en
+    ? { ...input.en, greeting: greetingFor("en", input.en.greeting, input.recipientName, input.en.blocks[0], skip) }
+    : undefined;
+  return { ...input, greeting, en };
+}
+
+const URL_RE = /https?:\/\/[^\s<>"]*[^\s<>"'.,;:!?)\]]/g;
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const LINK_STYLE = `color:${"#1a3790"};text-decoration:underline;font-weight:600;`;
+
+/**
+ * Text -> safe HTML where every URL and email address is a real link and no raw URL is shown.
+ * "Open your tracker: https://x" shows "Open your tracker" as the link; a URL in the middle of
+ * a sentence reads "this link". The plain-text part keeps the URLs as written.
+ */
+function richText(text: string, locale: EmailLocale, origin: string): string {
+  const raw = String(text ?? "");
+  const en = locale === "en";
+  const anchor = (href: string, label: string) =>
+    `<a href="${safeHref(href, origin)}" style="${LINK_STYLE}">${escapeHtml(label)}</a>`;
+  const labelled = raw.trim().match(/^(.{2,90}?)\s*[:：]\s*(https?:\/\/\S+)$/);
+  if (labelled && !/https?:\/\//.test(labelled[1] ?? "")) return anchor(labelled[2]!, labelled[1]!.trim());
+  const whole = raw.trim().match(/^https?:\/\/\S+$/);
+  if (whole) return anchor(whole[0], en ? "Open link" : "Ouvrir le lien");
+  let out = "";
+  let last = 0;
+  const hits: { index: number; end: number; html: string }[] = [];
+  for (const m of raw.matchAll(URL_RE)) hits.push({ index: m.index!, end: m.index! + m[0].length, html: anchor(m[0], en ? "this link" : "ce lien") });
+  for (const m of raw.matchAll(EMAIL_RE)) {
+    const index = m.index!;
+    if (hits.some((h) => index >= h.index && index < h.end)) continue;
+    hits.push({ index, end: index + m[0].length, html: anchor(`mailto:${m[0]}`, m[0]) });
+  }
+  hits.sort((a, b) => a.index - b.index);
+  for (const h of hits) {
+    out += escapeHtml(raw.slice(last, h.index)) + h.html;
+    last = h.end;
+  }
+  return out + escapeHtml(raw.slice(last));
 }
 
 const P = `margin:0 0 16px;font-family:${FONT};font-size:16px;line-height:26px;color:${BODY};`;
 
-function blocksHtml(blocks: EmailBlock[]): string {
+type Ctx = { locale: EmailLocale; origin: string };
+
+function blocksHtml(blocks: EmailBlock[], ctx: Ctx): string {
   return blocks
     .map((b) => {
-      if (b.kind === "button") return button(b.label, b.href);
-      if (b.kind === "p") return `<p class="ke-text" style="${P}">${escapeHtml(b.text)}</p>`;
+      if (b.kind === "button") return button(b.label, b.href, "primary", ctx.origin);
+      if (b.kind === "p") return `<p class="ke-text" style="${P}">${richText(b.text, ctx.locale, ctx.origin)}</p>`;
       if (b.kind === "note")
-        return `<p class="ke-muted" style="margin:0 0 16px;font-family:${FONT};font-size:14px;line-height:22px;color:${MUTED};">${escapeHtml(b.text)}</p>`;
+        return `<p class="ke-muted" style="margin:0 0 16px;font-family:${FONT};font-size:14px;line-height:22px;color:${MUTED};">${richText(b.text, ctx.locale, ctx.origin)}</p>`;
       if (b.kind === "code")
         return `<p style="margin:0 0 16px;font-family:'Courier New',monospace;font-size:28px;letter-spacing:6px;font-weight:bold;color:${BRAND_BLUE};" class="ke-code">${escapeHtml(b.text)}</p>`;
-      if (b.kind === "details") return details(b.rows);
-      if (b.kind === "choices") return choices(b);
+      if (b.kind === "details") return details(b.rows, ctx);
+      if (b.kind === "choices") return choices(b, ctx);
       return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px;">${b.items
         .map(
           (i) =>
-            `<tr><td valign="top" width="20" style="font-family:${FONT};font-size:16px;line-height:26px;color:${BRAND_ACCENT};">&#8226;</td><td class="ke-text" style="font-family:${FONT};font-size:16px;line-height:26px;color:${BODY};padding-bottom:6px;">${escapeHtml(i)}</td></tr>`,
+            `<tr><td valign="top" width="20" style="font-family:${FONT};font-size:16px;line-height:26px;color:${BRAND_ACCENT};">&#8226;</td><td class="ke-text" style="font-family:${FONT};font-size:16px;line-height:26px;color:${BODY};padding-bottom:6px;">${richText(i, ctx.locale, ctx.origin)}</td></tr>`,
         )
         .join("")}</table>`;
     })
     .join("");
 }
 
-function details(rows: { label: string; value: string }[]): string {
+function details(rows: { label: string; value: string }[], ctx: Ctx): string {
   const cells = rows
     .filter((r) => String(r.value || "").trim())
     .map(
       (r, i) =>
-        `<tr><td class="ke-text" style="padding:${i ? "12px" : "0"} 0 0;font-family:${FONT};"><div class="ke-muted" style="font-size:13px;line-height:18px;color:${MUTED};">${escapeHtml(r.label)}</div><div class="ke-text" style="font-size:16px;line-height:24px;font-weight:600;color:${INK};">${escapeHtml(r.value)}</div></td></tr>`,
+        `<tr><td class="ke-text" style="padding:${i ? "12px" : "0"} 0 0;font-family:${FONT};"><div class="ke-muted" style="font-size:13px;line-height:18px;color:${MUTED};">${escapeHtml(r.label)}</div><div class="ke-text" style="font-size:16px;line-height:24px;font-weight:600;color:${INK};">${richText(r.value, ctx.locale, ctx.origin)}</div></td></tr>`,
     )
     .join("");
   if (!cells) return "";
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="ke-panel" style="margin:4px 0 24px;background:#f8fafc;border:1px solid ${LINE};border-radius:12px;"><tr><td style="padding:16px 20px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${cells}</table></td></tr></table>`;
 }
 
-function choices(b: { label?: string; items: { label: string; href: string }[]; hint?: string }): string {
+function choices(b: { label?: string; items: { label: string; href: string }[]; hint?: string }, ctx: Ctx): string {
   const n = Math.max(1, b.items.length);
   const w = Math.floor(100 / n);
   const cells = b.items
     .map(
       (item, i) =>
-        `<td width="${w}%" align="center" style="padding:0 ${i === n - 1 ? 0 : 4}px 0 ${i === 0 ? 0 : 4}px;"><a href="${safeHref(item.href)}" class="ke-choice" style="display:block;padding:14px 0;font-family:${FONT};font-size:20px;line-height:24px;font-weight:700;color:${BRAND_BLUE};text-decoration:none;background:#ffffff;border:2px solid ${BRAND_BLUE};border-radius:12px;">${escapeHtml(item.label)}</a></td>`,
+        `<td width="${w}%" align="center" style="padding:0 ${i === n - 1 ? 0 : 4}px 0 ${i === 0 ? 0 : 4}px;"><a href="${safeHref(item.href, ctx.origin)}" class="ke-choice" style="display:block;padding:14px 0;font-family:${FONT};font-size:20px;line-height:24px;font-weight:700;color:${BRAND_BLUE};text-decoration:none;background:#ffffff;border:2px solid ${BRAND_BLUE};border-radius:12px;">${escapeHtml(item.label)}</a></td>`,
     )
     .join("");
   const label = b.label
@@ -114,8 +210,8 @@ function choices(b: { label?: string; items: { label: string; href: string }[]; 
   return `<div style="margin:4px 0 24px;">${label}<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${cells}</tr></table>${hint}</div>`;
 }
 
-function button(label: string, href: string, kind: "primary" | "secondary" = "primary"): string {
-  const h = safeHref(href);
+function button(label: string, href: string, kind: "primary" | "secondary" = "primary", origin: string = SITE_ORIGIN): string {
+  const h = safeHref(href, origin);
   const primary = kind === "primary";
   const bg = primary ? BRAND_BLUE : "#ffffff";
   const fg = primary ? "#ffffff" : BRAND_BLUE;
@@ -170,16 +266,18 @@ function signoffHtml(input: BrandedEmailInput, f: (typeof COPY)["en"]): string {
   return `<p class="ke-text" style="margin:8px 0 0;font-family:${FONT};font-size:16px;line-height:26px;color:${BODY};">${escapeHtml(f.thanks)}<br><strong style="color:${INK};">${escapeHtml(name)}</strong></p>`;
 }
 
-export function renderBrandedEmail(input: BrandedEmailInput): string {
-  const origin = (input.origin || "https://www.kidease.ca").replace(/\/$/, "");
+export function renderBrandedEmail(raw: BrandedEmailInput): string {
+  const input = withGreeting(raw);
+  const origin = (input.origin || SITE_ORIGIN).replace(/\/$/, "");
+  const ctx: Ctx = { locale: input.locale, origin };
   const f = emailFooterCopy(input.locale);
   const lang = input.locale === "en" ? "en-CA" : "fr-CA";
   const logo = `${origin}/logo-transparent.png`;
   const second = input.en
-    ? `<tr><td class="ke-card ke-pad" style="padding:8px 40px 8px;background:#ffffff;"><hr style="border:0;border-top:1px solid ${LINE};margin:16px 0 24px;"><p class="ke-muted" style="margin:0 0 8px;font-family:${FONT};font-size:12px;color:${MUTED};text-transform:uppercase;letter-spacing:1px;">English follows</p><h2 class="ke-text" style="margin:0 0 16px;font-family:${FONT};font-size:20px;line-height:28px;color:${INK};" lang="en">${escapeHtml(input.en.heading)}</h2><div lang="en">${greetingHtml(input.en.greeting)}${blocksHtml(input.en.blocks)}</div>${input.cta && input.en.cta ? button(input.en.cta.label, input.cta.href) : ""}</td></tr>`
+    ? `<tr><td class="ke-card ke-pad" style="padding:8px 40px 8px;background:#ffffff;"><hr style="border:0;border-top:1px solid ${LINE};margin:16px 0 24px;"><p class="ke-muted" style="margin:0 0 8px;font-family:${FONT};font-size:12px;color:${MUTED};text-transform:uppercase;letter-spacing:1px;">English follows</p><h2 class="ke-text" style="margin:0 0 16px;font-family:${FONT};font-size:20px;line-height:28px;color:${INK};" lang="en">${escapeHtml(input.en.heading)}</h2><div lang="en">${greetingHtml(input.en.greeting)}${blocksHtml(input.en.blocks, { locale: "en", origin })}</div>${input.cta && input.en.cta ? button(input.en.cta.label, input.cta.href, "primary", origin) : ""}</td></tr>`
     : "";
   const unsub = input.unsubscribeUrl
-    ? ` &nbsp;·&nbsp; <a href="${safeHref(input.unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">${f.unsub}${input.en ? " / Unsubscribe" : ""}</a>`
+    ? ` &nbsp;·&nbsp; <a href="${safeHref(input.unsubscribeUrl, origin)}" style="color:${MUTED};text-decoration:underline;">${f.unsub}${input.en ? " / Unsubscribe" : ""}</a>`
     : "";
   return `<!DOCTYPE html>
 <html lang="${lang}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml">
@@ -208,15 +306,15 @@ export function renderBrandedEmail(input: BrandedEmailInput): string {
 <tr><td class="ke-card" style="height:4px;line-height:4px;font-size:0;background:${BRAND_BLUE};border-radius:16px 16px 0 0;">&nbsp;</td></tr>
 <tr><td class="ke-card ke-pad" align="left" style="background:#ffffff;padding:28px 40px 0;">
  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
- <td style="vertical-align:middle;"><img src="${logo}" width="32" height="32" alt="" style="display:block;border:0;width:32px;height:32px;"></td>
+ <td style="vertical-align:middle;"><img src="${logo}" width="24" height="32" alt="" style="display:block;border:0;width:24px;height:32px;"></td>
  <td class="ke-text" style="vertical-align:middle;padding-left:10px;font-family:${FONT};font-size:20px;font-weight:700;letter-spacing:-0.2px;color:${BRAND_BLUE};">KidEase</td></tr></table>
 </td></tr>
 <tr><td class="ke-card ke-pad" style="padding:28px 40px 8px;background:#ffffff;">
  <h1 class="ke-text ke-h1" style="margin:0 0 20px;font-family:${FONT};font-size:26px;line-height:34px;font-weight:700;letter-spacing:-0.3px;color:${INK};">${escapeHtml(input.heading)}</h1>
  ${greetingHtml(input.greeting)}
- ${blocksHtml(input.blocks)}
- ${input.cta ? button(input.cta.label, input.cta.href) : ""}
- ${input.secondary ? button(input.secondary.label, input.secondary.href, "secondary") : ""}
+ ${blocksHtml(input.blocks, ctx)}
+ ${input.cta ? button(input.cta.label, input.cta.href, "primary", origin) : ""}
+ ${input.secondary ? button(input.secondary.label, input.secondary.href, "secondary", origin) : ""}
  ${signoffHtml(input, f)}
 </td></tr>
 ${second}
@@ -231,18 +329,20 @@ ${second}
 </table></td></tr></table></body></html>`;
 }
 
-function blocksText(bs: EmailBlock[], sep = ": "): string[] {
+function blocksText(bs: EmailBlock[], sep = ": ", origin: string = SITE_ORIGIN): string[] {
   return bs.flatMap((b) => {
     if (b.kind === "list") return b.items.map((i) => `- ${i}`);
-    if (b.kind === "button") return [`${b.label}: ${b.href}`];
+    if (b.kind === "button") return [`${b.label}: ${absoluteHref(b.href, origin)}`];
     if (b.kind === "details") return b.rows.filter((r) => String(r.value || "").trim()).map((r) => `${r.label}${sep}${r.value}`);
-    if (b.kind === "choices") return [...(b.label ? [b.label] : []), ...b.items.map((i) => `${i.label}: ${i.href}`), ...(b.hint ? [b.hint] : [])];
+    if (b.kind === "choices") return [...(b.label ? [b.label] : []), ...b.items.map((i) => `${i.label}: ${absoluteHref(i.href, origin)}`), ...(b.hint ? [b.hint] : [])];
     return [b.text];
   });
 }
 
 /** Plain-text part built from the same blocks. */
-export function renderBrandedText(input: BrandedEmailInput): string {
+export function renderBrandedText(raw: BrandedEmailInput): string {
+  const input = withGreeting(raw);
+  const textOrigin = (input.origin || SITE_ORIGIN).replace(/\/$/, "");
   const f = emailFooterCopy(input.locale);
   // French puts a space before the colon.
   const colon = input.locale === "en" ? ": " : " : ";
@@ -251,21 +351,20 @@ export function renderBrandedText(input: BrandedEmailInput): string {
       h,
       "",
       ...(greeting ? [greeting, ""] : []),
-      ...blocksText(bs, colon).flatMap((line) => [line, ""]),
-      ...(cta && input.cta ? [`${cta}${colon}${input.cta.href}`] : []),
+      ...blocksText(bs, colon, textOrigin).flatMap((line) => [line, ""]),
+      ...(cta && input.cta ? [`${cta}${colon}${absoluteHref(input.cta.href, textOrigin)}`] : []),
     ]
       .join("\n")
       .trim();
   const main = [t(input.heading, input.greeting, input.blocks, input.cta?.label)];
-  if (input.secondary) main.push(`${input.secondary.label}${colon}${input.secondary.href}`);
+  if (input.secondary) main.push(`${input.secondary.label}${colon}${absoluteHref(input.secondary.href, textOrigin)}`);
   if (input.signoff !== false) main.push(`${f.thanks}\n${typeof input.signoff === "string" && input.signoff.trim() ? input.signoff.trim() : f.signoff}`);
   const parts = [main.join("\n\n")];
   if (input.en) parts.push("---- English ----", t(input.en.heading, input.en.greeting, input.en.blocks, input.en.cta?.label));
   if (input.reason) parts.push(input.reason);
   // Same footer links as the HTML part.
-  const textOrigin = (input.origin || "https://www.kidease.ca").replace(/\/$/, "");
   parts.push(`${f.help}${colon}${textOrigin}/help\n${f.privacy}${colon}${textOrigin}/privacy`);
-  if (input.unsubscribeUrl) parts.push(`${input.locale === "en" ? "Unsubscribe" : "Se désabonner / Unsubscribe"}${colon}${input.unsubscribeUrl}`);
+  if (input.unsubscribeUrl) parts.push(`${input.locale === "en" ? "Unsubscribe" : "Se désabonner / Unsubscribe"}${colon}${absoluteHref(input.unsubscribeUrl, textOrigin)}`);
   parts.push(`${CASL_SENDER.name} · ${CASL_SENDER.city}\n${CASL_SENDER.email}\nkidease.ca`);
   if (input.unsubscribeUrl && caslMailingLine(input.locale)) parts.push(caslMailingLine(input.locale));
   return parts.join("\n\n");
@@ -286,6 +385,8 @@ export function brandedNotice(input: {
   cta?: { label: string; href: string };
   secondary?: { label: string; href: string };
   greeting?: string;
+  /** Recipient's name (full or first). Becomes "Hi Sam," when there is no explicit greeting. */
+  recipientName?: string | null;
   signoff?: string | false;
   code?: string;
   reason?: string;
@@ -315,6 +416,7 @@ export function brandedNotice(input: {
     cta: input.cta,
     secondary: input.secondary,
     greeting: input.greeting,
+    recipientName: input.recipientName,
     // Sign-in codes carry no sign-off; everything else is signed by the team.
     signoff: input.signoff ?? (input.code ? false : undefined),
     reason: input.reason,
