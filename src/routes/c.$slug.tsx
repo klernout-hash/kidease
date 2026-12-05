@@ -2,11 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/shell";
 import { useRoleChrome } from "@/components/role-chrome";
-import {
-  listingActionModeForChrome,
-  showsOwnListingEdit,
-  showsParentListingActions,
-} from "@/lib/role-access";
+import { listingActionModeForChrome, showsOwnListingEdit, showsParentListingActions } from "@/lib/role-access";
 import { centreMiniSite } from "@/lib/server/phase5";
 import { useCopy } from "@/lib/use-copy";
 
@@ -37,13 +33,7 @@ function CentrePage() {
     };
   }, [slug]);
   const open = page?.open ? page : null;
-  const name = open
-    ? fr && open.nameFr
-      ? open.nameFr
-      : open.name
-    : fr
-      ? "Page du centre"
-      : "Centre page";
+  const name = open ? (fr && open.nameFr ? open.nameFr : open.name) : fr ? "Page du centre" : "Centre page";
   const hours = open ? (fr && open.hoursFr ? open.hoursFr : open.hours) : "";
   const about = open ? (fr && open.descriptionFr ? open.descriptionFr : open.description) : "";
   const listingTo = fr ? "/fr/daycare/$slug" : "/daycare/$slug";
@@ -72,10 +62,7 @@ function CentrePage() {
                 ? "Cette page n’est pas ouverte. KidEase n’approuve pas les centres."
                 : "This page is not open. KidEase does not endorse centres."}
             </p>
-            <Link
-              to={fr ? "/fr/search" : "/search"}
-              className="inline-flex min-h-11 items-center font-medium text-primary"
-            >
+            <Link to={fr ? "/fr/search" : "/search"} className="inline-flex min-h-11 items-center font-medium text-primary">
               {fr ? "Chercher une garderie" : "Search for child care"}
             </Link>
           </div>
@@ -85,9 +72,7 @@ function CentrePage() {
               {open.city ? (
                 <div>
                   <dt className="text-sm text-muted">{fr ? "Ville" : "City"}</dt>
-                  <dd className="font-medium">
-                    {[open.city, open.province].filter(Boolean).join(", ")}
-                  </dd>
+                  <dd className="font-medium">{[open.city, open.province].filter(Boolean).join(", ")}</dd>
                 </div>
               ) : null}
               {hours ? (
@@ -98,11 +83,7 @@ function CentrePage() {
               ) : null}
             </dl>
             {about ? <p className="max-w-prose whitespace-pre-line text-muted">{about}</p> : null}
-            <div
-              className="flex flex-wrap gap-2"
-              data-ke="centre-mini-site-actions"
-              data-actions={actionMode}
-            >
+            <div className="flex flex-wrap gap-2" data-ke="centre-mini-site-actions" data-actions={actionMode}>
               <Link
                 to={listingTo}
                 params={{ slug: open.slug }}

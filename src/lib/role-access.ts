@@ -77,7 +77,11 @@ export function homeForRole(role: string | null | undefined): string {
 
 export function privateArea(pathname: string): PrivateArea {
   const path = barePath(pathname);
-  if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin-")) {
+  if (
+    path === "/admin" ||
+    path.startsWith("/admin/") ||
+    path.startsWith("/admin-")
+  ) {
     return "admin";
   }
   if (path === "/parent" || path.startsWith("/parent/")) {
@@ -117,11 +121,7 @@ function allowsArea(area: PrivateArea, role: ChromeRole): boolean {
  * Full return path for a private page, including ?tab= and other search.
  * TanStack `href` is pathname + search. A bare pathname drops the query.
  */
-export function privateReturnPath(location: {
-  pathname: string;
-  href?: string;
-  searchStr?: string;
-}): string {
+export function privateReturnPath(location: { pathname: string; href?: string; searchStr?: string }): string {
   const href = String(location.href || "");
   if (isSafeInternalPath(href)) return href;
   const raw = String(location.searchStr || "");
@@ -199,13 +199,13 @@ export function destinationAfterSignIn(input: {
     const next = String(input.next || "").trim();
     // localePath() has no /gov pair, so a French sign-in maps the gov desk explicitly.
     const gov = (path: string) => (locale === "fr" ? frenchGovPath(path) : path);
-    if (next.startsWith("/gov") || next.startsWith("/fr/gov"))
-      return gov(next.split("?")[0] || "/gov");
+    if (next.startsWith("/gov") || next.startsWith("/fr/gov")) return gov(next.split("?")[0] || "/gov");
     return gov("/gov");
   }
   const role = chromeRole(input.role);
   const daycare =
-    role === "provider" || (input.ownsCentre === true && role !== "admin" && role !== "support");
+    role === "provider" ||
+    (input.ownsCentre === true && role !== "admin" && role !== "support");
   const home = daycare ? "/provider" : role === "guest" ? "/parent" : homeForRole(role);
   const next = String(input.next || "").trim();
   if (!isSafeInternalPath(next)) return place(home);
@@ -256,11 +256,7 @@ export function bottomBarKind(input: {
   return "parent";
 }
 
-export function roleNavItems(input: {
-  role: ChromeRole;
-  paid?: boolean;
-  subscriptionsOn?: boolean;
-}): RoleNavItem[] {
+export function roleNavItems(input: { role: ChromeRole; paid?: boolean; subscriptionsOn?: boolean }): RoleNavItem[] {
   const paid = Boolean(input.paid);
   const planLabel = upgradeNavLabel(paid);
   if (input.role === "parent") {
@@ -268,70 +264,22 @@ export function roleNavItems(input: {
       { id: "home", label: "Home", to: "/parent", icon: "parent" },
       { id: "search", label: "Search", to: "/search", icon: "explore" },
       { id: "saved", label: "Saved", to: "/parent", search: { tab: "saved" }, icon: "saved" },
-      {
-        id: "requests",
-        label: "Requests",
-        to: "/parent",
-        search: { tab: "requests" },
-        icon: "tourChecklist",
-      },
-      {
-        id: "messages",
-        label: "Messages",
-        to: "/inbox",
-        search: { view: "family" },
-        icon: "messages",
-      },
+      { id: "requests", label: "Requests", to: "/parent", search: { tab: "requests" }, icon: "tourChecklist" },
+      { id: "messages", label: "Messages", to: "/inbox", search: { view: "family" }, icon: "messages" },
     ];
     if (input.subscriptionsOn === true) {
-      items.push({
-        id: "upgrade",
-        label: planLabel,
-        to: "/parent",
-        search: { tab: "subscription" },
-        icon: "benefits",
-      });
+      items.push({ id: "upgrade", label: planLabel, to: "/parent", search: { tab: "subscription" }, icon: "benefits" });
     }
-    items.push({
-      id: "account",
-      label: "Account",
-      to: "/account",
-      search: { tab: "profile" },
-      icon: "account",
-    });
+    items.push({ id: "account", label: "Account", to: "/account", search: { tab: "profile" }, icon: "account" });
     return items;
   }
   if (input.role === "provider") {
     const items: RoleNavItem[] = [
       { id: "desk", label: "Today", to: "/provider", search: { desk: "today" }, icon: "daycare" },
-      {
-        id: "requests",
-        label: "Requests",
-        to: "/provider",
-        search: { desk: "requests" },
-        icon: "tourChecklist",
-      },
-      {
-        id: "listing",
-        label: "Listings",
-        to: "/provider",
-        search: { desk: "listings" },
-        icon: "claim",
-      },
-      {
-        id: "messages",
-        label: "Messages",
-        to: "/inbox",
-        search: { view: "centre" },
-        icon: "messages",
-      },
-      {
-        id: "account",
-        label: "Account",
-        to: "/account",
-        search: { tab: "profile" },
-        icon: "account",
-      },
+      { id: "requests", label: "Requests", to: "/provider", search: { desk: "requests" }, icon: "tourChecklist" },
+      { id: "listing", label: "Listings", to: "/provider", search: { desk: "listings" }, icon: "claim" },
+      { id: "messages", label: "Messages", to: "/inbox", search: { view: "centre" }, icon: "messages" },
+      { id: "account", label: "Account", to: "/account", search: { tab: "profile" }, icon: "account" },
     ];
     return items;
   }
@@ -339,33 +287,15 @@ export function roleNavItems(input: {
     return [
       { id: "queue", label: "Home", to: "/admin", search: { tab: "queue" }, icon: "verify" },
       { id: "review", label: "Review", to: "/admin", search: { tab: "verify" }, icon: "verify" },
-      {
-        id: "messages",
-        label: "Messages",
-        to: "/admin",
-        search: { tab: "mail" },
-        icon: "messages",
-      },
-      {
-        id: "account",
-        label: "Account",
-        to: "/account",
-        search: { tab: "profile" },
-        icon: "account",
-      },
+      { id: "messages", label: "Messages", to: "/admin", search: { tab: "mail" }, icon: "messages" },
+      { id: "account", label: "Account", to: "/account", search: { tab: "profile" }, icon: "account" },
     ];
   }
   if (input.role === "support") {
     return [
       { id: "support", label: "Support", to: "/support", icon: "support" },
       { id: "search", label: "Search", to: "/search", icon: "explore" },
-      {
-        id: "account",
-        label: "Account",
-        to: "/account",
-        search: { tab: "profile" },
-        icon: "account",
-      },
+      { id: "account", label: "Account", to: "/account", search: { tab: "profile" }, icon: "account" },
     ];
   }
   if (input.role === "government") {
@@ -379,13 +309,7 @@ export function roleNavItems(input: {
   }
   const guest: RoleNavItem[] = [
     { id: "signin", label: "Sign in", to: "/login", icon: "login" },
-    {
-      id: "create",
-      label: "Create an account",
-      to: "/login",
-      search: { intent: "up" },
-      icon: "parent",
-    },
+    { id: "create", label: "Create an account", to: "/login", search: { intent: "up" }, icon: "parent" },
     { id: "list", label: "List your daycare", to: "/claim", icon: "claim" },
   ];
   if (input.subscriptionsOn === true) {
@@ -401,10 +325,7 @@ export function roleNavItems(input: {
 export type ListingActionMode = "parent" | "edit" | "none" | "all";
 
 /** Parents and guests get parent actions. A daycare account never does. Edit stays on the owner's own listing. */
-export function listingActionMode(input: {
-  role: ChromeRole;
-  ownsListing: boolean;
-}): ListingActionMode {
+export function listingActionMode(input: { role: ChromeRole; ownsListing: boolean }): ListingActionMode {
   if (input.role === "admin") return "all";
   if (input.role === "government") return "none";
   if (input.role === "provider" && input.ownsListing) return "edit";
@@ -416,14 +337,7 @@ export function listingActionMode(input: {
 /** Search cards and other centres. A daycare account does not get waitlist, info, or save. */
 export function showsParentBrowseActions(role: ChromeRole | null | undefined): boolean {
   if (role === "government") return false;
-  const chrome =
-    role === "admin" ||
-    role === "provider" ||
-    role === "parent" ||
-    role === "support" ||
-    role === "guest"
-      ? role
-      : "guest";
+  const chrome = role === "admin" || role === "provider" || role === "parent" || role === "support" || role === "guest" ? role : "guest";
   return showsParentListingActions(listingActionMode({ role: chrome, ownsListing: false }));
 }
 
@@ -437,10 +351,7 @@ export function listingActionModeForChrome(
   ownsListing: boolean,
 ): ListingActionMode {
   if (chrome.pending && chrome.signedIn) return "none";
-  return listingActionMode({
-    role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest",
-    ownsListing,
-  });
+  return listingActionMode({ role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest", ownsListing });
 }
 
 /** Claim-review status ("Waiting", "Declined") is for the centre's owner and admin, never parents or guests. */
