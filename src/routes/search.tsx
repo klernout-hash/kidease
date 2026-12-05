@@ -621,6 +621,9 @@ export function SearchScreen({
   // map right). "split": the split view from the draft is always open. Kyle is choosing.
   const [websiteMapOpen, setWebsiteMapOpen] = useState(WEBSITE_SEARCH_MAP === "split");
   const showSplitMap = splitMap && view !== "map" && websiteMapOpen;
+  // Any map on screen: the phone/tablet map view, or the laptop split map beside the list.
+  // Both draw the same scoped search pins, so both must fetch them.
+  const mapShown = view === "map" || showSplitMap;
 
   useEffect(() => {
     if (view === "map" || showSplitMap) setMapEnabled(true);
@@ -942,7 +945,7 @@ export function SearchScreen({
   const pageCanSearch = mapCanSearch || Boolean(nameQuery.trim());
   // Change identity during render, before a late response can reach an effect cleanup.
   pageGate.current.select(pageCanSearch ? pageKey : "");
-  mapGate.current.select(view === "map" && mapCanSearch ? searchMapKey : "");
+  mapGate.current.select(mapShown && mapCanSearch ? searchMapKey : "");
   const requestData = useRef(searchData);
   requestData.current = searchData;
   const keepBootRows = useRef(true);
@@ -1102,7 +1105,8 @@ export function SearchScreen({
     ? { searchPins: searchMapPins }
     : { itemsOnly: true as const };
   useEffect(() => {
-    if (view !== "map" || !mapCanSearch) return;
+    // The laptop split map shows while view is still "list", so it needs the scoped pins too.
+    if (!mapShown || !mapCanSearch) return;
     const gate = mapGate.current;
     const ticket = gate.begin(searchMapKey);
     const controller = new AbortController();
@@ -1164,7 +1168,7 @@ export function SearchScreen({
       window.clearTimeout(watchdog);
       window.clearTimeout(retryTimer);
     };
-  }, [view, searchMapKey, retryRequest, mapCanSearch]);
+  }, [mapShown, searchMapKey, retryRequest, mapCanSearch]);
 
   const mapCoverage = searchCoverageCopy(currentMapResult?.evidence, locale);
   const mapStatus = mapState.kind === "location" ? (
@@ -2320,7 +2324,6 @@ export function SearchScreen({
     }
     setView(view === "map" ? "list" : "map");
   };
-  const mapShown = view === "map" || showSplitMap;
 
   return (
     <SearchCardOriginProvider value={cardOrigin}>
@@ -3005,7 +3008,7 @@ export function SearchScreen({
             <Suspense fallback={<div className="ke-skel size-full" aria-hidden="true" />}>
               <MapView
                 items={shownList}
-                searchPins={currentMapResult ? searchMapPins : EMPTY_MAP_PINS}
+                {...mapScope}
                 origin={mapOrigin}
                 placeLabel={whereLabel || origin.label}
                 secondOrigin={anchors.intersect && workOrigin ? workOrigin : null}
