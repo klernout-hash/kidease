@@ -112,13 +112,28 @@ const TEMPLATES = {
   "automation-review-request": ["layout", (l) => reviewRequestLetter({ locale: l, centreName: "Little Oaks Child Care", slug: "little-oaks" })],
 };
 
-/** Visible text: the HTML without tags, style, head and the hidden preheader. */
+/** Visible text: the HTML without tags, style, head and the hidden preheader (character scan, not regex-stripped). */
 function visibleText(html) {
-  return html
-    .replace(/<head>[\s\S]*?<\/head>/, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<div style="display:none[\s\S]*?<\/div>/, "")
-    .replace(/<[^>]+>/g, " ");
+  let rest = html;
+  const cut = (open, close) => {
+    const i = rest.indexOf(open);
+    if (i < 0) return;
+    const j = rest.indexOf(close, i);
+    rest = j < 0 ? rest.slice(0, i) : rest.slice(0, i) + rest.slice(j + close.length);
+  };
+  cut("<head>", "</head>");
+  for (let i = 0; i < 50 && rest.includes("<!--"); i += 1) cut("<!--", "-->");
+  cut('<div style="display:none', "</div>");
+  let out = "";
+  let inTag = false;
+  for (const ch of rest) {
+    if (ch === "<") {
+      inTag = true;
+      out += " ";
+    } else if (ch === ">" && inTag) inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out;
 }
 
 function hrefs(html) {
@@ -245,7 +260,7 @@ test("greeting: first name, graceful fallback, no double greeting, hostile names
   assert.equal((twice.match(/Hi Sam/g) || []).length, 1);
   // Names are text, never markup.
   const hostile = renderBrandedEmail({ ...input, recipientName: "<script>alert(1)</script> Bob" });
-  assert.doesNotMatch(hostile, /<script>/);
+  assert.ok(!hostile.includes("<script"));
   // Quebec bilingual: both halves are greeted.
   const qc = renderBrandedEmail({ ...input, locale: "fr-qc", recipientName: "Chloé Martin", en: { heading: "H", blocks: [{ kind: "p", text: "Body" }] } });
   assert.match(qc, />Bonjour Chloé,</);
