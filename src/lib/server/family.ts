@@ -53,7 +53,7 @@ import {
   bookingPayInsertStatus,
   canParentMarkBookingPaid,
 } from "@/lib/booking-pay";
-import { STOCK_CREATE_PHOTOS, applyStorefrontPhoto, isStockListingPhoto } from "@/lib/listing-photo";
+import { applyStorefrontPhoto, isStockListingPhoto } from "@/lib/listing-photo";
 import { isRealListingPhoto } from "@/lib/listing-readiness";
 import { overlayQuality } from "./quality";
 import { overlayDemandSnapshots, overlayParentRank } from "./rank";
@@ -1927,7 +1927,9 @@ export const createListing = createServerFn({ method: "POST" })
     );
     const { prepareListingUploadPhoto } = await import("@/lib/server/polish-listing-photo");
     const storefront = await prepareListingUploadPhoto(data.storefront);
-    const photos = applyStorefrontPhoto(STOCK_CREATE_PHOTOS, storefront);
+    // No starter photos: a new centre has none of its own until it uploads them. The listing
+    // and the desk show a KidEase picture meanwhile, without saving it (Kyle, 5 Dec 2026).
+    const photos = applyStorefrontPhoto("", storefront);
     const photoAt =
       storefront && isRealListingPhoto(storefront) && !isStockListingPhoto(storefront)
         ? new Date().toISOString()

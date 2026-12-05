@@ -7,6 +7,7 @@ import { privateHttpZoneForPath, roleMayEnterZone } from "../src/lib/gov/access.
 import { privateHttpUnavailableResponse } from "../src/lib/gov/http-isolation.ts";
 import { canViewParentAgreement, PARENT_AGREEMENT_PACK } from "../src/lib/parent-agreement.ts";
 import { signedPdfPath } from "../src/lib/docusign-packs.ts";
+import { allows, centreAreaGrantSql, grantsForMember } from "../src/lib/staff-permissions.ts";
 
 /** Execute production declarations; replace only transport, auth, SQL and PDF storage boundaries. */
 function production(relative, names, dependencies, internals = []) {
@@ -80,7 +81,20 @@ function harness(overrides = {}) {
     if (normalized.includes("from parent_enrolment_agreements")) {
       state.agreementReads++;
       if (state.agreementError) throw state.agreementError;
-      return state.agreement?.contract_id === parameters[0] ? [state.agreement] : [];
+      if (!/grant_owner[\s\S]*->> 'children'[\s\S]*grant_owner[\s\S]*->> 'bills'/.test(normalized)) {
+        return unexpected("agreement read lost its children and bills grant condition");
+      }
+      // The owner and member checks run inside the agreement statement, so their failure fails the read.
+      if (state.ownerError) throw state.ownerError;
+      if (state.memberError) throw state.memberError;
+      if (state.agreement?.contract_id !== parameters[0]) return [];
+      const viewer = parameters[1];
+      const daycare = state.agreement.daycare_id;
+      const owner = state.owners.some((row) => row.daycare_id === daycare && row.user_id === viewer);
+      const granted = state.members.some((row) => row.daycare_id === daycare && row.user_id === viewer
+        && row.status === "active" && ["children", "bills"].every((area) =>
+          allows(grantsForMember({ role: row.role, preset: row.permission_preset, permissions: row.permissions }), area, "view")));
+      return [{ ...state.agreement, centre_can_read: owner || granted }];
     }
     if (normalized.includes("from provider_daycares")) {
       if (state.ownerError) throw state.ownerError;
@@ -128,8 +142,8 @@ function harness(overrides = {}) {
     },
   });
   const agreements = production("src/lib/server/parent-agreement.ts", [
-    "centreUserIds", "linkedCoparentIds", "viewerCanRead", "parentAgreementReadable",
-  ], { canViewParentAgreement, coparentLinkEnabled: () => state.coparentFlag });
+    "agreementReaderSql", "linkedCoparentIds", "viewerCanRead", "parentAgreementReadable",
+  ], { canViewParentAgreement, centreAreaGrantSql, coparentLinkEnabled: () => state.coparentFlag });
   const handlers = production("src/routes/api/contracts.$id.pdf.ts", ["fail", "run", "Route"], {
     createFileRoute: () => (configuration) => configuration,
     getSql, profileRoleForUser: guard.profileRoleForUser, roleMayEnterZone, privateHttpUnavailableResponse, PARENT_AGREEMENT_PACK,
@@ -213,13 +227,14 @@ test("parent agreement downloads retain the shared signedPdfPath through actual 
   }
 });
 
-test("actual parent-agreement ACL preserves parent, linked co-parent, centre owner and active member access", async () => {
+test("actual parent-agreement ACL preserves parent, linked co-parent, centre owner and children-and-bills member access", async () => {
   for (const fixture of [
     { user: { id: "parent-A" } },
     { user: { id: "coparent-A" }, coparents: [{ child_id: "child-A", linked_user_id: "coparent-A", status: "linked" }] },
     { user: { id: "coparent-A" }, coparents: [{ child_id: "child-A", linked_user_id: "coparent-A", status: "active" }] },
     { role: "provider", user: { id: "owner-A" }, owners: [{ daycare_id: "centre-A", user_id: "owner-A" }] },
-    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "manager", permission_preset: "manager" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "staff", permission_preset: "custom", permissions: { children: "view", bills: "view" } }] },
   ]) {
     const { state, dispatch } = harness(fixture);
     await assertPdf(await dispatch(), state);
@@ -237,7 +252,13 @@ test("parent-agreement ACL rejects revoked or disabled links, former creators, u
     { user: { id: "coparent-A" }, coparents: [coparent], coparentFlag: false },
     { user: { id: "coparent-A" }, coparents: [coparent], coparentTable: false },
     { user: { id: "coparent-A" }, coparents: [coparent], agreement: { ...AGREEMENT, child_id: null } },
-    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "revoked" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "revoked", role: "manager", permission_preset: "manager" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "staff", permission_preset: "staff" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "staff", permission_preset: "lead" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "read_only" }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "staff", permission_preset: "custom", permissions: { children: "view" } }] },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "staff", permission_preset: "custom", permissions: { bills: "view" } }] },
     { role: "provider", user: { id: "owner-A" }, owners: [{ daycare_id: "different-centre", user_id: "owner-A" }] },
     { role: "provider", user: { id: "creator-A" } },
     { role: "admin", user: { id: "unrelated-admin" }, adminOk: true },
@@ -382,7 +403,7 @@ test("required agreement and sole-association failures deny access while unneces
   for (const fixture of [
     { agreementError: new Error("agreement unavailable") },
     { role: "provider", user: { id: "owner-A" }, owners: [{ daycare_id: "centre-A", user_id: "owner-A" }], ownerError: new Error("owners unavailable") },
-    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active" }], memberError: new Error("members unavailable") },
+    { role: "provider", user: { id: "member-A" }, members: [{ daycare_id: "centre-A", user_id: "member-A", status: "active", role: "manager", permission_preset: "manager" }], memberError: new Error("members unavailable") },
     { user: { id: "coparent-A" }, coparents: [{ child_id: "child-A", linked_user_id: "coparent-A", status: "linked" }], coparentError: new Error("links unavailable") },
     { user: { id: "coparent-A" }, coparents: [{ child_id: "child-A", linked_user_id: "coparent-A", status: "linked" }], tableError: new Error("table lookup unavailable") },
   ]) {
@@ -391,7 +412,7 @@ test("required agreement and sole-association failures deny access while unneces
     assert.equal(state.pdfLoads.length, 0);
   }
   const provenParent = harness({
-    ownerError: new Error("owners unavailable"), memberError: new Error("members unavailable"), coparentError: new Error("links unavailable"),
+    coparentError: new Error("links unavailable"), tableError: new Error("table lookup unavailable"),
   });
   await assertPdf(await provenParent.dispatch(), provenParent.state);
 });
