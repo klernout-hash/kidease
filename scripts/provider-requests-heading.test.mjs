@@ -14,7 +14,8 @@ function requestsDesk() {
 
 test("the Requests desk starts with its own Requests heading", () => {
   const desk = requestsDesk();
-  const heading = desk.indexOf('<h1 className="font-display text-2xl" data-ke="provider-requests-title">{t("navRequests")}</h1>');
+  const heading = desk.indexOf('dataKe="provider-requests-title"');
+  assert.match(desk, /<RoomyTitle\s+dataKe="provider-requests-title"\s+title=\{t\("navRequests"\)\}/);
   const docs = desk.indexOf("<CentreFamilyDocs");
   const enquiries = desk.indexOf("<DaycareLeadInbox");
   const empty = desk.indexOf('t("enquiriesEmptyTitle")');

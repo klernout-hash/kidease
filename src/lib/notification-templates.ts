@@ -230,7 +230,6 @@ export function openSpotsCheckinEmail(input: {
       locale: emailLocale(l),
       preheader: fr ? "Un clic pour mettre vos places à jour." : "One tap keeps your listing up to date.",
       heading: subject,
-      greeting: fr ? "Bonjour," : "Hi there,",
       blocks,
       reason: fr
         ? `Vous recevez ce rappel hebdomadaire parce que vous gérez ${name} sur KidEase.`
@@ -276,7 +275,6 @@ export function spotOfferEmail(input: {
   const who = child || (fr ? "votre enfant" : "your child");
   const deadline = formatDeadline(input.expiresAt, l, provinceTimeZone(input.province));
   const start = formatLongDate(input.startDate, l);
-  const first = firstName(input.parentName);
   const subject = fr ? `${centre} a une place pour ${who}` : `${centre} has a spot for ${who}`;
   return {
     subject,
@@ -284,7 +282,7 @@ export function spotOfferEmail(input: {
       locale: emailLocale(l),
       preheader: fr ? `Répondez avant ${deadline}.` : `Please answer by ${deadline}.`,
       heading: fr ? `Une place s’est libérée pour ${who}` : `A spot opened up for ${who}`,
-      greeting: fr ? (first ? `Bonjour ${first},` : "Bonjour,") : first ? `Hi ${first},` : "Hi there,",
+      recipientName: input.parentName,
       blocks: [
         {
           kind: "p",
@@ -360,7 +358,6 @@ export function withdrawalNoticeEmail(f: WithdrawalFacts): NotificationEmail {
       locale: emailLocale(l),
       preheader: fr ? `Dernier jour : ${last}.` : `Last day: ${last}.`,
       heading: fr ? `${parent} a donné un préavis de départ` : `${parent} gave notice to withdraw`,
-      greeting: fr ? "Bonjour," : "Hi there,",
       blocks: [
         {
           kind: "p",
@@ -438,7 +435,6 @@ export function withdrawalCancelledEmail(f: WithdrawalFacts): NotificationEmail 
       locale: emailLocale(l),
       preheader: fr ? "La famille a annulé son préavis." : "The family cancelled their notice.",
       heading: fr ? `${parent} a annulé son préavis` : `${parent} cancelled their notice`,
-      greeting: fr ? "Bonjour," : "Hi there,",
       blocks: [
         {
           kind: "p",
@@ -485,7 +481,6 @@ export function billReminderEmail(input: {
   const child = clean(input.childName, 60);
   const amount = formatMoney(input.amountCents, l);
   const due = formatLongDate(input.dueDate, l);
-  const first = firstName(input.parentName);
   const contact = [clean(input.centrePhone, 30), clean(input.centreEmail, 120)].filter(Boolean).join(" · ");
   const subject = fr
     ? `Rappel : facture ${input.number} de ${centre}${amount ? ` (${amount})` : ""}`
@@ -503,7 +498,7 @@ export function billReminderEmail(input: {
       locale: emailLocale(l),
       preheader: fr ? `${centre} vous envoie un rappel de paiement.` : `${centre} sent you a payment reminder.`,
       heading: fr ? "Petit rappel de facture" : "A friendly bill reminder",
-      greeting: fr ? (first ? `Bonjour ${first},` : "Bonjour,") : first ? `Hi ${first},` : "Hi there,",
+      recipientName: input.parentName,
       blocks: [
         {
           kind: "p",
@@ -565,7 +560,7 @@ export function contactAutoReplyEmail(input: { locale: NoticeLocale; name?: stri
     locale: emailLocale(l),
     preheader: fr ? "Nous vous répondrons d’ici un jour ouvrable." : "We’ll reply within one business day.",
     heading: subject,
-    greeting,
+    recipientName: input.name,
     blocks: lines.map((text) => ({ kind: "p", text })),
     cta: { label: fr ? "Visiter le centre d’aide" : "Visit the Help Centre", href: prefix(l, "/help") },
     reason: fr
@@ -600,7 +595,7 @@ export function threadMessageEmail(input: {
     locale: emailLocale(l),
     preheader: String(input.preheader || "").trim() || lines[0] || input.subject,
     heading: input.subject,
-    greeting,
+    recipientName: input.name,
     blocks: lines.map((text) => ({ kind: "p", text })),
     cta: { label, href: input.threadUrl },
     reason: fr
@@ -639,7 +634,7 @@ export function parentBillEmail(input: {
     locale: emailLocale(l),
     preheader: due ? (fr ? `À payer d’ici le ${due}.` : `Due ${due}.`) : lead,
     heading: subject,
-    greeting,
+    recipientName: input.parentName,
     blocks: [
       { kind: "p", text: lead },
       {

@@ -313,12 +313,15 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
     );
   }
 
+  // Earnings lives under the Menu, so the pill carries the highlight while it is open.
+  const pillActive = pathname.includes("/provider") && queryDesk === "money";
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
         <a
           href={menu}
           data-ke="desk-menu-button"
+          data-active={pillActive ? "" : undefined}
           data-menu="account-pill"
           data-unread={hasUnread ? "" : undefined}
           aria-label={t(hasUnread ? "accountMenuUnread" : "accountMenuLabel")}
@@ -327,7 +330,7 @@ export function AccountMenuPill({ signedIn }: { signedIn: boolean }) {
             // A plain click opens the list; a new-tab click follows the link to /menu.
             if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault();
           }}
-          className="relative flex h-12 min-h-11 shrink-0 items-center gap-2.5 rounded-full border border-[#dddddd] bg-white pl-3.5 pr-1.5 text-[#222] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow duration-150 ease-out hover:shadow-[0_2px_12px_rgba(0,0,0,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:shadow-[0_2px_12px_rgba(0,0,0,0.16)] touch-manipulation dark:border-border dark:bg-[#1c2538] dark:text-fg"
+          className="relative flex h-12 min-h-11 shrink-0 items-center gap-2.5 rounded-full border border-[#dddddd] data-[active]:border-primary data-[active]:ring-2 data-[active]:ring-primary/30 bg-white pl-3.5 pr-1.5 text-[#222] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow duration-150 ease-out hover:shadow-[0_2px_12px_rgba(0,0,0,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:shadow-[0_2px_12px_rgba(0,0,0,0.16)] touch-manipulation dark:border-border dark:bg-[#1c2538] dark:text-fg"
         >
           <Menu className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
           {avatar}
