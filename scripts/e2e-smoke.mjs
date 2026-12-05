@@ -1313,6 +1313,31 @@ async function runRoleFixture(page, base) {
       record("listing-daycare-own", ownParent === 0 && ownEdit > 0, {
         note: `parent=${ownParent} edit=${ownEdit} slug=${slug}`,
       });
+
+      // Dec 5 E2E: the short /c/ centre page showed "Request a tour" and
+      // "Join the waitlist" to the daycare that owns it.
+      await page.goto(new URL(`/c/${slug}`, base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      await page.locator('[data-ke="centre-mini-site"]').first().waitFor({ timeout: timeoutMs }).catch(() => {});
+      await page.locator('[data-ke="centre-mini-site-actions"]').first().waitFor({ timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      const miniAsks = await page.locator('[data-ke="centre-mini-site"] a[href*="ask=tour"], [data-ke="centre-mini-site"] a[href*="ask=waitlist"]').count();
+      record("centre-page-daycare-own", miniAsks === 0, { note: `asks=${miniAsks} slug=${slug}` });
+
+      // A daycare browsing search must not be told its map shows "Saved centres only".
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(new URL("/search?q=Winnipeg%2C+MB", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      await page.waitForTimeout(1500);
+      const savedOnly = await page.getByText(/^Saved centres only$/).count();
+      record("search-map-daycare-no-saved-only", savedOnly === 0, { note: `savedOnly=${savedOnly}` });
+
+      // Phone daycare menu: Badges once (it was listed under Business and again under Your centre).
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      await page.locator('[data-ke="phone-menu-groups"]:visible').first().waitFor({ timeout: timeoutMs }).catch(() => {});
+      await page.waitForTimeout(800);
+      const badgeRows = await page.locator('[data-ke="phone-menu-groups"]:visible a[href*="desk=top-rated"]').count();
+      record("menu-daycare-phone-badges-once", badgeRows <= 1, { note: `badges=${badgeRows}` });
+      await page.setViewportSize({ width: 1280, height: 900 });
     }
 
     await page.setViewportSize({ width: 1280, height: 900 });

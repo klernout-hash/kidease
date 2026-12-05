@@ -341,6 +341,24 @@ export function showsParentBrowseActions(role: ChromeRole | null | undefined): b
   return showsParentListingActions(listingActionMode({ role: chrome, ownsListing: false }));
 }
 
+/**
+ * Listing actions from the role chrome. While a signed-in visitor's role is
+ * still loading, show no actions: a daycare account must never see "Request a
+ * tour" or "Join the waitlist" flash in before its role arrives (Dec 5 E2E).
+ */
+export function listingActionModeForChrome(
+  chrome: { pending?: boolean; signedIn: boolean; role: ChromeRole },
+  ownsListing: boolean,
+): ListingActionMode {
+  if (chrome.pending && chrome.signedIn) return "none";
+  return listingActionMode({ role: chrome.signedIn || chrome.role !== "guest" ? chrome.role : "guest", ownsListing });
+}
+
+/** Claim-review status ("Waiting", "Declined") is for the centre's owner and admin, never parents or guests. */
+export function showsListingClaimStatus(mode: ListingActionMode, ownsListing: boolean): boolean {
+  return mode === "all" || (mode === "edit" && ownsListing);
+}
+
 export function showsParentListingActions(mode: ListingActionMode): boolean {
   return mode === "parent" || mode === "all";
 }
