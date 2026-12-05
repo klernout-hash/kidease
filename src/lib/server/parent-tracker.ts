@@ -16,7 +16,7 @@ export type ShareInviteResult =
 
 export type ShareAcceptResult =
   | { ok: true }
-  | { ok: false; reason: "missing" | "email" | "used" | "self" };
+  | { ok: false; reason: "missing" | "email" | "unverified" | "used" | "self" };
 
 function hashShareToken(token: string) {
   return createHash("sha256").update(token, "utf8").digest("hex");
@@ -116,12 +116,26 @@ export const acceptShortlistShare = createServerFn({ method: "POST" })
     const mine = await lookupUser(context.userId);
     const signedIn = mine.email?.trim().toLowerCase() || "";
     if (!signedIn || signedIn !== row.invite_email) return { ok: false, reason: "email" };
+    if (!mine.emailVerified) return { ok: false, reason: "unverified" };
     if (row.accepted_user_id && row.accepted_user_id !== context.userId) return { ok: false, reason: "used" };
-    await sql`
+    // Email sign-up and email change leave the address unconfirmed, and both can change
+    // after the read above, so the binding statement rechecks this user's verified mailbox.
+    const saved = await sql<{ id: string }>`
       update shortlist_shares
       set accepted_user_id = ${context.userId}, accepted_at = coalesce(accepted_at, now())
       where id = ${row.id}
+        and token_hash = ${hashShareToken(token)}
+        and owner_user_id <> ${context.userId}
+        and (accepted_user_id is null or accepted_user_id = ${context.userId})
+        and exists (
+          select 1 from "user" u
+          where u.id = ${context.userId}
+            and u."emailVerified" = true
+            and lower(btrim(u.email)) = lower(btrim(shortlist_shares.invite_email))
+        )
+      returning id
     `;
+    if (!saved[0]) return { ok: false, reason: "used" };
     return { ok: true };
   });
 
