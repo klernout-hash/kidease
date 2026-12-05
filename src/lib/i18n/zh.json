@@ -3941,5 +3941,19 @@
   "homeRowTenDollar": "你附近每天 CA$10",
   "homeRowReducedFees": "你附近减费",
   "homeRowToddler": "幼儿照护",
-  "homeRowPreschool": "学前照护"
+  "homeRowPreschool": "学前照护",
+  "deskMoreOptions": "更多选项",
+  "deskEarlierCount": "{n} 条较早",
+  "moneyOwedToYou": "应收款项",
+  "moneyPaidThisMonth": "本月已收",
+  "moneyAfterFee": "扣除 KidEase 费用后",
+  "moneyDrafts": "草稿",
+  "moneyNewBill": "新账单",
+  "moneyOpenCount": "{n} 张未结",
+  "moneyReminderFailed": "提醒未能发送。",
+  "moneyReminderSent": "已向家长发送提醒。",
+  "moneyDoneCount": "共 {n}",
+  "moneySendReminder": "发送提醒",
+  "deskWaitingCount": "{n} 项等待中",
+  "requestsPageLead": "家庭的参观、候补和名额申请。您可以回复、确认或婉拒，也可以添加一条简短备注。"
 }

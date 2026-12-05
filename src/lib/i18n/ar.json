@@ -3941,5 +3941,19 @@
   "homeRowTenDollar": "10 دولارات كندية في اليوم بالقرب منك",
   "homeRowReducedFees": "رسوم مخفّضة بالقرب منك",
   "homeRowToddler": "رعاية الأطفال الصغار",
-  "homeRowPreschool": "رعاية ما قبل المدرسة"
+  "homeRowPreschool": "رعاية ما قبل المدرسة",
+  "deskMoreOptions": "مزيد من الخيارات",
+  "deskEarlierCount": "{n} سابقًا",
+  "moneyOwedToYou": "مستحق لك",
+  "moneyPaidThisMonth": "المدفوع هذا الشهر",
+  "moneyAfterFee": "بعد رسوم KidEase",
+  "moneyDrafts": "المسودات",
+  "moneyNewBill": "فاتورة جديدة",
+  "moneyOpenCount": "{n} مفتوحة",
+  "moneyReminderFailed": "لم يتم إرسال التذكير.",
+  "moneyReminderSent": "تم إرسال التذكير إلى ولي الأمر.",
+  "moneyDoneCount": "{n} في المجموع",
+  "moneySendReminder": "إرسال تذكير",
+  "deskWaitingCount": "{n} في الانتظار",
+  "requestsPageLead": "طلبات الزيارة وقائمة الانتظار والأماكن من العائلات. ردّ أو أكّد أو ارفض، وأضف ملاحظة قصيرة إن أردت."
 }

@@ -1,0 +1,9 @@
+{
+  "$comment": "BEFORE/AFTER for the daycare Requests and Earnings desks (roomy layout, tab highlights). Uses the loopback fixture's tours, leads and drafted bills.",
+  "name": "requests-earnings",
+  "themes": ["light"],
+  "screens": [
+    { "role": "daycare", "path": "/provider?desk=requests", "widths": [390, 1280] },
+    { "role": "daycare", "path": "/provider?desk=money", "widths": [390, 1280] }
+  ]
+}

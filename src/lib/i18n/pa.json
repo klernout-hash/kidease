@@ -3941,5 +3941,19 @@
   "homeRowTenDollar": "ਤੁਹਾਡੇ ਨੇੜੇ CA$10 ਪ੍ਰਤੀ ਦਿਨ",
   "homeRowReducedFees": "ਤੁਹਾਡੇ ਨੇੜੇ ਘਟੀਆਂ ਫੀਸਾਂ",
   "homeRowToddler": "ਛੋਟੇ ਬੱਚਿਆਂ ਦੀ ਦੇਖਭਾਲ",
-  "homeRowPreschool": "ਪ੍ਰੀ-ਸਕੂਲ ਦੇਖਭਾਲ"
+  "homeRowPreschool": "ਪ੍ਰੀ-ਸਕੂਲ ਦੇਖਭਾਲ",
+  "deskMoreOptions": "ਹੋਰ ਵਿਕਲਪ",
+  "deskEarlierCount": "{n} ਪਹਿਲਾਂ ਦੇ",
+  "moneyOwedToYou": "ਤੁਹਾਨੂੰ ਮਿਲਣਯੋਗ",
+  "moneyPaidThisMonth": "ਇਸ ਮਹੀਨੇ ਭੁਗਤਾਨ ਹੋਇਆ",
+  "moneyAfterFee": "KidEase ਫੀਸ ਤੋਂ ਬਾਅਦ",
+  "moneyDrafts": "ਖਰੜੇ",
+  "moneyNewBill": "ਨਵਾਂ ਬਿੱਲ",
+  "moneyOpenCount": "{n} ਖੁੱਲ੍ਹੇ",
+  "moneyReminderFailed": "ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ ਭੇਜੀ ਗਈ।",
+  "moneyReminderSent": "ਯਾਦ-ਦਹਾਨੀ ਮਾਪਿਆਂ ਨੂੰ ਭੇਜ ਦਿੱਤੀ ਗਈ।",
+  "moneyDoneCount": "ਕੁੱਲ {n}",
+  "moneySendReminder": "ਯਾਦ-ਦਹਾਨੀ ਭੇਜੋ",
+  "deskWaitingCount": "{n} ਉਡੀਕ ਵਿੱਚ",
+  "requestsPageLead": "ਪਰਿਵਾਰਾਂ ਦੀਆਂ ਮੁਲਾਕਾਤ, ਉਡੀਕ-ਸੂਚੀ ਅਤੇ ਥਾਂ ਦੀਆਂ ਬੇਨਤੀਆਂ। ਜਵਾਬ ਦਿਓ, ਪੁਸ਼ਟੀ ਕਰੋ ਜਾਂ ਮਨ੍ਹਾ ਕਰੋ, ਚਾਹੋ ਤਾਂ ਛੋਟਾ ਨੋਟ ਜੋੜੋ।"
 }

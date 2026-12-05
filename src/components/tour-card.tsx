@@ -11,6 +11,8 @@ import { listCentreTourWindows } from "@/lib/server/tour-calendar";
 import { formatPreferredTimes } from "@/lib/threads";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { BlockFamilyButton } from "@/components/block-user";
+import { RowMoreMenu } from "@/components/row-more-menu";
+import { RoomyAvatar, roomyCard, roomyTextarea } from "@/components/desk-roomy";
 import { useCopy } from "@/lib/use-copy";
 import { apiErrorMessage } from "@/lib/api-error-copy";
 import { RuntimePaused } from "@/components/runtime-paused";
@@ -30,14 +32,18 @@ export function TourCard({
   canRespond,
   onChanged,
   timeZone,
+  roomy = false,
 }: {
   tour: TourRequest;
   canRespond?: boolean;
   onChanged?: () => void;
   /** Centre time zone for "Add to calendar". */
   timeZone?: string | null;
+  /** The Requests desk: avatar header, roomy card, styled reply box, Block under the ⋯ button. */
+  roomy?: boolean;
 }) {
   const { t, locale } = useCopy();
+  const bs = roomy ? "md" : "sm";
   const tourBooking = useRuntimeSwitches().tourBooking;
   const loc = locale === "fr" ? "fr" : "en";
   const [note, setNote] = useState("");
@@ -145,29 +151,54 @@ export function TourCard({
 
   const admissionLine = admissionJourney({ tourStatus: tour.status }).copyKey;
   return (
-    <div className="rounded-xl bg-surface p-4 ring-1 ring-border" id={`tour-${tour.id}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-subtle">
-            {tour.status === "pending" ? t("tourSoftHold") : t("tourRequest")}
-          </p>
-          <p className="mt-1 font-medium">
-            {tour.parentName ? `${tour.parentName}` : t("parentLabel")}
-            {tour.childName ? ` · ${tour.childName}` : ""}
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            {tour.daycareName} · {formatPreferredTimes(tour.preferredTimes, locale)}
-          </p>
+    <div
+      className={roomy ? roomyCard : "rounded-xl bg-surface p-4 ring-1 ring-border"}
+      id={`tour-${tour.id}`}
+      data-ke={roomy ? "tour-card" : undefined}
+    >
+      {roomy ? (
+        <div className="flex items-start gap-3.5">
+          <RoomyAvatar name={tour.parentName} />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold leading-[22px]">
+              {tour.parentName ? `${tour.parentName}` : t("parentLabel")}
+              {tour.childName ? ` · ${tour.childName}` : ""}
+            </p>
+            <p className="text-sm leading-[21px] text-muted">
+              {formatPreferredTimes(tour.preferredTimes, locale)} · {tour.daycareName}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center rounded-full bg-[#fff3d6] px-2.5 py-0.5 text-[11px] font-semibold text-warn">
+                {tour.status === "pending" ? t("tourSoftHold") : t("tourRequest")}
+              </span>
+              <TourStatusPill status={tour.status} />
+            </div>
+          </div>
         </div>
-        <TourStatusPill status={tour.status} />
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-subtle">
+              {tour.status === "pending" ? t("tourSoftHold") : t("tourRequest")}
+            </p>
+            <p className="mt-1 font-medium">
+              {tour.parentName ? `${tour.parentName}` : t("parentLabel")}
+              {tour.childName ? ` · ${tour.childName}` : ""}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {tour.daycareName} · {formatPreferredTimes(tour.preferredTimes, locale)}
+            </p>
+          </div>
+          <TourStatusPill status={tour.status} />
+        </div>
+      )}
       {admissionLine ? (
         <p className="mt-2 text-sm" data-ke="admission-step">
           {t(admissionLine)}
         </p>
       ) : null}
       {tour.parentNote ? <p className="mt-2 text-sm text-muted">{tour.parentNote}</p> : null}
-      {canRespond && tour.parentUserId ? (
+      {canRespond && tour.parentUserId && !roomy ? (
         <BlockFamilyButton parentUserId={tour.parentUserId} daycareId={tour.daycareId} />
       ) : null}
       {tour.centreNote ? (
@@ -176,24 +207,40 @@ export function TourCard({
         </p>
       ) : null}
       {canRespond && !tourBooking ? <RuntimePaused id="tourBooking" compact /> : null}
-      {tourBooking && canRespond && (tour.status === "pending" || tour.status === "accepted" || tour.status === "completed") ? (
-        <div className="mt-3 space-y-2">
+      {tourBooking &&
+      canRespond &&
+      (tour.status === "pending" || tour.status === "accepted" || tour.status === "completed") ? (
+        <div className={roomy ? "mt-4 space-y-3 border-t border-border pt-4" : "mt-3 space-y-2"}>
           <textarea
             rows={2}
             placeholder={tour.status === "pending" ? t("tourDeclineReason") : t("tourRespondNote")}
-            className="w-full rounded-md border border-border bg-bg px-3 py-2 text-sm"
+            className={
+              roomy
+                ? roomyTextarea
+                : "w-full rounded-md border border-border bg-bg px-3 py-2 text-sm"
+            }
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           {proposeOpen ? (
-            <div className="space-y-2 rounded-md bg-bg p-3 ring-1 ring-border">
+            <div
+              className={
+                roomy
+                  ? "space-y-2 rounded-2xl bg-bg p-4 ring-1 ring-border"
+                  : "space-y-2 rounded-md bg-bg p-3 ring-1 ring-border"
+              }
+            >
               {slots.length === 0 ? (
                 <p className="text-sm text-muted">{t("tourTimesNoneOpen")}</p>
               ) : (
                 <label className="block text-sm">
                   {t("todayProposeTime")}
                   <select
-                    className="mt-1 h-11 w-full rounded-md border border-border bg-surface px-3"
+                    className={
+                      roomy
+                        ? "ke-input mt-1.5"
+                        : "mt-1 h-11 w-full rounded-md border border-border bg-surface px-3"
+                    }
                     value={windowId}
                     onChange={(e) => setWindowId(e.target.value)}
                   >
@@ -207,49 +254,97 @@ export function TourCard({
                 </label>
               )}
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" disabled={busy !== null || !windowId} onClick={() => void propose()}>
+                <Button
+                  size={bs}
+                  disabled={busy !== null || !windowId}
+                  onClick={() => void propose()}
+                >
                   {busy === "propose" ? t("loading") : t("todayProposeTime")}
                 </Button>
-                <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setProposeOpen(false)}>
+                <Button
+                  size={bs}
+                  variant="ghost"
+                  disabled={busy !== null}
+                  onClick={() => setProposeOpen(false)}
+                >
                   {t("cancel")}
                 </Button>
               </div>
             </div>
           ) : null}
-          <div className="flex flex-wrap gap-2">
+          <div className={roomy ? "flex flex-wrap items-center gap-2.5" : "flex flex-wrap gap-2"}>
             {tour.status === "pending" ? (
               <>
-                <Button size="sm" disabled={busy !== null} onClick={() => void respond("accepted")}>
+                <Button
+                  size={bs}
+                  className={roomy ? "max-md:w-full" : undefined}
+                  disabled={busy !== null}
+                  onClick={() => void respond("accepted")}
+                >
                   {busy === "accepted" ? t("loading") : t("acceptTour")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => setProposeOpen(true)}>
+                <Button
+                  size={bs}
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() => setProposeOpen(true)}
+                >
                   {t("todayProposeTime")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void respond("declined")}>
+                <Button
+                  size={bs}
+                  variant={roomy ? "outline" : "secondary"}
+                  disabled={busy !== null}
+                  onClick={() => void respond("declined")}
+                >
                   {busy === "declined" ? t("loading") : t("declineTour")}
                 </Button>
               </>
             ) : null}
             {tour.status === "accepted" ? (
               <>
-                <Button size="sm" disabled={busy !== null} onClick={() => void advance("completed")}>
+                <Button
+                  size={bs}
+                  disabled={busy !== null}
+                  onClick={() => void advance("completed")}
+                >
                   {busy === "completed"
                     ? t("loading")
                     : tourVisitPast(tour.preferredTimes, Date.now())
                       ? pipelineCopy(loc).attended
                       : t("markTourCompleted")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => setProposeOpen(true)}>
+                <Button
+                  size={bs}
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() => setProposeOpen(true)}
+                >
                   {t("todayProposeTime")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void cancel()}>
+                <Button
+                  size={bs}
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() => void cancel()}
+                >
                   {busy === "cancel" ? t("loading") : t("cancelTour")}
                 </Button>
-                <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void advance("lost")}>
+                <Button
+                  size={bs}
+                  variant="ghost"
+                  disabled={busy !== null}
+                  onClick={() => void advance("lost")}
+                >
                   {busy === "lost" ? t("loading") : t("markTourLost")}
                 </Button>
                 {noShowOn || tourVisitPast(tour.preferredTimes, Date.now()) ? (
-                  <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void advance("no_show")}>
+                  <Button
+                    size={bs}
+                    variant="ghost"
+                    disabled={busy !== null}
+                    onClick={() => void advance("no_show")}
+                  >
                     {busy === "no_show" ? t("loading") : loc === "fr" ? "Absent" : "No-show"}
                   </Button>
                 ) : null}
@@ -263,42 +358,65 @@ export function TourCard({
             ) : null}
             {tour.status === "completed" ? (
               <>
-                <Button size="sm" disabled={busy !== null} onClick={() => void advance("enrolled")}>
+                <Button size={bs} disabled={busy !== null} onClick={() => void advance("enrolled")}>
                   {busy === "enrolled" ? t("loading") : t("markTourEnrolled")}
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void advance("lost")}>
+                <Button
+                  size={bs}
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() => void advance("lost")}
+                >
                   {busy === "lost" ? t("loading") : t("markTourLost")}
                 </Button>
               </>
             ) : null}
-            <Button size="sm" variant="ghost" asChild>
-              <Link to="/inbox/$id" params={{ id: tour.conversationId }} search={{ view: "centre", tour: tour.id }}>
+            <Button size={bs} variant="ghost" asChild>
+              <Link
+                to="/inbox/$id"
+                params={{ id: tour.conversationId }}
+                search={{ view: "centre", tour: tour.id }}
+              >
                 {t("openChat")}
               </Link>
             </Button>
+            {roomy && tour.parentUserId ? (
+              <RowMoreMenu label={loc === "fr" ? "Plus d’options" : "More options"}>
+                <BlockFamilyButton
+                  parentUserId={tour.parentUserId}
+                  daycareId={tour.daycareId}
+                  appearance="menu"
+                />
+              </RowMoreMenu>
+            ) : null}
           </div>
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           {!canRespond && tour.status === "accepted" ? (
-            <Button size="sm" disabled={busy !== null} onClick={() => void advance("completed")}>
+            <Button size={bs} disabled={busy !== null} onClick={() => void advance("completed")}>
               {busy === "completed" ? t("loading") : t("markTourCompleted")}
             </Button>
           ) : null}
           {!canRespond && canCancelTour(tour.status) ? (
-            <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void cancel()}>
+            <Button
+              size={bs}
+              variant="secondary"
+              disabled={busy !== null}
+              onClick={() => void cancel()}
+            >
               {busy === "cancel" ? t("loading") : t("cancelTour")}
             </Button>
           ) : null}
           {tour.conversationId ? (
-            <Button size="sm" variant="secondary" asChild>
+            <Button size={bs} variant="secondary" asChild>
               <Link to="/inbox/$id" params={{ id: tour.conversationId }}>
                 {t("openChat")}
               </Link>
             </Button>
           ) : null}
           {tour.status === "accepted" && !canRespond ? (
-            <Button size="sm" asChild>
+            <Button size={bs} asChild>
               <Link to="/book/$slug" params={{ slug: tour.daycareSlug }}>
                 {t("book")}
               </Link>
