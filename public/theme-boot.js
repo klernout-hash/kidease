@@ -23,6 +23,9 @@
   }
   var resolved = pref === "dark" || dark ? "dark" : "light";
   var r = document.documentElement;
+  if (/Android|Silk|Kindle|HarmonyOS|HuaweiBrowser/i.test(window.navigator && window.navigator.userAgent || "")) {
+    r.dataset.tabPlatform = "android";
+  }
   r.dataset.theme = pref;
   r.dataset.resolvedTheme = resolved;
   r.style.colorScheme = resolved;

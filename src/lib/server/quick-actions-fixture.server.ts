@@ -69,7 +69,7 @@ export async function seedQuickActions(
     `;
     await sql`
       insert into children (id, user_id, name, birthdate)
-      values (${childId}, ${parentId}, 'E2E Ava', current_date - interval '2 years')
+      values (${childId}, ${parentId}, 'E2E Ava', (current_date - interval '2 years')::date::text)
       on conflict (id) do nothing
     `;
     await sql`

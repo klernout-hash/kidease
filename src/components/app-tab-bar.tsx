@@ -62,9 +62,6 @@ export function AppTabBar() {
   const [native, setNative] = useState(false);
   useEffect(() => {
     setNative(isNative());
-    if (/Android|Silk|Kindle|HarmonyOS|HuaweiBrowser/i.test(navigator.userAgent)) {
-      document.documentElement.dataset.tabPlatform = "android";
-    }
   }, []);
   // The surviving Shell must take over even if it mounted before the old one left.
   const [token] = useState(() => Symbol("app-tab-bar"));

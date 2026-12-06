@@ -88,7 +88,7 @@ describe("appearance is wired across public + desks chrome", () => {
     assert.match(boot, /prefers-color-scheme: dark/);
     assert.match(boot, /dataset\.theme/);
     assert.match(boot, /dataset\.resolvedTheme/);
-    assert.match(rootHtml, /src="\/theme-boot\.js\?v=4"/);
+    assert.match(rootHtml, /src="\/theme-boot\.js\?v=5"/);
     assert.match(rootHtml, /data-theme="light"/);
     assert.match(rootHtml, /data-resolved-theme="light"/);
     assert.doesNotMatch(rootHtml, /data-theme="dark"/);
