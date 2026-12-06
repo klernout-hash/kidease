@@ -44,7 +44,11 @@ test("search coaching waits for either consent choice and measures after layout"
   assert.match(coach, /requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(measure\);/);
   assert.match(coach, /new ResizeObserver\(scheduleMeasure\)/);
   const anchor = read("lib/first-run.ts");
-  assert.match(anchor, /SEARCH_WHERE_ANCHOR.*msv2-summary.*msv2-pill/);
+  assert.match(anchor, /SEARCH_WHERE_ANCHOR.*data-tour="search-where"/);
+  const searchSheet = read("components/mobile-search-sheet.tsx");
+  for (const marker of ["msv2-summary", "msv2-pill"]) {
+    assert.match(searchSheet, new RegExp(`data-ke="${marker}"[^>]*data-tour="search-where"`));
+  }
 });
 
 test("the map header uses localized result counts while scoped pins load and after they arrive", () => {
@@ -61,7 +65,8 @@ test("the map header uses localized result counts while scoped pins load and aft
 });
 
 test("the back button is 44px square, fee targets extend and the clipped Change control is unfocusable", () => {
-  assert.match(read("components/mobile-search-sheet.tsx"), /data-ke="msv2-back"\s+className="[^"]*size-\[44px\] shrink-0/);
+  assert.match(read("components/mobile-search-sheet.tsx"), /data-ke="msv2-back"\s+className="[^"]*shrink-0/);
+  assert.match(css, /\[data-ke="msv2-back"\] \{\s*width: 44px;\s*height: 44px;/);
   assert.doesNotMatch(css, /\[data-ke="msv2-back"\][^{}]*\{[^}]*width: 32px/);
   assert.match(css, /button\[data-ke="card-fee-pill"\]::after\s*\{[^}]*height: 44px;[^}]*translateY\(-50%\)/);
   assert.match(css, /@media \(max-width: 899px\) \{[^@]*?clip-path: inset\(50%\);[^@]*?\[data-ke="home-eyebrow"\] \[data-ke="place-change"\] \{\s*visibility: hidden;/);

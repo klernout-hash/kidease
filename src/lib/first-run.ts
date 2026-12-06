@@ -576,7 +576,7 @@ export function parentQuickStart(facts: ParentQuickFacts): ChecklistResult {
 }
 
 /** City or postal code field. Not the whole search bar. */
-export const SEARCH_WHERE_ANCHOR = '[data-ke="msv2-summary"][data-tour="search-where"], [data-ke="msv2-pill"][data-tour="search-where"]';
+export const SEARCH_WHERE_ANCHOR = '[data-tour="search-where"]';
 
 export const PARENT_SLIDES: readonly Slide[] = [
   {
