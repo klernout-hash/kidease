@@ -10,20 +10,32 @@ export async function runBackButtonViewports(browser, base, screenshotDir) {
   const problems = [];
   const check = async (page, path, width, appChrome = width < 1024) => {
     await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded", timeout: 30000 });
-    const backs = page.locator(control);
-    await backs.first().waitFor({ timeout: 5000 });
-    await page.locator("[data-back-ready]:visible").first().waitFor({ timeout: 12000 });
-    assert.equal(await backs.count(), 1, "expected one visible route back");
-    const box = await backs.boundingBox();
-    assert.ok(box?.height >= 44 && box?.width >= 44 && box.y < 200, JSON.stringify(box));
-    assert.ok((await backs.innerText()).trim(), "visible text label");
-    assert.ok(await backs.getAttribute("aria-label"), "accessible name");
-    const marker = await backs.getAttribute("data-ke");
-    if (path === listingPath) assert.equal(marker, appChrome ? "listing-back" : "listing-backlink");
-    else {
-      const inHeader = await backs.evaluate((node) => Boolean(node.closest(".ke-site-header")));
-      assert.equal(inHeader, appChrome, "header slot on app widths, content slot on desktop");
-    }
+    // The listing swaps its SSR preview for the loaded page after hydration.
+    // Read the rendered controls together, so the swap cannot split the count
+    // and geometry checks across two different page renders.
+    const snapshot = await page.waitForFunction(() => {
+      const visible = [...document.querySelectorAll("[data-back-via]")].filter((node) =>
+        node.getClientRects().length && getComputedStyle(node).visibility === "visible");
+      if (!visible.some((node) => node.hasAttribute("data-back-ready"))) return false;
+      return visible.map((node) => {
+        const { height, width, y } = node.getBoundingClientRect();
+        return {
+          height, width, y,
+          text: node.innerText.trim(),
+          accessibleName: node.getAttribute("aria-label"),
+          marker: node.getAttribute("data-ke"),
+          inHeader: Boolean(node.closest(".ke-site-header")),
+        };
+      });
+    }, null, { timeout: 12000 });
+    const backs = await snapshot.jsonValue();
+    assert.equal(backs.length, 1, "expected one visible route back");
+    const back = backs[0];
+    assert.ok(back.height >= 44 && back.width >= 44 && back.y < 200, JSON.stringify(back));
+    assert.ok(back.text, "visible text label");
+    assert.ok(back.accessibleName, "accessible name");
+    if (path === listingPath) assert.equal(back.marker, appChrome ? "listing-back" : "listing-backlink");
+    else assert.equal(back.inHeader, appChrome, "header slot on app widths, content slot on desktop");
   };
   if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
 
@@ -39,17 +51,9 @@ export async function runBackButtonViewports(browser, base, screenshotDir) {
       for (const path of cases) {
         try {
           await check(page, path, width);
-          if (screenshotDir && width === 390 && path === "/help") {
-            await page.screenshot({ path: join(screenshotDir, "back-help-390.png") });
-          }
         } catch (error) {
           problems.push(`${width}px ${path}: ${error.message}`);
         }
-      }
-      if (screenshotDir && width === 1440) {
-        await page.setViewportSize({ width: 1280, height: 900 });
-        await check(page, "/about", 1280);
-        await page.screenshot({ path: join(screenshotDir, "back-about-1280.png") });
       }
       await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded" });
       assert.equal(await page.locator(control).count(), 0, "Menu root");
@@ -59,6 +63,20 @@ export async function runBackButtonViewports(browser, base, screenshotDir) {
       await page.close();
     }
   }));
+
+  if (screenshotDir) {
+    for (const [width, path, file] of [[390, "/help", "back-help-390.png"], [1280, "/about", "back-about-1280.png"]]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      try {
+        await check(page, path, width);
+        await page.screenshot({ path: join(screenshotDir, file) });
+      } catch (error) {
+        problems.push(`Screenshot ${width}px ${path}: ${error.message}`);
+      } finally {
+        await page.close();
+      }
+    }
+  }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
