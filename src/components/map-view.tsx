@@ -136,6 +136,8 @@ function searchCardsToMapPins(items: DaycareCard[]): MapPin[] {
 
 type Props = {
   items: DaycareCard[];
+  /** Search history entry whose camera should be restored on Back. */
+  backEntryKey?: string;
   /** Draw only these items, without loading nearby directory listings. */
   itemsOnly?: boolean;
   /**
@@ -185,6 +187,8 @@ type SlugPin = AnyPin & {
 
 const MAP_CLUSTER_PAD = { top: 72, right: 64, bottom: 28, left: 16 };
 
+const searchCameras = new Map<string, { centre: { lat: number; lng: number }; zoom: number }>();
+
 export function MapView(props: Props) {
   const channel = useStoreChannel();
   if (channel === "huawei") return <StoreMapFallback />;
@@ -193,6 +197,7 @@ export function MapView(props: Props) {
 
 function OsmMapView({
   items,
+  backEntryKey,
   itemsOnly = false,
   itemsSource = "saved",
   searchPins: searchPinsIn,
@@ -454,7 +459,9 @@ function OsmMapView({
     if (!map || !maps || !el || !ready) return;
     const point = originRef.current;
     const frameKey = radiusFrameKey(point, radiusKm, secondOriginRef.current);
-    userMovedRef.current = false;
+    const cameraKey = backEntryKey ? `${backEntryKey}:${frameKey}` : null;
+    const savedCamera = cameraKey ? searchCameras.get(cameraKey) : undefined;
+    userMovedRef.current = Boolean(savedCamera);
 
     const fit = () => {
       if (itemsOnly) {
@@ -534,7 +541,12 @@ function OsmMapView({
         bounds.extend({ lat: workBox.maxLat, lng: workBox.maxLng });
       }
       const pad = el.clientWidth > 0 ? radiusFitPadding(el.clientWidth) : MAP_RADIUS_FIT_PAD;
-      map.fitBounds(bounds, pad);
+      if (savedCamera) {
+        map.setCenter(savedCamera.centre);
+        map.setZoom(savedCamera.zoom);
+      } else {
+        map.fitBounds(bounds, pad);
+      }
       youRef.current?.setPosition({ lat: home.lat, lng: home.lng });
     };
 
@@ -562,6 +574,15 @@ function OsmMapView({
       fit();
     });
     const drag = maps.event.addListener(map, "dragstart", markMoved);
+    const rememberCamera = cameraKey ? maps.event.addListener(map, "idle", () => {
+      const centre = map.getCenter?.();
+      const zoom = map.getZoom();
+      if (!centre || typeof zoom !== "number") return;
+      searchCameras.delete(cameraKey);
+      searchCameras.set(cameraKey, { centre: { lat: centre.lat(), lng: centre.lng() }, zoom });
+      const oldest = searchCameras.keys().next().value;
+      if (searchCameras.size > 20 && oldest) searchCameras.delete(oldest);
+    }) : null;
     el.addEventListener("wheel", markMoved, { passive: true });
     el.addEventListener("touchmove", markMoved, { passive: true });
     el.addEventListener("dblclick", markMoved);
@@ -596,8 +617,9 @@ function OsmMapView({
       el.removeEventListener("dblclick", markMoved);
       if (idle) maps.event?.removeListener?.(idle);
       maps.event.removeListener(drag);
+      if (rememberCamera) maps.event.removeListener(rememberCamera);
     };
-  }, [origin.lat, origin.lng, secondOrigin?.lat, secondOrigin?.lng, radiusKm, ready, mapEpoch, itemsOnly, itemsFrameKey]);
+  }, [origin.lat, origin.lng, secondOrigin?.lat, secondOrigin?.lng, radiusKm, ready, mapEpoch, itemsOnly, itemsFrameKey, backEntryKey]);
 
   useEffect(() => {
     const map = mapRef.current;

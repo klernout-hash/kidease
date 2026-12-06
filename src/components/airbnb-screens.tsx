@@ -1,3 +1,4 @@
+import { HistoryBack } from "@/components/history-back";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, Globe, Search, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -332,12 +333,12 @@ export function AirbnbAccount() {
 }
 
 function AirbnbSubpage({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
-  const { copy } = useFr();
+  const { locale } = useFr();
+  const { t } = useCopy();
   return (
     <section className="ke-airbnb-screen" data-ke="airbnb-subpage">
-      <button type="button" className="ke-airbnb-text-btn" onClick={onBack}>
-        {copy.back}
-      </button>
+      <HistoryBack fallbackHref={localePath("/menu?screen=account", locale)}
+        fallbackLabel={t("account")} marker="menu-pane-back" onLocalBack={onBack} />
       <h1>{title}</h1>
       {children}
     </section>
@@ -530,9 +531,6 @@ export function AirbnbLanguage() {
 
   return (
     <section className="ke-airbnb-screen" data-ke="airbnb-language">
-      <Link to={localePath("/menu", locale)} search={{ screen: "account" }} className="ke-airbnb-text-btn">
-        {copy.back}
-      </Link>
       <h1>{copy.language}</h1>
       <article className="ke-airbnb-lang-card">
         <p>{copy.appLanguage}</p>

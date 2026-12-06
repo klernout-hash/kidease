@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, redirect, useNavigate, useParams, useSearch, useLoaderData, useRouter } from "@tanstack/react-router";
-import { ChevronLeft, MapPinned, MessageCircle, MessageSquare, Star } from "lucide-react";
+import { MapPinned, MessageCircle, MessageSquare, Star } from "lucide-react";
 import { parentLoginSearch, parentSignupSearch } from "@/lib/auth/parent-login";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { ProviderBadge } from "@/components/provider-badge";
@@ -7,6 +7,7 @@ import { ShareListingButton } from "@/components/share-button";
 import { FreeListingShareActions } from "@/components/free-listing-share";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { RouteBack } from "@/components/menu-leaf-back";
 import { Shell } from "@/components/shell";
 import { ListingHeroGallery } from "@/components/listing-hero-gallery";
 import { ListingRail } from "@/components/listing-rail";
@@ -713,7 +714,6 @@ export function Listing() {
 
   const offerClaim = chrome.role !== "government" && showPublicClaimPrompt(d);
   const cityHub = cityHubDefForPlace(d.city, d.province);
-  const heroBack = cityHub ? { to: "/daycare/city/$city" as const, city: cityHub.slug } : { to: "/search" as const };
   const claimed = listingHasOwnerClaim(d);
   const tourReady = Boolean(live || claimed);
   const primaryLabel = tourReady ? t("requestTour") : t("requestInfo");
@@ -933,7 +933,8 @@ export function Listing() {
             onIndex={setPhoto}
             open={galleryOpen}
             onOpenChange={setGalleryOpen}
-            back={heroBack}
+            city={d.city}
+            province={d.province}
             slug={d.slug}
             name={name}
             daycareId={d.id}
@@ -975,14 +976,7 @@ export function Listing() {
           <span className="text-fg">{name}</span>
         </nav>
         <header className="ke-listing-head mt-1">
-          <Link
-            to={cityHub ? localePath(`/daycare/city/${cityHub.slug}`, locale) : localePath("/search", locale)}
-            className="ke-listing-backlink"
-            data-ke="listing-backlink"
-          >
-            <ChevronLeft className="size-[18px]" aria-hidden />
-            {cityHub ? listingCityBackLabel(cityHub, locale) : t("backToExplore")}
-          </Link>
+          <RouteBack placement="desktop" marker="listing-backlink" city={d.city} province={d.province} />
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1" data-ke="listing-name">
               <div className="flex flex-wrap items-start gap-x-1">
@@ -1716,10 +1710,6 @@ function listingAskVisitLabel(locale: string): string {
 function listingLicensedWord(locale: string): string {
   return locale === "fr" ? "Permis" : "Licensed";
 }
-function listingCityBackLabel(cityHub: NonNullable<ReturnType<typeof cityHubDefForPlace>>, locale: string): string {
-  return locale === "fr" ? `Garderies à ${cityHubCityName(cityHub, "fr")}` : `Daycare in ${cityHubCityName(cityHub, "en")}`;
-}
-
 const LISTING_BAR_CLASS = `ke-safe-x fixed inset-x-0 z-20 border-t border-border bg-surface/95 [--ke-pad-x:0.75rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden bottom-[var(--ke-keyboard,0px)] [[data-channel=app]:not([data-keyboard=open])_&]:bottom-[calc(5rem+var(--ke-safe-bottom,0px))]`;
 
 /**
@@ -1776,8 +1766,6 @@ function ListingFirstPaint({
   const ownPhotos = ownerUploadedPhotos(photos).filter((src) => !isFailedPhotoUrl(src));
   const showsKidEasePhoto = ownPhotos.length === 0;
   const gallery = showsKidEasePhoto ? explorePhotoSlides(d.id, photos.filter((src) => src !== LISTING_PLACEHOLDER)) : ownPhotos;
-  const cityHub = cityHubDefForPlace(d.city, d.province);
-  const heroBack = cityHub ? { to: "/daycare/city/$city" as const, city: cityHub.slug } : { to: "/search" as const };
   const facilityLabel = t(facilityTypeLabelKey(classifyFacilityType(d).type));
   const neighbourhood = (d.addressPlace || "")
     .split(/[·,]/)
@@ -1844,7 +1832,8 @@ function ListingFirstPaint({
             onIndex={onPhoto}
             open={galleryOpen}
             onOpenChange={onGalleryOpen}
-            back={heroBack}
+            city={d.city}
+            province={d.province}
             slug={d.slug}
             name={name}
             daycareId={d.id}
@@ -1861,14 +1850,7 @@ function ListingFirstPaint({
         </div>
         <div className="ke-gutter">
           <header className="ke-listing-head mt-1">
-            <Link
-              to={cityHub ? localePath(`/daycare/city/${cityHub.slug}`, locale) : localePath("/search", locale)}
-              className="ke-listing-backlink"
-              data-ke="listing-backlink"
-            >
-              <ChevronLeft className="size-[18px]" aria-hidden />
-              {cityHub ? listingCityBackLabel(cityHub, locale) : t("backToExplore")}
-            </Link>
+            <RouteBack placement="desktop" marker="listing-backlink" city={d.city} province={d.province} />
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1" data-ke="listing-name">
                 <div className="flex flex-wrap items-start gap-x-1">

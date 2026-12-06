@@ -38,7 +38,6 @@ test("gate redirects replace history and Back links use the safe fallback", () =
   assert.match(readFileSync(join(root, "src/lib/auth/gates.tsx"), "utf8"), /<Navigate\s+to=\{signIn\}\s+replace/);
   const login = readFileSync(join(root, "src/routes/login.tsx"), "utf8");
   assert.doesNotMatch(login, /href=\{search\.next && search\.next\.startsWith\("\/"\) \? search\.next/);
-  assert.match(login, /data-ke-auth-back/);
-  assert.match(readFileSync(join(root, "src/components/parent-signup-form.tsx"), "utf8"), /data-ke-auth-back/);
+  assert.match(readFileSync(join(root, "src/components/menu-leaf-back.tsx"), "utf8"), /data-ke-auth-back/);
   assert.match(readFileSync(join(root, "src/components/native-boot.tsx"), "utf8"), /isAuthPagePath/);
 });

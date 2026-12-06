@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Shell } from "@/components/shell";
@@ -111,9 +111,6 @@ function BookPage() {
   return (
     <Shell>
       <main className="mx-auto max-w-lg px-4 py-8">
-        <Link to="/daycare/$slug" params={{ slug }} className="text-sm text-muted hover:text-fg">
-          ← {t("back")}
-        </Link>
         <h1 className="mt-3 font-display text-3xl">{t("requestSpotTitle")}</h1>
         <p className="mt-1 text-muted">{name}</p>
         <form

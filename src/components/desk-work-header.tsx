@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { RouteBack } from "@/components/menu-leaf-back";
 import { NotificationBell } from "@/components/notification-bell";
 import { deskWorkSnapshot, publishDeskSearch, subscribeDeskWork } from "@/lib/desk-work";
 import { useRoleChrome } from "@/components/role-chrome";
@@ -56,6 +57,7 @@ export function DeskWorkHeader({ belowHeader = false }: { belowHeader?: boolean 
   const label = work.label || lastLabel || fallback;
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full items-center gap-3 py-2" data-ke="desk-work-header">
+      {belowHeader ? null : <RouteBack placement="app" className="ke-work-back" />}
       <details className="relative shrink-0">
         <summary className="switcher flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3 text-sm font-bold text-[#0D1433] dark:bg-[#1c2538] dark:text-[#E6EBF5]">
           {/* dir="auto": a Latin centre name in Arabic is cut at its end, not its start. */}

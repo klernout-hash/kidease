@@ -1,5 +1,5 @@
 import type { CopyKey } from "./copy-en.ts";
-import { stripLocalePrefix } from "./locale-path.ts";
+import { publicFrenchPath, stripLocalePrefix } from "./locale-path.ts";
 
 /**
  * In-app screen stack keyed by the router history index.
@@ -62,7 +62,7 @@ export function searchRecordToString(search: unknown): string {
 }
 
 export function hrefFor(pathname: string, search?: unknown): string {
-  return `${pathname}${searchRecordToString(search)}`;
+  return publicFrenchPath(`${pathname}${searchRecordToString(search)}`);
 }
 
 export function historyHref(path: string, search?: object): string {
@@ -72,7 +72,12 @@ export function historyHref(path: string, search?: object): string {
 export function labelKeyForLocation(pathname: string, search?: unknown): CopyKey {
   const path = stripLocalePrefix(pathname);
   const params = new URLSearchParams(searchRecordToString(search).slice(1));
-  if (path === "/" || path === "/search") return "search";
+  if (path === "/") return "navHome";
+  if (path === "/search") return "backSearchResults";
+  if (path === "/login" || path === "/gov/login") return "signIn";
+  if (path === "/help") return "navHelp";
+  if (path === "/about") return "aboutTitle";
+  if (path === "/blog") return "backBlog";
   if (path === "/menu" || path.startsWith("/menu/")) {
     const screen = params.get("screen");
     if (screen === "earnings") return "earningsTitle";
@@ -139,10 +144,13 @@ export function resolveHistoryBack(input: {
   fallbackHref: string;
   fallbackLabelKey: CopyKey;
   crumbs?: ReadonlyMap<number, ScreenCrumb>;
+  browserPrevious?: ScreenCrumb;
+  canUsePrevious?: (href: string) => boolean;
 }): HistoryBackDecision {
   const crumbs = input.crumbs ?? stack;
-  const prev = input.index > 0 ? crumbs.get(input.index - 1) : undefined;
-  if (prev && prev.href && prev.href !== input.currentHref) {
+  const prev = input.browserPrevious ?? (input.index > 0 ? crumbs.get(input.index - 1) : undefined);
+  if (prev && prev.href.startsWith("/") && !prev.href.startsWith("//") && prev.href !== input.currentHref &&
+      (input.canUsePrevious?.(prev.href) ?? true)) {
     return { via: "history", href: prev.href, labelKey: prev.labelKey };
   }
   return {

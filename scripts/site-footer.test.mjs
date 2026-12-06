@@ -356,7 +356,7 @@ test("the public shell mounts the site footer once", () => {
     "src/routes/about.tsx",
     "src/routes/plans.tsx",
   ]) {
-    assert.match(src(rel), /<Shell>/);
+    assert.match(src(rel), /<Shell\b/);
     assert.doesNotMatch(src(rel), /<Shell bare>/);
   }
 });

@@ -14,8 +14,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { CountBadge } from "@/components/count-badge";
 import { restoreMyAccount } from "@/lib/server/family";
 import { StaffInviteBanner } from "@/components/staff-invite-banner";
-import { MenuLeafBack } from "@/components/menu-leaf-back";
-import { isMenuLeafPath } from "@/lib/menu-leaf";
+import { DesktopRouteBack, RouteBack } from "@/components/menu-leaf-back";
 import { lazyNamed } from "@/lib/lazy-retry";
 
 // Perf (start-up script work): the drawer renders nothing until it opens, so its code
@@ -54,7 +53,7 @@ const APP_TAB_PAD = "ke-tab-pad [[data-channel=app]_&]:pb-[calc(6.5rem+var(--ke-
 const HEADER_BAR =
   "ke-site-header sticky top-[var(--ke-view-as-h,0px)] z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md";
 
-export function Shell({ children, headerCategories, fitViewport = false, pageClassName }: { children: ReactNode; headerCategories?: ReactNode; fitViewport?: boolean; pageClassName?: string }) {
+export function Shell({ children, headerCategories, fitViewport = false, pageClassName, backCity }: { children: ReactNode; headerCategories?: ReactNode; fitViewport?: boolean; pageClassName?: string; backCity?: string }) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useCurrentUserState();
@@ -137,13 +136,12 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
     pathname.startsWith("/support") ||
     pathname.startsWith("/verify-2fa") ||
     pathname.startsWith("/menu");
-  const menuLeaf = isMenuLeafPath(pathname);
 
   const homeTo = chrome.role === "government" ? governmentHomePath(pathname, locale) : localePath("/", locale);
 
   if (verifyLite) {
     return (
-      <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell}>
+      <div className={FULL_SHELL_FRAME} data-ke="shell-frame" data-route-back-shell="" data-ke-shell={deskShell}>
         <KeyboardInset />
         <header className={HEADER_BAR}>
           <div data-ke="desk-guest-header" data-overlay={workDeskRole(chrome.role) ? "1" : undefined}>
@@ -153,6 +151,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         </header>
         {deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
         <div className={cn("ke-page ke-desk-page min-h-0 min-w-0 flex-1", pageClassName)} data-ke="page">
+          <DesktopRouteBack city={backCity} />
           {children}
         </div>
         {website ? <AppTabBar /> : null}
@@ -162,7 +161,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
 
   if (menuLite) {
     return (
-      <div className={SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact="">
+      <div className={SHELL_FRAME} data-ke="shell-frame" data-route-back-shell="" data-ke-shell={deskShell} data-ke-compact="">
         <KeyboardInset />
         <header className={HEADER_BAR}>
           {/* Same top row as every other desk page: switcher, search and bell on work desks.
@@ -175,6 +174,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         {deskToolsBelowHeader ? <DeskWorkHeader belowHeader /> : null}
         <div className="flex min-w-0 flex-col" data-ke="menu-content">
           <div className={cn("ke-desk-page min-w-0", pageClassName)} data-ke="page">
+            <DesktopRouteBack city={backCity} />
             {children}
           </div>
         </div>
@@ -184,7 +184,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
   }
 
   return (
-    <div ref={frameRef} className={compact ? SHELL_FRAME : FULL_SHELL_FRAME} data-ke="shell-frame" data-ke-shell={deskShell} data-ke-compact={compact ? "" : undefined} data-ke-viewport={fitViewport ? "inbox" : undefined}>
+    <div ref={frameRef} className={compact ? SHELL_FRAME : FULL_SHELL_FRAME} data-ke="shell-frame" data-route-back-shell="" data-ke-shell={deskShell} data-ke-compact={compact ? "" : undefined} data-ke-viewport={fitViewport ? "inbox" : undefined}>
       <KeyboardInset />
       <FoldScrollAnchor />
       <header className={HEADER_BAR}>
@@ -205,7 +205,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         {website && !deskToolsBelowHeader ? <DeskWorkHeader /> : null}
         <div data-ke="site-header-row" className="ke-gutter relative mx-auto min-w-0 max-w-6xl">
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-3 max-md:gap-2 ${headerCategories ? "min-h-14 md:min-h-16" : "min-h-14 h-auto md:min-h-16"}`}>
-            {menuLeaf ? <MenuLeafBack /> : null}
+            <RouteBack placement="app" city={backCity} />
             <Link to={homeTo} className="relative z-20 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center" aria-label="KidEase">
               <BrandMark size="sm" />
             </Link>
@@ -340,6 +340,7 @@ export function Shell({ children, headerCategories, fitViewport = false, pageCla
         <ApplyPendingShortlist />
         <ApplyReferral />
         <div className={cn("ke-page min-h-0 min-w-0", deskShell === "desk" && "ke-desk-page", !compact && "flex-1", pageClassName)} data-ke="page">
+          <DesktopRouteBack city={backCity} />
           {children}
           {hideFooter ? null : <SiteFooter />}
         </div>

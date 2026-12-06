@@ -29,7 +29,7 @@ export function EarningsDetailsScreen({ desk }: { desk: EarningsResult | null })
   if (!desk?.ok) {
     return (
       <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-details">
-        <EarningsHeader title={t("earningsTitle")} back={{ screen: "earnings" }} />
+        <EarningsHeader title={t("earningsTitle")} />
         <div className="mt-6">
           <EmptyState title={t("actionFailed")} action={t("back")} actionTo="/menu" />
         </div>
@@ -42,7 +42,7 @@ export function EarningsDetailsScreen({ desk }: { desk: EarningsResult | null })
 
   return (
     <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="earnings-details">
-      <EarningsHeader title={t("earningsTitle")} back={{ screen: "earnings" }} />
+      <EarningsHeader title={t("earningsTitle")} />
       <label className="mt-5 block text-sm text-muted" htmlFor="earnings-year">
         {t("earningsMonthlyView")}
       </label>

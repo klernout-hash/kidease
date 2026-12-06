@@ -134,9 +134,10 @@ test("the header code draws the plan: tab bar marks, shells and standalone pages
   assert.match(chrome, /website \? !signedIn : showForDaycares/);
   assert.deepEqual(
     [...chrome.split("export function StandaloneSiteHeader")[0].matchAll(/<(\w+)\b/g)].map((match) => match[1]),
-    ["div", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "NotificationBell", "HeaderAccount", "Link", "LogIn", "DeskMenuPill", "DeskMenuButton"],
+    ["div", "RouteBack", "Link", "BrandMark", "div", "Link", "NotificationBell", "AccountMenuPill", "NotificationBell", "HeaderAccount", "Link", "LogIn", "DeskMenuPill", "DeskMenuButton"],
     "all shared header elements must be covered by this contract",
   );
+  assert.match(chrome, /<RouteBack placement="app"/);
   // Public pages draw the same header row on the website.
   assert.match(src("src/components/shell.tsx"), /data-ke="website-header-row" className="hidden">\s*<DeskHeaderChrome/);
   // Pages outside the shell use the same header too.
