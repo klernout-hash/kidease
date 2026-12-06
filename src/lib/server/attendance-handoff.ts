@@ -1,4 +1,3 @@
-import { sealHealth } from "@/lib/child-health-crypto";
 /**
  * Staff confirm arrival and pickup. Notices are stored and never sent.
  * A person on the notice list cannot collect a child.
@@ -38,7 +37,11 @@ import {
   type Eligibility,
 } from "../attendance-notices.ts";
 import { nid } from "../utils.ts";
-import { isParentAbsenceStatus, isParentReportedAbsence, type ParentAbsenceStatus } from "../daily-care.ts";
+import {
+  isParentAbsenceStatus,
+  isParentReportedAbsence,
+  type ParentAbsenceStatus,
+} from "../daily-care.ts";
 import { absenceReportKey } from "../absence-notice.ts";
 import { ROOM_BANDS, staffOnShift } from "../staff-scheduling.ts";
 import { applyAbsence } from "../wiring/absence-reports.ts";
@@ -85,7 +88,10 @@ async function dayEvents(sql: Sql, bookingId: string, localDay: string): Promise
     }));
 }
 
-async function holdNotice(sql: Sql, input: { eventId: string; daycareId: string; childId: string | null }) {
+async function holdNotice(
+  sql: Sql,
+  input: { eventId: string; daycareId: string; childId: string | null },
+) {
   if (!input.childId) return "none" as const;
   const people = await sql<{ id: string; name: string }>`
     select id, name from child_notice_people where child_id = ${input.childId}
@@ -136,7 +142,10 @@ async function insertAccountNotice(
   }
 }
 
-async function auditNotice(sql: Sql, input: { outboxId: string; from: string; to: string; reason: string }) {
+async function auditNotice(
+  sql: Sql,
+  input: { outboxId: string; from: string; to: string; reason: string },
+) {
   await sql`
     insert into attendance_notice_audit (id, outbox_id, from_status, to_status, reason)
     values (${nid("aud")}, ${input.outboxId}, ${input.from}, ${input.to}, ${input.reason})
@@ -145,7 +154,13 @@ async function auditNotice(sql: Sql, input: { outboxId: string; from: string; to
 
 export async function enqueueAttendanceNotices(
   sql: Sql,
-  input: { eventId: string; daycareId: string; childId: string | null; guardianUserId: string; actorId: string },
+  input: {
+    eventId: string;
+    daycareId: string;
+    childId: string | null;
+    guardianUserId: string;
+    actorId: string;
+  },
 ): Promise<"held" | "waiting" | "none"> {
   const centre = await daycareFacts(sql, input.daycareId);
   if (centre.demo) return holdNotice(sql, input);
@@ -167,13 +182,16 @@ export async function enqueueAttendanceNotices(
       audience: person.audience,
     });
   }
-  await settleAttendanceNotices(sql, { eventId: input.eventId, gateFor: () => ({
-    transportLive: false,
-    emailVerified: false,
-    pushArmed: false,
-    emailWanted: null,
-    pushWanted: null,
-  }) });
+  await settleAttendanceNotices(sql, {
+    eventId: input.eventId,
+    gateFor: () => ({
+      transportLive: false,
+      emailVerified: false,
+      pushArmed: false,
+      emailWanted: null,
+      pushWanted: null,
+    }),
+  });
   return "waiting";
 }
 
@@ -242,14 +260,24 @@ export async function settleAttendanceNotices(
       set status = ${decision.status}, last_error = ${decision.reason}, updated_at = now()
       where id = ${row.id}
     `;
-    await auditNotice(sql, { outboxId: row.id, from: row.status, to: decision.status, reason: decision.reason });
+    await auditNotice(sql, {
+      outboxId: row.id,
+      from: row.status,
+      to: decision.status,
+      reason: decision.reason,
+    });
     settled += 1;
   }
   return { settled, refused };
 }
 
 export async function readMyNotice(sql: Sql, userId: string, outboxId: string) {
-  const rows = await sql<{ id: string; recipient_user_id: string | null; status: string; channel: string }>`
+  const rows = await sql<{
+    id: string;
+    recipient_user_id: string | null;
+    status: string;
+    channel: string;
+  }>`
     select id, recipient_user_id, status, channel
     from attendance_notice_outbox where id = ${outboxId} limit 1
   `;
@@ -272,8 +300,12 @@ export async function commitHandoff(
     pickupName: string;
     now: Date;
   },
-): Promise<{ ok: true; eventId: string; duplicate: boolean; notice: "held" | "waiting" | "none" } | { ok: false; error: string }> {
-  if (!canConfirmHandoff(input.role)) return { ok: false, error: "Only assigned centre staff can confirm this." };
+): Promise<
+  | { ok: true; eventId: string; duplicate: boolean; notice: "held" | "waiting" | "none" }
+  | { ok: false; error: string }
+> {
+  if (!canConfirmHandoff(input.role))
+    return { ok: false, error: "Only assigned centre staff can confirm this." };
   const rows = await sql<BookingRow>`
     select b.id, b.user_id, b.daycare_id, b.child_id, coalesce(c.name, 'Child') as child_name, d.timezone
     from bookings b
@@ -295,7 +327,8 @@ export async function commitHandoff(
   if (existing[0]) return { ok: true, eventId: existing[0].id, duplicate: true, notice: "none" };
   const events = await dayEvents(sql, booking.id, localDay);
   const last = effectiveDoorAction(events);
-  if (nextHandoffAction(last) !== input.action) return { ok: false, error: "That time is already saved." };
+  if (nextHandoffAction(last) !== input.action)
+    return { ok: false, error: "That time is already saved." };
   let pickup = "";
   if (input.action === "check_out") {
     const pickupRows = booking.child_id
@@ -314,7 +347,8 @@ export async function commitHandoff(
       noticeNames: noticeRows.map((row) => row.name),
     });
     if (!decision.ok) {
-      if (decision.reason === "notice_is_not_pickup") return { ok: false, error: "A notice does not allow pickup." };
+      if (decision.reason === "notice_is_not_pickup")
+        return { ok: false, error: "A notice does not allow pickup." };
       if (decision.reason === "need_pickup") return { ok: false, error: "Choose a pickup person." };
       return { ok: false, error: "That person is not on the pickup list." };
     }
@@ -402,7 +436,9 @@ export async function commitCorrection(
     if (duplicate(err)) return { ok: false, error: "That correction is already saved." };
     throw err;
   }
-  const still = await sql<{ id: string }>`select id from child_check_events where id = ${target.id} limit 1`;
+  const still = await sql<{
+    id: string;
+  }>`select id from child_check_events where id = ${target.id} limit 1`;
   if (!still[0]) return { ok: false, error: "The original row must stay." };
   try {
     await enqueueAttendanceNotices(sql, {
@@ -420,7 +456,12 @@ export async function commitCorrection(
 
 export async function readCentreDay(
   sql: Sql,
-  input: { centreIds: string[]; pickupCentreIds: readonly string[]; role: CentreMemberRole | null; now: Date },
+  input: {
+    centreIds: string[];
+    pickupCentreIds: readonly string[];
+    role: CentreMemberRole | null;
+    now: Date;
+  },
 ) {
   if (!input.centreIds.length) return { children: [], headcount: 0, canCorrect: false };
   const pickupCentres = new Set(input.pickupCentreIds);
@@ -465,8 +506,13 @@ export async function readCentreDay(
         )
         .catch(() => [] as { child_id: string; name: string }[])
     : [];
-  const reportDays = [...new Set(kids.map((kid) => centreLocalDay(input.now, kid.timezone || "America/Winnipeg")))];
-  const reports = await readParentAbsenceReports(sql, { centreIds: input.centreIds, days: reportDays });
+  const reportDays = [
+    ...new Set(kids.map((kid) => centreLocalDay(input.now, kid.timezone || "America/Winnipeg"))),
+  ];
+  const reports = await readParentAbsenceReports(sql, {
+    centreIds: input.centreIds,
+    days: reportDays,
+  });
   const cards = [];
   for (const kid of kids) {
     const localDay = centreLocalDay(input.now, kid.timezone || "America/Winnipeg");
@@ -487,7 +533,11 @@ export async function readCentreDay(
       status: attendanceStatus(last),
       next: nextHandoffAction(last),
       last,
-      demo: isDemoAttendance({ daycareId: kid.daycare_id, isTest: kid.is_test, daycareName: kid.daycare_name }),
+      demo: isDemoAttendance({
+        daycareId: kid.daycare_id,
+        isTest: kid.is_test,
+        daycareName: kid.daycare_name,
+      }),
     });
   }
   return {
@@ -497,7 +547,12 @@ export async function readCentreDay(
   };
 }
 
-export async function readParentDay(sql: Sql, userId: string, now: Date, includeConfirmations = true) {
+export async function readParentDay(
+  sql: Sql,
+  userId: string,
+  now: Date,
+  includeConfirmations = true,
+) {
   const kids = await sql<{
     booking_id: string;
     child_name: string;
@@ -523,7 +578,9 @@ export async function readParentDay(sql: Sql, userId: string, now: Date, include
     const last = effectiveDoorAction(events);
     const updater = events.at(-1);
     const staff = updater?.recordedBy
-      ? await sql<{ name: string | null }>`select name from "user" where id = ${updater.recordedBy} limit 1`
+      ? await sql<{
+          name: string | null;
+        }>`select name from "user" where id = ${updater.recordedBy} limit 1`
       : [];
     const reports = await sql<{ status: string; updated_by: string | null; staff: boolean }>`
       select a.status, a.updated_by,
@@ -537,9 +594,15 @@ export async function readParentDay(sql: Sql, userId: string, now: Date, include
       limit 1
     `;
     const report = reports[0];
-    const parentReported = Boolean(report && isParentReportedAbsence({
-      status: report.status, updatedBy: report.updated_by, parentUserId: userId, updatedByCentreStaff: report.staff,
-    }));
+    const parentReported = Boolean(
+      report &&
+      isParentReportedAbsence({
+        status: report.status,
+        updatedBy: report.updated_by,
+        parentUserId: userId,
+        updatedByCentreStaff: report.staff,
+      }),
+    );
     cards.push({
       bookingId: kid.booking_id,
       childName: kid.child_name,
@@ -548,8 +611,13 @@ export async function readParentDay(sql: Sql, userId: string, now: Date, include
       status: attendanceStatus(last),
       lastUpdated: updater ? { at: updater.at, name: staff[0]?.name?.trim() || null } : null,
       parentReported,
-      parentReport: parentReported && report && isParentAbsenceStatus(report.status) ? report.status : null,
-      demo: isDemoAttendance({ daycareId: kid.daycare_id, isTest: kid.is_test, daycareName: kid.daycare_name }),
+      parentReport:
+        parentReported && report && isParentAbsenceStatus(report.status) ? report.status : null,
+      demo: isDemoAttendance({
+        daycareId: kid.daycare_id,
+        isTest: kid.is_test,
+        daycareName: kid.daycare_name,
+      }),
       timeZone: kid.timezone || "America/Winnipeg",
       events: events.map((event) => ({
         id: event.id,
@@ -570,9 +638,17 @@ export async function saveParentAbsenceReport(
   sql: Sql,
   input: { userId: string; bookingId: string; status: string; now: Date; localDay?: string },
 ) {
-  if (!isParentAbsenceStatus(input.status)) return { ok: false as const, error: "Choose an absence report." };
+  if (!isParentAbsenceStatus(input.status))
+    return { ok: false as const, error: "Choose an absence report." };
   const bookings = await sql<{
-    id: string; daycare_id: string; daycare_name: string; child_name: string; timezone: string | null; conversation_id: string | null; province: string | null; age_group: string | null;
+    id: string;
+    daycare_id: string;
+    daycare_name: string;
+    child_name: string;
+    timezone: string | null;
+    conversation_id: string | null;
+    province: string | null;
+    age_group: string | null;
   }>`
     select b.id, b.daycare_id, d.name as daycare_name, coalesce(c.name, 'Child') as child_name, d.timezone, b.conversation_id, d.province, b.age_group
     from bookings b
@@ -589,8 +665,9 @@ export async function saveParentAbsenceReport(
     return { ok: false as const, code: "date-changed" as const, error: "The centre date changed." };
   }
   const band = ROOM_BANDS.find((value) => value === booking.age_group);
-  const [present, shifts] = band ? await Promise.all([
-    sql<{ n: number }>`
+  const [present, shifts] = band
+    ? await Promise.all([
+        sql<{ n: number }>`
       select count(*)::int as n
       from attendance a
       join bookings b on b.id = a.booking_id and b.daycare_id = a.daycare_id
@@ -598,23 +675,32 @@ export async function saveParentAbsenceReport(
         and b.age_group = ${band} and a.booking_id <> ${booking.id}
         and a.status in ('scheduled', 'arrived', 'departed')
     `,
-    sql<{ room_band: string; starts_at: string; ends_at: string }>`
+        sql<{ room_band: string; starts_at: string; ends_at: string }>`
       select room_band, starts_at::text, ends_at::text
       from staff_shifts where daycare_id = ${booking.daycare_id} and room_band = ${band}
     `,
-  ]) : [[], []];
+      ])
+    : [[], []];
   const province = booking.province ?? "";
-  const result = band ? applyAbsence({
-    alreadyAbsent: true, // The count already excludes the reporting booking.
-    childrenPresent: Number(present[0]?.n ?? 0),
-    staffOnShift: shifts.length ? staffOnShift(
-      shifts.map((row) => ({ roomBand: row.room_band, startsAt: row.starts_at, endsAt: row.ends_at })),
-      band,
-      input.now,
-    ) : null,
-    province,
-    band,
-  }) : null;
+  const result = band
+    ? applyAbsence({
+        alreadyAbsent: true, // The count already excludes the reporting booking.
+        childrenPresent: Number(present[0]?.n ?? 0),
+        staffOnShift: shifts.length
+          ? staffOnShift(
+              shifts.map((row) => ({
+                roomBand: row.room_band,
+                startsAt: row.starts_at,
+                endsAt: row.ends_at,
+              })),
+              band,
+              input.now,
+            )
+          : null,
+        province,
+        band,
+      })
+    : null;
   // Use the attendance row's ID so retrying updates one snapshot for the booking and day.
   const saved = await sql<{ id: string }>`
     with saved as (
@@ -634,10 +720,16 @@ export async function saveParentAbsenceReport(
       province = excluded.province, children_now = excluded.children_now, ratio_status = excluded.ratio_status
     returning id
   `;
-  if (!saved.length) return { ok: false as const, error: "Ask the centre to check this child's record." };
+  if (!saved.length)
+    return { ok: false as const, error: "Ask the centre to check this child's record." };
   return {
-    ok: true as const, status: input.status, localDay, daycareId: booking.daycare_id,
-    daycareName: booking.daycare_name, childName: booking.child_name, conversationId: booking.conversation_id,
+    ok: true as const,
+    status: input.status,
+    localDay,
+    daycareId: booking.daycare_id,
+    daycareName: booking.daycare_name,
+    childName: booking.child_name,
+    conversationId: booking.conversation_id,
   };
 }
 
@@ -647,7 +739,12 @@ export async function cancelParentAbsenceReport(
   input: { userId: string; bookingId: string; now: Date },
 ) {
   const bookings = await sql<{
-    id: string; daycare_id: string; daycare_name: string; child_name: string; timezone: string | null; conversation_id: string | null;
+    id: string;
+    daycare_id: string;
+    daycare_name: string;
+    child_name: string;
+    timezone: string | null;
+    conversation_id: string | null;
   }>`
     select b.id, b.daycare_id, d.name as daycare_name, coalesce(c.name, 'Child') as child_name, d.timezone, b.conversation_id
     from bookings b
@@ -670,8 +767,12 @@ export async function cancelParentAbsenceReport(
   `;
   if (!undone.length) return { ok: false as const, error: "There is no absence report to cancel." };
   return {
-    ok: true as const, localDay, daycareId: booking.daycare_id,
-    daycareName: booking.daycare_name, childName: booking.child_name, conversationId: booking.conversation_id,
+    ok: true as const,
+    localDay,
+    daycareId: booking.daycare_id,
+    daycareName: booking.daycare_name,
+    childName: booking.child_name,
+    conversationId: booking.conversation_id,
   };
 }
 
@@ -693,7 +794,8 @@ export async function readParentAbsenceReports(
     )
     .catch(() => [] as { booking_id: string | null; day: string; status: string }[]);
   for (const row of rows) {
-    if (row.booking_id && isParentAbsenceStatus(row.status)) out.set(absenceReportKey(row.booking_id, String(row.day).slice(0, 10)), row.status);
+    if (row.booking_id && isParentAbsenceStatus(row.status))
+      out.set(absenceReportKey(row.booking_id, String(row.day).slice(0, 10)), row.status);
   }
   return out;
 }
@@ -702,10 +804,24 @@ export async function readParentAbsenceReports(
 export async function readParentAbsenceList(
   sql: Sql,
   input: { centreIds: string[]; now: Date },
-): Promise<Array<{ bookingId: string; childName: string; daycareName: string; localDay: string; status: ParentAbsenceStatus }>> {
+): Promise<
+  Array<{
+    bookingId: string;
+    childName: string;
+    daycareName: string;
+    localDay: string;
+    status: ParentAbsenceStatus;
+  }>
+> {
   if (!input.centreIds.length) return [];
   const kids = await sql
-    .query<{ booking_id: string; daycare_id: string; child_name: string; daycare_name: string; timezone: string | null }>(
+    .query<{
+      booking_id: string;
+      daycare_id: string;
+      child_name: string;
+      daycare_name: string;
+      timezone: string | null;
+    }>(
       `select b.id as booking_id, b.daycare_id, coalesce(c.name, 'Child') as child_name, d.name as daycare_name, d.timezone
        from bookings b
        join daycares d on d.id = b.daycare_id
@@ -715,14 +831,33 @@ export async function readParentAbsenceList(
        limit 80`,
       [input.centreIds, ["accepted", "active"]],
     )
-    .catch(() => [] as { booking_id: string; daycare_id: string; child_name: string; daycare_name: string; timezone: string | null }[]);
-  const days = [...new Set(kids.map((kid) => centreLocalDay(input.now, kid.timezone || "America/Winnipeg")))];
+    .catch(
+      () =>
+        [] as {
+          booking_id: string;
+          daycare_id: string;
+          child_name: string;
+          daycare_name: string;
+          timezone: string | null;
+        }[],
+    );
+  const days = [
+    ...new Set(kids.map((kid) => centreLocalDay(input.now, kid.timezone || "America/Winnipeg"))),
+  ];
   const reports = await readParentAbsenceReports(sql, { centreIds: input.centreIds, days });
   return kids.flatMap((kid) => {
     const localDay = centreLocalDay(input.now, kid.timezone || "America/Winnipeg");
     const status = reports.get(absenceReportKey(kid.booking_id, localDay));
     return status
-      ? [{ bookingId: kid.booking_id, childName: kid.child_name, daycareName: kid.daycare_name, localDay, status }]
+      ? [
+          {
+            bookingId: kid.booking_id,
+            childName: kid.child_name,
+            daycareName: kid.daycare_name,
+            localDay,
+            status,
+          },
+        ]
       : [];
   });
 }
@@ -755,7 +890,7 @@ export async function seedDemoChildren(sql: Sql, userId: string) {
       insert into children (id, user_id, name, birthdate, notes)
       values (
         ${childId}, ${userId}, ${child.name}, ${child.birthdate},
-        ${sealHealth("Fictional demo child. Not a real person.")}
+        'Fictional demo child. Not a real person.'
       )
       on conflict (id) do nothing
     `;
