@@ -120,6 +120,7 @@ jobs:
             -addext "keyUsage=critical,digitalSignature,keyEncipherment" -addext "extendedKeyUsage=serverAuth" 2>/dev/null
       - name: Debug-variant WebView URL (playDebug only, loopback only)
         run: node scripts/android-debug-server.mjs --url=https://127.0.0.1:8443 --ca=artifacts/tls/loopback-cert.pem --flavors=play,samsung,huawei,amazon
+      - run: bash scripts/install-adm-sdk.sh
       - name: Debug APKs for every store
         working-directory: android
         run: chmod +x ./gradlew && ./gradlew assemblePlayDebug assembleSamsungDebug assembleHuaweiDebug assembleAmazonDebug

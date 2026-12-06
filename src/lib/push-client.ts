@@ -2,25 +2,43 @@ import { PUSH_DISABLED_MESSAGE, PUSH_SCAFFOLD_MESSAGE, PUSH_WEB_BLOCKED_MESSAGE 
 import { notificationActionUrl } from "@/lib/notification-actions";
 import { isNative, nativePlatform } from "@/lib/native";
 import { amazonBuildOnAmazonDevice } from "@/lib/amazon/gate";
-import { googleServicesHidden, readClientPlayServices, readClientStoreChannel } from "@/lib/native-entitlements";
+import {
+  googleServicesHidden,
+  readClientPlayServices,
+  readClientStoreChannel,
+} from "@/lib/native-entitlements";
 import { SAMSUNG_PUSH_FALLBACK_MESSAGE, samsungPushFallback } from "@/lib/samsung/platform";
 import { pushOpenPath, pushPermissionDecision, pushRegisterLocale } from "@/lib/push-lifecycle";
 
 const PUSH_TOKEN_KEY = "ke-push-token";
 
 export type PushRegisterResult =
-  | { ok: true; platform: "ios" | "android" }
+  | { ok: true; platform: "ios" | "android" | "huawei" }
   | { ok: false; reason: "disabled" | "no-plugin" | "denied" | "register-failed"; error: string };
 
 let registrationListening = false;
+
+async function androidStorePermission(request: boolean): Promise<boolean> {
+  const { registerPlugin } = await import("@capacitor/core");
+  const store = registerPlugin<{
+    notificationPermission(options: { request: boolean }): Promise<{ granted: boolean }>;
+  }>("KidEaseStore");
+  return (await store.notificationPermission({ request })).granted;
+}
 
 /** A prior Yes can predate the grant. Only check the OS here, never ask it. */
 export async function pushPermissionStillPending(samsungFallback: boolean): Promise<boolean> {
   if (!isNative() || nativePlatform() === "web") return false;
   const channel = readClientStoreChannel();
-  if (samsungPushFallback(samsungFallback, channel, readClientPlayServices()) === "skip" ||
-      amazonBuildOnAmazonDevice({ userAgent: navigator.userAgent }) || googleServicesHidden(channel)) return false;
   try {
+    if (channel === "huawei" || amazonBuildOnAmazonDevice({ userAgent: navigator.userAgent })) {
+      return !(await androidStorePermission(false));
+    }
+    if (
+      samsungPushFallback(samsungFallback, channel, readClientPlayServices()) === "skip" ||
+      googleServicesHidden(channel)
+    )
+      return false;
     const { PushNotifications } = await import("@capacitor/push-notifications");
     return pushPermissionDecision((await PushNotifications.checkPermissions()).receive) === "ask";
   } catch {
@@ -32,22 +50,52 @@ export async function pushPermissionStillPending(samsungFallback: boolean): Prom
  * Native Capacitor registration. No-ops on www and when the caller has not
  * confirmed FEATURE_PUSH is on. Safe to call from NativeBoot.
  */
-export async function registerPushDevice(opts?: { enabled?: boolean; samsungFallback?: boolean; allowPermissionPrompt?: boolean }): Promise<PushRegisterResult> {
+export async function registerPushDevice(opts?: {
+  enabled?: boolean;
+  samsungFallback?: boolean;
+  allowPermissionPrompt?: boolean;
+}): Promise<PushRegisterResult> {
   if (opts?.enabled !== true) {
     return { ok: false, reason: "disabled", error: PUSH_DISABLED_MESSAGE };
   }
   if (typeof window === "undefined" || !isNative()) {
     return { ok: false, reason: "disabled", error: PUSH_WEB_BLOCKED_MESSAGE };
   }
-  if (samsungPushFallback(opts.samsungFallback === true, readClientStoreChannel(), readClientPlayServices()) === "skip") {
+  if (
+    samsungPushFallback(
+      opts.samsungFallback === true,
+      readClientStoreChannel(),
+      readClientPlayServices(),
+    ) === "skip"
+  ) {
     return { ok: false, reason: "disabled", error: SAMSUNG_PUSH_FALLBACK_MESSAGE };
   }
-  // Amazon Appstore build on an Amazon device: ADM (FEATURE_AMAZON_ADM is checked on the server).
-  if (amazonBuildOnAmazonDevice({ userAgent: navigator.userAgent })) {
-    return registerAdmDevice();
+  const channel = readClientStoreChannel();
+  const amazon = amazonBuildOnAmazonDevice({ userAgent: navigator.userAgent });
+  if (channel === "huawei" || amazon) {
+    try {
+      if (!(await androidStorePermission(opts.allowPermissionPrompt !== false))) {
+        return { ok: false, reason: "denied", error: "Notifications are off for KidEase." };
+      }
+      const token = amazon
+        ? await readAdmToken()
+        : await import("@/lib/huawei/platform-client").then(({ readHuaweiPushToken }) =>
+            readHuaweiPushToken(),
+          );
+      if (!token) return { ok: false, reason: "register-failed", error: PUSH_SCAFFOLD_MESSAGE };
+      const platform = amazon ? "android" : "huawei";
+      const { registerPushToken } = await import("@/lib/server/push-api");
+      const result = await registerPushToken({
+        data: { token, platform, provider: amazon ? "adm" : "hms", locale: currentPushLocale() },
+      });
+      if (!result.ok) return { ok: false, reason: "disabled", error: result.error };
+      await rememberPushToken(token);
+      return { ok: true, platform };
+    } catch {
+      return { ok: false, reason: "no-plugin", error: PUSH_SCAFFOLD_MESSAGE };
+    }
   }
-  // Huawei has no FCM. Do not call the Firebase plugin. HMS Push is a later slot.
-  if (googleServicesHidden(readClientStoreChannel())) {
+  if (googleServicesHidden(channel)) {
     return { ok: false, reason: "disabled", error: PUSH_DISABLED_MESSAGE };
   }
 
@@ -63,7 +111,8 @@ export async function registerPushDevice(opts?: { enabled?: boolean; samsungFall
     if (decision === "ask" && opts.allowPermissionPrompt === false) {
       return { ok: false, reason: "denied", error: "Notifications are off for KidEase." };
     }
-    const receive = decision === "ask" ? (await PushNotifications.requestPermissions()).receive : current.receive;
+    const receive =
+      decision === "ask" ? (await PushNotifications.requestPermissions()).receive : current.receive;
     if (pushPermissionDecision(receive) !== "register") {
       return { ok: false, reason: "denied", error: "Notifications are off for KidEase." };
     }
@@ -137,19 +186,19 @@ export async function reregisterStoredPush(): Promise<string | null> {
   }
   const platform = nativePlatform();
   if (platform !== "ios" && platform !== "android") return null;
-  const amazon = amazonBuildOnAmazonDevice({ userAgent: navigator.userAgent });
-  const provider = amazon ? "adm" : platform === "ios" ? "apns" : "fcm";
-  if (token && (amazon || !googleServicesHidden(readClientStoreChannel()))) {
+  if (googleServicesHidden(readClientStoreChannel())) {
+    // PushRegistrationBoot refreshes the HMS or ADM token after prior opt-in.
+    return token || null;
+  }
+  const provider = platform === "ios" ? "apns" : "fcm";
+  if (token) {
     try {
       const { registerPushToken } = await import("@/lib/server/push-api");
-      await registerPushToken({
-        data: { token, platform, provider, locale: currentPushLocale() },
-      });
+      await registerPushToken({ data: { token, platform, provider, locale: currentPushLocale() } });
     } catch {
       /* the saved token stays on this phone */
     }
   }
-  if (amazon || googleServicesHidden(readClientStoreChannel())) return token || null;
   try {
     const { PushNotifications } = await import("@capacitor/push-notifications");
     const current = await PushNotifications.checkPermissions();
@@ -202,19 +251,10 @@ export async function releasePushOnSignOut(): Promise<void> {
 
 type KidEaseAdmPlugin = { register(): Promise<{ registrationId: string }> };
 
-/** Only the amazon flavour ships the KidEaseAdm plugin. Other builds reject, and we never call it there. */
-async function registerAdmDevice(): Promise<PushRegisterResult> {
-  try {
-    const { registerPlugin } = await import("@capacitor/core");
-    const adm = registerPlugin<KidEaseAdmPlugin>("KidEaseAdm");
-    const { registrationId } = await adm.register();
-    const token = String(registrationId || "").trim();
-    if (!token) return { ok: false, reason: "register-failed", error: "ADM did not return a registration id yet." };
-    const { registerPushToken } = await import("@/lib/server/push-api");
-    const result = await registerPushToken({ data: { token, platform: "android", provider: "adm" } });
-    if (!result.ok) return { ok: false, reason: "disabled", error: result.error };
-    return { ok: true, platform: "android" };
-  } catch {
-    return { ok: false, reason: "no-plugin", error: PUSH_SCAFFOLD_MESSAGE };
-  }
+/** Only the Amazon build includes the ADM plugin. */
+async function readAdmToken(): Promise<string> {
+  const { registerPlugin } = await import("@capacitor/core");
+  const adm = registerPlugin<KidEaseAdmPlugin>("KidEaseAdm");
+  const { registrationId } = await adm.register();
+  return String(registrationId || "").trim();
 }

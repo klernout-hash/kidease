@@ -2,6 +2,8 @@
 <!-- Play and Samsung only: these flavours ship FCM (capacitor-push-notifications). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application>
         <!-- Background ring (FEATURE_CALL_PUSH): replaces the Capacitor FCM service and falls through to it. -->
         <service

@@ -156,17 +156,17 @@ import { safeInternalPath } from "../safe-internal-path.ts";
 export type NativeSocialPlatform = "ios" | "android" | "web";
 
 /**
- * App Store guideline 4.8: a third-party login on iOS needs Sign in with Apple
- * beside it. Until Apple is configured, the iOS app keeps email only.
- * Android and the website are unchanged.
+ * All stores use the same configured providers and display order.
+ * App Store guideline 4.8 is the one policy guard: on iOS a third-party login
+ * needs Sign in with Apple beside it, so if Apple is not configured the iOS
+ * app keeps email only rather than risk rejection.
  */
 export function providersForNativeShell<T extends { idp: string }>(
   providers: readonly T[],
-  input: { native: boolean; platform: NativeSocialPlatform },
+  input?: { native: boolean; platform: NativeSocialPlatform },
 ): T[] {
-  if (!input.native || input.platform !== "ios") return orderSocialSignIn(providers);
+  if (!input?.native || input.platform !== "ios") return orderSocialSignIn(providers);
   if (providers.some((provider) => provider.idp === "apple")) return orderSocialSignIn(providers);
-  // Guideline 4.8: no Google, Facebook, Huawei, or Amazon button until Apple is beside it.
   return [];
 }
 

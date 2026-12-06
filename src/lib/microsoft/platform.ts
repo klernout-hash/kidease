@@ -117,11 +117,19 @@ export function withMicrosoftExtras(base: MicrosoftManifest, env?: EnvMap): Micr
         short_name: "Search",
         description: "Find licensed childcare in Canada.",
         tag: "kidease-search",
-        template: "schema.org/SearchAction",
-        ms_ac_template: "schema.org/SearchAction",
+        template: "kidease-search",
+        ms_ac_template: "/widgets/kidease-search.json",
         data: "/api/microsoft-widget",
+        type: "application/json",
+        screenshots: [
+          {
+            src: "/widgets/kidease-search.png",
+            sizes: "300x304",
+            type: "image/png",
+            label: "KidEase",
+          },
+        ],
         auth: false,
-        update: 3600,
         icons: [{ src: "/icons/icon-192.png?v=20", sizes: "192x192", type: "image/png" }],
       },
     ];
@@ -133,10 +141,8 @@ export function withMicrosoftExtras(base: MicrosoftManifest, env?: EnvMap): Micr
 export function microsoftWidgetData(env?: EnvMap): Record<string, string> | null {
   if (!on(env, MS_WIDGETS_FLAG)) return null;
   return {
-    "@context": "https://schema.org",
-    "@type": "SearchAction",
-    target: "https://www.kidease.ca/search?q={q}",
-    "query-input": "required name=q",
+    title: "KidEase",
+    searchUrl: "https://www.kidease.ca/search",
   };
 }
 

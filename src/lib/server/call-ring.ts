@@ -175,7 +175,10 @@ async function fcmAccessToken(env: EnvMap, t: Transport): Promise<string> {
   return j.access_token;
 }
 
-async function hmsAccessToken(env: EnvMap, t: Transport): Promise<string> {
+export async function hmsAccessToken(
+  env: EnvMap,
+  t: Pick<Transport, "fetchImpl" | "nowSec">,
+): Promise<string> {
   if (hmsAccess && hmsAccess.exp > t.nowSec + 60) return hmsAccess.token;
   const res = await t.fetchImpl("https://oauth-login.cloud.huawei.com/oauth2/v3/token", {
     method: "POST",
