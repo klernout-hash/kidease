@@ -46,6 +46,7 @@ import { isClaimVerified } from "@/lib/trust";
 import { readRecent } from "@/lib/recent";
 import { isSafeSitemapSlug } from "@/lib/sitemap";
 import { localePath } from "@/lib/locale-path";
+import { ParentNextTour } from "@/components/parent-next-tour";
 import { DeskHomeTitle } from "@/components/parent-explore-hello";
 import { useRoleChrome } from "@/components/role-chrome";
 import { ExploreAgeTiles } from "@/components/explore-age-tiles";
@@ -483,6 +484,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
           <div className="ke-clean-only pb-5">
             <RecentlyViewedRow items={recentPublic} cards />
           </div>
+          <ParentNextTour />
           {/* Rows by category on every screen, phone to TV. Each row scrolls sideways;
               the card size follows the sizing rule in styles.css ("Home rows"). */}
           {!featuredReady || featuredAgreement.showSection ? (
