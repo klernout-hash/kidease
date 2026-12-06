@@ -1,7 +1,7 @@
 /**
  * Photon (OpenStreetMap) lookup helpers.
  * The public server is free and has no key. Callers must cache and wait
- * between requests. https://github.com/komoot/photon
+ * between requests.
  */
 
 export const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
@@ -72,13 +72,19 @@ export function photonSearchUrl(
   return `${PHOTON_ENDPOINT}?${params.toString()}`;
 }
 
-export function photonWaitMs(lastReadyAt: number, now: number, minInterval = PHOTON_MIN_INTERVAL_MS): number {
+export function photonWaitMs(
+  lastReadyAt: number,
+  now: number,
+  minInterval = PHOTON_MIN_INTERVAL_MS,
+): number {
   if (!lastReadyAt) return 0;
   return Math.max(0, minInterval - (now - lastReadyAt));
 }
 
 function clean(value: unknown): string {
-  return String(value ?? "").replace(/\s+/g, " ").trim();
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function photonLabel(props: PhotonProperties | undefined, fallback: string): string {
@@ -110,7 +116,12 @@ export function photonToPlace(feature: PhotonFeature, fallback: string): PhotonP
   const pair = feature.geometry?.coordinates;
   const lng = pair?.[0];
   const lat = pair?.[1];
-  if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+  if (
+    typeof lat !== "number" ||
+    typeof lng !== "number" ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  ) {
     return null;
   }
   return { lat, lng, label: photonLabel(feature.properties, fallback) };
@@ -138,11 +149,18 @@ export function decodePhotonPlaceId(id: string): PhotonPlace | null {
   return { lat, lng, label };
 }
 
-export function photonSuggestions(features: readonly PhotonFeature[], limit = 6): PhotonSuggestion[] {
+export function photonSuggestions(
+  features: readonly PhotonFeature[],
+  limit = 6,
+): PhotonSuggestion[] {
   const canadian = features
     .map((feature) => ({ feature, place: photonToPlace(feature, "") }))
-    .filter((row): row is { feature: PhotonFeature; place: PhotonPlace } => Boolean(row.place?.label));
-  const preferred = canadian.filter((row) => SUGGEST_TYPES.has(clean(row.feature.properties?.type).toLowerCase()));
+    .filter((row): row is { feature: PhotonFeature; place: PhotonPlace } =>
+      Boolean(row.place?.label),
+    );
+  const preferred = canadian.filter((row) =>
+    SUGGEST_TYPES.has(clean(row.feature.properties?.type).toLowerCase()),
+  );
   const rows = (preferred.length ? preferred : canadian).slice(0, limit);
   return rows.map((row) => {
     const secondary = [clean(row.feature.properties?.state), "Canada"].filter(Boolean).join(", ");
