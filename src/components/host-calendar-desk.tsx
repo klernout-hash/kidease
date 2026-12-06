@@ -38,11 +38,13 @@ export function HostCalendarDesk({
   listings,
   onSaved,
   centreFromUrl,
+  initialPanel,
   onCentre,
 }: {
   listings: Daycare[];
   onSaved: () => void | Promise<void>;
   centreFromUrl?: string;
+  initialPanel?: Gear;
   onCentre: (id: string | undefined) => void;
 }) {
   const { t, locale } = useCopy();
@@ -76,7 +78,7 @@ export function HostCalendarDesk({
         <p className="text-sm font-medium">{centre.name}</p>
       ) : null}
       {centre ? (
-        <CentreCalendar key={centre.id} centre={centre} onSaved={onSaved} />
+        <CentreCalendar key={`${centre.id}:${initialPanel ?? ""}`} centre={centre} onSaved={onSaved} initialPanel={initialPanel} />
       ) : centreFromUrl ? (
         <div className="space-y-3" data-ke="host-calendar-centre-unavailable">
           <p role="status" className="text-sm text-muted">
@@ -102,8 +104,10 @@ type CalendarResult =
 function CentreCalendar({
   centre,
   onSaved,
+  initialPanel,
 }: {
   centre: Daycare;
+  initialPanel?: Gear;
   onSaved: () => void | Promise<void>;
 }) {
   const { t, locale } = useCopy();
@@ -111,7 +115,7 @@ function CentreCalendar({
   const [month, setMonth] = useState(() => monthOf(centreDateISO(centre.timezone)));
   const [result, setResult] = useState<CalendarResult | null>(null);
   const [requestVersion, retry] = useState(0);
-  const [gear, setGear] = useState<Gear | null>(null);
+  const [gear, setGear] = useState<Gear | null>(initialPanel ?? null);
   const [selected, setSelected] = useState<string | null>(null);
   const canEdit = useCentreWrite("calendar");
 
@@ -387,7 +391,7 @@ function CentreCalendar({
               <div className="space-y-3">
                 <p className="text-sm">{fillCount(copy.waitlistSummary, payload.waitlistCount)}</p>
                 {canEdit ? <WaitlistPulseButton daycareId={centre.id} onPulsed={onSaved} /> : null}
-                <SpotOfferDesk />
+                <SpotOfferDesk centreId={centre.id} />
               </div>
             ) : null}
           </div>

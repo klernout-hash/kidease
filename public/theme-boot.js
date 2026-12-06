@@ -1,6 +1,7 @@
 (function () {
   // Light is the default for new visitors. A saved Light / Dark / System choice wins.
-  var pref = "light";
+  var supportsSystem = /^\/(?:fr(?:\/|$))?(?:account|menu)?\/?$/.test((window.location && window.location.pathname) || "");
+  var pref = supportsSystem ? "system" : "light";
   try {
     var raw = window.localStorage.getItem("kidease-theme");
     if (raw === "light" || raw === "dark" || raw === "system") pref = raw;
@@ -16,7 +17,7 @@
   // Dark mode is not finished: paint Light only and keep the saved choice
   // (src/lib/theme.ts DARK_MODE_READY). Flip both together.
   var DARK_READY = false;
-  if (!DARK_READY) {
+  if (!DARK_READY && !supportsSystem) {
     pref = "light";
     dark = false;
   }

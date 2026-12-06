@@ -6,7 +6,8 @@ import { accountThemePreference, parseThemePreference, type ThemePreference } fr
 
 export const getMyTheme = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<ThemePreference | null> => {
+  .validator((systemDefault?: boolean) => systemDefault === true)
+  .handler(async ({ context, data }): Promise<ThemePreference | null> => {
     // No catch on purpose: a failed read rejects, so ThemeBoot keeps this
     // device's saved choice instead of flipping a Dark user to the Light default.
     const sql = await getSql();
@@ -15,6 +16,7 @@ export const getMyTheme = createServerFn({ method: "GET" })
     `;
     // T1: null means the account never chose, so the guest choice can carry over.
     // 'system' the person never saved is the old column default: Light (0242).
+    if (data && !rows[0]?.theme_chosen_at) return null;
     return accountThemePreference(rows[0]?.theme, rows[0]?.theme_chosen_at);
   });
 

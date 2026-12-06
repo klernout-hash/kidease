@@ -35,7 +35,7 @@ test("0242 changes the default and adds theme_chosen_at without rewriting rows",
   assert.match(prefs, /theme_chosen_at = now\(\)/);
 });
 
-test("dark is off: the app paints Light, keeps the saved choice, and hides Dark / System", () => {
+test("desks outside Home and Account keep the light fallback", () => {
   assert.equal(DARK_MODE_READY, false);
   assert.equal(shownThemePreference("dark"), "light");
   assert.equal(shownThemePreference("system"), "light");
@@ -56,7 +56,7 @@ test("dark is off: the app paints Light, keeps the saved choice, and hides Dark 
   assert.match(control, /if \(!DARK_MODE_READY\) return null;/);
   assert.match(control, /\{DARK_MODE_READY \? \(/);
   assert.match(read("src/components/nav-drawer.tsx"), /\{DARK_MODE_READY \? \(\s*<div[^>]*>\s*<MenuGlyph id="appearance" \/>/);
-  assert.match(read("ios/App/App/Info.plist"), /<key>UIUserInterfaceStyle<\/key>\s*<string>Light<\/string>/);
+  assert.doesNotMatch(read("ios/App/App/Info.plist"), /<key>UIUserInterfaceStyle<\/key>/);
 });
 
 test("dark-mode audit covers six desks, their menus, at 375 and 430, and runs in CI", () => {

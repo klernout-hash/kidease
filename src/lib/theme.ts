@@ -20,8 +20,15 @@ export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
 export const DARK_MODE_READY: boolean = false;
 
 /** The preference the app paints: the saved one, or Light while dark is off. */
-export function shownThemePreference(preference: ThemePreference): ThemePreference {
-  return DARK_MODE_READY ? preference : "light";
+export function supportsSystemAppearance(pathname: string): boolean {
+  return /^\/(?:fr(?:\/|$))?(?:account|menu)?\/?$/.test(pathname);
+}
+
+export function shownThemePreference(
+  preference: ThemePreference,
+  pathname = typeof window === "undefined" ? "" : window.location.pathname,
+): ThemePreference {
+  return DARK_MODE_READY || supportsSystemAppearance(pathname) ? preference : "light";
 }
 
 /** Brand navy — matches the existing theme-color meta. */
