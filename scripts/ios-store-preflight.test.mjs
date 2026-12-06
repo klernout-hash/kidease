@@ -13,7 +13,13 @@ function read(file) {
 }
 
 function readPlist(file) {
-  return read(`${app}/${file}`).replace(/<!--[\s\S]*?-->/g, "");
+  // Repeat until stable so nested or overlapping comment markers cannot survive.
+  let text = read(`${app}/${file}`);
+  for (let prev = ""; prev !== text;) {
+    prev = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  }
+  return text;
 }
 
 function plistString(plist, key) {
@@ -24,8 +30,11 @@ describe("iOS store preflight", () => {
   it("keeps the App target version, bundle ID and deployment target aligned", () => {
     const project = read("ios/App/App.xcodeproj/project.pbxproj");
     const settings = (key) =>
-      [...project.matchAll(new RegExp(`^\\s*"?${key}(?:\\[[^;"\\n]+\\])?"?\\s*=\\s*([^;]+);`, "gm"))]
-        .map(([, value]) => value.trim().replace(/^"(.*)"$/, "$1"));
+      [
+        ...project.matchAll(
+          new RegExp(`^\\s*"?${key}(?:\\[[^;"\\n]+\\])?"?\\s*=\\s*([^;]+);`, "gm"),
+        ),
+      ].map(([, value]) => value.trim().replace(/^"(.*)"$/, "$1"));
 
     const builds = settings("CURRENT_PROJECT_VERSION");
     assert.equal(builds.length, 2, "Debug and Release must both set the build number");
@@ -40,30 +49,49 @@ describe("iOS store preflight", () => {
 
   it("keeps foreground-only location purpose strings and store privacy settings", () => {
     const info = readPlist("Info.plist");
-    for (const key of ["NSLocationWhenInUseUsageDescription", "NSCameraUsageDescription", "NSMicrophoneUsageDescription"]) {
+    for (const key of [
+      "NSLocationWhenInUseUsageDescription",
+      "NSCameraUsageDescription",
+      "NSMicrophoneUsageDescription",
+    ]) {
       assert.ok(plistString(info, key), `${key} needs a purpose string`);
     }
-    const alwaysKeys = [...info.matchAll(/<key>(NSLocationAlways\w*)<\/key>/g)].map(([, key]) => key);
+    const alwaysKeys = [...info.matchAll(/<key>(NSLocationAlways\w*)<\/key>/g)].map(
+      ([, key]) => key,
+    );
     // ITMS-90683: the linked Geolocation SDK references both Always keys.
     assert.ok(alwaysKeys.includes("NSLocationAlwaysUsageDescription"));
     assert.ok(alwaysKeys.includes("NSLocationAlwaysAndWhenInUseUsageDescription"));
     for (const key of alwaysKeys) {
       assert.match(plistString(info, key) ?? "", /only while you search/, key);
     }
-    assert.doesNotMatch(info, /<key>\s*(?:UIBackgroundModes|NSUserTrackingUsageDescription)\s*<\/key>/);
+    assert.doesNotMatch(
+      info,
+      /<key>\s*(?:UIBackgroundModes|NSUserTrackingUsageDescription)\s*<\/key>/,
+    );
     assert.match(info, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\s*\/>/);
   });
 
   it("signs with Apple sign-in and associated domains, with push disabled", () => {
     const config = read(`${app}/Store.xcconfig`).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-    const signing = [...config.matchAll(/^\s*CODE_SIGN_ENTITLEMENTS[^=\n]*=([^\n]*)/gm)]
-      .map(([, value]) => value.trim());
+    const signing = [...config.matchAll(/^\s*CODE_SIGN_ENTITLEMENTS[^=\n]*=([^\n]*)/gm)].map(
+      ([, value]) => value.trim(),
+    );
     assert.deepEqual(signing, ["App/App.entitlements"]);
-    assert.doesNotMatch(config, /^\s*[^=\n]*(?:INFOPLIST_KEY_UIBackgroundModes|KIDEASE_BACKGROUND_MODE|KIDEASEPushCalling)[^=\n]*=/m);
+    assert.doesNotMatch(
+      config,
+      /^\s*[^=\n]*(?:INFOPLIST_KEY_UIBackgroundModes|KIDEASE_BACKGROUND_MODE|KIDEASEPushCalling)[^=\n]*=/m,
+    );
 
     const entitlements = readPlist("App.entitlements");
-    assert.match(entitlements, /<key>com\.apple\.developer\.applesignin<\/key>\s*<array>\s*<string>Default<\/string>/);
-    const domains = entitlements.match(/<key>com\.apple\.developer\.associated-domains<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1] ?? "";
+    assert.match(
+      entitlements,
+      /<key>com\.apple\.developer\.applesignin<\/key>\s*<array>\s*<string>Default<\/string>/,
+    );
+    const domains =
+      entitlements.match(
+        /<key>com\.apple\.developer\.associated-domains<\/key>\s*<array>([\s\S]*?)<\/array>/,
+      )?.[1] ?? "";
     assert.match(domains, /<string>applinks:www\.kidease\.ca<\/string>/);
     assert.match(domains, /<string>applinks:kidease\.ca<\/string>/);
     assert.doesNotMatch(entitlements, /<key>\s*aps-environment\s*<\/key>/);
@@ -73,25 +101,35 @@ describe("iOS store preflight", () => {
     const privacy = readPlist("PrivacyInfo.xcprivacy");
     assert.match(privacy, /<key>NSPrivacyTracking<\/key>\s*<false\s*\/>/);
     for (const category of ["UserDefaults", "FileTimestamp", "DiskSpace"]) {
-      assert.match(privacy, new RegExp(
-        `<key>NSPrivacyAccessedAPIType</key>\\s*<string>NSPrivacyAccessedAPICategory${category}</string>\\s*` +
-        "<key>NSPrivacyAccessedAPITypeReasons</key>\\s*<array>\\s*<string>[^<]+</string>",
-      ));
+      assert.match(
+        privacy,
+        new RegExp(
+          `<key>NSPrivacyAccessedAPIType</key>\\s*<string>NSPrivacyAccessedAPICategory${category}</string>\\s*` +
+            "<key>NSPrivacyAccessedAPITypeReasons</key>\\s*<array>\\s*<string>[^<]+</string>",
+        ),
+      );
     }
     assert.ok(statSync(join(root, "ios/App/SdkPrivacy/Package.swift")).isFile());
     assert.ok(statSync(join(root, "ios/App/SdkPrivacy/Sources")).isDirectory());
   });
 
   it("keeps digital sales and upgrade links disabled in NATIVE_V1", () => {
-    const policy = read("src/lib/native-entitlements.ts")
-      .match(/const NATIVE_V1: NativeCommercePolicy = \{([\s\S]*?)^\};/m)?.[1];
+    const policy = read("src/lib/native-entitlements.ts").match(
+      /const NATIVE_V1: NativeCommercePolicy = \{([\s\S]*?)^\};/m,
+    )?.[1];
     assert.ok(policy, "NATIVE_V1 policy is missing");
     for (const flag of [
-      "sellDigitalGoods", "showParentPlus", "showPrices", "showUpgrade",
-      "showCheckout", "showStripeLinks", "showSubscribeOnWeb",
+      "sellDigitalGoods",
+      "showParentPlus",
+      "showPrices",
+      "showUpgrade",
+      "showCheckout",
+      "showStripeLinks",
+      "showSubscribeOnWeb",
     ]) {
-      const values = [...policy.matchAll(new RegExp(`^\\s*${flag}:\\s*([^,]+),`, "gm"))]
-        .map(([, value]) => value.trim());
+      const values = [...policy.matchAll(new RegExp(`^\\s*${flag}:\\s*([^,]+),`, "gm"))].map(
+        ([, value]) => value.trim(),
+      );
       assert.deepEqual(values, ["false"], flag);
     }
   });
