@@ -6,7 +6,7 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-def admSdk = file("libs/amazon-device-messaging-1.2.0.jar")
+def admSdk = file("adm-sdk/amazon-device-messaging-1.2.0.jar") // outside libs/ so the fileTree does not ship it in other flavours
 
 android {
     testOptions {

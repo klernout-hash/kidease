@@ -56,5 +56,5 @@ ios/**/*.moved-aside
 *.apk
 
 # Amazon Device Messaging release inputs
-/android/app/libs/amazon-device-messaging-1.2.0.jar
+/android/app/adm-sdk/
 /android/app/src/amazon/assets/api_key.txt
