@@ -172,19 +172,12 @@ export const EXTRA_FILES = [
   "centres-extra-10.json",
 ];
 
-const CATALOG_URL =
-  "https://raw.githubusercontent.com/klernout-hash/kidease/main/src/lib/data/centres.json";
-const EXTRA_BASE = "https://raw.githubusercontent.com/klernout-hash/kidease/main/src/lib/data/";
-
-async function readLocalJson(rel: string): Promise<unknown | null> {
-  try {
-    const { readFile } = await import("node:fs/promises");
-    const { fileURLToPath } = await import("node:url");
-    const path = fileURLToPath(new URL(rel, import.meta.url));
-    return JSON.parse(await readFile(path, "utf8"));
-  } catch {
-    return null;
-  }
+async function readLocalJson<T>(file: string): Promise<T> {
+  const { readFile } = await import("node:fs/promises");
+  // The Nitro compiled hook copies these files beside the Vercel server entry.
+  const relativePath = `./data/${file}`;
+  const path = new URL(relativePath, import.meta.url);
+  return JSON.parse(await readFile(path, "utf8")) as T;
 }
 
 let facts: Record<string, OperatorFact> | null = null;
@@ -193,15 +186,13 @@ let wpg: Record<string, string> | null = null;
 
 async function maps() {
   if (!facts) {
-    const raw = (await readLocalJson("./data/operator-facts.json")) as { byLicence?: Record<string, OperatorFact> } | null;
-    facts = raw?.byLicence ?? {};
+    const raw = await readLocalJson<{ byLicence?: Record<string, OperatorFact> }>(
+      "operator-facts.json",
+    );
+    facts = raw.byLicence ?? {};
   }
-  if (!buildings) {
-    buildings = ((await readLocalJson("./data/real-storefronts.json")) as Record<string, string> | null) ?? {};
-  }
-  if (!wpg) {
-    wpg = ((await readLocalJson("./data/storefronts.json")) as Record<string, string> | null) ?? {};
-  }
+  buildings ??= await readLocalJson<Record<string, string>>("real-storefronts.json");
+  wpg ??= await readLocalJson<Record<string, string>>("storefronts.json");
   return { facts, buildings, wpg };
 }
 
@@ -249,7 +240,9 @@ export function hydrateCentre(
   const name = correctCentreNameTypos(raw.name);
   const nameFr = correctCentreNameTypos(raw.nameFr || name);
   const slug = normalizeListingSlug(raw.slug) || raw.slug;
-  const amenities = raw.amenities?.includes("licensed") ? raw.amenities : `licensed${raw.amenities ? `,${raw.amenities}` : ""}`;
+  const amenities = raw.amenities?.includes("licensed")
+    ? raw.amenities
+    : `licensed${raw.amenities ? `,${raw.amenities}` : ""}`;
   const facility = classifyFacilityType({ amenities, name });
   const tag =
     raw.tagline && !isGenericCentreTagline(raw.tagline, city, province)
@@ -287,7 +280,10 @@ export function hydrateCentre(
   const descFr =
     raw.descriptionFr ||
     `${nameFr} est un ${kindFr}${address ? ` au ${address}` : ""}${city ? `, ${city}` : ""} ${postal} (${province}). Heures et places selon le registre provincial.`.trim();
-  const ages = inferAges(fact?.ageMinMonths ?? raw.ageMinMonths, fact?.ageMaxMonths ?? raw.ageMaxMonths);
+  const ages = inferAges(
+    fact?.ageMinMonths ?? raw.ageMinMonths,
+    fact?.ageMaxMonths ?? raw.ageMaxMonths,
+  );
   const feeOk = Boolean(fact?.feeConfirmed);
   return {
     id: raw.id,
@@ -309,10 +305,10 @@ export function hydrateCentre(
     hoursFr: raw.hoursFr || "",
     ageMinMonths: ages.min,
     ageMaxMonths: ages.max,
-    infantMonthly: feeOk ? fact?.infantMonthly ?? null : null,
-    toddlerMonthly: feeOk ? fact?.toddlerMonthly ?? null : null,
-    preschoolMonthly: feeOk ? fact?.preschoolMonthly ?? null : null,
-    partTimeMonthly: feeOk ? fact?.partTimeMonthly ?? null : null,
+    infantMonthly: feeOk ? (fact?.infantMonthly ?? null) : null,
+    toddlerMonthly: feeOk ? (fact?.toddlerMonthly ?? null) : null,
+    preschoolMonthly: feeOk ? (fact?.preschoolMonthly ?? null) : null,
+    partTimeMonthly: feeOk ? (fact?.partTimeMonthly ?? null) : null,
     feeProgram: fact?.feeProgram || null,
     // KB-55: an operator-published fee is cited to the operator page it came from.
     factSource: feeOk ? fact?.source?.trim() || null : null,
@@ -320,7 +316,7 @@ export function hydrateCentre(
     spotsToddler: 0,
     spotsPreschool: 0,
     waitlist: 0,
-    ratingX10: raw.googlePlaceId ? raw.ratingX10 ?? 0 : 0,
+    ratingX10: raw.googlePlaceId ? (raw.ratingX10 ?? 0) : 0,
     reviewCount: raw.googlePlaceId ? (raw.reviews?.length ?? 0) : 0,
     licenseNumber: raw.licenseNumber || raw.id,
     languages: raw.languages || (province === "QC" ? "fr" : "en"),
@@ -349,24 +345,15 @@ export function mergeRawCentres(main: RawCentre[], extra: RawCentre[]) {
 }
 
 export async function loadRawCentresFromDisk(): Promise<RawCentre[]> {
-  let main = (await readLocalJson("./data/centres.json")) as RawCentre[] | null;
-  if (!main) {
-    const res = await fetch(CATALOG_URL);
-    if (!res.ok) throw new Error(`Catalogue unavailable (${res.status})`);
-    main = (await res.json()) as RawCentre[];
-  }
+  const main = await readLocalJson<RawCentre[]>("centres.json");
   const extra: RawCentre[] = [];
   for (const file of EXTRA_FILES) {
-    let part = (await readLocalJson(`./data/${file}`)) as RawCentre[] | null;
-    if (!part) {
-      try {
-        const res = await fetch(EXTRA_BASE + file);
-        part = res.ok ? ((await res.json()) as RawCentre[]) : [];
-      } catch {
-        part = [];
-      }
+    try {
+      const part = await readLocalJson<RawCentre[]>(file);
+      extra.push(...part);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
-    extra.push(...(part ?? []));
   }
   return mergeRawCentres(main, extra);
 }
