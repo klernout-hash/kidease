@@ -16,6 +16,27 @@ export const MS_STORE_LINK_FLAG = "FEATURE_MS_STORE_LINK";
 
 export type MicrosoftManifest = Record<string, unknown>;
 
+/**
+ * Turn the bundled `manifest.microsoft.webmanifest` import into an object.
+ * Vite only treats `.json` as JSON. A `.webmanifest` import is an asset, so the
+ * production bundle gives the middleware a `data:application/manifest+json;base64,...`
+ * string, and JSON.parse on that string throws (HTTP 500 on /api/microsoft-manifest).
+ * Accepts an object, plain JSON text, or a data URL (base64 or percent-encoded).
+ */
+export function parseManifestModule(raw: unknown): MicrosoftManifest {
+  if (typeof raw !== "string") return raw as MicrosoftManifest;
+  const text = raw.trim();
+  if (!text.startsWith("data:")) return JSON.parse(text) as MicrosoftManifest;
+  const comma = text.indexOf(",");
+  if (comma < 0) throw new Error("Malformed manifest data URL");
+  const meta = text.slice(5, comma);
+  const payload = text.slice(comma + 1);
+  const decoded = /;base64/i.test(meta)
+    ? new TextDecoder().decode(Uint8Array.from(atob(payload), (c) => c.charCodeAt(0)))
+    : decodeURIComponent(payload);
+  return JSON.parse(decoded) as MicrosoftManifest;
+}
+
 export type MicrosoftPlatformMarks = {
   msShareTarget?: true;
   msProtocol?: true;

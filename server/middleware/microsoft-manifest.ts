@@ -7,8 +7,8 @@ import baseManifest from "../../public/manifest.microsoft.webmanifest" with { ty
 import {
   microsoftManifestActive,
   microsoftWidgetData,
+  parseManifestModule,
   withMicrosoftExtras,
-  type MicrosoftManifest,
 } from "../../src/lib/microsoft/platform.ts";
 
 interface MicrosoftEvent {
@@ -36,8 +36,7 @@ export default async function microsoftManifestMiddleware(
   }
   if (path !== "/api/microsoft-manifest") return next();
   if (!microsoftManifestActive(process.env)) return next();
-  const manifest = typeof baseManifest === "string" ? (JSON.parse(baseManifest) as MicrosoftManifest) : (baseManifest as MicrosoftManifest);
-  const body = JSON.stringify(withMicrosoftExtras(manifest, process.env));
+  const body = JSON.stringify(withMicrosoftExtras(parseManifestModule(baseManifest), process.env));
   if (method === "HEAD") {
     return new Response(null, {
       headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-cache" },
