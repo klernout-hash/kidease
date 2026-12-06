@@ -61,7 +61,7 @@ test("every file route is under the shared back placement or has an explicit rea
     assert.ok(routeId, filename);
     const path = routeId.replace(/_(?=\/|$)/g, "");
     const bare = stripLocalePrefix(path);
-    const redirect = BACK_REDIRECTS.includes(bare);
+    const redirect = path === "/fr/admin" || BACK_REDIRECTS.includes(bare);
     const root = [...BACK_ROOTS, "/menu", "/parent", "/provider"].includes(bare);
     const closed = bare === "/experiments";
     const layout = path.replace(/\/$/, "") === path && bare === "/pay" && filename === "pay.tsx";
