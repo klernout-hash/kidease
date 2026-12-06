@@ -31,32 +31,56 @@ test("staff timesheets stay off and do not pay or text staff", () => {
   assert.doesNotMatch(server, /sendSms|sendTransactionalMail|twilio|payroll/i);
   assert.match(server, /staff_time_edits/);
   assert.match(src("migrations/0159_staff_timesheets.sql"), /staff_time_entries/);
-  assert.equal(visibleDeskNav("daycare", { centreOwner: true }).some((item) => item.id === "hours"), false);
   assert.equal(
-    visibleDeskNav("daycare", { centreOwner: true, staffTimesheets: true }).some((item) => item.id === "hours"),
+    visibleDeskNav("daycare", { centreOwner: true }).some((item) => item.id === "hours"),
+    false,
+  );
+  assert.equal(
+    visibleDeskNav("daycare", { centreOwner: true, staffTimesheets: true }).some(
+      (item) => item.id === "hours",
+    ),
     true,
   );
   const page = src("src/components/staff-timesheet-desk.tsx") + src("src/lib/timesheet-copy.ts");
   assert.doesNotMatch(page, /subscription|sponsored|USD|\$\d|payroll|free forever/i);
   // Still clear that KidEase records hours and does not run pay, in a positive line.
-  assert.match(timesheetCopy("en").noPay, /record of hours worked\. Wages are paid by your centre\./);
+  assert.match(
+    timesheetCopy("en").noPay,
+    /record of hours worked\. Wages are paid by your centre\./,
+  );
   assert.match(timesheetCopy("fr").noPay, /salaire/);
   assert.doesNotMatch(timesheetCopy("en").noPay, /does not|doesn’t/);
 });
 
 test("clock in, clock out, and an edit keep an audit trail", () => {
-  const started = planClockIn({ staffName: "Ada K", at: new Date("2026-11-02T13:00:00.000Z"), openNames: [] });
+  const started = planClockIn({
+    staffName: "Ada K",
+    at: new Date("2026-11-02T13:00:00.000Z"),
+    openNames: [],
+  });
   assert.equal(started.ok, true);
-  const blocked = planClockIn({ staffName: "ada k", at: new Date("2026-11-02T14:00:00.000Z"), openNames: ["Ada K"] });
+  const blocked = planClockIn({
+    staffName: "ada k",
+    at: new Date("2026-11-02T14:00:00.000Z"),
+    openNames: ["Ada K"],
+  });
   assert.equal(blocked.ok, false);
   assert.equal(blocked.error, "open");
-  const entry = { id: "tim_1", staffName: "Ada K", clockIn: "2026-11-02T13:00:00.000Z", clockOut: null };
+  const entry = {
+    id: "tim_1",
+    staffName: "Ada K",
+    clockIn: "2026-11-02T13:00:00.000Z",
+    clockOut: null,
+  };
   const closed = planClockOut(entry, new Date("2026-11-02T21:00:00.000Z"));
   assert.equal(closed.ok, true);
   assert.equal(closed.hours, 8);
   assert.equal(closed.change.field, "clock_out");
   assert.equal(closed.change.before, "");
-  const again = planClockOut({ ...entry, clockOut: closed.clockOut }, new Date("2026-11-02T22:00:00.000Z"));
+  const again = planClockOut(
+    { ...entry, clockOut: closed.clockOut },
+    new Date("2026-11-02T22:00:00.000Z"),
+  );
   assert.equal(again.ok, false);
   const tooLong = planClockOut(entry, new Date("2026-11-03T08:00:00.000Z"));
   assert.equal(tooLong.ok, false);
@@ -87,14 +111,22 @@ test("weekly totals use a Monday week in Toronto and the CSV has no pay columns"
   assert.equal(formatToronto("2026-11-02T13:00:00.000Z"), "2026-11-02 08:00");
   assert.equal(torontoLocalToIso("2026-11-02T08:00"), "2026-11-02T13:00:00.000Z");
   const entries = [
-    { id: "a", staffName: "Ada K", clockIn: "2026-11-02T13:00:00.000Z", clockOut: "2026-11-02T21:00:00.000Z" },
+    {
+      id: "a",
+      staffName: "Ada K",
+      clockIn: "2026-11-02T13:00:00.000Z",
+      clockOut: "2026-11-02T21:00:00.000Z",
+    },
     { id: "b", staffName: "Ada K", clockIn: "2026-11-03T13:00:00.000Z", clockOut: null },
-    { id: "c", staffName: "Sam", clockIn: "2026-11-01T20:00:00.000Z", clockOut: "2026-11-02T02:00:00.000Z" },
+    {
+      id: "c",
+      staffName: "Sam",
+      clockIn: "2026-11-01T20:00:00.000Z",
+      clockOut: "2026-11-02T02:00:00.000Z",
+    },
   ];
   const totals = weeklyTotals(entries, week);
-  assert.deepEqual(totals, [
-    { staffName: "Ada K", hours: 8, open: 1 },
-  ]);
+  assert.deepEqual(totals, [{ staffName: "Ada K", hours: 8, open: 1 }]);
   const csv = timesheetCsv({ entries: entries.slice(0, 2), totals, locale: "en" });
   assert.match(csv, /^Staff,Clock in,Clock out,Hours/);
   assert.match(csv, /Hours this week/);
@@ -103,4 +135,22 @@ test("weekly totals use a Monday week in Toronto and the CSV has no pay columns"
   const fr = timesheetCsv({ entries: [], totals: [], locale: "fr" });
   assert.match(fr, /Personnel,Arrivée,Départ,Heures/);
   assert.match(fr, /Heures cette semaine/);
+});
+
+test("timesheet csv keeps formula-looking staff names as text", () => {
+  const entries = [
+    {
+      id: "a",
+      staffName: "=cmd|x",
+      clockIn: "2026-11-02T13:00:00.000Z",
+      clockOut: "2026-11-02T21:00:00.000Z",
+    },
+  ];
+  const csv = timesheetCsv({
+    entries,
+    totals: [{ staffName: "+SUM(1)", hours: 8, open: 0 }],
+    locale: "en",
+  });
+  assert.match(csv, /^'=cmd\|x,/m);
+  assert.match(csv, /^'\+SUM\(1\),8\.0/m);
 });

@@ -92,8 +92,21 @@ test("earnings hide empty months and never invent tax or a bank number", () => {
   assert.equal(october?.listings.length, 1);
   const fee = desk.paid[0]?.lines.find((line) => line.kind === "fee");
   assert.equal(fee?.cents, -100);
-  assert.equal(desk.statements.some((item) => item.taxCents != null), false);
-  const hidden = shapeEarningsDesk({ aggregates: [], bills: [], facts: null, payouts: "unknown", maskedEmail: null, truncated: false }, now);
+  assert.equal(
+    desk.statements.some((item) => item.taxCents != null),
+    false,
+  );
+  const hidden = shapeEarningsDesk(
+    {
+      aggregates: [],
+      bills: [],
+      facts: null,
+      payouts: "unknown",
+      maskedEmail: null,
+      truncated: false,
+    },
+    now,
+  );
   assert.equal(hidden.thisMonthTotalCents, null);
   assert.equal(hidden.statements.length, 0);
   assert.equal(hidden.statements[0]?.daysAttended, undefined);
@@ -105,11 +118,21 @@ test("filters, csv, and parent bills stay on real amounts", () => {
   const parent = shapeBill(paid, "parent");
   assert.equal(parent?.feeCents, null);
   assert.equal(parent?.netCents, 5000);
-  assert.equal(parent?.lines.some((line) => line.kind === "fee"), false);
+  assert.equal(
+    parent?.lines.some((line) => line.kind === "fee"),
+    false,
+  );
   assert.equal(shapeBill({ ...paid, status: "sent" }, "parent"), null);
-  const rows = filterBills([bill], { dates: "this-month", listingId: "north", type: "tuition" }, now);
+  const rows = filterBills(
+    [bill],
+    { dates: "this-month", listingId: "north", type: "tuition" },
+    now,
+  );
   assert.equal(rows.length, 1);
-  assert.equal(filterBills([bill], { dates: "last-month", listingId: null, type: "all" }, now).length, 0);
+  assert.equal(
+    filterBills([bill], { dates: "last-month", listingId: null, type: "all" }, now).length,
+    0,
+  );
   const csv = billsCsv([bill], "netCents");
   assert.match(csv, /4900/);
   assert.doesNotMatch(csv, /po_123|bank|last4/i);
@@ -149,4 +172,16 @@ test("earnings screens do not link to plans", () => {
   assert.match(read("src/components/airbnb-screens.tsx"), /section: "wallet"/);
   assert.match(read("src/components/phone-category-menu.tsx"), /tab: "payments"/);
   assert.doesNotMatch(read("src/components/earnings-statement.tsx"), /taxCents \? /);
+});
+
+test("earnings csv keeps formula-looking names as text and negative amounts as numbers", () => {
+  const bill = shapeBill(paid, "centre");
+  assert.ok(bill);
+  const csv = billsCsv(
+    [{ ...bill, parentName: "=HYPERLINK(1)", childName: "@x", netCents: -500 }],
+    "netCents",
+  );
+  assert.match(csv, /'=HYPERLINK\(1\)/);
+  assert.match(csv, /'@x/);
+  assert.match(csv, /,-500,/);
 });
