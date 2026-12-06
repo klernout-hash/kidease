@@ -1,3 +1,4 @@
+import { sealHealth } from "../child-health-crypto.ts";
 /**
  * Admin > Demo workspace storage. Takes the shared `Sql` surface so the
  * PGLite test can run the real statements against every migration.
@@ -287,7 +288,14 @@ export async function rebuildDemoWorkspace(sql: Sql, input: { now?: Date } = {})
 
   let inserted = 0;
   for (const row of plan.rows) {
-    const { text, params } = insertSql(row.table, row.values);
+    const values = { ...row.values };
+    if (row.table === "daily_journals" && typeof values.body === "string") {
+      values.body = sealHealth(values.body) ?? "";
+    }
+    if ((row.table === "children" || row.table === "attendance") && typeof values.notes === "string") {
+      values.notes = sealHealth(values.notes);
+    }
+    const { text, params } = insertSql(row.table, values);
     await sql.query(text, params);
     inserted += 1;
   }

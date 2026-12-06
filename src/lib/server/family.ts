@@ -468,8 +468,8 @@ function childFields(data: ChildWrite) {
     doctorName: sealHealth(data.doctorName?.trim() || null),
     doctorPhone: sealHealth(data.doctorPhone?.trim() || null),
     foodsLike: data.foodsLike?.trim() || null,
-    foodsAvoid: data.foodsAvoid?.trim() || null,
-    diet: data.diet?.trim() || null,
+    foodsAvoid: sealHealth(data.foodsAvoid?.trim()),
+    diet: sealHealth(data.diet?.trim()),
     likes: data.likes?.trim() || null,
     comfortItem: data.comfortItem?.trim() || null,
     napRoutine: data.napRoutine?.trim() || null,
@@ -483,7 +483,7 @@ function childFields(data: ChildWrite) {
     photoOk: Boolean(data.photoOk),
     sunscreenOk: data.sunscreenOk !== false,
     notes: sealHealth(data.notes?.trim() || null),
-    immunizationStatus: data.immunizationStatus?.trim() || null,
+    immunizationStatus: sealHealth(data.immunizationStatus?.trim()),
     immunizationNote: sealHealth(data.immunizationNote?.trim() || null),
     homeAddress: data.homeAddress?.trim() || null,
   };
@@ -898,7 +898,7 @@ export const createSpotRequest = createServerFn({ method: "POST" })
       childId = nid("ch");
       await sql`
         insert into children (id, user_id, name, birthdate, notes)
-        values (${childId}, ${homeId}, ${childName}, ${data.birthdate}, ${data.message?.trim() || null})
+        values (${childId}, ${homeId}, ${childName}, ${data.birthdate}, ${sealHealth(data.message?.trim())})
       `;
     } else {
       await sql`

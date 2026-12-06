@@ -1,9 +1,13 @@
+import { randomBytes } from "node:crypto";
+import { openHealth, sealHealth } from "../src/lib/child-health-crypto.ts";
 // In-memory care authorization checks using synthetic families and the real server handlers.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test, { after, before, beforeEach } from "node:test";
 import ts from "typescript";
 import { PGlite } from "@electric-sql/pglite";
+
+process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
 import { evaluateSameSiteRequest, resolveRequiredUserId } from "../src/lib/access-control.ts";
 import * as centreRoles from "../src/lib/centre-roles.ts";
 import * as careMonthBill from "../src/lib/care-month-bill.ts";
@@ -219,6 +223,7 @@ before(async () => {
     "@/lib/features": features,
     "@/lib/utils": utils,
     "@/lib/message-crypto": messageCrypto,
+    "@/lib/child-health-crypto": { openHealth, sealHealth },
     "@/lib/offline-queue": offlineQueue,
     "@/lib/daily-care": dailyCare,
     "@/lib/licensed-day": licensedDay,
@@ -398,12 +403,14 @@ test("an enrolled parent can schedule medicine for their own child", async () =>
     childName: ADA_NAME,
     createdBy: PARENT,
   });
-  assert.equal(meds[0].name, "Vitamin D");
+  assert.match(meds[0].name, /^ke1:/);
+  assert.equal(openHealth(meds[0].name), "Vitamin D");
   const desk = await api.care.listCareOps({
     context: { userId: signedInUser(PARENT) },
     data: { daycareId: CENTRE, day: DAY },
   });
   assert.equal(desk.medications.length, 1);
+  assert.equal(desk.medications[0].name, "Vitamin D");
   assert.equal(desk.medications[0].childName, ADA_NAME);
   assert.equal(desk.role, "parent");
   const otherFamilyDesk = await api.care.listCareOps({
@@ -453,7 +460,8 @@ test("an enrolled parent can mark their own child absent", async () => {
   const ada = rows.find((row) => row.booking_id === BOOKING_ADA);
   const centre = rows.find((row) => row.booking_id === BOOKING_CENTRE);
   assert.equal(ada.status, "absent");
-  assert.equal(ada.notes, "fever");
+  assert.match(ada.notes, /^ke1:/);
+  assert.equal(openHealth(ada.notes), "fever");
   assert.equal(ada.updated_by, PARENT);
   assert.equal(ada.parent_user_id, PARENT);
   assert.equal(ada.booking_id, BOOKING_ADA);

@@ -4,6 +4,7 @@
 // hides that parent's file for any open custody row.
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -36,6 +37,8 @@ const HEALTH = {
   immunizationNote: "shots up to date",
 };
 
+const savedHealthKey = process.env.CHILD_HEALTH_KEY;
+process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
 const savedFlag = process.env.FEATURE_COPARENT_EMAIL;
 const savedPostHogKey = process.env.POSTHOG_FLAGS_KEY;
 delete process.env.POSTHOG_FLAGS_KEY;
@@ -370,12 +373,13 @@ async function storedHealth(sql, childId) {
     from children where id = ${childId}
   `;
   const row = rows[0];
+  for (const value of Object.values(row)) assert.match(value, /^ke1:/);
   return {
     allergies: openHealth(row.allergies),
     medications: openHealth(row.medications),
     doctorName: openHealth(row.doctor_name),
     doctorPhone: openHealth(row.doctor_phone),
-    immunizationStatus: row.immunization_status,
+    immunizationStatus: openHealth(row.immunization_status),
     immunizationNote: openHealth(row.immunization_note),
   };
 }
@@ -478,6 +482,8 @@ test("a restriction for a child requested at that centre still leaves the parent
 });
 
 test.after(() => {
+  if (savedHealthKey === undefined) delete process.env.CHILD_HEALTH_KEY;
+  else process.env.CHILD_HEALTH_KEY = savedHealthKey;
   if (savedFlag === undefined) delete process.env.FEATURE_COPARENT_EMAIL;
   else process.env.FEATURE_COPARENT_EMAIL = savedFlag;
   if (savedPostHogKey === undefined) delete process.env.POSTHOG_FLAGS_KEY;

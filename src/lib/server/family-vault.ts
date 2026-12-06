@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { SHARE_IMMUNIZATION_SQL } from "@/lib/immunization-share";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getSql, type Sql } from "@/lib/db";
@@ -121,7 +122,7 @@ export async function listParentVault(userId: string): Promise<{
         {
           id: doc.id,
           kind: doc.kind,
-          fileName: doc.file_name,
+          fileName: openHealth(doc.file_name),
           createdAt: iso(doc.created_at) || "",
           shares: shares
             .filter((share) => share.document_id === doc.id)
@@ -161,6 +162,7 @@ export async function saveFamilyDocument(input: {
     filename: input.filename,
   });
   if (!parsed.ok) throw Object.assign(new Error("bad_file"), { status: 400 });
+  const fileName = sealHealth(parsed.filename.slice(0, 160)) ?? "";
   const stored = await persistPrivateDoc({
     prefix: R2_FAMILY_PREFIX,
     keyTail: `${safeDocKeyPart(input.userId)}/${safeDocKeyPart(id)}`,
@@ -179,7 +181,7 @@ export async function saveFamilyDocument(input: {
       ${id},
       ${input.userId},
       ${input.kind},
-      ${parsed.filename.slice(0, 160)},
+      ${fileName},
       ${stored.mime},
       ${parsed.body.byteLength},
       ${stored.storageRef}
@@ -305,7 +307,7 @@ export async function listCentreFamilyDocs(userId: string): Promise<CentreShared
         shareId: row.share_id,
         documentId: row.document_id,
         kind: row.kind,
-        fileName: row.file_name,
+        fileName: openHealth(row.file_name),
         createdAt: iso(row.created_at) || "",
         daycareId: row.daycare_id,
         daycareName: row.daycare_name,
@@ -343,7 +345,7 @@ export async function loadFamilyDocumentFor(input: {
       access: "owner",
       storageRef: owned[0].storage_ref,
       mime: owned[0].mime,
-      fileName: owned[0].file_name,
+      fileName: openHealth(owned[0].file_name),
     };
   }
   const shared = await sql<{
@@ -370,7 +372,7 @@ export async function loadFamilyDocumentFor(input: {
         access: "share",
         storageRef: row.storage_ref,
         mime: row.mime,
-        fileName: row.file_name,
+        fileName: openHealth(row.file_name),
       };
     }
     if (decision === "denied") refused = true;

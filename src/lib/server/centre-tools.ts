@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 /**
  * Centre tools server. Every tool has its own flag, default off.
  * No outside calls, no credentials, no charges.
@@ -15,12 +16,14 @@ import { listAccessibleDaycareIds } from "./centre-access";
 type RecordRow = { id: string; kind: string; booking_id: string | null; payload: unknown; created_at: string | Date; daycare_name?: string };
 
 function toRecord(row: RecordRow) {
+  const payload = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, any>;
   return {
     id: row.id,
     kind: row.kind,
     bookingId: row.booking_id,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- jsonb payload, cleaned on write
-    payload: (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, any>,
+    payload: row.kind === "observation" && typeof payload.note === "string"
+      ? { ...payload, note: openHealth(payload.note) }
+      : payload,
     createdAt: new Date(row.created_at).toISOString(),
     daycareName: row.daycare_name || "",
   };
@@ -143,6 +146,9 @@ export const saveCentreToolRecord = createServerFn({ method: "POST" })
       throw new Error("Choose a child");
     }
     const payload = { ...data.payload };
+    if (data.kind === "observation" && typeof payload.note === "string") {
+      payload.note = sealHealth(payload.note) ?? "";
+    }
     if (data.kind === "tap_receipt") {
       // Scaffold: never a live charge. Receipts are always marked test.
       const decision = tapToPayDecision(true, Boolean(process.env.STRIPE_TERMINAL_LOCATION_ID), Number(payload.amountCents));

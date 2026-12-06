@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
@@ -261,7 +262,7 @@ export const listDailyJournals = createServerFn({ method: "POST" })
       parentUserId: r.parent_user_id,
       authorUserId: r.author_user_id,
       day: r.day,
-      body: r.body || "",
+      body: openHealth(r.body),
       photos: await presentJournalPhotos(parseJournalPhotos(r.photos)),
       createdAt: r.created_at,
     })));
@@ -335,7 +336,7 @@ export const postDailyJournal = createServerFn({ method: "POST" })
       )
       values (
         ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id}, ${booking.child_id}, ${booking.child_name},
-        ${booking.user_id}, ${context.userId}, ${day}, ${body}, ${serializeJournalPhotos(photos)}::jsonb,
+        ${booking.user_id}, ${context.userId}, ${day}, ${sealHealth(body) ?? ""}, ${serializeJournalPhotos(photos)}::jsonb,
         ${privateOn}
       )
     `;
@@ -410,7 +411,7 @@ export const logDailyCare = createServerFn({ method: "POST" })
       )
       values (
         ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id}, ${booking.child_id}, ${booking.child_name},
-        ${booking.user_id}, ${context.userId}, ${day}, ${body}, ${"[]"}::jsonb, ${false}
+        ${booking.user_id}, ${context.userId}, ${day}, ${sealHealth(body) ?? ""}, ${"[]"}::jsonb, ${false}
       )
     `;
     const centre = await sql<{ name: string }>`select name from daycares where id = ${daycareId} limit 1`;

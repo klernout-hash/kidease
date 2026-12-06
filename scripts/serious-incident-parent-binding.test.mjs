@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { openHealth } from "../src/lib/child-health-crypto.ts";
 // Serious-incident parent binding.
 // These tests fail while saveIncident stores a caller-supplied parent id
 // that is not an accepted or active enrolment at the daycare.
@@ -40,6 +42,7 @@ const SUMMARY = "Child fell on the playground and needed ice.";
 
 const savedEnv = {};
 const envKeys = [
+  "CHILD_HEALTH_KEY",
   "FEATURE_INCIDENTS",
   "FEATURE_INCIDENTS_LIVE",
   "FEATURE_SMS",
@@ -269,6 +272,7 @@ function messagesTo(address) {
 
 before(async () => {
   for (const key of envKeys) savedEnv[key] = process.env[key];
+  process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
   process.env.FEATURE_INCIDENTS = "1";
   process.env.FEATURE_INCIDENTS_LIVE = "1";
   process.env.FEATURE_SMS = "1";
@@ -457,7 +461,8 @@ test("an accepted enrolment is stored for that parent and the notice goes to the
   assert.equal(rows.length, 1);
   assert.equal(rows[0].parent_user_id, ENROLLED);
   assert.equal(rows[0].created_by, MANAGER);
-  assert.equal(rows[0].summary, SUMMARY);
+  assert.match(rows[0].summary, /^ke1:/);
+  assert.equal(openHealth(rows[0].summary), SUMMARY);
   const seen = await parentList(ENROLLED);
   assert.equal(seen.rows.some((row) => row.summary === SUMMARY), true);
   const hidden = await parentList(VICTIM);

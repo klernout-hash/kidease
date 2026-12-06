@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { openHealth } from "../src/lib/child-health-crypto.ts";
 /**
  * Attendance is stored per child and day. A parent may change only their own
  * child's row. These tests fail while a save keyed by child name overwrites
@@ -12,6 +14,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
+
+process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = "2026-11-02";
@@ -256,7 +260,8 @@ describe("attendance rows stay with the child they belong to", { concurrency: 1 
       const attacker = await rowsFor(sql, ATTACKER_BOOKING, DAY);
       assert.equal(victim.length, 1);
       assert.equal(victim[0].status, "arrived");
-      assert.equal(victim[0].notes, "inhaler is in the bag");
+      assert.match(victim[0].notes, /^ke1:/);
+      assert.equal(openHealth(victim[0].notes), "inhaler is in the bag");
       assert.equal(victim[0].child_name, VICTIM_NAME);
       assert.equal(victim[0].parent_user_id, VICTIM);
       assert.equal(attacker.length, 1);
@@ -283,7 +288,8 @@ describe("attendance rows stay with the child they belong to", { concurrency: 1 
       );
       const victim = await rowsFor(sql, VICTIM_BOOKING, DAY);
       assert.equal(victim[0].status, "arrived");
-      assert.equal(victim[0].notes, "inhaler is in the bag");
+      assert.match(victim[0].notes, /^ke1:/);
+      assert.equal(openHealth(victim[0].notes), "inhaler is in the bag");
       assert.equal(victim[0].updated_by, STAFF);
     } finally {
       await pg.close();
@@ -318,14 +324,16 @@ describe("attendance rows stay with the child they belong to", { concurrency: 1 
       assert.equal(victim[0].status, "arrived");
       assert.equal(victim[0].drop_off, before.drop_off);
       assert.equal(victim[0].pick_up, before.pick_up);
-      assert.equal(victim[0].notes, "inhaler is in the bag");
+      assert.match(victim[0].notes, /^ke1:/);
+      assert.equal(openHealth(victim[0].notes), "inhaler is in the bag");
       assert.equal(victim[0].updated_by, STAFF);
       assert.equal(victim[0].booking_id, VICTIM_BOOKING);
       assert.equal(victim[0].conversation_id, VICTIM_THREAD);
       assert.equal(victim[0].parent_user_id, VICTIM);
       assert.equal(attacker.length, 1);
       assert.equal(attacker[0].status, "absent");
-      assert.equal(attacker[0].notes, "not at the centre");
+      assert.match(attacker[0].notes, /^ke1:/);
+      assert.equal(openHealth(attacker[0].notes), "not at the centre");
       assert.equal(attacker[0].booking_id, ATTACKER_BOOKING);
       assert.equal(attacker[0].parent_user_id, ATTACKER);
       assert.notEqual(attacker[0].id, victim[0].id);
@@ -397,7 +405,8 @@ describe("attendance rows stay with the child they belong to", { concurrency: 1 
       assert.equal(victim.length, 1);
       assert.equal(victim[0].id, before.id);
       assert.equal(victim[0].status, "arrived");
-      assert.equal(victim[0].notes, "inhaler is in the bag");
+      assert.match(victim[0].notes, /^ke1:/);
+      assert.equal(openHealth(victim[0].notes), "inhaler is in the bag");
       assert.equal(victim[0].updated_by, STAFF);
       assert.equal(victim[0].booking_id, VICTIM_BOOKING);
       assert.equal(attacker.length, 1);

@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
@@ -324,7 +325,7 @@ export const listCareOps = createServerFn({ method: "POST" })
              or (m.created_by = $1 and m.daycare_id = any($3::text[]))
            )
            ${data.daycareId ? "and m.daycare_id = $4" : ""}
-         order by m.child_name, m.name`,
+         order by m.child_name`,
         data.daycareId
           ? [context.userId, childrenIds, accessible, data.daycareId]
           : [context.userId, childrenIds, accessible],
@@ -535,14 +536,15 @@ export const listCareOps = createServerFn({ method: "POST" })
           conversationId: m.conversation_id,
           childName: m.child_name,
           parentUserId: m.parent_user_id,
-          name: m.name,
-          dosage: m.dosage,
-          instructions: m.instructions || "",
+          name: openHealth(m.name),
+          dosage: openHealth(m.dosage),
+          instructions: openHealth(m.instructions),
           times: parseScheduleTimes(m.schedule_times),
           startDay: m.start_day,
           endDay: m.end_day,
           createdBy: m.created_by,
-        })),
+        }))
+        .sort((a, b) => a.childName.localeCompare(b.childName) || a.name.localeCompare(b.name)),
       logs: logs.flatMap((l) => {
         if (!isMedLogStatus(l.status)) return [];
         const row: CareMedicationLogRow = {
@@ -553,7 +555,7 @@ export const listCareOps = createServerFn({ method: "POST" })
           day: l.day,
           scheduledTime: l.scheduled_time,
           status: l.status,
-          notes: l.notes || "",
+          notes: openHealth(l.notes),
           givenByName: l.given_by_name || "",
           createdAt: l.created_at,
         };
@@ -571,10 +573,10 @@ export const listCareOps = createServerFn({ method: "POST" })
           parentUserId: i.parent_user_id,
           day: i.day,
           occurredAt: i.occurred_at,
-          location: i.location || "",
+          location: openHealth(i.location),
           kind: i.kind,
-          description: i.description,
-          actionTaken: i.action_taken || "",
+          description: openHealth(i.description),
+          actionTaken: openHealth(i.action_taken),
           firstAid: Boolean(i.first_aid),
           authorName: i.author_name || "",
           createdAt: i.created_at,
@@ -586,9 +588,9 @@ export const listCareOps = createServerFn({ method: "POST" })
         bookingId: n.booking_id,
         childName: n.child_name,
         day: n.day,
-        food: n.food || "",
-        nap: n.nap || "",
-        incident: n.incident || "",
+        food: openHealth(n.food),
+        nap: openHealth(n.nap),
+        incident: openHealth(n.incident),
         photo: n.photo || "",
       })),
       splits: splits.flatMap((s) => {
@@ -737,7 +739,7 @@ export const saveDayNote = createServerFn({ method: "POST" })
       )
       values (
         ${id}, ${daycareId}, ${data.bookingId ?? null}, ${childName}, ${day},
-        ${food}, ${nap}, ${incident}, ${photo}, ${context.userId}
+        ${sealHealth(food) ?? ""}, ${sealHealth(nap) ?? ""}, ${sealHealth(incident) ?? ""}, ${photo}, ${context.userId}
       )
       on conflict (daycare_id, child_name, day) do update set
         food = excluded.food,
@@ -1060,7 +1062,7 @@ export const saveCareMedication = createServerFn({ method: "POST" })
       values (
         ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id},
         ${booking.child_name}, ${booking.user_id},
-        ${name}, ${dosage}, ${String(data.instructions || "").trim().slice(0, 1000)},
+        ${sealHealth(name)}, ${sealHealth(dosage)}, ${sealHealth(String(data.instructions || "").trim().slice(0, 1000)) ?? ""},
         ${serializeScheduleTimes(times)}::jsonb, ${day}, ${endDay}, ${context.userId}
       )
     `;
@@ -1091,12 +1093,11 @@ export const logCareMedicationDose = createServerFn({ method: "POST" })
       conversation_id: string | null;
       child_name: string;
       parent_user_id: string | null;
-      name: string;
       start_day: string;
       end_day: string | null;
       archived_at: string | null;
     }>`
-      select id, daycare_id, booking_id, conversation_id, child_name, parent_user_id, name,
+      select id, daycare_id, booking_id, conversation_id, child_name, parent_user_id,
              start_day::text as start_day, end_day::text as end_day, archived_at::text as archived_at
       from care_medications
       where id = ${data.medicationId}
@@ -1125,7 +1126,7 @@ export const logCareMedicationDose = createServerFn({ method: "POST" })
       values (
         ${id}, ${med[0].id}, ${med[0].daycare_id}, ${med[0].booking_id}, ${med[0].conversation_id},
         ${med[0].child_name}, ${med[0].parent_user_id}, ${day}, ${times[0]}, ${data.status},
-        ${String(data.notes || "").trim().slice(0, 500)}, ${context.userId}, ${givenByName}
+        ${sealHealth(String(data.notes || "").trim().slice(0, 500)) ?? ""}, ${context.userId}, ${givenByName}
       )
     `;
     const centre = await sql<{ name: string }>`select name from daycares where id = ${med[0].daycare_id} limit 1`;
@@ -1139,7 +1140,6 @@ export const logCareMedicationDose = createServerFn({ method: "POST" })
         kind: "medication",
         childName: med[0].child_name,
         daycareName,
-        medicationName: med[0].name,
         doseStatus: data.status,
       }),
       actorUserId: context.userId,
@@ -1190,8 +1190,8 @@ export const submitCareIncident = createServerFn({ method: "POST" })
       values (
         ${id}, ${daycareId}, ${booking.id}, ${booking.conversation_id},
         ${booking.child_name}, ${booking.user_id}, ${day}, ${occurredAt},
-        ${String(data.location || "").trim().slice(0, 120)}, ${data.kind}, ${description},
-        ${String(data.actionTaken || "").trim().slice(0, 2000)}, ${Boolean(data.firstAid)},
+        ${sealHealth(String(data.location || "").trim().slice(0, 120)) ?? ""}, ${data.kind}, ${sealHealth(description)},
+        ${sealHealth(String(data.actionTaken || "").trim().slice(0, 2000)) ?? ""}, ${Boolean(data.firstAid)},
         ${context.userId}, ${authorName}, ${null}
       )
     `;

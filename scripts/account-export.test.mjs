@@ -91,3 +91,55 @@ test("csv quotes commas and the privacy tool stays off", () => {
   assert.match(fr, /n’envoie pas de courriel/);
   assert.doesNotMatch(en, /free forever/i);
 });
+
+test("account export opens owned health fields before JSON and CSV serialization", async () => {
+  const { randomBytes } = await import("node:crypto");
+  const { openHealth, sealHealth } = await import("../src/lib/child-health-crypto.ts");
+  const { readFileSync } = await import("node:fs");
+  const { default: ts } = await import("typescript");
+  const model = await import("../src/lib/account-export.ts");
+  const env = { CHILD_HEALTH_KEY: randomBytes(32).toString("hex") };
+  const stored = sealHealth("owner allergy note", env);
+  const builder = { middleware: () => builder, handler: (fn) => fn };
+  let readChildren = false;
+  const modules = {
+    "@tanstack/react-start": { createServerFn: () => builder },
+    "@/lib/account-export": model,
+    "@/lib/auth/middleware": { authMiddleware: {} },
+    "@/lib/child-health-crypto": { openHealth: (value) => openHealth(value, env) },
+    "@/lib/message-crypto": {},
+    "@/lib/server/staff-account-guard": { assertStaffAccountAction: async () => undefined },
+    "@/lib/db": {
+      getSql: async () => async (strings, ...params) => {
+        const query = strings.join("?");
+        if (query.includes('from "user"')) return [{ name: "Parent", email: "test@example.com" }];
+        if (!query.includes("from children")) return [];
+        readChildren = true;
+        assert.match(query, /where user_id = \?/);
+        assert.deepEqual(params, ["owner"]);
+        return [
+          { user_id: "owner", id: "own", allergies: stored, medical_notes: "legacy health note", notes: "ke1:invalid" },
+          { user_id: "other", id: "other", allergies: "other family health note" },
+        ];
+      },
+    },
+  };
+  const source = readFileSync(new URL("../src/lib/server/account-export.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  new Function("require", "exports", compiled)((name) => {
+    assert.ok(Object.hasOwn(modules, name));
+    return modules[name];
+  }, exports);
+  const result = await exports.exportMyData({ context: { userId: "owner" } });
+  assert.equal(result.ok, true);
+  assert.equal(readChildren, true);
+  assert.equal(JSON.parse(result.json).children[0].notes, null);
+  for (const report of [result.json, result.csv.children]) {
+    assert.match(report, /owner allergy note/);
+    assert.match(report, /legacy health note/);
+    assert.doesNotMatch(report, /ke1:|other family health note/);
+  }
+});

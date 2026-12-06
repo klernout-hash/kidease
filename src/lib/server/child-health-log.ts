@@ -71,7 +71,7 @@ export const listChildHealthLog = createServerFn({ method: "POST" })
         });
         if (!allowed) return [];
         const fields = healthLogFields({
-          immunizationStatus: row.immunization_status,
+          immunizationStatus: openHealth(row.immunization_status),
           immunizationNote: openHealth(row.immunization_note),
           allergies: openHealth(row.allergies),
           medications: openHealth(row.medications),
@@ -123,7 +123,7 @@ export const readAdminChildHealth = createServerFn({ method: "POST" })
       id: row.id,
       name: row.name,
       ...healthLogFields({
-        immunizationStatus: row.immunization_status,
+        immunizationStatus: openHealth(row.immunization_status),
         immunizationNote: openHealth(row.immunization_note),
         allergies: openHealth(row.allergies),
         medications: openHealth(row.medications),

@@ -9,7 +9,7 @@ import {
   type PortfolioGap,
   type PortfolioInput,
 } from "@/lib/child-portfolio";
-import { openHealth, revealChildHealth } from "@/lib/child-health-crypto";
+import { revealChildHealth } from "@/lib/child-health-crypto";
 import { anyGuardianBlocked, guardianCentreAccess, type RestrictionMode } from "@/lib/coparent-custody";
 import type { FamilyScope } from "@/lib/coparent";
 import { childPortfolioGateEnabled, coparentEmailEnabled } from "@/lib/features";
@@ -37,15 +37,15 @@ function asPortfolio(row: ChildFileRow | undefined, province: string): Portfolio
   return {
     name: open.name,
     birthdate: open.birthdate,
-    allergies: openHealth(open.allergies),
-    medicalNotes: openHealth(open.medical_notes),
-    emergencyName: openHealth(open.emergency_name),
-    emergencyPhone: openHealth(open.emergency_phone),
+    allergies: open.allergies,
+    medicalNotes: open.medical_notes,
+    emergencyName: open.emergency_name,
+    emergencyPhone: open.emergency_phone,
     pickupPeople: open.pickup_people,
     immunizationStatus: open.immunization_status,
-    immunizationNote: openHealth(open.immunization_note),
-    doctorName: openHealth(open.doctor_name),
-    doctorPhone: openHealth(open.doctor_phone),
+    immunizationNote: open.immunization_note,
+    doctorName: open.doctor_name,
+    doctorPhone: open.doctor_phone,
     homeAddress: open.home_address,
     province,
   };
