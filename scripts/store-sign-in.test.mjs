@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { amazonOAuthConfig, mapAmazonProfile } from "../src/lib/auth/amazon-idp.ts";
 import { huaweiOAuthConfig, huaweiRedirectUri, mapHuaweiProfile } from "../src/lib/auth/huawei-idp.ts";
+import { nativeShellHidesAdmin } from "../src/lib/native-admin.ts";
 import { helpLauncherVisible } from "../src/lib/help-launcher.ts";
 import {
   googlePlayServicesAvailable,
@@ -180,4 +181,28 @@ test("Help stays on sign-in screens and the new providers link the same way", ()
   assert.match(src("android/app/src/main/java/ca/kidease/app/MainActivity.java"), /KidEaseNoGms/);
   assert.match(src("android/app/src/main/java/ca/kidease/app/PlayServicesStatus.java"), /isGooglePlayServicesAvailable/);
   assert.match(src("public/channel-boot.js"), /KidEaseStoreAmazon/);
+});
+
+test("Android Chrome and desktop receive the same login buttons with all social providers configured", () => {
+  const providers = visibleSignInProviders({
+    nativeApple: true,
+    nativeGoogle: true,
+    nativeFacebook: true,
+    nativeHuawei: true,
+    nativeAmazon: true,
+    broker: false,
+  });
+  for (const userAgent of [
+    "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36",
+  ]) {
+    const channel = storeChannelFromSignals({ userAgent });
+    const native = nativeShellHidesAdmin({ userAgent });
+    const platform = nativeSocialPlatform({ native, channel, userAgent });
+    const shown = providersForNativeShell(providers, { native, platform });
+    assert.deepEqual(shown.map(({ idp }) => idp), ["apple", "google", "facebook", "huawei", "amazon"]);
+  }
+  const login = src("src/routes/login.tsx");
+  assert.match(login, /<SocialSignInButtons providers=\{shownProviders\}/);
+  assert.match(login, /!nativeIosSkipsPasskey\(\) \? \([\s\S]*?data-ke="passkey-sign-in"[\s\S]*?onClick=\{\(\) => void onPasskey\(\)\}/);
 });

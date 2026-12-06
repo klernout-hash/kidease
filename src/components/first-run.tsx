@@ -1,8 +1,9 @@
 import { placeChecklistSlot } from "@/lib/checklist-slot";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouterState } from "@tanstack/react-router";
 import { CircleHelp } from "lucide-react";
+import { CookieBannerPending } from "@/lib/cookie-banner-context";
 import { Button } from "@/components/ui/button";
 import { useSessionDesks } from "@/components/session-desks";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -183,16 +184,52 @@ export function AnchoredCoach({
       const inView = box.top >= 0 && box.bottom <= window.innerHeight;
       if (!inView) node.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-    const rect = node.getBoundingClientRect();
-    const nextSpot = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
-    setSpot(nextSpot);
-    const bubble = bubbleRef.current?.getBoundingClientRect();
-    const safe = readSafeX();
-    const vw = document.documentElement.clientWidth - safe.left - safe.right;
-    const vh = window.visualViewport?.height ?? window.innerHeight;
-    const width = Math.min(280, vw - 24);
-    const height = bubble && bubble.height > 40 ? bubble.height : 168;
-    setPlace(placeCoachBubble(nextSpot, { width, height }, { width: vw, height: vh, left: safe.left }));
+    let frame = 0;
+    function measure() {
+      const rect = node.getBoundingClientRect();
+      const nextSpot = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+      setSpot(nextSpot);
+      const bubble = bubbleRef.current?.getBoundingClientRect();
+      const safe = readSafeX();
+      const vw = document.documentElement.clientWidth - safe.left - safe.right;
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      const width = Math.min(280, vw - 24);
+      const height = bubble && bubble.height > 40 ? bubble.height : 168;
+      setPlace(placeCoachBubble(nextSpot, { width, height }, { width: vw, height: vh, left: safe.left }));
+    }
+    function scheduleMeasure() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(measure);
+      });
+    }
+    scheduleMeasure();
+    const size = new ResizeObserver(scheduleMeasure);
+    for (let element: HTMLElement | null = node; element; element = element.parentElement) {
+      size.observe(element);
+    }
+    const shifts = typeof PerformanceObserver !== "undefined" &&
+      PerformanceObserver.supportedEntryTypes?.includes("layout-shift")
+      ? new PerformanceObserver((entries) => {
+          if (entries.getEntries().some((entry) =>
+            (entry as PerformanceEntry & { sources?: { node?: Node }[] }).sources?.some(
+              (source) => source.node instanceof Node && source.node.contains(node),
+            ),
+          )) scheduleMeasure();
+        })
+      : null;
+    shifts?.observe({ type: "layout-shift" });
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("scroll", scheduleMeasure, true);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
+    return () => {
+      cancelAnimationFrame(frame);
+      size.disconnect();
+      shifts?.disconnect();
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("scroll", scheduleMeasure, true);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
+    };
   }, [step, safeIndex, live]);
 
   if (!live || !step || !spot || !place) return null;
@@ -607,6 +644,8 @@ export function FirstRunHost() {
   const { locale: raw } = useCopy();
   const locale = localeOf(raw);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const cookieBannerPending = useContext(CookieBannerPending);
+  const waitForCookies = stripLocalePrefix(pathname) === "/search" && cookieBannerPending;
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   // The page a visitor lands on (often from an ad) shows its results clean.
   // The search tips wait until they move around inside KidEase.
@@ -712,6 +751,7 @@ export function FirstRunHost() {
     anchorTick >= 0 && welcomeSteps.length > 0 && openingAnchor(welcomeSteps, anchorIsPresent) != null;
   const autoCoach = autoCoachOnPath(pathname);
   const showWelcome =
+    !waitForCookies &&
     welcomeOpening &&
     replayTour == null &&
     welcomeKey != null &&
@@ -720,6 +760,7 @@ export function FirstRunHost() {
   const tourKey = replayTour ?? place.tour;
   const tourOpening = anchorTick >= 0 && tourKey != null && openingAnchor(TOURS[tourKey], anchorIsPresent) != null;
   const showTour =
+    !waitForCookies &&
     tourOpening &&
     tourKey != null &&
     !showWelcome &&

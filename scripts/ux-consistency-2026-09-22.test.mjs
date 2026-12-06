@@ -126,6 +126,6 @@ describe("cookie consent sits in the page flow", () => {
     assert.doesNotMatch(banner, /\bfixed\b/);
     assert.match(banner, /ke-cookie-consent-panel mx-auto/);
     assert.match(banner, /dataset\.cookieBanner = "open"/);
-    assert.match(root, /<CookieConsentBanner \/>\}?\s*<Outlet \/>/);
+    assert.match(root, /<CookieConsentBanner enabled=\{!indiaScreen\}>\s*<Outlet \/>/);
   });
 });

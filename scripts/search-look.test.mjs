@@ -49,7 +49,7 @@ test("the picture chips and Filters are reused and each viewport has a map contr
 
 test("the laptop map defaults to split view and can be hidden", () => {
   assert.match(search, /const websiteMapOpen = mapOpenChoice \?\? \(mapLayout === "laptop"\);/);
-  assert.match(search, /const showSplitMap = splitMap && view !== "map" && websiteMapOpen;/);
+  assert.match(search, /const showSplitMap = splitMap && view !== "map" && \(spanned \|\| websiteMapOpen\);/);
   assert.match(search, /setMapOpenChoice\(!websiteMapOpen\)/);
 });
 
