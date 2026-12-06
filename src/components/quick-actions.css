@@ -310,7 +310,7 @@ html:is([data-theme="dark"], [data-resolved-theme="dark"]) .ke-quick-icon {
 }
 
 /* Viewport segments are unavailable on older engines. */
-@media (width < 1024px) and (not (horizontal-viewport-segments: 2)) {
+@media (width < 1024px) and (not (horizontal-viewport-segments: 2)) and (not (screen-spanning: single-fold-vertical)) {
   html:not([data-duo-spanned]):has(.ke-floating-tabs) .ke-live-status {
     position: fixed;
     inset-inline-start: clamp(
@@ -346,7 +346,7 @@ html:is([data-theme="dark"], [data-resolved-theme="dark"]) .ke-quick-icon {
   }
 }
 
-@media (horizontal-viewport-segments: 2) {
+@media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
   .ke-quick-grid {
     grid-template-columns: minmax(0, 1fr);
   }
