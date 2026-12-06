@@ -1,3 +1,4 @@
+import { csvCell } from "./gov/csv-cell.ts";
 import { currentPeriod } from "./stripe-methods.ts";
 
 /** Centre and parent money screens. Amounts are cents. Missing facts stay null. */
@@ -145,14 +146,19 @@ export function monthPeriods(now = new Date(), count = 6): string[] {
 
 export function yearSpan(now = new Date()): string[] {
   const start = new Date(now.getFullYear() - 1, 0, 1);
-  return monthPeriods(new Date(now.getFullYear(), 11, 1), (now.getFullYear() - start.getFullYear()) * 12 + 12);
+  return monthPeriods(
+    new Date(now.getFullYear(), 11, 1),
+    (now.getFullYear() - start.getFullYear()) * 12 + 12,
+  );
 }
 
 export function safePhoto(raw: string | null | undefined): string | null {
   const photo = String(raw || "")
     .split(/[,\n]/)
     .map((part) => part.trim())
-    .find((part) => part.startsWith("http://") || part.startsWith("https://") || part.startsWith("/"));
+    .find(
+      (part) => part.startsWith("http://") || part.startsWith("https://") || part.startsWith("/"),
+    );
   return photo || null;
 }
 
@@ -165,7 +171,9 @@ export function payoutReference(...ids: Array<string | null | undefined>): strin
 }
 
 export function maskEmail(email: string | null | undefined): string | null {
-  const value = String(email || "").trim().toLowerCase();
+  const value = String(email || "")
+    .trim()
+    .toLowerCase();
   const at = value.indexOf("@");
   if (at < 1) return null;
   const host = value.slice(at + 1);
@@ -310,11 +318,17 @@ export function shapeEarningsDesk(
   const paid = input.bills
     .map((bill) => shapeBill(bill, "centre"))
     .filter((bill): bill is EarnBill => bill?.status === "paid")
-    .sort((a, b) => String(b.paidAt || b.period || "").localeCompare(String(a.paidAt || a.period || "")));
+    .sort((a, b) =>
+      String(b.paidAt || b.period || "").localeCompare(String(a.paidAt || a.period || "")),
+    );
   const upcoming = input.bills
     .map((bill) => shapeBill(bill, "centre"))
     .filter((bill): bill is EarnBill => bill?.status === "scheduled")
-    .sort((a, b) => String(a.dueAt || a.payoutOn || a.period || "").localeCompare(String(b.dueAt || b.payoutOn || b.period || "")));
+    .sort((a, b) =>
+      String(a.dueAt || a.payoutOn || a.period || "").localeCompare(
+        String(b.dueAt || b.payoutOn || b.period || ""),
+      ),
+    );
   const statements = [...map.values()]
     .filter((bucket) => bucket.paidCents != null || bucket.upcomingCents != null)
     .sort((a, b) => b.period.localeCompare(a.period))
@@ -360,9 +374,21 @@ function statementFor(
     enrolledChildren: fact ? fact.children : null,
     tours: fact ? fact.tours : null,
     photos: complete ? unique(monthBills.map((bill) => bill.centrePhoto)).slice(0, 3) : [],
-    listings: complete ? groupBills(monthBills, (bill) => bill.listingId, (bill) => bill.centreName || bill.listingId || "") : [],
+    listings: complete
+      ? groupBills(
+          monthBills,
+          (bill) => bill.listingId,
+          (bill) => bill.centreName || bill.listingId || "",
+        )
+      : [],
     types: complete ? typeSlices(monthBills) : [],
-    payouts: complete ? groupBills(monthBills, (bill) => bill.payoutRef, (bill) => bill.payoutRef || "") : [],
+    payouts: complete
+      ? groupBills(
+          monthBills,
+          (bill) => bill.payoutRef,
+          (bill) => bill.payoutRef || "",
+        )
+      : [],
   };
 }
 
@@ -446,7 +472,10 @@ export function listingChoices(bills: readonly EarnBill[]): Array<{ id: string; 
   return [...seen.entries()].map(([id, name]) => ({ id, name }));
 }
 
-export function sumField(bills: readonly EarnBill[], field: "netCents" | "grossCents"): number | null {
+export function sumField(
+  bills: readonly EarnBill[],
+  field: "netCents" | "grossCents",
+): number | null {
   return sumCents(bills.map((bill) => bill[field]));
 }
 
@@ -458,7 +487,7 @@ export function billsCsv(bills: readonly EarnBill[], amount: "netCents" | "gross
       [
         date,
         bill.status,
-        bill[amount] == null ? "" : String(bill[amount]),
+        bill[amount] ?? "",
         bill.parentName || "",
         bill.childName || "",
         bill.centreName || "",
@@ -469,11 +498,6 @@ export function billsCsv(bills: readonly EarnBill[], amount: "netCents" | "gross
     );
   }
   return `${lines.join("\n")}\n`;
-}
-
-function csvCell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
 }
 
 export function yearBuckets(buckets: readonly MonthBucket[], year: number): MonthBucket[] {
@@ -487,7 +511,11 @@ export function bucketTotal(bucket: MonthBucket | undefined, showUpcoming: boole
   return showUpcoming ? combined(bucket.paidCents, bucket.upcomingCents) : bucket.paidCents;
 }
 
-export function statementLines(bill: EarnBill, cad: (cents: number) => string, title: string): string[] {
+export function statementLines(
+  bill: EarnBill,
+  cad: (cents: number) => string,
+  title: string,
+): string[] {
   const lines = [title];
   if (bill.number) lines.push(bill.number);
   if (bill.centreName) lines.push(bill.centreName);
@@ -503,5 +531,9 @@ export function formatEarnDate(iso: string | null | undefined, french: boolean):
   const raw = iso.length <= 10 ? `${iso.slice(0, 10)}T12:00:00` : iso;
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(french ? "fr-CA" : "en-CA", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString(french ? "fr-CA" : "en-CA", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
