@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "Wenn ein Elternteil schreibt, erscheint der Verlauf hier.",
   "inboxEmptyNeedYouCta": "Eingehende Anfragen ansehen",
   "inboxFilterAll": "Alle",
+  "inboxFilterTours": "Besichtigungen",
+  "inboxFilterBooked": "Gebucht",
   "inboxFilterUnread": "Ungelesen",
   "inboxFilterRequests": "Anfragen",
   "inboxFilterInquiries": "Rückfragen",

@@ -99,7 +99,7 @@ test("every server write to messages seals the body", () => {
 
 test("every server read that shows or searches a body opens it", () => {
   for (const [file, pattern] of [
-    ["src/lib/server/family.ts", /body: viewAsHidden \? "" : openMessageBody\(m\.body\)/],
+    ["src/lib/server/family.ts", /body: viewAsHidden \|\| deleted \? "" : openMessageBody\(m\.body\)/],
     ["src/lib/server/family.ts", /lastBody: viewAsHidden \? "" : openMessageBody\(/],
     ["src/lib/server/inbox.ts", /viewAsHidden \? "" : openMessageBody\(r\.last_body/],
     ["src/lib/server/account-export.ts", /body: openMessageBody\(row\.body\)/],

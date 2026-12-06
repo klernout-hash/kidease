@@ -6,7 +6,7 @@ import { intlLocale } from "./languages.ts";
 
 import type { BookingStatus, TourStatus } from "./types.ts";
 
-export const MESSAGE_FILTERS = ["all", "unread", "requests", "archived"] as const;
+export const MESSAGE_FILTERS = ["all", "tours", "booked", "unread", "requests", "archived"] as const;
 export type MessageFilter = (typeof MESSAGE_FILTERS)[number];
 
 export type InboxRead = {
@@ -74,6 +74,8 @@ export function parseMessageFilter(raw: unknown): MessageFilter {
 }
 
 export function messageFilterCopyKey(filter: MessageFilter, role: "family" | "centre") {
+  if (filter === "tours") return "inboxFilterTours" as const;
+  if (filter === "booked") return "inboxFilterBooked" as const;
   if (filter === "unread") return "inboxFilterUnread" as const;
   if (filter === "archived") return "inboxFilterArchived" as const;
   if (filter === "requests") return role === "centre" ? ("inboxFilterInquiries" as const) : ("inboxFilterRequests" as const);
@@ -119,6 +121,8 @@ export function filterInboxList<T extends InboxListRow>(
     const archived = Boolean(row.archived);
     if (input.filter === "archived") return archived;
     if (archived) return false;
+    if (input.filter === "tours") return ["pending", "accepted", "completed"].includes(String(row.tourStatus));
+    if (input.filter === "booked") return ENROLLED_BOOKING.has(String(row.status)) || row.tourStatus === "enrolled";
     if (input.filter === "unread") return row.unread;
     if (input.filter === "requests") return isInboxRequest(row);
     return true;
