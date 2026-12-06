@@ -34,7 +34,7 @@ test("shortcuts and a nonce appear only when that flag is on", () => {
 
 test("Play libraries stay on the play flavour and the store build is 1.0.3", () => {
   const gradle = src("android/app/build.gradle");
-  assert.match(gradle, /versionCode 7/);
+  assert.match(gradle, /versionCode 8/);
   assert.match(gradle, /versionName "1\.0\.3"/);
   assert.match(gradle, /playImplementation "com\.google\.android\.play:app-update:2\.1\.0"/);
   assert.match(gradle, /playImplementation "com\.google\.android\.play:integrity:1\.4\.0"/);
