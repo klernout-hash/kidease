@@ -236,7 +236,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
   }
 
   @media (horizontal-viewport-segments: 2) {
-    html body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
+    html:root body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
       display: none !important;
     }
   }
