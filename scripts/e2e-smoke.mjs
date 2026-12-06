@@ -976,8 +976,8 @@ async function runRoleFixture(page, base) {
     const drawerBadge = ((await requestsBadge.innerText().catch(() => "")) || "").trim();
     await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const upgradeRow = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
-    const childrenRow = page.locator('[data-ke="app-menu"] [data-nav="children"]');
-    const accountRow = page.locator('[data-ke="app-menu"] [data-nav="account"]');
+    const childrenRow = page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-children"]');
+    const accountRow = page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-account"]');
     await childrenRow.waitFor({ timeout: timeoutMs }).catch(() => {});
     const drawerUpgrade = await upgradeRow.count();
     const phoneSwitcher = await page.locator('[data-ke="desk-switcher"]').count();
