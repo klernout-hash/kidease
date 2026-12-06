@@ -1,8 +1,11 @@
-import { useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Phone, PhoneMissed, Plus, Video, X } from "lucide-react";
-import { HistoryBack } from "@/components/history-back";
-import { historyHref } from "@/lib/screen-history";
+import { ArrowLeft, ArrowUp, Ban, ChevronLeft, Phone, PhoneMissed, Plus, Video, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Drawer } from "vaul";
+import { ThreadMessageMenu } from "@/components/thread-message-menu";
+import { SafetyReportButton } from "@/components/safety-actions";
+import type { MessageSendResult } from "@/lib/message-send-result";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
 import {
   joinNames,
@@ -25,13 +28,13 @@ import {
   type DeliveryState,
   type PendingMessage,
 } from "@/lib/message-groups";
-import { fill, nativeFeelCopy } from "@/lib/native-feel-copy";
+import { fill, messagingCopy, nativeFeelCopy } from "@/lib/native-feel-copy";
 import { documentUiPlatform, platformConventions, type UiPlatform } from "@/lib/ui-platform";
 import { SwipeReply } from "@/components/swipe-reply";
 import type { Message } from "@/lib/types";
 import { visibleThreadMessages } from "@/lib/thread-history";
 import { parseCallNote } from "@/lib/call-notes";
-import { useCopy } from "@/lib/use-copy";
+import { intlLocale, useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
 function showChatBubble(m: Message) {
@@ -115,7 +118,7 @@ function DeliveryLine({
   let text: string;
   if (state === "sending") text = copy.msgSending;
   else if (state === "sent") text = ways.sentWord === "delivered" ? copy.msgDelivered : copy.msgSent;
-  else if (readers.length > 1) text = fill(copy.msgReadBy, { names: joinNames(readers, t("inboxAnd")) });
+  else if (readers.length > 0) text = fill(copy.msgReadBy, { names: joinNames(readers, t("inboxAnd")) });
   else if (ways.readShowsTime && messageClock(readAt, locale, timeZone)) text = fill(copy.msgReadAt, { time: messageClock(readAt, locale, timeZone) });
   else text = copy.msgRead;
   return (
@@ -130,10 +133,11 @@ function DeliveryLine({
  * above the reply box instead of the page jumping to centre the field.
  * Waits for the keyboard animation (about 250 ms on iOS and Android).
  */
-function keepLatestInView() {
+function keepLatestInView(input: HTMLInputElement) {
+  const port = input.closest(".ke-inbox-thread")?.querySelector<HTMLElement>(".ke-thread-scroll");
+  if (!port || port.scrollHeight - port.scrollTop - port.clientHeight > 40) return;
   window.setTimeout(() => {
-    const last = document.querySelector('[data-ke="thread-transcript"] > li:last-child');
-    last?.scrollIntoView({ block: "end", behavior: "smooth" });
+    if (document.activeElement === input) port.scrollTop = port.scrollHeight;
   }, 260);
 }
 
@@ -169,6 +173,8 @@ export function ThreadTranscript({
   pending = [],
   onRetry,
   onReply,
+  onChanged,
+  blocked = false,
 }: {
   messages: Message[];
   viewerRole: string;
@@ -187,11 +193,20 @@ export function ThreadTranscript({
   pending?: PendingMessage[];
   onRetry?: (id: string) => void;
   /** Swipe a bubble to reply. Leave out where the thread is read-only. */
+  onChanged?: () => void;
+  blocked?: boolean;
   onReply?: (quote: { name: string; text: string }) => void;
 }) {
   const { t, locale } = useCopy();
   const copy = nativeFeelCopy(locale);
   const [platform] = useState<UiPlatform>(() => documentUiPlatform());
+  const words = messagingCopy(locale);
+  const transcript = useRef<HTMLUListElement>(null);
+  const lastId = pending.at(-1)?.id ?? messages.at(-1)?.id;
+  useEffect(() => {
+    const port = transcript.current?.parentElement;
+    if (port) port.scrollTop = port.scrollHeight;
+  }, [conversationId, lastId]);
   // Tap a bubble to see when it was sent (the day header carries the first time only).
   const [timeFor, setTimeFor] = useState<string | null>(null);
   const swipe = platformConventions(platform).swipeToReply && Boolean(onReply);
@@ -199,7 +214,7 @@ export function ThreadTranscript({
   const visible = messages
     .filter(showChatBubble)
     .map((m) => ({ ...m, body: chatBodyWithoutSmsFooter(m.body) }))
-    .filter((m) => m.body);
+    .filter((m) => m.body || m.hidden || m.deleted);
   const dayOf = (iso: string) => {
     const day = messageDayLabel(iso, now, locale, timeZone);
     return `${day.today}-${day.yesterday}-${day.text}`;
@@ -215,7 +230,7 @@ export function ThreadTranscript({
           m.kind !== "status" && m.kind !== "system" && m.kind !== "video_call" && m.kind !== "call_note" && mineOf(viewerRole, m.sender),
         pendingState: null as PendingMessage["state"] | null,
       })),
-      ...pending.map((p) => ({
+      ...pending.map((p): Message & { realSender: Message["sender"]; mine: boolean; pendingState: PendingMessage["state"] } => ({
         id: p.id,
         sender: mineSender,
         realSender: mineSender,
@@ -232,7 +247,7 @@ export function ThreadTranscript({
   let lastDay = "";
 
   return (
-    <ul className="ph-no-capture flex flex-col" aria-live="polite" data-ke="thread-transcript">
+    <ul ref={transcript} className="ph-no-capture mt-auto flex flex-col" aria-live="polite" data-ke="thread-transcript">
       {rows.map((m, index) => {
         const day = messageDayLabel(m.createdAt, now, locale, timeZone);
         const dayKey = dayOf(m.createdAt);
@@ -246,8 +261,19 @@ export function ThreadTranscript({
         const { quote, rest } = splitReplyQuote(m.body);
         const photos = inlinePhotoUrls(rest);
         const readers = index === lastMine && !m.pendingState ? readByNames(reads, m.createdAt, viewerId) : [];
+        const reply = onReply && (() => onReply({ name: mine ? t("inboxRoleYou") : name, text: quoteForReply(rest) }));
+        const bubble = (
+          <p className={cn("ke-thread-bubble", m.pendingState === "sending" && "opacity-70")}
+            data-own={mine} data-ke={mine ? "bubble-mine" : "bubble-theirs"} title={clock || undefined}
+            onClick={() => setTimeFor((current) => current === m.id ? null : m.id)}>
+            {quote ? <span className="mb-1.5 block border-s-2 border-current/40 ps-2 text-xs" data-ke="bubble-quote">{quote}</span> : null}
+            {rest}
+            {clock ? <span className="sr-only"> · {clock}</span> : null}
+            {m.reactions?.length ? <span className="ke-message-reaction">{m.reactions.map((reaction) => reaction.emoji).join(" ")}</span> : null}
+          </p>
+        );
         return (
-          <li key={m.id} className={cn("flex flex-col", m.groupStart ? "mt-3 first:mt-0" : "mt-0.5")}>
+          <li key={m.id} className={cn("flex flex-col", m.groupStart ? "mt-[0.5625rem] first:mt-0" : "mt-0.5")}>
             {showDay && (day.today || day.yesterday || day.text) ? (
               <p className="py-2 text-center text-xs font-medium text-subtle">
                 {day.today ? t("inboxDayToday") : day.yesterday ? t("inboxDayYesterday") : day.text}
@@ -258,7 +284,16 @@ export function ThreadTranscript({
                 {clock}
               </p>
             ) : null}
-            {m.kind === "video_call" ? (
+            {m.deleted ? (
+              <p className={cn("ke-message-tombstone", mine ? "self-end" : "self-start")}>{words.unsent}</p>
+            ) : m.hidden && mine ? (
+              <p className="ke-message-tombstone self-end" data-ke="message-not-delivered"><Ban className="me-1 inline size-4" aria-hidden />{words.undelivered}</p>
+            ) : m.hidden ? (
+              <div className="ke-message-tombstone self-start" data-ke="message-hidden">
+                <span><Ban className="me-1 inline size-4" aria-hidden />{words.hidden}</span>
+                {conversationId ? <SafetyReportButton compact target="thread" conversationId={conversationId} /> : null}
+              </div>
+            ) : m.kind === "video_call" ? (
               <p
                 className="mx-auto inline-flex max-w-md items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-center text-xs text-muted"
                 data-ke="video-call-note"
@@ -284,41 +319,21 @@ export function ThreadTranscript({
                 {systemNoteText(m.body)}
               </p>
             ) : (
-              <div className={cn("flex max-w-[85%] items-end gap-2", mine ? "self-end flex-row-reverse" : "self-start")}>
-                {mine ? null : m.groupEnd ? (
-                  <PersonFace name={name} image={peer?.image} />
-                ) : (
-                  <span className="w-8 shrink-0" aria-hidden />
-                )}
+              <div className={cn("flex max-w-[min(78%,calc(540/14*1rem))] items-end", mine ? "self-end" : "self-start")}>
                 <div className={cn("flex min-w-0 flex-col", mine ? "items-end" : "items-start")}>
-                  {!mine && m.groupStart ? (
-                    <p className="mb-1 px-1 text-xs font-medium text-muted">{senderName}</p>
+                  {!mine && m.groupStart && peers.length > 2 ? (
+                    <p className="mb-1 px-1 text-xs font-medium text-muted">{name}</p>
                   ) : null}
-                  <SwipeReply
-                    enabled={swipe && !m.pendingState}
-                    onReply={() => onReply?.({ name: mine ? t("inboxRoleYou") : name, text: quoteForReply(rest) })}
-                  >
-                    <div data-group-start={m.groupStart ? "true" : "false"} data-group-end={m.groupEnd ? "true" : "false"}>
-                      <p
-                        className={cn(
-                          "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
-                          mine ? "rounded-ee-md bg-[#1E40AF] text-white" : "rounded-es-md bg-[#EEF1F7] text-[#0D1433]",
-                          m.pendingState === "sending" && "opacity-70",
-                        )}
-                        data-ke={mine ? "bubble-mine" : "bubble-theirs"}
-                        title={clock || undefined}
-                        onClick={() => setTimeFor((current) => (current === m.id ? null : m.id))}
-                      >
-                        {quote ? (
-                          <span className="mb-1.5 block border-s-2 border-current/40 ps-2 text-xs opacity-80" data-ke="bubble-quote">
-                            {quote}
-                          </span>
-                        ) : null}
-                        {rest}
-                        {clock ? <span className="sr-only"> · {clock}</span> : null}
-                      </p>
+                  <SwipeReply enabled={swipe && !m.pendingState} onReply={() => reply?.()}>
+                    <div data-group-start={m.groupStart} data-group-end={m.groupEnd}>
+                      {conversationId && m.kind === "chat" && !m.pendingState ? (
+                        <ThreadMessageMenu message={{ ...m, sender: m.realSender }} mine={mine} conversationId={conversationId} blocked={blocked}
+                          onReply={reply} onChanged={onChanged}>{bubble}</ThreadMessageMenu>
+                      ) : bubble}
                     </div>
                   </SwipeReply>
+                  {m.edited ? <p className="mt-1 text-xs text-muted">{words.edited}</p> : null}
+                  {m.undeliveredToRecipient ? <p className="mt-1 text-xs text-muted">{words.undelivered}</p> : null}
                   {timeFor === m.id && clock ? (
                     <p className="mt-0.5 px-1 text-xs text-subtle" data-ke="bubble-time" aria-hidden="true">
                       {clock}
@@ -336,7 +351,7 @@ export function ThreadTranscript({
                       />
                     </a>
                   ))}
-                  {index === lastMine ? (
+                  {index === lastMine && !m.undeliveredToRecipient ? (
                     <DeliveryLine
                       state={deliveryState({ pending: m.pendingState, readers })}
                       readers={readers}
@@ -424,8 +439,7 @@ export function ThreadHeader({
   onDetails,
   showDetails = true,
   bare = false,
-  detailsDocked = "lg",
-  actions,
+
 }: {
   backTo: "/inbox";
   backSearch?: Record<string, string>;
@@ -436,22 +450,17 @@ export function ThreadHeader({
   onDetails?: () => void;
   showDetails?: boolean;
   bare?: boolean;
-  /** Width from which the details panel sits beside the thread, so the button is not needed. */
-  detailsDocked?: "lg" | "900";
-  /** Call / Video / Report / Block. Same slot on the parent and daycare desks. */
-  actions?: ReactNode;
+
 }) {
-  const { t } = useCopy();
+  const { t, locale } = useCopy();
   const face = avatars.find((item) => item.image) || avatars[0];
   return (
-    <header className={cn("flex min-w-0 items-center gap-1 px-1 py-1", bare ? "" : "border-b border-border")} data-ke="thread-header">
-      <HistoryBack
-        fallbackHref={historyHref(backTo, backSearch)}
-        fallbackLabel={t("back")}
-        fallbackAria={backLabel}
-        marker="thread-back"
-        className="max-w-11 min-w-11 justify-center px-0 [&>span]:sr-only"
-      />
+    <header className={cn("ke-thread-header flex min-w-0 items-center gap-1 px-2 py-1", bare ? "" : "border-b border-border")} data-ke="thread-header">
+      <Link to={(locale === "fr" ? ("/fr/inbox" as const) : backTo)} search={backSearch} aria-label={backLabel}
+        data-ke="thread-back" className="ke-thread-back grid size-11 shrink-0 place-items-center rounded-full touch-manipulation">
+        <ChevronLeft className="ke-thread-chevron size-6" aria-hidden />
+        <ArrowLeft className="ke-thread-arrow size-5" aria-hidden />
+      </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {face ? <PersonFace name={face.name} image={face.image} large /> : null}
         <div className="min-w-0">
@@ -459,16 +468,12 @@ export function ThreadHeader({
           {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
         </div>
       </div>
-      {actions}
       {showDetails && onDetails ? (
         <button
           type="button"
           onClick={onDetails}
           data-ke="inbox-detail-open"
-          className={cn(
-            "min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-            detailsDocked === "900" ? "min-[900px]:hidden" : "lg:hidden",
-          )}
+          className="ke-thread-details-trigger min-h-11 shrink-0 rounded-full bg-surface-2 px-4 text-sm font-semibold touch-manipulation"
         >
           {t("inboxDetail")}
         </button>
@@ -493,6 +498,7 @@ export function ThreadComposer({
   inputRef,
   replyTo,
   onCancelReply,
+  refusal,
 }: {
   inputId: string;
   value: string;
@@ -507,28 +513,38 @@ export function ThreadComposer({
   menu?: ReactNode;
   /** Set while the viewer blocked this thread: the note shows and nothing can be sent. */
   lockedNote?: string;
+  refusal?: MessageSendResult;
   /** Focus from outside (a notification's Reply button, swipe to reply). */
   inputRef?: RefObject<HTMLInputElement | null>;
   /** The bubble being replied to, shown above the box. */
   replyTo?: { name: string; text: string } | null;
   onCancelReply?: () => void;
 }) {
-  const locked = Boolean(lockedNote);
+  const paused = refusal?.status === "paused" ? refusal : null;
+  const blocked = refusal?.status === "blocked" ? refusal : null;
+  const locked = Boolean(lockedNote || paused);
+  const [quick, setQuick] = useState(false);
+  const [why, setWhy] = useState(false);
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
+  const attachments = useRef<HTMLButtonElement>(null);
   const { locale } = useCopy();
   const copy = nativeFeelCopy(locale);
+  const words = messagingCopy(locale);
+  const reason = blocked?.reason ?? "";
+  // Reason codes from the screening contract (#1395: SendBlockedReason) map onto the copy keys.
+  const copyKey = ({ contact_details: "contact", off_platform_payment: "payment", needs_edit: "needs_edit", suspended: "suspended" } as Record<string, string>)[reason] ?? reason;
+  const blockedCopy = ["phone", "email", "link", "other_app", "contact_request", "contact", "payment", "profanity", "threat", "child_safety", "needs_edit", "suspended"].includes(copyKey)
+    ? words[copyKey as keyof typeof words] : words.blocked;
+  const pauseDate = paused?.until && !Number.isNaN(Date.parse(paused.until))
+    ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" }).format(new Date(paused.until))
+    : "";
   return (
-    <form onSubmit={(event) => { if (locked) { event.preventDefault(); return; } onSubmit(event); }} data-ke="thread-composer" data-locked={locked ? "true" : undefined} className="sticky bottom-0 z-20 border-t border-border/60 bg-bg/95 backdrop-blur px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <form onSubmit={(event) => { if (event.target !== event.currentTarget) return; if (locked || blocked) { event.preventDefault(); return; } onSubmit(event); }} data-ke="thread-composer" data-locked={locked ? "true" : undefined} className="ke-thread-composer shrink-0 bg-bg px-3 py-2 pb-[max(0.5rem,var(--ke-safe-bottom,env(safe-area-inset-bottom)))]">
       {error ? (
         <p className="mb-2 text-sm text-danger" role="alert">
           {error}
         </p>
       ) : null}
-      {locked ? (
-        <p className="mb-2 text-sm text-muted" role="status" data-ke="composer-blocked">
-          {lockedNote}
-        </p>
-      ) : null}
-      {plusOpen && !locked ? menu : null}
       {replyTo && !locked ? (
         <div className="mb-2 flex items-center gap-2 rounded-xl bg-surface px-3 py-1.5 ring-1 ring-border" data-ke="composer-reply-to">
           <div className="min-w-0 flex-1 border-s-2 border-primary ps-2">
@@ -545,17 +561,19 @@ export function ThreadComposer({
           </button>
         </div>
       ) : null}
-      <div className="flex items-center gap-1 rounded-full bg-surface px-1.5 py-1 ring-1 ring-border">
+      <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={onPlus}
+          ref={attachments}
+          onClick={() => { setQuick(false); setPhotoUnavailable(false); onPlus(); }}
           disabled={locked}
           aria-expanded={plusOpen}
-          aria-label={plusLabel}
-          className="grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          aria-label={words.attachments}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-fg hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <Plus className="size-5" aria-hidden />
         </button>
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-border p-0.5 ps-3 focus-within:ring-2 focus-within:ring-ring">
         <label htmlFor={inputId} className="sr-only">
           {placeholder}
         </label>
@@ -564,8 +582,8 @@ export function ThreadComposer({
           ref={inputRef}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onFocus={() => keepLatestInView()}
-          placeholder={placeholder}
+          onFocus={(event) => keepLatestInView(event.currentTarget)}
+          placeholder={`${placeholder}…`}
           autoComplete="off"
           autoCapitalize="sentences"
           autoCorrect="on"
@@ -573,17 +591,134 @@ export function ThreadComposer({
           inputMode="text"
           enterKeyHint="send"
           disabled={locked}
-          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none disabled:cursor-not-allowed"
+          className="h-11 min-w-0 flex-1 bg-transparent text-[length:var(--ke-message-font-size)] outline-none disabled:cursor-not-allowed"
         />
         <button
           type="submit"
           aria-label={sendLabel}
-          disabled={locked || !value.trim()}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1E40AF] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40"
+          disabled={locked || Boolean(blocked) || !value.trim()}
+          data-blocked={Boolean(blocked)}
+          className="ke-thread-send grid size-11 shrink-0 place-items-center rounded-full bg-[#1E40AF] text-white"
         >
-          <ArrowUp className="size-5" aria-hidden />
+          {blocked ? <Ban className="size-5" aria-hidden /> : <ArrowUp className="size-5" aria-hidden />}
         </button>
+        </div>
       </div>
+      {locked ? (
+        <p className="ps-12 text-xs text-muted" role="status" data-ke="composer-blocked">
+          {paused ? <>{[words.paused, pauseDate].filter(Boolean).join(" · ")}{" "}<Link className="inline-flex min-h-11 items-center font-semibold text-primary" to="/help">{words.appeal}</Link></> : lockedNote}
+        </p>
+      ) : null}
+      {blocked ? (
+        <p className="ps-12 text-xs text-muted" data-ke="composer-held">
+          <span role="status">{blockedCopy}</span>{" "}
+          <button type="button" className="min-h-11 min-w-11 font-semibold text-primary" onClick={() => setWhy(true)}>{words.why}</button>
+        </p>
+      ) : null}
+      <Drawer.Root open={plusOpen && !locked} onOpenChange={(open) => { if (!open && plusOpen) onPlus(); }}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-[80] bg-fg/40" />
+          <Drawer.Content aria-describedby={undefined} className="ke-thread-sheet" onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            attachments.current?.focus();
+          }}>
+            <Drawer.Handle className="mb-2" />
+            <Drawer.Title className="px-3 py-2 font-semibold">{words.attachments}</Drawer.Title>
+            <div className="max-h-[60dvh] overflow-auto">
+              {(["photo", "camera"] as const).map((source) => (
+                <ComposerPhotoOption key={source} source={source} label={words[source]} unavailable={() => setPhotoUnavailable(true)} />
+              ))}
+              {photoUnavailable ? <p className="px-3 text-sm text-muted" role="status">{words.soon}</p> : null}
+              <button type="button" className="block min-h-11 px-3 text-sm font-medium" onClick={() => setQuick((show) => !show)} aria-expanded={quick}>{plusLabel}</button>
+              {quick ? menu : null}
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+      <Dialog.Root open={why} onOpenChange={setWhy}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[80] bg-fg/40" />
+          <Dialog.Content className="ke-thread-sheet">
+            <Dialog.Title className="font-semibold">{words.why}</Dialog.Title>
+            <Dialog.Description className="mt-2 text-sm">{words.explanation}</Dialog.Description>
+            <Dialog.Close className="mt-2 min-h-11 px-3 text-sm font-semibold">{words.close}</Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </form>
+  );
+}
+
+
+async function submitChatPhotoForSafetyReview(_file: File): Promise<"not-available"> {
+  // The messaging photo upload and safety checks will be connected together.
+  return "not-available";
+}
+
+function ComposerPhotoOption({ source, label, unavailable }: {
+  source: "photo" | "camera";
+  label: string;
+  unavailable: () => void;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
+  const enabled = import.meta.env.VITE_FEATURE_CHAT_PHOTO_PICKER === "1";
+  return (
+    <div>
+      <button type="button" className="block min-h-11 px-3 text-sm font-medium"
+        onClick={() => enabled ? picker.current?.click() : unavailable()}>{label}</button>
+      {enabled ? <input ref={picker} type="file" accept="image/*" capture={source === "camera" ? "environment" : undefined}
+        hidden onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void submitChatPhotoForSafetyReview(file).then(unavailable);
+        }} /> : null}
+    </div>
+  );
+}
+
+export function ThreadDetails({ open, setOpen, children }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const { t } = useCopy();
+  const trigger = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const docked = window.matchMedia("(min-width: 1100px)");
+    const split = window.matchMedia("(horizontal-viewport-segments: 2)");
+    const closeDocked = () => { if (open && docked.matches && !split.matches) setOpen(false); };
+    closeDocked();
+    docked.addEventListener("change", closeDocked);
+    split.addEventListener("change", closeDocked);
+    return () => {
+      docked.removeEventListener("change", closeDocked);
+      split.removeEventListener("change", closeDocked);
+    };
+  }, [open, setOpen]);
+  return (
+    <>
+      <aside className="ke-thread-details-docked min-h-0 overflow-y-auto border-s border-border" aria-label={t("inboxDetail")}>
+        <h2 className="border-b border-border px-4 py-3 font-semibold">{t("inboxDetail")}</h2>
+        {!open ? children : null}
+      </aside>
+      <Drawer.Root open={open} onOpenChange={setOpen}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-[80] bg-fg/40" data-ke="thread-details-backdrop" />
+          <Drawer.Content className="ke-thread-sheet flex max-h-[85dvh] flex-col" aria-describedby={undefined}
+            data-ke="thread-details-wrap" data-open="true"
+            onOpenAutoFocus={() => { trigger.current = document.activeElement as HTMLElement; }}
+            onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus(); }}>
+            <Drawer.Handle />
+            <div className="flex items-center justify-between border-b border-border px-2">
+              <Drawer.Title className="font-semibold">{t("inboxDetail")}</Drawer.Title>
+              <Drawer.Close className="grid size-11 place-items-center rounded-full" data-ke="inbox-detail-close" aria-label={t("inboxDetailClose")}>
+                <X className="size-5" aria-hidden />
+              </Drawer.Close>
+            </div>
+            <div className="min-h-0 overflow-y-auto">{children}</div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </>
   );
 }

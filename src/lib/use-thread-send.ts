@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { hapticError, hapticLight } from "@/lib/native";
 import { withReplyQuote, type PendingMessage } from "@/lib/message-groups";
 
-type SendResult = { ok: true } | { ok: false; error: string };
+import { interpretSendResult, type MessageSendResult } from "@/lib/message-send-result";
 
 /**
  * Messages-style sending for a thread: the bubble shows at once as
@@ -18,27 +18,35 @@ type SendResult = { ok: true } | { ok: false; error: string };
 export function useThreadSend(input: {
   /** The open thread. Pending bubbles stay with the thread they were sent in. */
   threadKey: string;
-  send: (body: string) => Promise<SendResult>;
+  send: (body: string) => Promise<unknown>;
   afterSend: () => Promise<unknown> | void;
-  setBody: (body: string) => void;
+  setBody: Dispatch<SetStateAction<string>>;
   setError: (error: string) => void;
   failedText: string;
 }) {
   const [pending, setPending] = useState<Array<PendingMessage & { thread: string }>>([]);
   const [replyTo, setReplyTo] = useState<{ name: string; text: string } | null>(null);
+  const [refusal, setRefusal] = useState<{ thread: string; result: MessageSendResult } | null>(null);
   const seq = useRef(0);
   const live = useRef(input);
   live.current = input;
 
   const deliver = useCallback(async (id: string, body: string, typed: string) => {
-    const { send, afterSend, setBody, setError, failedText } = live.current;
+    const { threadKey, send, afterSend, setBody, setError, failedText } = live.current;
     try {
       const res = await send(body);
-      if (!res.ok) {
+      const result = interpretSendResult(res);
+      if (result.status !== "sent") {
         setPending((rows) => rows.filter((row) => row.id !== id));
-        setBody(typed);
-        setError(res.error);
+        if (live.current.threadKey !== threadKey) return;
+        setBody((draft) => draft || typed);
+        if (result.status === "blocked" || result.status === "paused") setRefusal({ thread: threadKey, result });
+        else setError(typeof res === "object" && res && "error" in res && typeof res.error === "string" ? res.error : failedText);
         void hapticError();
+        return;
+      }
+      if (live.current.threadKey !== threadKey) {
+        setPending((rows) => rows.filter((row) => row.id !== id));
         return;
       }
       void hapticLight();
@@ -49,7 +57,7 @@ export function useThreadSend(input: {
       }
     } catch (err) {
       setPending((rows) => rows.map((row) => (row.id === id ? { ...row, state: "failed" as const } : row)));
-      setError(err instanceof Error && err.message ? err.message : failedText);
+      if (live.current.threadKey === threadKey) setError(err instanceof Error && err.message ? err.message : failedText);
       void hapticError();
     }
   }, []);
@@ -83,5 +91,9 @@ export function useThreadSend(input: {
   );
 
   const shown: PendingMessage[] = pending.filter((row) => row.thread === input.threadKey);
-  return { pending: shown, submit, retry, replyTo, setReplyTo };
+  return {
+    pending: shown, submit, retry, replyTo, setReplyTo,
+    refusal: refusal?.thread === input.threadKey ? refusal.result : undefined,
+    clearBlocked: () => setRefusal((current) => current?.result.status === "blocked" ? null : current),
+  };
 }

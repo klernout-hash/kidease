@@ -1126,6 +1126,8 @@ export const fr = {
     inboxEmptyNeedYouLead: "Quand un parent écrit, le fil arrive ici.",
     inboxEmptyNeedYouCta: "Voir les demandes entrantes",
     inboxFilterAll: "Tous",
+    inboxFilterTours: "Visites",
+    inboxFilterBooked: "Réservés",
     inboxFilterUnread: "Non lus",
     inboxFilterRequests: "Demandes",
     inboxFilterInquiries: "Demandes",
