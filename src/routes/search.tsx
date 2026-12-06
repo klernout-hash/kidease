@@ -2,7 +2,7 @@ import { useSplitMap } from "@/lib/use-split-map";
 import { uniqueCentres } from "@/lib/same-centre";
 import { keepUnchangedRows } from "@/lib/stable-rows";
 import { useAppChannel } from "@/lib/use-app-channel";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { List, Map as MapIcon, Sparkles } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -614,6 +614,7 @@ export function SearchScreen({
   const mapAbort = useRef<AbortController | null>(null);
   useLivePresence(locationConsent === "granted", locationPermissionRevision);
 
+  const mapEntryKey = useRouterState({ select: (s) => s.location.state.__TSR_key });
   const mapLayout = useSplitMap();
   const splitMap = mapLayout !== "list" && storeChannel !== "huawei";
   const [mapOpenChoice, setMapOpenChoice] = useState<boolean>();
@@ -2892,6 +2893,7 @@ export function SearchScreen({
                 <div className="ke-search-map-frame h-[min(40dvh,28rem)] min-h-52 overflow-hidden rounded-2xl ring-1 ring-border" data-ke="msv2-map">
                   <Suspense fallback={<div className="ke-skel size-full" aria-hidden="true" />}>
                     <MapView
+                      backEntryKey={mapEntryKey}
                       items={visualItems}
                       {...mapScope}
                       origin={mapOrigin}
@@ -2970,6 +2972,7 @@ export function SearchScreen({
                     <MapView
                       items={shownList}
                       {...mapScope}
+                      backEntryKey={mapEntryKey}
                       origin={mapOrigin}
                       placeLabel={whereLabel || origin.label}
                       secondOrigin={anchors.intersect && workOrigin ? workOrigin : null}
@@ -3087,6 +3090,7 @@ export function SearchScreen({
               <MapView
                 items={shownList}
                 {...mapScope}
+                backEntryKey={mapEntryKey}
                 origin={mapOrigin}
                 placeLabel={whereLabel || origin.label}
                 secondOrigin={anchors.intersect && workOrigin ? workOrigin : null}

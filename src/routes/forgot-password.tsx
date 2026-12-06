@@ -58,7 +58,6 @@ export function ForgotPasswordScreen({
   const resetPath = "/reset-password";
   const resetTo = frenchDesk ? "/fr/reset-password" : resetPath;
   const redirectTo = fromGov ? `${resetTo}?from=gov` : resetTo;
-  const signInTo = fromGov ? (frenchDesk ? "/fr/gov/login" : "/gov/login") : locale === "fr" || isFrPath(pathname) ? "/fr/login" : "/login";
   const formAction = isFrPath(pathname) ? "/fr/forgot-password" : "/forgot-password";
   const [email, setEmail] = useState(initialEmail ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -131,11 +130,6 @@ export function ForgotPasswordScreen({
               {busy ? t("forgotPasswordSending") : t("forgotPasswordSubmit")}
             </Button>
           </form>
-          <p className="mt-6 text-center text-xs text-subtle">
-            <a href={signInTo} className="underline-offset-4 hover:underline">
-              {t("backToSignIn")}
-            </a>
-          </p>
         </div>
       </main>
     </Shell>

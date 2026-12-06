@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, Phone, PhoneMissed, Plus, Video, X } from "lucide-react";
+import { localePath } from "@/lib/locale-path";
 import { HistoryBack } from "@/components/history-back";
 import { historyHref } from "@/lib/screen-history";
 import { chatBodyWithoutSmsFooter } from "@/lib/sms-copy";
@@ -441,16 +442,16 @@ export function ThreadHeader({
   /** Call / Video / Report / Block. Same slot on the parent and daycare desks. */
   actions?: ReactNode;
 }) {
-  const { t } = useCopy();
+  const { t, locale } = useCopy();
   const face = avatars.find((item) => item.image) || avatars[0];
   return (
     <header className={cn("flex min-w-0 items-center gap-1 px-1 py-1", bare ? "" : "border-b border-border")} data-ke="thread-header">
       <HistoryBack
-        fallbackHref={historyHref(backTo, backSearch)}
-        fallbackLabel={t("back")}
+        fallbackHref={historyHref(localePath(backTo, locale), backSearch)}
+        fallbackLabel={t("inbox")}
         fallbackAria={backLabel}
         marker="thread-back"
-        className="max-w-11 min-w-11 justify-center px-0 [&>span]:sr-only"
+        className="shrink-0"
       />
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {face ? <PersonFace name={face.name} image={face.image} large /> : null}

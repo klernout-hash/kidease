@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
 import { autopayEnabled, instalmentsEnabled, savedPaymentsEnabled, splitInstalments } from "@/lib/invoice-money";
 import { formatCad } from "@/lib/cad-format";
@@ -45,11 +45,6 @@ function PayPlanPage() {
                 : "Instalments: off."}
           </li>
         </ul>
-        <p className="mt-8">
-          <Link to="/parent" className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
-            {fr ? "Retour au compte parent" : "Back to the parent account"}
-          </Link>
-        </p>
       </main>
     </Shell>
   );

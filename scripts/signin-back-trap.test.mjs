@@ -38,14 +38,11 @@ test("N-78: previousScreenHref reads the entry right before this history index",
   assert.equal(previousScreenHref(5, crumbs), null);
 });
 
-test("N-78: sign-in has a 44px Back at the top, and both Backs and Android Back share the plan", () => {
-  const login = src("src/routes/login.tsx");
-  assert.match(login, /data-ke="login-top-back"/);
-  assert.match(login, /aria-label=\{t\("back"\)\}/);
-  assert.match(login, /data-ke="login-top-back"[\s\S]+?min-h-\[44px\] min-w-\[44px\]/);
-  assert.match(login, /const plan = currentAuthPageBack\(router\.history\.canGoBack\(\), search\.next/);
-  assert.equal((login.match(/leaveSignIn\(\);/g) || []).length, 2);
-  assert.doesNotMatch(login, /currentAuthBackFallback/);
+test("N-78: the shared sign-in Back and Android Back avoid protected targets", () => {
+  const sharedBack = src("src/components/menu-leaf-back.tsx");
+  assert.match(sharedBack, /"login-top-back"/);
+  assert.match(sharedBack, /canUsePrevious=\{path === "\/login" \? isPublicBackTarget/);
+  assert.match(src("src/components/history-back.tsx"), /min-h-11 min-w-11/);
   const boot = src("src/components/native-boot.tsx");
   assert.match(boot, /if \(isAuthPagePath\(window\.location\.pathname\)\) \{/);
   assert.match(boot, /const plan = currentAuthPageBack\(canGoBack, next/);

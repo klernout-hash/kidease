@@ -203,9 +203,6 @@ function PayBillPage() {
   return (
     <Shell>
       <main className="mx-auto max-w-lg px-4 py-8">
-        <Link to="/parent" search={{ tab: "payments" }} className="text-sm text-muted hover:text-fg">
-          ← {t("payments")}
-        </Link>
         <h1 className="mt-3 font-display text-3xl">{alreadyPaid ? t("receiptTitle") : t("payBillTitle")}</h1>
         <p className="mt-2 text-sm text-muted">{alreadyPaid ? t("receiptLead") : t("payBillLead")}</p>
         <LedgerHonesty stripeLive={stripeLive} surface="bill" className="mt-3" />

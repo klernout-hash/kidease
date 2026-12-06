@@ -78,7 +78,7 @@ test("screen labels name the place a parent or daycare came from", () => {
   assert.equal(labelKeyForLocation("/parent", { tab: "saved" }), "familyDeskTitle");
   assert.equal(labelKeyForLocation("/account", { tab: "profile", desk: "director" }), "profile");
   assert.equal(labelKeyForLocation("/account", { section: "wallet", tab: "profile" }), "walletTitle");
-  assert.equal(labelKeyForLocation("/search", { q: "Seven Oaks" }), "search");
+  assert.equal(labelKeyForLocation("/search", { q: "Seven Oaks" }), "backSearchResults");
   assert.equal(hrefFor("/account", { tab: "profile", desk: "director" }), "/account?desk=director&tab=profile");
 });
 

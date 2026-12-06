@@ -31,6 +31,7 @@ const PushRegistrationBoot = lazyNamed(() => import("@/components/push-explain")
 const GetAlertsPrompt = lazyNamed(() => import("@/components/get-alerts-prompt"), "GetAlertsPrompt");
 import { ThemeBoot } from "@/components/theme-boot";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
+import { RouteBack } from "@/components/menu-leaf-back";
 import { ScreenHistoryRecorder } from "@/components/history-back";
 import { RouteProgress } from "@/components/route-progress";
 import { PostHogBoot } from "@/components/posthog-boot";
@@ -475,6 +476,7 @@ function RootDocument() {
           <RouteProgress />
           <ScreenHistoryRecorder />
           <div id="main-content" tabIndex={-1} className="flex w-full min-w-0 flex-1 flex-col outline-none">
+            <div className="ke-standalone-back ke-gutter mx-auto w-full max-w-6xl"><RouteBack placement="standalone" /></div>
             {indiaScreen ? null : <CookieConsentBanner />}
             <Outlet />
           </div>

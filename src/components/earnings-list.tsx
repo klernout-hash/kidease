@@ -49,7 +49,7 @@ export function EarningsListScreen({
   if (!desk?.ok) {
     return (
       <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-4">
-        <EarningsHeader title={title} back={{ screen: "earnings" }} />
+        <EarningsHeader title={title} />
         <div className="mt-6">
           <EmptyState title={t("actionFailed")} action={t("back")} actionTo="/menu" />
         </div>
@@ -59,7 +59,7 @@ export function EarningsListScreen({
 
   return (
     <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-28 pt-4" data-ke="earnings-list" data-kind={kind}>
-      <EarningsHeader title={title} back={{ screen: "earnings" }} />
+      <EarningsHeader title={title} />
       <div className="sticky top-0 z-10 -mx-1 mt-4 flex gap-2 overflow-x-auto bg-bg px-1 py-2" data-ke="earnings-filters">
         <FilterChip label={dateLabel(dates, t)} active={dates !== "all"} onClick={() => setDates(cycleDate(dates))} />
         <FilterChip

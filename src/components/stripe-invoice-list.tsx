@@ -212,7 +212,6 @@ function InvoiceBadge({ status, settlement }: { status: StripeInvoiceView["statu
 export function InvoiceDetail({ invoice }: { invoice: StripeInvoiceView }) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const listTo = isFrPath(pathname) ? "/fr/invoices" : "/invoices";
   const helpTo = isFrPath(pathname) ? "/fr/help" : "/help";
   const money = formatInvoiceDisplayMoney(invoice.amountCents, invoice.currency, locale);
   const paid = invoice.status === "paid";
@@ -259,11 +258,6 @@ export function InvoiceDetail({ invoice }: { invoice: StripeInvoiceView }) {
           </Link>
         </Button>
       </div>
-      <p className="no-print mt-4 text-sm">
-        <Link to={listTo} className="font-semibold text-primary underline-offset-4 hover:underline">
-          {t("invoicesBack")}
-        </Link>
-      </p>
       <style>{`@media print { .no-print { display: none !important; } }`}</style>
     </article>
   );
