@@ -213,5 +213,5 @@ test("csv export keeps formula-looking cells and headers as text", () => {
   assert.equal(file.ok, true);
   if (!file.ok) return;
   assert.match(file.body, /'=name,city/);
-  assert.match(file.body, /'@SUM\(A1\),'  \+cmd/);
+  assert.match(file.body, /'@SUM\(A1\),' {2}\+cmd/);
 });
