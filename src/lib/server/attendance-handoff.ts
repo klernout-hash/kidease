@@ -1,3 +1,4 @@
+import { sealHealth } from "@/lib/child-health-crypto";
 /**
  * Staff confirm arrival and pickup. Notices are stored and never sent.
  * A person on the notice list cannot collect a child.
@@ -754,7 +755,7 @@ export async function seedDemoChildren(sql: Sql, userId: string) {
       insert into children (id, user_id, name, birthdate, notes)
       values (
         ${childId}, ${userId}, ${child.name}, ${child.birthdate},
-        'Fictional demo child. Not a real person.'
+        ${sealHealth("Fictional demo child. Not a real person.")}
       )
       on conflict (id) do nothing
     `;

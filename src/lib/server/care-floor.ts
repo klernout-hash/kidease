@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import {
@@ -73,7 +74,7 @@ function payloadOf(value: unknown): FloorPayload {
     marks: marksOf(bag.marks),
     closed: bag.closed === true,
     kind: cleanName(bag.kind),
-    note: cleanName(bag.note),
+    note: cleanName(openHealth(typeof bag.note === "string" ? bag.note : null)),
     child: cleanName(bag.child),
     person: cleanName(bag.person),
     signature: cleanName(bag.signature),
@@ -233,7 +234,7 @@ export const saveCareFloor = createServerFn({ method: "POST" })
         insert into care_floor_records (id, daycare_id, kind, booking_id, payload, created_by)
         values (
           ${id}, ${data.daycareId}, 'toilet', ${data.bookingId},
-          ${JSON.stringify({ kind: data.payload.kind, note: data.payload.note, child: data.payload.child })}::jsonb,
+          ${JSON.stringify({ kind: data.payload.kind, note: sealHealth(data.payload.note) ?? "", child: data.payload.child })}::jsonb,
           ${context.userId}
         )
       `;
@@ -280,7 +281,7 @@ export const saveCareFloor = createServerFn({ method: "POST" })
         insert into care_floor_records (id, daycare_id, kind, booking_id, payload, created_by)
         values (
           ${id}, ${data.daycareId}, 'event', ${data.bookingId},
-          ${JSON.stringify({ kind: data.payload.kind, note, child: data.payload.child })}::jsonb,
+          ${JSON.stringify({ kind: data.payload.kind, note: sealHealth(note), child: data.payload.child })}::jsonb,
           ${context.userId}
         )
       `;

@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 /**
  * Admin > Demo workspace against the real schema (every migration, PGLite).
  * Load and reset write only demo rows, never touch a non-demo user, centre,
@@ -11,6 +12,8 @@ import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
+
+process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
 import {
   clearDemoWorkspace,
   markDemoAccount,

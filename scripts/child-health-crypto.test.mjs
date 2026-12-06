@@ -1,28 +1,32 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { healthEncryptionRequired, openHealth, sealHealth } from "../src/lib/child-health-crypto.ts";
+import { openHealth, revealChildHealth, sealHealth } from "../src/lib/child-health-crypto.ts";
 
-const env = { CHILD_HEALTH_KEY: "a".repeat(64) };
-
-test("health text seals and opens, and ciphertext is not shown without the key", () => {
-  const sealed = sealHealth("peanuts", env);
+test("new health writes require a key and preserve text exactly", () => {
+  const env = { CHILD_HEALTH_KEY: randomBytes(32).toString("base64") };
+  const value = "  Allergy note\n";
+  const sealed = sealHealth(value, env);
   assert.match(sealed, /^ke1:/);
-  assert.equal(openHealth(sealed, env), "peanuts");
+  assert.equal(openHealth(sealed, env), value);
+  assert.equal(sealHealth(sealed, env), sealed);
   assert.equal(openHealth(sealed, {}), "");
-  assert.equal(sealHealth("peanuts", {}), "peanuts");
-  assert.equal(openHealth("peanuts", env), "peanuts");
-  assert.equal(healthEncryptionRequired({ VERCEL_ENV: "production" }), true);
-  assert.equal(healthEncryptionRequired({ VERCEL_ENV: "preview" }), false);
-  const logs = [];
-  const original = console.error;
-  console.error = (...args) => {
-    logs.push(args.map((part) => String(part)).join(" "));
+  assert.equal(openHealth("ke1:invalid", env), "");
+  assert.throws(() => sealHealth("ke1:invalid", env), /unavailable/);
+  assert.throws(() => sealHealth(value, {}), /unavailable/);
+  assert.equal(sealHealth(" \n ", {}), null);
+});
+
+test("child reads open stored text alongside legacy text", () => {
+  const env = { CHILD_HEALTH_KEY: randomBytes(32).toString("hex") };
+  const row = {
+    id: "test-child",
+    allergies: sealHealth("allergy one, allergy two", env),
+    medical_notes: "legacy note",
+    medications: "ke1:damaged",
   };
-  try {
-    assert.throws(() => sealHealth("peanuts", { VERCEL_ENV: "production" }), /unavailable/);
-  } finally {
-    console.error = original;
-  }
-  assert.match(logs.join("\n"), /CHILD_HEALTH_KEY is missing/);
-  assert.equal(logs.join("\n").includes("peanuts"), false);
+  assert.deepEqual(revealChildHealth(row, env), {
+    id: row.id, allergies: "allergy one, allergy two", medical_notes: "legacy note", medications: "",
+  });
+  assert.match(row.allergies, /^ke1:/);
 });

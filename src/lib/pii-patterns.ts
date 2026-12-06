@@ -18,9 +18,9 @@ const SEALED = /\b(?:km1|ke1):[A-Za-z0-9_-]{16,}/g;
 /** Replace emails, phone numbers, and sealed ciphertext inside free text. */
 export function scrubPersonalText(value: string): string {
   return String(value)
+    .replace(SEALED, "[sealed]")
     .replace(EMAIL, "[email]")
-    .replace(PHONE, "$1[phone]")
-    .replace(SEALED, "[sealed]");
+    .replace(PHONE, "$1[phone]");
 }
 
 export function looksPersonal(value: string): boolean {

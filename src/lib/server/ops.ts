@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
@@ -155,7 +156,7 @@ export const getWeekSchedule = createServerFn({ method: "POST" })
           dropOff: hit?.drop_off || "07:30",
           pickUp: hit?.pick_up || "17:00",
           status: hit?.status ?? "scheduled",
-          notes: hit?.notes ?? "",
+          notes: openHealth(hit?.notes),
         });
       }
     }
@@ -198,7 +199,7 @@ export const saveAttendance = createServerFn({ method: "POST" })
     const id = nid("at");
     const dropOff = data.dropOff || "07:30";
     const pickUp = data.pickUp || "17:00";
-    const notes = data.notes ?? "";
+    const notes = sealHealth(data.notes) ?? "";
     // One row per enrolment and day (migration 0237). A child name never picks the row.
     await sql`
       insert into attendance (

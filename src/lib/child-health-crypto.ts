@@ -2,34 +2,24 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const PREFIX = "ke1:";
 
-/** Production must not store a health note in plaintext. */
-export function healthEncryptionRequired(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.VERCEL_ENV || "").trim() === "production";
-}
-
 /** 32-byte key from CHILD_HEALTH_KEY (64 hex chars or standard base64). */
 export function childHealthKey(env: NodeJS.ProcessEnv = process.env): Buffer | null {
   const raw = String(env.CHILD_HEALTH_KEY || "").trim();
-  if (!raw) return null;
+  if (!/^(?:[0-9a-fA-F]{64}|[A-Za-z0-9+/]{43}=?)$/.test(raw)) return null;
   const buf = /^[0-9a-fA-F]{64}$/.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
   return buf.length === 32 ? buf : null;
 }
 
-/** Encrypt a health note. Production refuses to store plaintext when the key is missing. */
+/** Encrypt a health note. The server refuses to store plaintext when the key is missing. */
 export function sealHealth(value: string | null | undefined, env: NodeJS.ProcessEnv = process.env): string | null {
-  const text = String(value ?? "").trim();
-  if (!text) return null;
+  const text = String(value ?? "");
+  if (!text.trim()) return null;
   const key = childHealthKey(env);
-  if (!key) {
-    if (healthEncryptionRequired(env)) {
-      console.error(
-        "[child-health] CHILD_HEALTH_KEY is missing or not a 32-byte key. Refusing to store a health note.",
-      );
-      throw new Error("Health notes are unavailable right now.");
-    }
+  if (!key) throw new Error("Health notes are unavailable right now.");
+  if (text.startsWith(PREFIX)) {
+    if (!openHealth(text, env)) throw new Error("Health notes are unavailable right now.");
     return text;
   }
-  if (text.startsWith(PREFIX)) return text;
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const enc = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
@@ -66,6 +56,9 @@ const HEALTH_FIELDS = [
   "emergency_phone",
   "notes",
   "immunization_note",
+  "foods_avoid",
+  "diet",
+  "immunization_status",
 ] as const;
 
 export function revealChildHealth<T extends Record<string, unknown>>(row: T, env?: NodeJS.ProcessEnv): T {

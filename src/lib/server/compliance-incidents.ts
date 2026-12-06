@@ -1,3 +1,4 @@
+import { openHealth, sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { govAuthMiddleware } from "@/lib/auth/gov-middleware";
@@ -62,7 +63,7 @@ async function centrePayload(userId: string) {
         )
         .catch(() => [])
     : [];
-  return { enabled: true as const, mode, centres, rows };
+  return { enabled: true as const, mode, centres, rows: rows.map((row) => ({ ...row, summary: openHealth(row.summary) })) };
 }
 
 export const loadCentreIncidents = createServerFn({ method: "GET" })
@@ -102,7 +103,7 @@ export const saveIncident = createServerFn({ method: "POST" })
         insert into serious_incidents (
           id, daycare_id, province, kind, summary, child_label, parent_user_id, aware_at, created_by
         ) values (
-          ${id}, ${daycareId}, ${centre.province}, ${kind}, ${summary}, ${childLabel}, ${null}, now(), ${context.userId}
+          ${id}, ${daycareId}, ${centre.province}, ${kind}, ${sealHealth(summary)}, ${childLabel}, ${null}, now(), ${context.userId}
         )
       `;
     } else {
@@ -112,7 +113,7 @@ export const saveIncident = createServerFn({ method: "POST" })
         insert into serious_incidents (
           id, daycare_id, province, kind, summary, child_label, parent_user_id, aware_at, created_by
         )
-        select ${id}, b.daycare_id, ${centre.province}, ${kind}, ${summary}, ${childLabel}, b.user_id, now(), ${context.userId}
+        select ${id}, b.daycare_id, ${centre.province}, ${kind}, ${sealHealth(summary)}, ${childLabel}, b.user_id, now(), ${context.userId}
         from bookings b
         where b.id = ${bookingId}
           and b.daycare_id = ${daycareId}
@@ -141,7 +142,7 @@ export const loadParentIncidents = createServerFn({ method: "GET" })
       order by aware_at desc
       limit 20
     `.catch(() => []);
-    return { enabled: true as const, mode, rows };
+    return { enabled: true as const, mode, rows: rows.map((row) => ({ ...row, summary: openHealth(row.summary) })) };
   });
 
 async function govCounts(province: string) {
@@ -167,7 +168,7 @@ async function govRows(province: string) {
     filings.map((row) => ({ kind: row.kind, province })),
     province,
   );
-  return { filings: filings.map((row) => ({ ...row, child_label: null })), counts };
+  return { filings: filings.map((row) => ({ ...row, summary: openHealth(row.summary), child_label: null })), counts };
 }
 
 export const loadGovIncidents = createServerFn({ method: "GET" })

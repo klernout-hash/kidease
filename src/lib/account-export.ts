@@ -65,6 +65,17 @@ export type ExportChild = {
   name: string;
   birthdate: string;
   notes: string | null;
+  allergies?: string | null;
+  medicalNotes?: string | null;
+  medications?: string | null;
+  immunizationNote?: string | null;
+  foodsAvoid?: string | null;
+  diet?: string | null;
+  immunizationStatus?: string | null;
+  doctorName?: string | null;
+  doctorPhone?: string | null;
+  emergencyName?: string | null;
+  emergencyPhone?: string | null;
   createdAt: string | null;
 };
 
@@ -171,8 +182,10 @@ export function buildAccountExport(input: {
   };
   const csv = {
     children: toCsv(
-      ["id", "name", "birthdate", "notes", "createdAt"],
-      children.map((row) => [row.id, row.name, row.birthdate, row.notes, row.createdAt]),
+      ["id", "name", "birthdate", "notes", "createdAt", "allergies", "medicalNotes", "medications",
+        "foodsAvoid", "diet", "immunizationStatus", "immunizationNote", "doctorName", "doctorPhone", "emergencyName", "emergencyPhone"],
+      children.map((row) => [row.id, row.name, row.birthdate, row.notes, row.createdAt, row.allergies, row.medicalNotes, row.medications,
+        row.foodsAvoid, row.diet, row.immunizationStatus, row.immunizationNote, row.doctorName, row.doctorPhone, row.emergencyName, row.emergencyPhone]),
     ),
     enrolments: toCsv(
       ["id", "source", "daycareId", "childId", "status", "startMonth", "startDate", "schedule", "ageGroup", "feeCents", "monthlyAmount"],

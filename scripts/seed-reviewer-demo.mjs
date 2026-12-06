@@ -29,6 +29,8 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { sealHealth } from "../src/lib/child-health-crypto.ts";
+import { scrubPersonalText } from "../src/lib/pii-patterns.ts";
 import { hashPassword } from "better-auth/crypto";
 
 export const REVIEWER_PARENT_EMAIL_DEFAULT = "reviewer-parent@kidease.ca";
@@ -358,11 +360,11 @@ async function upsertListing(client, daycareUserId) {
   );
 }
 
-async function upsertParentSamples(client, parentUserId) {
+async function upsertParentSamples(client, parentUserId, env) {
   const listingId = REVIEWER_LISTING.id;
   await client.query(
     `insert into children (id, user_id, name, birthdate, notes, allergies, medications, medical_notes)
-     values ($1, $2, 'Rowan Sample', '2023-06-15', 'Fictional child for store review. Not a real child. No photo is stored.', 'Sample: peanuts', 'Sample: none', 'Fictional note for review only. Not a real child. No photo.')
+     values ($1, $2, 'Rowan Sample', '2023-06-15', $3, $4, $5, $6)
      on conflict (id) do update set
        user_id = excluded.user_id,
        name = excluded.name,
@@ -370,16 +372,22 @@ async function upsertParentSamples(client, parentUserId) {
        allergies = excluded.allergies,
        medications = excluded.medications,
        medical_notes = excluded.medical_notes`,
-    [CHILD_ID, parentUserId],
+    [CHILD_ID, parentUserId,
+      sealHealth("Fictional child for store review. Not a real child. No photo is stored.", env),
+      sealHealth("Sample: peanuts", env), sealHealth("Sample: none", env),
+      sealHealth("Fictional note for review only. Not a real child. No photo.", env)],
   );
   await client.query(
     `insert into children (id, user_id, name, birthdate, notes, allergies, medications, medical_notes)
-     values ($1, $2, 'Avery Sample', '2021-03-20', 'Second fictional child for store review. Not a real child. No photo is stored.', 'Sample: none', 'Sample: none', 'Fictional note for review only. Not a real child. No photo.')
+     values ($1, $2, 'Avery Sample', '2021-03-20', $3, $4, $5, $6)
      on conflict (id) do update set
        user_id = excluded.user_id,
        name = excluded.name,
        notes = excluded.notes`,
-    [CHILD_TWO_ID, parentUserId],
+    [CHILD_TWO_ID, parentUserId,
+      sealHealth("Second fictional child for store review. Not a real child. No photo is stored.", env),
+      sealHealth("Sample: none", env), sealHealth("Sample: none", env),
+      sealHealth("Fictional note for review only. Not a real child. No photo.", env)],
   );
   await client.query(
     `insert into saved_daycares (user_id, daycare_id) values ($1, $2) on conflict do nothing`,
@@ -513,7 +521,7 @@ export async function applyReviewerDemoFromEnv(databaseUrl, env = process.env) {
       role: "provider",
     });
     await upsertListing(client, daycareId);
-    await upsertParentSamples(client, parentId);
+    await upsertParentSamples(client, parentId, env);
     await client.query("COMMIT");
     return `ready parent=${plan.parentEmail} daycare=${plan.daycareEmail} listing=${plan.listing.slug} hidden=admin_only is_demo=1 parentPlus=complimentary`;
   } catch (err) {
@@ -616,7 +624,7 @@ const invoked = process.argv[1] && fileURLToPath(import.meta.url) === process.ar
 if (invoked) {
   main().catch((err) => {
     const message = err instanceof Error ? err.message : "reviewer demo failed";
-    console.error(message);
+    console.error(scrubPersonalText(message));
     process.exit(1);
   });
 }

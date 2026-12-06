@@ -1,3 +1,4 @@
+import { openHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import {
   ACCOUNT_EXPORT_HOURLY_MAX,
@@ -121,9 +122,21 @@ export const exportMyData = createServerFn({ method: "POST" })
         name: string;
         birthdate: string;
         notes: string | null;
+        allergies: string | null;
+        medical_notes: string | null;
+        medications: string | null;
+        immunization_note: string | null;
+        foods_avoid: string | null;
+        diet: string | null;
+        immunization_status: string | null;
+        doctor_name: string | null;
+        doctor_phone: string | null;
+        emergency_name: string | null;
+        emergency_phone: string | null;
         created_at: string | Date | null;
       }>`
-        select user_id, id, name, birthdate, notes, created_at
+        select user_id, id, name, birthdate, notes, created_at, allergies, medical_notes, medications,
+               immunization_note, foods_avoid, diet, immunization_status, doctor_name, doctor_phone, emergency_name, emergency_phone
         from children
         where user_id = ${userId}
         order by created_at asc
@@ -133,7 +146,18 @@ export const exportMyData = createServerFn({ method: "POST" })
         id: row.id,
         name: row.name,
         birthdate: row.birthdate,
-        notes: text(row.notes),
+        notes: openHealth(row.notes) || null,
+        allergies: openHealth(row.allergies) || null,
+        medicalNotes: openHealth(row.medical_notes) || null,
+        medications: openHealth(row.medications) || null,
+        immunizationNote: openHealth(row.immunization_note) || null,
+        foodsAvoid: openHealth(row.foods_avoid) || null,
+        diet: openHealth(row.diet) || null,
+        immunizationStatus: openHealth(row.immunization_status) || null,
+        doctorName: openHealth(row.doctor_name) || null,
+        doctorPhone: openHealth(row.doctor_phone) || null,
+        emergencyName: openHealth(row.emergency_name) || null,
+        emergencyPhone: openHealth(row.emergency_phone) || null,
         createdAt: text(row.created_at),
       }));
 

@@ -1,3 +1,4 @@
+import { openHealth } from "../src/lib/child-health-crypto.ts";
 /**
  * Staff grants on the daily care list and the monthly care view.
  *
@@ -287,6 +288,7 @@ const modules = {
   "@/lib/centre-roles": centreRoles,
   "@/lib/server/centre-access": centreAccess,
   "@/lib/daily-care": dailyCare,
+  "@/lib/child-health-crypto": { openHealth },
   "@/lib/features": { dailyLogsEnabled: () => false },
   "@/lib/utils": { nid: () => "unused" },
   "@/lib/invoice-read-model": invoiceReadModel,

@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { openHealth } from "../src/lib/child-health-crypto.ts";
 /**
  * Staff daily-care writes must follow an enrolled booking at the caller's centre.
  * A parent id, child, or conversation supplied on the request must not place a
@@ -13,6 +15,8 @@ import assert from "node:assert/strict";
 import { register } from "node:module";
 import { describe, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+
+process.env.CHILD_HEALTH_KEY = randomBytes(32).toString("hex");
 
 const DAY = "2026-11-29";
 const NORTH = "centre-north";
@@ -486,7 +490,8 @@ describe("daily care cannot be filed on another family", { concurrency: 1 }, () 
         assert.match(String(result.error?.message || ""), /enrolled|Not allowed|conversation|booking/i, String(result.error?.message || result.error));
       }
       if (result.ok) {
-        assert.deepEqual(journals, [
+        assert.match(journals[0].body, /^ke1:/);
+        assert.deepEqual(journals.map((row) => ({ ...row, body: openHealth(row.body) })), [
           {
             booking_id: NORTH_BOOKING,
             conversation_id: NORTH_THREAD,
@@ -569,7 +574,8 @@ describe("daily care cannot be filed on another family", { concurrency: 1 }, () 
       `;
       const messages = await sql`select conversation_id, body from messages order by body`;
       if (meal.ok) {
-        assert.deepEqual(journals, [
+        assert.match(journals[0].body, /^ke1:/);
+        assert.deepEqual(journals.map((row) => ({ ...row, body: openHealth(row.body) })), [
           {
             booking_id: NORTH_BOOKING,
             conversation_id: NORTH_THREAD,

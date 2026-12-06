@@ -1,3 +1,4 @@
+import { sealHealth } from "@/lib/child-health-crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { catalogByIdGet } from "@/lib/catalog";
@@ -138,7 +139,7 @@ export const createMultiSpotRequest = createServerFn({ method: "POST" })
       childId = nid("ch");
       await sql`
         insert into children (id, user_id, name, birthdate, notes)
-        values (${childId}, ${context.userId}, ${childName}, ${birthdate}, ${note || null})
+        values (${childId}, ${context.userId}, ${childName}, ${birthdate}, ${sealHealth(note)})
       `;
     }
 

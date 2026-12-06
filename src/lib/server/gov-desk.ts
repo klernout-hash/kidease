@@ -1,3 +1,4 @@
+import { openHealth } from "@/lib/child-health-crypto";
 /**
  * Government desk pages. Every call runs behind the government sign-in and
  * second factor (govAuthMiddleware). Parent, daycare, and admin sessions are
@@ -1189,7 +1190,7 @@ export const govIncidentDetail = createServerFn({ method: "GET" })
         licence: row.license_number,
         kind: row.kind,
         // The child label the centre typed is never sent to the desk view.
-        summary: row.summary,
+        summary: openHealth(row.summary),
         awareAt: stamp(row.aware_at),
         filedAt: row.filed_at ? stamp(row.filed_at) : null,
         dueAt: stamp(clock.dueAt),
