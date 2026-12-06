@@ -69,7 +69,7 @@ test("server enforces matched pairs on every call path", () => {
 
 // ---------- headers on both desks ----------
 
-test("parent and daycare thread headers both carry Call and Video; Report and Block are in Details", () => {
+test("parent and daycare thread Details carry Call, Video, Report and Block", () => {
   const actions = src("src/components/thread-call-actions.tsx");
   assert.match(actions, /export function ThreadHeaderActions/);
   assert.match(actions, /data-ke="thread-header-actions"/);
@@ -80,7 +80,8 @@ test("parent and daycare thread headers both carry Call and Video; Report and Bl
     // ...they are in the Details sheet of every thread, on both desks.
     assert.match(s, /data-ke="inbox-safety"[\s\S]{0,400}<SafetyReportButton target="thread"/, file);
     assert.match(s, /data-ke="inbox-safety"[\s\S]{0,500}<BlockMessagesButton/, file);
-    assert.match(s, /actions=\{[\s\S]{0,200}<ThreadHeaderActions/, file);
+    assert.doesNotMatch(s, /<ThreadHeaderActions/, file);
+    assert.match(s, /data-ke="inbox-safety"[\s\S]{0,120}<ThreadCallActions/, file);
     assert.match(s, /matched=\{callsMatched\}/, file);
     assert.match(s, /<ThreadCallLockedNote/, file);
     assert.match(s, /videoJoinable=\{callsMatched && Boolean\(videoSurface\) && !callMediaBlocked\}/, file);

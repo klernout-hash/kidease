@@ -355,6 +355,15 @@ export type TourRequest = {
 };
 
 export type Message = {
+  hidden?: boolean;
+  hiddenReason?: string;
+  undeliveredToRecipient?: boolean;
+  deleted?: boolean;
+  edited?: boolean;
+  editCount?: number;
+  own?: boolean;
+  locked?: boolean;
+  reactions?: { mine: boolean; emoji: string }[];
   id: string;
   sender: "parent" | "provider" | "system";
   body: string;

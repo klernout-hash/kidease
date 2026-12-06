@@ -42,6 +42,7 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [reload, setReload] = useState(0);
   const [filter, setFilter] = useState<MessageFilter>("all");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [bodyMatchIds, setBodyMatchIds] = useState<string[]>([]);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -113,28 +114,24 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
 
   const list = (
     <div data-tour="desk-messages">
-      <h2 className="font-display text-[clamp(1.6rem,4vw,2rem)]" data-tour="inbox-heading">{t("messages")}</h2>
-      <label className="mt-3 block">
-        <span className="sr-only">{t("inboxSearchThreads")}</span>
-        <span className="flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-3">
-          <Search className="size-4 shrink-0 text-muted" aria-hidden />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+      <div className="ke-inbox-list-heading">
+        <h2 data-tour="inbox-heading">{t("messages")}</h2>
+        <button type="button" className="ke-inbox-search-button" aria-label={t("inboxSearchThreads")}
+          aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setQuery(""); }}>
+          <Search className="size-5" aria-hidden />
+        </button>
+      </div>
+      {searchOpen ? (
+        <label className="mx-3 mb-2 block">
+          <span className="sr-only">{t("inboxSearchThreads")}</span>
+          <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)}
             placeholder={view === "centre" ? t("inboxSearchPh") : t("inboxSearchThreads")}
-            onFocus={(event) => event.currentTarget.scrollIntoView({ block: "center" })}
-            data-tour="inbox-search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none"
-          />
-        </span>
-      </label>
-      {view === "centre" ? (
-        <p className="mt-1 text-sm text-muted">{t("inboxCentreTitle")}</p>
-      ) : items && items.length ? (
-        <p className="mt-1 text-sm text-muted">{t("inboxHasThreads")}</p>
+            data-tour="inbox-search" className="min-h-11 w-full rounded-full border border-border bg-surface px-3 text-base" />
+        </label>
       ) : null}
+      <p className="sr-only">{t(view === "centre" ? "inboxCentreTitle" : "inboxHasThreads")}</p>
       <OfflineCopyNote savedAt={savedAt} />
-      <div className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-1 py-1" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
+      <div className="flex flex-nowrap gap-1.5 overflow-x-auto px-1 py-1" data-ke="inbox-stage-filters" role="group" aria-label={t("messages")}>
         {MESSAGE_FILTERS.map((id) => (
           <button
             key={id}
@@ -203,7 +200,7 @@ export function InboxList({ bare = false }: { bare?: boolean }) {
         ) : (
           visible.map((row) => (
             <li key={row.id}>
-              <InboxMessageRow row={row} view={view} onChanged={() => void listInbox({ data: { view } }).then((rows) => setItems(rows as CentreInboxThread[])).catch(() => undefined)} />
+              <InboxMessageRow row={row} view={view} selected={pathname === `/inbox/${row.id}` || pathname === `/fr/inbox/${row.id}`} onChanged={() => void listInbox({ data: { view } }).then((rows) => setItems(rows as CentreInboxThread[])).catch(() => undefined)} />
               <PipelineBadge className="sr-only" tourStatus={row.tourStatus} bookingStatus={row.status} />
             </li>
           ))

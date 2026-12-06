@@ -50,6 +50,13 @@ async function geometry(page) {
         height: document.body.getBoundingClientRect().height,
         pad: getComputedStyle(document.body).paddingBottom,
       },
+      width: innerWidth,
+      backCount: document.querySelectorAll('[data-ke="thread-back"]').length,
+      list: box(".ke-inbox-list-pane"),
+      controls: [...document.querySelectorAll('[data-ke="thread-composer"] button, [data-ke="thread-composer"] input')].map((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height };
+      }),
       header: box(".ke-site-header"),
       back: box('[data-ke="thread-back"]'),
       frame: box('[data-ke-viewport="inbox"]'),
@@ -63,14 +70,23 @@ async function geometry(page) {
 
 function assertFrame(value, label) {
   assert.equal(value.scrollY, 0, `${label}: focus must not scroll the document`);
-  assert.ok(value.frame.top >= 0, `${label}: frame must remain at the top of the viewport`);
-  assert.ok(value.header.top >= 0, `${label}: site header must remain on screen`);
-  assert.ok(value.back.top >= value.header.bottom - 1, `${label}: back control remains visible`);
+  assert.ok(value.frame.top >= 0, `${label}: frame stays in the viewport`);
+  assert.ok(value.composer.bottom <= value.height + 1, `${label}: composer is on screen`);
+  assert.equal(value.backCount, 1, `${label}: one thread back control`);
+  assert.ok(value.back.height >= 44, `${label}: back control remains visible`);
+  assert.ok(value.controls.every(({ width, height }) => width >= 44 && height >= 44), `${label}: composer targets are at least 44 px`);
+  if (value.width < 600) {
+    assert.ok(!value.header || value.header.display === "none", `${label}: site header hidden`);
+    assert.ok(!value.tabs || value.tabs.display === "none", `${label}: app tabs hidden`);
+    assert.equal(value.list.display, "none", `${label}: list hidden`);
+  } else {
+    assert.notEqual(value.list.display, "none", `${label}: list and thread visible`);
+  }
   assert.ok(
     value.inbox.scrollHeight <= value.inbox.clientHeight + 1,
     `${label}: hidden grid must not scroll`,
   );
-  const bottom = value.tabs?.display === "none" ? value.frame.bottom : value.tabs.top;
+  const bottom = value.frame.bottom;
   assert.ok(
     value.composer.bottom <= bottom + 1,
     `${label}: composer remains above bottom navigation`,
@@ -93,8 +109,9 @@ try {
   const page = await context.newPage();
   for (const size of [
     { width: 390, height: 844 },
+    { width: 820, height: 1180 },
     { width: 1280, height: 800 },
-    { width: 844, height: 390 },
+    { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(size);
     await page.goto(new URL("/inbox/e2e-eng-thread?view=centre", base).href, {
@@ -147,10 +164,10 @@ try {
       await page.locator('[data-ke="cookie-consent"]').waitFor({ state: "hidden" });
     }
     await page.screenshot({ path: `${out}/draft-${size.width}.png` });
-    if (size.width < 1280) {
+    if (size.width < 1100) {
       await page.locator('[data-ke="inbox-detail-open"]').click();
       await page.locator('[role="dialog"]').waitFor();
-      await page.locator('[role="dialog"] button[aria-label]').first().click();
+      await page.locator('[data-ke="inbox-detail-close"]').click();
       await page.locator('[role="dialog"]').waitFor({ state: "hidden" });
       assertFrame(await geometry(page), `${label} closed details`);
     }

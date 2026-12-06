@@ -260,9 +260,9 @@ test("inline photos: KidEase media only, image paths only, no credentials", () =
 test("thread keeps the same send call and shows one status line", () => {
   const chrome = src("src/components/thread-chrome.tsx");
   assert.match(chrome, /data-ke="thread-transcript"/);
-  assert.match(chrome, /index === lastMine \? \(\s*<DeliveryLine/);
+  assert.match(chrome, /index === lastMine && !m\.undeliveredToRecipient \? \(\s*<DeliveryLine/);
   assert.match(chrome, /enterKeyHint="send"/);
-  assert.match(chrome, /rounded-ee-md bg-\[#1E40AF\] text-white/);
+  assert.match(src("src/styles.css"), /\.ke-thread-bubble\[data-own="true"\] \{ background: #0d1433; color: white; \}/);
   assert.doesNotMatch(chrome, /typing/i, "no typing indicator without a real signal");
   for (const file of ["src/routes/inbox.$id.tsx", "src/components/centre-inbox.tsx"]) {
     const page = src(file);
@@ -356,8 +356,8 @@ test("RTL: new native modules use start / end, never left / right", () => {
   // Bubble tails use logical corners.
   const chrome = src("src/components/thread-chrome.tsx");
   assert.doesNotMatch(chrome, /rounded-b[lr]-md/);
-  assert.match(chrome, /rounded-ee-md/);
-  assert.match(chrome, /rounded-es-md/);
+  assert.match(src("src/styles.css"), /data-group-end="true".*border-end-end-radius/);
+  assert.match(src("src/styles.css"), /data-group-end="true".*border-end-start-radius/);
   // Phone numbers stay left-to-right inside Arabic text.
   assert.match(src("src/components/contact-actions.tsx"), /dir="ltr"/);
 });

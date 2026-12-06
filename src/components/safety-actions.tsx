@@ -13,6 +13,7 @@ import {
 import { reportSafety, safetyThreadState, setMessageBlock } from "@/lib/server/safety";
 import { blockDialogText } from "@/lib/safety";
 import { setThreadBlocked, subscribeThreadBlocks, threadBlocked } from "@/lib/thread-block-state";
+import { messagingCopy } from "@/lib/native-feel-copy";
 import { useCopy } from "@/lib/use-copy";
 
 export function SafetyReportButton({
@@ -21,6 +22,7 @@ export function SafetyReportButton({
   conversationId,
   reviewId,
   variant = "link",
+  compact = false,
 }: {
   target: SafetyTarget;
   daycareId?: string;
@@ -28,6 +30,7 @@ export function SafetyReportButton({
   reviewId?: string;
   /** "icon" is the 44px header control; the form opens in a dialog. */
   variant?: "link" | "icon";
+  compact?: boolean;
 }) {
   const { locale } = useCopy();
   const { user } = useCurrentUserState();
@@ -80,7 +83,7 @@ export function SafetyReportButton({
         className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
         onClick={() => setOpen(true)}
       >
-        {label}
+        {compact ? messagingCopy(locale).report : label}
       </button>
     );
   }

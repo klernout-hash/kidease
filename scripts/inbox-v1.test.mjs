@@ -177,7 +177,7 @@ test("bell critical kinds deep-link into centre thread + Detail and do not mass-
   assert.match(src("src/lib/notifications.ts"), /view=centre&detail=1/);
   assert.match(src("src/components/notifications-inbox.tsx"), /isCriticalNotification/);
   assert.match(src("src/components/inbox-detail-rail.tsx"), /data-ke="inbox-detail"/);
-  assert.match(src("src/components/centre-inbox.tsx"), /data-ke="inbox-detail-open"/);
+  assert.match(src("src/components/thread-chrome.tsx"), /data-ke="inbox-detail-open"/);
   assert.match(src("src/components/centre-inbox.tsx"), /tour actions|InboxDetailRail|Propose/);
 });
 
@@ -186,10 +186,10 @@ test("centre inbox ships three-pane, empty truth, and ops composer — not CMS",
   const rail = src("src/components/inbox-detail-rail.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
   assert.match(desk, /data-ke="centre-inbox"/);
-  assert.match(desk, /md:grid-cols/);
-  assert.match(desk, /xl:grid-cols/);
+  assert.match(desk, /ke-inbox-panes/);
+  assert.match(desk, /<ThreadDetails/);
   assert.match(desk, /No parent threads need you|inboxEmptyNeedYou/);
-  assert.match(desk, /inboxAttachSoon|Attachments aren't available/);
+  assert.match(src("src/components/thread-chrome.tsx"), /submitChatPhotoForSafetyReview/);
   assert.match(rail, /Staff only|inboxStaffOnly/);
   assert.match(rail, /Accept/);
   assert.match(rail, /Propose/);
