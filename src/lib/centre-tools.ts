@@ -148,6 +148,11 @@ export function pdTotals(rows: PdEntry[], targetHours: number): { staffName: str
     .map(([staffName, hours]) => ({ staffName, hours: round2(hours), remaining: round2(Math.max(0, targetHours - hours)) }))
     .sort((a, b) => a.staffName.localeCompare(b.staffName));
 }
+export function staffLearningCsv(rows: PdEntry[]): string {
+  const head = "Staff,Course,OfferedBy,Hours,Date";
+  const body = rows.map((row) => [row.staffName, row.course, row.provider, row.hours, row.date].map(csvCell).join(","));
+  return [head, ...body].join("\n");
+}
 
 /* ---------- 4 + 5. Maintenance and cleaning checklists ---------- */
 
@@ -177,10 +182,12 @@ export function checklistProgress(template: CheckTemplate[], run: CheckRun): { d
 /* ---------- 6. QuickBooks Online import CSV ---------- */
 
 export type InvoiceRow = { number: string; customer: string; date: string; due: string; item: string; amountCents: number };
+/** Spreadsheets run a cell as a formula when it starts with these, even after leading spaces. */
+const FORMULA_START = /^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r]/;
 function csvCell(value: string | number): string {
   let text = String(value);
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  if (FORMULA_START.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 export function quickbooksCsv(rows: InvoiceRow[]): string {
   const head = "InvoiceNo,Customer,InvoiceDate,DueDate,Item(Product/Service),ItemAmount,ItemTaxCode";

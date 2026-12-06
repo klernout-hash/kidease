@@ -26,6 +26,7 @@ import {
   pdTotals,
   quickbooksCsv,
   replayQueue,
+  staffLearningCsv,
   type Bill,
   type CentreToolId,
   type MenuItem,
@@ -343,7 +344,7 @@ function PdTool({ copy, records, save }: ToolProps) {
         <thead><tr><th className="text-start">{copy.staffName}</th><th className="text-start">{copy.hours}</th><th className="text-start">{copy.targetHours}</th></tr></thead>
         <tbody>{totals.map((t) => <tr key={t.staffName}><td>{t.staffName}</td><td>{t.hours}</td><td>{t.remaining}</td></tr>)}</tbody>
       </table>
-      <Button variant="outline" className="mt-3 min-h-11" disabled={!rows.length} onClick={() => download("staff-learning.csv", ["Staff,Course,OfferedBy,Hours,Date", ...rows.map((r) => [r.staffName, r.course, r.provider, r.hours, r.date].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n"))}>{copy.exportCsv}</Button>
+      <Button variant="outline" className="mt-3 min-h-11" disabled={!rows.length} onClick={() => download("staff-learning.csv", staffLearningCsv(rows))}>{copy.exportCsv}</Button>
     </div>
   );
 }
