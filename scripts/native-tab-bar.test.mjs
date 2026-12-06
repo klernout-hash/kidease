@@ -54,7 +54,7 @@ test("the tab bar is one frosted bar and the cookie sheet stays under it", () =>
   assert.match(css, /html\[data-native="1"\] \.ke-site-footer/);
   assert.match(css, /html\[data-runtime="native"\] \.ke-site-footer/);
   assert.doesNotMatch(css, /html\[data-native="1"\] \[data-ke="cookie-consent"\]/);
-  assert.match(read("src/routes/__root.tsx"), /<CookieConsentBanner \/>\}?\s*<Outlet \/>/);
+  assert.match(read("src/routes/__root.tsx"), /<CookieConsentBanner enabled=\{!indiaScreen\}>\s*<Outlet \/>/);
 });
 
 test("sign out and delete account are on Menu, the account screen, and the account drawer", () => {

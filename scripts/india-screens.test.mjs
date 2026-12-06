@@ -364,7 +364,6 @@ test("root document: Canadian boots are skipped only on a shown India screen, ne
     "<PostHogBoot captureExceptions={posthogErrors} />",
     "<RoleBoot />",
     "<AdultConfirmBoot />",
-    "<CookieConsentBanner />",
     "<LiveChatSlot />",
   ];
   for (const element of guarded) {
@@ -377,11 +376,12 @@ test("root document: Canadian boots are skipped only on a shown India screen, ne
   for (const element of ["<AfterFirstPaint>", "<TimeZoneBoot />", "<OfflineBoot />", "<TabRoutePrefetch />", "<IncomingCallListener />", "<IncomingVideoAlert />", "</AfterFirstPaint>\n          )}"]) {
     assert.ok(group.includes(element), element);
   }
-  assert.equal(rootDoc.split("indiaScreen ? null :").length - 1, 11);
+  assert.match(rootDoc, /<CookieConsentBanner enabled=\{!indiaScreen\}>\s*<Outlet \/>\s*<\/CookieConsentBanner>/);
+  assert.equal(rootDoc.split("indiaScreen ? null :").length - 1, 10);
   // Nothing is ever ADDED for India, and nothing else is conditional on it.
   assert.equal((rootDoc.match(/\bindiaScreen\b/g) ?? []).length, 12);
   assert.doesNotMatch(rootDoc, /indiaScreen \? (?!null :)/);
-  assert.doesNotMatch(rootDoc, /indiaScreen &&|!indiaScreen/);
+  assert.doesNotMatch(rootDoc.replace("enabled={!indiaScreen}", ""), /indiaScreen &&|!indiaScreen/);
   // The page shell, providers, theme, route progress, the page itself and the toaster are not touched.
   for (const element of ["<CopyProvider value={copy}>", "<AuthProvider>", "<ViewAsProvider>", "<ThemeBoot />", "<RouteProgress />", "<Outlet />", "<KidEaseToaster />", "<Scripts />"]) {
     assert.ok(rootDoc.includes(element), element);

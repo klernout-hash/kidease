@@ -10,7 +10,7 @@ const e2e = readFileSync(new URL("./e2e-smoke.mjs", import.meta.url), "utf8");
 // and drew an empty pin list: "0 daycares" beside a full result list.
 
 test("one flag covers both maps: the map view and the laptop split map", () => {
-  assert.match(route, /const showSplitMap = splitMap && view !== "map" && websiteMapOpen;\s*(?:\/\/[^\n]*\n\s*)*const mapShown = view === "map" \|\| showSplitMap;/);
+  assert.match(route, /const showSplitMap = splitMap && view !== "map" && \(spanned \|\| websiteMapOpen\);\s*(?:\/\/[^\n]*\n\s*)*const mapShown = view === "map" \|\| showSplitMap;/);
   assert.equal(route.match(/const mapShown =/g)?.length, 1);
 });
 

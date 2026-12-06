@@ -926,7 +926,7 @@ export function Listing() {
   return (
     <Shell>
       <article data-ke="listing-desk" className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]">
-        <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
+        <div data-ke="listing-photo-pane" className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
             index={photo}
@@ -1837,7 +1837,7 @@ function ListingFirstPaint({
         }}
         className="ke-listing-page ke-listing-read mx-auto min-w-0 w-full max-w-none pb-[calc(14rem+env(safe-area-inset-bottom))]"
       >
-        <div className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
+        <div data-ke="listing-photo-pane" className="min-w-0 md:mb-6 md:px-4 md:pt-4 lg:col-span-2 lg:ke-gutter">
           <ListingHeroGallery
             photos={gallery}
             index={photo}

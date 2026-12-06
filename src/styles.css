@@ -248,7 +248,7 @@
     }
     /* The listing's request bar no longer leaves room for a bottom bar under it. */
     html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > [data-ke="listing-sticky-bar"] {
-      margin-bottom: 12px !important;
+      margin-bottom: var(--ke-listing-bar-margin, 12px) !important;
     }
     /* One header on every page for every account (Kyle, 4 Dec 2026): no tab links in the
        header for a visitor, a parent, centre staff, admin or government; their links live in
@@ -3010,6 +3010,9 @@ html[data-resolved-theme="dark"] [data-ke="home-discovery-surface"] .ke-home-bub
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  [data-ke="home-eyebrow"] [data-ke="place-change"] {
+    visibility: hidden;
+  }
   [data-ke="home-discovery-surface"] [data-ke="home-search-hero"] > div {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
@@ -5124,7 +5127,7 @@ html[data-desk="1"] [data-ke="listing-hero"] {
   aspect-ratio: 16 / 10 !important;
   width: 100% !important;
   max-width: none !important;
-  height: auto !important;
+  height: var(--ke-listing-hero-height, auto) !important;
   min-height: 14rem !important;
   max-height: 22rem !important;
   border-radius: 1.25rem !important;
@@ -5139,8 +5142,8 @@ html[data-desk="1"] .ke-listing-hero img.ke-photo {
   object-fit: cover;
 }
 html[data-desk="1"] .ke-listing-page {
-  display: block !important;
-  grid-template-columns: none !important;
+  display: var(--ke-listing-layout, block) !important;
+  grid-template-columns: var(--ke-listing-columns, none) !important;
   padding-bottom: 7.5rem !important;
 }
 html[data-desk="1"] .ke-listing-page > .ke-listing-summary,
@@ -5181,7 +5184,7 @@ html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-l
   height: 100% !important;
   max-height: 100% !important;
   overflow: auto !important;
-  padding-bottom: 0.75rem !important;
+  padding-bottom: var(--ke-listing-scroll-padding, 0.75rem) !important;
   margin-bottom: 0 !important;
 }
 html[data-desk="1"] [data-ke="listing-about"] .line-clamp-4 {
@@ -5198,7 +5201,7 @@ html[data-desk="1"] [data-ke="listing-sticky-bar"] {
   right: auto !important;
   bottom: auto !important;
   left: auto !important;
-  width: 100% !important;
+  width: var(--ke-listing-bar-width, 100%) !important;
   flex: 0 0 auto;
   margin: 0 !important;
   z-index: 30;
@@ -5493,8 +5496,6 @@ html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-results"] {
   background: var(--color-bg);
 }
 html[data-desk="1"] [data-ke="search-page"] [data-ke="msv2-back"] {
-  width: 32px;
-  min-width: 32px;
   font-size: 28px;
   line-height: 1;
 }
@@ -9082,7 +9083,7 @@ html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-gutter {
 html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] .ke-listing-hero,
 html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] [data-ke="listing-hero"] {
   aspect-ratio: 100 / 78 !important;
-  max-height: 420px !important;
+  max-height: var(--ke-listing-hero-limit, 420px) !important;
   min-height: 0 !important;
   border-radius: 0 !important;
   background: #f2f2f2;
@@ -9587,7 +9588,7 @@ html[data-desk="1"] .ke-listing-page .ke-button.bg-primary {
 /* One column until the website's laptop layout: the map is a section like the rest. */
 @media (min-width: 900px) {
   html[data-desk="1"] [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: var(--ke-listing-columns, minmax(0, 1fr)) !important;
     column-gap: 0;
   }
   html[data-desk="1"] .ke-listing-page[data-ke="listing-desk"] #listing-location {
@@ -9674,8 +9675,8 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="page"]:has([data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
     grid-template-columns: minmax(0, 1fr) 372px !important;
-    column-gap: 64px;
-    padding: 14px max(48px, calc((100% - 1184px) / 2)) 48px !important;
+    column-gap: var(--ke-listing-column-gap, 64px);
+    padding: var(--ke-listing-desktop-padding, 14px max(48px, calc((100% - 1184px) / 2)) 48px) !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="listing-sticky-bar"] {
     display: none !important;
@@ -9692,8 +9693,8 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
     margin-top: 0;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > div:first-child {
-    grid-column: 1 / -1;
-    margin-top: 18px !important;
+    grid-column: var(--ke-listing-gallery-column, 1 / -1);
+    margin-top: var(--ke-listing-gallery-margin, 18px) !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-backlink {
     display: inline-flex;
@@ -9735,12 +9736,12 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
   }
   /* Photos: one large and four small in a rounded frame, or the single picture in the same frame. */
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"] {
-    height: 436px;
-    border-radius: 22px;
+    height: var(--ke-listing-gallery-height, 436px);
+    border-radius: var(--ke-listing-gallery-radius, 22px);
     overflow: hidden;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery"]:has(> [data-ke="listing-gallery-thumbnails"]) {
-    display: grid;
+    display: var(--ke-listing-gallery-display, grid);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
@@ -9751,7 +9752,7 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
     border-radius: 0 !important;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page [data-ke="listing-gallery-thumbnails"] {
-    display: grid !important;
+    display: var(--ke-listing-thumbnails, grid) !important;
     grid-auto-rows: minmax(0, 1fr);
     gap: 8px;
     height: 100%;
@@ -10070,7 +10071,7 @@ html[data-resolved-theme="dark"] .ke-guest-view-banner {
     & .ke-home-app > section {
       display: flex;
       padding-block: 0 1rem;
-      padding-inline: 0 !important;
+      padding-inline: var(--ke-home-row-inset, 0px) !important;
     }
 
     & .ke-listing-rail-title a.ke-home-row-title {
@@ -10647,6 +10648,237 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   }
 }
 /* ke-one-header:end */
+[data-ke="msv2-back"] {
+  width: 44px;
+  height: 44px;
+}
+
+/* Keep the fee tag's visual height while giving its button a 44px hit area. */
+button[data-ke="card-fee-pill"] {
+  position: relative;
+}
+button[data-ke="card-fee-pill"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 899px) and (max-height: 830px) {
+  [data-ke="listing-gallery"] {
+    --ke-listing-hero-limit: 40dvh;
+    max-height: 40dvh;
+  }
+  [data-ke="listing-gallery"] [data-ke="listing-hero"] {
+    max-height: 40dvh;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  [data-ke="home-discovery-surface"] [data-ke="place-prompt"] {
+    max-width: none;
+  }
+  html[data-desk="1"] [data-ke="home-discovery-surface"] .ke-home-promos[data-ke="home-promos"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --ke-left-pane: env(viewport-segment-width 0 0, 540px);
+    --ke-right-pane: env(viewport-segment-width 1 0, 540px);
+    --ke-right-pane-start: env(viewport-segment-left 1 0, 574px);
+    --ke-hinge: calc(var(--ke-right-pane-start) - var(--ke-left-pane));
+    --ke-pane-top: var(--ke-header-h, 3.625rem);
+  }
+
+  /* The tab bar and listing action bar already use important rules in the base layer. */
+  @layer base {
+    html[data-desk="1"] [data-ke="app-tab-bar"][data-bar],
+    html[data-desk="1"][data-keyboard] [data-ke="app-tab-bar"].ke-app-only[data-bar] {
+      display: none !important;
+    }
+    html[data-desk="1"] [data-ke="page"]:has(> [data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+      bottom: var(--ke-keyboard, 0px) !important;
+      margin-bottom: 0 !important;
+    }
+  }
+
+  html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell],
+  html[data-desk="1"] .ke-tab-pad {
+    padding-bottom: 0;
+  }
+
+  html[data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"]),
+  html[data-desk="1"] [data-ke="page"] > .ke-listing-page[data-ke="listing-desk"] {
+    display: grid;
+    grid-template-columns: var(--ke-left-pane) var(--ke-right-pane);
+    column-gap: var(--ke-hinge);
+    align-items: start;
+    max-width: none;
+    direction: ltr;
+  }
+  html[dir="rtl"][data-desk="1"] :is([data-ke="home-discovery-surface"], [data-ke="search-page"], [data-ke="listing-desk"]) > *,
+  html[dir="rtl"][data-desk="1"] [data-ke="search-split"] > * {
+    direction: rtl;
+  }
+
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="home-discovery-surface"] > [data-ke="home-search-hero"] {
+    grid-area: 1 / 1 / span 2;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: calc(100dvh - var(--ke-pane-top));
+    width: 100%;
+    margin: 0;
+    border: 0;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="home-discovery-surface"] > [data-ke="home-search-hero"] > div {
+    padding: 1.5rem;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="home-discovery-surface"] > [data-ke="home-laptop-categories"] {
+    grid-area: 1 / 2;
+    width: 100%;
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+  [data-ke="home-discovery-surface"] > :not([data-ke="home-search-hero"]) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  [data-ke="home-discovery-surface"] > .ke-home-app {
+    grid-row: 2;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="home-discovery-surface"] > .ke-home-app > section {
+    width: 100%;
+    --ke-home-row-inset: 1rem;
+    padding-inline: 1rem;
+  }
+
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="search-page"].ke-gutter {
+    padding-inline: 0;
+  }
+  [data-ke="search-page"] > *,
+  [data-ke="search-split"] > .ke-search-results {
+    grid-column: 1;
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+  [data-ke="search-page"] > [data-ke="search-split"] {
+    display: contents;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="search-page"] [data-ke="search-count-row"][data-split] {
+    width: 100%;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="search-page"] [data-ke="search-split"] > [data-ke="search-split-map"] {
+    grid-area: 1 / 2 / span 12;
+    top: 0;
+    height: calc(100dvh - var(--ke-pane-top));
+    min-height: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="page"] [data-ke="search-page"] .ke-search-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  [data-ke="search-chip-row"] [data-ke="home-laptop-categories"] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-ke="search-chip-row"] [data-ke="home-laptop-categories"] .w-max {
+    margin-inline: 0;
+  }
+  [data-ke="search-chip-row"] [data-ke="home-laptop-categories"] .w-max > a {
+    min-width: 4.5rem;
+  }
+
+  html[data-desk="1"] [data-ke="page"] > .ke-listing-page[data-ke="listing-desk"] {
+    --ke-listing-layout: grid;
+    --ke-listing-column-gap: var(--ke-hinge);
+    --ke-listing-desktop-padding: 0 0 var(--ke-listing-scroll-padding);
+    grid-column: 1;
+    --ke-listing-scroll-padding: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    --ke-listing-columns: var(--ke-left-pane) var(--ke-right-pane);
+  }
+  html[data-desk="1"] [data-ke="shell-frame"] [data-ke="shell-content"] [data-ke="page"]:has(> [data-ke="listing-sticky-bar"]) > .ke-listing-page[data-ke="listing-desk"] {
+    grid-template-columns: var(--ke-listing-columns) !important;
+  }
+  [data-ke="listing-desk"] > [data-ke="listing-photo-pane"] {
+    --ke-listing-gallery-column: 1;
+    --ke-listing-gallery-margin: 0px;
+    --ke-listing-gallery-height: 100%;
+    --ke-listing-gallery-radius: 0px;
+    --ke-listing-gallery-display: block;
+    --ke-listing-thumbnails: none;
+    grid-area: 1 / 1 / span 2;
+    position: sticky;
+    top: 0;
+    min-width: 0;
+    height: 100dvh;
+  }
+  [data-ke="listing-photo-pane"] [data-ke="listing-gallery"] {
+    --ke-listing-hero-limit: none;
+    --ke-listing-hero-height: 100%;
+    display: block;
+    height: 100%;
+  }
+  [data-ke="listing-photo-pane"] [data-ke="listing-gallery-thumbnails"] {
+    display: none;
+  }
+  html[data-desk="1"] .ke-listing-page [data-ke="listing-photo-pane"] [data-ke="listing-kidease-photo-note"] {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    inset-inline: 0.75rem auto;
+    bottom: 0.875rem;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--color-surface);
+  }
+  [data-ke="listing-desk"] > :is(.ke-gutter:not([data-ke="listing-photo-pane"]), aside) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  html[data-desk="1"] [data-ke="listing-desk"] > .ke-gutter:not([data-ke="listing-photo-pane"]) {
+    display: block;
+    grid-row: 1;
+    padding-top: 1.25rem;
+  }
+  [data-ke="listing-desk"] > [data-ke="listing-action-summary"] {
+    display: none;
+  }
+  html[data-desk="1"] [data-ke="page"]:has(> [data-ke="listing-desk"]) > [data-ke="listing-sticky-bar"] {
+    --ke-listing-bar-width: var(--ke-right-pane);
+    display: block !important;
+    --ke-listing-bar-margin: 0px;
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    justify-self: right;
+  }
+
+  [data-ke="cookie-consent"],
+  [data-ke="shell-frame"]:has(:is([data-ke="home-discovery-surface"], [data-ke="search-page"], [data-ke="listing-desk"])) .ke-site-footer {
+    width: var(--ke-right-pane);
+    max-width: 100%;
+    margin-left: var(--ke-right-pane-start);
+    margin-right: 0;
+  }
+}
+
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar

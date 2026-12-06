@@ -504,7 +504,10 @@ export function SearchScreen({
   }
   const ageGroup = useAppStore((s) => s.ageGroup);
   const setAgeGroup = useAppStore((s) => s.setAgeGroup);
-  const view = useAppStore((s) => s.view);
+  const storedView = useAppStore((s) => s.view);
+  const mapLayout = useSplitMap();
+  const spanned = mapLayout === "spanned";
+  const view = spanned ? "list" : storedView;
   const setView = useAppStore((s) => s.setView);
   const liveOnly = useAppStore((s) => s.liveOnly);
   const setLiveOnly = useAppStore((s) => s.setLiveOnly);
@@ -614,11 +617,10 @@ export function SearchScreen({
   const mapAbort = useRef<AbortController | null>(null);
   useLivePresence(locationConsent === "granted", locationPermissionRevision);
 
-  const mapLayout = useSplitMap();
   const splitMap = mapLayout !== "list" && storeChannel !== "huawei";
   const [mapOpenChoice, setMapOpenChoice] = useState<boolean>();
   const websiteMapOpen = mapOpenChoice ?? (mapLayout === "laptop");
-  const showSplitMap = splitMap && view !== "map" && websiteMapOpen;
+  const showSplitMap = splitMap && view !== "map" && (spanned || websiteMapOpen);
   // Any map on screen: the phone/tablet map view, or the laptop split map beside the list.
   // Both draw the same scoped search pins, so both must fetch them.
   const mapShown = view === "map" || showSplitMap;
@@ -1202,7 +1204,11 @@ export function SearchScreen({
       <Button type="button" variant="secondary" size="sm" onClick={retrySearch}>{t("mapRetry")}</Button>
     </div>
   ) : !currentMapResult ? (
-    <p className="text-sm text-muted" role="status">{t("mapLoading")}{resultTotal > 0 ? ` · ${resultTotal}` : ""}</p>
+    items !== null && !refreshing ? (
+      <p className="text-sm text-muted" role="status" data-ke="search-map-count">
+        {searchCoverageCopy(resultEvidence, locale).count(resultTotal)}
+      </p>
+    ) : null
   ) : (
     <div className="text-sm text-muted" role="status" data-ke="search-map-count">
       <p>{searchMapCount(
@@ -2340,7 +2346,7 @@ export function SearchScreen({
     setView(view === "map" ? "list" : "map");
   };
 
-  const canToggleMap = !((storeChannel === "huawei" && !splitMap) || (!mapShown && items !== null && resultCount === 0));
+  const canToggleMap = !spanned && !((storeChannel === "huawei" && !splitMap) || (!mapShown && items !== null && resultCount === 0));
 
   return (
     <SearchCardOriginProvider value={cardOrigin}>
