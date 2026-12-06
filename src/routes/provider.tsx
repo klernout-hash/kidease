@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLoaderData, useNavigate, useRouterSta
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { privateReturnPath } from "@/lib/role-access";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
 import { centreCanAccessPrivileged, centreCanWriteLeads } from "@/lib/centre-roles";
 import { canUseOperatorTools } from "@/lib/operator-tools";
@@ -961,23 +961,6 @@ export function ProviderPage() {
       {desk === "requests" ? (
         <RoomyColumn className="space-y-8" data-tour="provider-requests">
           <div className="space-y-3">
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center gap-1 rounded-full pr-3 text-[15px] font-semibold text-primary lg:hidden"
-              data-ke="requests-back"
-              onClick={() => {
-                const home = "today" as const;
-                setDesk(home);
-                void navigate({
-                  to: deskPath,
-                  search: { ...search, desk: home },
-                  replace: true,
-                });
-              }}
-            >
-              <ChevronLeft className="size-5" aria-hidden="true" />
-              {t("todayHome")}
-            </button>
             <RoomyTitle
               dataKe="provider-requests-title"
               title={t("navRequests")}

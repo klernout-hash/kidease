@@ -1,6 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { HistoryBack } from "@/components/history-back";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { EarningsBillSheet } from "@/components/earnings-bill-sheet";
@@ -42,7 +41,6 @@ export function ParentPaymentsScreen({ data, billId }: { data: Payments | null; 
   return (
     <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4 has-[.ke-above-tabs]:pb-28" data-ke="parent-payments">
       <div className="flex items-center gap-2">
-        <HistoryBack fallbackHref="/menu" fallbackLabel={t("navMenu")} fallbackAria={t("backToMenu")} marker="payments-back" />
         <h1 className="font-display text-2xl">{t("earningsPayments")}</h1>
       </div>
       <ParentPayChoices />

@@ -41,7 +41,7 @@ export function HostEarningsScreen({ initial }: { initial?: EarningsResult | nul
 
   return (
     <main className="ke-screen-enter ke-gutter mx-auto w-full max-w-lg pb-5 pt-4" data-ke="host-earnings">
-      <EarningsHeader title={t("earningsTitle")} back={{}} gear />
+      <EarningsHeader title={t("earningsTitle")} gear />
 
       {data == null && mounted ? <SoftSkeleton /> : null}
 
