@@ -3,14 +3,9 @@
  * Suppressed cells stay blank. No personal fields are added here.
  */
 
-export type ExportCell = string | number | null | undefined;
+import { csvCell as cell } from "./csv-cell.ts";
 
-function cell(value: ExportCell): string {
-  if (value == null) return "";
-  const text = String(value);
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
+export type ExportCell = string | number | null | undefined;
 
 export function filteredTableCsv(headers: readonly string[], rows: readonly (readonly ExportCell[])[]): string {
   const lines = [headers.map(cell).join(",")];
