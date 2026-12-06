@@ -116,9 +116,11 @@ function compiledCssPath() {
   }
   for (const directory of directories) {
     if (!existsSync(directory)) continue;
-    const file = readdirSync(directory).find((name) =>
-      /^(?:styles|index|main|__root__|globals).*\.css$/.test(name),
-    );
+    // The main stylesheet is styles-*.css. Smaller route chunks can be named index-*.css.
+    const names = readdirSync(directory);
+    const file =
+      names.find((name) => /^styles.*\.css$/.test(name)) ??
+      names.find((name) => /^(?:index|main|__root__|globals).*\.css$/.test(name));
     if (file) return join(directory, file);
   }
   throw new Error("Build this checkout first, then run the occupancy browser check");
