@@ -1,0 +1,43 @@
+@media (horizontal-viewport-segments: 2) {
+  html {
+    --ke-pane-left: env(viewport-segment-left 0 0);
+    --ke-pane-width: env(viewport-segment-width 0 0);
+    --ke-pane-right-gap: calc(100dvw - env(viewport-segment-right 0 0));
+  }
+
+  body {
+    max-inline-size: var(--ke-pane-width);
+    margin-left: var(--ke-pane-left);
+    margin-right: auto;
+  }
+
+  body .fixed {
+    max-width: var(--ke-pane-width);
+  }
+
+  body
+    :is(
+      .fixed:not([class*="left-1/2"]),
+      .ke-help-bot,
+      .ke-app-search,
+      .ke-airbnb-sheet,
+      .ke-search-follow,
+      [data-ke="app-tab-bar"]
+    ),
+  html[data-channel="app"]:has(.ke-app-search) header {
+    margin-right: var(--ke-pane-right-gap);
+  }
+
+  body .fixed[class*="left-1/2"],
+  html[data-desk="1"] [data-ke="search-page"] .ke-search-map-float {
+    left: calc(var(--ke-pane-left) + var(--ke-pane-width) / 2);
+  }
+
+  [data-duo-get-app] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-duo-get-app] :is([data-ke="app-store-status"], [data-ke="store-coming-soon"]) > ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+}

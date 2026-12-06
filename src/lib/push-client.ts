@@ -18,7 +18,7 @@ export type PushRegisterResult =
 
 let registrationListening = false;
 
-async function androidStorePermission(request: boolean): Promise<boolean> {
+export async function androidStorePermission(request: boolean): Promise<boolean> {
   const { registerPlugin } = await import("@capacitor/core");
   const store = registerPlugin<{
     notificationPermission(options: { request: boolean }): Promise<{ granted: boolean }>;

@@ -99,7 +99,9 @@ export function StoreBadges({
   huaweiHref = null,
   amazonHref,
   lead = "play",
+  hideMicrosoft = false,
 }: {
+  hideMicrosoft?: boolean;
   huaweiHref?: string | null;
   amazonHref?: string | null;
   /**
@@ -173,6 +175,7 @@ export function StoreBadges({
       </p>
       <ul className="mt-5 grid grid-cols-1 gap-3 min-[431px]:grid-cols-2 lg:grid-cols-3">
         {order.map((store) => {
+          if (store === "microsoft" && hideMicrosoft) return null;
           if (store === "amazon") return amazonUrl ? amazonTile : null;
           const configured = appStoreById(store);
           if (!configured?.live) return null;

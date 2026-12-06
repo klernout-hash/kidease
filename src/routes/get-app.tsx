@@ -27,8 +27,10 @@ import { useCopy } from "@/lib/use-copy";
 import { useInNativeShell, useNativeHidesAdmin as useCapacitorShell, useStoreChannel } from "@/lib/use-native-shell";
 import { HomeScreenGuide } from "@/components/home-screen-guide";
 import { AppStoreStatus } from "@/components/app-store-status";
+import { storeGapCopy } from "@/lib/copy-store-gaps";
 import { MicrosoftStoreLink } from "@/components/microsoft-store-link";
-import { appPlatformsLabel, storeLinkAllowed } from "@/lib/app-stores";
+import { useMicrosoftStoreHref } from "@/lib/use-microsoft-store-href";
+import { APP_STORES, appPlatformsLabel, storeLinkAllowed } from "@/lib/app-stores";
 import { SamsungStoreLink } from "@/components/samsung-store-link";
 import { StoreBadges } from "@/components/store-badges";
 import { JsonLd } from "@/components/json-ld";
@@ -46,7 +48,13 @@ export const Route = createFileRoute("/get-app")({
   component: GetApp,
 });
 
-const SHOTS: { key: "shotCapHome" | "shotCapSearch" | "shotCapListing" | "shotCapLogin"; device: "iphone" | "android"; screen: ReactNode }[] = [
+const NON_WINDOWS_STORES = APP_STORES.filter((store) => store.id !== "microsoft");
+
+const SHOTS: {
+  key: "shotCapHome" | "shotCapSearch" | "shotCapListing" | "shotCapLogin";
+  device: "iphone" | "android";
+  screen: ReactNode;
+}[] = [
   { key: "shotCapHome", device: "iphone", screen: <ShotHome /> },
   { key: "shotCapSearch", device: "iphone", screen: <ShotSearch /> },
   { key: "shotCapListing", device: "android", screen: <ShotListing /> },
@@ -99,9 +107,11 @@ export function GetAppScreen({ dev }: { dev?: "1" }) {
   const desc = locale === "fr" ? STORE.descriptionFr : STORE.description;
   // Only name platforms with a live store (APP_STORES). Other languages keep
   // their translated kicker only once the App Store is live too.
-  const kicker =
-    locale === "en" || locale === "fr"
-      ? appPlatformsLabel(locale)
+  const microsoftHref = useMicrosoftStoreHref();
+  const kicker = microsoftHref
+    ? storeGapCopy(locale).platforms
+    : locale === "en" || locale === "fr"
+      ? appPlatformsLabel(locale, NON_WINDOWS_STORES)
       : storeLinkAllowed("apple")
         ? t("getAppKicker")
         : null;
@@ -112,18 +122,27 @@ export function GetAppScreen({ dev }: { dev?: "1" }) {
     <Shell>
       <JsonLd json={organizationGraphJsonLdScript()} />
       <main className="ke-gutter mx-auto max-w-6xl pb-16 pt-8">
-        <section className="grid items-center gap-10 md:grid-cols-[1fr_minmax(16rem,20rem)]">
+        <section
+          data-duo-get-app
+          className="grid items-center gap-10 md:grid-cols-[1fr_minmax(16rem,20rem)]"
+        >
           <div>
             <BrandMark size="md" align="start" />
             {kicker ? <p className="mt-6 text-xs font-medium uppercase tracking-[0.16em] text-muted">{kicker}</p> : null}
             <h1 className="mt-3 font-display text-4xl md:text-5xl">{t("getApp")}</h1>
             <p className="mt-4 max-w-md text-muted">{t("getAppLead")}</p>
-            <MicrosoftStoreLink />
             <SamsungStoreLink />
-            <AppStoreStatus />
+            <AppStoreStatus>
+              {microsoftHref ? <MicrosoftStoreLink href={microsoftHref} /> : null}
+            </AppStoreStatus>
             {showStores && amazonFirst ? (
               <div data-ke="store-coming-soon">
-                <StoreBadges huaweiHref={huaweiHref} amazonHref={amazonUrl} lead="amazon" />
+                <StoreBadges
+                  huaweiHref={huaweiHref}
+                  amazonHref={amazonUrl}
+                  lead="amazon"
+                  hideMicrosoft
+                />
               </div>
             ) : null}
             <div className="mt-6 flex flex-wrap items-center gap-3 max-[430px]:pr-[4.75rem]">
@@ -155,7 +174,12 @@ export function GetAppScreen({ dev }: { dev?: "1" }) {
             </div>
             {showStores && !amazonFirst ? (
               <div data-ke="store-coming-soon">
-                <StoreBadges huaweiHref={huaweiHref} amazonHref={amazonUrl} lead="play" />
+                <StoreBadges
+                  huaweiHref={huaweiHref}
+                  amazonHref={amazonUrl}
+                  lead="play"
+                  hideMicrosoft
+                />
               </div>
             ) : null}
             {!showStores ? (

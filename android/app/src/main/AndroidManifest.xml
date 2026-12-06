@@ -60,6 +60,13 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
         <receiver android:name=".CallDeclineReceiver" android:exported="false" />
+        <receiver android:name=".KidEaseHomeWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kidease_home_widget" />
+        </receiver>
+        <receiver android:name=".TourDayReceiver" android:exported="false" />
     </application>
 
     <!-- Internet, vibration, and when-in-use location.
@@ -67,6 +74,7 @@
          Push and calling code stays in the app with the flags off.
          See docs/mobile-builds.md to put the declarations back. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
