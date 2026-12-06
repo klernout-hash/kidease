@@ -309,8 +309,7 @@ html:is([data-theme="dark"], [data-resolved-theme="dark"]) .ke-quick-icon {
   }
 }
 
-/* Viewport segments are unavailable on older engines. */
-@media (width < 1024px) and (not (horizontal-viewport-segments: 2)) {
+@media (width < 1024px) {
   html:not([data-duo-spanned]):has(.ke-floating-tabs) .ke-live-status {
     position: fixed;
     inset-inline-start: clamp(
