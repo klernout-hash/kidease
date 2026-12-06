@@ -42,6 +42,10 @@
       "schedule": "25 9 * * *"
     },
     {
+      "path": "/api/auto-bills",
+      "schedule": "0 12 * * *"
+    },
+    {
       "path": "/api/automations?job=ops-alerts",
       "schedule": "5 * * * *"
     },

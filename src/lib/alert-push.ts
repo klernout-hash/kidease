@@ -390,6 +390,13 @@ function billingCopy(status: string, fr: boolean, name: string): Pair | null {
       ? { title: "Prélèvement automatique arrêté", body: fill("Le prélèvement pour {name} s'est arrêté. Ajoutez un mode de paiement.", v) }
       : { title: "Autopay stopped", body: fill("Autopay for {name} stopped. Add a payment method.", v) };
   }
+  if (status.startsWith("Monthly: ")) {
+    // The monthly bills job tells a centre what it sent, e.g. "12 bills sent for December".
+    const line = status.slice("Monthly: ".length);
+    return fr
+      ? { title: "Factures mensuelles", body: `${name} : ${line}.` }
+      : { title: "Monthly bills", body: `${name}: ${line}.` };
+  }
   if (status === "paid") {
     return fr
       ? { title: "Facture payée", body: fill("Une famille a payé une facture à {name}.", v) }

@@ -27,6 +27,8 @@ export type SecurityKind =
   | "spot_offer_expiry_run"
   | "seed_catalog_denied"
   | "seed_catalog_run"
+  | "auto_bills_denied"
+  | "auto_bills_run"
   | "employee_invite"
   | "employee_accept"
   | "employee_revoke"
