@@ -13,7 +13,7 @@ import { nativePreferencesStore } from "@/lib/native-plugin";
 import { applyPostHogRecordingGate, startPostHog } from "@/lib/posthog";
 import { localePath } from "@/lib/locale-path";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/prompt-manager";
-import { CookieBannerPending } from "@/lib/cookie-banner-context";
+import { CookieBannerVisible } from "@/lib/cookie-banner-context";
 import { useCopy } from "@/lib/use-copy";
 
 const AUTH_PAGE = /^\/(?:fr\/)?(?:login|signup|parent\/signup|verify-2fa|forgot-password|reset-password)\/?$/;
@@ -27,7 +27,6 @@ export function CookieConsentBanner({ children, enabled = true }: { children: Re
   const { t, locale } = useCopy();
   const panel = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
-  const [pending, setPending] = useState(true);
   const [open, setOpen] = useState(false);
   const [reopened, setReopened] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -49,8 +48,6 @@ export function CookieConsentBanner({ children, enabled = true }: { children: Re
       if (wasUnset && restored === "granted") applyChoice();
       if (restored == null ? shouldShowAnalyticsConsentBanner() : restored === "unset") {
         cancelReveal = scheduleAnalyticsConsentBannerReveal(() => setOpen(true));
-      } else {
-        setPending(false);
       }
     })();
     return () => {
@@ -95,13 +92,12 @@ export function CookieConsentBanner({ children, enabled = true }: { children: Re
     } finally {
       setSaving(false);
       setOpen(false);
-      setPending(false);
       setReopened(false);
     }
   }
 
   return (
-    <CookieBannerPending.Provider value={enabled && (pending || visible)}>
+    <CookieBannerVisible.Provider value={visible}>
       {visible ? <aside
         data-ke="cookie-consent"
         role="region"
@@ -145,7 +141,7 @@ export function CookieConsentBanner({ children, enabled = true }: { children: Re
         </div>
       </aside> : null}
       {children}
-    </CookieBannerPending.Provider>
+    </CookieBannerVisible.Provider>
   );
 }
 

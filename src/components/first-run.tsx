@@ -3,7 +3,7 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type R
 import { createPortal } from "react-dom";
 import { useRouterState } from "@tanstack/react-router";
 import { CircleHelp } from "lucide-react";
-import { CookieBannerPending } from "@/lib/cookie-banner-context";
+import { CookieBannerVisible } from "@/lib/cookie-banner-context";
 import { Button } from "@/components/ui/button";
 import { useSessionDesks } from "@/components/session-desks";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -644,8 +644,8 @@ export function FirstRunHost() {
   const { locale: raw } = useCopy();
   const locale = localeOf(raw);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const cookieBannerPending = useContext(CookieBannerPending);
-  const waitForCookies = stripLocalePrefix(pathname) === "/search" && cookieBannerPending;
+  const cookieBannerVisible = useContext(CookieBannerVisible);
+  const waitForCookies = stripLocalePrefix(pathname) === "/search" && cookieBannerVisible;
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   // The page a visitor lands on (often from an ad) shows its results clean.
   // The search tips wait until they move around inside KidEase.

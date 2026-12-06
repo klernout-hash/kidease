@@ -31,14 +31,24 @@ test("the listing cap and home alignment use their independent approved ranges",
   assert.match(css, /@media \(min-width: 600px\) and \(max-width: 899px\) \{\s*\[data-ke="home-discovery-surface"\] \[data-ke="place-prompt"\] \{\s*max-width: none;\s*\}[^{}]+home-promos[^{}]+\{[^}]+grid-template-columns: repeat\(auto-fit, minmax\(0, 1fr\)\)/);
 });
 
+test("search coaching stays eligible when the cookie banner is not rendered", () => {
+  const banner = read("components/cookie-consent-banner.tsx");
+  assert.match(banner, /const \[open, setOpen\] = useState\(false\)/);
+  assert.match(banner, /const visible = enabled && open && \(reopened \|\| !authPage\)/);
+  assert.match(banner, /<CookieBannerVisible.Provider value=\{visible\}>\s*\{visible \? <aside/);
+  const coach = read("components/first-run.tsx");
+  assert.match(coach, /const cookieBannerVisible = useContext\(CookieBannerVisible\)/);
+  assert.match(coach, /const waitForCookies = stripLocalePrefix\(pathname\) === "\/search" && cookieBannerVisible/);
+  assert.match(coach, /const showWelcome =\s*!waitForCookies/);
+});
+
 test("search coaching waits for either consent choice and measures after layout", () => {
   const banner = read("components/cookie-consent-banner.tsx");
-  assert.match(banner, /value=\{enabled && \(pending \|\| visible\)\}/);
-  assert.match(banner, /finally \{\s*setSaving\(false\);\s*setOpen\(false\);\s*setPending\(false\);/);
+  assert.match(banner, /finally \{\s*setSaving\(false\);\s*setOpen\(false\);/);
   assert.match(banner, /data-ke="cookie-essential".*choose\("denied"\)/);
   assert.match(banner, /data-ke="cookie-allow".*choose\("granted"\)/);
   const coach = read("components/first-run.tsx");
-  assert.match(coach, /stripLocalePrefix\(pathname\) === "\/search" && cookieBannerPending/);
+  assert.match(coach, /stripLocalePrefix\(pathname\) === "\/search" && cookieBannerVisible/);
   assert.match(coach, /const showWelcome =\s*!waitForCookies/);
   assert.match(coach, /const showTour =\s*!waitForCookies/);
   assert.match(coach, /requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(measure\);/);
