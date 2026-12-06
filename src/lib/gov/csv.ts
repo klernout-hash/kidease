@@ -1,9 +1,10 @@
 import type { GovDashboard } from "./aggregate.ts";
+import { csvFormulaSafe } from "../csv-safe.ts";
 
 function cell(value: string | number | null | undefined): string {
   if (value == null) return "";
-  const text = String(value);
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  const text = csvFormulaSafe(String(value));
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }
 
