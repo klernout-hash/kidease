@@ -2836,6 +2836,13 @@ try {
     await runWebkitSearchGuard(base);
   }
 
+  if (smokeGroupSelected(args, "phone")) {
+    const problems = await runBackButtonViewports(browser, base, dirname(outDir));
+    record("route-back-viewports", problems.length === 0, {
+      note: problems.length ? problems.join(" | ") : "One 44px labeled back at 390, 820, 960 and 1440px",
+    });
+  }
+
   const firstWave = [];
   if (smokeGroupSelected(args, "ipad")) {
     firstWave.push(
@@ -2893,12 +2900,6 @@ try {
     );
   }
   await Promise.all(firstWave);
-  if (smokeGroupSelected(args, "phone")) {
-    const problems = await runBackButtonViewports(browser, base, dirname(outDir));
-    record("route-back-viewports", problems.length === 0, {
-      note: problems.length ? problems.join(" | ") : "One 44px labeled back at 390, 820, 960 and 1440px",
-    });
-  }
 
   const secondWave = [];
   const stores = selectedStores(args, STORE_GROUP_NAMES);
