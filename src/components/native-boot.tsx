@@ -34,7 +34,6 @@ import { currentAuthPageBack, isAuthPagePath } from "@/lib/auth/auth-back";
 import { safeInternalPath } from "@/lib/safe-internal-path";
 import { usePushRegistration } from "@/lib/use-push";
 import { useHuaweiCallPushRegistration } from "@/lib/use-huawei-call-push";
-import { applyTheme, readThemePreference, shownThemePreference } from "@/lib/theme";
 
 /**
  * Web boot must never paint a full-screen BrandMark. Without CSS an in-flow
@@ -116,8 +115,6 @@ export function NativeBoot() {
       const dual = readDualAnchorPrefs();
       setWorkOrigin(dual.work);
       setAnchorMode(dual.mode);
-      const theme = readThemePreference();
-      useAppStore.setState({ theme, resolvedTheme: applyTheme(shownThemePreference(theme)) });
     } catch {
       /* ignore */
     }

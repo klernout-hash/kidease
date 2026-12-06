@@ -33,215 +33,214 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
 }
 
 @layer base {
-@media (width < 1024px) {
-  html:not([data-keyboard="open"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
-    display: block !important;
-    position: fixed !important;
-    inset: auto var(--ke-float-right) var(--ke-float-bottom) var(--ke-float-left) !important;
-    width: auto !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    pointer-events: none !important;
+  @media (width < 1024px) {
+    html:not([data-keyboard="open"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
+      display: block !important;
+      position: fixed !important;
+      inset: auto var(--ke-float-right) var(--ke-float-bottom) var(--ke-float-left) !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      pointer-events: none !important;
+    }
+
+    html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] > div {
+      box-sizing: border-box;
+      gap: 0.125rem;
+      width: min(100%, 35rem) !important;
+      min-height: var(--ke-float-height) !important;
+      max-width: none !important;
+      margin: 0 auto;
+      padding: 0.3125rem !important;
+      border: 1px solid var(--ke-tab-line) !important;
+      border-radius: 2rem !important;
+      background: var(--ke-tab-glass) !important;
+      box-shadow:
+        0 10px 30px rgb(13 20 51 / 16%),
+        0 2px 6px rgb(13 20 51 / 8%) !important;
+      backdrop-filter: blur(26px) saturate(1.7) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(1.7) !important;
+    }
+
+    html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"] {
+      display: flex !important;
+      min-height: 2.75rem;
+      padding: 0.125rem 0;
+      border-radius: 1.6875rem;
+      color: var(--color-muted);
+      gap: 0.125rem;
+    }
+
+    html
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"]
+      > span:first-child {
+      width: min(100%, 3.625rem) !important;
+      height: 1.875rem !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+      border-radius: 0.9375rem;
+      background: transparent !important;
+      color: inherit !important;
+    }
+
+    html
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"]
+      > span:last-child {
+      width: 100%;
+      font-size: 0.65625rem !important;
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: normal !important;
+      color: inherit !important;
+    }
+
+    html
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"][aria-current="page"] {
+      background: var(--ke-tab-active);
+      color: var(--color-primary);
+    }
+
+    .ke-floating-tabs [data-ke="tab-label-wide"],
+    .ke-floating-tabs [data-ke="app-tab"]:has([data-ke="tab-avatar"]) > span > svg {
+      display: none !important;
+    }
+
+    .ke-floating-tabs [data-ke="tab-label-phone"] {
+      display: inline !important;
+    }
+
+    html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="tab-avatar"] {
+      display: grid;
+      place-items: center;
+      width: 1.625rem;
+      height: 1.625rem;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-primary-fg);
+      font-size: 0.65625rem;
+      font-weight: 700;
+    }
+
+    html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="tab-dot"] {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: calc(50% + 0.375rem);
+      width: 0.625rem;
+      height: 0.625rem;
+      border: 2px solid var(--color-bg);
+      border-radius: 50%;
+      background: var(--ke-activity-dot);
+    }
+
+    html:is([data-runtime="android"], [data-tab-platform="android"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      > div {
+      gap: 0;
+      padding: 0.5rem 0.375rem 0.375rem !important;
+      background: var(--ke-tab-tonal) !important;
+      border: 0 !important;
+      border-radius: 1.75rem !important;
+      box-shadow:
+        0 3px 8px rgb(0 0 0 / 16%),
+        0 1px 3px rgb(0 0 0 / 12%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    html:is([data-runtime="android"], [data-tab-platform="android"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"] {
+      gap: 0.1875rem;
+      color: var(--ke-tab-off-tonal);
+      font-family: Roboto, sans-serif;
+    }
+
+    html:is([data-runtime="android"], [data-tab-platform="android"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"]
+      > span:last-child {
+      font-size: 0.75rem !important;
+      font-weight: 500;
+    }
+
+    html:is([data-runtime="android"], [data-tab-platform="android"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"][aria-current="page"] {
+      background: transparent;
+      color: var(--ke-tab-on-tonal);
+    }
+
+    html:is([data-runtime="android"], [data-tab-platform="android"])
+      body
+      .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
+      [data-ke="app-tab"][aria-current="page"]
+      > span:first-child {
+      background: var(--ke-tab-indicator) !important;
+    }
+
+    html:not([data-keyboard="open"]):has(.ke-floating-tabs) {
+      --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.5rem);
+    }
+
+    html:not([data-keyboard="open"])
+      [data-ke="shell-frame"]:has(.ke-floating-tabs):not([data-ke-viewport])
+      > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
+      padding-block-end: var(--ke-frame-tabs) !important;
+    }
+
+    html:not([data-keyboard="open"])
+      [data-ke="shell-frame"]:has(.ke-floating-tabs):has(.ke-live-status)
+      > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
+      padding-block-end: calc(var(--ke-frame-tabs) + 6rem) !important;
+    }
+
+    html[data-keyboard="open"] .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
+      display: none !important;
+    }
   }
 
-  html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] > div {
-    box-sizing: border-box;
-    gap: 0.125rem;
-    width: min(100%, 35rem) !important;
-    min-height: var(--ke-float-height) !important;
-    max-width: none !important;
-    margin: 0 auto;
-    padding: 0.3125rem !important;
-    border: 1px solid var(--ke-tab-line) !important;
-    border-radius: 2rem !important;
-    background: var(--ke-tab-glass) !important;
-    box-shadow:
-      0 10px 30px rgb(13 20 51 / 16%),
-      0 2px 6px rgb(13 20 51 / 8%) !important;
-    backdrop-filter: blur(26px) saturate(1.7) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(1.7) !important;
+  /* The desktop web header still owns its existing daycare links. */
+  @media (width >= 1024px) {
+    body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] {
+      display: none !important;
+    }
   }
 
-  html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"] {
-    display: flex !important;
-    min-height: 2.75rem;
-    padding: 0.125rem 0;
-    border-radius: 1.6875rem;
-    color: var(--color-muted);
-    gap: 0.125rem;
+  @media (width >= 1024px) and (hover: hover) and (pointer: fine) {
+    html:not([data-runtime="ios"], [data-runtime="android"], [data-runtime="native"])
+      body
+      .ke-floating-tabs[data-website-tabs][data-bar] {
+      display: flex !important;
+    }
   }
 
-  html
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"]
-    > span:first-child {
-    width: min(100%, 3.625rem) !important;
-    height: 1.875rem !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    border-radius: 0.9375rem;
-    background: transparent !important;
-    color: inherit !important;
+  @media (horizontal-viewport-segments: 2) {
+    html body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
+      display: none !important;
+    }
   }
 
-  html
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"]
-    > span:last-child {
-    width: 100%;
-    font-size: 0.65625rem !important;
-    line-height: 1.15;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: normal !important;
-    color: inherit !important;
-  }
-
-  html
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"][aria-current="page"] {
-    background: var(--ke-tab-active);
-    color: var(--color-primary);
-  }
-
-  .ke-floating-tabs [data-ke="tab-label-wide"],
-  .ke-floating-tabs [data-ke="app-tab"]:has([data-ke="tab-avatar"]) > span > svg {
+  html[data-duo-spanned] body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
     display: none !important;
   }
-
-  .ke-floating-tabs [data-ke="tab-label-phone"] {
-    display: inline !important;
-  }
-
-  html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="tab-avatar"] {
-    display: grid;
-    place-items: center;
-    width: 1.625rem;
-    height: 1.625rem;
-    border-radius: 50%;
-    background: var(--color-primary);
-    color: var(--color-primary-fg);
-    font-size: 0.65625rem;
-    font-weight: 700;
-  }
-
-  html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="tab-dot"] {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: calc(50% + 0.375rem);
-    width: 0.625rem;
-    height: 0.625rem;
-    border: 2px solid var(--color-bg);
-    border-radius: 50%;
-    background: var(--ke-activity-dot);
-  }
-
-  html:is([data-runtime="android"], [data-tab-platform="android"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    > div {
-    gap: 0;
-    padding: 0.5rem 0.375rem 0.375rem !important;
-    background: var(--ke-tab-tonal) !important;
-    border: 0 !important;
-    border-radius: 1.75rem !important;
-    box-shadow:
-      0 3px 8px rgb(0 0 0 / 16%),
-      0 1px 3px rgb(0 0 0 / 12%) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  html:is([data-runtime="android"], [data-tab-platform="android"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"] {
-    gap: 0.1875rem;
-    color: var(--ke-tab-off-tonal);
-    font-family: Roboto, sans-serif;
-  }
-
-  html:is([data-runtime="android"], [data-tab-platform="android"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"]
-    > span:last-child {
-    font-size: 0.75rem !important;
-    font-weight: 500;
-  }
-
-  html:is([data-runtime="android"], [data-tab-platform="android"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"][aria-current="page"] {
-    background: transparent;
-    color: var(--ke-tab-on-tonal);
-  }
-
-  html:is([data-runtime="android"], [data-tab-platform="android"])
-    body
-    .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
-    [data-ke="app-tab"][aria-current="page"]
-    > span:first-child {
-    background: var(--ke-tab-indicator) !important;
-  }
-
-  html:not([data-keyboard="open"]):has(.ke-floating-tabs) {
-    --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.5rem);
-  }
-
-  html:not([data-keyboard="open"])
-    [data-ke="shell-frame"]:has(.ke-floating-tabs):not([data-ke-viewport])
-    > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
-    padding-block-end: var(--ke-frame-tabs) !important;
-  }
-
-  html:not([data-keyboard="open"])
-    [data-ke="shell-frame"]:has(.ke-floating-tabs):has(.ke-live-status)
-    > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
-    padding-block-end: calc(var(--ke-frame-tabs) + 6rem) !important;
-  }
-
-  html[data-keyboard="open"] .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
-    display: none !important;
-  }
-}
-
-/* The desktop web header still owns its existing daycare links. */
-@media (width >= 1024px) {
-  body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] {
-    display: none !important;
-  }
-}
-
-@media (width >= 1024px) and (hover: hover) and (pointer: fine) {
-  html:not([data-runtime="ios"], [data-runtime="android"], [data-runtime="native"])
-    body
-    .ke-floating-tabs[data-website-tabs][data-bar] {
-    display: flex !important;
-  }
-}
-
-@media (horizontal-viewport-segments: 2) {
-  html body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
-    display: none !important;
-  }
-}
-
-html[data-duo-spanned] body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
-  display: none !important;
-}
-
 }

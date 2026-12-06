@@ -50,7 +50,7 @@ test("desks outside Home and Account keep the light fallback", () => {
     assert.deepEqual({ ...rootEl.dataset }, { theme: "light", resolvedTheme: "light" }, `stored=${stored} osDark=${osDark}`);
   }
   assert.match(read("src/components/theme-boot.tsx"), /applyTheme\(shownThemePreference\(pref\)\)/);
-  assert.match(read("src/components/native-boot.tsx"), /applyTheme\(shownThemePreference\(theme\)\)/);
+  assert.doesNotMatch(read("src/components/native-boot.tsx"), /applyTheme\(/);
   assert.match(read("src/lib/store.ts"), /applyTheme\(shownThemePreference\(theme\)\)/);
   const control = read("src/components/appearance-control.tsx");
   assert.match(control, /if \(!DARK_MODE_READY\) return null;/);
