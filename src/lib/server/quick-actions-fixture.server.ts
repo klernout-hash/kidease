@@ -1,3 +1,4 @@
+import { sealMessageBody } from "@/lib/message-crypto";
 import type { Sql } from "@/lib/db";
 
 /** Called only by the loopback-only e2e seed route. */
@@ -51,7 +52,7 @@ export async function seedQuickActions(
     const sender = state === "existing" || provider ? "parent" : "provider";
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${`${prefix}-chat`}, ${threadId}, ${sender}, 'Thursday morning works for us.', 'chat')
+      values (${`${prefix}-chat`}, ${threadId}, ${sender}, ${sealMessageBody("Thursday morning works for us.")}, 'chat')
       on conflict (id) do update set created_at = now()
     `;
   }
