@@ -1,12 +1,13 @@
+/* KidEase uses a 14px root at its default text size. */
 :root {
-  --ke-float-height: 4rem;
+  --ke-float-height: 4.571429rem;
   --ke-float-bottom: max(
-    calc(var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) - 0.375rem),
-    0.875rem
+    calc(var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px)) - 0.428571rem),
+    1rem
   );
-  --ke-float-left: max(0.75rem, var(--ke-safe-left, env(safe-area-inset-left, 0px)));
-  --ke-float-right: max(0.75rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
-  --ke-float-width: min(calc(100% - var(--ke-float-left) - var(--ke-float-right)), 35rem);
+  --ke-float-left: max(0.857143rem, var(--ke-safe-left, env(safe-area-inset-left, 0px)));
+  --ke-float-right: max(0.857143rem, var(--ke-safe-right, env(safe-area-inset-right, 0px)));
+  --ke-float-width: min(calc(100% - var(--ke-float-left) - var(--ke-float-right)), 40rem);
   --ke-activity-dot: #e5553b;
   --ke-tab-glass: rgb(255 255 255 / 80%);
   --ke-tab-line: rgb(60 60 67 / 14%);
@@ -29,7 +30,7 @@ html:is([data-theme="dark"], [data-resolved-theme="dark"]) {
 }
 
 html:is([data-runtime="android"], [data-tab-platform="android"]) {
-  --ke-float-height: 4.5rem;
+  --ke-float-height: 5.142857rem;
 }
 
 @layer base {
@@ -54,14 +55,14 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
 
     html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] > div {
       box-sizing: border-box;
-      gap: 0.125rem;
-      width: min(100%, 35rem) !important;
+      gap: 0.142857rem;
+      width: min(100%, 40rem) !important;
       min-height: var(--ke-float-height) !important;
       max-width: none !important;
       margin: 0 auto;
-      padding: 0.3125rem !important;
+      padding: 0.357143rem !important;
       border: 1px solid var(--ke-tab-line) !important;
-      border-radius: 2rem !important;
+      border-radius: 2.285714rem !important;
       background: var(--ke-tab-glass) !important;
       box-shadow:
         0 10px 30px rgb(13 20 51 / 16%),
@@ -72,11 +73,11 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
 
     html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="app-tab"] {
       display: flex !important;
-      min-height: 2.75rem;
-      padding: 0.125rem 0;
-      border-radius: 1.6875rem;
+      min-height: 3.142857rem;
+      padding: 0.142857rem 0;
+      border-radius: 1.928571rem;
       color: var(--color-muted);
-      gap: 0.125rem;
+      gap: 0.142857rem;
     }
 
     html
@@ -84,11 +85,11 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
       [data-ke="app-tab"]
       > span:first-child {
-      width: min(100%, 3.625rem) !important;
-      height: 1.875rem !important;
+      width: min(100%, 4.142857rem) !important;
+      height: 2.142857rem !important;
       min-width: 0 !important;
       padding: 0 !important;
-      border-radius: 0.9375rem;
+      border-radius: 1.071429rem;
       background: transparent !important;
       color: inherit !important;
     }
@@ -99,7 +100,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       [data-ke="app-tab"]
       > span:last-child {
       width: 100%;
-      font-size: 0.65625rem !important;
+      font-size: 0.75rem !important;
       line-height: 1.15;
       font-weight: 600;
       letter-spacing: 0.01em;
@@ -127,12 +128,12 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
     html body .ke-floating-tabs[data-ke="app-tab-bar"][data-bar] [data-ke="tab-avatar"] {
       display: grid;
       place-items: center;
-      width: 1.625rem;
-      height: 1.625rem;
+      width: 1.857143rem;
+      height: 1.857143rem;
       border-radius: 50%;
       background: var(--color-primary);
       color: var(--color-primary-fg);
-      font-size: 0.65625rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
 
@@ -140,9 +141,9 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       display: block;
       position: absolute;
       top: 0;
-      left: calc(50% + 0.375rem);
-      width: 0.625rem;
-      height: 0.625rem;
+      left: calc(50% + 0.428571rem);
+      width: 0.714286rem;
+      height: 0.714286rem;
       border: 2px solid var(--color-bg);
       border-radius: 50%;
       background: var(--ke-activity-dot);
@@ -153,10 +154,10 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
       > div {
       gap: 0;
-      padding: 0.5rem 0.375rem 0.375rem !important;
+      padding: 0.571429rem 0.428571rem 0.428571rem !important;
       background: var(--ke-tab-tonal) !important;
       border: 0 !important;
-      border-radius: 1.75rem !important;
+      border-radius: 2rem !important;
       box-shadow:
         0 3px 8px rgb(0 0 0 / 16%),
         0 1px 3px rgb(0 0 0 / 12%) !important;
@@ -168,7 +169,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       body
       .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
       [data-ke="app-tab"] {
-      gap: 0.1875rem;
+      gap: 0.214286rem;
       color: var(--ke-tab-off-tonal);
       font-family: Roboto, sans-serif;
     }
@@ -178,7 +179,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       .ke-floating-tabs[data-ke="app-tab-bar"][data-bar]
       [data-ke="app-tab"]
       > span:last-child {
-      font-size: 0.75rem !important;
+      font-size: 0.857143rem !important;
       font-weight: 500;
     }
 
@@ -199,7 +200,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
     }
 
     html:not([data-keyboard="open"]):has(.ke-floating-tabs) {
-      --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.5rem);
+      --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.571429rem);
     }
 
     html:not([data-keyboard="open"])
@@ -211,7 +212,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
     html:not([data-keyboard="open"])
       [data-ke="shell-frame"]:has(.ke-floating-tabs):has(.ke-live-status)
       > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
-      padding-block-end: calc(var(--ke-frame-tabs) + 6rem) !important;
+      padding-block-end: calc(var(--ke-frame-tabs) + 6.857143rem) !important;
     }
 
     html[data-keyboard="open"] .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
