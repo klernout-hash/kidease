@@ -8,6 +8,7 @@ import { SESSION_DESKS_REFRESH, useSessionDesks } from "@/components/session-des
 import { useRoleChrome } from "@/components/role-chrome";
 import { dedupedQuery, pollBackoffMs } from "@/lib/fn-query";
 import { inboxListPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
+import { intlLocale } from "@/lib/languages";
 import { quickActionCopy } from "@/lib/quick-actions";
 import { formatInViewerZone } from "@/lib/time-zone";
 import { useViewerTimeZone } from "@/lib/time-zone-sync";
@@ -159,7 +160,7 @@ export function LiveStatusCard({
       const child = offer.child_label?.trim();
       const expires = formatInViewerZone(offer.expires_at, zone, language);
       const start = offer.start_date
-        ? new Intl.DateTimeFormat(fr ? "fr-CA" : "en-CA", {
+        ? new Intl.DateTimeFormat(intlLocale(language), {
             month: "short",
             day: "numeric",
             timeZone: "UTC",

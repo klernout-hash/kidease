@@ -14,6 +14,7 @@ import { LiveStatusCard, useQuickActions } from "@/components/live-status-card";
 import { useSessionDesks } from "@/components/session-desks";
 import { attentionForItem } from "@/lib/attention";
 import { inboxListPath, menuDeskPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
+import { intlLocale } from "@/lib/languages";
 import { localePath } from "@/lib/locale-path";
 import { accountTiles, quickActionCopy } from "@/lib/quick-actions";
 import { useCopy } from "@/lib/use-copy";
@@ -28,8 +29,8 @@ export function AccountHeaderTiles({
   city?: string | null;
 }) {
   const { locale } = useCopy();
-  const fr = locale === "fr";
-  const copy = quickActionCopy[fr ? "fr" : "en"];
+  const language = locale === "fr" ? "fr" : "en";
+  const copy = quickActionCopy[language];
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { session } = useSessionDesks();
   const provider = role === "provider";
@@ -71,7 +72,7 @@ export function AccountHeaderTiles({
               {provider && rating ? (
                 <span className="inline-flex items-center gap-1">
                   <Star size={15} fill="currentColor" aria-hidden />
-                  <strong>{rating.value.toLocaleString(fr ? "fr-CA" : "en-CA")}</strong>
+                  <strong>{rating.value.toLocaleString(intlLocale(language))}</strong>
                   {copy.reviews(rating.count)}
                 </span>
               ) : null}
