@@ -210,6 +210,8 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_APPLE_LIVE_ACTIVITIES",
   "FEATURE_APPLE_APP_SHORTCUTS",
   "FEATURE_APPLE_HOME_WIDGET",
+  "FEATURE_ANDROID_HOME_WIDGET",
+  "FEATURE_TOUR_DAY_CARD",
   "FEATURE_PLAY_IN_APP_UPDATES",
   "FEATURE_PLAY_APP_SHORTCUTS",
   "FEATURE_PLAY_INTEGRITY",
@@ -635,6 +637,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_APPLE_APP_SHORTCUTS: false,
   /** iOS home-screen widget snapshot. Off. The widget target is not in the app yet. */
   FEATURE_APPLE_HOME_WIDGET: false,
+  FEATURE_ANDROID_HOME_WIDGET: false,
+  FEATURE_TOUR_DAY_CARD: false,
   /** Play in-app update check. Off. No Play UI until an update exists and this is on. */
   FEATURE_PLAY_IN_APP_UPDATES: false,
   /** Play home-screen shortcuts. Off. No items are added. */
@@ -1981,6 +1985,19 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary:
       "iOS home-screen shortcuts for search, saved centres, and help. Off. No items are added.",
+  },
+  {
+    key: "FEATURE_ANDROID_HOME_WIDGET",
+    defaultOn: false,
+    docs: "docs/store-gap-ui.md",
+    summary: "Personalizes the Android home widget for the signed-in parent. Off by default.",
+  },
+  {
+    key: "FEATURE_TOUR_DAY_CARD",
+    defaultOn: false,
+    docs: "docs/store-gap-ui.md",
+    summary:
+      "Locally schedules the booked-tour card on supported native platforms. Independent of push.",
   },
   {
     key: "FEATURE_APPLE_HOME_WIDGET",

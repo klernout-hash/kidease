@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/kidease_widget_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView style="@style/KidEaseWidgetLine" android:text="@string/app_name"
+            android:textColor="#1A3790" android:textStyle="bold" android:textSize="16sp" />
+        <TextView android:id="@+id/widget_search" style="@style/KidEaseWidgetLine"
+            android:maxLines="3" android:text="@string/kidease_widget_description" />
+        <TextView android:id="@+id/widget_tour" style="@style/KidEaseWidgetLine"
+            android:maxLines="2" android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical" android:paddingStart="12dp">
+        <TextView android:id="@+id/widget_saved" style="@style/KidEaseWidgetLine" android:visibility="gone" />
+        <TextView android:id="@+id/widget_spots" style="@style/KidEaseWidgetLine" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

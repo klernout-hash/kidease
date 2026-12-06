@@ -3,6 +3,7 @@
  * A false flag returns before the plugin is imported.
  */
 
+import type { NativeHomeData } from "@/lib/home-widget";
 import { registerPlugin } from "@capacitor/core";
 import { isNative } from "@/lib/native";
 import { readClientStoreChannel } from "@/lib/native-entitlements";
@@ -14,13 +15,20 @@ import {
 } from "@/lib/apple/platform";
 
 type ApplePlatformPlugin = {
-  applyShortcuts(options: { items: { type: string; title: string; subtitle: string; path: string }[] }): Promise<void>;
+  syncHomeSurfaces(data: NativeHomeData): Promise<void>;
+  applyShortcuts(options: {
+    items: { type: string; title: string; subtitle: string; path: string }[];
+  }): Promise<void>;
   writeWidget(options: { title: string; line: string; path: string }): Promise<void>;
   startLiveActivity(options: AppleLiveActivityPlan): Promise<{ started: boolean }>;
   endLiveActivity(): Promise<void>;
 };
 
 const ApplePlatform = registerPlugin<ApplePlatformPlugin>("ApplePlatform");
+
+export function syncAppleHomeSurfaces(data: NativeHomeData) {
+  return ApplePlatform.syncHomeSurfaces(data);
+}
 
 function appleShell(): boolean {
   return typeof window !== "undefined" && isNative() && readClientStoreChannel() === "apple";

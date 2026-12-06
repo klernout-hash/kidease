@@ -1,3 +1,4 @@
+import { clearNativeHome } from "@/lib/home-widget-client";
 import { createAuthClient } from "better-auth/react";
 import { clearAccountScopedStorage } from "@/lib/account-scoped-storage";
 import { DUAL_ANCHOR_STORAGE_KEY } from "@/lib/dual-anchor";
@@ -130,6 +131,7 @@ export async function signIn(
 
   const popup = inLivePreview() ? openSignInPopup(providerId) : null;
 
+  await clearNativeHome();
   const hadBearer = Boolean(getBearerToken());
   if (hadBearer || !inLivePreview()) {
     await signOutBestEffort();
@@ -391,6 +393,8 @@ async function releaseThisPhone(): Promise<void> {
 }
 
 export async function dropExistingSession(): Promise<void> {
+  markLocalSignedOut();
+  await clearNativeHome();
   await releaseThisPhone();
   clearClientAuthState();
   await signOutBestEffort();
@@ -399,7 +403,11 @@ export async function dropExistingSession(): Promise<void> {
 
 export async function signOut(redirectTo = "/login"): Promise<void> {
   try {
-    await Promise.race([releaseThisPhone(), rejectAfter(400, "push-release-timeout")]).catch(() => undefined);
+    markLocalSignedOut();
+    await clearNativeHome();
+    await Promise.race([releaseThisPhone(), rejectAfter(400, "push-release-timeout")]).catch(
+      () => undefined,
+    );
     clearClientAuthState();
     await signOutBestEffort();
     clearClientAuthState();

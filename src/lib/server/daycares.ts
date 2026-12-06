@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { sealPublicHomes } from "@/lib/server/home-address-privacy";
-import { homeSearchPoint } from "@/lib/home-address-seal";
+import { homeSearchPoint, sealHomeRecords } from "@/lib/home-address-seal";
 import { eceJobsEnabled, hostListingEnabled, inclusiveFiltersEnabled, reviewReportsEnabled } from "@/lib/features";
 import { patchAvailabilityMonth } from "@/lib/host-calendar";
 import { filterByLocationLock, resolveLocationLock } from "@/lib/location-lock";
@@ -1308,9 +1308,20 @@ export const getListingSeo = createServerFn({ method: "GET" })
     const { joined, daycare: previewDaycare } = await listingFirstPaintDaycare(found);
     // One seal for both, so the first paint hides a home's street exactly as the page does.
     const { base: sealed, preview } = await sealPublicHomes({ base: toDaycare(found), preview: previewDaycare });
+    // A connected parent can see the door in KidEase. The Huawei basemap
+    // still uses the guest projection so that coordinate stays in KidEase.
+    const guest = isPublicListing(found) ? sealHomeRecords(previewDaycare) : null;
+    const publicMapPoint =
+      guest &&
+      Number.isFinite(guest.lat) &&
+      Number.isFinite(guest.lng) &&
+      (guest.lat !== 0 || guest.lng !== 0)
+        ? { lat: guest.lat, lng: guest.lng, radiusM: guest.mapRadiusM ?? null }
+        : null;
     return {
       preview,
       joined,
+      publicMapPoint,
       noindex: isExactSlugDemoListing(found),
       id: sealed.id,
       slug: sealed.slug,

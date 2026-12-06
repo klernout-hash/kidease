@@ -3,9 +3,15 @@ import { useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { shouldShowAnalyticsConsentBanner } from "@/lib/analytics-consent";
-import { isNative } from "@/lib/native";
+import { storeGapCopy } from "@/lib/copy-store-gaps";
+import { syncNativeHome } from "@/lib/home-widget-client";
+import { isNative, nativePlatform } from "@/lib/native";
 import { nativeShellPrompt } from "@/lib/native-prompt";
-import { pushPermissionStillPending, registerPushDevice } from "@/lib/push-client";
+import {
+  androidStorePermission,
+  pushPermissionStillPending,
+  registerPushDevice,
+} from "@/lib/push-client";
 import { pushExplainCopy, pushPromptStep } from "@/lib/push-prompt";
 import { useCopy } from "@/lib/use-copy";
 import type { AlertAudience } from "@/lib/alert-push";
@@ -60,6 +66,7 @@ function PushChoice({ audience }: { audience: AlertAudience }) {
   const samsungPush = useSamsungPush();
   const title = useId();
   const [eligible, setEligible] = useState(false);
+  const [localOnly, setLocalOnly] = useState(false);
   const [consentSettled, setConsentSettled] = useState(false);
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,15 +85,35 @@ function PushChoice({ audience }: { audience: AlertAudience }) {
       if (choice.value === "no" || cancelled) return;
       const { getPushClientStatus } = await import("@/lib/server/push-api");
       const status = await getPushClientStatus();
-      if (!status.enabled || cancelled) return;
+      if (cancelled) return;
+      if (
+        !status.enabled &&
+        status.localTourCard &&
+        audience === "parent" &&
+        nativePlatform() === "android"
+      ) {
+        const { readNativeHome } = await import("@/lib/server/home-widget");
+        const snapshot = await readNativeHome({ data: "android" });
+        if (!snapshot.card || cancelled) return;
+        const granted = await androidStorePermission(false);
+        if (!cancelled) {
+          setLocalOnly(true);
+          setEligible(!granted);
+        }
+        return;
+      }
+      if (!status.enabled) return;
       const available = choice.value !== "yes" || await pushPermissionStillPending(samsungPush);
-      if (!cancelled) setEligible(available);
+      if (!cancelled) {
+        setLocalOnly(false);
+        setEligible(available);
+      }
     })().catch(() => undefined);
     return () => {
       cancelled = true;
       observer.disconnect();
     };
-  }, [samsungPush]);
+  }, [audience, samsungPush]);
 
   async function choose(value: "yes" | "no") {
     if (busy || !consentSettled || shouldShowAnalyticsConsentBanner() || document.documentElement.dataset.cookieBanner) return;
@@ -95,11 +122,16 @@ function PushChoice({ audience }: { audience: AlertAudience }) {
     try {
       const { Preferences } = await import("@capacitor/preferences");
       if (value === "yes") {
-        const result = await registerPushDevice({ enabled: true, samsungFallback: samsungPush });
-        if (!result.ok) {
+        const granted = localOnly
+          ? await androidStorePermission(true)
+          : (await registerPushDevice({ enabled: true, samsungFallback: samsungPush })).ok;
+        if (!granted) {
           setFailed(true);
           return;
         }
+      }
+      if (value === "yes" && nativePlatform() === "android") {
+        void syncNativeHome(locale === "fr" ? "fr" : "en");
       }
       await Preferences.set({ key: CHOICE_KEY, value });
       setEligible(false);
@@ -116,7 +148,7 @@ function PushChoice({ audience }: { audience: AlertAudience }) {
   return opened ? (
     <section data-ke="push-explain" aria-labelledby={title} className="mt-4 rounded-xl bg-bg p-3 ring-1 ring-border">
       <h3 id={title} className="text-base font-semibold text-fg">{copy.title}</h3>
-      <p className="mt-1 text-sm text-muted">{copy.body}</p>
+      <p className="mt-1 text-sm text-muted">{localOnly ? storeGapCopy(locale).tourAlerts : copy.body}</p>
       {failed ? <p className="mt-2 text-sm text-fg" role="status">{copy.retry}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="button" className="min-h-11" disabled={busy} onClick={() => void choose("yes")}>
