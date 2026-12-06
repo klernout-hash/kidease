@@ -91,14 +91,27 @@ describe("Sentry wiring", () => {
     assert.equal(span.attributes["sentry.op"], "http.server");
     assert.equal(scrubPiiString("Bearer secret-token"), "Bearer [Filtered]");
     assert.equal(scrubPiiString("parent@example.com called"), "[email] called");
-    assert.equal(scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).email, "[Filtered]");
-    assert.equal(scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).child_name, "[Filtered]");
-    assert.equal(scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).route, "/admin");
+    assert.equal(
+      scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).email,
+      "[Filtered]",
+    );
+    assert.equal(
+      scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).child_name,
+      "[Filtered]",
+    );
+    assert.equal(
+      scrubPiiValue({ email: "a@b.c", child_name: "Ada", route: "/admin" }).route,
+      "/admin",
+    );
 
     const event = scrubSentryEvent({
       request: {
         cookies: { session: "abc" },
-        headers: { Cookie: "session=abc", Authorization: "Bearer x", "content-type": "application/json" },
+        headers: {
+          Cookie: "session=abc",
+          Authorization: "Bearer x",
+          "content-type": "application/json",
+        },
         data: { password: "hunter2" },
         query_string: "email=a@b.c",
       },
@@ -149,7 +162,10 @@ describe("Sentry wiring", () => {
     assert.match(csp, /connect-src[^;]*https:\/\/us\.i\.posthog\.com/);
     assert.doesNotMatch(csp, /'unsafe-eval'/);
     assert.match(csp, /'wasm-unsafe-eval'/);
-    assert.match((read("src/routes/admin.tsx") + "\n" + read("src/components/admin-desk-page.tsx")), /AdminSentryTest/);
+    assert.match(
+      read("src/routes/admin.tsx") + "\n" + read("src/components/admin-desk-page.tsx"),
+      /AdminSentryTest/,
+    );
   });
 
   it("parses a DSN without throwing and inits from entry files", () => {
@@ -157,7 +173,10 @@ describe("Sentry wiring", () => {
     const parsed = parseSentryDsn("https://abc123@o0.ingest.sentry.io/456");
     assert.equal(parsed?.key, "abc123");
     assert.match(parsed?.store ?? "", /\/api\/456\/store\/$/);
-    assert.match(read("src/client.tsx"), /import \{ instrumentationReady \} from "\.\/instrument\.client"/);
+    assert.match(
+      read("src/client.tsx"),
+      /import \{ instrumentationReady \} from "\.\/instrument\.client"/,
+    );
     assert.match(read("src/server.ts"), /import "\.\/instrument\.server"/);
     assert.match(read("src/server.ts"), /flushSentry/);
     assert.match(read("package.json"), /"@sentry\/react": "\^11\./);
@@ -177,7 +196,10 @@ describe("Sentry wiring", () => {
     const client = read("src/lib/sentry.client.ts");
     assert.match(client, /import\.meta\.env\.VITE_RELEASE_SHA/);
     assert.match(client, /release: clientRelease\(\)/);
-    assert.match(vite, /"import\.meta\.env\.VITE_DEPLOY_ENV": JSON\.stringify\(String\(process\.env\.VERCEL_ENV/);
+    assert.match(
+      vite,
+      /"import\.meta\.env\.VITE_DEPLOY_ENV": JSON\.stringify\(\s*String\(process\.env\.VERCEL_ENV/,
+    );
     assert.match(client, /import\.meta\.env\.VITE_DEPLOY_ENV/);
     assert.match(read("src/lib/sentry.server.ts"), /release: readEnv\("VERCEL_GIT_COMMIT_SHA"\)/);
     assert.match(read("scripts/upload-sentry-sourcemaps.mjs"), /--release/);
@@ -186,10 +208,16 @@ describe("Sentry wiring", () => {
   it("scrubs phone numbers and one-time URL tokens", () => {
     assert.equal(scrubPiiString("call (204) 555-1234 now"), "call [phone] now");
     assert.equal(scrubPiiString("sms to +12045551234"), "sms to [phone]");
-    assert.equal(scrubPiiString("GET /unsubscribe?token=abc.def&x=1"), "GET /unsubscribe?token=[Filtered]&x=1");
+    assert.equal(
+      scrubPiiString("GET /unsubscribe?token=abc.def&x=1"),
+      "GET /unsubscribe?token=[Filtered]&x=1",
+    );
     assert.equal(scrubPiiString("/reset?code=123456"), "/reset?code=[Filtered]");
     // Stack positions, timestamps and long ids stay readable.
     assert.equal(scrubPiiString("at chunk-abc.js:1234:56"), "at chunk-abc.js:1234:56");
-    assert.equal(scrubPiiString("at 2026-11-30T12:00:00Z id 12345678901234"), "at 2026-11-30T12:00:00Z id 12345678901234");
+    assert.equal(
+      scrubPiiString("at 2026-11-30T12:00:00Z id 12345678901234"),
+      "at 2026-11-30T12:00:00Z id 12345678901234",
+    );
   });
 });
