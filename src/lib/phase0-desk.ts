@@ -140,7 +140,7 @@ export function listCsv(input: {
 }): { ok: true; body: string; event: "csv_exported" } | { ok: false; reason: "flag_off" } {
   if (!input.flagOn) return { ok: false, reason: "flag_off" };
   const columns = input.columns.filter((column) => input.canViewHealth || !HEALTH_COLUMNS.has(column));
-  const lines = [columns.join(",")];
+  const lines = [columns.map(csvCell).join(",")];
   for (const row of input.rows) {
     lines.push(
       columns
@@ -155,9 +155,11 @@ export function listCsv(input: {
   return { ok: true, body: `\uFEFF${lines.join("\r\n")}\r\n`, event: "csv_exported" };
 }
 
+/** Spreadsheets run a cell that starts with = + - @ tab or CR, so those get a leading apostrophe. */
 function csvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = /^[=+\-@\t\r]/.test(value) && !/^-?\d+(\.\d+)?$/.test(value) ? `'${value}` : value;
+  if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 function isoInZone(value: string, timeZone: string): string {
