@@ -12,6 +12,7 @@ import {
   microsoftStoreDeepLink,
   microsoftStoreUrl,
   microsoftWidgetData,
+  parseManifestModule,
   withMicrosoftExtras,
 } from "../src/lib/microsoft/platform.ts";
 
@@ -77,4 +78,22 @@ test("the static manifest link stays in the root head", () => {
   assert.match(head, /\/api\/microsoft-manifest/);
   assert.match(src("server/middleware/microsoft-manifest.ts"), /microsoftManifestActive/);
   assert.match(src("src/components/native-boot.tsx"), /msBadging !== true/);
+});
+
+test("the bundled manifest import parses, including the data URL the production build produces", () => {
+  const text = src("public/manifest.microsoft.webmanifest");
+  const dataUrl = `data:application/manifest+json;base64,${Buffer.from(text, "utf8").toString("base64")}`;
+  assert.deepEqual(parseManifestModule(dataUrl), base);
+  assert.deepEqual(parseManifestModule(`data:application/manifest+json,${encodeURIComponent(text)}`), base);
+  assert.deepEqual(parseManifestModule(text), base);
+  assert.deepEqual(parseManifestModule(base), base);
+  assert.throws(() => parseManifestModule("data:application/manifest+json;base64"));
+  // The middleware must go through the parser. A bare JSON.parse of the import 500s in production.
+  const mw = src("server/middleware/microsoft-manifest.ts");
+  assert.match(mw, /parseManifestModule\(baseManifest\)/);
+  assert.doesNotMatch(mw, /JSON\.parse\(baseManifest\)/);
+});
+
+test("the Microsoft manifest does not lock a desktop window to portrait", () => {
+  assert.equal(base.orientation, undefined);
 });

@@ -11,7 +11,6 @@
   "description": "Find licensed childcare in Canada. Fees, open spots, and enrolment on your phone.",
   "lang": "en-CA",
   "dir": "ltr",
-  "orientation": "portrait-primary",
   "categories": ["lifestyle", "utilities"],
   "icons": [
     {
