@@ -201,6 +201,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
 
     html:not([data-keyboard="open"], [data-duo-spanned]):has(.ke-floating-tabs) {
       --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.571429rem);
+      --ke-compact-tab-pad: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     }
 
     html:not([data-keyboard="open"], [data-duo-spanned])
@@ -238,6 +239,7 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
   @media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
     html:root {
       --ke-frame-tabs: initial !important;
+      --ke-compact-tab-pad: initial !important;
     }
 
     html:root body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {

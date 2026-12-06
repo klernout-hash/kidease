@@ -6684,13 +6684,12 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
-/* Compact pages scroll with the document. The floating tabs reserve space
-   inside their content only at widths where the bar is visible. */
+/* Compact pages scroll with the document. Only floating tabs reserve space. */
 html[data-desk="1"] [data-ke="shell-frame"][data-ke-compact] {
   height: auto;
   max-height: none;
   min-height: 100dvh;
-  padding-bottom: 0;
+  padding-bottom: var(--ke-compact-tab-pad, 0px);
   overflow: visible;
 }
 html[data-desk="1"] [data-ke="desk-layout"] > div {
