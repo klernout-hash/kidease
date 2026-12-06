@@ -102,6 +102,9 @@ async function verifyAccount(page, host) {
   }
   await page.setViewportSize({ width: 360, height: 844 });
   assert.equal(await title.evaluate((heading) => getComputedStyle(heading).fontSize), "28px");
+  await page.evaluate(() => { document.documentElement.dataset.ui = "airbnb-v1"; });
+  await verifyColumn(page, account, 360, 640);
+  await page.evaluate(() => { delete document.documentElement.dataset.ui; });
   if (host) {
     await rows.filter({ hasText: "Payments & payouts" }).click();
     const payouts = page.getByRole("link", { name: "Payouts", exact: true });
