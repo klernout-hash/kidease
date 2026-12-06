@@ -26,7 +26,10 @@
  * Apple Pay domain association is composed here too (env-only; 404 when unset).
  */
 import { CAP_APP_ID, CAP_APP_LINK_PATHS, CAP_PROD_HOSTNAME } from "./native-permissions.mjs";
-import { applePayDomainAssociationPayload, applePayWellKnownResult } from "./well-known-apple-pay.mjs";
+import {
+  applePayDomainAssociationPayload,
+  applePayWellKnownResult,
+} from "./well-known-apple-pay.mjs";
 
 export { CAP_APP_ID, CAP_PROD_HOSTNAME, applePayWellKnownResult };
 
@@ -83,9 +86,24 @@ export const PLAY_SHA256_CERT_FINGERPRINTS = [
 ];
 
 /**
+ * Amazon Appstore signing certificate for ca.kidease.app, from Amazon Developer
+ * Console > Appstore Certificate Hashes. The Huawei AppGallery fingerprint is
+ * added here when it is read from AppGallery Connect > App signing.
+ */
+export const AMAZON_SHA256_CERT_FINGERPRINTS = [
+  "AC:6D:30:68:FB:32:26:39:B8:9D:A0:4F:72:F6:09:53:4D:43:BE:2F:F3:FF:BF:38:B2:0A:BA:8D:48:06:7C:A2",
+];
+
+/** Every store's signing fingerprint that Digital Asset Links should trust. */
+export const STORE_SHA256_CERT_FINGERPRINTS = [
+  ...PLAY_SHA256_CERT_FINGERPRINTS,
+  ...AMAZON_SHA256_CERT_FINGERPRINTS,
+];
+
+/**
  * Parse ANDROID_CERT_SHA256S, then ANDROID_SHA256_CERT_FINGERPRINTS
  * (comma / semicolon / newline separated). A set value replaces the
- * Play fingerprints. Blank or missing env keeps those fingerprints.
+ * store fingerprints. Blank or missing env keeps those fingerprints.
  */
 export function resolveAndroidSha256Fingerprints(env = process.env) {
   for (const key of ["ANDROID_CERT_SHA256S", "ANDROID_SHA256_CERT_FINGERPRINTS"]) {
@@ -96,7 +114,7 @@ export function resolveAndroidSha256Fingerprints(env = process.env) {
       .map((part) => part.trim())
       .filter(Boolean);
   }
-  return [...PLAY_SHA256_CERT_FINGERPRINTS];
+  return [...STORE_SHA256_CERT_FINGERPRINTS];
 }
 
 export function buildAppleAppSiteAssociation(env = process.env) {
