@@ -7084,6 +7084,15 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
 }
 .ke-airbnb-phone-only { display: none; }
 .ke-phone-cats { width: 100%; max-width: calc(640rem / 14); margin-inline: auto; padding: 0.5rem 1.25rem 1.25rem; }
+/* A short visitor menu keeps Help next to the tab bar. */
+[data-ke="menu-content"]:has(.ke-phone-cats > [data-ke="menu-sign-in"]),
+[data-ke="app-menu"]:has(.ke-phone-cats > [data-ke="menu-sign-in"]),
+.ke-phone-cats:has(> [data-ke="menu-sign-in"]) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.ke-phone-cats:has(> [data-ke="menu-sign-in"]) > nav:last-of-type { margin-top: auto; }
 .ke-phone-cats-title { display: flex; align-items: center; justify-content: space-between; }
 .ke-phone-cats-title h1, .ke-phone-cats-title p { margin: 8px 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
 .ke-phone-cats-profile { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; text-decoration: none; color: inherit; }

@@ -28,6 +28,7 @@ export function MenuRow({
   className,
   variant,
   dataMarker,
+  disabled,
 }: {
   to?: string;
   search?: Record<string, string>;
@@ -42,6 +43,7 @@ export function MenuRow({
   className?: string;
   variant?: "grouped" | "account";
   dataMarker?: string;
+  disabled?: boolean;
 }) {
   const action = Boolean(onClick && !to && !href);
   const row = cn(
@@ -74,7 +76,7 @@ export function MenuRow({
   );
   if (action) {
     return (
-      <button type="button" onClick={onClick} className={row} data-nav={marker} data-ke={dataMarker}>
+      <button type="button" disabled={disabled} onClick={onClick} className={row} data-nav={marker} data-ke={dataMarker}>
         {inner}
       </button>
     );

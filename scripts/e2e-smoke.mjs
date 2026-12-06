@@ -1605,15 +1605,9 @@ async function clientHandlerSmoke(page, base) {
     record("save-click-login", /\/login/i.test(page.url()) && /why=save/.test(page.url()), { note: "login" });
 
     await page.goto(new URL("/menu", base).href, { waitUntil: "networkidle", timeout: timeoutMs });
-    const lang = page.locator("main[data-ke='app-menu'] select").filter({ has: page.locator("option[value=fr]") }).first();
-    await lang.waitFor({ timeout: timeoutMs });
-    await page.waitForFunction(() => {
-      const sel = [...document.querySelectorAll("select")].find((node) =>
-        [...node.options].some((option) => option.value === "fr"),
-      );
-      return Boolean(sel && Object.keys(sel).some((key) => key.startsWith("__reactProps")));
-    }, { timeout: timeoutMs });
-    await lang.selectOption("fr");
+    await page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-language"]').click({ timeout: timeoutMs });
+    const lang = page.locator('[data-ke="airbnb-locale-fr"]');
+    await lang.click({ timeout: timeoutMs });
     await page.waitForURL(/\/fr(\/|$)/i, { timeout: timeoutMs }).catch(() => {});
     record("locale-switch", /\/fr(\/|$)/i.test(new URL(page.url()).pathname), { note: new URL(page.url()).pathname });
 

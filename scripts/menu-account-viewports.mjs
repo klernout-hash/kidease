@@ -131,7 +131,7 @@ async function verifyAccount(page, host) {
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
 try {
   for (const [role, groups] of [["visitor", visitorGroups], ["parent", parentGroups], ["provider", daycareGroups]]) {
-    const context = await browser.newContext({ locale: "en-CA", viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ locale: "en-CA", reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
     try {
       if (role !== "visitor") {
         const response = await context.request.post(new URL("/api/e2e-seed", origin).href, {
@@ -143,12 +143,38 @@ try {
       const page = await context.newPage();
       await verifyMenu(page, role, groups);
       if (role === "visitor") {
+        const touchPage = await browser.newPage({ hasTouch: true, reducedMotion: "reduce" });
+        try {
+          for (const width of [768, 1366]) {
+            await touchPage.setViewportSize({ width, height: 1024 });
+            await visit(touchPage, "/menu?app=1");
+            const gap = await touchPage.locator('[data-nav="phone-about"]').evaluate(async (row) => {
+              document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
+              await document.fonts.ready;
+              const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              await frame();
+              window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
+              await frame();
+              const bar = document.querySelector('[data-ke="app-tab-bar"]');
+              return bar.getBoundingClientRect().top - row.getBoundingClientRect().bottom;
+            });
+            assert.ok(gap >= -1 && gap <= 25, `guest Menu bottom gap at ${width}px: ${gap}px`);
+          }
+        } finally {
+          await touchPage.close();
+        }
+        await page.locator('[data-nav="phone-language"]').click();
+        await page.locator('[data-ke="airbnb-locale-fr"]').click();
+        await page.waitForURL((url) => url.pathname === "/fr/menu" && url.searchParams.get("screen") === "language");
         await visit(page, "/fr/menu");
         await page.getByRole("navigation", { name: "Paramètres" }).getByText("Français", { exact: true }).waitFor();
         await visit(page, "/menu?screen=account");
         await page.getByRole("heading", { name: /Sign in to see this|Connectez-vous pour voir ceci/ }).waitFor();
       } else {
         await verifyAccount(page, role === "provider");
+        await visit(page, "/menu");
+        await page.locator('[data-ke="menu-sign-out"]').click();
+        await page.waitForURL((url) => /^\/(fr\/)?login$/.test(url.pathname));
       }
       console.log(`Menu and account passed for ${role}`);
     } finally {

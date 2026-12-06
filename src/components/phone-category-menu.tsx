@@ -13,11 +13,13 @@ import type { MenuIconId } from "@/lib/menu-icons";
 import { languageMeta } from "@/lib/languages";
 import { useAppStore } from "@/lib/store";
 import { shownThemePreference } from "@/lib/theme";
+import type { CopyKey } from "@/lib/copy";
+import { useMounted } from "@/lib/use-mounted";
 import { useCopy } from "@/lib/use-copy";
 
-type Row = {
-  en: string;
-  fr: string;
+type LocalizedLabel = { key: CopyKey } | { en: string; fr: string };
+
+type Row = LocalizedLabel & {
   icon: MenuIconId;
   to: string;
   search?: Record<string, string>;
@@ -25,7 +27,7 @@ type Row = {
   value?: string;
 };
 
-type Group = { en: string; fr: string; rows: Row[] };
+type Group = LocalizedLabel & { rows: Row[] };
 
 function hostGroups(pathname: string): Group[] {
   const desk = providerDeskPath(pathname);
@@ -72,10 +74,9 @@ function parentGroups(locale: string): Group[] {
   const parent = locale === "fr" ? "/fr/parent" : "/parent";
   return [
     {
-      en: "Find care",
-      fr: "Trouver une garde",
+      key: "menuFindCare",
       rows: [
-        { en: "Search", fr: "Recherche", icon: "explore", to: localePath("/search", locale), marker: "search" },
+        { key: "menuSearch", icon: "explore", to: localePath("/search", locale), marker: "search" },
         { en: "Saved", fr: "Favoris", icon: "saved", to: parent, search: { tab: "saved" }, marker: "saved" },
         { en: "Children", fr: "Enfants", icon: "parent", to: parent, search: { tab: "children" }, marker: "children" },
       ],
@@ -124,30 +125,28 @@ function helpGroup(menu: string, locale: string): Group {
       { en: "Get help", fr: "Aide", icon: "help", to: menu, search: { section: "help" }, marker: "help" },
       { en: "Guides", fr: "Guides", icon: "howItWorks", to: menu, search: { section: "guides" }, marker: "guides" },
       { en: "Legal", fr: "Juridique", icon: "privacy", to: menu, search: { section: "legal" }, marker: "legal" },
-      { en: "About KidEase", fr: "À propos de KidEase", icon: "about", to: localePath("/about", locale), marker: "about" },
+      { key: "aboutTitle", icon: "about", to: localePath("/about", locale), marker: "about" },
     ],
   };
 }
 
 function guestGroups(locale: string): Group[] {
   return [{
-    en: "Find care",
-    fr: "Trouver une garde",
+    key: "menuFindCare",
     rows: [
-      { en: "Search", fr: "Recherche", icon: "explore", to: localePath("/search", locale), marker: "search" },
-      { en: "Claim your daycare", fr: "Réclamer votre garderie", icon: "claim", to: localePath("/claim", locale), marker: "claim" },
+      { key: "menuSearch", icon: "explore", to: localePath("/search", locale), marker: "search" },
+      { key: "accountMenuClaim", icon: "claim", to: localePath("/claim", locale), marker: "claim" },
     ],
   }];
 }
 
 function settingsGroup(menu: string, language: string, appearance: string): Group {
   return {
-    en: "Settings",
-    fr: "Paramètres",
+    key: "menuGroupSettings",
     rows: [
-      { en: "Language", fr: "Langue", icon: "language", to: menu, search: { screen: "language" }, marker: "language", value: language },
-      { en: "Appearance", fr: "Apparence", icon: "appearance", to: menu, search: { screen: "appearance" }, marker: "appearance", value: appearance },
-      { en: "Accessibility", fr: "Accessibilité", icon: "accessibility", to: menu, search: { screen: "accessibility" }, marker: "accessibility" },
+      { key: "language", icon: "language", to: menu, search: { screen: "language" }, marker: "language", value: language },
+      { key: "appearance", icon: "appearance", to: menu, search: { screen: "appearance" }, marker: "appearance", value: appearance },
+      { key: "menuAccessibility", icon: "accessibility", to: menu, search: { screen: "accessibility" }, marker: "accessibility" },
     ],
   };
 }
@@ -194,16 +193,18 @@ export function OwnerComplianceMenu({ ownerDesk }: { ownerDesk: boolean }) {
 }
 
 export function PhoneCategoryMenu({ host }: { host: boolean }) {
+  const mounted = useMounted();
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useCurrentUserState();
   const { session } = useSessionDesks();
   const chrome = useRoleChrome();
   const fr = locale === "fr";
+  const labelFor = (label: LocalizedLabel) => "key" in label ? t(label.key) : fr ? label.fr : label.en;
   const signedIn = Boolean(user || chrome.signedIn) && !chrome.guestView;
   const theme = useAppStore((state) => shownThemePreference(state.theme));
   const appearance = theme === "system"
-    ? (fr ? "Comme l’appareil" : "Match phone")
+    ? t("appearanceMatchPhone")
     : t(theme === "dark" ? "appearanceDark" : "appearanceLight");
   const menu = menuDeskPath(pathname);
   const staffView = host && session?.centreOwner === false;
@@ -230,7 +231,7 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
           <span aria-hidden="true">{(user?.displayName || "K").slice(0, 1).toUpperCase()}</span>
           <span>
             <strong>{name}</strong>
-            <em>{fr ? "Voir le profil" : "View profile"}</em>
+            <em>{t("menuViewProfile")}</em>
           </span>
         </Link>
       ) : (
@@ -244,8 +245,8 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
         </Link>
       )}
       {groups.map((group) => (
-        <nav key={group.en} aria-label={fr ? group.fr : group.en}>
-          <h2>{fr ? group.fr : group.en}</h2>
+        <nav key={"key" in group ? group.key : group.en} aria-label={labelFor(group)}>
+          <h2>{labelFor(group)}</h2>
           {group.rows.map((row) => (
             <MenuRow
               key={row.marker}
@@ -256,9 +257,7 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
                   ? fr
                     ? "Vos heures"
                     : "Your hours"
-                  : fr
-                    ? row.fr
-                    : row.en
+                  : labelFor(row)
               }
               icon={row.icon}
               marker={`phone-${row.marker}`}
@@ -277,6 +276,7 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
             icon="logout"
             marker="sign-out"
             dataMarker="menu-sign-out"
+            disabled={!mounted}
             variant="grouped"
             onClick={() => void signOut(signOutTarget({ role: chrome.role, pathname, locale }))}
           />

@@ -1,3 +1,4 @@
+import { useMounted } from "@/lib/use-mounted";
 import { MenuRow } from "@/components/menu-row";
 import { HistoryBack } from "@/components/history-back";
 import { menuHighlight } from "@/lib/app-menu";
@@ -516,6 +517,7 @@ export function AirbnbPersonal({ fallbackHref }: { fallbackHref: string }) {
 }
 
 export function AirbnbLanguage() {
+  const mounted = useMounted();
   const { locale, copy } = useFr();
   const { t } = useCopy();
   const beta = ` (${t("languageBeta")})`;
@@ -571,6 +573,7 @@ export function AirbnbLanguage() {
               aria-checked={lang.code === locale}
               data-ke={`airbnb-locale-${lang.code}`}
               className={cn("ke-airbnb-lang", lang.code === locale && "is-on")}
+              disabled={!mounted}
               onClick={() => choose(lang.code)}
             >
               <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>
