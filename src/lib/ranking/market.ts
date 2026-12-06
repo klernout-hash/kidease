@@ -3,6 +3,7 @@
  * Searches come from anonymous facts. Saves are saved listings (not a child's age).
  * Spot requests use the age on the request. Supply is the live licensed list.
  */
+import { csvFormulaSafe } from "../csv-safe.ts";
 
 export const RANKING_AGE_GROUPS = ["any", "infant", "toddler", "preschool", "school-age"] as const;
 export type RankingAgeGroup = (typeof RANKING_AGE_GROUPS)[number];
@@ -151,7 +152,7 @@ export function rankingMarketCsv(rows: MarketRow[]): string {
   const header = ["city", "age_group", "as_of", "searches", "saves", "spot_requests", "listings", "confirmed_openings"];
   const lines = rows.map((row) =>
     [row.city, row.ageGroup, row.asOf, row.searches, row.saves, row.spotRequests, row.listings, row.confirmedOpenings]
-      .map((value) => `"${String(value).replace(/"/g, "")}"`)
+      .map((value) => `"${csvFormulaSafe(String(value).replace(/"/g, ""))}"`)
       .join(","),
   );
   return [header.join(","), ...lines].join("\n");

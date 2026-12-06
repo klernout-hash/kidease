@@ -5,6 +5,7 @@
  */
 import type { CentreMemberRole } from "./centre-roles.ts";
 import { dayKeyInTimeZone } from "./family-time.ts";
+import { csvFormulaSafe } from "./csv-safe.ts";
 
 export const REQUEST_DOC_TYPES = ["immunization", "custody"] as const;
 export type RequestDocType = (typeof REQUEST_DOC_TYPES)[number];
@@ -156,8 +157,9 @@ export function listCsv(input: {
 }
 
 function csvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = csvFormulaSafe(value);
+  if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 function isoInZone(value: string, timeZone: string): string {

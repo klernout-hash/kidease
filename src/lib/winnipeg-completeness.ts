@@ -10,6 +10,7 @@ import { isUnflaggedSharedFallbackSrc } from "./photo-honesty.ts";
 import { splitPhotoList } from "./listing-photo.ts";
 import { isPlatformLive, type PlatformLiveExtra } from "./live.ts";
 import { isPublicListing, type ListingVisibilityInput } from "./listing-visibility.ts";
+import { csvFormulaSafe } from "./csv-safe.ts";
 
 export { hasConfirmedFeeLine };
 
@@ -198,7 +199,7 @@ export const GAP_CSV_HEADERS = [
 ] as const;
 
 function csvCell(value: string | number | null | undefined): string {
-  const text = value == null ? "" : String(value);
+  const text = value == null ? "" : csvFormulaSafe(String(value));
   if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }

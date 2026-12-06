@@ -2,6 +2,7 @@
  * Centre tools: eleven daycare tools that competitors have. Each has its own flag, default off.
  * Pure logic only. No network, no credentials, no charges.
  */
+import { csvFormulaSafe } from "./csv-safe.ts";
 
 export const CENTRE_TOOLS = [
   { id: "meals", flag: "FEATURE_MEAL_PLANNING", parent: true },
@@ -178,9 +179,8 @@ export function checklistProgress(template: CheckTemplate[], run: CheckRun): { d
 
 export type InvoiceRow = { number: string; customer: string; date: string; due: string; item: string; amountCents: number };
 function csvCell(value: string | number): string {
-  let text = String(value);
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const text = csvFormulaSafe(String(value));
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 export function quickbooksCsv(rows: InvoiceRow[]): string {
   const head = "InvoiceNo,Customer,InvoiceDate,DueDate,Item(Product/Service),ItemAmount,ItemTaxCode";

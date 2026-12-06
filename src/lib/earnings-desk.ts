@@ -1,4 +1,5 @@
 import { currentPeriod } from "./stripe-methods.ts";
+import { csvFormulaSafe } from "./csv-safe.ts";
 
 /** Centre and parent money screens. Amounts are cents. Missing facts stay null. */
 
@@ -472,8 +473,9 @@ export function billsCsv(bills: readonly EarnBill[], amount: "netCents" | "gross
 }
 
 function csvCell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = csvFormulaSafe(value);
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 export function yearBuckets(buckets: readonly MonthBucket[], year: number): MonthBucket[] {

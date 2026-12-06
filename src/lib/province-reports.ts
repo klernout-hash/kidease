@@ -4,6 +4,7 @@
  * Blank cells stay blank. KidEase does not invent a space count.
  */
 import { provinceReportsEnabled, type EnvMap } from "./features.ts";
+import { csvFormulaSafe } from "./csv-safe.ts";
 
 export const PROVINCE_REPORT_FORMATS = ["csv", "pdf"] as const;
 export type ProvinceReportFormat = (typeof PROVINCE_REPORT_FORMATS)[number];
@@ -47,8 +48,9 @@ function cell(value: string | number | null | undefined): string {
 }
 
 function csvCell(value: string): string {
-  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = csvFormulaSafe(value);
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 function headersFor(template: ProvinceTemplate): string[] {

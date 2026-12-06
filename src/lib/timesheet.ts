@@ -1,4 +1,5 @@
 import { intlLocale } from "./languages.ts";
+import { csvFormulaSafe } from "./csv-safe.ts";
 /**
  * Staff hours for a daycare desk. Clock in, clock out, edit with a note,
  * weekly totals, and a CSV file. The week starts Monday in Toronto.
@@ -295,8 +296,9 @@ export function weeklyTotals(entries: readonly TimeEntry[], week: { startMs: num
 }
 
 function csvCell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = csvFormulaSafe(value);
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 export function timesheetCsv(input: {
