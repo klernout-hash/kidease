@@ -27,7 +27,11 @@ export function timesheetTeamAccess(role: string | null | undefined, admin = fal
   return role === "owner" || role === "manager";
 }
 
-export function canEditTimesheetEntry(input: { team: boolean; createdBy: string | null | undefined; userId: string }): boolean {
+export function canEditTimesheetEntry(input: {
+  team: boolean;
+  createdBy: string | null | undefined;
+  userId: string;
+}): boolean {
   if (input.team) return true;
   return Boolean(input.userId) && input.createdBy === input.userId;
 }
@@ -123,7 +127,10 @@ function addDays(ymd: string, days: number): string {
 }
 
 function weekdayIndex(date: Date): number {
-  const label = new Intl.DateTimeFormat("en-US", { timeZone: TIMESHEET_TZ, weekday: "short" }).format(date);
+  const label = new Intl.DateTimeFormat("en-US", {
+    timeZone: TIMESHEET_TZ,
+    weekday: "short",
+  }).format(date);
   return WEEKDAY[label] ?? 0;
 }
 
@@ -191,7 +198,8 @@ export function planClockIn(input: {
   const staffName = normalizeStaffName(input.staffName);
   if (!staffName) return { ok: false, error: "name" };
   const key = staffName.toLowerCase();
-  if (input.openNames.some((name) => name.trim().toLowerCase() === key)) return { ok: false, error: "open" };
+  if (input.openNames.some((name) => name.trim().toLowerCase() === key))
+    return { ok: false, error: "open" };
   return { ok: true, staffName, clockIn: input.at.toISOString() };
 }
 
@@ -206,7 +214,9 @@ export function shiftHours(clockIn: string, clockOut: string): number | null {
 export function planClockOut(
   entry: TimeEntry,
   at: Date,
-): { ok: true; clockOut: string; hours: number; change: AuditChange } | { ok: false; error: "closed" | "order" | "long" } {
+):
+  | { ok: true; clockOut: string; hours: number; change: AuditChange }
+  | { ok: false; error: "closed" | "order" | "long" } {
   if (entry.clockOut) return { ok: false, error: "closed" };
   const clockOut = at.toISOString();
   const start = Date.parse(entry.clockIn);
@@ -235,9 +245,11 @@ export function planTimesheetEdit(input: {
     .replace(/\s+/g, " ")
     .slice(0, 200);
   if (note.length < 2) return { ok: false, error: "note" };
-  const staffName = input.staffName == null ? input.entry.staffName : normalizeStaffName(input.staffName);
+  const staffName =
+    input.staffName == null ? input.entry.staffName : normalizeStaffName(input.staffName);
   if (!staffName) return { ok: false, error: "name" };
-  const clockIn = input.clockIn == null || input.clockIn === "" ? input.entry.clockIn : String(input.clockIn);
+  const clockIn =
+    input.clockIn == null || input.clockIn === "" ? input.entry.clockIn : String(input.clockIn);
   if (Number.isNaN(Date.parse(clockIn))) return { ok: false, error: "time" };
   let clockOut = input.entry.clockOut;
   if (input.clockOut != null) {
@@ -265,13 +277,20 @@ export function planTimesheetEdit(input: {
     changes.push({ field: "clock_in", before: input.entry.clockIn, after: next.clockIn });
   }
   if ((next.clockOut || "") !== (input.entry.clockOut || "")) {
-    changes.push({ field: "clock_out", before: input.entry.clockOut || "", after: next.clockOut || "" });
+    changes.push({
+      field: "clock_out",
+      before: input.entry.clockOut || "",
+      after: next.clockOut || "",
+    });
   }
   if (!changes.length) return { ok: false, error: "same" };
   return { ok: true, next, changes, note };
 }
 
-export function weeklyTotals(entries: readonly TimeEntry[], week: { startMs: number; endMs: number }): WeekTotals[] {
+export function weeklyTotals(
+  entries: readonly TimeEntry[],
+  week: { startMs: number; endMs: number },
+): WeekTotals[] {
   const map = new Map<string, { staffName: string; ms: number; open: number }>();
   for (const entry of entries) {
     const start = Date.parse(entry.clockIn);
@@ -295,8 +314,11 @@ export function weeklyTotals(entries: readonly TimeEntry[], week: { startMs: num
 }
 
 function csvCell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  let text = value;
+  // Spreadsheet apps run a cell that starts like a formula, even after leading spaces.
+  if (/^(?:[\t\r]|\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20])/.test(text)) text = `'${text}`;
+  if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 export function timesheetCsv(input: {
