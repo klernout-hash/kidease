@@ -17,7 +17,7 @@ import { nid } from "@/lib/utils";
 import { assertGovWritable, type GovActor } from "@/lib/server/gov-actor.server";
 import { readScope } from "@/lib/server/compliance-common";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
-import { releasedTotal, suppressRows, suppressCount } from "@/lib/gov/k-anonymity";
+import { releasedTotal, suppressRows, suppressCount, K_ANONYMITY } from "@/lib/gov/k-anonymity";
 import {
   broadcastDraftOk,
   broadcastTargets,
@@ -355,6 +355,19 @@ function bandLabel(band: string, L: Locale) {
   return L === "fr" ? pair[1] : pair[0];
 }
 
+/**
+ * A room under K children shows "Under 5", so its staff count and result must
+ * not narrow the count back down. They are released only when every hidden
+ * count (1 to K - 1) gives the same result; otherwise this returns null.
+ */
+function smallRoomRatio(province: string, band: RoomBand, staff: number) {
+  const results = Array.from({ length: K_ANONYMITY - 1 }, (_, i) =>
+    rosterRatio({ province, band, childrenPresent: i + 1, staffOnShift: staff }),
+  );
+  const first = results[0];
+  return results.every((r) => r.status === first.status && r.staffToChildren === first.staffToChildren) ? first : null;
+}
+
 async function ratiosPage(sql: Sql, page: GovDeskPageData) {
   const L = page.locale;
   if (ratioMode(process.env) === "off") return offPage(page, "FEATURE_RATIO_MONITOR");
@@ -385,6 +398,7 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
   let fail = 0;
   let pass = 0;
   let unknown = 0;
+  let withheld = 0;
   for (const centre of real) {
     const centreShifts = shifts
       .filter((s) => s.daycare_id === centre.id)
@@ -395,7 +409,25 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
         .reduce((sum, p) => sum + Number(p.n || 0), 0);
       const staff = staffOnShift(centreShifts, band, now);
       if (!kids && !staff) continue;
-      const result = rosterRatio({ province: page.province, band: band as RoomBand, childrenPresent: kids, staffOnShift: staff });
+      const small = kids > 0 && kids < K_ANONYMITY;
+      const actual = rosterRatio({ province: page.province, band: band as RoomBand, childrenPresent: kids, staffOnShift: staff });
+      const result = small ? smallRoomRatio(page.province, band as RoomBand, staff) : actual;
+      if (!result) {
+        withheld += 1;
+        rows.push({
+          id: `${centre.id}:${band}`,
+          cells: [
+            centre.name,
+            centre.city,
+            bandLabel(band, L),
+            t(L, "Under 5", "Moins de 5"),
+            t(L, "Hidden", "Masqué"),
+            actual.staffToChildren ? `1:${actual.staffToChildren}` : "—",
+            t(L, "Hidden (under 5 children)", "Masqué (moins de 5 enfants)"),
+          ],
+        });
+        continue;
+      }
       const verdict = result.status === "out" ? "fail" : result.status === "unknown" ? "unknown" : "pass";
       if (verdict === "fail") fail += 1;
       else if (verdict === "pass") pass += 1;
@@ -415,7 +447,7 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
           centre.name,
           centre.city,
           bandLabel(band, L),
-          kids > 0 && kids < 5 ? t(L, "Under 5", "Moins de 5") : kids,
+          small ? t(L, "Under 5", "Moins de 5") : kids,
           staff,
           result.staffToChildren ? `1:${result.staffToChildren}` : "—",
           resultText,
@@ -427,6 +459,9 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
   if (unbanded) {
     page.notes.push(t(L, "Some checked-in children have no age group on their enrolment, so they are not in a room count.", "Certains enfants arrivés n’ont pas de groupe d’âge à l’inscription; ils ne sont pas comptés dans une salle."));
   }
+  if (withheld) {
+    page.notes.push(t(L, "Some rooms have fewer than 5 children. Their staff count and result are hidden, because they would show the exact number of children.", "Certaines salles ont moins de 5 enfants. Leur personnel et leur résultat sont masqués, car ils montreraient le nombre exact d’enfants."));
+  }
   const manual = await sql<{ n: number }>`
     select count(*)::int as n from ratio_checks where upper(province) = ${page.province} and ok = 0 and checked_at > now() - interval '31 days'
   `.catch(() => [{ n: 0 }]);
@@ -434,6 +469,7 @@ async function ratiosPage(sql: Sql, page: GovDeskPageData) {
     { key: "fail", label: t(L, "Rooms failing now", "Salles non conformes"), value: fail, tone: "bad" },
     { key: "pass", label: t(L, "Rooms passing now", "Salles conformes"), value: pass, tone: "ok" },
     { key: "unknown", label: t(L, "No verified rule", "Sans règle vérifiée"), value: unknown },
+    ...(withheld ? [{ key: "withheld", label: t(L, "Hidden (under 5 children)", "Masquées (moins de 5 enfants)"), value: withheld }] : []),
     { key: "manual", label: t(L, "Breaches centres logged (31 days)", "Écarts notés par les centres (31 jours)"), value: suppressCount(Number(manual[0]?.n ?? 0)) },
   ];
   page.table = {
