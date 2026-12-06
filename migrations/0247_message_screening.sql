@@ -37,7 +37,7 @@ create table if not exists message_screening_events (
   constraint message_screening_events_stage_chk check (stage in ('pre', 'post')),
   constraint message_screening_events_role_chk check (sender_role in ('parent', 'provider')),
   constraint message_screening_events_priority_chk check (priority in ('none', 'normal', 'high', 'urgent')),
-  constraint message_screening_events_review_chk check (review_status in ('open', 'reviewed', 'dismissed', 'overturned'))
+  constraint message_screening_events_review_chk check (review_status in ('open', 'reviewed', 'dismissed', 'overturned', 'hidden'))
 );
 
 create index if not exists message_screening_events_conv_idx

@@ -5,7 +5,8 @@
  *
  * - listScreeningQueue: open held / flagged events, child safety first. Metadata
  *   only; reading the thread goes through the audited thread open.
- * - reviewScreeningEvent: reviewed, dismissed, or overturned (revokes the strike).
+ * - reviewScreeningEvent: reviewed, dismissed, hidden (delivered message hidden), or
+ *   overturned (revokes the strike).
  * - upholdChildSafetyReport: immediate suspension (recommendation 6).
  * - liftMessagingEnforcement: clear a pause / suspension and restore a listing
  *   the ladder hid.
@@ -71,7 +72,8 @@ export const listScreeningQueue = createServerFn({ method: "GET" })
     }));
   });
 
-const REVIEW_RESULTS = ["reviewed", "dismissed", "overturned"] as const;
+/** "hidden": upheld, and a delivered (flagged) message is hidden from the thread for both sides. */
+const REVIEW_RESULTS = ["reviewed", "dismissed", "overturned", "hidden"] as const;
 type ReviewResult = (typeof REVIEW_RESULTS)[number];
 
 export const reviewScreeningEvent = createServerFn({ method: "POST" })

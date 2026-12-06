@@ -22,6 +22,9 @@ import {
 } from "../src/lib/message-enforcement.ts";
 import {
   applyStrike,
+  blockedReasonFor,
+  hiddenAmong,
+  hiddenMessageIds,
   messagingGateFor,
   openScreeningEventId,
   screenOutgoing,
@@ -315,4 +318,30 @@ test("server: report snapshot is sealed, counts messages and screening events, k
   assert.equal(new Date(snap.retain_until).getUTCFullYear(), 2028);
   const ev = (await pg.query("select retain_until from message_screening_events")).rows[0];
   assert.ok(ev.retain_until, "reported thread's screening events are retained too");
+});
+
+test("UI contract: send returns {status:'blocked', reason}; messages carry hidden", () => {
+  const inbox = src("src/lib/server/inbox.ts");
+  assert.ok((inbox.match(/status: "blocked" as const/g) || []).length >= 3);
+  assert.match(inbox, /reason: screeningMod\.blockedReasonFor\(screening\.result\)/);
+  assert.match(inbox, /reason: "user_blocked" as const/);
+  assert.match(src("src/lib/types.ts"), /hidden\?: boolean;/);
+  assert.match(src("src/lib/server/family.ts"), /hidden: hiddenIds\.has\(m\.id\)/);
+  assert.equal(blockedReasonFor(pre("call me 204-555-0142")), "needs_edit");
+  assert.equal(blockedReasonFor(post("call me 204-555-0142")), "contact_details");
+  assert.equal(blockedReasonFor(pre("e-transfer me")), "off_platform_payment");
+  assert.equal(blockedReasonFor(pre("je vais te tuer")), "threat");
+  assert.equal(blockedReasonFor(pre("our little secret, don't tell your mom")), "child_safety");
+});
+
+test("server: staff-hidden messages are reported as hidden only while the flag is on", async () => {
+  const { pg, sql } = await db();
+  await pg.exec(`insert into bookings (id, user_id, daycare_id, status) values ('b1', 'p1', 'dc1', 'accepted')`);
+  const r = await screenOutgoing(sql, { ...base, body: "email me jane.doe@gmail.com", senderUserId: "p1", side: "parent" });
+  assert.equal(r.result.action, "flag");
+  await pg.query("update message_screening_events set message_id = 'm9', review_status = 'hidden' where id = $1", [r.eventId]);
+  assert.deepEqual([...(await hiddenMessageIds(sql, "c1", ON))], ["m9"]);
+  assert.deepEqual([...(await hiddenAmong(sql, ["m9", "m1", null], ON))], ["m9"]);
+  assert.equal((await hiddenMessageIds(sql, "c1", {})).size, 0);
+  assert.equal((await hiddenAmong(sql, ["m9"], {})).size, 0);
 });

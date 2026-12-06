@@ -108,6 +108,7 @@ export const listInbox = createServerFn({ method: "GET" })
       member_names: string | null;
       start_date: string | null;
       last_body: string | null;
+      last_message_id: string | null;
       last_sender: string | null;
       last_message_at?: string | Date | null;
     }>`
@@ -228,6 +229,7 @@ export const listInbox = createServerFn({ method: "GET" })
                ) members
              ) as member_names,
              lm.body as last_body,
+             lm.id as last_message_id,
              lm.sender as last_sender,
              lm.created_at as last_message_at
       from conversations c
@@ -236,7 +238,7 @@ export const listInbox = createServerFn({ method: "GET" })
       left join conversation_user_state s
         on s.conversation_id = c.id and s.user_id = ${context.userId}
       left join lateral (
-        select m.body, m.sender, m.created_at
+        select m.id, m.body, m.sender, m.created_at
         from messages m
         where m.conversation_id = c.id
           and m.sender <> 'system'
@@ -282,10 +284,13 @@ export const listInbox = createServerFn({ method: "GET" })
     const messageCentres = await messageCentresLoad;
     // Admin "view as" never shows message text.
     const viewAsHidden = viewAsActive();
+    // Message screening: a last message staff hid shows no preview text (flag off: empty set).
+    const { hiddenAmong } = await import("@/lib/server/message-screening.server");
+    const hiddenLast = await hiddenAmong(sql, rows.map((r) => r.last_message_id));
     const out: Conversation[] = [];
     const now = Date.now();
     for (const r of rows) {
-      const lastBody = viewAsHidden ? "" : openMessageBody(r.last_body ?? "");
+      const lastBody = viewAsHidden || (r.last_message_id && hiddenLast.has(r.last_message_id)) ? "" : openMessageBody(r.last_body ?? "");
       const lastSender = r.last_sender ?? null;
       const isParent = r.parent_user_id === parentId;
       if (messageCentres && !isParent && !messageCentres.has(r.daycare_id)) continue;
@@ -411,7 +416,7 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
       });
     } catch (err) {
       if (err instanceof Error && err.message === "safety_blocked") {
-        return { ok: false as const, blocked: true as const };
+        return { ok: false as const, blocked: true as const, status: "blocked" as const, reason: "user_blocked" as const };
       }
       throw err;
     }
@@ -422,7 +427,13 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     const screeningMod = await import("@/lib/server/message-screening.server");
     const gate = await screeningMod.messagingGateFor(sql, context.userId);
     if (!gate.allowed) {
-      return { ok: false as const, paused: true as const, pauseReason: gate.reason, pausedUntil: gate.until };
+      return {
+        ok: false as const,
+        status: "blocked" as const,
+        reason: gate.reason,
+        paused: true as const,
+        pausedUntil: gate.until ?? null,
+      };
     }
     const screening = await screeningMod.screenOutgoing(sql, {
       body,
@@ -435,6 +446,8 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     if (screening.checked && (screening.result.action === "edit" || screening.result.action === "block")) {
       return {
         ok: false as const,
+        status: "blocked" as const,
+        reason: screeningMod.blockedReasonFor(screening.result),
         held: true as const,
         action: screening.result.action,
         reasons: [...screening.result.categories],

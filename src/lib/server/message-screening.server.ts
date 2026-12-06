@@ -355,3 +355,47 @@ export async function upholdChildSafety(
 ): Promise<StrikeOutcome> {
   return applyStrike(sql, { ...input, kind: "child_safety_upheld" });
 }
+
+/**
+ * Message ids staff hid on this thread after reviewing a flagged message.
+ * Empty when the flag is off, before 0247 is applied, or on any error.
+ */
+export async function hiddenMessageIds(sql: Sql, conversationId: string, env?: Record<string, string | undefined>): Promise<Set<string>> {
+  if (!messageScreeningEnabled(env)) return new Set();
+  const rows = await sql<{ message_id: string | null }>`
+    select message_id from message_screening_events
+    where conversation_id = ${conversationId} and review_status = 'hidden' and message_id is not null
+  `.catch(() => [] as { message_id: string | null }[]);
+  return new Set(rows.map((r) => r.message_id).filter((id): id is string => Boolean(id)));
+}
+
+/** Contract with the messaging UI: one reason code for a send that was not delivered. */
+export type SendBlockedReason =
+  | "needs_edit"
+  | "contact_details"
+  | "off_platform_payment"
+  | "threat"
+  | "child_safety"
+  | "paused"
+  | "review"
+  | "suspended";
+
+export function blockedReasonFor(result: Pick<ScreenResult, "action" | "categories">): SendBlockedReason {
+  const has = (c: string) => result.categories.includes(c as never);
+  if (has("child_safety")) return "child_safety";
+  if (has("threat")) return "threat";
+  if (has("payment")) return "off_platform_payment";
+  if (result.action === "block") return "contact_details";
+  return "needs_edit";
+}
+
+/** Which of these message ids staff hid. Empty when the flag is off or on any error. */
+export async function hiddenAmong(sql: Sql, messageIds: readonly (string | null | undefined)[], env?: Record<string, string | undefined>): Promise<Set<string>> {
+  const ids = [...new Set(messageIds.filter((id): id is string => Boolean(id)))];
+  if (!ids.length || !messageScreeningEnabled(env)) return new Set();
+  const rows = await sql<{ message_id: string | null }>`
+    select message_id from message_screening_events
+    where review_status = 'hidden' and message_id = any(${ids})
+  `.catch(() => [] as { message_id: string | null }[]);
+  return new Set(rows.map((r) => r.message_id).filter((id): id is string => Boolean(id)));
+}
