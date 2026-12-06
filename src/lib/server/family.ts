@@ -1276,14 +1276,18 @@ export const getThread = createServerFn({ method: "GET" })
     const hiddenIds = messageScreeningEnabled()
       ? await (await import("@/lib/server/message-screening.server")).hiddenMessageIds(sql, conversationId)
       : new Set<string>();
-    const mapped: Message[] = messages.map((m) => ({
-      id: m.id,
-      sender: m.sender,
-      body: viewAsHidden ? "" : openMessageBody(m.body),
-      createdAt: String(m.created_at),
-      kind: m.kind ?? "chat",
-      ...(hiddenIds.has(m.id) ? { body: "", hidden: true } : { hidden: false }),
-    }));
+    const mapped: Message[] = messages.map((m) => {
+      const shown = { body: viewAsHidden ? "" : openMessageBody(m.body) };
+      const hidden = hiddenIds.has(m.id);
+      return {
+        id: m.id,
+        sender: m.sender,
+        body: hidden ? "" : shown.body,
+        createdAt: String(m.created_at),
+        kind: m.kind ?? "chat",
+        hidden,
+      };
+    });
     if (b && !mapped.some((m) => m.kind === "system" || m.sender === "system")) {
       const locale = "en" as const;
       const copy = {
