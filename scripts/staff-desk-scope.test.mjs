@@ -51,5 +51,5 @@ test("money and documents stay on their own pages", () => {
 test("bill and tap saves require bill edit, not a meal-plan write", () => {
   assert.match(tools, /assertStaffArea\(sql, context\.userId, data\.daycareId, "bills", "edit"\)/);
   assert.match(tools, /toolsForBillAccess/);
-  assert.match(menu, /owns \? loadHostEarnings/);
+  assert.doesNotMatch(menu, /loadHostEarnings/);
 });

@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Accessibility,
   Baby,
+  Calendar,
   BadgeCheck,
   Bell,
   BookOpen,
@@ -19,6 +21,7 @@ import {
   Info,
   Landmark,
   Languages,
+  LockKeyhole,
   LogIn,
   LogOut,
   Mail,
@@ -34,6 +37,7 @@ import {
   Trash2,
   User,
   Users,
+  Wallet,
 } from "lucide-react";
 
 export type MenuIconId =
@@ -72,7 +76,11 @@ export type MenuIconId =
   | "tourChecklist"
   | "verify"
   | "startDaycare"
-  | "appearance";
+  | "appearance"
+  | "accessibility"
+  | "security"
+  | "wallet"
+  | "calendar";
 
 export const MENU_ICONS: Record<MenuIconId, LucideIcon> = {
   explore: Compass,
@@ -111,6 +119,10 @@ export const MENU_ICONS: Record<MenuIconId, LucideIcon> = {
   verify: ShieldCheck,
   startDaycare: Sprout,
   appearance: Palette,
+  accessibility: Accessibility,
+  security: LockKeyhole,
+  wallet: Wallet,
+  calendar: Calendar,
 };
 
 export function menuIcon(id: MenuIconId): LucideIcon {

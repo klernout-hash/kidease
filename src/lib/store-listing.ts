@@ -5,8 +5,9 @@ export const STORE = {
   subtitle: "Licensed child care nearby",
   subtitleFr: "Garde permise près de vous",
   bundleId: "ca.kidease.app",
-  version: "1.0.0",
-  build: "1",
+  // Account settings displays the current Android release from this store metadata.
+  version: "1.0.2",
+  build: "6",
   category: "Lifestyle",
   secondaryCategory: "Productivity",
   playCategory: "PARENTING",

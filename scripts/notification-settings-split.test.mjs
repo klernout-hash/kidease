@@ -26,13 +26,13 @@ test("panel gates settings form and feed by mode", () => {
 
 test("menu route accepts screen=notifications and renders settings screen", async () => {
   const menu = src("src/routes/menu.tsx");
-  assert.match(menu, /s\.screen === "notifications"/);
+  assert.match(menu, /const SCREENS = \[[^\]]*"notifications"/);
   assert.match(menu, /<NotificationSettingsScreen \/>/);
   const screen = src("src/components/notification-settings-screen.tsx");
   assert.match(screen, /<NotificationPreferences embedded \/>/);
   assert.doesNotMatch(screen, /<UnifiedAlertPanel mode="settings"/);
   assert.match(screen, /<LifecyclePrefs \/>/);
-  assert.match(src("src/components/app-menu-screen.tsx"), /marker="notification-settings"/);
+  assert.match(src("src/components/phone-category-menu.tsx"), /screen: "notifications"/);
 });
 
 test("EN and FR-CA copy present and distinct", () => {

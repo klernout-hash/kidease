@@ -20,7 +20,14 @@ export type AirbnbCopy = {
   notifications: string;
   language: string;
   payments: string;
-  paymentsNote: string;
+  paymentsAndPayouts: string;
+  payouts: string;
+  familyGroup: string;
+  centreGroup: string;
+  coParent: string;
+  centreProfile: string;
+  staff: string;
+  licenceDocuments: string;
   accessibility: string;
   legal: string;
   signOut: string;
@@ -50,7 +57,6 @@ export type AirbnbCopy = {
   smsNote: string;
   noAlerts: string;
   motionNote: string;
-  receiptsOnly: string;
   message: string;
   tour: string;
   back: string;
@@ -76,13 +82,20 @@ const en: AirbnbCopy = {
   menu: "Menu",
   viewProfile: "View profile",
   account: "Account settings",
-  personal: "Personal info",
+  personal: "Personal information",
   security: "Login & security",
   privacy: "Privacy",
   notifications: "Notifications",
   language: "Languages & translation",
   payments: "Payments",
-  paymentsNote: "Receipts only",
+  paymentsAndPayouts: "Payments & payouts",
+  payouts: "Payouts",
+  familyGroup: "Your family",
+  centreGroup: "Your centre",
+  coParent: "Co-parent",
+  centreProfile: "Centre profile",
+  staff: "Staff",
+  licenceDocuments: "Licence & documents",
   accessibility: "Accessibility",
   legal: "Legal",
   signOut: "Sign out",
@@ -112,7 +125,6 @@ const en: AirbnbCopy = {
   smsNote: "Text messages stay off unless you already opted in.",
   noAlerts: "Choices are saved on this device’s account. Nothing new is sent from this screen.",
   motionNote: "KidEase follows your device’s reduced-motion setting.",
-  receiptsOnly: "Receipts you already have. Nothing to buy here.",
   message: "Message",
   tour: "Request a tour",
   back: "Back",
@@ -138,13 +150,20 @@ const fr: AirbnbCopy = {
   menu: "Menu",
   viewProfile: "Voir le profil",
   account: "Réglages du compte",
-  personal: "Infos personnelles",
+  personal: "Renseignements personnels",
   security: "Connexion et sécurité",
   privacy: "Confidentialité",
   notifications: "Notifications",
   language: "Langues et traduction",
   payments: "Paiements",
-  paymentsNote: "Reçus seulement",
+  paymentsAndPayouts: "Paiements et versements",
+  payouts: "Versements",
+  familyGroup: "Votre famille",
+  centreGroup: "Votre centre",
+  coParent: "Coparent",
+  centreProfile: "Profil du centre",
+  staff: "Personnel",
+  licenceDocuments: "Permis et documents",
   accessibility: "Accessibilité",
   legal: "Mentions légales",
   signOut: "Déconnexion",
@@ -174,7 +193,6 @@ const fr: AirbnbCopy = {
   smsNote: "Les textos restent fermés, sauf si vous avez déjà accepté.",
   noAlerts: "Les choix restent sur le compte. Cet écran n’envoie rien de nouveau.",
   motionNote: "KidEase suit le réglage de mouvement réduit de votre appareil.",
-  receiptsOnly: "Les reçus que vous avez déjà. Aucune mise à niveau.",
   message: "Message",
   tour: "Demander une visite",
   back: "Retour",

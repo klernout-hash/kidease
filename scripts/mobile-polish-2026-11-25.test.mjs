@@ -258,7 +258,7 @@ test("licence screen has one licence number field", () => {
 });
 
 test("Login & security has Sign out", () => {
-  assert.match(src("src/components/airbnb-screens.tsx"), /data-ke="airbnb-security-sign-out"/);
+  assert.match(src("src/components/airbnb-screens.tsx"), /dataMarker="airbnb-security-sign-out"/);
 });
 
 test("640x360: category labels show in full and the strip scrolls", () => {

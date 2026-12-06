@@ -20,12 +20,10 @@ test("learning stories and child health stay inside the parent desk", () => {
   assert.match(page, /search.tab === "stories"/);
 });
 
-test("phone menu can open pay, documents, tours, family, daycare notes, and alerts", () => {
+test("grouped menu can open pay, documents, tours, family, daycare notes, and alerts", () => {
   const phone = src("src/components/phone-category-menu.tsx");
-  const classic = src("src/components/app-menu-screen.tsx");
   for (const marker of ["payments", "documents", "tour-calendar", "family", "centre-tools", "alerts", "stories"]) {
     assert.match(phone, new RegExp(`marker: "${marker}"`));
-    assert.match(classic, new RegExp(`marker="${marker}"`));
   }
   assert.match(phone, /My family/);
   assert.doesNotMatch(phone, /NotificationBell/);

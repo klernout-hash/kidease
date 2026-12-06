@@ -49,10 +49,10 @@ test("guest view never adds a permission: it only renders signed out", () => {
   assert.match(src("src/routes/index.tsx"), /chrome\.role !== "provider" \|\| chrome\.guestView/);
 });
 
-test("the daycare Menu and the Listings desk open guest view", () => {
-  const menu = src("src/components/app-menu-screen.tsx");
-  assert.match(menu, /data-ke="menu-see-as-parent"/);
-  assert.match(menu, /onClick=\{\(\) => startGuestViewCookie\(\)\}/);
+test("the daycare header menu and the Listings desk open guest view", () => {
+  const menu = src("src/components/account-menu-pill.tsx");
+  assert.match(menu, /case "see-as-parent":/);
+  assert.match(menu, /onSelect: \(\) => startGuestViewCookie\(\)/);
   const host = src("src/components/host-listing-desk.tsx");
   assert.equal((host.match(/onClick=\{\(\) => startGuestViewCookie\(\)\}/g) ?? []).length, 2);
   const shell = src("src/components/shell.tsx");
