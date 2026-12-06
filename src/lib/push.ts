@@ -110,6 +110,22 @@ export function apnsConfigured(env: EnvMap = process.env): boolean {
   );
 }
 
+export function hmsAlertConfigured(env: EnvMap = process.env): boolean {
+  return (
+    evaluateFeatureFlag("FEATURE_HUAWEI_ALERT_PUSH", env) &&
+    Boolean(
+      envStr(env, "HMS_APP_ID") && envStr(env, "HMS_CLIENT_ID") && envStr(env, "HMS_CLIENT_SECRET"),
+    )
+  );
+}
+
+export function admConfigured(env: EnvMap = process.env): boolean {
+  return (
+    evaluateFeatureFlag("FEATURE_AMAZON_ADM", env) &&
+    Boolean(envStr(env, "ADM_CLIENT_ID") && envStr(env, "ADM_CLIENT_SECRET"))
+  );
+}
+
 /** Public key the browser subscribed with. Server send accepts either env name. */
 export function vapidPublicKey(env: EnvMap = process.env): string {
   return envStr(env, "VAPID_PUBLIC_KEY") || envStr(env, "VITE_FCM_VAPID_PUBLIC_KEY");
@@ -149,11 +165,16 @@ export function pushCredentialsPresent(env: EnvMap = process.env): boolean {
  */
 export function pushChannelSecretsPresent(env: EnvMap = process.env): boolean {
   const presence = pushEnvPresence(env);
-  return presence.credentialsPresent || presence.webPush;
+  return (
+    presence.credentialsPresent || presence.webPush || hmsAlertConfigured(env) || admConfigured(env)
+  );
 }
 
 export function pushLive(env: EnvMap = process.env): boolean {
-  return pushEnabled(env) && pushCredentialsPresent(env);
+  return (
+    pushEnabled(env) &&
+    (pushCredentialsPresent(env) || hmsAlertConfigured(env) || admConfigured(env))
+  );
 }
 
 /** Device token: printable, no whitespace, 16–4096 chars. */

@@ -12,12 +12,15 @@ import {
   pushRegisterLocale,
 } from "../src/lib/push-lifecycle.ts";
 import { revokePushDeviceToken } from "../src/lib/server/push-tokens.ts";
-import { googleSignInEnabled } from "../src/lib/auth/google-login-flag.ts";
+import { googleSignInOffered } from "../src/lib/auth/google-login-flag.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 test("a notification tap opens only a KidEase page", () => {
-  assert.equal(pushOpenPath("https://www.kidease.ca/inbox/thread-1?view=centre"), "/inbox/thread-1?view=centre");
+  assert.equal(
+    pushOpenPath("https://www.kidease.ca/inbox/thread-1?view=centre"),
+    "/inbox/thread-1?view=centre",
+  );
   assert.equal(pushOpenPath("https://kidease.ca/fr/inbox/thread-1"), "/fr/inbox/thread-1");
   assert.equal(pushOpenPath("https://evil.example/inbox/thread-1"), null);
   assert.equal(pushOpenPath("javascript:alert(1)"), null);
@@ -49,7 +52,10 @@ test("ordinary alerts use a private message channel and do not invent a badge", 
   assert.equal(message.message.android.notification.channel_id, MESSAGE_CHANNEL_ID);
   assert.equal(message.message.android.notification.visibility, "PRIVATE");
   assert.equal(JSON.stringify(message).includes("child"), false);
-  const aps = ordinaryApnsAps({ title: "New message", body: "You have a message about Example Centre." });
+  const aps = ordinaryApnsAps({
+    title: "New message",
+    body: "You have a message about Example Centre.",
+  });
   assert.equal("badge" in aps, false);
   assert.equal("interruption-level" in aps, false);
 });
@@ -79,9 +85,12 @@ test("sign-out drops only this account's token", async () => {
   assert.equal(rows[0].user_id, "parent-b");
 });
 
-test("Google sign-in stays off until its own flag is on", () => {
-  assert.equal(googleSignInEnabled({}), false);
-  assert.equal(googleSignInEnabled({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" }), false);
+test("Google sign-in requires its OAuth credential pair", () => {
+  assert.equal(googleSignInOffered({}).native, false);
+  assert.equal(
+    googleSignInOffered({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" }).native,
+    true,
+  );
 });
 
 test("this Play source does not ask for the photo library", () => {

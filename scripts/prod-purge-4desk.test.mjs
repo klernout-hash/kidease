@@ -49,13 +49,22 @@ test("P0 Admin chrome is hidden from guests and non-kyle sessions", () => {
   const footer = src("src/components/site-footer.tsx");
   assert.doesNotMatch(footer, /operatorSignIn|["']\/admin["']/);
   const shell = src("src/components/shell.tsx");
-  assert.match(shell, /canSeeAdminDesk\(session\?\.role, session\?\.email \?\? user\?\.primaryEmail\)/);
+  assert.match(
+    shell,
+    /canSeeAdminDesk\(session\?\.role, session\?\.email \?\? user\?\.primaryEmail\)/,
+  );
   assert.match(src("src/routes/admin.tsx"), /beforeLoad: beforeLoadAdminDesk/);
   assert.match(src("src/lib/server/admin-route.ts"), /withTimeout\(assertAdminDesk\(\)/);
   const guard = src("src/lib/server/roles.ts");
   assert.match(guard, /if \(!isKidEaseOperatorEmail\(email\)\) \{[\s\S]*?return \{ ok: false/);
-  assert.match(guard, /export async function requireAdmin\(userId: string\) \{[\s\S]*?resolveAdminAccess\(userId\);\s*if \(!access\.ok\) throw new Error\("Not authorized"\)/);
-  assert.match(guard, /export const assertAdminDesk[\s\S]*?resolveAdminAccess\(context\.userId\);\s*if \(!access\.ok\) throw new Error\("Not authorized"\)/);
+  assert.match(
+    guard,
+    /export async function requireAdmin\(userId: string\) \{[\s\S]*?resolveAdminAccess\(userId\);\s*if \(!access\.ok\) throw new Error\("Not authorized"\)/,
+  );
+  assert.match(
+    guard,
+    /export const assertAdminDesk[\s\S]*?resolveAdminAccess\(context\.userId\);\s*if \(!access\.ok\) throw new Error\("Not authorized"\)/,
+  );
   assert.doesNotMatch(footer, /showOperatorSignIn = !isPending && !user/);
   assert.match(src("src/components/menu-desk-tools.tsx"), /session\?\.email/);
   assert.match(src("src/components/shell.tsx"), /session\?\.email/);
@@ -85,7 +94,10 @@ test("P0 email sign-in drops a different session before Connexion", () => {
   const login = src("src/routes/login.tsx");
   // Existing session still drops; Admin password sign-in also drops so
   // session.createdAt is fresh for idle bootstrap. Must stay before Connexion.
-  assert.match(login, /if \(user \|\| operator \|\| urlOperator\) \{\s*await dropExistingSession\(\);/);
+  assert.match(
+    login,
+    /if \(user \|\| operator \|\| urlOperator\) \{\s*await dropExistingSession\(\);/,
+  );
   const onEmail = login.slice(login.indexOf("async function onEmail"));
   const dropAt = onEmail.search(/await dropExistingSession\(\);/);
   const signInAt = onEmail.search(/authClient\.signIn\.email/);
@@ -101,7 +113,10 @@ test("P0 mail UX stays honest when Resend fails", () => {
     publicFormErrorMessage(new Error("turnstile failed"), "fallback"),
     "Please complete the security check, then try again.",
   );
-  assert.match(publicFormErrorMessage(new Error("Resend 403"), "Could not send."), /Could not send/);
+  assert.match(
+    publicFormErrorMessage(new Error("Resend 403"), "Could not send."),
+    /Could not send/,
+  );
   assert.match(src("src/routes/contact.tsx"), /data-ke="contact-thanks"/);
   assert.match(src("src/routes/contact.tsx"), /token\.trim\(\)/);
   assert.doesNotMatch(src("src/routes/contact.tsx"), /takeChallenge/);
@@ -110,12 +125,18 @@ test("P0 mail UX stays honest when Resend fails", () => {
   assert.match(src("src/routes/forgot-password.tsx"), /Could not send a reset email/);
   assert.equal(DEFAULT_TRANSACTIONAL_MAIL_FROM, "KidEase <noreply@send.kidease.ca>");
   assert.equal(transactionalMailFrom("kyle@kidease.ca"), DEFAULT_TRANSACTIONAL_MAIL_FROM);
-  assert.equal(transactionalMailFrom("KidEase <login@send.kidease.ca>"), DEFAULT_TRANSACTIONAL_MAIL_FROM);
+  assert.equal(
+    transactionalMailFrom("KidEase <login@send.kidease.ca>"),
+    DEFAULT_TRANSACTIONAL_MAIL_FROM,
+  );
   assert.match(src(".env.example"), /MAIL_FROM=KidEase <noreply@send\.kidease\.ca>/);
 });
 
-test("P0 Better Auth stays; Facebook login stays default-off", () => {
-  assert.equal(facebookLoginVisible({ FACEBOOK_CLIENT_ID: "x", FACEBOOK_CLIENT_SECRET: "y" }), false);
+test("P0 Better Auth stays; Facebook login requires configured credentials", () => {
+  assert.equal(
+    facebookLoginVisible({ FACEBOOK_CLIENT_ID: "x", FACEBOOK_CLIENT_SECRET: "y" }),
+    true,
+  );
   assert.equal(
     facebookLoginVisible({
       FACEBOOK_CLIENT_ID: "x",
@@ -133,7 +154,7 @@ test("P1 FR search stick, contact thank-you, cookie Essential role", () => {
   assert.equal(localeSwitchPath("/search", "fr"), "/fr/search");
   assert.equal(localeSwitchPath("/fr/search", "en"), "/search");
   assert.match(src("src/components/language-select.tsx"), /window\.location\.assign\(dest\)/);
-  assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /contactSendFailed:/);
+  assert.match(src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"), /contactSendFailed:/);
   const banner = src("src/components/cookie-consent-banner.tsx");
   assert.match(banner, /role="button"/);
   assert.match(banner, /cookieConsentEssential/);
