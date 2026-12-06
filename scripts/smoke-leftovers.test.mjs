@@ -10,12 +10,12 @@ function src(rel) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("daycare account settings stays on the daycare profile", () => {
-  const menu = src("src/components/app-menu-screen.tsx");
-  assert.match(menu, /deskQueryForViewer\("provider", session\?\.centreRole\)/);
-  assert.match(menu, /highlight === "create"/);
-  assert.match(menu, /label=\{t\("children"\)\}/);
-  assert.match(menu, /search=\{\{ tab: "children" \}\}/);
+test("daycare Account settings opens its centre group and parents keep Children", () => {
+  const menu = src("src/components/phone-category-menu.tsx");
+  const account = src("src/components/airbnb-screens.tsx");
+  assert.match(menu, /search: \{ screen: "account" \}/);
+  assert.match(account, /to=\{provider\} search=\{\{ desk: "listings" \}\}/);
+  assert.match(account, /to=\{parent\} search=\{\{ tab: "children" \}\}/);
 });
 
 test("parent profile still lists children and supports opening a selected child", () => {

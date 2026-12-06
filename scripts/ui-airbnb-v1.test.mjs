@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { airbnbAccountRows, airbnbPublicPlace, freshnessLine, maskEmail, maskPhone } from "../src/lib/airbnb-ui.ts";
+import { AIRBNB_ACCOUNT_ROWS, airbnbPublicPlace, freshnessLine, maskEmail, maskPhone } from "../src/lib/airbnb-ui.ts";
 import { airbnbCopy } from "../src/lib/airbnb-ui-copy.ts";
 import { FLAG_DEFAULTS, FEATURE_FLAG_KEYS } from "../src/lib/flags.ts";
 import { airbnbUiEnabled } from "../src/lib/features.ts";
@@ -35,7 +35,7 @@ test("flag off does not add the airbnb attribute or home class", () => {
   const menu = src("src/components/app-menu-screen.tsx");
   assert.match(menu, /PhoneCategoryMenu/);
   assert.match(src("src/components/phone-category-menu.tsx"), /Your centre/);
-  assert.match(src("src/components/phone-category-menu.tsx"), /data-ke="menu-sign-out"/);
+  assert.match(src("src/components/phone-category-menu.tsx"), /dataMarker="menu-sign-out"/);
   assert.doesNotMatch(src("src/components/phone-category-menu.tsx"), /subscription|upgrade/i);
 });
 
@@ -57,14 +57,14 @@ test("phone and email masks and home addresses stay private", () => {
   assert.match(freshnessLine(new Date().toISOString(), "fr"), /aujourd/);
 });
 
-test("account hub has no pay, subscribe, or upgrade copy", () => {
-  const rows = airbnbAccountRows(true);
-  assert.deepEqual(rows.includes("payments"), true);
-  assert.equal(airbnbAccountRows(false).includes("payments"), false);
-  assert.equal(airbnbAccountRows(false).includes("sign-out"), false);
+test("account hub uses the approved row order and bilingual labels", () => {
+  assert.deepEqual(AIRBNB_ACCOUNT_ROWS, [
+    "personal", "security", "privacy", "notifications", "payments", "language", "accessibility", "appearance",
+  ]);
   const blob = JSON.stringify(airbnbCopy("en")) + JSON.stringify(airbnbCopy("fr"));
-  assert.doesNotMatch(blob, /subscribe|upgrade|pay now|free forever/i);
-  assert.match(blob, /Receipts only/);
+  assert.doesNotMatch(blob, /subscribe|upgrade|my plan|free forever/i);
+  assert.equal(airbnbCopy("en").paymentsAndPayouts, "Payments & payouts");
+  assert.equal(airbnbCopy("fr").paymentsAndPayouts, "Paiements et versements");
   assert.match(airbnbCopy("fr").findNear, /garderie/);
 });
 

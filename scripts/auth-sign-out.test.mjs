@@ -37,24 +37,15 @@ test("N-37 / N-06: sign-out lands on the sign-in page in the current language", 
   // The Airbnb-style Account screens use the same sign-in landing.
   const airbnb = src("src/components/airbnb-screens.tsx");
   assert.doesNotMatch(airbnb, /signOut\(locale === "fr" \? "\/fr" : "\/"\)/);
-  assert.equal(
-    (airbnb.match(/signOut\(signedOutLoginPath\(locale === "fr" \? "fr" : "en"\)\)/g) || []).length,
-    2,
-  );
+  assert.match(airbnb, /signOut\(signOutTarget\(\{ role: chrome\.role, pathname, locale \}\)\)/);
 });
 
-test("N-37: Sign out is above Delete account in both Menu layouts", () => {
-  for (const file of [
-    "src/components/app-menu-screen.tsx",
-    "src/components/phone-category-menu.tsx",
-  ]) {
-    const body = src(file);
-    const block = body.slice(body.indexOf('data-ke="menu-account-actions"'));
-    const signOutAt = block.indexOf('data-ke="menu-sign-out"');
-    const deleteAt = block.indexOf('data-ke="menu-delete-account"');
-    assert.ok(signOutAt > 0 && deleteAt > 0, `${file} has both rows`);
-    assert.ok(signOutAt < deleteAt, `${file}: Sign out comes before Delete account`);
-  }
+test("the grouped Menu signs out and Privacy contains account deletion", () => {
+  const menu = src("src/components/phone-category-menu.tsx");
+  const account = src("src/components/airbnb-screens.tsx");
+  assert.match(menu, /dataMarker="menu-sign-out"/);
+  assert.doesNotMatch(menu, /delete-account/);
+  assert.match(account, /if \(pane === "privacy"\)[\s\S]*?<DeleteAccountPanel /);
 });
 
 test("N-67: sign-out clears account-scoped history but keeps device settings", () => {

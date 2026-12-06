@@ -16,32 +16,18 @@ export const AIRBNB_CHIPS = [
 
 export type AirbnbChipId = (typeof AIRBNB_CHIPS)[number]["id"];
 
-export type AirbnbAccountRowId =
-  | "personal"
-  | "security"
-  | "privacy"
-  | "notifications"
-  | "language"
-  | "payments"
-  | "accessibility"
-  | "legal"
-  | "sign-out";
+export const AIRBNB_ACCOUNT_ROWS = [
+  "personal",
+  "security",
+  "privacy",
+  "notifications",
+  "payments",
+  "language",
+  "accessibility",
+  "appearance",
+] as const;
 
-/** Hub rows. Payments is receipts only. No subscribe, upgrade, or pay button. */
-export function airbnbAccountRows(signedIn: boolean): AirbnbAccountRowId[] {
-  const rows: AirbnbAccountRowId[] = [
-    "personal",
-    "security",
-    "privacy",
-    "notifications",
-    "language",
-    "accessibility",
-    "legal",
-  ];
-  if (signedIn) rows.splice(5, 0, "payments");
-  if (signedIn) rows.push("sign-out");
-  return rows;
-}
+export type AirbnbAccountRowId = (typeof AIRBNB_ACCOUNT_ROWS)[number];
 
 export function maskEmail(email: string): string {
   const value = email.trim();

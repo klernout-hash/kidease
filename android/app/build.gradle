@@ -1,5 +1,7 @@
 apply plugin: 'com.android.application'
 
+def releaseVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../src/lib/native-version.json'))
+
 def keystorePropertiesFile = rootProject.file("key.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
@@ -43,8 +45,8 @@ android {
         applicationId "ca.kidease.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.0.2"
+        versionCode Integer.parseInt(releaseVersion.build)
+        versionName releaseVersion.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

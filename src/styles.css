@@ -7083,17 +7083,72 @@ html[data-ui="airbnb-v1"][data-theme="dark"] {
   --airbnb-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 .ke-airbnb-phone-only { display: none; }
-.ke-phone-cats { padding: 0.5rem 1.25rem 1.25rem; }
+.ke-phone-cats { width: 100%; max-width: calc(640rem / 14); margin-inline: auto; padding: 0.5rem 1.25rem 1.25rem; }
 .ke-phone-cats-title { display: flex; align-items: center; justify-content: space-between; }
 .ke-phone-cats-title h1, .ke-phone-cats-title p { margin: 8px 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
 .ke-phone-cats-profile { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; text-decoration: none; color: inherit; }
-.ke-phone-cats-profile > span:first-child { display: grid; width: 56px; height: 56px; place-items: center; border-radius: 999px; background: #1a3790; color: #fff; font-weight: 700; }
-.ke-phone-cats-profile strong { display: block; font-size: 1.05rem; }
+.ke-phone-cats-profile > span:first-child { display: grid; flex-shrink: 0; width: 56px; height: 56px; place-items: center; border-radius: 999px; background: #1a3790; color: #fff; font-weight: 700; }
+.ke-phone-cats-profile strong { display: block; overflow-wrap: anywhere; font-size: 1.05rem; }
 .ke-phone-cats-profile em { color: var(--airbnb-muted, #6a6a6a); font-style: normal; }
 .ke-phone-cats h2, .ke-phone-cats-heading { margin: 28px 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--airbnb-muted, #6a6a6a); }
-.ke-phone-cats-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
-.ke-phone-cats-actions a, .ke-phone-cats-actions button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 650; }
-.ke-phone-cats-actions button { border: 0; background: var(--airbnb-text, #222); color: var(--airbnb-card, #fff); }
+/* The shared text scale starts at 14px per rem. Match the draft at that default. */
+.ke-account-column {
+  width: 100%;
+  max-width: calc(640rem / 14);
+  margin-inline: auto;
+  padding: 1rem calc(24rem / 14) calc(20rem / 14);
+}
+.ke-account-column .ke-account-back {
+  position: relative;
+  display: inline-grid;
+  width: calc(44rem / 14);
+  min-height: calc(44rem / 14);
+  place-items: center;
+  padding: 0;
+  color: var(--color-fg);
+  isolation: isolate;
+}
+.ke-account-back::before {
+  position: absolute;
+  inset: calc(2rem / 14);
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  content: "";
+}
+.ke-account-back > span { display: none; }
+html [data-ke="menu-content"] .ke-account-column h1 {
+  margin: calc(18rem / 14) 0 calc(8rem / 14);
+  font-size: calc(32rem / 14);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.ke-account-role {
+  position: relative;
+  margin-top: calc(20rem / 14);
+  padding-top: calc(24rem / 14);
+}
+.ke-account-role::before {
+  position: absolute;
+  inset: 0 calc(-24rem / 14) auto;
+  border-top: 1px solid var(--color-border);
+  content: "";
+}
+html [data-ke="menu-content"] .ke-account-role h2 {
+  color: var(--color-muted);
+  font-size: calc(13rem / 14);
+  font-weight: 600;
+}
+.ke-account-column [data-nav] .lucide[stroke-width="1.75"] { stroke-width: 1.75; }
+@media (width < 23.75rem) {
+  html [data-ke="menu-content"] .ke-account-column h1 { font-size: 2rem; }
+}
+@media (width >= 64rem) {
+  .ke-account-column { max-width: calc(600rem / 14); padding-top: 2rem; }
+  html [data-ke="menu-content"] .ke-account-column h1 { margin-top: calc(22rem / 14); }
+}
+
 @media (max-width: 767px) {
   html[data-ui="airbnb-v1"] .ke-airbnb-phone-only { display: block; }
   html[data-ui="airbnb-v1"] .ke-airbnb-hide-phone { display: none !important; }

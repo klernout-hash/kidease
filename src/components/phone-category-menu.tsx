@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { DeskSwitcher } from "@/components/desk-switcher";
-import { MenuGlyph, MenuRow } from "@/components/menu-row";
+import { MenuRow } from "@/components/menu-row";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSessionDesks } from "@/components/session-desks";
 import { staffPhoneMarkerAllowed } from "@/lib/staff-permissions";
@@ -10,6 +10,9 @@ import { localePath } from "@/lib/locale-path";
 import { signOutTarget } from "@/lib/sign-out-target";
 import { useRoleChrome } from "@/components/role-chrome";
 import type { MenuIconId } from "@/lib/menu-icons";
+import { languageMeta } from "@/lib/languages";
+import { useAppStore } from "@/lib/store";
+import { shownThemePreference } from "@/lib/theme";
 import { useCopy } from "@/lib/use-copy";
 
 type Row = {
@@ -19,13 +22,13 @@ type Row = {
   to: string;
   search?: Record<string, string>;
   marker: string;
+  value?: string;
 };
 
 type Group = { en: string; fr: string; rows: Row[] };
 
 function hostGroups(pathname: string): Group[] {
   const desk = providerDeskPath(pathname);
-  const menu = menuDeskPath(pathname);
   return [
     {
       en: "Your centre",
@@ -61,13 +64,11 @@ function hostGroups(pathname: string): Group[] {
       fr: "Argent",
       rows: [{ en: "Earnings", fr: "Revenus", icon: "terms", to: desk, search: { desk: "money" }, marker: "money" }],
     },
-    accountGroup(menu),
-    helpGroup(menu),
+
   ];
 }
 
-function parentGroups(pathname: string, locale: string, signedIn: boolean): Group[] {
-  const menu = menuDeskPath(pathname);
+function parentGroups(locale: string): Group[] {
   const parent = locale === "fr" ? "/fr/parent" : "/parent";
   return [
     {
@@ -86,31 +87,21 @@ function parentGroups(pathname: string, locale: string, signedIn: boolean): Grou
         { en: "Requests and tours", fr: "Demandes et visites", icon: "tourChecklist", to: parent, search: { tab: "enrolled" }, marker: "requests" },
         { en: "Waitlists", fr: "Listes d'attente", icon: "claim", to: parent, search: { tab: "waitlists" }, marker: "waitlists" },
         { en: "Daily care", fr: "Soins du jour", icon: "howItWorks", to: parent, search: { tab: "care" }, marker: "care" },
-        ...(signedIn
-          ? [
-              { en: "Pay", fr: "Payer", icon: "benefits" as const, to: parent, search: { tab: "payments" }, marker: "payments" },
-              { en: "Tour calendar", fr: "Calendrier des visites", icon: "howItWorks" as const, to: parent, search: { tab: "tours" }, marker: "tour-calendar" },
-              { en: "From your daycare", fr: "De votre garderie", icon: "daycare" as const, to: parent, search: { tab: "centre" }, marker: "centre-tools" },
-              { en: "Search alerts", fr: "Alertes de recherche", icon: "notifications" as const, to: parent, search: { tab: "alerts" }, marker: "alerts" },
-            ]
-          : []),
+        { en: "Pay", fr: "Payer", icon: "benefits", to: parent, search: { tab: "payments" }, marker: "payments" },
+        { en: "Tour calendar", fr: "Calendrier des visites", icon: "calendar", to: parent, search: { tab: "tours" }, marker: "tour-calendar" },
+        { en: "From your daycare", fr: "De votre garderie", icon: "daycare", to: parent, search: { tab: "centre" }, marker: "centre-tools" },
+        { en: "Search alerts", fr: "Alertes de recherche", icon: "notifications", to: parent, search: { tab: "alerts" }, marker: "alerts" },
       ],
     },
-    ...(signedIn
-      ? [
-          {
-            en: "My family",
-            fr: "Ma famille",
-            rows: [
-              { en: "Share family", fr: "Partager la famille", icon: "share" as const, to: parent, search: { tab: "family" }, marker: "family" },
-              { en: "Documents", fr: "Documents", icon: "privacy" as const, to: parent, search: { tab: "documents" }, marker: "documents" },
-              { en: "Learning stories", fr: "Histoires d'apprentissage", icon: "howItWorks" as const, to: parent, search: { tab: "stories" }, marker: "stories" },
-            ],
-          },
-        ]
-      : []),
-    accountGroup(menu),
-    helpGroup(menu),
+    {
+      en: "My family",
+      fr: "Ma famille",
+      rows: [
+        { en: "Share family", fr: "Partager la famille", icon: "share", to: parent, search: { tab: "family" }, marker: "family" },
+        { en: "Documents", fr: "Documents", icon: "privacy", to: parent, search: { tab: "documents" }, marker: "documents" },
+        { en: "Learning stories", fr: "Histoires d'apprentissage", icon: "howItWorks", to: parent, search: { tab: "stories" }, marker: "stories" },
+      ],
+    },
   ];
 }
 
@@ -121,12 +112,11 @@ function accountGroup(menu: string): Group {
     rows: [
       { en: "Account settings", fr: "Paramètres du compte", icon: "settings", to: menu, search: { screen: "account" }, marker: "account" },
       { en: "Notifications", fr: "Notifications", icon: "notifications", to: menu, search: { screen: "notifications" }, marker: "notifications" },
-      { en: "Language", fr: "Langue", icon: "language", to: menu, search: { screen: "language" }, marker: "language" },
     ],
   };
 }
 
-function helpGroup(menu: string): Group {
+function helpGroup(menu: string, locale: string): Group {
   return {
     en: "Help",
     fr: "Aide",
@@ -134,12 +124,33 @@ function helpGroup(menu: string): Group {
       { en: "Get help", fr: "Aide", icon: "help", to: menu, search: { section: "help" }, marker: "help" },
       { en: "Guides", fr: "Guides", icon: "howItWorks", to: menu, search: { section: "guides" }, marker: "guides" },
       { en: "Legal", fr: "Juridique", icon: "privacy", to: menu, search: { section: "legal" }, marker: "legal" },
-      { en: "Blocked list", fr: "Liste des personnes bloquées", icon: "privacy", to: menu, search: { screen: "blocked" }, marker: "blocked" },
+      { en: "About KidEase", fr: "À propos de KidEase", icon: "about", to: localePath("/about", locale), marker: "about" },
     ],
   };
 }
 
-const GUEST_HIDDEN = new Set(["requests", "waitlists", "care", "account", "notifications", "saved", "children"]);
+function guestGroups(locale: string): Group[] {
+  return [{
+    en: "Find care",
+    fr: "Trouver une garde",
+    rows: [
+      { en: "Search", fr: "Recherche", icon: "explore", to: localePath("/search", locale), marker: "search" },
+      { en: "Claim your daycare", fr: "Réclamer votre garderie", icon: "claim", to: localePath("/claim", locale), marker: "claim" },
+    ],
+  }];
+}
+
+function settingsGroup(menu: string, language: string, appearance: string): Group {
+  return {
+    en: "Settings",
+    fr: "Paramètres",
+    rows: [
+      { en: "Language", fr: "Langue", icon: "language", to: menu, search: { screen: "language" }, marker: "language", value: language },
+      { en: "Appearance", fr: "Apparence", icon: "appearance", to: menu, search: { screen: "appearance" }, marker: "appearance", value: appearance },
+      { en: "Accessibility", fr: "Accessibilité", icon: "accessibility", to: menu, search: { screen: "accessibility" }, marker: "accessibility" },
+    ],
+  };
+}
 
 export function OwnerComplianceMenu({ ownerDesk }: { ownerDesk: boolean }) {
   const { t } = useCopy();
@@ -189,21 +200,25 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
   const { session } = useSessionDesks();
   const chrome = useRoleChrome();
   const fr = locale === "fr";
-  const signedIn = Boolean(user);
+  const signedIn = Boolean(user || chrome.signedIn) && !chrome.guestView;
+  const theme = useAppStore((state) => shownThemePreference(state.theme));
+  const appearance = theme === "system"
+    ? (fr ? "Comme l’appareil" : "Match phone")
+    : t(theme === "dark" ? "appearanceDark" : "appearanceLight");
+  const menu = menuDeskPath(pathname);
   const staffView = host && session?.centreOwner === false;
-  const grants = staffView ? session?.centreGrants : null;
-  const groups = (host ? hostGroups(pathname) : parentGroups(pathname, locale, signedIn))
-    .map((group) => ({
+  const roleGroups = !signedIn ? guestGroups(locale) : host ? hostGroups(pathname) : parentGroups(locale);
+  const groups = [
+    ...roleGroups.map((group) => ({
       ...group,
       rows: staffView
-        ? group.rows.filter((row) => staffPhoneMarkerAllowed(row.marker, grants, session?.centreCanInvite === true))
+        ? group.rows.filter((row) => staffPhoneMarkerAllowed(row.marker, session?.centreGrants, session?.centreCanInvite === true))
         : group.rows,
-    }))
-    .map((group) => ({
-      ...group,
-      rows: signedIn ? group.rows : group.rows.filter((row) => !GUEST_HIDDEN.has(row.marker)),
-    }))
-    .filter((group) => group.rows.length > 0);
+    })),
+    ...(signedIn ? [accountGroup(menu)] : []),
+    settingsGroup(menu, languageMeta(locale).native, appearance),
+    helpGroup(menu, locale),
+  ].filter((group) => group.rows.length > 0);
   const name = user?.displayName || user?.primaryEmail || t("account");
   return (
     <section className="ke-phone-cats" data-ke="phone-menu-groups">
@@ -211,7 +226,7 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
         <h1>{t("navMenu")}</h1>
       </header>
       {signedIn ? (
-        <Link to={menuDeskPath(pathname)} search={{ screen: "account" }} className="ke-phone-cats-profile">
+        <Link to={menuDeskPath(pathname)} search={{ screen: "account", pane: "personal" }} className="ke-phone-cats-profile">
           <span aria-hidden="true">{(user?.displayName || "K").slice(0, 1).toUpperCase()}</span>
           <span>
             <strong>{name}</strong>
@@ -228,7 +243,6 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
           {t("menuSignInCard")}
         </Link>
       )}
-      <OwnerComplianceMenu ownerDesk={host} />
       {groups.map((group) => (
         <nav key={group.en} aria-label={fr ? group.fr : group.en}>
           <h2>{fr ? group.fr : group.en}</h2>
@@ -248,25 +262,24 @@ export function PhoneCategoryMenu({ host }: { host: boolean }) {
               }
               icon={row.icon}
               marker={`phone-${row.marker}`}
+              variant="grouped"
+              badge={row.value ? <span className="text-sm text-muted">{row.value}</span> : undefined}
             />
           ))}
         </nav>
       ))}
+      <OwnerComplianceMenu ownerDesk={host} />
       <DeskSwitcher />
-      {user ? (
-        <div className="ke-phone-cats-actions" data-ke="menu-account-actions">
-          {/* N-37: Sign out comes first. It is never below Delete account. */}
-          <button
-            type="button"
-            data-ke="menu-sign-out"
+      {signedIn ? (
+        <div className="mt-4" data-ke="menu-account-actions">
+          <MenuRow
+            label={t("signOut")}
+            icon="logout"
+            marker="sign-out"
+            dataMarker="menu-sign-out"
+            variant="grouped"
             onClick={() => void signOut(signOutTarget({ role: chrome.role, pathname, locale }))}
-          >
-            <MenuGlyph id="logout" />
-            {t("signOut")}
-          </button>
-          <Link to={localePath("/delete-account", locale)} data-ke="menu-delete-account">
-            {t("deleteAccount")}
-          </Link>
+          />
         </div>
       ) : null}
     </section>

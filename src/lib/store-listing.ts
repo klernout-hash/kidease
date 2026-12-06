@@ -1,3 +1,5 @@
+import nativeVersion from "./native-version.json" with { type: "json" };
+
 /** Copy + metadata to paste into App Store Connect and Google Play Console. */
 
 export const STORE = {
@@ -5,8 +7,7 @@ export const STORE = {
   subtitle: "Licensed child care nearby",
   subtitleFr: "Garde permise près de vous",
   bundleId: "ca.kidease.app",
-  version: "1.0.0",
-  build: "1",
+  ...nativeVersion,
   category: "Lifestyle",
   secondaryCategory: "Productivity",
   playCategory: "PARENTING",

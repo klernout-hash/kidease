@@ -32,16 +32,6 @@ export function parseBumpArgs(argv) {
   return { version, build };
 }
 
-export function bumpGradle(source, version, build) {
-  const next = source
-    .replace(/versionCode \d+/, `versionCode ${build}`)
-    .replace(/versionName "[^"]+"/, `versionName "${version}"`);
-  if (!next.includes(`versionCode ${build}`) || !next.includes(`versionName "${version}"`)) {
-    throw new Error("android/app/build.gradle is missing versionCode or versionName");
-  }
-  return next;
-}
-
 export function bumpPbxproj(source, version, build) {
   const next = source
     .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`)
@@ -54,10 +44,11 @@ export function bumpPbxproj(source, version, build) {
 
 function main() {
   const { version, build } = parseBumpArgs(process.argv.slice(2));
-  const gradlePath = join(root, "android/app/build.gradle");
+  const versionPath = join(root, "src/lib/native-version.json");
   const pbxPath = join(root, "ios/App/App.xcodeproj/project.pbxproj");
-  writeFileSync(gradlePath, bumpGradle(readFileSync(gradlePath, "utf8"), version, build));
-  writeFileSync(pbxPath, bumpPbxproj(readFileSync(pbxPath, "utf8"), version, build));
+  const pbx = bumpPbxproj(readFileSync(pbxPath, "utf8"), version, build);
+  writeFileSync(versionPath, JSON.stringify({ version, build }, null, 2) + "\n");
+  writeFileSync(pbxPath, pbx);
   process.stdout.write(`Native version ${version} (${build})\n`);
 }
 

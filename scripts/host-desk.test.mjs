@@ -118,10 +118,9 @@ test("earnings and insights screens stay free of plan and upgrade links", () => 
   assert.match(earnings, /data-ke="host-earnings"/);
   assert.match(insights, /data-ke="host-insights"/);
   assert.match(insights, /insightsViews/);
-  assert.match(menu, /screen: "earnings"/);
-  assert.match(menu, /screen: "insights"/);
-  assert.match(menu, /data-ke="menu-earnings"/);
-  assert.match(menu, /data-ke="menu-insights"/);
+  assert.match(read("src/components/airbnb-screens.tsx"), /screen: "earnings"/);
+  assert.match(read("src/components/profile-public.tsx"), /screen: "insights"/);
+  assert.match(read("src/components/phone-category-menu.tsx"), /desk: "money"/);
   assert.doesNotMatch(menu, /loadMenuProviderCards/);
   assert.match(earnings, /KidBlocks/);
   assert.match(insights, /KidStars/);
