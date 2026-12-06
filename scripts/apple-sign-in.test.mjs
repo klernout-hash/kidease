@@ -323,7 +323,7 @@ test("native plugin, entitlement, and delete-account revoke are wired", () => {
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /DispatchQueue\.main\.async/);
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /nsError\.domain/);
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /nsError\.code/);
-  assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 5;/);
+  assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 6;/);
   assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /MARKETING_VERSION = 1\.0\.0;/);
   assert.doesNotMatch(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 1;/);
   assert.match(src("ios/App/App/KidEaseBridgeViewController.swift"), /registerPluginInstance/);
