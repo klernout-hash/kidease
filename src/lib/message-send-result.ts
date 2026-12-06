@@ -13,7 +13,7 @@ export function interpretSendResult(result: unknown): MessageSendResult {
   }
   if (row.held === true || row.status === "blocked") {
     const reasons = Array.isArray(row.reasons) ? row.reasons.filter((reason): reason is string => typeof reason === "string") : [];
-    return { status: "blocked", reason: reasons[0] ?? (typeof row.reason === "string" ? row.reason : ""), reasons };
+    return { status: "blocked", reason: typeof row.reason === "string" ? row.reason : (reasons[0] ?? ""), reasons };
   }
   if (row.ok === true || row.status === "sent") return { status: "sent" };
   return { status: "failed" };

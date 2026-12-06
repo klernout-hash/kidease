@@ -46,6 +46,11 @@ test("send adapter accepts both screening refusal shapes, paused sends, and ordi
     { status: "paused", until: "2026-12-07" });
   assert.deepEqual(interpretSendResult({ ok: true }), { status: "sent" });
   assert.deepEqual(interpretSendResult({ ok: false }), { status: "failed" });
+  // #1395 contract: the contract reason code wins over the raw category list.
+  assert.deepEqual(interpretSendResult({ ok: false, status: "blocked", reason: "contact_details", held: true, action: "block", reasons: ["phone"] }),
+    { status: "blocked", reason: "contact_details", reasons: ["phone"] });
+  assert.deepEqual(interpretSendResult({ ok: false, status: "blocked", reason: "suspended", paused: true, pausedUntil: null }),
+    { status: "paused", until: undefined });
 });
 
 test("hidden and unsent messages survive transcript filtering without a body", () => {

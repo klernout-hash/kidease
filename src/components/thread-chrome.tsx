@@ -286,7 +286,9 @@ export function ThreadTranscript({
             ) : null}
             {m.deleted ? (
               <p className={cn("ke-message-tombstone", mine ? "self-end" : "self-start")}>{words.unsent}</p>
-            ) : m.hidden && !m.undeliveredToRecipient ? (
+            ) : m.hidden && mine ? (
+              <p className="ke-message-tombstone self-end" data-ke="message-not-delivered"><Ban className="me-1 inline size-4" aria-hidden />{words.undelivered}</p>
+            ) : m.hidden ? (
               <div className="ke-message-tombstone self-start" data-ke="message-hidden">
                 <span><Ban className="me-1 inline size-4" aria-hidden />{words.hidden}</span>
                 {conversationId ? <SafetyReportButton compact target="thread" conversationId={conversationId} /> : null}
@@ -529,8 +531,10 @@ export function ThreadComposer({
   const copy = nativeFeelCopy(locale);
   const words = messagingCopy(locale);
   const reason = blocked?.reason ?? "";
-  const blockedCopy = ["phone", "email", "link", "other_app", "contact_request", "payment", "profanity", "threat", "child_safety"].includes(reason)
-    ? words[reason as keyof typeof words] : words.blocked;
+  // Reason codes from the screening contract (#1395: SendBlockedReason) map onto the copy keys.
+  const copyKey = ({ contact_details: "contact", off_platform_payment: "payment", needs_edit: "needs_edit", suspended: "suspended" } as Record<string, string>)[reason] ?? reason;
+  const blockedCopy = ["phone", "email", "link", "other_app", "contact_request", "contact", "payment", "profanity", "threat", "child_safety", "needs_edit", "suspended"].includes(copyKey)
+    ? words[copyKey as keyof typeof words] : words.blocked;
   const pauseDate = paused?.until && !Number.isNaN(Date.parse(paused.until))
     ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" }).format(new Date(paused.until))
     : "";
