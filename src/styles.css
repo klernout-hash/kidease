@@ -214,6 +214,17 @@
   html[data-desk="1"][data-keyboard="open"] [data-ke="app-tab-bar"].ke-app-only {
     display: none !important;
   }
+  @media (width < 600px) {
+    html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes[data-selected="true"]) > [data-ke="app-tab-bar"].ke-app-only {
+      display: none !important;
+    }
+  }
+  @media (min-width: 600px) and (max-width: 1023px), (min-width: 600px) and (pointer: coarse) {
+    html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) > [data-ke="app-tab-bar"].ke-app-only {
+      right: auto !important;
+      width: var(--ke-inbox-list-width) !important;
+    }
+  }
   /* The website (a laptop or desktop browser with a mouse, 1024 wide and up) has no
      bottom bar: "This is a website." (Kyle, 3 Dec 2026). The same tabs sit in the middle
      of the top header as plain links, like Airbnb's site, and the header shows on every
@@ -10647,6 +10658,319 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   }
 }
 /* ke-one-header:end */
+/* The inbox owns the viewport, including separate scrolling for both panes. */
+#main-content:has(> [data-ke-viewport="inbox"] .ke-inbox-panes) {
+  flex: 0 1 auto;
+  min-height: 0;
+  height: var(--ke-viewport-height, 100dvh);
+}
+#main-content > [data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+  flex: 1;
+  height: auto;
+}
+
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+  --ke-inbox-list-width: clamp(15.625rem, 37.8vw, 20.625rem);
+  --ke-inbox-hinge: 0px;
+}
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) > [data-ke="shell-content"] {
+  padding-bottom: 0;
+  flex: 1;
+}
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="page"],
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="desk-layout"],
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="desk-content"],
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-layout] {
+  max-width: none;
+  width: 100%;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+}
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="desk-layout"] > aside {
+  display: none;
+}
+html[data-channel="app"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) > header {
+  display: none;
+}
+html[data-channel="app"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+  padding-top: var(--ke-safe-top, env(safe-area-inset-top));
+}
+@media (pointer: coarse) {
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) > header { display: none; }
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { padding-top: var(--ke-safe-top); }
+}
+/* Landscape phones and foldables: keep both panes clear of the notch / punch-hole side and
+   the rounded corners. Backgrounds still run edge to edge. */
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+  padding-left: var(--ke-safe-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--ke-safe-right, env(safe-area-inset-right, 0px));
+}
+.ke-inbox-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.ke-inbox-list-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--ke-frame-tabs, 0px);
+}
+.ke-inbox-list-pane [data-tour="desk-messages"] > h2,
+.ke-inbox-list-pane [data-tour="desk-messages"] > label {
+  margin-inline: 0.875rem;
+}
+.ke-inbox-list-pane [data-tour="desk-messages"] > h2 {
+  margin-top: 0.75rem;
+}
+.ke-inbox-list-pane [data-ke="inbox-stage-filters"] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-inline: 0.75rem;
+  scrollbar-width: thin;
+}
+.ke-inbox-list-pane [data-ke="inbox-row"][aria-current="page"] {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
+}
+@media (width < 600px) {
+  .ke-inbox-panes[data-selected="true"] > .ke-inbox-list-pane,
+  .ke-inbox-panes[data-selected="false"] > [data-ke="inbox-detail"],
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes[data-selected="true"]) > [data-ke="app-tab-bar"],
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes[data-selected="true"]) > header {
+    display: none !important;
+  }
+}
+@media (width >= 600px) {
+  .ke-inbox-panes {
+    grid-template-columns: var(--ke-inbox-list-width) minmax(0, 1fr);
+    column-gap: var(--ke-inbox-hinge);
+  }
+  .ke-inbox-list-pane { border-inline-end: 1px solid var(--color-border); }
+}
+@media (horizontal-viewport-segments: 2) {
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+    --ke-inbox-list-width: env(viewport-segment-width 0 0);
+    --ke-inbox-hinge: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+  .ke-inbox-panes {
+    background: linear-gradient(to right, transparent var(--ke-inbox-list-width),
+      #20232c var(--ke-inbox-list-width),
+      #20232c calc(var(--ke-inbox-list-width) + var(--ke-inbox-hinge)),
+      transparent calc(var(--ke-inbox-list-width) + var(--ke-inbox-hinge)));
+  }
+  .ke-thread-sheet {
+    margin-inline-start: env(viewport-segment-left 1 0);
+    max-inline-size: env(viewport-segment-width 1 0);
+  }
+}
+
+:root {
+  --ke-message-system: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --ke-message-font-size: calc(16 / 14 * 1rem);
+  --ke-message-radius: calc(18 / 14 * 1rem);
+}
+html[data-ui-platform="ios"] {
+  --ke-message-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --ke-message-font-size: calc(17 / 14 * 1rem);
+  --ke-message-radius: calc(20 / 14 * 1rem);
+}
+html[data-ui-platform="android"] {
+  --ke-message-system: Roboto, "Noto Sans", system-ui, sans-serif;
+  --ke-message-radius: calc(19 / 14 * 1rem);
+}
+.ke-inbox-thread, .ke-message-menu, .ke-thread-composer {
+  font-family: var(--ke-message-system);
+}
+.ke-thread-header [data-ke="thread-back"],
+.ke-thread-composer button,
+.ke-message-menu button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  touch-action: manipulation;
+}
+.ke-thread-arrow, html[data-ui-platform="android"] .ke-thread-chevron { display: none; }
+html[data-ui-platform="android"] .ke-thread-arrow { display: block; }
+.ke-thread-header { min-height: 3.625rem; }
+.ke-thread-scroll { display: flex; flex-direction: column; overscroll-behavior-y: contain; }
+.ke-thread-scroll > ul { flex-shrink: 0; }
+.ke-inbox-panes, .ke-inbox-thread { background: var(--color-surface); }
+.ke-thread-bubble {
+  position: relative;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  border-radius: var(--ke-message-radius);
+  padding: 0.5rem 0.875rem;
+  background: #eef1f5;
+  color: #0d1433;
+  font-size: var(--ke-message-font-size);
+  line-height: 1.3;
+}
+.ke-thread-bubble[data-own="true"] { background: #0d1433; color: white; }
+[data-group-end="true"] .ke-thread-bubble[data-own="true"] { border-end-end-radius: 0.25rem; }
+[data-group-end="true"] .ke-thread-bubble[data-own="false"] { border-end-start-radius: 0.25rem; }
+.ke-thread-bubble:has(.ke-message-reaction) { margin-bottom: 0.75rem; }
+.ke-message-reaction {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: -0.7rem;
+  border: 1px solid #e0e4ea;
+  border-radius: 999px;
+  padding: 0 0.3rem;
+  background: white;
+  color: #0d1433;
+  font-size: 0.9rem;
+}
+.ke-thread-details-docked { display: none; }
+@media (min-width: 1100px) {
+  .ke-thread-details-docked { display: block; flex: 0 0 clamp(17rem, 29vw, calc(340 / 14 * 1rem)); }
+  .ke-thread-details-trigger { display: none; }
+}
+@media (horizontal-viewport-segments: 2) {
+  .ke-thread-details-docked { display: none; }
+  .ke-thread-details-trigger { display: inline-block; }
+}
+[data-ke-viewport="inbox"]:has(.ke-inbox-panes) .ke-thread-composer {
+  padding-bottom: max(0.5rem, var(--ke-safe-bottom, env(safe-area-inset-bottom)));
+}
+/* In the pane layout the tab bar is hidden inside a phone thread and sits under the list pane
+   on wider screens, so the composer never rests on it: keep it above the home indicator /
+   gesture bar (overrides the older "composer sits on the tab bar" rule above). */
+html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="thread-composer"] {
+  padding-bottom: max(0.5rem, var(--ke-safe-bottom, env(safe-area-inset-bottom)));
+}
+.ke-thread-composer [data-blocked="true"] { background: #fdecea; color: #b42318; }
+.ke-thread-send:disabled:not([data-blocked="true"]) { background: #c9ced8; color: #48536b; }
+.ke-message-tombstone {
+  max-inline-size: min(95%, 32rem);
+  border-radius: 1rem;
+  padding: 0.35rem 0.7rem;
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.ke-message-tombstone button { margin-inline-start: 0.35rem; }
+.ke-thread-sheet {
+  position: fixed;
+  z-index: 81;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--color-bg);
+  padding: 0.75rem 0.75rem max(0.75rem, var(--ke-safe-bottom, env(safe-area-inset-bottom)));
+}
+.ke-message-more {
+  position: absolute;
+  inset-inline-end: -1rem;
+  top: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ke-message-menu-anchor:hover .ke-message-more, .ke-message-more:focus-visible {
+  background: var(--color-surface-2);
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .ke-message-menu-anchor:hover .ke-message-more:not(:focus-visible) { opacity: 0; pointer-events: none; }
+}
+.ke-message-menu-overlay { z-index: 90; }
+.ke-message-menu { z-index: 91; }
+.ke-message-menu-items { align-self: start; }
+.ke-message-menu[data-mine="true"] .ke-message-menu-items,
+.ke-message-menu[data-mine="true"] [data-ke="message-reactions"] { align-self: end; }
+.ke-message-menu [data-ke="message-reactions"] { align-self: start; }
+.ke-message-menu-items > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0 0.5rem;
+  text-align: start;
+  font-size: 0.9375rem;
+}
+html:not([data-ui-platform="android"]) .ke-message-menu-items > button {
+  flex-direction: row-reverse;
+  border-bottom: 1px solid var(--color-border);
+}
+html[data-ui-platform="android"] .ke-message-menu-items > button { justify-content: flex-start; }
+.ke-message-menu-items > button:hover, .ke-message-menu-items > button:focus-visible { background: var(--color-surface-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .ke-message-menu { animation: ke-message-lift 140ms ease-out; }
+  @keyframes ke-message-lift { from { transform: translateY(0.25rem) scale(0.985); } }
+}
+
+html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) {
+  height: var(--ke-viewport-height, 100dvh);
+  max-height: none;
+  padding-bottom: 0;
+}
+html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) > [data-ke="shell-content"] {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+@media (width >= 600px) and (width < 768px) {
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { --ke-inbox-list-width: calc(250 / 14 * 1rem); }
+}
+@media (width >= 768px) and (width < 1280px) {
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { --ke-inbox-list-width: clamp(17rem, 37.8vw, calc(330 / 14 * 1rem)); }
+  html[data-ui-platform="android"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { --ke-inbox-list-width: min(35vw, calc(330 / 14 * 1rem)); }
+}
+@media (width >= 1280px) {
+  [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { --ke-inbox-list-width: calc(390 / 14 * 1rem); }
+}
+@media (horizontal-viewport-segments: 2) {
+  html[data-ui-platform] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) { --ke-inbox-list-width: env(viewport-segment-width 0 0); }
+  .ke-thread-sheet { margin-inline: 0; inset-inline-start: env(viewport-segment-left 1 0); }
+}
+.ke-thread-details-trigger,
+.ke-message-tombstone button { min-height: 44px; }
+.ke-thread-header .ke-avatar {
+  background: #dce5fa;
+  color: #0d1433;
+}
+.ke-inbox-list-pane [data-ke="inbox-next"] { display: none; }
+.ke-inbox-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem 0.35rem;
+}
+.ke-inbox-list-heading h2 {
+  font-size: clamp(1.5rem, 6vw, calc(30 / 14 * 1rem));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ke-inbox-search-button {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  touch-action: manipulation;
+}
+.ke-inbox-list-pane [data-ke="inbox-stage-filters"] button {
+  min-height: 44px;
+  padding-inline: 0.75rem;
+}
+.ke-thread-composer input { min-height: 44px; }
+
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
    MacBook's width: their logo is about 32px tall, the header about 80px, the search bar

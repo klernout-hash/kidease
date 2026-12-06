@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "Cuando un padre escribe, el hilo aparece aquí.",
   "inboxEmptyNeedYouCta": "Ver solicitudes entrantes",
   "inboxFilterAll": "Todos",
+  "inboxFilterTours": "Visitas",
+  "inboxFilterBooked": "Reservado",
   "inboxFilterUnread": "No leídos",
   "inboxFilterRequests": "Solicitudes",
   "inboxFilterInquiries": "Consultas",

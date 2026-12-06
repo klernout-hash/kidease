@@ -193,7 +193,7 @@ test("parent desk: approved top, plain day label, calm attention, one message ro
   const list = read("src/components/inbox-list.tsx");
   assert.match(list, /<SupportDeskBar open=\{supportOpen\} onOpen=\{setSupportOpen\} supportChipOnly \/>\s*<\/div>/);
   assert.match(read("src/routes/inbox.tsx"), /data-ke="inbox-pick-empty"/);
-  assert.match(read("src/components/thread-chrome.tsx"), /bg-\[#1E40AF\] text-white/);
+  assert.match(read("src/styles.css"), /ke-thread-bubble\[data-own="true"\].*#0d1433/);
   const tours = read("src/components/tour-calendar-page.tsx");
   assert.match(tours, /data-ke="tour-upcoming"/);
   assert.match(tours, /Find a centre to tour/);

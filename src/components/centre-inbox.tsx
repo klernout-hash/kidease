@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ThreadCallActions, ThreadCallLockedNote, ThreadHeaderActions, useCallMediaBlocked } from "@/components/thread-call-actions";
+import { ThreadCallActions, ThreadCallLockedNote, useCallMediaBlocked } from "@/components/thread-call-actions";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Inbox, Search, X } from "lucide-react";
+import { Inbox, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import { DeskShell } from "@/components/desk-shell";
 import { InboxDetailRail } from "@/components/inbox-detail-rail";
@@ -10,7 +10,7 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { BlockMessagesButton, SafetyReportButton, useThreadBlocked } from "@/components/safety-actions";
 import { SupportDeskBar, SupportDeskChat } from "@/components/support-desk-panel";
-import { ThreadComposer, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
+import { ThreadComposer, ThreadDetails, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
 import { Button } from "@/components/ui/button";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -30,6 +30,7 @@ import {
   messageFilterCopyKey,
   parseMessageFilter,
   rowTitle,
+  threadStatusSummary,
   type ConversationDetails,
   type MessageFilter,
 } from "@/lib/inbox-thread-ui";
@@ -47,6 +48,11 @@ import { listLeadRequests } from "@/lib/server/lead-requests";
 import { listTourRequests } from "@/lib/server/tours";
 import { blockDialogText, safetyText } from "@/lib/safety";
 import { useCopy } from "@/lib/use-copy";
+import { AI_FLAGS } from "@/lib/ai/flags";
+import { useAiFeatureFlag } from "@/lib/ai/use-ai-flag";
+import { replyDraftQuiet } from "@/lib/ai/reply-drafts";
+import { draftInboxReply } from "@/lib/server/reply-drafts";
+import { interpretSendResult } from "@/lib/message-send-result";
 import { useThreadSend } from "@/lib/use-thread-send";
 import { cn } from "@/lib/utils";
 import type { LeadRequest } from "@/lib/lead-requests";
@@ -66,6 +72,7 @@ export function CentreInboxDesk({
   const navigate = useNavigate();
   const [items, setItems] = useState<CentreInboxThread[] | null>(null);
   const [filter, setFilter] = useState<MessageFilter>("all");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [olderHits, setOlderHits] = useState<number | null>(null);
   const [bodyMatchIds, setBodyMatchIds] = useState<string[]>([]);
@@ -77,6 +84,11 @@ export function CentreInboxDesk({
   const [centreName, setCentreName] = useState("");
   const [leads, setLeads] = useState<LeadRequest[]>([]);
   const [body, setBody] = useState("");
+  const replyDraftsOn = useAiFeatureFlag(AI_FLAGS.replyDrafts);
+  const [drafting, setDrafting] = useState(false);
+  const draftedThread = useRef<string | null>(null);
+  const currentThread = useRef(selectedId);
+  currentThread.current = selectedId;
   const [sendError, setSendError] = useState("");
   const [quickOpen, setQuickOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(openDetail);
@@ -91,6 +103,7 @@ export function CentreInboxDesk({
   const [callsMatched, setCallsMatched] = useState(false);
   const callMediaBlocked = useCallMediaBlocked();
   const [timeZone, setTimeZone] = useState("");
+  const [daycareCity, setDaycareCity] = useState("");
   const langQuery = useRouterState({ select: (s) => localeFromSearch(s.location.searchStr) });
   const [blockedByMe] = useThreadBlocked(selectedId && !isOrphanInboxId(selectedId) ? selectedId : "", { load: true });
   const composerRef = useRef<HTMLInputElement>(null);
@@ -99,10 +112,11 @@ export function CentreInboxDesk({
     send: async (text) => {
       if (!selectedId) return { ok: false, error: t("threadSendEmpty") };
       const sent = await sendConnectedMessage({ data: { conversationId: selectedId, body: text } });
-      if (!sent.ok) {
+      const result = interpretSendResult(sent);
+      if (result.status === "failed") {
         return { ok: false, error: "blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty") };
       }
-      return { ok: true };
+      return result;
     },
     afterSend: () => {
       void loadList().catch(() => undefined);
@@ -191,6 +205,7 @@ export function CentreInboxDesk({
     setVoiceReady(Boolean(res.voiceReady));
     setCallsMatched(Boolean(res.callsMatched));
     setTimeZone(res.timeZone || "");
+    setDaycareCity(res.daycareCity || "");
     setThreadReady(true);
     const meta = await getConversationDetails({ data: { conversationId: id } }).catch(() => null);
     if (gen !== threadGen.current) return;
@@ -269,6 +284,29 @@ export function CentreInboxDesk({
     if (selectedId) void loadThread(selectedId);
   }
 
+  async function draftReply() {
+    if (!selectedId || drafting || !canWrite || blockedByMe || viewing) return;
+    setQuickOpen(false);
+    setDrafting(true);
+    setSendError("");
+    try {
+      const result = await draftInboxReply({ data: { conversationId: selectedId } });
+      if (selectedId !== currentThread.current) return;
+      if (!result.ok || !result.body) {
+        setSendError(!result.ok && result.error === "empty" ? t("replyDraftEmpty") : t("replyDraftFailed"));
+        return;
+      }
+      draftedThread.current = selectedId;
+      threadSend.clearBlocked();
+      setBody(result.body);
+      composerRef.current?.focus();
+    } catch {
+      if (selectedId === currentThread.current) setSendError(t("replyDraftFailed"));
+    } finally {
+      setDrafting(false);
+    }
+  }
+
   async function onSend(e: React.FormEvent) {
     e.preventDefault();
     if (viewing) {
@@ -276,6 +314,11 @@ export function CentreInboxDesk({
       return;
     }
     if (!selectedId || !body.trim()) return;
+    if (draftedThread.current === selectedId && replyDraftQuiet()) {
+      setSendError(t("replyDraftQuiet"));
+      return;
+    }
+    draftedThread.current = null;
     // The bubble shows at once as "Sending…" (lib/use-thread-send). Same server call as before.
     threadSend.submit(body);
   }
@@ -333,19 +376,22 @@ export function CentreInboxDesk({
 
   const listPane = (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto border-border lg:border-r">
-      <div className="shrink-0 space-y-3 p-3">
-        <h2 className="font-display text-[clamp(1.6rem,4vw,2rem)]" data-tour="inbox-heading">{t("messages")}</h2>
-        <p className="text-sm text-muted">{t("inboxCentreTitle")}</p>
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("inboxSearchPh")}
-            data-tour="inbox-search"
-            className="h-11 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm"
-          />
-        </label>
+      <div className="shrink-0">
+        <div className="ke-inbox-list-heading">
+          <h2 data-tour="inbox-heading">{t("messages")}</h2>
+          <button type="button" className="ke-inbox-search-button" aria-label={t("inboxSearchPh")}
+            aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setQuery(""); }}>
+            <Search className="size-5" aria-hidden />
+          </button>
+        </div>
+        {searchOpen ? (
+          <label className="mx-3 mb-2 block">
+            <span className="sr-only">{t("inboxSearchPh")}</span>
+            <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("inboxSearchPh")} data-tour="inbox-search"
+              className="min-h-11 w-full rounded-full border border-border bg-surface px-3 text-base" />
+          </label>
+        ) : null}
         {olderHits != null ? (
           <p className="text-sm text-muted" data-ke="inbox-older-search">
             {t("inboxOlderSearch").replace("{count}", String(olderHits))}
@@ -432,7 +478,8 @@ export function CentreInboxDesk({
     centreName: centreName || selected?.centreName,
   });
   const threadDates = formatStayDate(selected?.startDate, locale) || selected?.tourDatetime || "";
-  const threadSub = [centreName || selected?.centreName, threadDates].filter(Boolean).join(" · ");
+  const summary = threadStatusSummary({ status: selected?.status, tourStatus: tour?.status ?? selected?.tourStatus });
+  const threadSub = [summary ? t(summary.key) : threadDates, daycareCity || centreName].filter(Boolean).join(" · ");
   const cleaned = messages.map((m) => ({ ...m, body: chatBodyWithoutSmsFooter(m.body) }));
   const threadNext = selected
     ? nextInboxAction({
@@ -469,103 +516,22 @@ export function CentreInboxDesk({
 
   // Support wins while open, even over an open thread. Picking a thread closes it (effect above).
   const threadPane = supportOpen ? supportPane : (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
+    <div className="ke-inbox-thread flex h-full min-h-0 flex-1 flex-col">
       {selected ? (
         <>
-          <div className="flex min-w-0 items-center border-b border-border">
           <ThreadHeader
-            bare
             backTo="/inbox"
             backSearch={inboxSearch("centre", langQuery)}
             backLabel={t("inboxBackCentre")}
             title={threadTitle || selected.parentName}
-            subtitle={[threadSub, details?.assignedUserId ? t("inboxAssignedYou") : ""].filter(Boolean).join(" · ")}
-            avatars={(details?.participants || [{ id: "parent", name: selected.parentName, image: null, role: "parent" as const }]).map((person) => ({
+            subtitle={threadSub}
+            avatars={(details?.participants.filter((person) => person.role === "parent") || [{ id: "parent", name: selected.parentName, image: null, role: "parent" as const }]).map((person) => ({
               name: person.name,
               image: person.image,
             }))}
-            showDetails={false}
-            actions={
-              isOrphanInboxId(selected.id) ? null : (
-                <ThreadHeaderActions
-                  conversationId={selected.id}
-                  voiceReady={voiceReady}
-                  videoReady={Boolean(videoSurface)}
-                  matched={callsMatched}
-                />
-              )
-            }
+            onDetails={() => setDetailOpen(true)}
           />
-          <button
-            type="button"
-            // Hidden only from xl, where the details rail is on screen. Between lg and xl
-            // this button is the way to the rail's contents, Report and Block included.
-            className="mr-1 min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold xl:hidden"
-            data-ke="inbox-detail-open"
-            onClick={() => setDetailOpen(true)}
-          >
-            {t("inboxDetail")}
-          </button>
-          </div>
-          <ThreadStatusLine
-            status={selected.status}
-            tourStatus={tour?.status ?? selected.tourStatus}
-            preferredTimes={tour?.preferredTimes}
-            tourLink={
-              <Link
-                to="/provider"
-                search={{ desk: "tours" }}
-                className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
-                data-ke="thread-status-open"
-              >
-                {t("inboxShowTour")}
-              </Link>
-            }
-            onOpen={() => setDetailOpen(true)}
-            openDocked="xl"
-          />
-          <div className="flex justify-end px-3 pt-2">
-            <button
-              type="button"
-              className="min-h-11 rounded-full px-3 text-sm font-semibold"
-              data-ke="inbox-assign"
-              onClick={() => {
-                if (!selected || !user?.id) return;
-                void assignInboxThread({ data: { conversationId: selected.id, assigneeId: user.id } })
-                  .then((res) => {
-                    if (!res.ok) toast.error(t("inboxAssignLead"));
-                    else {
-                      toast.success(t("inboxAssignedYou"));
-                      setDetails((current) => (current ? { ...current, assignedUserId: user.id } : current));
-                    }
-                  })
-                  .catch(() => toast.error(t("inboxAssignLead")));
-              }}
-            >
-              {t("inboxAssignMe")}
-            </button>
-          </div>
-          {threadNextKey ? (
-            <p className="px-4 pt-3 text-sm font-medium text-primary" data-ke="inbox-thread-next">
-              {t(threadNextKey)}
-            </p>
-          ) : null}
-          <label className="mx-3 mt-2 block">
-            <span className="sr-only">{t("inboxSearchPh")}</span>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("inboxSearchPh")}
-              data-ke="inbox-thread-search"
-              className="h-11 w-full rounded-md border border-border bg-surface px-3 text-sm"
-            />
-          </label>
-          {olderHits != null ? (
-            <p className="px-4 pt-2 text-sm text-muted" data-ke="inbox-thread-older">
-              {t("inboxOlderSearch").replace("{count}", String(olderHits))}
-            </p>
-          ) : null}
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+          <div className="ke-thread-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4">
             {threadFailure === selected.id ? (
               <div role="alert">
                 <p className="text-sm">{t("threadLoadFailed")}</p>
@@ -575,7 +541,7 @@ export function CentreInboxDesk({
               </div>
             ) : !threadReady ? (
               <div className="ke-skel h-20 rounded-xl" aria-hidden />
-            ) : cleaned.filter((m) => m.body).length === 0 && threadSend.pending.length === 0 ? (
+            ) : cleaned.filter((m) => m.body || m.hidden || m.deleted).length === 0 && threadSend.pending.length === 0 ? (
               <p className="text-sm text-muted">{t("inboxNoMessagesYet")}</p>
             ) : (
               <ThreadTranscript
@@ -591,6 +557,8 @@ export function CentreInboxDesk({
                 videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
                 pending={threadSend.pending}
                 onRetry={threadSend.retry}
+                blocked={!canWrite || blockedByMe}
+                onChanged={canWrite ? refresh : undefined}
                 onReply={
                   canWrite && !blockedByMe && !viewing
                     ? (quote) => {
@@ -617,7 +585,6 @@ export function CentreInboxDesk({
             </div>
           ) : threadReady && canWrite ? (
             <>
-            <ThreadCallLockedNote show={threadReady && !callsMatched && (voiceReady || Boolean(videoSurface))} viewer="centre" />
             <ThreadComposer
               inputId="centre-thread-reply"
               inputRef={composerRef}
@@ -625,7 +592,8 @@ export function CentreInboxDesk({
               onCancelReply={() => threadSend.setReplyTo(null)}
               lockedNote={blockedByMe ? blockDialogText(locale, "family").composer : undefined}
               value={body}
-              onChange={setBody}
+              onChange={(text) => { threadSend.clearBlocked(); setBody(text); }}
+              refusal={threadSend.refusal}
               onSubmit={onSend}
               error={sendError}
               placeholder={t("writeMessage")}
@@ -635,7 +603,12 @@ export function CentreInboxDesk({
               onPlus={() => setQuickOpen((v) => !v)}
               menu={
                 <div className="mb-2 rounded-xl bg-surface p-2 ring-1 ring-border">
-                  <p className="px-3 py-2 text-sm text-muted">{t("inboxAttachSoon")}</p>
+                  {replyDraftsOn ? (
+                    <Button type="button" variant="secondary" className="min-h-11" data-ke="reply-draft"
+                      disabled={drafting} onClick={() => void draftReply()}>
+                      {drafting ? t("replyDraftWorking") : t("replyDraft")}
+                    </Button>
+                  ) : null}
                   <ul className="max-h-56 space-y-1 overflow-y-auto">
                     {templates.map((row) => (
                       <li key={row.id}>
@@ -725,11 +698,10 @@ export function CentreInboxDesk({
           )}
         </>
       ) : (
-        <div className="flex flex-1 items-start p-6">
-          <div>
-            <p className="font-display text-xl">{t("inboxSelectThread")}</p>
-            <p className="mt-1 text-sm text-muted">{t("inboxSelectThreadLead")}</p>
-          </div>
+        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center" data-ke="inbox-pick-empty">
+          <MessageCircle className="size-9 text-muted" aria-hidden />
+          <p className="mt-3 text-lg font-bold">{t("inboxPickThread")}</p>
+          <p className="mt-1 text-sm text-muted">{t("inboxPickThreadLead")}</p>
         </div>
       )}
     </div>
@@ -741,25 +713,82 @@ export function CentreInboxDesk({
     }
     return (
       <>
-      <InboxDetailRail
-        thread={selected}
-        tour={tour}
-        leads={leads}
-        centreName={centreName || selected.centreName || selected.daycareName}
-        canWrite={canWrite}
-        onChanged={refresh}
-        details={details}
-        viewerId={viewer.id}
-        stateBusy={stateBusy}
-        onMarkUnread={() => void onState("unread")}
-        onToggleStar={() => void onState("star")}
-        onToggleArchive={() => void onState("archive")}
-      />
-      <div className="space-y-3 border-t border-border px-4 py-4" data-ke="inbox-safety">
-        <ThreadCallActions conversationId={selected.id} voiceReady={voiceReady} videoReady={Boolean(videoSurface)} matched={callsMatched} />
-        <SafetyReportButton target="thread" conversationId={selected.id} />
-        <BlockMessagesButton conversationId={selected.id} side="family" />
-      </div>
+        <ThreadStatusLine
+          status={selected.status}
+          tourStatus={tour?.status ?? selected.tourStatus}
+          preferredTimes={tour?.preferredTimes}
+          tourLink={
+            <Link
+              to="/provider"
+              search={{ desk: "tours" }}
+              className="inline-flex min-h-11 items-center font-semibold text-fg underline underline-offset-4 touch-manipulation"
+              data-ke="thread-status-open"
+            >
+              {t("inboxShowTour")}
+            </Link>
+          }
+        />
+        <div className="flex justify-end px-3 pt-2">
+          <button
+            type="button"
+            className="min-h-11 rounded-full px-3 text-sm font-semibold"
+            data-ke="inbox-assign"
+            onClick={() => {
+              if (!selected || !user?.id) return;
+              void assignInboxThread({ data: { conversationId: selected.id, assigneeId: user.id } })
+                .then((res) => {
+                  if (!res.ok) toast.error(t("inboxAssignLead"));
+                  else {
+                    toast.success(t("inboxAssignedYou"));
+                    setDetails((current) => (current ? { ...current, assignedUserId: user.id } : current));
+                  }
+                })
+                .catch(() => toast.error(t("inboxAssignLead")));
+            }}
+          >
+            {t("inboxAssignMe")}
+          </button>
+        </div>
+        {threadNextKey ? (
+          <p className="px-4 pt-3 text-sm font-medium text-primary" data-ke="inbox-thread-next">
+            {t(threadNextKey)}
+          </p>
+        ) : null}
+        <label className="mx-3 mt-2 block">
+          <span className="sr-only">{t("inboxSearchPh")}</span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("inboxSearchPh")}
+            data-ke="inbox-thread-search"
+            className="h-11 w-full rounded-md border border-border bg-surface px-3 text-sm"
+          />
+        </label>
+        {olderHits != null ? (
+          <p className="px-4 pt-2 text-sm text-muted" data-ke="inbox-thread-older">
+            {t("inboxOlderSearch").replace("{count}", String(olderHits))}
+          </p>
+        ) : null}
+        <ThreadCallLockedNote show={threadReady && !callsMatched && (voiceReady || Boolean(videoSurface))} viewer="centre" />
+        <InboxDetailRail
+          thread={selected}
+          tour={tour}
+          leads={leads}
+          centreName={centreName || selected.centreName || selected.daycareName}
+          canWrite={canWrite}
+          onChanged={refresh}
+          details={details}
+          viewerId={viewer.id}
+          stateBusy={stateBusy}
+          onMarkUnread={() => void onState("unread")}
+          onToggleStar={() => void onState("star")}
+          onToggleArchive={() => void onState("archive")}
+        />
+        <div className="space-y-3 border-t border-border px-4 py-4" data-ke="inbox-safety">
+          <ThreadCallActions conversationId={selected.id} voiceReady={voiceReady} videoReady={Boolean(videoSurface)} matched={callsMatched} />
+          <SafetyReportButton target="thread" conversationId={selected.id} />
+          <BlockMessagesButton conversationId={selected.id} side="family" />
+        </div>
       </>
     );
   }
@@ -777,33 +806,15 @@ export function CentreInboxDesk({
     >
       <div
         data-ke="centre-inbox"
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)_minmax(15rem,18rem)]"
+        className="ke-inbox-panes"
+        data-selected={selectedId || supportOpen ? "true" : "false"}
       >
-        <div className={cn("min-h-0 min-w-0", selectedId || supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{listPane}</div>
-        <div className={cn("min-h-0 min-w-0", !selectedId && !supportOpen ? "hidden md:flex md:flex-col" : "flex flex-col")}>{threadPane}</div>
-        <div className="hidden min-h-0 overflow-y-auto border-l border-border xl:block">{detailPane()}</div>
-      </div>
-      {detailOpen && selected ? (
-        <div className="ke-safe-x fixed inset-0 z-50 flex items-end justify-center md:items-center xl:hidden" role="presentation">
-          <button type="button" className="absolute inset-0 bg-fg/40" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("inboxDetail")}
-            className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl bg-surface shadow-card ring-1 ring-border md:max-h-[min(40rem,85dvh)] md:max-w-lg md:rounded-xl"
-          >
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <p className="font-medium">{t("inboxDetail")}</p>
-              <Button size="icon" variant="ghost" onClick={() => setDetailOpen(false)} aria-label={t("inboxDetailClose")}>
-                <X className="size-5" />
-              </Button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {detailPane()}
-            </div>
-          </div>
+        <div className="ke-inbox-list-pane">{listPane}</div>
+        <div className="ke-inbox-thread-grid flex min-h-0 min-w-0" data-ke="inbox-detail">
+          {threadPane}
+          {selected && !supportOpen ? <ThreadDetails open={detailOpen} setOpen={setDetailOpen}>{detailPane()}</ThreadDetails> : null}
         </div>
-      ) : null}
+      </div>
     </DeskShell>
   );
 }

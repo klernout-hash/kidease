@@ -422,7 +422,12 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     }>`select last_at from conversations where id = ${row.id} limit 1`;
     const priorAt = String(prior[0]?.last_at || "");
     const messageId = nid("msg");
-    await sql`
+    if (process.env.FEATURE_MESSAGE_ACTIONS === "1") {
+      await sql`
+        insert into messages (id, conversation_id, sender, body, kind, sender_user_id)
+        values (${messageId}, ${row.id}, ${sender}, ${sealMessageBody(body)}, 'chat', ${context.userId})
+      `;
+    } else await sql`
       insert into messages (id, conversation_id, sender, body, kind)
       values (${messageId}, ${row.id}, ${sender}, ${sealMessageBody(body)}, ${"chat"})
     `;

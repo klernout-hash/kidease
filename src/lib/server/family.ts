@@ -1271,13 +1271,27 @@ export const getThread = createServerFn({ method: "GET" })
       ]);
       child = files.get(centreChildFileKey(b.child_id, conv[0].daycare_id)) ?? null;
     }
-    const mapped: Message[] = messages.map((m) => ({
-      id: m.id,
-      sender: m.sender,
-      body: viewAsHidden ? "" : openMessageBody(m.body),
-      createdAt: String(m.created_at),
-      kind: m.kind ?? "chat",
-    }));
+    const actions = process.env.FEATURE_MESSAGE_ACTIONS === "1" && !viewAsHidden
+      ? await import("@/lib/server/message-actions") : null;
+    const actionRows = actions ? await actions.readMessageActions(sql, conversationId) : null;
+    const locked = actions ? await actions.isMessageLocked(sql, conversationId) : false;
+    const mapped: Message[] = messages.map((m) => {
+      const action = actionRows?.get(m.id);
+      const deleted = Boolean(action?.deleted_at);
+      const own = action?.sender_user_id ? action.sender_user_id === context.userId
+        : access.role === "parent" && m.sender === "parent" && conv[0].user_id === context.userId;
+      return {
+        id: m.id,
+        sender: m.sender,
+        body: viewAsHidden || deleted ? "" : openMessageBody(m.body),
+        createdAt: new Date(m.created_at).toISOString(),
+        kind: m.kind ?? "chat",
+        ...(action && {
+          deleted, edited: Boolean(action.edited_at), editCount: action.edit_count, own, locked,
+          reactions: deleted ? [] : action.reactions.map(({ userId, emoji }) => ({ mine: userId === context.userId, emoji })),
+        }),
+      };
+    });
     if (b && !mapped.some((m) => m.kind === "system" || m.sender === "system")) {
       const locale = "en" as const;
       const copy = {
@@ -1321,8 +1335,8 @@ export const getThread = createServerFn({ method: "GET" })
         daycareId: conv[0].daycare_id,
         conversationId,
       }));
-    const zoneRows = await sql<{ timezone: string | null; province: string | null }>`
-      select timezone, province from daycares where id = ${conv[0].daycare_id} limit 1
+    const zoneRows = await sql<{ timezone: string | null; province: string | null; city: string | null }>`
+      select timezone, province, city from daycares where id = ${conv[0].daycare_id} limit 1
     `.catch(() => []);
     const { resolveListingTourTimezone } = await import("@/lib/tour-calendar");
     const timeZone = resolveListingTourTimezone(zoneRows[0]?.timezone, zoneRows[0]?.province);
@@ -1335,6 +1349,7 @@ export const getThread = createServerFn({ method: "GET" })
       daycareId: conv[0].daycare_id,
       daycareName: conv[0].name,
       daycareSlug: conv[0].slug,
+      daycareCity: zoneRows[0]?.city ?? "",
       photo: splitPhotoList(conv[0].photos)[0] ?? "/photos/cottage.jpg",
       phone: conv[0].phone,
       homePlace,

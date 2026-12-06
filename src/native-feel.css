@@ -16,50 +16,10 @@ html[data-type-scale] body {
   font-size: calc(14px * var(--ke-type-scale, 1));
 }
 
-/* Message bubbles. Runs from one sender sit close; only the last one has the tail corner. */
-[data-ke="thread-transcript"] [data-ke="bubble-mine"],
-[data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
-  border-radius: 1.125rem;
-  overflow-wrap: anywhere;
-}
-/* iMessage: one small corner at the bottom of the last bubble, on the sender's side. */
-html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-mine"],
-html[data-ui-platform="web"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-mine"] {
-  border-end-end-radius: 0.375rem;
-}
-html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-theirs"],
-html[data-ui-platform="web"] [data-ke="thread-transcript"] [data-group-end="true"] > [data-ke="bubble-theirs"] {
-  border-end-start-radius: 0.375rem;
-}
-html[data-ui-platform="ios"] [data-ke="thread-transcript"] [data-ke="bubble-mine"] {
-  background: #0a62d6;
-}
-/* Material 3 / Google Messages: the sender's side squares off where bubbles join. */
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-mine"],
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
-  border-radius: 1.25rem;
-}
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-start="false"] > [data-ke="bubble-mine"] {
-  border-start-end-radius: 0.25rem;
-}
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-end="false"] > [data-ke="bubble-mine"] {
-  border-end-end-radius: 0.25rem;
-}
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-start="false"] > [data-ke="bubble-theirs"] {
-  border-start-start-radius: 0.25rem;
-}
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-group-end="false"] > [data-ke="bubble-theirs"] {
-  border-end-start-radius: 0.25rem;
-}
-html[data-ui-platform="android"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
-  background: #e7ebf3;
-}
-html[data-resolved-theme="dark"] [data-ke="thread-transcript"] [data-ke="bubble-theirs"] {
+/* Received bubbles stay readable in the dark theme. */
+html[data-resolved-theme="dark"] .ke-thread-bubble[data-own="false"] {
   background: #262a35;
   color: #eef0f6;
-}
-html[data-resolved-theme="dark"] [data-ke="thread-transcript"] [data-ke="bubble-quote"] {
-  color: inherit;
 }
 
 /* Swipe to reply: the bubble follows the finger, then springs back. */

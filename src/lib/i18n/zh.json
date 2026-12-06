@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "当家长发来消息时，对话会出现在这里。",
   "inboxEmptyNeedYouCta": "查看收到的申请",
   "inboxFilterAll": "全部",
+  "inboxFilterTours": "参观",
+  "inboxFilterBooked": "已预订",
   "inboxFilterUnread": "未读",
   "inboxFilterRequests": "申请",
   "inboxFilterInquiries": "咨询",

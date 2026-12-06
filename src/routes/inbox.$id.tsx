@@ -1,17 +1,16 @@
 import { applyQuickReply, threadQuickReplies } from "@/lib/thread-quick-replies";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ThreadCallActions, ThreadCallLockedNote, ThreadHeaderActions, useCallMediaBlocked } from "@/components/thread-call-actions";
+import { ThreadCallActions, ThreadCallLockedNote, useCallMediaBlocked } from "@/components/thread-call-actions";
 import { inboxSearch, parseInboxSearch, resolveInboxView } from "@/lib/inbox-view";
 import { privateReturnPath } from "@/lib/role-access";
 import { beforeLoadPrivate } from "@/lib/server/role-route";
 import { visibleThreadMessages } from "@/lib/thread-history";
-import { X } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PipelineBadge } from "@/components/pipeline-badge";
 import { ConversationDetailsBody } from "@/components/conversation-details";
-import { ThreadComposer, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
+import { ThreadComposer, ThreadDetails, ThreadHeader, ThreadStatusLine, ThreadTranscript } from "@/components/thread-chrome";
 import { BlockMessagesButton, SafetyReportButton, useThreadBlocked } from "@/components/safety-actions";
 import { blockDialogText, safetyText } from "@/lib/safety";
 import { RedirectToSignIn } from "@/lib/auth/gates";
@@ -34,6 +33,7 @@ import { capturePostHogEvent } from "@/lib/posthog";
 import { parentWaitlistStatus, waitlistEventProps } from "@/lib/waitlist-tracker";
 import { formatAgeLabel, formatStart, pushNewRequest, scheduleLabel } from "@/lib/templates";
 import { useCopy } from "@/lib/use-copy";
+import { interpretSendResult } from "@/lib/message-send-result";
 import { useThreadSend } from "@/lib/use-thread-send";
 import { useSessionDesks } from "@/components/desk-switcher";
 import { refreshSessionDesks } from "@/components/session-desks";
@@ -96,7 +96,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
   const [body, setBody] = useState("");
   const [sendError, setSendError] = useState("");
   const [drafting, setDrafting] = useState(false);
-  const [fromDraft, setFromDraft] = useState(false);
+
   const aiDrafted = useRef(false);
   const replyDraftsOn = useAiFeatureFlag(AI_FLAGS.replyDrafts);
   const [videoSurface, setVideoSurface] = useState(false);
@@ -104,31 +104,24 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
   const [callsMatched, setCallsMatched] = useState(false);
   const callMediaBlocked = useCallMediaBlocked();
   const [timeZone, setTimeZone] = useState("");
+  const [daycareCity, setDaycareCity] = useState("");
   // Message times follow the parent's own zone; tour slots stay in the centre's.
   const viewerZone = useViewerTimeZone();
   const [details, setDetails] = useState<ConversationDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [blockedByMe] = useThreadBlocked(id, { load: true });
   const badgeFor = useRef("");
-  useEffect(() => {
-    if (!detailOpen) return;
-    document.querySelector<HTMLButtonElement>('[data-ke="inbox-detail-close"]')?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDetailOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [detailOpen]);
   const [plusOpen, setPlusOpen] = useState(false);
   const composerRef = useRef<HTMLInputElement>(null);
   const threadSend = useThreadSend({
     threadKey: id,
     send: async (text) => {
       const sent = await sendConnectedMessage({ data: { conversationId: id, body: text } });
-      if (!sent.ok) {
+      const result = interpretSendResult(sent);
+      if (result.status === "failed") {
         return { ok: false, error: "blocked" in sent && sent.blocked ? safetyText(locale).blockedSend : t("threadSendEmpty") };
       }
-      return { ok: true };
+      return result;
     },
     afterSend: () => load(),
     setBody,
@@ -210,6 +203,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
     setVoiceReady(Boolean(res.voiceReady));
     setCallsMatched(Boolean(res.callsMatched));
     setTimeZone(res.timeZone || "");
+    setDaycareCity(res.daycareCity || "");
     if (res.isParent && next) {
       const billed = await listParentBills().catch(() => ({ bills: [] as Bill[] }));
       const match = billed.bills.find((bill) => bill.bookingId === next.id && billIsOpen(bill.status)) ?? null;
@@ -290,7 +284,6 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
     const drafted = aiDrafted.current;
     // The bubble shows at once as "Sending…" (lib/use-thread-send). Same server call as before.
     aiDrafted.current = false;
-    setFromDraft(false);
     if (drafted) capturePostHogEvent("reply_draft_sent", replyDraftEventProps({ conversationId: id }));
     threadSend.submit(body);
   }
@@ -302,19 +295,16 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
       .then((res) => {
         if (!res.ok || !res.body) {
           aiDrafted.current = false;
-          setFromDraft(false);
           capturePostHogEvent("reply_draft_fallback", replyDraftEventProps({ conversationId: id }));
           setSendError(res.ok ? t("replyDraftFailed") : res.error === "empty" ? t("replyDraftEmpty") : t("replyDraftFailed"));
           return;
         }
         aiDrafted.current = true;
-        setFromDraft(true);
         setBody(res.body);
         capturePostHogEvent("reply_draft_used", replyDraftEventProps({ conversationId: id }));
       })
       .catch(() => {
         aiDrafted.current = false;
-        setFromDraft(false);
         capturePostHogEvent("reply_draft_fallback", replyDraftEventProps({ conversationId: id }));
         setSendError(t("replyDraftFailed"));
       })
@@ -369,7 +359,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
   });
   const stay = formatStayDate(booking?.startDate, locale);
   const headerTitle = peopleTitle || name;
-  const headerSub = [headerTitle === name ? "" : name, stay].filter(Boolean).join(" · ");
+  const summary = threadStatusSummary({ status: booking?.status, tourStatus: tours[0]?.status });
+  const headerSub = [summary ? t(summary.key) : stay, daycareCity || (headerTitle === name ? "" : name)].filter(Boolean).join(" · ");
   const cleaned = messages.map((m) => ({ ...m, body: chatBodyWithoutSmsFooter(m.body) }));
   const others = (details?.participants || []).filter((person) => person.id !== user?.id);
   const avatars = (others.length ? others : [{ name, image: null }]).map((person) => ({
@@ -397,8 +388,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             : null;
 
   return (
-      <main data-ke="thread-page" className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-1 flex-col overflow-hidden min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] min-[900px]:grid-rows-[minmax(0,1fr)]">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <main data-ke="thread-page" className="ke-inbox-thread-grid flex h-full min-h-0 w-full flex-1 overflow-hidden">
+        <div className="ke-inbox-thread flex min-h-0 min-w-0 flex-1 flex-col">
         {loadState === "ready" ? (
           <ThreadHeader
             backTo="/inbox"
@@ -408,15 +399,6 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             subtitle={headerSub}
             avatars={avatars}
             onDetails={() => setDetailOpen(true)}
-            detailsDocked="900"
-            actions={
-              <ThreadHeaderActions
-                conversationId={id}
-                voiceReady={voiceReady}
-                videoReady={Boolean(videoSurface)}
-                matched={callsMatched}
-              />
-            }
           />
         ) : (
           <div className="px-4 pt-4">
@@ -425,28 +407,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             </Link>
           </div>
         )}
-        {tours[0] || booking ? (
-          threadStatusSummary({ status: booking?.status, tourStatus: tours[0]?.status }) ? (
-            <ThreadStatusLine
-              status={booking?.status}
-              tourStatus={tours[0]?.status}
-              preferredTimes={tours[0]?.preferredTimes}
-              onOpen={() => setDetailOpen(true)}
-              openDocked="900"
-            />
-          ) : (
-            // Lost, expired and no-show keep the pipeline badge: the status line has no wording for them.
-            <div className="flex justify-center px-4 pt-2">
-              <PipelineBadge tourStatus={tours[0]?.status} bookingStatus={booking?.status ?? null} />
-            </div>
-          )
-        ) : null}
-        {loadState === "ready" && parentNextKey ? (
-          <p className="px-4 pt-1 text-center text-sm font-medium text-primary" data-ke="inbox-thread-next">
-            {t(parentNextKey)}
-          </p>
-        ) : null}
-        <div className="ph-no-capture min-h-0 flex-1 overflow-y-auto px-3 py-3">
+        <div className="ke-thread-scroll ph-no-capture min-h-0 flex-1 overflow-y-auto px-3 py-3">
           {loadState === "loading" ? <p className="text-sm text-muted">{t("loading")}</p> : null}
           {loadState === "missing" ? (
             <div className="rounded-2xl bg-surface px-5 py-6 ring-1 ring-border">
@@ -489,6 +450,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
               videoJoinable={callsMatched && Boolean(videoSurface) && !callMediaBlocked}
               pending={threadSend.pending}
               onRetry={threadSend.retry}
+              blocked={!canWrite || blockedByMe}
+              onChanged={canWrite ? () => void load() : undefined}
               onReply={
                 canWrite && !blockedByMe
                   ? (quote) => {
@@ -500,21 +463,6 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             />
           ) : null}
         </div>
-        {loadState === "ready" && !isParent && replyDraftsOn ? (
-          <div data-ke="reply-draft" className="mx-3 mb-2 rounded-xl bg-surface p-3 ring-1 ring-border">
-            <h2 className="font-display text-lg">{t("replyDraft")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("replyDraftLead")}</p>
-            <Button type="button" variant="secondary" className="mt-2 min-h-11" disabled={drafting || !canWrite} onClick={draftReply}>
-              {drafting ? t("replyDraftWorking") : t("replyDraft")}
-            </Button>
-          </div>
-        ) : fromDraft ? (
-          <p className="px-4 pb-1 text-sm text-muted">{t("replyDraftLead")}</p>
-        ) : null}
-        <ThreadCallLockedNote
-          show={loadState === "ready" && !callsMatched && (voiceReady || Boolean(videoSurface))}
-          viewer={isParent ? "parent" : "centre"}
-        />
         {loadState === "ready" && canWrite ? (
           <ThreadComposer
             inputId="thread-reply"
@@ -523,7 +471,8 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             onCancelReply={() => threadSend.setReplyTo(null)}
             lockedNote={blockedByMe ? blockDialogText(locale, isParent ? "daycare" : "family").composer : undefined}
             value={body}
-            onChange={setBody}
+            onChange={(text) => { threadSend.clearBlocked(); setBody(text); }}
+            refusal={threadSend.refusal}
             onSubmit={onSend}
             error={sendError}
             placeholder={t("writeMessage")}
@@ -533,6 +482,14 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
             onPlus={() => setPlusOpen((open) => !open)}
             menu={
               <ul className="mb-2 max-h-56 space-y-1 overflow-y-auto rounded-xl bg-surface p-2 ring-1 ring-border" data-ke="thread-quick-replies">
+                {!isParent && replyDraftsOn ? (
+                  <li data-ke="reply-draft">
+                    <Button type="button" variant="secondary" className="min-h-11" disabled={drafting || !canWrite}
+                      onClick={() => { setPlusOpen(false); draftReply(); }}>
+                      {drafting ? t("replyDraftWorking") : t("replyDraft")}
+                    </Button>
+                  </li>
+                ) : null}
                 {threadQuickReplies({ viewerIsParent: isParent, locale }).map((reply) => (
                   <li key={reply.id}>
                     <button
@@ -558,25 +515,29 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
         ) : null}
         </div>
         {loadState === "ready" ? (
-          <div className={detailOpen ? "fixed inset-0 z-[80] flex items-end bg-fg/40 max-[899px]:pl-[var(--ke-safe-left,0px)] max-[899px]:pr-[var(--ke-safe-right,0px)] min-[900px]:static min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:bg-transparent" : "hidden min-[900px]:block"} role="presentation" data-ke="thread-details-wrap" data-open={detailOpen ? "true" : "false"}>
-            {detailOpen ? (
-              <button type="button" className="absolute inset-0 min-[900px]:hidden" data-ke="thread-details-backdrop" aria-label={t("inboxDetailClose")} onClick={() => setDetailOpen(false)} />
-            ) : null}
-            <div
-              role="dialog"
-              aria-modal={detailOpen ? true : undefined}
-              aria-label={t("inboxDetail")}
-              className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-bg shadow-card ring-1 ring-border min-[900px]:max-h-none min-[900px]:h-full min-[900px]:rounded-none min-[900px]:shadow-none min-[900px]:ring-0 min-[900px]:border-l"
-            >
-              <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                <p className="font-medium">{t("inboxDetail")}</p>
-                {detailOpen ? (
-                <Button size="icon" variant="ghost" className="min-[900px]:hidden" data-ke="inbox-detail-close" onClick={() => setDetailOpen(false)} aria-label={t("inboxDetailClose")}>
-                  <X className="size-5" />
-                </Button>
-                ) : null}
-              </div>
+          <ThreadDetails open={detailOpen} setOpen={setDetailOpen}>
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                {tours[0] || booking ? (
+                  threadStatusSummary({ status: booking?.status, tourStatus: tours[0]?.status }) ? (
+                    <ThreadStatusLine
+                      status={booking?.status}
+                      tourStatus={tours[0]?.status}
+                      preferredTimes={tours[0]?.preferredTimes}
+                    />
+                  ) : (
+                    // Lost, expired and no-show keep the pipeline badge: the status line has no wording for them.
+                    <div className="flex justify-center px-4 pt-2">
+                      <PipelineBadge tourStatus={tours[0]?.status} bookingStatus={booking?.status ?? null} />
+                    </div>
+                  )
+                ) : null}
+                {loadState === "ready" && parentNextKey ? (
+                  <p className="px-4 pt-1 text-center text-sm font-medium text-primary" data-ke="inbox-thread-next">
+                    {t(parentNextKey)}
+                  </p>
+                ) : null}
+
+                <ThreadCallLockedNote show={!callsMatched && (voiceReady || Boolean(videoSurface))} viewer={isParent ? "parent" : "centre"} />
                 {details ? (
                   <ConversationDetailsBody
                     details={details}
@@ -665,8 +626,7 @@ export function InboxThreadPage({ id, search }: { id: string; search: ReturnType
                   <TourCard key={tour.id} tour={tour} canRespond={canWrite && viewerRole === "centre"} onChanged={() => void load()} timeZone={timeZone || undefined} />
                 ))}
               </div>
-            </div>
-          </div>
+          </ThreadDetails>
         ) : null}
       </main>
   );
