@@ -572,12 +572,13 @@ export function Listing() {
   const actionMode = listingActionModeForChrome(chrome, ownsListing);
   const parentActions = showsParentListingActions(actionMode);
   const ownEdit = showsOwnListingEdit(actionMode, ownsListing);
-  const km = doorDistanceKm(origin, { lat: d.lat, lng: d.lng });
+  const trusted = located && origin.trustedForListingDistance;
+  const km = trusted ? doorDistanceKm(origin, { lat: d.lat, lng: d.lng }) : null;
   const ranked = {
     ...d,
     matchScore: parentMatchScore(
       { ...d, distanceKm: km ?? undefined },
-      { ageGroup, radiusKm, distanceKnown: located },
+      { ageGroup, radiusKm, distanceKnown: trusted },
     ),
     urgencyScore: parentUrgencyScore(d, { ageGroup }),
   };
@@ -727,7 +728,7 @@ export function Listing() {
     away: t("kmAway"),
     about: t("homeAddressAbout"),
     locale,
-    show: located,
+    show: trusted,
     approximate: Boolean(d.addressProtected),
   });
   const spotsLine = (count: number) => `${count} ${count === 1 ? t("spotOne") : t("spots")}`;

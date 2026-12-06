@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { CANADA_CAMERA } from "./canada-origin";
 import { originPickIsRemembered } from "./default-origin";
 import { writeSavedOrigin, type StoredOrigin } from "./geo";
+import { isTrustedListingDistanceOrigin } from "./listing-distance-origin";
 import type { OriginSource } from "./presence";
 import { applyDocumentLocale } from "./languages";
 import type { AgeGroup, Locale } from "./types";
@@ -24,7 +25,7 @@ type SearchState = {
   /** True after this browser picked a language. Location must not replace it. */
   localeLocked: boolean;
   setLocale: (locale: Locale, opts?: { lock?: boolean }) => void;
-  origin: Origin;
+  origin: Origin & { trustedForListingDistance: boolean };
   /** `remember: false` applies a place for this visit without saving it as the parent's choice. */
   setOrigin: (origin: Origin, source?: OriginSource, opts?: { remember?: boolean }) => void;
   /** True while the current origin is a place the parent picked (now, or remembered from before). */
@@ -81,7 +82,7 @@ export const useAppStore = create<SearchState>()((set) => ({
       localeLocked: opts?.lock ? true : state.localeLocked,
     }));
   },
-  origin: { lat: CANADA_CAMERA.lat, lng: CANADA_CAMERA.lng, label: "" },
+  origin: { ...CANADA_CAMERA, trustedForListingDistance: false },
   setOrigin: (origin, source = "manual", opts) => {
     const next = { lat: origin.lat, lng: origin.lng, label: origin.label };
     const picked = originPickIsRemembered(source, opts);
@@ -91,7 +92,13 @@ export const useAppStore = create<SearchState>()((set) => ({
     }
     // A remembered place keeps the flag it was saved with; re-applying it never rewrites storage.
     const originChosen = picked || (source === "saved" && origin.chosen === true);
-    set({ origin: next, located: source !== "default", originSource: source, originAt: Date.now(), originChosen });
+    set({
+      origin: { ...next, trustedForListingDistance: isTrustedListingDistanceOrigin(next, source, originChosen) },
+      located: source !== "default",
+      originSource: source,
+      originAt: Date.now(),
+      originChosen,
+    });
   },
   originChosen: false,
   workOrigin: null,
@@ -116,8 +123,9 @@ export const useAppStore = create<SearchState>()((set) => ({
   originSource: null,
   originAt: null,
   setLiveFix: (lat, lng, label) => {
+    const origin = { lat, lng, label };
     set({
-      origin: { lat, lng, label },
+      origin: { ...origin, trustedForListingDistance: isTrustedListingDistanceOrigin(origin, "gps", true) },
       located: true,
       originSource: "gps",
       originAt: Date.now(),
