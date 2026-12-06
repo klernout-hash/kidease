@@ -10838,6 +10838,12 @@ html[data-ui-platform="android"] .ke-thread-arrow { display: block; }
 [data-ke-viewport="inbox"]:has(.ke-inbox-panes) .ke-thread-composer {
   padding-bottom: max(0.5rem, var(--ke-safe-bottom, env(safe-area-inset-bottom)));
 }
+/* In the pane layout the tab bar is hidden inside a phone thread and sits under the list pane
+   on wider screens, so the composer never rests on it: keep it above the home indicator /
+   gesture bar (overrides the older "composer sits on the tab bar" rule above). */
+html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) [data-ke="thread-composer"] {
+  padding-bottom: max(0.5rem, var(--ke-safe-bottom, env(safe-area-inset-bottom)));
+}
 .ke-thread-composer [data-blocked="true"] { background: #fdecea; color: #b42318; }
 .ke-thread-send:disabled:not([data-blocked="true"]) { background: #c9ced8; color: #48536b; }
 .ke-message-tombstone {
