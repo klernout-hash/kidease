@@ -241,7 +241,9 @@ Each one stays off until its own flag is `1`. None of them send email, SMS, push
 | `FEATURE_CENTRE_DOCUMENTS` | Daycare document checklist and completion score. Default off. Files stay private in storage. Expiry reminders are in the app only. No email or SMS. |
 | `FEATURE_APPLE_LIVE_ACTIVITIES` | iOS lock-screen pickup or drop-off card. Default off. No push. Also needs `NSSupportsLiveActivities` in Info.plist, which stays unset. |
 | `FEATURE_APPLE_APP_SHORTCUTS` | iOS home-screen shortcuts for search, saved centres, and help. Default off. No items are added. |
-| `FEATURE_APPLE_HOME_WIDGET` | iOS widget snapshot with public search copy. Default off. The widget extension is not in the Xcode target. |
+| `FEATURE_APPLE_HOME_WIDGET` | iOS widget snapshot with signed-in parent data when available. Default off. The widget extension is not in the Xcode target. |
+| `FEATURE_ANDROID_HOME_WIDGET` | Personalizes the Android home-screen widget. Default off. Public search copy is always available. |
+| `FEATURE_TOUR_DAY_CARD` | Local booked-tour card on supported native builds. Default off. Independent of push. iOS also needs `FEATURE_APPLE_LIVE_ACTIVITIES`. |
 | `FEATURE_PLAY_IN_APP_UPDATES` | Play flexible in-app update. Default off. No update check until this is on. |
 | `FEATURE_PLAY_APP_SHORTCUTS` | Play home-screen shortcuts for search, saved centres, and help. Default off. |
 | `FEATURE_PLAY_INTEGRITY` | Play Integrity. Default off. Needs the Play Console cloud project number. The token is not shown and not logged. |

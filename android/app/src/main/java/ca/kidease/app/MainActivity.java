@@ -41,6 +41,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SecureSessionPlugin.class);
         registerPlugin(PdfShareFilesPlugin.class);
         registerPlugin(StorePlugin.class);
+        registerPlugin(HomeSurfacesPlugin.class);
         StorePlugins.register(this);
         super.load();
         MessageChannel.ensure(this);

@@ -19,6 +19,7 @@ import { pushArmed } from "@/lib/channel-readiness";
 
 export type PushClientStatus = {
   enabled: boolean;
+  localTourCard?: true;
   credentialsPresent: boolean;
   presence: PushEnvPresence;
   nativeOnly: true;
@@ -70,8 +71,17 @@ export const getPushClientStatus = createServerFn({ method: "GET" })
             : channel === "google" || channel === "samsung"
               ? fcmConfigured()
               : false);
+    const { evaluateFeatureFlag } = await import("@/lib/flags");
+    const localTourCard =
+      isNativeUserAgent(userAgent) &&
+      (channel === "google" ||
+        channel === "samsung" ||
+        channel === "huawei" ||
+        channel === "amazon") &&
+      evaluateFeatureFlag("FEATURE_TOUR_DAY_CARD");
     return {
       enabled,
+      ...(localTourCard ? { localTourCard: true as const } : {}),
       credentialsPresent: pushCredentialsPresent(),
       presence: pushEnvPresence(),
       nativeOnly: true,

@@ -1,3 +1,5 @@
+import { useLoaderData } from "@tanstack/react-router";
+import type { ListingSeoSource } from "@/lib/listing-seo";
 import { useEffect, useRef, useState } from "react";
 import {
   MAP_STYLE_WAIT_MS,
@@ -9,11 +11,13 @@ import {
   waitForMapHost,
   whenMapHostVisible,
 } from "@/lib/osm-map";
+import { storeGapCopy } from "@/lib/copy-store-gaps";
 import { useCopy } from "@/lib/use-copy";
 import { useStoreChannel } from "@/lib/use-native-shell";
 import { MapUnavailable } from "@/components/map-unavailable";
 import { RuntimePaused } from "@/components/runtime-paused";
 import { StoreMapFallback } from "@/components/store-map-fallback";
+import { PetalListingMap } from "@/components/petal-listing-map";
 import { useRuntimeSwitches } from "@/lib/use-runtime-switches";
 
 /** Same smiling teardrop as search MapView. */
@@ -40,8 +44,19 @@ export function ListingMap(props: Props) {
   const channel = useStoreChannel();
   const publicMap = useRuntimeSwitches().publicMap;
   if (!publicMap) return <RuntimePaused id="publicMap" compact />;
-  if (channel === "huawei") return <StoreMapFallback compact />;
+  if (channel === "huawei") return <HuaweiListingMap title={props.title} />;
   return <GoogleListingMap {...props} />;
+}
+
+function HuaweiListingMap({ title }: { title: string }) {
+  const { locale } = useCopy();
+  const listing = useLoaderData({ strict: false }) as ListingSeoSource | undefined;
+  const point = listing?.publicMapPoint;
+  if (!point) return <StoreMapFallback compact />;
+  const label = point.radiusM ? storeGapCopy(locale).approximateLocation : title;
+  return (
+    <PetalListingMap key={`${point.lat}:${point.lng}`} {...point} title={label} pin={PIN_SVG} />
+  );
 }
 
 function GoogleListingMap({ lat, lng, title, address, radiusM }: Props) {

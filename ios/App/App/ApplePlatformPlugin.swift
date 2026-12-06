@@ -1,6 +1,7 @@
 import ActivityKit
 import Capacitor
 import UIKit
+import WidgetKit
 
 /// Home-screen shortcuts, a widget snapshot, and a local Live Activity.
 /// The website calls these only when the matching FEATURE_APPLE_* flag is on.
@@ -12,6 +13,7 @@ public class ApplePlatformPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "applyShortcuts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeWidget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "syncHomeSurfaces", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startLiveActivity", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endLiveActivity", returnType: CAPPluginReturnPromise),
     ]
@@ -53,6 +55,87 @@ public class ApplePlatformPlugin: CAPPlugin, CAPBridgedPlugin {
         UserDefaults.standard.set(payload, forKey: Self.widgetKey)
         UserDefaults(suiteName: Self.appGroup)?.set(payload, forKey: Self.widgetKey)
         call.resolve()
+    }
+
+    @objc func syncHomeSurfaces(_ call: CAPPluginCall) {
+        let snapshot = call.getObject("snapshot") ?? [:]
+        let card = call.getObject("card")
+        let locale = call.getString("locale") == "fr" ? "fr" : "en"
+        let defaults = UserDefaults(suiteName: Self.appGroup)
+        if snapshot.isEmpty {
+            defaults?.removeObject(forKey: Self.widgetKey)
+        } else {
+            var stored = snapshot
+            stored["locale"] = locale
+            defaults?.set(stored, forKey: Self.widgetKey)
+        }
+        UserDefaults.standard.removeObject(forKey: Self.widgetKey)
+        WidgetCenter.shared.reloadTimelines(ofKind: "KidEaseHomeWidget")
+        guard #available(iOS 16.2, *) else {
+            call.resolve()
+            return
+        }
+        Task { @MainActor in
+            await self.syncTourActivity(card, locale: locale)
+            call.resolve()
+        }
+    }
+
+    @available(iOS 16.2, *)
+    @MainActor private func syncTourActivity(_ card: JSObject?, locale: String) async {
+        let activities = Activity<TourDayAttributes>.activities
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool == true,
+              ActivityAuthorizationInfo().areActivitiesEnabled,
+              let card,
+              let startISO = card["startAt"] as? String, let start = formatter.date(from: startISO),
+              let endISO = card["endAt"] as? String, let end = formatter.date(from: endISO),
+              end > start, end > Date(),
+              let zone = card["timeZone"] as? String, let timeZone = TimeZone(identifier: zone),
+              let directions = card["directionsPath"] as? String, directions.hasPrefix("/daycare/"),
+              let message = card["messagePath"] as? String, message == "/inbox" || message.hasPrefix("/inbox/") else {
+            for activity in activities { await activity.end(nil, dismissalPolicy: .immediate) }
+            return
+        }
+
+        let state = TourDayAttributes.ContentState(
+            start: start, end: end, timeZone: zone,
+            centreName: card["centreName"] as? String ?? "",
+            directionsPath: directions, messagePath: message, locale: locale
+        )
+        if activities.contains(where: { $0.content.state == state }) { return }
+        for activity in activities { await activity.end(nil, dismissalPolicy: .immediate) }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let morning = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: start) ?? start
+        let showAt = min(start, morning)
+        let content = ActivityContent(state: state, staleDate: end)
+        do {
+            let activity: Activity<TourDayAttributes>
+            if showAt > Date() {
+                #if compiler(>=6.2)
+                guard #available(iOS 26.0, *) else { return }
+                let title: LocalizedStringResource = locale == "fr" ? "Visite aujourd’hui" : "Tour today"
+                let alert = AlertConfiguration(title: title, body: "", sound: .default)
+                activity = try Activity.request(attributes: TourDayAttributes(), content: content,
+                                                pushType: nil, style: .standard,
+                                                alertConfiguration: alert, startDate: showAt)
+                #else
+                return
+                #endif
+            } else {
+                activity = try Activity.request(attributes: TourDayAttributes(), content: content, pushType: nil)
+            }
+            Task {
+                let seconds = max(0, end.timeIntervalSinceNow)
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        } catch {
+            // ActivityKit can reject when the user or OS limits local activities.
+        }
     }
 
     @objc func startLiveActivity(_ call: CAPPluginCall) {
@@ -130,4 +213,19 @@ struct PickupAttributes: ActivityAttributes {
 
     var childName: String
     var kind: String
+}
+
+
+// Keep this definition in sync with the standalone Widget Extension source.
+@available(iOS 16.2, *)
+struct TourDayAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var start: Date
+        var end: Date
+        var timeZone: String
+        var centreName: String
+        var directionsPath: String
+        var messagePath: String
+        var locale: String
+    }
 }

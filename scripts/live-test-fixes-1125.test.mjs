@@ -193,7 +193,11 @@ test("Galaxy and Microsoft links stay hidden until their listing is live", () =>
   assert.equal(storeLinkAllowed("samsung"), false);
   assert.equal(storeLinkAllowed("microsoft"), false);
   assert.equal(storeLinkAllowed("play"), true);
-  assert.match(src("src/components/samsung-store-link.tsx"), /if \(!on \|\| !storeLinkAllowed\("samsung"\)\) return null;/);
-  assert.match(src("src/components/microsoft-store-link.tsx"), /if \(!url \|\| !storeLinkAllowed\("microsoft"\)\) return null;/);
+  assert.match(
+    src("src/components/samsung-store-link.tsx"),
+    /if \(!on \|\| !storeLinkAllowed\("samsung"\)\) return null;/,
+  );
+  assert.match(src("src/lib/use-microsoft-store-href.ts"), /storeLinkAllowed\("microsoft"\) &&/);
+  assert.match(src("src/components/microsoft-store-link.tsx"), /if \(!href\) return null;/);
   assert.doesNotMatch(src("src/routes/get-app.tsx"), /\{t\("getAppKicker"\)\}<\/p>/);
 });
