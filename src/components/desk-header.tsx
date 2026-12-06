@@ -1,3 +1,4 @@
+import { DesktopRouteBack, RouteBack } from "@/components/menu-leaf-back";
 import { Link } from "@tanstack/react-router";
 import { LogIn } from "lucide-react";
 import { AppTabBar } from "@/components/app-tab-bar";
@@ -39,6 +40,7 @@ export function DeskHeaderChrome({
   const parentPill = !website && signedIn && chrome.role === "parent" && !chrome.guestView;
   return (
     <div className="ke-gutter mx-auto flex min-h-14 w-full max-w-none items-center gap-2 py-2">
+      <RouteBack placement="app" />
       <Link to={homeTo} data-ke="header-logo" className="inline-flex min-h-11 min-w-11 shrink-0 items-center" aria-label="KidEase">
         <BrandMark size="sm" />
       </Link>
@@ -88,12 +90,15 @@ export function StandaloneSiteHeader({ locale, homeTo }: { locale: string; homeT
   const deskToolsBelowHeader = useDeskToolsBelowHeader();
   const signedIn = Boolean(user) || (chrome.signedIn && !chrome.pending && !chrome.guestView);
   return (
-    <header className="ke-site-header sticky top-0 z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md">
-      <div data-ke="desk-guest-header">
-        <DeskHeaderChrome homeTo={homeTo ?? localePath("/", locale)} locale={locale} showForDaycares={false} signedIn={signedIn} />
-      </div>
-      {website && !deskToolsBelowHeader ? <DeskWorkHeader /> : null}
-      {website && signedIn ? <AppTabBar /> : null}
-    </header>
+    <>
+      <header data-route-back-shell="" className="ke-site-header sticky top-0 z-40 border-b border-border bg-bg/95 pt-[var(--ke-safe-top,env(safe-area-inset-top))] backdrop-blur-md">
+        <div data-ke="desk-guest-header">
+          <DeskHeaderChrome homeTo={homeTo ?? localePath("/", locale)} locale={locale} showForDaycares={false} signedIn={signedIn} />
+        </div>
+        {website && !deskToolsBelowHeader ? <DeskWorkHeader /> : null}
+        {website && signedIn ? <AppTabBar /> : null}
+      </header>
+      <DesktopRouteBack />
+    </>
   );
 }

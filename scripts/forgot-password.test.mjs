@@ -72,8 +72,9 @@ describe("forgot-password flow", () => {
     const reset = read("src/routes/reset-password.tsx");
     assert.match(reset, /createFileRoute\("\/reset-password"\)/);
     assert.match(reset, /authClient\.resetPassword/);
-    assert.match(reset, /"\/login"/);
-    assert.match(reset, /t\("backToSignIn"\)/);
+    assert.match(reset, /<Shell>/);
+    const fallback = read("src/lib/back-parent.ts");
+    assert.match(fallback, /reset-password[\s\S]*?target\(search.from === "gov" \? "\/gov\/login" : "\/login", "signIn"\)/);
     assert.match((read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts")), /backToSignIn: "Back to sign in"/);
     assert.match((read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts")), /backToSignIn: "Retour à la connexion"/);
   });

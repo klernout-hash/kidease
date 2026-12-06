@@ -2,25 +2,21 @@ import { useRef, type TouchEvent } from "react";
 import { safeListingImageSrc } from "@/lib/listing-photo";
 import { ChevronLeft, ChevronRight, Grid2X2, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { HistoryBack } from "@/components/history-back";
+import { RouteBack } from "@/components/menu-leaf-back";
 import { BuildingPhoto, ListingPhotoFallback } from "@/components/building-photo";
 import { SaveListingButton } from "@/components/save-listing-button";
 import { ShareListingButton } from "@/components/share-button";
 import { DETAIL_SIZES } from "@/lib/photo";
-import { localePath } from "@/lib/locale-path";
 import { useCopy } from "@/lib/use-copy";
 import { galleryIndex, nextGalleryIndex } from "@/lib/listing-gallery";
-
-type ListingHeroBack =
-  | { to: "/search" }
-  | { to: "/daycare/city/$city"; city: string };
 
 /** Real listing photos, with a compact phone frame and a keyboard-accessible viewer. */
 export function ListingHeroGallery({
   photos,
   index,
   onIndex,
-  back,
+  city,
+  province,
   slug,
   name,
   daycareId,
@@ -34,7 +30,8 @@ export function ListingHeroGallery({
   photos: string[];
   index: number;
   onIndex: (next: number) => void;
-  back: ListingHeroBack;
+  city: string;
+  province: string;
   slug: string;
   name: string;
   daycareId: string;
@@ -78,17 +75,9 @@ export function ListingHeroGallery({
     step(dx < 0 ? 1 : -1);
   }
 
-  const backHref =
-    back.to === "/search" ? localePath("/search", locale) : localePath(`/daycare/city/${back.city}`, locale);
   const backLink = (
-    <HistoryBack
-      fallbackHref={backHref}
-      fallbackLabel={t("search")}
-      // The spoken name starts with the words on the button ("Search"), then says where it goes.
-      fallbackAria={`${t("search")}: ${t("backToExplore")}`}
-      marker="listing-back"
-      className={count ? overlayControl : "text-fg"}
-    />
+    <RouteBack placement="app" marker="listing-back" city={city} province={province}
+      className={count ? overlayControl : "text-fg"} />
   );
 
   return (

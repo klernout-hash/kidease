@@ -81,7 +81,7 @@ export function CityHubPage({ hub }: { hub: CityHubSnapshot }) {
   ];
 
   return (
-    <Shell>
+    <Shell backCity={cityName}>
       <JsonLd json={breadcrumbJsonLdScript(crumbs)} />
       <JsonLd json={faqPageJsonLdScript(faqItems)} />
       <main className="ke-gutter mx-auto max-w-3xl py-12 md:py-16">

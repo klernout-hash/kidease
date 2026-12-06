@@ -36,6 +36,8 @@ export function HistoryBack({
   marker = "history-back",
   className,
   onFallback,
+  canUsePrevious,
+  onLocalBack,
   ...rest
 }: {
   fallbackHref: string;
@@ -44,45 +46,57 @@ export function HistoryBack({
   marker?: string;
   className?: string;
   onFallback?: () => void;
+  canUsePrevious?: (href: string) => boolean;
+  onLocalBack?: () => void;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick" | "className">) {
   const { t } = useCopy();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const search = useRouterState({ select: (s) => s.location.search });
   const currentHref = hrefFor(pathname, search);
-  const [decision, setDecision] = useState<HistoryBackDecision>(() => ({
-    via: "fallback",
-    href: fallbackHref,
-    labelKey: "back",
-  }));
+  const [resolved, setResolved] = useState<{ currentHref: string; fallbackHref: string; decision: HistoryBackDecision }>();
+  const decision = resolved?.currentHref === currentHref && resolved.fallbackHref === fallbackHref ? resolved.decision : undefined;
 
   useEffect(() => {
     const index = readHistoryIndex(window.history.state);
-    setDecision(
-      resolveHistoryBack({
+    setResolved({
+      currentHref,
+      fallbackHref,
+      decision: resolveHistoryBack({
         index,
         currentHref,
         fallbackHref,
         fallbackLabelKey: "back",
+        browserPrevious: previousDocumentEntry(),
+        canUsePrevious,
       }),
-    );
-  }, [currentHref, fallbackHref]);
+    });
+  }, [currentHref, fallbackHref, canUsePrevious]);
 
-  const label = decision.via === "history" ? t(decision.labelKey) : fallbackLabel;
-  const aria = decision.via === "history" ? label : (fallbackAria ?? fallbackLabel);
+  const useHistory = !onLocalBack && decision?.via === "history";
+  const historyLabel = t(decision?.labelKey ?? "back");
+  const label = useHistory ? historyLabel : fallbackLabel;
+  const aria = useHistory
+    ? (decision.labelKey === "back" ? t("backPreviousPage") : t("backToPrevious").replace("{name}", historyLabel))
+    : (fallbackAria ?? fallbackLabel);
 
   return (
     <a
       {...rest}
-      href={decision.via === "history" ? decision.href : fallbackHref}
+      href={useHistory ? decision.href : fallbackHref}
       data-ke={marker}
-      data-back-via={decision.via}
+      data-back-via={useHistory ? "history" : "fallback"}
+      data-back-ready={decision ? "" : undefined}
       data-back-label={label}
       aria-label={aria}
       title={aria}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        if (onLocalBack) {
+          onLocalBack();
+          return;
+        }
         const index = readHistoryIndex(window.history.state);
         const next = resolveHistoryBack({
           index,
@@ -90,8 +104,8 @@ export function HistoryBack({
           fallbackHref,
           fallbackLabelKey: "back",
         });
-        if (next.via === "history" && router.history.canGoBack()) {
-          router.history.back();
+        if (next.via === "history") {
+          window.history.back();
           return;
         }
         if (onFallback) {
@@ -101,12 +115,27 @@ export function HistoryBack({
         router.history.replace(fallbackHref);
       }}
       className={cn(
-        "inline-flex min-h-11 max-w-[12rem] items-center gap-0.5 rounded-full pr-2 text-sm font-semibold text-primary touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "inline-flex min-h-11 min-w-11 max-w-[12rem] items-center gap-0.5 rounded-full pr-2 text-sm font-semibold text-primary touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         className,
       )}
     >
       <ChevronLeft className="size-6 shrink-0" aria-hidden="true" />
-      <span className="truncate">{label}</span>
+      <span className="min-w-0">{label}</span>
     </a>
   );
+}
+
+/** Chromium can also attest the preceding same-origin entry across document loads. */
+function previousDocumentEntry() {
+  type Entry = { index: number; url: string | null };
+  const navigation = (window as Window & {
+    navigation?: { currentEntry: Entry | null; entries(): Entry[] };
+  }).navigation;
+  const index = navigation?.currentEntry?.index ?? 0;
+  const previous = navigation?.entries()[index - 1];
+  if (!previous?.url) return undefined;
+  const url = new URL(previous.url);
+  if (url.origin !== window.location.origin) return undefined;
+  const search = Object.fromEntries(url.searchParams);
+  return { href: hrefFor(url.pathname, search), labelKey: labelKeyForLocation(url.pathname, search) };
 }

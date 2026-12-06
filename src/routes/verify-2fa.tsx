@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { memo, useEffect, useRef, useState } from "react";
 import { ShellLite } from "@/components/shell-lite";
 import { BrandMark } from "@/components/brand-mark";
@@ -229,7 +229,6 @@ async function leave(rawDest: string, locale: "en" | "fr" = "en") {
 function VerifyTwoFactorForm({ dest, userId }: { dest: string; userId: string }) {
   const { locale, t } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const signInTo = locale === "fr" || isFrPath(pathname) ? "/fr/login" : "/login";
   // The code email follows the screen's language, not only the QC flag (#1014 item 4).
   const mailLocale: "fr" | "en" = locale === "fr" || isFrPath(pathname) ? "fr" : "en";
   const show = (message: string) => presentAuthCopy(locale, message);
@@ -527,12 +526,8 @@ function VerifyTwoFactorForm({ dest, userId }: { dest: string; userId: string })
           </button>
         ) : null}
         <p className="mt-6 text-center text-xs text-subtle">
-          <Link to={signInTo} className="underline-offset-4 hover:underline">
-            {show("Back to sign in")}
-          </Link>
           {delivered === false ? (
             <>
-              {" · "}
               <a href="mailto:support@kidease.ca" className="underline-offset-4 hover:underline">
                 {show("Email support@kidease.ca")}
               </a>

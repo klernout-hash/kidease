@@ -114,19 +114,18 @@ test("in-app back is true only for SPA history or same-origin referrer", () => {
   );
 });
 
-test("Shell wires MenuLeafBack on leaf routes only; listing/auth keep their own chrome", () => {
+test("shared shells wire the existing history back into app and desktop chrome", () => {
   const shell = src("src/components/shell.tsx");
   const back = src("src/components/menu-leaf-back.tsx");
   const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
-  assert.match(shell, /MenuLeafBack/);
-  assert.match(shell, /isMenuLeafPath\(pathname\)/);
+  assert.match(shell, /<RouteBack placement="app"/);
+  assert.match(shell, /<DesktopRouteBack/);
   assert.match(back, /data-ke-menu-leaf-back/);
-  assert.match(back, /MENU_ROUTE/);
+  assert.match(back, /logicalBackParent/);
   assert.match(back, /t\("backToMenu"\)/);
   assert.match(back, /HistoryBack/);
   const history = src("src/components/history-back.tsx");
-  assert.match(history, /history\.canGoBack\(\)/);
-  assert.match(history, /router\.history\.back\(\)/);
+  assert.match(history, /window\.history\.back\(\)/);
   assert.match(history, /router\.history\.replace/);
   assert.match(copy, /backToMenu: "Back to menu"/);
   assert.match(copy, /backToMenu: "Retour au menu"/);
