@@ -45,17 +45,21 @@ import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { postgresPoolUrl, retryTransient } from "@/lib/pg-url";
 import { ensureDbReady, getPglite } from "../db";
-import { emailAndPasswordConfig, emailAndPasswordEnabled, emailVerificationConfig } from "./email-password";
+import {
+  emailAndPasswordConfig,
+  emailAndPasswordEnabled,
+  emailVerificationConfig,
+} from "./email-password";
 import { GROK_PROVIDERS, BROKER_PROVIDERS } from "./providers";
 import { appleLoginVisible } from "./apple-login-flag";
-import { APPLE_CLIENT_ID, appleClientSecret, appleIdpConfigured, appleIdTokenAudiences } from "./apple-idp";
-import { mapAppleProfileToUser } from "./apple-profile";
 import {
-  GOOGLE_CLIENT_ID,
-  GOOGLE_CLIENT_SECRET,
-  googleIdpConfigured,
-} from "./google-idp";
-import { googleSignInEnabled } from "./google-login-flag";
+  APPLE_CLIENT_ID,
+  appleClientSecret,
+  appleIdpConfigured,
+  appleIdTokenAudiences,
+} from "./apple-idp";
+import { mapAppleProfileToUser } from "./apple-profile";
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, googleIdpConfigured } from "./google-idp";
 import {
   FACEBOOK_CLIENT_ID,
   FACEBOOK_CLIENT_SECRET,
@@ -65,12 +69,7 @@ import {
   facebookRedirectUri,
   mapFacebookProfileToUser,
 } from "./facebook-idp";
-import {
-  grokBrokerConfigured,
-  grokClientId,
-  grokClientSecret,
-  grokIssuer,
-} from "./broker-env";
+import { grokBrokerConfigured, grokClientId, grokClientSecret, grokIssuer } from "./broker-env";
 import { amazonOAuthConfig } from "./amazon-idp";
 import { huaweiOAuthConfig } from "./huawei-idp";
 import { amazonSignInVisible, huaweiSignInVisible } from "./store-signin-flags";
@@ -155,11 +154,7 @@ const explicitBaseURL = env("BETTER_AUTH_URL");
 const previewAllowedHosts: string[] = [...PREVIEW_ALLOWED_HOSTS];
 const sandboxName = env("HOSTNAME");
 if (sandboxName) {
-  previewAllowedHosts.push(
-    sandboxName,
-    `${sandboxName}-8080-fuocs`,
-    `${sandboxName}-6014-fuocs`,
-  );
+  previewAllowedHosts.push(sandboxName, `${sandboxName}-8080-fuocs`, `${sandboxName}-6014-fuocs`);
 }
 // Local `npm run dev` (port 8080 contract). Browsers may send Origin as any of
 // these for the same server — trusting only `localhost` rejects `127.0.0.1` and
@@ -289,9 +284,7 @@ export { SESSION_TOKEN_COOKIE, SHARED_SESSION_TOKEN_COOKIE } from "./cookies";
  * already allowlisted for `/api/auth/oauth2/callback/*`. Keep sending that
  * redirect_uri so existing broker registrations still complete.
  */
-function genericOAuthWithBrokerCallback(
-  options: Parameters<typeof genericOAuth>[0],
-) {
+function genericOAuthWithBrokerCallback(options: Parameters<typeof genericOAuth>[0]) {
   const plugin = genericOAuth(options);
   const init = plugin.init;
   return {
@@ -314,32 +307,33 @@ function genericOAuthWithBrokerCallback(
 }
 
 const grokOAuthPlugin =
-  googleSignInEnabled(process.env) && grokBrokerConfigured && grokClientId && grokClientSecret
+  grokBrokerConfigured && grokClientId && grokClientSecret
     ? genericOAuthWithBrokerCallback({
-      config: BROKER_PROVIDERS.map(({ providerId, idp }) => ({
-        providerId,
-        clientId: grokClientId as string,
-        clientSecret: grokClientSecret as string,
-        // Prefer static endpoints over `discoveryUrl` so initiating (and
-        // completing) OAuth does not wait on a broker discovery fetch.
-        authorizationUrl: grokAuthorizationUrl,
-        tokenUrl: grokTokenUrl,
-        userInfoUrl: grokUserInfoUrl,
-        scopes: ["openid", "profile", "email"],
-        // `prompt: "login"` forces the broker to re-authenticate against the
-        // upstream on every sign-in instead of silently reusing an existing
-        // broker session. Combined with the broker sending Google
-        // `prompt=select_account`, the user always gets the account chooser
-        // and can pick (or switch) which account to sign in with.
-        authorizationUrlParams: { idp, prompt: "login" },
-      })),
-    })
+        config: BROKER_PROVIDERS.map(({ providerId, idp }) => ({
+          providerId,
+          clientId: grokClientId as string,
+          clientSecret: grokClientSecret as string,
+          // Prefer static endpoints over `discoveryUrl` so initiating (and
+          // completing) OAuth does not wait on a broker discovery fetch.
+          authorizationUrl: grokAuthorizationUrl,
+          tokenUrl: grokTokenUrl,
+          userInfoUrl: grokUserInfoUrl,
+          scopes: ["openid", "profile", "email"],
+          // `prompt: "login"` forces the broker to re-authenticate against the
+          // upstream on every sign-in instead of silently reusing an existing
+          // broker session. Combined with the broker sending Google
+          // `prompt=select_account`, the user always gets the account chooser
+          // and can pick (or switch) which account to sign in with.
+          authorizationUrlParams: { idp, prompt: "login" },
+        })),
+      })
     : null;
 
 const huaweiOAuth = huaweiOAuthConfig(process.env);
 const amazonOAuth = amazonOAuthConfig(process.env);
 const storeOAuthConfigs = [huaweiOAuth, amazonOAuth].filter((row) => row != null);
-const storeOAuthPlugin = storeOAuthConfigs.length > 0 ? genericOAuth({ config: storeOAuthConfigs }) : null;
+const storeOAuthPlugin =
+  storeOAuthConfigs.length > 0 ? genericOAuth({ config: storeOAuthConfigs }) : null;
 
 const betterAuthSecret = env("BETTER_AUTH_SECRET");
 
@@ -367,14 +361,17 @@ const socialProviders = {
           appBundleIdentifier: env("APPLE_BUNDLE_ID") ?? "ca.kidease.app",
           // Web tokens use the Services ID. Better Auth 1.7 ignores clientId
           // for `aud` once appBundleIdentifier is set, unless audience lists both.
-          audience: appleIdTokenAudiences(APPLE_CLIENT_ID, env("APPLE_BUNDLE_ID") ?? "ca.kidease.app"),
+          audience: appleIdTokenAudiences(
+            APPLE_CLIENT_ID,
+            env("APPLE_BUNDLE_ID") ?? "ca.kidease.app",
+          ),
           // Better Auth already asks Apple for response_mode=form_post.
           // Name is only present the first time. A relay email is kept.
           mapProfileToUser: mapAppleProfileToUser,
         },
       }
     : {}),
-  ...(googleSignInEnabled(process.env) && googleIdpConfigured && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+  ...(googleIdpConfigured && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
     ? {
         google: {
           clientId: GOOGLE_CLIENT_ID,
@@ -543,15 +540,6 @@ export const auth = betterAuth({
       }
       if (ctx.path !== "/sign-in/social") return;
       const body = ctx.body as { provider?: string; scopes?: unknown } | undefined;
-      if (
-        (body?.provider === "google" || body?.provider === "grok-google") &&
-        !googleSignInEnabled(process.env)
-      ) {
-        throw APIError.from("BAD_REQUEST", {
-          message: "That sign-in method is not configured on this host. Use email.",
-          code: "GOOGLE_SIGNIN_OFF",
-        });
-      }
       if (body?.provider !== "facebook") return;
       if (body && "scopes" in body) delete body.scopes;
       // Native OAuth starts through auth.api with headers and no Request.

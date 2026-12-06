@@ -55,7 +55,18 @@ test("each Microsoft extra appears only for its own flag", () => {
   const widgets = withMicrosoftExtras(base, { FEATURE_MS_WIDGETS: "1" });
   assert.equal(widgets.widgets[0].data, "/api/microsoft-widget");
   const feed = microsoftWidgetData({ FEATURE_MS_WIDGETS: "1" });
-  assert.equal(feed.target, "https://www.kidease.ca/search?q={q}");
+  const screenshot = widgets.widgets[0].screenshots[0];
+  const png = readFileSync(join(root, "public", screenshot.src));
+  assert.equal(screenshot.sizes, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+  const card = JSON.parse(src(`public${widgets.widgets[0].ms_ac_template}`));
+  assert.equal(card.type, "AdaptiveCard");
+  assert.equal(card.selectAction.type, "Action.OpenUrl");
+  assert.deepEqual(Object.keys(feed).sort(), ["searchUrl", "title"]);
+  for (const binding of JSON.stringify(card).matchAll(/\$\{(\w+)\}/g)) {
+    assert.ok(Object.hasOwn(feed, binding[1]));
+  }
+  assert.equal(feed.searchUrl, "https://www.kidease.ca/search");
+  assert.match(src("public/sw.js"), /widgetinstall/);
   assert.equal(microsoftBadgeAction(true, null), "skip");
   assert.equal(microsoftBadgeAction(true, 0), "clear");
   assert.equal(microsoftBadgeAction(true, 3), "set");

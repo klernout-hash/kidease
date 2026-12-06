@@ -8,10 +8,31 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.RECEIVE_ADM_MESSAGE" />
     <uses-permission android:name="com.amazon.device.messaging.permission.RECEIVE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application>
         <amazon:enable-feature
             android:name="com.amazon.device.messaging"
             android:required="false" />
+        <uses-library android:name="com.amazon.device.messaging" android:required="false" />
+        <service
+            android:name=".KidEaseAdmHandler"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <service
+            android:name=".KidEaseAdmHandler$Legacy"
+            android:exported="false" />
+        <receiver
+            android:name=".KidEaseAdmHandler$Receiver"
+            android:exported="true"
+            android:permission="com.amazon.device.messaging.permission.SEND">
+            <intent-filter>
+                <action android:name="com.amazon.device.messaging.intent.REGISTRATION" />
+                <action android:name="com.amazon.device.messaging.intent.RECEIVE" />
+                <category android:name="${applicationId}" />
+            </intent-filter>
+        </receiver>
         <!-- Fire tablets have no Google Play services. A missing google_app_id crashes launch. -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"

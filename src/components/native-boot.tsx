@@ -66,9 +66,6 @@ export function NativeBoot() {
   const huaweiAppLinking = useRouterState({
     select: (s) => s.matches.some((match) => (match.context as { huaweiAppLinking?: boolean }).huaweiAppLinking === true),
   });
-  const huaweiAlertPush = useRouterState({
-    select: (s) => s.matches.some((match) => (match.context as { huaweiAlertPush?: boolean }).huaweiAlertPush === true),
-  });
   const setOrigin = useAppStore((s) => s.setOrigin);
   const setWorkOrigin = useAppStore((s) => s.setWorkOrigin);
   const setAnchorMode = useAppStore((s) => s.setAnchorMode);
@@ -288,12 +285,8 @@ export function NativeBoot() {
   }, []);
 
   useEffect(() => {
-    if (huaweiAppLinking !== true && huaweiAlertPush !== true) return;
     let remove = () => {};
-    if (huaweiAlertPush === true) {
-      void import("@/lib/huawei/platform-client").then((mod) => mod.registerHuaweiAlertPush(true));
-    }
-    if (huaweiAppLinking !== true || !hasNativeBridge()) return () => remove();
+    if (huaweiAppLinking !== true || !hasNativeBridge()) return;
     void withNativeApp((App) =>
       App.addListener("appUrlOpen", (event) => {
         void import("@/lib/huawei/platform").then(({ huaweiAppLinkPath }) => {
@@ -307,7 +300,7 @@ export function NativeBoot() {
       }),
     );
     return () => remove();
-  }, [huaweiAppLinking, huaweiAlertPush]);
+  }, [huaweiAppLinking]);
 
   useLayoutEffect(() => {
     const stop = startChannelListener();

@@ -19,8 +19,11 @@ import {
 } from "../notification-actions.ts";
 import { blockedMessage, outboundGates } from "../outbound-gate-core.ts";
 
+import { admConfigured, hmsAlertConfigured } from "../push.ts";
+import { hmsAccessToken } from "./call-ring.ts";
+import type { PushPlatform, PushProvider } from "./push-tokens.ts";
+
 type EnvMap = Record<string, string | undefined>;
-type PushProvider = "fcm" | "apns" | "adm";
 
 const PUSH_SCAFFOLD_MESSAGE =
   "Push is scaffolded only. FEATURE_PUSH is off until Kyle adds Firebase and Apple credentials.";
@@ -34,7 +37,7 @@ type Sql = {
 export type PushTokenTarget = {
   id: string;
   token: string;
-  platform: "ios" | "android";
+  platform: PushPlatform;
   provider: PushProvider;
 };
 
@@ -94,13 +97,10 @@ function pushEnabled(env: EnvMap): boolean {
 }
 
 function fcmConfigured(env: EnvMap): boolean {
-  return Boolean(envStr(env, "FCM_PROJECT_ID") && envStr(env, "FCM_CLIENT_EMAIL") && envStr(env, "FCM_PRIVATE_KEY"));
-}
-
-/** ADM security profile (Amazon developer console). FEATURE_AMAZON_ADM must also be on. */
-export function admConfigured(env: EnvMap): boolean {
-  return (
-    evaluateFeatureFlag("FEATURE_AMAZON_ADM", env) && Boolean(envStr(env, "ADM_CLIENT_ID") && envStr(env, "ADM_CLIENT_SECRET"))
+  return Boolean(
+    envStr(env, "FCM_PROJECT_ID") &&
+    envStr(env, "FCM_CLIENT_EMAIL") &&
+    envStr(env, "FCM_PRIVATE_KEY"),
   );
 }
 
@@ -110,7 +110,11 @@ export const ADM_SEND_URL = (registrationId: string) =>
 
 let admTokenCache: { token: string; exp: number } | null = null;
 
-async function admAccessToken(env: EnvMap, fetchImpl: typeof fetch, nowSec: number): Promise<string> {
+async function admAccessToken(
+  env: EnvMap,
+  fetchImpl: typeof fetch,
+  nowSec: number,
+): Promise<string> {
   if (admTokenCache && admTokenCache.exp - 60 > nowSec) return admTokenCache.token;
   const res = await fetchImpl(ADM_TOKEN_URL, {
     method: "POST",
@@ -164,7 +168,10 @@ async function sendAdm(
 
 function apnsConfigured(env: EnvMap): boolean {
   return Boolean(
-    envStr(env, "APNS_KEY_ID") && envStr(env, "APNS_TEAM_ID") && envStr(env, "APNS_BUNDLE_ID") && envStr(env, "APNS_KEY"),
+    envStr(env, "APNS_KEY_ID") &&
+    envStr(env, "APNS_TEAM_ID") &&
+    envStr(env, "APNS_BUNDLE_ID") &&
+    envStr(env, "APNS_KEY"),
   );
 }
 
@@ -223,7 +230,11 @@ function fcmErrorCode(body: string): string {
   }
 }
 
-export function isInvalidVendorToken(input: { provider: PushProvider; status: number; body: string }): boolean {
+export function isInvalidVendorToken(input: {
+  provider: PushProvider;
+  status: number;
+  body: string;
+}): boolean {
   if (input.provider === "fcm") {
     const code = fcmErrorCode(input.body);
     return (
@@ -277,7 +288,11 @@ async function defaultApnsRequest(input: {
   });
 }
 
-async function fcmAccessToken(env: EnvMap, fetchImpl: typeof fetch, nowSec: number): Promise<string> {
+async function fcmAccessToken(
+  env: EnvMap,
+  fetchImpl: typeof fetch,
+  nowSec: number,
+): Promise<string> {
   const email = envStr(env, "FCM_CLIENT_EMAIL");
   if (cachedFcm && cachedFcm.email === email && cachedFcm.exp > nowSec + 60) {
     return cachedFcm.token;
@@ -302,7 +317,10 @@ async function fcmAccessToken(env: EnvMap, fetchImpl: typeof fetch, nowSec: numb
       assertion,
     }),
   });
-  const payload = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
+  const payload = (await res.json().catch(() => ({}))) as {
+    access_token?: string;
+    expires_in?: number;
+  };
   if (!res.ok || !payload.access_token) {
     throw new Error("FCM access token request failed.");
   }
@@ -329,7 +347,9 @@ async function sendFcm(
       Authorization: `Bearer ${access}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(withFcmActions(ordinaryFcmMessage({ token: target.token, title, body, url }), actions)),
+    body: JSON.stringify(
+      withFcmActions(ordinaryFcmMessage({ token: target.token, title, body, url }), actions),
+    ),
   });
   const text = await res.text();
   if (res.ok) return { ok: true };
@@ -387,7 +407,9 @@ async function sendApns(
 async function deleteInvalidTokens(sql: Sql | undefined, tokens: string[]): Promise<void> {
   if (!sql || tokens.length === 0) return;
   for (const token of tokens) {
-    await sql.query(`delete from push_device_tokens where token = $1`, [token]).catch(() => undefined);
+    await sql
+      .query(`delete from push_device_tokens where token = $1`, [token])
+      .catch(() => undefined);
   }
 }
 
@@ -421,7 +443,8 @@ const NO_ACTIONS: PushActions = { category: null, locale: "en" };
 function withFcmActions(msg: ReturnType<typeof ordinaryFcmMessage>, actions: PushActions): object {
   const extra = fcmActionData(actions.category, actions.locale);
   if (!Object.keys(extra).length) return msg;
-  const data: Record<string, string> = "data" in msg.message && msg.message.data ? { ...msg.message.data } : {};
+  const data: Record<string, string> =
+    "data" in msg.message && msg.message.data ? { ...msg.message.data } : {};
   return { ...msg, message: { ...msg.message, data: { ...data, ...extra } } };
 }
 
@@ -444,7 +467,8 @@ export async function sendPushToDevices(
   const canFcm = fcmConfigured(env);
   const canApns = apnsConfigured(env);
   const canAdm = admConfigured(env);
-  if (!canFcm && !canApns && !canAdm) {
+  const canHms = hmsAlertConfigured(env);
+  if (!canFcm && !canApns && !canAdm && !canHms) {
     return { ok: false, skipped: true, error: PUSH_CREDENTIALS_MESSAGE };
   }
 
@@ -475,6 +499,35 @@ export async function sendPushToDevices(
 
   for (const target of input.tokens) {
     try {
+      if (target.provider === "hms") {
+        if (!canHms) {
+          skipped += 1;
+          continue;
+        }
+        const access = await hmsAccessToken(env, { fetchImpl, nowSec });
+        const appId = encodeURIComponent(env.HMS_APP_ID!.trim());
+        const response = await fetchImpl(
+          `https://push-api.cloud.huawei.com/v1/${appId}/messages:send`,
+          {
+            method: "POST",
+            headers: { authorization: `Bearer ${access}`, "content-type": "application/json" },
+            body: JSON.stringify({
+              message: {
+                token: [target.token],
+                notification: { title, body },
+                android: { notification: { click_action: { type: 3 } } },
+              },
+            }),
+          },
+        );
+        const result = (await response.json().catch(() => null)) as { code?: string } | null;
+        if (response.ok && result?.code === "80000000") sent += 1;
+        else {
+          failed += 1;
+          if (result?.code === "80300007") invalidTokens.push(target.token);
+        }
+        continue;
+      }
       if (target.provider === "adm") {
         if (!canAdm) {
           skipped += 1;

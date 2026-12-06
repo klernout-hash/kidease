@@ -10,10 +10,30 @@
  * `ua`: tokens the shell must add; `foreign`: store names/links that must not show in that build.
  */
 export const STORES = {
-  play: { label: "Google Play", ua: ["KidEaseNative"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseStoreAmazon"], foreign: ["appgallery", "amazon", "galaxy", "apple"] },
-  samsung: { label: "Samsung Galaxy Store", ua: ["KidEaseNative", "KidEaseStoreSamsung"], forbidUa: ["KidEaseStoreHuawei", "KidEaseStoreAmazon"], foreign: ["appgallery", "amazon", "apple"] },
-  huawei: { label: "Huawei AppGallery", ua: ["KidEaseNative", "KidEaseStoreHuawei", "KidEaseNoGms"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreAmazon"], foreign: ["play", "amazon", "galaxy", "apple"] },
-  amazon: { label: "Amazon Appstore", ua: ["KidEaseNative", "KidEaseStoreAmazon"], forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseAmazonDevice"], foreign: ["play", "appgallery", "galaxy", "apple"] },
+  play: {
+    label: "Google Play",
+    ua: ["KidEaseNative"],
+    forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseStoreAmazon"],
+    foreign: ["appgallery", "amazon", "galaxy", "apple"],
+  },
+  samsung: {
+    label: "Samsung Galaxy Store",
+    ua: ["KidEaseNative", "KidEaseStoreSamsung"],
+    forbidUa: ["KidEaseStoreHuawei", "KidEaseStoreAmazon"],
+    foreign: ["appgallery", "amazon", "apple"],
+  },
+  huawei: {
+    label: "Huawei AppGallery",
+    ua: ["KidEaseNative", "KidEaseStoreHuawei", "KidEaseNoGms"],
+    forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreAmazon"],
+    foreign: ["play", "amazon", "galaxy", "apple"],
+  },
+  amazon: {
+    label: "Amazon Appstore",
+    ua: ["KidEaseNative", "KidEaseStoreAmazon"],
+    forbidUa: ["KidEaseStoreSamsung", "KidEaseStoreHuawei", "KidEaseAmazonDevice"],
+    foreign: ["play", "appgallery", "galaxy", "apple"],
+  },
 };
 export const FLAVORS = Object.keys(STORES);
 
@@ -28,30 +48,136 @@ const PLAY = [
   { id: "pixel-4a-api31", label: "Pixel 4a", api: 31, profile: "pixel_4a" },
   { id: "pixel-7-api34", label: "Pixel 7", api: 34, profile: "pixel_7" },
   { id: "pixel-9-pro-xl-api35", label: "Pixel 9 Pro XL", api: 35, profile: "pixel_9_pro_xl" },
-  { id: "galaxy-412-fr-api34", label: "Galaxy-size 412x915dp, French (fr-CA)", api: 34, profile: "pixel_6", wm: { size: "1080x2400", density: 420 }, locale: "fr-CA", expectLang: "fr" },
+  {
+    id: "galaxy-412-fr-api34",
+    label: "Galaxy-size 412x915dp, French (fr-CA)",
+    api: 34,
+    profile: "pixel_6",
+    wm: { size: "1080x2400", density: 420 },
+    locale: "fr-CA",
+    expectLang: "fr",
+  },
   { id: "pixel-fold-api34", label: "Pixel Fold (unfolded)", api: 34, profile: "pixel_fold" },
-  { id: "tablet-7in-api31", label: '7" tablet 600x960dp (Nexus 7 size)', api: 31, profile: "medium_tablet", wm: { size: "1200x1920", density: 320 } },
+  {
+    id: "tablet-7in-api31",
+    label: '7" tablet 600x960dp (Nexus 7 size)',
+    api: 31,
+    profile: "medium_tablet",
+    wm: { size: "1200x1920", density: 320 },
+  },
   { id: "pixel-tablet-api35", label: 'Pixel Tablet 10"', api: 35, profile: "pixel_tablet" },
-  { id: "pixel-3a-api28", label: "Pixel 3a, Android 9 (stock old WebView)", api: 28, profile: "pixel_3a" },
-  { id: "pixel-7-dark-api35", label: "Pixel 7, system dark mode", api: 35, profile: "pixel_7", dark: true },
-  { id: "pixel-7-font130-api34", label: "Pixel 7, font scale 1.3", api: 34, profile: "pixel_7", fontScale: 1.3 },
-  { id: "pixel-7-ar-api34", label: "Pixel 7, Arabic (RTL)", api: 34, profile: "pixel_7", locale: "ar", expectLang: "ar", rtl: true },
+  {
+    id: "pixel-3a-api28",
+    label: "Pixel 3a, Android 9 (stock old WebView)",
+    api: 28,
+    profile: "pixel_3a",
+  },
+  {
+    id: "pixel-7-dark-api35",
+    label: "Pixel 7, system dark mode",
+    api: 35,
+    profile: "pixel_7",
+    dark: true,
+  },
+  {
+    id: "pixel-7-font130-api34",
+    label: "Pixel 7, font scale 1.3",
+    api: 34,
+    profile: "pixel_7",
+    fontScale: 1.3,
+  },
+  {
+    id: "pixel-7-ar-api34",
+    label: "Pixel 7, Arabic (RTL)",
+    api: 34,
+    profile: "pixel_7",
+    locale: "ar",
+    expectLang: "ar",
+    rtl: true,
+  },
 ].map((d) => ({ flavor: "play", target: "google_apis", gms: true, ...d }));
 
 const OTHER_STORES = [
   // Amazon: Fire OS 8 is Android 11 with no Google services and an Amazon-updated WebView.
   // Fire HD 8 / HD 10: Google APIs image with Play services disabled (modern WebView, no GMS).
   // Fire-like phone: pure AOSP Android 11 image (no GMS, but its stock WebView is only 83).
-  { flavor: "amazon", id: "amazon-fire-hd8-api34", label: "Fire HD 8 size 800x1280 @189dpi, GMS disabled", api: 34, profile: "medium_tablet", target: "google_apis", disableGms: true, wm: { size: "800x1280", density: 189 } },
-  { flavor: "amazon", id: "amazon-fire-hd10-api34", label: "Fire HD 10 size 1200x1920 @224dpi, GMS disabled", api: 34, profile: "medium_tablet", target: "google_apis", disableGms: true, wm: { size: "1200x1920", density: 224 } },
-  { flavor: "amazon", id: "amazon-fire-phone-aosp30", label: "Fire-like phone 1080x1920, AOSP Android 11 (no GMS, WebView 83)", api: 30, profile: "pixel_4a", target: "default", wm: { size: "1080x1920", density: 420 } },
+  {
+    flavor: "amazon",
+    id: "amazon-fire-hd8-api34",
+    label: "Fire HD 8 size 800x1280 @189dpi, GMS disabled",
+    api: 34,
+    profile: "medium_tablet",
+    target: "google_apis",
+    disableGms: true,
+    wm: { size: "800x1280", density: 189 },
+  },
+  {
+    flavor: "amazon",
+    id: "amazon-fire-hd10-api34",
+    label: "Fire HD 10 size 1200x1920 @224dpi, GMS disabled",
+    api: 34,
+    profile: "medium_tablet",
+    target: "google_apis",
+    disableGms: true,
+    wm: { size: "1200x1920", density: 224 },
+  },
+  {
+    flavor: "amazon",
+    id: "amazon-fire-phone-aosp30",
+    label: "Fire-like phone 1080x1920, AOSP Android 11 (no GMS, WebView 83)",
+    api: 30,
+    profile: "pixel_4a",
+    target: "default",
+    wm: { size: "1080x1920", density: 420 },
+  },
   // Huawei: AppGallery phones and MatePads ship without Google services.
-  { flavor: "huawei", id: "huawei-phone-api34", label: "Huawei-size phone 1080x2340 @480dpi, GMS disabled", api: 34, profile: "pixel_4a", target: "google_apis", disableGms: true, wm: { size: "1080x2340", density: 480 } },
-  { flavor: "huawei", id: "huawei-matepad-aosp31", label: "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)", api: 31, profile: "medium_tablet", target: "default", wm: { size: "1600x2560", density: 320 } },
+  {
+    flavor: "huawei",
+    id: "huawei-phone-api34",
+    label: "Huawei-size phone 1080x2340 @480dpi, GMS disabled",
+    api: 34,
+    profile: "pixel_4a",
+    target: "google_apis",
+    disableGms: true,
+    wm: { size: "1080x2340", density: 480 },
+  },
+  {
+    flavor: "huawei",
+    id: "huawei-matepad-aosp31",
+    label: "MatePad-size tablet 1600x2560, AOSP Android 12 (no GMS)",
+    api: 31,
+    profile: "medium_tablet",
+    target: "default",
+    wm: { size: "1600x2560", density: 320 },
+  },
   // Samsung: Galaxy devices have Google services.
-  { flavor: "samsung", id: "samsung-galaxy-s-api34", label: "Galaxy S size 1080x2340 @420dpi", api: 34, profile: "pixel_7", target: "google_apis", wm: { size: "1080x2340", density: 420 } },
-  { flavor: "samsung", id: "samsung-z-fold-api34", label: "Galaxy Z Fold unfolded 1812x2176 @420dpi", api: 34, profile: "pixel_fold", target: "google_apis", wm: { size: "1812x2176", density: 420 } },
-  { flavor: "samsung", id: "samsung-galaxy-tab-api34", label: "Galaxy Tab size 1600x2560 @320dpi", api: 34, profile: "medium_tablet", target: "google_apis", wm: { size: "1600x2560", density: 320 } },
+  {
+    flavor: "samsung",
+    id: "samsung-galaxy-s-api34",
+    label: "Galaxy S size 1080x2340 @420dpi",
+    api: 34,
+    profile: "pixel_7",
+    target: "google_apis",
+    wm: { size: "1080x2340", density: 420 },
+  },
+  {
+    flavor: "samsung",
+    id: "samsung-z-fold-api34",
+    label: "Galaxy Z Fold unfolded 1812x2176 @420dpi",
+    api: 34,
+    profile: "pixel_fold",
+    target: "google_apis",
+    wm: { size: "1812x2176", density: 420 },
+  },
+  {
+    flavor: "samsung",
+    id: "samsung-galaxy-tab-api34",
+    label: "Galaxy Tab size 1600x2560 @320dpi",
+    api: 34,
+    profile: "medium_tablet",
+    target: "google_apis",
+    wm: { size: "1600x2560", density: 320 },
+  },
 ].map((d) => ({ gms: d.target !== "default" && !d.disableGms, ...d }));
 
 export const DEVICES = [...PLAY, ...OTHER_STORES];
@@ -61,9 +187,29 @@ export const DESKS = ["guest", "parent", "daycare", "staff", "admin", "governmen
 /** Main tabs per desk. URL navigation only: nothing here is tapped or submitted. */
 export const TABS = {
   guest: ["/", "/search?q=Winnipeg", "/daycare/e2e-qa-centre", "/login", "/help", "/menu"],
-  parent: ["/parent?tab=explore", "/parent?tab=saved", "/parent?tab=care", "/parent?tab=children", "/inbox?view=family", "/menu"],
-  daycare: ["/provider?desk=today", "/inbox?view=centre", "/provider?desk=listings", "/provider?desk=calendar", "/provider?desk=care", "/menu"],
-  staff: ["/provider?desk=today", "/provider?desk=care", "/inbox?view=centre", "/provider?desk=shift", "/menu"],
+  parent: [
+    "/parent?tab=explore",
+    "/parent?tab=saved",
+    "/parent?tab=care",
+    "/parent?tab=children",
+    "/inbox?view=family",
+    "/menu",
+  ],
+  daycare: [
+    "/provider?desk=today",
+    "/inbox?view=centre",
+    "/provider?desk=listings",
+    "/provider?desk=calendar",
+    "/provider?desk=care",
+    "/menu",
+  ],
+  staff: [
+    "/provider?desk=today",
+    "/provider?desk=care",
+    "/inbox?view=centre",
+    "/provider?desk=shift",
+    "/menu",
+  ],
   admin: ["/admin?tab=queue", "/admin?tab=daycares", "/admin?tab=people", "/support", "/menu"],
   government: ["/gov", "/gov/centres", "/gov/incidents", "/gov/reports", "/gov/settings", "/menu"],
 };
@@ -91,16 +237,23 @@ export const SEED = {
 export const SHARED_SEED = [SEED.daycare, SEED.parent];
 
 /** Requests the WebView must never make from this run (production and hosted previews). */
-export const BLOCKED_URL_PATTERNS = ["*://www.kidease.ca/*", "*://kidease.ca/*", "*.vercel.app/*", "*cloudflareaccess.com/*"];
+export const BLOCKED_URL_PATTERNS = [
+  "*://www.kidease.ca/*",
+  "*://kidease.ca/*",
+  "*.vercel.app/*",
+  "*cloudflareaccess.com/*",
+];
 /** Production app hosts (not the read-only media CDN): the WebView must never call these from this run. */
 export const PRODUCTION_HOST = /^(www\.)?kidease\.ca$|\.vercel\.app$/;
 
-export const ERROR_TEXT = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
+export const ERROR_TEXT =
+  /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 export function assertLoopbackBase(raw) {
   const url = new URL(String(raw));
-  if (!["http:", "https:"].includes(url.protocol) || !LOOPBACK.has(url.hostname)) throw new Error(`android-emulator: loopback base only (got ${url.origin})`);
+  if (!["http:", "https:"].includes(url.protocol) || !LOOPBACK.has(url.hostname))
+    throw new Error(`android-emulator: loopback base only (got ${url.origin})`);
   return url.origin;
 }
 
@@ -132,8 +285,18 @@ export function matrix(ids = "") {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const list = want.length ? DEVICES.filter((d) => want.includes(d.id) || want.includes(d.flavor)) : DEVICES;
-  return { include: list.map((d) => ({ id: d.id, api: d.api, profile: d.profile, target: d.target, flavor: d.flavor })) };
+  const list = want.length
+    ? DEVICES.filter((d) => want.includes(d.id) || want.includes(d.flavor))
+    : DEVICES;
+  return {
+    include: list.map((d) => ({
+      id: d.id,
+      api: d.api,
+      profile: d.profile,
+      target: d.target,
+      flavor: d.flavor,
+    })),
+  };
 }
 
 const FRAME = /(?:m?Frame|frame)=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/;
@@ -153,15 +316,18 @@ export function parseBars(text, screen) {
     const vis = line.match(VISIBLE);
     const visible = vis ? vis[1] === "true" : true;
     if (!visible || x2 <= x1 || y2 <= y1) continue;
-    if (/statusBars|ITYPE_STATUS_BAR/.test(line) && y1 === 0) statusBottom = Math.max(statusBottom ?? 0, y2);
-    else if (/navigationBars|ITYPE_NAVIGATION_BAR/.test(line) && y1 > 0) navTop = Math.min(navTop ?? Infinity, y1);
+    if (/statusBars|ITYPE_STATUS_BAR/.test(line) && y1 === 0)
+      statusBottom = Math.max(statusBottom ?? 0, y2);
+    else if (/navigationBars|ITYPE_NAVIGATION_BAR/.test(line) && y1 > 0)
+      navTop = Math.min(navTop ?? Infinity, y1);
     else if (/\bime\b|ITYPE_IME/.test(line) && y1 > 0) imeTop = Math.min(imeTop ?? Infinity, y1);
   }
   if (statusBottom == null || navTop == null) {
     const stable = String(text || "").match(/mStable=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
     if (stable) {
       if (statusBottom == null) statusBottom = Number(stable[2]);
-      if (navTop == null && screen?.height && Number(stable[4]) < screen.height) navTop = Number(stable[4]);
+      if (navTop == null && screen?.height && Number(stable[4]) < screen.height)
+        navTop = Number(stable[4]);
     }
   }
   if (navTop === Infinity) navTop = null;
@@ -203,7 +369,10 @@ export function statusBarContrast(data, { width, height, channels }) {
   const bgIdx = order[Math.floor(order.length / 2)][1];
   const bg = px[bgIdx];
   const bgL = ls[bgIdx];
-  const far = ls.map((l, i) => [Math.abs(l - bgL), i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(1, Math.floor(px.length * 0.02)));
+  const far = ls
+    .map((l, i) => [Math.abs(l - bgL), i])
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, Math.max(1, Math.floor(px.length * 0.02)));
   const fg = [0, 1, 2].map((k) => far.reduce((n, [, i]) => n + px[i][k], 0) / far.length);
   const fgL = lum(...fg);
   const ratio = (Math.max(bgL, fgL) + 0.05) / (Math.min(bgL, fgL) + 0.05);
@@ -212,13 +381,17 @@ export function statusBarContrast(data, { width, height, channels }) {
 
 /** "Application Not Responding" / "isn't responding" system dialog in `dumpsys window` focus lines. */
 export function systemDialogIn(text) {
-  const m = String(text || "").match(/mCurrentFocus=Window\{[^}]*?(Application Not Responding|Application Error|isn.t responding)[^}]*\}/i);
+  const m = String(text || "").match(
+    /mCurrentFocus=Window\{[^}]*?(Application Not Responding|Application Error|isn.t responding)[^}]*\}/i,
+  );
   return m ? m[0].replace(/^mCurrentFocus=/, "").slice(0, 160) : "";
 }
 
 /** Bounds of the first android.webkit.WebView in a `uiautomator dump` (device px). */
 export function parseWebViewBounds(xml) {
-  const m = String(xml || "").match(/class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  const m = String(xml || "").match(
+    /class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/,
+  );
   if (!m) return null;
   const [left, top, right, bottom] = m.slice(1).map(Number);
   return { left, top, right, bottom };
@@ -241,8 +414,16 @@ export function inferWebViewBounds({ screen, bars, innerWidth, innerHeight, dpr 
     { top: 0, bottom: nav, layout: "above-nav-bar" },
   ];
   let best = options[0];
-  for (const o of options) if (Math.abs(o.bottom - o.top - h) < Math.abs(best.bottom - best.top - h)) best = o;
-  if (Math.abs(best.bottom - best.top - h) <= Math.max(4, 3 * dpr)) return { left: 0, top: best.top, right: w, bottom: best.bottom, source: `inferred-${best.layout}` };
+  for (const o of options)
+    if (Math.abs(o.bottom - o.top - h) < Math.abs(best.bottom - best.top - h)) best = o;
+  if (Math.abs(best.bottom - best.top - h) <= Math.max(4, 3 * dpr))
+    return {
+      left: 0,
+      top: best.top,
+      right: w,
+      bottom: best.bottom,
+      source: `inferred-${best.layout}`,
+    };
   const top = h <= H - status + 2 ? status : 0;
   return { left: 0, top, right: w, bottom: top + h, source: "inferred-height" };
 }
@@ -264,7 +445,9 @@ export function parseWmDensity(text) {
 
 /** "(com.google.android.webview, 113.0.5672.136)" from `dumpsys webviewupdate`. */
 export function parseWebViewVersion(text) {
-  const m = String(text).match(/Current WebView package \(name, version\):\s*\(([^,]+),\s*([^)]+)\)/);
+  const m = String(text).match(
+    /Current WebView package \(name, version\):\s*\(([^,]+),\s*([^)]+)\)/,
+  );
   return m ? { pkg: m[1].trim(), version: m[2].trim() } : null;
 }
 
@@ -281,29 +464,52 @@ export function screenIssues(screen, { desk, device }) {
       return "";
     }
   })();
-  if (/ke-offline-page/.test(a.url || "")) out.push({ kind: "offline-page", detail: "bundled offline page shown instead of the site" });
-  if (desk !== "guest" && /^\/(fr\/)?(login|sign-in)/.test(path)) out.push({ kind: "signed-out", detail: `redirected to ${path}` });
+  if (/ke-offline-page/.test(a.url || ""))
+    out.push({ kind: "offline-page", detail: "bundled offline page shown instead of the site" });
+  if (desk !== "guest" && /^\/(fr\/)?(login|sign-in)/.test(path))
+    out.push({ kind: "signed-out", detail: `redirected to ${path}` });
   if (a.errorText) out.push({ kind: "error-text", detail: a.errorText });
-  if (a.textLength < 30) out.push({ kind: "blank", detail: `only ${a.textLength} characters of text` });
-  if (a.overflowPx > 1) out.push({ kind: "h-overflow", detail: `page is ${a.overflowPx}px wider than the screen: ${a.overflowers.join(", ")}` });
-  if (a.statusOverlap?.length) out.push({ kind: "status-bar-overlap", detail: a.statusOverlap.join(", ") });
+  if (a.textLength < 30)
+    out.push({ kind: "blank", detail: `only ${a.textLength} characters of text` });
+  if (a.overflowPx > 1)
+    out.push({
+      kind: "h-overflow",
+      detail: `page is ${a.overflowPx}px wider than the screen: ${a.overflowers.join(", ")}`,
+    });
+  if (a.statusOverlap?.length)
+    out.push({ kind: "status-bar-overlap", detail: a.statusOverlap.join(", ") });
   if (a.navOverlap?.length) out.push({ kind: "nav-bar-overlap", detail: a.navOverlap.join(", ") });
   if (a.clippedText?.length) out.push({ kind: "clipped-text", detail: a.clippedText.join(", ") });
-  if (a.truncatedText?.length) out.push({ kind: "truncated-label", detail: a.truncatedText.join(", ") });
+  if (a.truncatedText?.length)
+    out.push({ kind: "truncated-label", detail: a.truncatedText.join(", ") });
   if (screen.statusBar && screen.statusBar.ratio != null && screen.statusBar.ratio < 3) {
-    out.push({ kind: "status-bar-contrast", detail: `status bar icons ${screen.statusBar.fg} on ${screen.statusBar.bg}, contrast ${screen.statusBar.ratio}:1 (needs 3:1)` });
+    out.push({
+      kind: "status-bar-contrast",
+      detail: `status bar icons ${screen.statusBar.fg} on ${screen.statusBar.bg}, contrast ${screen.statusBar.ratio}:1 (needs 3:1)`,
+    });
   }
   if (device?.expectLang && a.lang && !String(a.lang).toLowerCase().startsWith(device.expectLang)) {
-    out.push({ kind: "locale", detail: `language set to ${device.expectLang} (device ${device.locale}), page lang="${a.lang}"` });
+    out.push({
+      kind: "locale",
+      detail: `language set to ${device.expectLang} (device ${device.locale}), page lang="${a.lang}"`,
+    });
   }
-  if (device?.rtl && a.dir !== "rtl") out.push({ kind: "rtl", detail: `dir="${a.dir || ""}" on an Arabic device` });
+  if (device?.rtl && a.dir !== "rtl")
+    out.push({ kind: "rtl", detail: `dir="${a.dir || ""}" on an Arabic device` });
   // The app's default theme is light by design (src/lib/theme.ts), so only flag a WebView that does not report system dark.
-  if (device?.dark && !a.prefersDark) out.push({ kind: "dark-mode", detail: `system dark on, WebView prefers-color-scheme dark=false (theme=${a.theme || "-"})` });
+  if (device?.dark && !a.prefersDark)
+    out.push({
+      kind: "dark-mode",
+      detail: `system dark on, WebView prefers-color-scheme dark=false (theme=${a.theme || "-"})`,
+    });
   const store = STORES[device?.flavor];
   if (store) {
     const foreign = (a.storeHits || []).filter((h) => store.foreign.includes(h.split(":")[0]));
-    if (foreign.length) out.push({ kind: "foreign-store", detail: `${store.label} build shows ${foreign.join(", ")}` });
-    if (a.googleSignIn && (!device.gms || device.flavor === "huawei")) out.push({ kind: "google-sign-in-no-gms", detail: "Continue with Google shown on a device or build without Google Play services" });
+    if (foreign.length)
+      out.push({
+        kind: "foreign-store",
+        detail: `${store.label} build shows ${foreign.join(", ")}`,
+      });
     if (screen.path === "/" && desk === "guest") {
       const ua = String(a.ua || "");
       const missing = store.ua.filter((t) => !ua.includes(t));
@@ -311,18 +517,29 @@ export function screenIssues(screen, { desk, device }) {
       const noGms = ua.includes("KidEaseNoGms");
       const wantNoGms = !device.gms || device.flavor === "huawei";
       if (missing.length || extra.length || noGms !== wantNoGms) {
-        out.push({ kind: "store-ua", detail: `User-Agent tokens: missing [${missing.join(" ")}], unexpected [${extra.join(" ")}], KidEaseNoGms=${noGms} (expected ${wantNoGms})` });
+        out.push({
+          kind: "store-ua",
+          detail: `User-Agent tokens: missing [${missing.join(" ")}], unexpected [${extra.join(" ")}], KidEaseNoGms=${noGms} (expected ${wantNoGms})`,
+        });
       }
     }
   }
-  if (screen.productionRequests?.length) out.push({ kind: "production-request", detail: screen.productionRequests.slice(0, 3).join(", ") });
+  if (screen.productionRequests?.length)
+    out.push({
+      kind: "production-request",
+      detail: screen.productionRequests.slice(0, 3).join(", "),
+    });
   return out;
 }
 
 export function keyboardIssues(kb) {
   if (!kb || kb.skipped) return [];
-  if (kb.covered) return [{ kind: "keyboard-covers-input", detail: kb.detail || "focused field is under the keyboard" }];
-  if (kb.tapped && !kb.imeShown) return [{ kind: "keyboard-not-shown", detail: "tap on the field did not raise the keyboard" }];
+  if (kb.covered)
+    return [
+      { kind: "keyboard-covers-input", detail: kb.detail || "focused field is under the keyboard" },
+    ];
+  if (kb.tapped && !kb.imeShown)
+    return [{ kind: "keyboard-not-shown", detail: "tap on the field did not raise the keyboard" }];
   return [];
 }
 
@@ -334,8 +551,15 @@ export function deskCell(deskResult) {
   issues.push(...keyboardIssues(deskResult.keyboard));
   const js = (deskResult.screens || []).reduce((n, s) => n + (s.consoleErrors?.length || 0), 0);
   const kinds = [...new Set(issues.map((i) => i.kind))];
-  const base = issues.length ? `${issues.length} issue${issues.length === 1 ? "" : "s"} (${kinds.join(", ")})` : "pass";
-  const extra = [js ? `js ${js}` : "", deskResult.logcatErrors ? `logcat ${deskResult.logcatErrors}` : ""].filter(Boolean).join(", ");
+  const base = issues.length
+    ? `${issues.length} issue${issues.length === 1 ? "" : "s"} (${kinds.join(", ")})`
+    : "pass";
+  const extra = [
+    js ? `js ${js}` : "",
+    deskResult.logcatErrors ? `logcat ${deskResult.logcatErrors}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   return { text: extra ? `${base}; ${extra}` : base, issues: issues.length, kinds, js };
 }
 
@@ -350,8 +574,14 @@ export function auditInPage(insets) {
   const doc = document.documentElement;
   const describe = (el) => {
     const id = el.id ? `#${el.id}` : "";
-    const cls = typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/).slice(0, 2).join(".")}` : "";
-    const label = (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    const cls =
+      typeof el.className === "string" && el.className.trim()
+        ? `.${el.className.trim().split(/\s+/).slice(0, 2).join(".")}`
+        : "";
+    const label = (el.getAttribute("aria-label") || el.textContent || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 30);
     return `${el.tagName.toLowerCase()}${id}${cls}${label ? ` "${label}"` : ""}`;
   };
   const clipsX = (el) => {
@@ -371,9 +601,11 @@ export function auditInPage(insets) {
   for (const el of all) {
     if (overflowers.length >= 4) break;
     const r = el.getBoundingClientRect();
-    if (r.right > vw + 1 && r.left < vw && visible(el, r) && !clipsX(el)) overflowers.push(`${describe(el)} right=${Math.round(r.right)}`);
+    if (r.right > vw + 1 && r.left < vw && visible(el, r) && !clipsX(el))
+      overflowers.push(`${describe(el)} right=${Math.round(r.right)}`);
   }
-  const interactive = "a[href],button,input,select,textarea,[role=button],[role=tab],[role=link],h1,h2,h3";
+  const interactive =
+    "a[href],button,input,select,textarea,[role=button],[role=tab],[role=link],h1,h2,h3";
   const fixedAncestor = (el) => {
     for (let p = el; p && p !== doc; p = p.parentElement) {
       const pos = getComputedStyle(p).position;
@@ -389,11 +621,27 @@ export function auditInPage(insets) {
     for (const el of document.querySelectorAll(interactive)) {
       const r = el.getBoundingClientRect();
       if (!visible(el, r)) continue;
-      if (top > 0 && r.top < top - 1 && r.bottom > 1 && (window.scrollY < 2 || fixedAncestor(el)) && statusOverlap.length < 4) {
-        statusOverlap.push(`${describe(el)} top=${Math.round(r.top)} under ${Math.round(top)}px status bar`);
+      if (
+        top > 0 &&
+        r.top < top - 1 &&
+        r.bottom > 1 &&
+        (window.scrollY < 2 || fixedAncestor(el)) &&
+        statusOverlap.length < 4
+      ) {
+        statusOverlap.push(
+          `${describe(el)} top=${Math.round(r.top)} under ${Math.round(top)}px status bar`,
+        );
       }
-      if (bottom > 0 && r.bottom > vh - bottom + 1 && r.top < vh && fixedAncestor(el) && navOverlap.length < 4) {
-        navOverlap.push(`${describe(el)} bottom=${Math.round(r.bottom)} under ${Math.round(bottom)}px nav bar (viewport ${vh})`);
+      if (
+        bottom > 0 &&
+        r.bottom > vh - bottom + 1 &&
+        r.top < vh &&
+        fixedAncestor(el) &&
+        navOverlap.length < 4
+      ) {
+        navOverlap.push(
+          `${describe(el)} bottom=${Math.round(r.bottom)} under ${Math.round(bottom)}px nav bar (viewport ${vh})`,
+        );
       }
     }
   }
@@ -422,20 +670,35 @@ export function auditInPage(insets) {
     const r = el.getBoundingClientRect();
     if (!visible(el, r) || r.bottom < 0 || r.top > vh || r.width < 4) continue;
     const cs = getComputedStyle(el);
-    const label = el.matches("button,a,[role=button],[role=tab],h1,h2,h3,h4,label") || el.closest("button,a,[role=button],[role=tab]");
+    const label =
+      el.matches("button,a,[role=button],[role=tab],h1,h2,h3,h4,label") ||
+      el.closest("button,a,[role=button],[role=tab]");
     if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) {
-      if (label && !el.getAttribute("title") && truncatedText.length < 4) truncatedText.push(`${describe(el)} shows ${el.clientWidth}/${el.scrollWidth}px`);
+      if (label && !el.getAttribute("title") && truncatedText.length < 4)
+        truncatedText.push(`${describe(el)} shows ${el.clientWidth}/${el.scrollWidth}px`);
       continue;
     }
-    if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 2 && cs.whiteSpace !== "normal") {
-      if (clippedText.length < 4) clippedText.push(`${describe(el)} text ${el.scrollWidth}px in ${el.clientWidth}px`);
+    if (
+      (cs.overflowX === "hidden" || cs.overflowX === "clip") &&
+      el.scrollWidth > el.clientWidth + 2 &&
+      cs.whiteSpace !== "normal"
+    ) {
+      if (clippedText.length < 4)
+        clippedText.push(`${describe(el)} text ${el.scrollWidth}px in ${el.clientWidth}px`);
       continue;
     }
     const anc = clipAncestor(el);
     if (anc) {
       const ar = anc.getBoundingClientRect();
-      if ((r.right > ar.right + 2 || r.left < ar.left - 2) && r.left < ar.right && r.right > ar.left && clippedText.length < 4) {
-        clippedText.push(`${describe(el)} runs ${Math.round(Math.max(r.right - ar.right, ar.left - r.left))}px past ${describe(anc).slice(0, 40)}`);
+      if (
+        (r.right > ar.right + 2 || r.left < ar.left - 2) &&
+        r.left < ar.right &&
+        r.right > ar.left &&
+        clippedText.length < 4
+      ) {
+        clippedText.push(
+          `${describe(el)} runs ${Math.round(Math.max(r.right - ar.right, ar.left - r.left))}px past ${describe(anc).slice(0, 40)}`,
+        );
       }
     }
   }
@@ -453,33 +716,57 @@ export function auditInPage(insets) {
   for (const el of document.querySelectorAll("a[href],img[alt],button")) {
     const r = el.getBoundingClientRect();
     if (!visible(el, r)) continue;
-    const hit = storeOf(el.getAttribute("href")) || storeOf(el.getAttribute("alt")) || storeOf(el.textContent);
+    const hit =
+      storeOf(el.getAttribute("href")) ||
+      storeOf(el.getAttribute("alt")) ||
+      storeOf(el.textContent);
     if (hit && storeHits.length < 6) storeHits.push(`${hit}: ${describe(el).slice(0, 60)}`);
   }
-  const textStores = ["Google Play", "AppGallery", "Amazon Appstore", "Galaxy Store", "App Store"].filter((n) => new RegExp(`\\b${n}\\b`).test((document.body && document.body.innerText) || ""));
+  const textStores = [
+    "Google Play",
+    "AppGallery",
+    "Amazon Appstore",
+    "Galaxy Store",
+    "App Store",
+  ].filter((n) => new RegExp(`\\b${n}\\b`).test((document.body && document.body.innerText) || ""));
   for (const n of textStores) {
     const hit = storeOf(n);
-    if (hit && !storeHits.some((h) => h.indexOf(`${hit}:`) === 0)) storeHits.push(`${hit}: text "${n}"`);
+    if (hit && !storeHits.some((h) => h.indexOf(`${hit}:`) === 0))
+      storeHits.push(`${hit}: text "${n}"`);
   }
-  const googleSignIn = Array.from(document.querySelectorAll("button,a,[role=button]")).some((el) => {
-    const r = el.getBoundingClientRect();
-    return visible(el, r) && /(continue|sign in|log in|connect) with google|avec google/i.test(el.textContent || el.getAttribute("aria-label") || "");
-  });
+  const googleSignIn = Array.from(document.querySelectorAll("button,a,[role=button]")).some(
+    (el) => {
+      const r = el.getBoundingClientRect();
+      return (
+        visible(el, r) &&
+        /(continue|sign in|log in|connect) with google|avec google/i.test(
+          el.textContent || el.getAttribute("aria-label") || "",
+        )
+      );
+    },
+  );
   const probe = document.createElement("div");
-  probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+  probe.style.cssText =
+    "position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
   if (document.body) document.body.appendChild(probe);
   const ps = getComputedStyle(probe);
   const safeTop = parseFloat(ps.paddingTop) || 0;
   const safeBottom = parseFloat(ps.paddingBottom) || 0;
   probe.remove();
   const text = ((document.body && document.body.innerText) || "").trim();
-  const errorRe = /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
+  const errorRe =
+    /something went wrong|page not found|this page (?:isn.t|is not) available|we couldn.t find (?:that|this) page|\b404\b/i;
   const errHit = text.match(errorRe);
   const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const theme = doc.getAttribute("data-theme") || (doc.classList.contains("dark") ? "dark" : doc.classList.contains("light") ? "light" : "");
+  const theme =
+    doc.getAttribute("data-theme") ||
+    (doc.classList.contains("dark") ? "dark" : doc.classList.contains("light") ? "light" : "");
   const bg = getComputedStyle(document.body || doc).backgroundColor;
   const rgb = (bg.match(/\d+(\.\d+)?/g) || []).map(Number);
-  const darkBg = rgb.length >= 3 && (rgb[3] === undefined || rgb[3] > 0.5) && 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 90;
+  const darkBg =
+    rgb.length >= 3 &&
+    (rgb[3] === undefined || rgb[3] > 0.5) &&
+    0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 90;
   return {
     url: location.href,
     title: document.title,
@@ -505,8 +792,12 @@ export function auditInPage(insets) {
     storeHits,
     googleSignIn,
     textLength: text.length,
-    errorText: errHit ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ") : "",
-    native: Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),
+    errorText: errHit
+      ? text.slice(Math.max(0, errHit.index - 30), errHit.index + 50).replace(/\s+/g, " ")
+      : "",
+    native: Boolean(
+      window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform(),
+    ),
     ua: navigator.userAgent,
   };
 }

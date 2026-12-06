@@ -22,8 +22,6 @@ type CallKitVoip = {
 
 const CallKit = registerPlugin<CallKitVoip>("CallKitVoip");
 
-type KidEaseHmsPlugin = { register(): Promise<{ token?: string }> };
-
 /**
  * HMS token from the huawei flavor only. Posts to push_device_tokens as
  * provider "hms". The server drops it while FEATURE_CALL_PUSH is off.
@@ -32,8 +30,8 @@ type KidEaseHmsPlugin = { register(): Promise<{ token?: string }> };
 export async function registerHuaweiCallToken(): Promise<void> {
   if (readClientStoreChannel() !== "huawei") return;
   try {
-    const hms = registerPlugin<KidEaseHmsPlugin>("KidEaseHms");
-    const token = String((await hms.register())?.token || "").trim();
+    const { readHuaweiPushToken } = await import("@/lib/huawei/platform-client");
+    const token = await readHuaweiPushToken();
     if (!token) return;
     await registerCallDevice({ data: { token, provider: "hms", platform: "huawei" } }).catch(() => null);
   } catch {

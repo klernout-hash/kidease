@@ -233,3 +233,23 @@ self.addEventListener("fetch", (event) => {
       .catch(() => caches.match(request).then((cached) => cached || fetch(request))),
   );
 });
+
+// Edge renders the Adaptive Card when the Windows widget is installed.
+self.addEventListener("widgetinstall", (event) => {
+  const definition = event.widget.definition;
+  if (definition.tag !== "kidease-search") return;
+  event.waitUntil(
+    (async () => {
+      const [template, data] = await Promise.all(
+        [definition.msAcTemplate, definition.data].map(async (path) => {
+          const url = new URL(path, self.location.origin);
+          if (url.origin !== self.location.origin) throw new Error("Invalid widget URL");
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("Widget content unavailable");
+          return response.text();
+        }),
+      );
+      await self.widgets.updateByTag(definition.tag, { template, data });
+    })(),
+  );
+});

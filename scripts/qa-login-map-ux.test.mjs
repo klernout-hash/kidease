@@ -44,14 +44,14 @@ describe("QA 2026-09-10: Turnstile token pass-through", () => {
   });
 });
 
-describe("QA 2026-09-10: Facebook CTA stays hidden until Live", () => {
-  it("defaults off even when FACEBOOK_CLIENT_* are set", () => {
+describe("QA 2026-09-10: Facebook CTA requires credentials", () => {
+  it("uses keys without a separate rollout flag", () => {
     assert.equal(
       facebookLoginVisible({
         FACEBOOK_CLIENT_ID: "id",
         FACEBOOK_CLIENT_SECRET: "secret",
       }),
-      false,
+      true,
     );
     assert.equal(
       facebookLoginVisible({

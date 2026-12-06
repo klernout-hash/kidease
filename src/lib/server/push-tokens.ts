@@ -9,6 +9,8 @@
 import { evaluateFeatureFlag, type EnvMap } from "../flags.ts";
 import { pushArmed } from "../channel-readiness.ts";
 import { admRegistrationAllowed } from "../amazon/gate.ts";
+import { hmsAlertConfigured } from "../push.ts";
+import { isNativeUserAgent, storeChannelFromSignals } from "../native-entitlements.ts";
 import { BASE36, secureRandomString } from "../secure-random.ts";
 
 export const PUSH_SCAFFOLD_MESSAGE =
@@ -26,8 +28,8 @@ export const PUSH_WEB_BLOCKED_MESSAGE =
 export const ADM_BLOCKED_MESSAGE =
   "Amazon Device Messaging is only for the Amazon Appstore build on an Amazon device, with FEATURE_AMAZON_ADM on.";
 
-export type PushPlatform = "ios" | "android";
-export type PushProvider = "fcm" | "apns" | "adm";
+export type PushPlatform = "ios" | "android" | "huawei";
+export type PushProvider = "fcm" | "apns" | "adm" | "hms";
 
 export type PushRegisterInput = {
   token: string;
@@ -48,8 +50,7 @@ export type ValidPushRegister = {
 };
 
 export type PushRegisterResult =
-  | { ok: true; id: string; created: boolean }
-  | { ok: false; skipped: true; error: string };
+  { ok: true; id: string; created: boolean } | { ok: false; skipped: true; error: string };
 
 export type PushTokenRow = {
   id: string;
@@ -84,14 +85,18 @@ export function parsePushPlatform(raw: unknown): PushPlatform | null {
   const v = String(raw || "")
     .trim()
     .toLowerCase();
-  if (v === "ios" || v === "android") return v;
+  if (v === "ios" || v === "android" || v === "huawei") return v;
   return null;
 }
 
-export function parsePushProvider(raw: unknown, platform?: PushPlatform | null): PushProvider | null {
+export function parsePushProvider(
+  raw: unknown,
+  platform?: PushPlatform | null,
+): PushProvider | null {
   const v = String(raw || "")
     .trim()
     .toLowerCase();
+  if (platform === "huawei") return v === "hms" ? v : null;
   if (v === "fcm" || v === "apns") return v;
   if (v === "adm" && platform === "android") return v;
   if (!v && platform === "ios") return "apns";
@@ -99,13 +104,16 @@ export function parsePushProvider(raw: unknown, platform?: PushPlatform | null):
   return null;
 }
 
-export function validateRegisterInput(input: PushRegisterInput): { ok: true; data: ValidPushRegister } | { ok: false; error: string } {
+export function validateRegisterInput(
+  input: PushRegisterInput,
+): { ok: true; data: ValidPushRegister } | { ok: false; error: string } {
   const token = String(input.token || "").trim();
   if (!isPushToken(token)) return { ok: false, error: "A valid device token is required." };
   const platform = parsePushPlatform(input.platform);
   if (!platform) return { ok: false, error: PUSH_WEB_BLOCKED_MESSAGE };
   const provider = parsePushProvider(input.provider, platform);
-  if (!provider) return { ok: false, error: "provider must be fcm, apns, or adm (Android only)." };
+  if (!provider)
+    return { ok: false, error: "provider must be fcm, apns, adm (Android), or hms (Huawei)." };
   const deviceId = String(input.deviceId || "")
     .trim()
     .slice(0, 120);
@@ -113,7 +121,12 @@ export function validateRegisterInput(input: PushRegisterInput): { ok: true; dat
     .trim()
     .toLowerCase()
     .slice(0, 12);
-  const locale = localeRaw === "fr" || localeRaw.startsWith("fr-") ? "fr" : localeRaw === "en" || localeRaw.startsWith("en-") ? "en" : "";
+  const locale =
+    localeRaw === "fr" || localeRaw.startsWith("fr-")
+      ? "fr"
+      : localeRaw === "en" || localeRaw.startsWith("en-")
+        ? "en"
+        : "";
   return { ok: true, data: { token, platform, provider, deviceId, locale } };
 }
 
@@ -138,69 +151,67 @@ export async function upsertPushDeviceToken(
   }
   const parsed = validateRegisterInput(input);
   if (!parsed.ok) return { ok: false, skipped: true, error: parsed.error };
-  if (parsed.data.provider === "adm" && !admRegistrationAllowed(env, { userAgent: input.userAgent })) {
+  if (
+    parsed.data.provider === "adm" &&
+    !admRegistrationAllowed(env, { userAgent: input.userAgent })
+  ) {
     return { ok: false, skipped: true, error: ADM_BLOCKED_MESSAGE };
   }
 
-  const existing = await sql.query<{ id: string }>(
-    `select id from push_device_tokens where token = $1 limit 1`,
-    [parsed.data.token],
-  );
-  if (existing[0]) {
-    await sql.query(
-      `update push_device_tokens
-       set user_id = $1, platform = $2, provider = $3, device_id = $4, locale = $5, last_seen_at = now()
-       where id = $6`,
-      [
-        userId,
-        parsed.data.platform,
-        parsed.data.provider,
-        parsed.data.deviceId || null,
-        parsed.data.locale || null,
-        existing[0].id,
-      ],
-    );
-    return { ok: true, id: existing[0].id, created: false };
+  if (parsed.data.provider === "hms" && !hmsAlertRegistrationAllowed(env, input.userAgent)) {
+    return { ok: false, skipped: true, error: PUSH_DISABLED_MESSAGE };
   }
-
+  const { token, platform, provider, deviceId, locale } = parsed.data;
   const id = newPushTokenId();
-  await sql.query(
-    `insert into push_device_tokens (id, user_id, token, platform, provider, device_id, locale)
-     values ($1, $2, $3, $4, $5, $6, $7)`,
-    [
-      id,
-      userId,
-      parsed.data.token,
-      parsed.data.platform,
-      parsed.data.provider,
-      parsed.data.deviceId || null,
-      parsed.data.locale || null,
-    ],
+  const rows = await sql.query<{ id: string }>(
+    `insert into push_device_tokens (id, user_id, token, platform, provider, device_id, locale, kind)
+     values ($1, $2, $3, $4, $5, $6, $7, 'alert')
+     on conflict (token) do update set
+       user_id = excluded.user_id, platform = excluded.platform, provider = excluded.provider,
+       device_id = excluded.device_id, locale = excluded.locale, last_seen_at = now(),
+       kind = case when push_device_tokens.user_id = excluded.user_id
+                        and push_device_tokens.provider = excluded.provider
+                        and push_device_tokens.kind in ('call', 'call_alert')
+                   then 'call_alert' else 'alert' end
+     returning id`,
+    [id, userId, token, platform, provider, deviceId || null, locale || null],
   );
-  return { ok: true, id, created: true };
+  const savedId = rows[0].id;
+  return { ok: true, id: savedId, created: savedId === id };
 }
 
 export async function listPushDeviceTokens(sql: Sql, userId?: string): Promise<PushTokenRow[]> {
   if (userId) {
     return sql.query<PushTokenRow>(
-      `select id, user_id, token, platform, provider from push_device_tokens where user_id = $1`,
+      `select id, user_id, token, platform, provider from push_device_tokens where user_id = $1 and kind in ('alert', 'call_alert')`,
       [userId],
     );
   }
-  return sql.query<PushTokenRow>(`select id, user_id, token, platform, provider from push_device_tokens`);
+  return sql.query<PushTokenRow>(
+    `select id, user_id, token, platform, provider from push_device_tokens where kind in ('alert', 'call_alert')`,
+  );
 }
 
 /** Drop this phone only. Another account's token, or this account's other phones, stay. */
-export async function revokePushDeviceToken(sql: Sql, userId: string, token: string): Promise<boolean> {
+export async function revokePushDeviceToken(
+  sql: Sql,
+  userId: string,
+  token: string,
+): Promise<boolean> {
   const owner = String(userId || "").trim();
   const value = String(token || "").trim();
   if (!owner || !isPushToken(value)) return false;
-  await sql.query(`delete from push_device_tokens where user_id = $1 and token = $2`, [owner, value]);
+  await sql.query(`delete from push_device_tokens where user_id = $1 and token = $2`, [
+    owner,
+    value,
+  ]);
   return true;
 }
 
 export async function countPushDeviceTokens(sql: Sql): Promise<number> {
-  const rows = await sql.query<{ n: number }>(`select count(*)::int as n from push_device_tokens`).catch(() => [{ n: 0 }]);
+  const rows = await sql
+    .query<{ n: number }>(`select count(*)::int as n from push_device_tokens`)
+    .catch(() => [{ n: 0 }]);
   return rows[0]?.n ?? 0;
 }
 
@@ -229,7 +240,7 @@ export async function dryRunPushNotification(
   const platforms = { ios: 0, android: 0 };
   for (const row of rows) {
     if (row.platform === "ios") platforms.ios += 1;
-    if (row.platform === "android") platforms.android += 1;
+    if (row.platform !== "ios") platforms.android += 1;
   }
   console.info("[kidease-push]", {
     event: "dry-run",
@@ -245,4 +256,12 @@ export async function dryRunPushNotification(
     platforms,
     error: PUSH_DRY_RUN_MESSAGE,
   };
+}
+
+export function hmsAlertRegistrationAllowed(env: EnvMap, userAgent?: string): boolean {
+  return (
+    hmsAlertConfigured(env) &&
+    isNativeUserAgent(userAgent || "") &&
+    storeChannelFromSignals({ userAgent }) === "huawei"
+  );
 }

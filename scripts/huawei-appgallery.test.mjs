@@ -85,7 +85,7 @@ test("Huawei manifest declares location and holds call permissions, with en and 
   for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
     assert.match(manifest, new RegExp(permission));
   }
-  for (const permission of ["android.permission.CAMERA", "RECORD_AUDIO", "POST_NOTIFICATIONS"]) {
+  for (const permission of ["android.permission.CAMERA", "RECORD_AUDIO"]) {
     assert.doesNotMatch(manifest, new RegExp(permission));
   }
   assert.match(manifest, /KidEaseHmsMessageService/);

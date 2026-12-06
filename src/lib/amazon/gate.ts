@@ -44,7 +44,7 @@ function flagOn(raw: string | undefined | null): boolean {
 
 type Env = Record<string, string | undefined>;
 
-/** Login with Amazon uses web OAuth across channels. It requires a flag and client credentials. */
+/** Login with Amazon uses web OAuth across channels. It requires client credentials. */
 export const loginWithAmazonAllowed = amazonSignInVisible;
 
 /** ADM token registration: FEATURE_PUSH + FEATURE_AMAZON_ADM + Amazon build on Amazon device. */

@@ -9,7 +9,7 @@ import {
   SHARED_SESSION_TOKEN_COOKIE,
   unsignedSessionToken,
 } from "./cookies";
-import { googleSignInEnabled } from "./google-login-flag";
+import { googleSignInOffered } from "./google-login-flag";
 import { amazonSignInVisible, huaweiSignInVisible } from "./store-signin-flags";
 import {
   NATIVE_AUTH_VERIFIER_COOKIE,
@@ -88,9 +88,11 @@ export async function handleNativeAuthStart(request: Request): Promise<Response>
   const errorNext = safeInAppPath(url.searchParams.get("errorNext") || next);
   const newUser = url.searchParams.get("newUser");
   const hv = nativeHandoffVerifierHash(url.searchParams.get("hv"));
+  const google = googleSignInOffered(process.env);
   if (
     !provider ||
-    ((provider === "google" || provider === "grok-google") && !googleSignInEnabled(process.env)) ||
+    (provider === "google" && !google.native) ||
+    (provider === "grok-google" && !google.broker) ||
     (provider === "huawei" && !huaweiSignInVisible(process.env)) ||
     (provider === "amazon" && !amazonSignInVisible(process.env))
   ) {

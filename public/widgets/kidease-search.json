@@ -1,0 +1,9 @@
+{
+  "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    { "type": "TextBlock", "text": "${title}", "size": "Large", "weight": "Bolder", "wrap": true }
+  ],
+  "selectAction": { "type": "Action.OpenUrl", "url": "${searchUrl}" }
+}

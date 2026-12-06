@@ -8,7 +8,7 @@
   "display_override": ["standalone", "minimal-ui", "browser"],
   "background_color": "#ffffff",
   "theme_color": "#1A3790",
-  "description": "Find licensed childcare in Canada. Fees, open spots, and enrolment on your phone.",
+  "description": "Find licensed childcare in Canada. Fees, open spots, and enrolment in one app.",
   "lang": "en-CA",
   "orientation": "portrait-primary",
   "categories": ["lifestyle", "utilities"],

@@ -40,23 +40,10 @@ type FacebookLoginEnv = {
   FEATURE_FACEBOOK_LOGIN?: string;
 };
 
-function flagOn(raw: string | undefined | null): boolean {
-  const v = String(raw || "")
-    .trim()
-    .toLowerCase();
-  return v === "1" || v === "true" || v === "on" || v === "yes";
-}
-
-/**
- * Continue with Facebook stays hidden until the Meta app is Live.
- * Credentials alone are not enough — parked apps show "App not active".
- * Set FEATURE_FACEBOOK_LOGIN=1 after Meta review. Default off.
- * The button also stays hidden unless the request host is one of the three
- * registered redirect hosts (`facebookOauthHost`).
- */
+/** Sign in is available when the Meta app credentials are configured. */
 export function facebookLoginVisible(envMap: FacebookLoginEnv = process.env): boolean {
   const creds = Boolean(envMap.FACEBOOK_CLIENT_ID?.trim() && envMap.FACEBOOK_CLIENT_SECRET?.trim());
-  return creds && flagOn(envMap.FEATURE_FACEBOOK_LOGIN);
+  return creds;
 }
 
 /**
