@@ -968,12 +968,15 @@ async function runRoleFixture(page, base) {
     const oldHeaderMenu = await phoneMenuButton.isVisible().catch(() => false);
     const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^(Me|Moi|Profile|Profil)$/ }).isVisible().catch(() => false);
     const tabPinned = await page.locator("[data-ke='app-tab-bar']").evaluate((bar) => {
-      const box = bar.getBoundingClientRect();
-      return box.height > 40 && box.bottom >= window.innerHeight - 8;
+      const box = bar.firstElementChild?.getBoundingClientRect();
+      if (!box || getComputedStyle(bar).position !== "fixed") return false;
+      return Math.abs(box.height - 64) <= 1 &&
+        Math.abs(box.width - Math.min(window.innerWidth - 24, 560)) <= 1 &&
+        Math.abs(window.innerHeight - box.bottom - 14) <= 1;
     }).catch(() => false);
-    const requestsBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
-    await requestsBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
-    const drawerBadge = ((await requestsBadge.innerText().catch(() => "")) || "").trim();
+    const requestsDot = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="tab-dot"]');
+    await requestsDot.waitFor({ state: "visible", timeout: timeoutMs }).catch(() => {});
+    const drawerBadge = await requestsDot.isVisible().catch(() => false);
     await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const upgradeRow = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
     const childrenRow = page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-children"]');
@@ -991,7 +994,7 @@ async function runRoleFixture(page, base) {
         (await childrenRow.count()) > 0 &&
         (await accountRow.count()) > 0 &&
         phoneSwitcher === 0 &&
-        /^(\d+|99\+)$/.test(drawerBadge),
+        drawerBadge,
       {
         note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} oldMenu=${oldHeaderMenu} me=${meTab} pinned=${tabPinned} upgrade=${drawerUpgrade} children=${await childrenRow.count()} account=${await accountRow.count()} switcher=${phoneSwitcher} badge=${drawerBadge}`,
       },
