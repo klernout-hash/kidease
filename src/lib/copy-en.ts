@@ -3788,6 +3788,8 @@ export const en = {
     profileShowProfile: "Show profile",
     menuAccessibility: "Accessibility",
     menuTermsOfUse: "Terms of use",
+    menuSearch: "Search",
+    appearanceMatchPhone: "Match phone",
     menuGroupSettings: "Settings",
     menuGroupFamily: "Your family",
     menuGroupHelp: "Help",

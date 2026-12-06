@@ -1,0 +1,49 @@
+@media (horizontal-viewport-segments: 2) {
+  [data-ke="menu-content"]:has(
+    > [data-ke="app-menu"] > section[data-ke="phone-menu-groups"],
+    > .ke-account-column
+  ) {
+    width: min(
+      100%,
+      calc(
+        env(viewport-segment-width 0 0, 540px) - var(--ke-safe-left, env(safe-area-inset-left, 0px))
+      )
+    );
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  [data-ke="menu-content"] > [data-ke="app-menu"] > section[data-ke="phone-menu-groups"],
+  [data-ke="menu-content"] > .ke-account-column {
+    padding-inline: 24px;
+  }
+
+  /* Fixed account panes are positioned against the viewport. */
+  [data-ke="menu-content"] > .ke-account-column .ke-airbnb-sheet,
+  body:has([data-ke="menu-content"] > [data-ke="airbnb-subpage"]) > [data-ke="reauth-dialog"] {
+    left: 0;
+    right: auto;
+    width: env(viewport-segment-width 0 0, 540px);
+  }
+
+  html[data-desk="1"]
+    [data-ke="shell-frame"][data-ke-compact]:has(
+      > [data-ke="menu-content"]
+        > :is([data-ke="app-menu"]:has(> section[data-ke="phone-menu-groups"]), .ke-account-column)
+    ) {
+    padding-bottom: 0;
+  }
+
+  /* Match the base-layer tab overrides and preserve the separate header instance. */
+  @layer base {
+    html[data-desk="1"]
+      [data-ke="shell-frame"]
+      > [data-ke="menu-content"]:has(
+        > [data-ke="app-menu"] > section[data-ke="phone-menu-groups"],
+        > .ke-account-column
+      )
+      + [data-ke="app-tab-bar"][data-bar] {
+      display: none !important;
+    }
+  }
+}

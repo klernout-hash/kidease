@@ -44,5 +44,5 @@ test("French sign-out goes to /fr/login from the account page and the app menu (
   assert.doesNotMatch(account, /signOut\("\/"\)/);
   assert.match(account, /signOut\(signOutTarget\(\{ role: chrome\.role, pathname, locale \}\)\)/);
   const airbnb = read("src/components/airbnb-screens.tsx");
-  assert.match(airbnb, /signOut\(signedOutLoginPath\(locale === "fr" \? "fr" : "en"\)\)/);
+  assert.match(airbnb, /signOut\(signOutTarget\(\{ role: chrome\.role, pathname, locale \}\)\)/);
 });

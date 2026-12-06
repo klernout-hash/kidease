@@ -2,6 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { chromeRole, serverSaysGuest, type ChromeRole } from "@/lib/role-access";
 import type { RoleChromePayload } from "@/lib/server/role-route";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import "./duo-hinge.css";
 
 export type RoleChromeState = {
   pending: boolean;

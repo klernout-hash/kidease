@@ -3803,6 +3803,8 @@ export const fr = {
     profileShowProfile: "Voir le profil",
     menuAccessibility: "Accessibilité",
     menuTermsOfUse: "Conditions d’utilisation",
+    menuSearch: "Recherche",
+    appearanceMatchPhone: "Comme l’appareil",
     menuGroupSettings: "Paramètres",
     menuGroupFamily: "Votre famille",
     menuGroupHelp: "Aide",

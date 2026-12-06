@@ -49,7 +49,7 @@ test("native commerce is guarded in the page and the component", () => {
   assert.match(parentDesk, /contentTab === "subscription" && !storeShell/);
   assert.match(src("src/components/role-nav.tsx"), /nativeShell \? false : chrome\.subscriptionsEnabled/);
   assert.match(src("src/components/desk-shell.tsx"), /subscriptionsEnabled: nativeShell \? false : chrome\.subscriptionsEnabled/);
-  assert.match(src("src/components/app-menu-screen.tsx"), /plansOn = !native && chrome\.subscriptionsEnabled === true/);
+  assert.match(src("src/components/app-menu-screen.tsx"), /menuGroupLinks\(section, \{ native, plansOn: false \}\)/);
   assert.match(src("src/routes/provider.tsx"), /nativeShell && next === "promote"/);
   assert.match(src("src/components/parent-home.tsx"), /card && !nativeShell/);
   assert.match(alerts, /if \(nativeShell \|\| onGovDesk \|\| !open\) return null/);

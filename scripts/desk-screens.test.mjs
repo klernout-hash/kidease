@@ -108,7 +108,7 @@ test("every tab bar and Menu row in the JSX has a screen", () => {
 
 test("Menu screens and sections match src/routes/menu.tsx", () => {
   const menu = src("src/routes/menu.tsx");
-  const screens = [...menu.match(/const screen = ([^;]*);/)[1].matchAll(/s\.screen === "([a-z-]+)"/g)].map((m) => m[1]);
+  const screens = [...menu.match(/const SCREENS = \[([^\]]*)\]/)[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(screens)].sort(), [...MENU_SCREENS].sort());
   const sections = menu.match(/const SECTIONS = \[([^\]]*)\]/)[1].match(/"([a-z-]+)"/g).map((s) => s.slice(1, -1));
   assert.deepEqual(sections.sort(), [...MENU_SECTIONS].sort());
