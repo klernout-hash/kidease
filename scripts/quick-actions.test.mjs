@@ -79,3 +79,15 @@ test("Home resolves the device theme on first paint and uses dark surface tokens
   );
   assert.match(css, /--ke-quick-row: #1c212c;/);
 });
+
+test("the loopback seeder writes quick actions before returning the parent or provider session", () => {
+  const fixture = read("src/routes/api/e2e-seed.ts");
+  assert.ok(
+    fixture.indexOf("!e2eLoopbackFixtureRequest(request)") <
+      fixture.indexOf("await seedQuickActions"),
+  );
+  assert.ok(
+    fixture.indexOf("await seedQuickActions") <
+      fixture.indexOf('if (role !== "admin" && role !== "government") return response'),
+  );
+});

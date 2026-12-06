@@ -47,7 +47,9 @@ export function AccountHeaderTiles({
     tours: {
       icon: CalendarCheck,
       to: provider ? providerDeskPath(pathname) : parentDeskPath(pathname),
-      search: provider ? { desk: session?.hostListing ? "calendar" : "tours" } : { tab: "tours" },
+      search: provider
+        ? ({ desk: session?.hostListing ? "calendar" : "tours" } as const)
+        : ({ tab: "tours" } as const),
     },
     saved: { icon: Heart, to: parentDeskPath(pathname), search: { tab: "saved" } },
     wallet: { icon: Wallet, to: localePath("/account", locale), search: { section: "wallet" } },

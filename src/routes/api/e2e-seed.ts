@@ -836,6 +836,10 @@ async function seed(request: Request) {
       `.catch(() => undefined);
     }
   }
+  if (quickState && (role === "parent" || role === "provider")) {
+    const { seedQuickActions } = await import("@/lib/server/quick-actions-fixture.server");
+    await seedQuickActions(sql, { userId, role, state: quickState, ownSlug });
+  }
   if (role !== "admin" && role !== "government") return response;
   const { stepUpSecret } = await import("@/lib/server/step-up-secret");
   const secret = stepUpSecret(process.env);
@@ -965,10 +969,6 @@ async function seed(request: Request) {
         on conflict (id) do update set outcome = excluded.outcome, summary = excluded.summary, inspected_on = excluded.inspected_on
       `.catch(() => undefined);
     }
-  }
-  if (quickState && (role === "parent" || role === "provider")) {
-    const { seedQuickActions } = await import("@/lib/server/quick-actions-fixture.server");
-    await seedQuickActions(sql, { userId, role, state: quickState, ownSlug });
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: cookieHeaders });
 }
