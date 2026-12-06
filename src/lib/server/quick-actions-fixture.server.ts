@@ -50,9 +50,10 @@ export async function seedQuickActions(
   `;
   if (state === "existing" || state === "message" || state === "all") {
     const sender = state === "existing" || provider ? "parent" : "provider";
+    const messageId = `${prefix}-chat`;
     await sql`
       insert into messages (id, conversation_id, sender, body, kind)
-      values (${`${prefix}-chat`}, ${threadId}, ${sender}, ${sealMessageBody("Thursday morning works for us.")}, 'chat')
+      values (${messageId}, ${threadId}, ${sender}, ${sealMessageBody("Thursday morning works for us.")}, 'chat')
       on conflict (id) do update set created_at = now()
     `;
   }
