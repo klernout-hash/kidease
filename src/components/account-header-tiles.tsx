@@ -60,7 +60,7 @@ export function AccountHeaderTiles({
     <section
       data-ke="account-header-tiles"
       className="ke-account-tiles"
-      aria-label={fr ? "Votre compte" : "Your account"}
+      aria-label={copy.account}
     >
       <header className="ke-account-who">
         <div className="min-w-0">
@@ -72,9 +72,7 @@ export function AccountHeaderTiles({
                 <span className="inline-flex items-center gap-1">
                   <Star size={15} fill="currentColor" aria-hidden />
                   <strong>{rating.value.toLocaleString(fr ? "fr-CA" : "en-CA")}</strong>
-                  {fr
-                    ? `(${rating.count} avis)`
-                    : `(${rating.count} ${rating.count === 1 ? "review" : "reviews"})`}
+                  {copy.reviews(rating.count)}
                 </span>
               ) : null}
               {verified ? (
@@ -102,7 +100,7 @@ export function AccountHeaderTiles({
               {copy[tile]}
               {unread ? (
                 <span className="ke-tile-dot">
-                  <span className="sr-only">{fr ? "Nouveauté" : "New activity"}</span>
+                  <span className="sr-only">{copy.newActivity}</span>
                 </span>
               ) : null}
             </Link>

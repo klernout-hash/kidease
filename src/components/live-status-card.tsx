@@ -8,6 +8,7 @@ import { SESSION_DESKS_REFRESH, useSessionDesks } from "@/components/session-des
 import { useRoleChrome } from "@/components/role-chrome";
 import { dedupedQuery, pollBackoffMs } from "@/lib/fn-query";
 import { inboxListPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
+import { quickActionCopy } from "@/lib/quick-actions";
 import { formatInViewerZone } from "@/lib/time-zone";
 import { useViewerTimeZone } from "@/lib/time-zone-sync";
 import { useCopy } from "@/lib/use-copy";
@@ -108,6 +109,7 @@ export function LiveStatusCard({
 
   const fr = locale === "fr";
   const language = fr ? "fr" : "en";
+  const copy = quickActionCopy[language];
   const inbox = inboxListPath(pathname);
   const threadSearch = { view: provider ? "centre" : "family" };
   let to: string;
@@ -129,13 +131,13 @@ export function LiveStatusCard({
         .filter(Boolean)
         .join(" ");
       const age = ageOnDate(tour.birthdate, tour.start_at, zone);
-      title = fr ? `Visite aujourd’hui à ${time}` : `Tour today at ${time}`;
+      title = copy.tourToday(time);
       detail = provider && family ? family : tour.centre;
       if (provider && age != null)
-        detail += fr ? ` · 1 enfant de ${age} ans` : ` · 1 child, age ${age}`;
+        detail += ` · ${copy.childAge(age)}`;
       const minutes = Math.ceil((Date.parse(tour.start_at) - Date.now()) / 60_000);
       if (provider && minutes > 0 && minutes <= 60) {
-        hint = fr ? `Commence dans ${minutes} min` : `Starts in ${minutes} min`;
+        hint = copy.startsIn(minutes);
       } else if (!provider) {
         hint = tour.centre_note?.trim() || undefined;
       }
@@ -163,32 +165,12 @@ export function LiveStatusCard({
             timeZone: "UTC",
           }).format(new Date(offer.start_date))
         : null;
-      if (provider) {
-        const count = offer.families;
-        title =
-          count > 1
-            ? fr
-              ? `${count} familles veulent votre place`
-              : `${count} families want your open spot`
-            : fr
-              ? "Une offre de place est en cours"
-              : "You have an open spot offer";
-      } else {
-        title = child
-          ? fr
-            ? `Une place s’est libérée pour ${child}`
-            : `A spot opened for ${child}`
-          : fr
-            ? "Une place s’est libérée"
-            : "A spot opened for your family";
-      }
-      const groups: Record<string, string> = fr
-        ? { infant: "Poupons", toddler: "Tout-petits", preschool: "Préscolaire" }
-        : { infant: "Infants", toddler: "Toddlers", preschool: "Preschool" };
+      title = provider ? copy.familyOffers(offer.families) : copy.spotOpened(child);
+      const groups: Readonly<Record<string, string>> = copy.ageGroups;
       detail = [provider ? groups[offer.age_group] || offer.centre : offer.centre, start]
         .filter(Boolean)
         .join(" · ");
-      hint = expires ? (fr ? `Réponse d’ici le ${expires}` : `Reply by ${expires}`) : undefined;
+      hint = expires ? copy.replyBy(expires) : undefined;
       to = provider ? providerDeskPath(pathname) : "/parent/spot-offers";
       search = provider
         ? {
@@ -203,15 +185,9 @@ export function LiveStatusCard({
     case "message": {
       const message = status.value;
       const name = provider ? message.parent_name : message.centre;
-      title = name
-        ? fr
-          ? `Nouveau message de ${name}`
-          : `New message from ${name}`
-        : fr
-          ? "Nouveau message"
-          : "New message";
+      title = copy.newMessage(name);
       detail = message.centre === name ? "" : message.centre;
-      hint = message.body ? (fr ? `« ${message.body} »` : `“${message.body}”`) : undefined;
+      hint = message.body ? copy.messagePreview(message.body) : undefined;
       to = `${inbox}/${encodeURIComponent(message.id)}`;
       search = threadSearch;
       Icon = MessageSquare;
