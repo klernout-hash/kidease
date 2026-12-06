@@ -79,9 +79,9 @@ function stripAndroidFeature(manifest, name) {
   );
 }
 
-// Keep call permissions held. Store flavour manifests declare POST_NOTIFICATIONS.
+// Push and calling stay in the source. This store build does not declare them.
 // Set this to false, then run `npm run cap:permissions`, when those features ship.
-const HOLD_CALL_PERMISSIONS = true;
+const HOLD_CALL_AND_PUSH_PERMISSIONS = true;
 
 const CALL_AND_PUSH_PERMISSIONS = [
   "android.permission.USE_FULL_SCREEN_INTENT",
@@ -124,7 +124,7 @@ export function applyCallAndPushPermissions(
   manifest,
   { callMedia = androidCallMediaRequested() } = {},
 ) {
-  if (HOLD_CALL_PERMISSIONS) {
+  if (HOLD_CALL_AND_PUSH_PERMISSIONS) {
     for (const name of CALL_AND_PUSH_PERMISSIONS) {
       manifest = stripAndroidPermission(manifest, name);
     }
@@ -297,20 +297,9 @@ ${schemes}
     );
     plist = stripPlistKey(plist, "NSLocationAlwaysUsageDescription");
     plist = stripPlistKey(plist, "NSLocationAlwaysAndWhenInUseUsageDescription");
-    // The store configuration supplies remote-notification at build time.
-    // Use an array in the source plist so Xcode preserves the property's type.
+    // Push, VoIP, and background audio are not in this version (Apple 2.5.4 / 2.3).
+    // Strip every UIBackgroundModes array, including voip, audio, remote-notification, and location.
     plist = plist.replace(/\s*<key>UIBackgroundModes<\/key>\s*<array>[\s\S]*?<\/array>/g, "");
-    plist = plist.replace(
-      /<\/dict>\s*<\/plist>\s*$/,
-      `
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>$(KIDEASE_BACKGROUND_MODE)</string>
-	</array>
-</dict>
-</plist>
-`,
-    );
     await writeFile(infoPlist, plist);
     console.log("[native-permissions] patched ios Info.plist");
 
@@ -360,6 +349,8 @@ ${schemes}
     const flavorManifest = join(root, `android/app/src/${flavor}/AndroidManifest.xml`);
     if (!(await pathExists(flavorManifest))) continue;
     let manifest = await readFile(flavorManifest, "utf8");
+    manifest = applyCallAndPushPermissions(manifest);
+    // Store flavours declare the Android 13+ notification permission themselves.
     manifest = ensureAndroidPermission(manifest, "android.permission.POST_NOTIFICATIONS");
     await writeFile(flavorManifest, manifest);
     console.log(`[native-permissions] patched ${flavor} AndroidManifest.xml`);

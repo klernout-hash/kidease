@@ -61,14 +61,17 @@ describe("when-in-use location purpose", () => {
     assert.match(patch, /NSLocationWhenInUseUsageDescription/);
     assert.match(patch, /ACCESS_FINE_LOCATION/);
     assert.match(patch, /ACCESS_COARSE_LOCATION/);
-    assert.match(patch, /HOLD_CALL_PERMISSIONS = true/);
+    assert.match(patch, /HOLD_CALL_AND_PUSH_PERMISSIONS = true/);
     assert.match(patch, /applyCallAndPushPermissions/);
     assert.match(patch, /POST_NOTIFICATIONS/);
     assert.match(patch, /USE_FULL_SCREEN_INTENT/);
     assert.match(patch, /RECORD_AUDIO/);
     assert.match(patch, /NSCameraUsageDescription/);
     assert.match(patch, /NSMicrophoneUsageDescription/);
-    assert.match(patch, /The store configuration supplies remote-notification/);
+    assert.match(
+      patch,
+      /Strip every UIBackgroundModes array, including voip, audio, remote-notification, and location/,
+    );
     assert.doesNotMatch(patch, /keeps voip/);
     assert.match(patch, /stripAndroidPermission[\s\S]*ACCESS_BACKGROUND_LOCATION/);
     assert.match(patch, /stripPlistKey[\s\S]*NSLocationAlways/);
@@ -105,10 +108,7 @@ describe("native project scaffolding", () => {
     }
     assert.doesNotMatch(info, /<string>location<\/string>/);
     // Push, VoIP, and background audio are held. Apple 2.5.4 rejects unused modes.
-    assert.match(
-      info,
-      /<key>UIBackgroundModes<\/key>\s*<array>\s*<string>\$\(KIDEASE_BACKGROUND_MODE\)<\/string>\s*<\/array>/,
-    );
+    assert.doesNotMatch(info, /<key>UIBackgroundModes<\/key>/);
     assert.doesNotMatch(info, /<string>voip<\/string>/);
     assert.doesNotMatch(info, /<string>audio<\/string>/);
     assert.doesNotMatch(info, /<string>remote-notification<\/string>/);
@@ -139,8 +139,14 @@ describe("native project scaffolding", () => {
     assert.doesNotMatch(entitlements, /aps-environment/);
     assert.match(entitlements, /com\.apple\.developer\.applesignin/);
     const storeConfig = read("ios/App/App/Store.xcconfig");
-    assert.match(storeConfig, /^CODE_SIGN_ENTITLEMENTS = App\/App\.push\.entitlements$/m);
-    assert.match(storeConfig, /^KIDEASE_BACKGROUND_MODE = remote-notification$/m);
+    assert.match(storeConfig, /^CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements$/m);
+    assert.match(
+      storeConfig,
+      /\/\/ INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification/,
+    );
+    assert.match(storeConfig, /\/\/ INFOPLIST_KEY_KIDEASEPushCalling = YES/);
+    assert.match(storeConfig, /\/\/ CODE_SIGN_ENTITLEMENTS = App\/App\.push\.entitlements/);
+    assert.doesNotMatch(storeConfig, /^INFOPLIST_KEY_UIBackgroundModes/m);
     assert.doesNotMatch(storeConfig, /^INFOPLIST_KEY_KIDEASEPushCalling/m);
     assert.match(read("ios/debug.xcconfig"), /App\/App\/Store\.xcconfig/);
     assert.match(read("ios/App/App.xcodeproj/project.pbxproj"), /Store\.xcconfig/);
@@ -196,7 +202,7 @@ describe("mobile build docs stay honest", () => {
     assert.match(doc, /not\*\* live|are \*\*not\*\* live/);
     assert.match(doc, /store-readiness\.md/);
     assert.match(doc, /ios\/App\/App\/Store\.xcconfig/);
-    assert.match(doc, /remote-notification/);
+    assert.match(doc, /INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification/);
     assert.match(doc, /App\.push\.entitlements/);
     assert.match(doc, /STORE-LAUNCH\.md/);
     assert.doesNotMatch(doc, /-----BEGIN|AuthKey_|sk_live_|AIza[0-9A-Za-z_-]{20,}/);
