@@ -471,9 +471,11 @@ export function billsCsv(bills: readonly EarnBill[], amount: "netCents" | "gross
   return `${lines.join("\n")}\n`;
 }
 
+/** Parents set their own and their child's names, so a cell that starts like a spreadsheet formula is kept as text. */
 function csvCell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = /^[=+\-@\t\r]/.test(value) && !/^-?\d+$/.test(value) ? `'${value}` : value;
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 export function yearBuckets(buckets: readonly MonthBucket[], year: number): MonthBucket[] {
