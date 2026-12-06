@@ -97,12 +97,13 @@ export const reportSafety = createServerFn({ method: "POST" })
 
     const who = await reporterIdentity(sql, context.userId);
     const detail = (data.detail || "").trim().slice(0, 2000) || null;
+    const reportId = nid("sr");
     await sql`
       insert into safety_reports (
         id, target_kind, daycare_id, conversation_id, reported_user_id, review_id,
         reporter_user_id, reporter_name, reporter_email, reason, detail
       ) values (
-        ${nid("sr")},
+        ${reportId},
         ${target},
         ${daycareId},
         ${conversationId},
@@ -115,6 +116,11 @@ export const reportSafety = createServerFn({ method: "POST" })
         ${detail}
       )
     `;
+    if (target === "thread" && conversationId) {
+      // Sealed copy of the thread as reported, kept 2 years (FEATURE_MESSAGE_SCREENING only).
+      const { snapshotReportedThread } = await import("@/lib/server/message-screening.server");
+      await snapshotReportedThread(sql, { reportId, conversationId }).catch(() => false);
+    }
     return { ok: true as const };
   });
 

@@ -1,10 +1,14 @@
 import type { Sql } from "@/lib/db";
 import { BASE36, secureRandomString } from "../secure-random.ts";
 
+/** Same value as SCREENING_GRANT_PREFIX in message-screening.server.ts. */
+const SCREENING_GRANT_PREFIX = "scr:";
+
 /**
  * Admin reads of a parent ↔ daycare thread (Kyle, 30 Nov 2026).
  * Only that parent and that daycare see their messages. Admin may open a
- * thread only while it has an open user report, and every opening writes one
+ * thread only while it has an open user report, or (with message screening on)
+ * an open held or flagged message, and every opening writes one
  * `support_audit_log` row. If the audit row cannot be written, the thread
  * stays closed.
  */
@@ -20,7 +24,10 @@ export async function openThreadReportId(sql: Sql, conversationId: string): Prom
     order by created_at asc
     limit 1
   `.catch(() => [] as { id: string }[]);
-  return rows[0]?.id ?? null;
+  if (rows[0]?.id) return rows[0].id;
+  // Held or flagged by message screening (Kyle, 5 Dec 2026). Flag off: always null.
+  const { openScreeningEventId } = await import("./message-screening.server.ts");
+  return openScreeningEventId(sql, id);
 }
 
 export class AdminThreadAuditError extends Error {
@@ -36,7 +43,12 @@ export async function recordAdminThreadOpen(
   input: { adminUserId: string; conversationId: string; reportId: string | null; messageCount: number },
 ): Promise<void> {
   if (!input.reportId) throw new AdminThreadAuditError();
-  const meta = JSON.stringify({ reportId: input.reportId, messageCount: Math.max(0, Math.trunc(input.messageCount || 0)) });
+  const count = Math.max(0, Math.trunc(input.messageCount || 0));
+  const meta = JSON.stringify(
+    input.reportId.startsWith(SCREENING_GRANT_PREFIX)
+      ? { grant: "screening", screeningEventId: input.reportId.slice(SCREENING_GRANT_PREFIX.length), messageCount: count }
+      : { reportId: input.reportId, messageCount: count },
+  );
   try {
     await sql`
       insert into support_audit_log (id, actor_user_id, action, target_type, target_id, meta)

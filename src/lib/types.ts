@@ -360,6 +360,8 @@ export type Message = {
   body: string;
   createdAt: string;
   kind: "chat" | "system" | "notify" | "status" | "video_call" | "call_note";
+  /** Staff hid this delivered message after a screening review; body is blanked. Always false while FEATURE_MESSAGE_SCREENING is off. */
+  hidden?: boolean;
 };
 
 export type Payment = {
