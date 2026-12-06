@@ -17,6 +17,7 @@ import { nid } from "@/lib/utils";
 import { assertGovWritable, type GovActor } from "@/lib/server/gov-actor.server";
 import { readScope } from "@/lib/server/compliance-common";
 import { isAdminOnlyListing } from "@/lib/listing-visibility";
+import { provinceFromPostalCode } from "@/lib/geo";
 import { releasedTotal, suppressRows, suppressCount } from "@/lib/gov/k-anonymity";
 import {
   broadcastDraftOk,
@@ -655,6 +656,11 @@ async function fundingPage(sql: Sql, page: GovDeskPageData) {
   if (!periods.length) page.state = "empty";
 }
 
+/**
+ * First postal letters that can hold a province's areas. Only a query
+ * prefilter: X is shared by NT and NU, so every area is still checked
+ * with provinceFromPostalCode before it reaches the desk.
+ */
 const FSA_PROVINCE: Record<string, string[]> = {
   A: ["NL"], B: ["NS"], C: ["PE"], E: ["NB"], G: ["QC"], H: ["QC"], J: ["QC"], K: ["ON"], L: ["ON"], M: ["ON"], N: ["ON"], P: ["ON"], R: ["MB"], S: ["SK"], T: ["AB"], V: ["BC"], X: ["NT", "NU"], Y: ["YT"],
 };
@@ -663,14 +669,19 @@ async function demandPage(sql: Sql, page: GovDeskPageData) {
   const L = page.locale;
   page.source = t(L, "Daycare searches families saved on KidEase, placed by the postal code area (first three characters) they searched. These are searches, not children.", "Recherches enregistrées par les familles sur KidEase, classées par secteur postal (trois premiers caractères). Ce sont des recherches, pas des enfants.");
   const letters = Object.entries(FSA_PROVINCE).filter(([, provinces]) => provinces.includes(page.province)).map(([letter]) => letter);
-  const rows = letters.length
+  const grouped = letters.length
     ? await sql<{ fsa: string; age_band: string | null; n: number }>`
-        select upper(substr(replace(btrim(postal_code), ' ', ''), 1, 3)) as fsa, age_band, count(*)::int as n
-        from saved_searches
-        where postal_code is not null and upper(substr(btrim(postal_code), 1, 1)) = any(${letters}::text[])
+        select fsa, age_band, count(*)::int as n
+        from (
+          select substr(upper(regexp_replace(postal_code, '[^A-Za-z0-9]', '', 'g')), 1, 3) as fsa, age_band
+          from saved_searches
+          where postal_code is not null
+        ) s
+        where fsa ~ '^[A-Z][0-9][A-Z]$' and substr(fsa, 1, 1) = any(${letters}::text[])
         group by 1, 2 order by 1
       `.catch(() => [])
     : [];
+  const rows = grouped.filter((row) => provinceFromPostalCode(row.fsa) === page.province);
   const cells = suppressRows(rows.map((row) => ({ fsa: row.fsa, age: row.age_band || "any", n: Number(row.n) || 0 })));
   const total = rows.reduce((s, r) => s + Number(r.n || 0), 0);
   page.stats = [
