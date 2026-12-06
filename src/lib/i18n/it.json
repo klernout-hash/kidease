@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "Quando un genitore scrive, la conversazione arriva qui.",
   "inboxEmptyNeedYouCta": "Veda le richieste in arrivo",
   "inboxFilterAll": "Tutti",
+  "inboxFilterTours": "Visite",
+  "inboxFilterBooked": "Prenotato",
   "inboxFilterUnread": "Non letti",
   "inboxFilterRequests": "Richieste",
   "inboxFilterInquiries": "Domande",

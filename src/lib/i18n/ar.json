@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "عندما يكتب ولي أمر، تظهر المحادثة هنا.",
   "inboxEmptyNeedYouCta": "عرض الطلبات الواردة",
   "inboxFilterAll": "الكل",
+  "inboxFilterTours": "الجولات",
+  "inboxFilterBooked": "محجوزة",
   "inboxFilterUnread": "غير مقروء",
   "inboxFilterRequests": "الطلبات",
   "inboxFilterInquiries": "الاستفسارات",

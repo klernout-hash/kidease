@@ -129,6 +129,7 @@ export function InboxMessageRow({
       params={{ id: row.id }}
       search={inboxSearch(view)}
       data-ke="inbox-row"
+      aria-current={selected ? "page" : undefined}
       {...press}
       className={cn(
         "flex min-h-11 items-start gap-3 px-3 py-3 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",

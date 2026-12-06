@@ -824,6 +824,8 @@
   "inboxEmptyNeedYouLead": "Kapag sumulat ang magulang, dito dadating ang usapan.",
   "inboxEmptyNeedYouCta": "Tingnan ang mga papasok na kahilingan",
   "inboxFilterAll": "Lahat",
+  "inboxFilterTours": "Mga pagbisita",
+  "inboxFilterBooked": "Naka-book",
   "inboxFilterUnread": "Hindi pa nabasa",
   "inboxFilterRequests": "Mga kahilingan",
   "inboxFilterInquiries": "Mga tanong",

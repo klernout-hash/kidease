@@ -398,3 +398,47 @@ export function fill(template: string, values: Record<string, string>): string {
 export function daycareTextBody(locale: string, daycareName: string): string {
   return fill(nativeFeelCopy(locale).contactTextBody, { name: daycareName.trim() || "KidEase" });
 }
+
+export function messagingCopy(locale: string) {
+  return locale === "fr" ? {
+    actions: "Options du message", report: "Signaler", reply: "Répondre", copy: "Copier", edit: "Modifier", unsend: "Retirer",
+    edited: "Modifié", unsent: "Message retiré", hidden: "Message masqué par mesure de sécurité",
+    undelivered: "Non remis", save: "Enregistrer", close: "Fermer", photo: "Photo", camera: "Appareil photo",
+    attachments: "Ajouter au message", soon: "Pas encore disponible", why: "Pourquoi?", appeal: "Faire appel",
+    paused: "Envoi de messages suspendu", failed: "Impossible de mettre à jour le message.",
+    phone: "Vous pouvez partager un numéro de téléphone après la réservation d’une place.",
+    email: "Vous pouvez partager une adresse courriel après la réservation d’une place.",
+    link: "Vous pouvez partager un lien après la réservation d’une place.",
+    other_app: "Continuez la conversation ici jusqu’à la réservation d’une place.",
+    contact_request: "Continuez la conversation ici jusqu’à la réservation d’une place.",
+    contact: "Les numéros de téléphone, courriels et liens peuvent être partagés après la réservation d’une place.",
+    needs_edit: "Modifiez votre message, puis réessayez.",
+    suspended: "L’envoi de messages est désactivé pour votre compte.",
+    payment: "Utilisez KidEase pour les paiements.",
+    profanity: "Enlevez les mots offensants, puis réessayez.",
+    threat: "Nous ne pouvons pas envoyer un message qui contient une menace.",
+    child_safety: "Ce message est bloqué pour protéger les enfants.",
+    blocked: "Ce message est bloqué par mesure de sécurité.",
+    explanation: "Ces règles aident à protéger les familles et les garderies.",
+  } : {
+    actions: "Message options", report: "Report", reply: "Reply", copy: "Copy", edit: "Edit", unsend: "Unsend",
+    edited: "Edited", unsent: "Message unsent", hidden: "Message hidden for safety",
+    undelivered: "Not delivered", save: "Save", close: "Close", photo: "Photo", camera: "Camera",
+    attachments: "Add to message", soon: "Not available yet", why: "Why?", appeal: "Appeal",
+    paused: "Messaging paused", failed: "Could not update the message.",
+    phone: "Phone numbers can’t be shared until a spot is booked.",
+    email: "Email addresses can’t be shared until a spot is booked.",
+    link: "Links can’t be shared until a spot is booked.",
+    other_app: "Keep the conversation here until a spot is booked.",
+    contact_request: "Keep the conversation here until a spot is booked.",
+    contact: "Phone numbers, emails and links can’t be shared until a spot is booked.",
+    needs_edit: "Edit your message and try again.",
+    suspended: "Messaging is turned off for your account.",
+    payment: "Use KidEase for payments.",
+    profanity: "Remove offensive words and try again.",
+    threat: "We can’t send a message that contains a threat.",
+    child_safety: "This message was blocked to keep children safe.",
+    blocked: "This message was blocked for safety.",
+    explanation: "These rules help keep families and daycares safe.",
+  };
+}

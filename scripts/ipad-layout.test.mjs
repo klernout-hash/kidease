@@ -193,7 +193,7 @@ test("iPhone Duo: the inner display gets the full width, the rail and two panes"
   // Chips are state, not layout: folding never changes the query.
   assert.doesNotMatch(search, /mobileViewport && (licensedChip|topRatedChip)/);
   assert.match(search, /storeChannel !== "huawei"/);
-  assert.match(src("src/routes/inbox.$id.tsx"), /min-\[900px\]:grid-cols-\[minmax\(0,1fr\)_minmax\(16rem,20rem\)\]/);
+  assert.match(src("src/routes/inbox.$id.tsx"), /ke-inbox-thread-grid/);
   assert.match(src("src/components/desk-shell.tsx"), /app-wide:w-52/);
   assert.match(src("src/lib/photo.ts"), /\(max-width: 1199px\) min\(100vw, 1040px\)/);
 });
