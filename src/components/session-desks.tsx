@@ -39,7 +39,7 @@ const SESSION_DESK_RETRY_MS = 1500;
 
 const SessionDesksContext = createContext<SessionDesksState>(EMPTY);
 
-const REFRESH_EVENT = "ke:session-desks-refresh";
+export const SESSION_DESKS_REFRESH = "ke:session-desks-refresh";
 
 /**
  * Badges (bell, unread messages, menu) come from getMyDesks. Call this after a
@@ -48,7 +48,7 @@ const REFRESH_EVENT = "ke:session-desks-refresh";
  */
 export function refreshSessionDesks(): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(REFRESH_EVENT));
+  window.dispatchEvent(new Event(SESSION_DESKS_REFRESH));
 }
 
 /** Desk routes need the full session. Public pages use the lighter role chrome. */
@@ -99,8 +99,8 @@ export function SessionDesksProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onRefresh = () => setBump((n) => n + 1);
-    window.addEventListener(REFRESH_EVENT, onRefresh);
-    return () => window.removeEventListener(REFRESH_EVENT, onRefresh);
+    window.addEventListener(SESSION_DESKS_REFRESH, onRefresh);
+    return () => window.removeEventListener(SESSION_DESKS_REFRESH, onRefresh);
   }, []);
 
   function setSticky(desk: DeskKey) {

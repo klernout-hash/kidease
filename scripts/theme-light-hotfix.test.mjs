@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { accountThemePreference, DARK_MODE_READY, shownThemePreference, signInThemePlan } from "../src/lib/theme.ts";
-import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, luminance, nearBlack } from "./dark-mode-audit-lib.mjs";
+import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, expectedAuditTheme, luminance, nearBlack } from "./dark-mode-audit-lib.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -35,7 +35,7 @@ test("0242 changes the default and adds theme_chosen_at without rewriting rows",
   assert.match(prefs, /theme_chosen_at = now\(\)/);
 });
 
-test("dark is off: the app paints Light, keeps the saved choice, and hides Dark / System", () => {
+test("desks outside Home and Account keep the light fallback", () => {
   assert.equal(DARK_MODE_READY, false);
   assert.equal(shownThemePreference("dark"), "light");
   assert.equal(shownThemePreference("system"), "light");
@@ -50,13 +50,13 @@ test("dark is off: the app paints Light, keeps the saved choice, and hides Dark 
     assert.deepEqual({ ...rootEl.dataset }, { theme: "light", resolvedTheme: "light" }, `stored=${stored} osDark=${osDark}`);
   }
   assert.match(read("src/components/theme-boot.tsx"), /applyTheme\(shownThemePreference\(pref\)\)/);
-  assert.match(read("src/components/native-boot.tsx"), /applyTheme\(shownThemePreference\(theme\)\)/);
+  assert.doesNotMatch(read("src/components/native-boot.tsx"), /applyTheme\(/);
   assert.match(read("src/lib/store.ts"), /applyTheme\(shownThemePreference\(theme\)\)/);
   const control = read("src/components/appearance-control.tsx");
   assert.match(control, /if \(!DARK_MODE_READY\) return null;/);
   assert.match(control, /\{DARK_MODE_READY \? \(/);
   assert.match(read("src/components/nav-drawer.tsx"), /\{DARK_MODE_READY \? \(\s*<div[^>]*>\s*<MenuGlyph id="appearance" \/>/);
-  assert.match(read("ios/App/App/Info.plist"), /<key>UIUserInterfaceStyle<\/key>\s*<string>Light<\/string>/);
+  assert.doesNotMatch(read("ios/App/App/Info.plist"), /<key>UIUserInterfaceStyle<\/key>/);
 });
 
 test("dark-mode audit covers six desks, their menus, at 375 and 430, and runs in CI", () => {
@@ -74,4 +74,15 @@ test("dark-mode audit covers six desks, their menus, at 375 and 430, and runs in
   assert.match(audit, /colorScheme: theme/);
   assert.match(read(".github/workflows/ci.yml"), /node scripts\/dark-mode-audit\.mjs/);
   assert.match(read("src/routes/api/e2e-seed.ts"), /theme_chosen_at = now\(\)/);
+});
+
+test("the dark-mode audit expects the device theme on Home, Account and Menu", () => {
+  for (const path of ["/", "/account", "/menu", "/fr", "/fr/account", "/fr/menu", "/fr/menu/?from=home"]) {
+    assert.equal(expectedAuditTheme(path, "dark"), "dark", path);
+    assert.equal(expectedAuditTheme(path, "light"), "light", path);
+  }
+  for (const path of ["/search?q=Winnipeg", "/parent?tab=saved", "/fr/search", "/account/settings", "/menu-extra"]) {
+    assert.equal(expectedAuditTheme(path, "dark"), DARK_MODE_READY ? "dark" : "light", path);
+    assert.equal(expectedAuditTheme(path, "light"), "light", path);
+  }
 });

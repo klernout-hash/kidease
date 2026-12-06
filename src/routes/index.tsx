@@ -1,3 +1,4 @@
+import { HomeQuickActions } from "@/components/home-quick-actions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { uniqueCentres } from "@/lib/same-centre";
 import { useInNativeShell } from "@/lib/use-native-shell";
@@ -457,6 +458,7 @@ export function HomePage({ boot, liveClaimed = false }: { boot: ProductHomeBoot;
         </div>
       </section>
       <HomeLaptopCategories city={spotsOrigin.label} />
+      <HomeQuickActions city={spotsOrigin.label} />
       <div className="ke-home-web ke-web-only w-full [[data-channel=app]_&]:hidden">
         {/* Clean look: centres this family opened sit right under the search. */}
         <div className="ke-clean-only ke-gutter mx-auto w-full pt-4">

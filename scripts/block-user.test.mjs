@@ -99,7 +99,7 @@ test("block is enforced on messages, calls, requests, reviews, and the menus", (
   assert.match(read("src/routes/provider.tsx"), /BlockFamilyButton/);
   assert.match(read("src/components/tour-card.tsx"), /BlockFamilyButton/);
   assert.match(read("src/components/daycare-lead-inbox.tsx"), /BlockFamilyButton/);
-  assert.match(read("src/components/app-menu-screen.tsx"), /screen: "blocked"/);
+  assert.match(read("src/components/airbnb-screens.tsx"), /screen: "blocked"/);
   assert.match(read("src/routes/menu.tsx"), /BlockedListScreen/);
   assert.match(read("src/components/safety-actions.tsx"), /data-ke="block-confirm"/);
   assert.match(read("src/lib/copy-en.ts"), /Privacy & safety/);

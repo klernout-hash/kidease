@@ -17,21 +17,24 @@ import { HostInsightsScreen } from "@/components/host-insights-screen";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import type { MenuGroupId } from "@/lib/app-menu";
 import type { EarnBill, EarningsResult } from "@/lib/earnings-desk";
-import type { HostEarnings, HostInsights } from "@/lib/host-desk";
+import type { HostInsights } from "@/lib/host-desk";
 import { loadEarningsDesk, loadParentPayments } from "@/lib/server/earnings-desk";
-import { loadHostEarnings, loadHostInsights } from "@/lib/server/host-desk";
+import { loadHostInsights } from "@/lib/server/host-desk";
 import { connectPaymentsPublic, listCentreIdsForPayouts } from "@/lib/server/connect-payments";
 import type { ConnectPublicState } from "@/lib/connect-payments";
-import { PAINT_BUDGET_MS, withPaintBudget } from "@/lib/timeout";
 
 const MenuDeskTools = lazyNamed(() => import("@/components/menu-desk-tools"), "MenuDeskTools");
 const AirbnbAccount = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbAccount");
+const AirbnbPreferences = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbPreferences");
 const AirbnbLanguage = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbLanguage");
 const AirbnbAlerts = lazyNamed(() => import("@/components/airbnb-screens"), "AirbnbAlerts");
 
 const SECTIONS = ["resources", "guides", "help", "legal"] as const;
 
-type MenuScreen = "earnings" | "insights" | "payments" | "blocked" | "notifications" | "account" | "language";
+const SCREENS = ["earnings", "insights", "payments", "blocked", "notifications", "account", "language", "appearance", "accessibility"] as const;
+const ACCOUNT_PANES = ["personal", "security", "privacy", "payments"] as const;
+type MenuScreen = (typeof SCREENS)[number];
+type AccountPane = (typeof ACCOUNT_PANES)[number];
 type EarningsView = "payouts" | "details" | "upcoming" | "paid" | "statement";
 
 const VIEWS: EarningsView[] = ["payouts", "details", "upcoming", "paid", "statement"];
@@ -39,7 +42,6 @@ const VIEWS: EarningsView[] = ["payouts", "details", "upcoming", "paid", "statem
 type PaymentsResult = { ok: true; bills: EarnBill[]; maskedEmail: string | null } | { ok: false };
 
 type MenuLoader = {
-  earnings: HostEarnings | null;
   insights: HostInsights | null;
   desk: EarningsResult | null;
   payments: PaymentsResult | null;
@@ -54,7 +56,6 @@ function menuGuest(context: { roleChrome?: { role?: string | null } | null } | u
 }
 
 const GUEST_MENU: MenuLoader = {
-  earnings: null,
   insights: null,
   desk: null,
   payments: null,
@@ -65,13 +66,14 @@ const GUEST_MENU: MenuLoader = {
 
 export function menuValidateSearch(
   s: Record<string, unknown>,
-): { section?: MenuGroupId; screen?: MenuScreen; view?: EarningsView; period?: string; bill?: string } {
-    const section = SECTIONS.includes(s.section as MenuGroupId) ? (s.section as MenuGroupId) : undefined;
-    const screen = s.screen === "earnings" || s.screen === "insights" || s.screen === "payments" || s.screen === "blocked" || s.screen === "notifications" || s.screen === "account" || s.screen === "language" ? s.screen : undefined;
-    const view = VIEWS.includes(s.view as EarningsView) ? (s.view as EarningsView) : undefined;
-    const period = typeof s.period === "string" && /^\d{4}-\d{2}$/.test(s.period) ? s.period : undefined;
-    const bill = typeof s.bill === "string" && s.bill.trim() && s.bill.length <= 80 ? s.bill.trim() : undefined;
-  return { section, screen, view, period, bill };
+): { section?: MenuGroupId; screen?: MenuScreen; pane?: AccountPane; view?: EarningsView; period?: string; bill?: string } {
+  const section = SECTIONS.find((value) => value === s.section);
+  const screen = SCREENS.find((value) => value === s.screen);
+  const view = VIEWS.find((value) => value === s.view);
+  const period = typeof s.period === "string" && /^\d{4}-\d{2}$/.test(s.period) ? s.period : undefined;
+  const bill = typeof s.bill === "string" && s.bill.trim() && s.bill.length <= 80 ? s.bill.trim() : undefined;
+  const pane = screen === "account" ? ACCOUNT_PANES.find((value) => value === s.pane) : undefined;
+  return { section, screen, pane, view, period, bill };
 }
 
 export async function menuLoader({
@@ -79,78 +81,57 @@ export async function menuLoader({
   context,
 }: {
   deps: { screen?: MenuScreen };
-  context: { roleChrome?: { role?: string | null; ownedSlugs?: string[] } };
+  context: { roleChrome?: { role?: string | null } };
 }): Promise<MenuLoader> {
-    if (menuGuest(context) && (deps.screen === "earnings" || deps.screen === "insights" || deps.screen === "payments")) {
-      return GUEST_MENU;
+  if (menuGuest(context) && (deps.screen === "earnings" || deps.screen === "insights" || deps.screen === "payments" || deps.screen === "account")) {
+    return GUEST_MENU;
+  }
+  if (deps.screen === "earnings") {
+    try {
+      const connect = await connectPaymentsPublic();
+      const centres = connect.ready ? await listCentreIdsForPayouts().catch(() => null) : null;
+      return {
+        insights: null,
+        desk: await loadEarningsDesk(),
+        payments: null,
+        connect,
+        centres: centres && centres.enabled ? centres.centres : [],
+      };
+    } catch {
+      return { insights: null, desk: { ok: false }, payments: null, connect: null, centres: [] };
     }
-    if (deps.screen === "earnings") {
-      try {
-        const connect = await connectPaymentsPublic();
-        const centres = connect.ready ? await listCentreIdsForPayouts().catch(() => null) : null;
-        return {
-          earnings: null,
-          insights: null,
-          desk: await loadEarningsDesk(),
-          payments: null,
-          connect,
-          centres: centres && centres.enabled ? centres.centres : [],
-        };
-      } catch {
-        return { earnings: null, insights: null, desk: { ok: false }, payments: null, connect: null, centres: [] };
-      }
+  }
+  if (deps.screen === "payments") {
+    try {
+      return { insights: null, desk: null, payments: await loadParentPayments(), connect: null, centres: [] };
+    } catch {
+      return { insights: null, desk: null, payments: { ok: false }, connect: null, centres: [] };
     }
-    if (deps.screen === "payments") {
-      try {
-        return { earnings: null, insights: null, desk: null, payments: await loadParentPayments(), connect: null, centres: [] };
-      } catch {
-        return { earnings: null, insights: null, desk: null, payments: { ok: false }, connect: null, centres: [] };
-      }
+  }
+  if (deps.screen === "insights") {
+    try {
+      return { insights: await loadHostInsights(), desk: null, payments: null, connect: null, centres: [] };
+    } catch {
+      return {
+        insights: {
+          ok: false,
+          listingRatingX10: null,
+          listingReviewCount: null,
+          parentRatingX10: null,
+          parentReviewCount: null,
+          reviews: [],
+          viewCount: null,
+          requestCount: null,
+          tourCount: null,
+        },
+        desk: null,
+        payments: null,
+        connect: null,
+        centres: [],
+      };
     }
-    if (deps.screen === "insights") {
-      try {
-        return { earnings: null, insights: await loadHostInsights(), desk: null, payments: null, connect: null, centres: [] };
-      } catch {
-        return {
-          earnings: null,
-          insights: {
-            ok: false,
-            listingRatingX10: null,
-            listingReviewCount: null,
-            parentRatingX10: null,
-            parentReviewCount: null,
-            reviews: [],
-            viewCount: null,
-            requestCount: null,
-            tourCount: null,
-          },
-          desk: null,
-          payments: null,
-          connect: null, centres: [],
-        };
-      }
-    }
-    const chrome = context.roleChrome;
-    const owns = (chrome?.ownedSlugs?.length ?? 0) > 0;
-    const host = chrome?.role === "provider" || owns;
-    if (!host) return { earnings: null, insights: null, desk: null, payments: null, connect: null, centres: [] };
-    // Dec 5 E2E: the daycare menu on a tablet stayed blank ~7 s. The menu waited for
-    // earnings and insights (two SQL-heavy reads) before it drew anything. The cards
-    // fetch for themselves when they are not seeded, so a menu opened in the app
-    // draws at once, and the first server page only waits a short paint budget.
-    if (typeof window !== "undefined") {
-      return { earnings: null, insights: null, desk: null, payments: null, connect: null, centres: [] };
-    }
-    const seeded = await withPaintBudget(
-      Promise.all([
-        owns ? loadHostEarnings().catch(() => null) : Promise.resolve(null),
-        loadHostInsights().catch(() => null),
-      ]),
-      PAINT_BUDGET_MS,
-    );
-    // All or nothing: one seeded card would stop the cards fetching the other.
-    const [earnings, insights] = seeded.ready && seeded.value ? seeded.value : [null, null];
-    return { earnings, insights, desk: null, payments: null, connect: null, centres: [] };
+  }
+  return { insights: null, desk: null, payments: null, connect: null, centres: [] };
 }
 
 export function menuHead({ matches }: { matches?: Array<{ pathname: string }> } = {}) {
@@ -175,19 +156,20 @@ export const Route = createFileRoute("/menu")({
 });
 
 export function MenuPage() {
-  const { section, screen, view, bill, period } = useSearch({ strict: false }) as ReturnType<typeof menuValidateSearch>;
-  const { earnings, insights, desk, payments, connect, centres, signedOut } = useLoaderData({ strict: false }) as MenuLoader;
+  const { section, screen, pane, view, bill, period } = useSearch({ strict: false }) as ReturnType<typeof menuValidateSearch>;
+  const { insights, desk, payments, connect, centres, signedOut } = useLoaderData({ strict: false }) as MenuLoader;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useCurrentUserState();
   const airbnb = useAirbnbUi();
-  if (signedOut && (screen === "insights" || screen === "earnings" || screen === "payments")) {
+  if (signedOut && (screen === "insights" || screen === "earnings" || screen === "payments" || screen === "account")) {
     const french = pathname.startsWith("/fr");
-    const next = `${pathname}?screen=${screen}`;
+    const next = `${pathname}?screen=${screen}${pane ? `&pane=${pane}` : ""}`;
     const login = `${french ? "/fr/login" : "/login"}?intent=in&next=${encodeURIComponent(next)}`;
     return (
       <ShellLite appTabs>
         <main className="ke-gutter mx-auto w-full max-w-lg pb-5 pt-10">
           <EmptyState
+            titleAs={screen === "account" ? "h1" : undefined}
             title={french ? "Connectez-vous pour voir ceci" : "Sign in to see this"}
             body={
               french
@@ -201,11 +183,13 @@ export function MenuPage() {
       </ShellLite>
     );
   }
-  if ((screen === "account" || screen === "language") && airbnb) {
+  if (screen === "account" || screen === "language" || screen === "appearance" || screen === "accessibility") {
     return (
       <ShellLite appTabs>
         <Suspense fallback={null}>
-          {screen === "language" ? <AirbnbLanguage /> : <AirbnbAccount />}
+          {screen === "account" ? <AirbnbAccount pane={pane} /> : screen === "language"
+            ? <AirbnbLanguage />
+            : <AirbnbPreferences screen={screen} />}
         </Suspense>
       </ShellLite>
     );
@@ -294,7 +278,7 @@ export function MenuPage() {
           <MenuDeskTools />
         </Suspense>
       ) : null}
-      <AppMenuScreen section={section} earnings={earnings} insights={insights} />
+      <AppMenuScreen section={section} />
     </ShellLite>
   );
 }

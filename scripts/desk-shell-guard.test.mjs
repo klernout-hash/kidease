@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import { floatingTabProblems } from "./floating-tab-geometry.mjs";
 import { isDeskShellPath } from "../src/lib/desk-shell-path.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,4 +74,31 @@ test("nothing restores the old desk chrome", () => {
   assert.doesNotMatch(deskHeader, /LanguageSelect|menu-trigger|help-button|header-care-categories/);
   assert.match(deskHeader, /data-ke="header-login"/);
   assert.match(deskHeader, /data-ke="list-your-daycare"/);
+});
+
+
+test("desk viewport checks accept a centred capsule and flag hidden or overlapping tabs", () => {
+  const check = ({ box, statusBottom, options } = {}) => {
+    const nav = box && { firstElementChild: { getBoundingClientRect: () => box } };
+    const status = statusBottom && {
+      getClientRects: () => [{}],
+      getBoundingClientRect: () => ({ bottom: statusBottom }),
+    };
+    const problems = runInNewContext(`(${floatingTabProblems})(options)`, {
+      options,
+      innerWidth: 768,
+      innerHeight: 844,
+      getComputedStyle: () => ({ display: "block", position: "fixed" }),
+      document: { querySelector: (selector) => selector.includes("app-tab-bar") ? nav : status },
+    });
+    return Array.from(problems);
+  };
+  const box = { left: 104, width: 560, top: 752, bottom: 816, height: 64 };
+  const options = { safe: { bottom: 34 } };
+  assert.deepEqual(check({ box, options }), []);
+  assert.match(check()[0], /missing/);
+  assert.match(check({ box, options, statusBottom: 760 })[0], /overlaps/);
+  assert.match(check({ box: { ...box, width: 744 }, options })[0], /width/);
+  assert.match(check({ box: { ...box, bottom: 844 }, options })[0], /bottom inset/);
+  assert.match(check({ box, options: { ...options, android: true } })[0], /height/);
 });

@@ -446,7 +446,7 @@ function RootDocument() {
         <HeadContent />
         <script src="/channel-boot.js?v=11" />
         {/* Bump v when theme-boot.js changes (edge keeps boot scripts a long time). */}
-        <script src="/theme-boot.js?v=3" />
+        <script src="/theme-boot.js?v=5" />
         {/* Versioned: the edge keeps boot scripts for a long time. Bump v when look-boot.js changes. */}
         <script src="/look-boot.js?v=2" />
         {/* iOS / Android / web conventions (message bubbles, status wording). Bump v when ui-platform-boot.js changes. */}

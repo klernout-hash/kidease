@@ -1,0 +1,363 @@
+/* KidEase uses a 14px root at its default text size. */
+:root {
+  --ke-quick-tile: #f2f2f2;
+  --ke-quick-tile-line: #ebebeb;
+  --ke-quick-line: #ddd;
+  --ke-quick-row: #fff;
+  --ke-quick-ink: #222;
+  --ke-quick-muted: #6a6a6a;
+  --ke-quick-blue: #1a3790;
+  --ke-quick-on-blue: #fff;
+  --ke-quick-chip: #ebf0ff;
+  --ke-quick-chip-ink: #1a3790;
+  --ke-live-bg: #1a3790;
+  --ke-live-shadow: rgb(26 55 144 / 35%);
+}
+
+html:is([data-theme="dark"], [data-resolved-theme="dark"]) {
+  --ke-quick-tile: #1c212c;
+  --ke-quick-tile-line: #2c3342;
+  --ke-quick-line: #3a4150;
+  --ke-quick-row: #1c212c;
+  --ke-quick-ink: #f4f1ea;
+  --ke-quick-muted: #aeb4c2;
+  --ke-quick-blue: #8eabef;
+  --ke-quick-on-blue: #0e1424;
+  --ke-quick-chip: #1c2438;
+  --ke-quick-chip-ink: #a9c0f5;
+  --ke-live-bg: #2b4fd8;
+  --ke-live-shadow: rgb(0 0 0 / 50%);
+}
+
+/* Keep the shared shell and search on the same palette as Home and Account. */
+html:is([data-theme="dark"], [data-resolved-theme="dark"]):has(:is(.ke-home, .ke-account-tiles)) {
+  --color-bg: #101218;
+  --color-fg: #f4f1ea;
+  --color-muted: #aeb4c2;
+  --color-border: #3a4150;
+  --color-surface: #1c212c;
+  --color-primary: #8eabef;
+  --color-soft: #1c2438;
+  --color-ink: var(--color-fg);
+  --desk-bg: var(--color-bg);
+  --desk-page: var(--color-bg);
+  --desk-header-bg: var(--color-bg);
+  --desk-card: var(--color-surface);
+  --desk-card-line: var(--color-border);
+  --desk-ink: var(--color-fg);
+  --desk-muted: var(--color-muted);
+  --desk-line: var(--color-border);
+}
+
+.ke-account-tiles {
+  width: min(calc(100% - 2.857143rem), 45.714286rem);
+  margin-inline: auto;
+  margin-block: 1rem 1.285714rem;
+  color: var(--ke-quick-ink);
+}
+
+.ke-account-who {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block-end: 1.428571rem;
+}
+
+.ke-account-who h1 {
+  font-size: clamp(2.142857rem, 4.5vw, 2.428571rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.ke-account-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.571429rem 0.714286rem;
+  margin-block-start: 0.714286rem;
+  color: var(--ke-quick-muted);
+  font-size: 1.071429rem;
+  font-weight: 500;
+}
+
+.ke-account-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.357143rem;
+  min-height: 1.857143rem;
+  padding-inline: 0.5rem 0.714286rem;
+  border-radius: 113.142857rem;
+  background: var(--ke-quick-chip);
+  color: var(--ke-quick-chip-ink);
+  font-size: 0.928571rem;
+  font-weight: 700;
+}
+
+.ke-account-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.857143rem;
+  height: 4.857143rem;
+  border-radius: 50%;
+  background: var(--ke-quick-blue);
+  color: var(--ke-quick-on-blue);
+  font-size: 1.857143rem;
+  font-weight: 700;
+}
+
+.ke-account-grid,
+.ke-quick-grid {
+  display: grid;
+  gap: 0.857143rem;
+}
+.ke-account-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ke-account-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.285714rem;
+  min-height: 7.142857rem;
+  padding: 1.142857rem;
+  border: 1px solid var(--ke-quick-tile-line);
+  border-radius: 1.571429rem;
+  background: var(--ke-quick-tile);
+  color: var(--ke-quick-ink);
+  font-size: 1.214286rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ke-tile-dot {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  width: 0.857143rem;
+  height: 0.857143rem;
+  border-radius: 50%;
+  background: var(--ke-activity-dot);
+}
+
+.ke-home-quick {
+  width: min(calc(100% - 3.428571rem), 91.428571rem);
+  margin: 1.142857rem auto 0.428571rem;
+  color: var(--ke-quick-ink);
+}
+.ke-home-quick h2 {
+  margin-block-end: 0.857143rem;
+  font-size: 1.571429rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ke-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.571429rem;
+  padding: 0.571429rem 1rem;
+  border: 1px solid var(--ke-quick-line);
+  border-radius: 1.428571rem;
+  background: var(--ke-quick-row);
+  color: var(--ke-quick-ink);
+  line-height: 1.25;
+}
+
+.ke-quick-row strong,
+.ke-quick-row small {
+  display: block;
+}
+.ke-quick-row strong {
+  font-size: 1.178571rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ke-quick-row small {
+  margin-block-start: 0.142857rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ke-quick-muted);
+}
+
+.ke-quick-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.285714rem;
+  height: 3.285714rem;
+  border-radius: 1rem;
+  color: var(--ke-quick-icon-fg);
+  background: var(--ke-quick-icon-bg);
+}
+.ke-quick-row[data-action="book"] {
+  --ke-quick-icon-bg: #e1f3fc;
+  --ke-quick-icon-fg: #0f86c9;
+}
+.ke-quick-row[data-action="wait"] {
+  --ke-quick-icon-bg: #fff3d6;
+  --ke-quick-icon-fg: #b36f00;
+}
+.ke-quick-row[data-action="message"] {
+  --ke-quick-icon-bg: #efeaff;
+  --ke-quick-icon-fg: #6e4ff0;
+}
+html:is([data-theme="dark"], [data-resolved-theme="dark"]) .ke-quick-icon {
+  background: color-mix(in srgb, var(--ke-quick-icon-fg) 18%, transparent);
+  color: #c9d6ff;
+}
+
+.ke-live-status {
+  display: flex;
+  min-height: 5.857143rem;
+  align-items: center;
+  gap: 0.857143rem;
+  padding: 0.571429rem 1rem;
+  border-radius: 1.714286rem;
+  background: var(--ke-live-bg);
+  color: white;
+  box-shadow: 0 12px 28px var(--ke-live-shadow);
+}
+
+.ke-live-icon,
+.ke-live-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+
+.ke-live-icon {
+  width: 3.714286rem;
+  height: 3.714286rem;
+  background: rgb(255 255 255 / 16%);
+}
+.ke-live-arrow {
+  width: 3rem;
+  height: 3rem;
+  color: #1a3790;
+  background: white;
+}
+.ke-live-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.ke-live-text > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.ke-live-text strong {
+  font-size: 1.107143rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.ke-live-text span {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ke-live-text small {
+  font-size: 0.892857rem;
+  font-weight: 500;
+}
+
+@media (width <= 360px) {
+  .ke-account-tile {
+    min-height: 6.571429rem;
+  }
+  .ke-live-status {
+    gap: 0.714286rem;
+    padding-inline: 0.857143rem;
+  }
+  .ke-live-icon {
+    width: 2.857143rem;
+    height: 2.857143rem;
+  }
+  .ke-live-icon svg {
+    width: 1.571429rem;
+    height: 1.571429rem;
+  }
+  .ke-live-arrow {
+    width: 2.571429rem;
+    height: 2.571429rem;
+  }
+  .ke-live-text strong {
+    font-size: 1.035714rem;
+  }
+  .ke-live-text span {
+    font-size: 0.928571rem;
+  }
+  .ke-live-text small {
+    font-size: 0.857143rem;
+  }
+}
+
+@media (width >= 780px) {
+  .ke-quick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 1024px) {
+  html:not([data-duo-spanned]):has(.ke-floating-tabs) .ke-live-status {
+    position: fixed;
+    inset-inline-start: clamp(
+      var(--ke-float-left),
+      calc((100% - 40rem) / 2),
+      calc(100% - var(--ke-float-right))
+    );
+    bottom: calc(var(--ke-float-bottom) + var(--ke-float-height) + 0.714286rem);
+    width: var(--ke-float-width);
+    z-index: 49;
+  }
+  html[data-keyboard="open"] .ke-live-status {
+    display: none;
+  }
+}
+
+@media (width >= 1024px) {
+  .ke-account-tiles {
+    max-width: 40rem;
+  }
+  .ke-account-who h1 {
+    font-size: 2.571429rem;
+  }
+  .ke-account-tiles .ke-live-status {
+    margin-block-start: 1.285714rem;
+  }
+  .ke-home-quick {
+    width: min(calc(100% - 11.428571rem), 91.428571rem);
+    margin-block-start: 1.714286rem;
+  }
+  .ke-home-quick .ke-live-status + section {
+    margin-block-start: 1.285714rem;
+  }
+}
+
+@media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
+  html:root:has(.ke-floating-tabs) .ke-live-status {
+    position: static;
+    width: auto;
+  }
+  .ke-quick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ke-home-quick {
+    width: min(calc(100% - 2.857143rem), calc(env(viewport-segment-width 0 0, 100%) - 2.857143rem));
+    margin-inline: 1.428571rem auto;
+  }
+}
+html[data-duo-spanned] .ke-quick-grid {
+  grid-template-columns: minmax(0, 1fr);
+}

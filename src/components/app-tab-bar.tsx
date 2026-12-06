@@ -1,3 +1,4 @@
+import "./app-tab-bar.css";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Building2, Calendar, ClipboardCheck, ClipboardList, Heart, Home, Menu, MessageCircle, MessageSquare, Search, Smile, User, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -118,7 +119,7 @@ export function AppTabBar() {
         data-ke="app-tab-bar"
         data-bar={storeTabs ? "store" : kind}
         data-website-tabs={headerTabs.length ? "" : undefined}
-        className="ke-app-only fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
+        className="ke-floating-tabs ke-app-only fixed inset-x-0 bottom-0 z-50 hidden border-t border-border bg-surface pb-[var(--ke-safe-bottom,env(safe-area-inset-bottom))] pl-[var(--ke-safe-left,env(safe-area-inset-left))] pr-[var(--ke-safe-right,env(safe-area-inset-right))] [[data-channel=app]_&]:block"
       >
         <div
           className={cn(
@@ -159,7 +160,8 @@ export function AppTabBar() {
               hostListing={session?.hostListing === true}
               grants={session?.centreOwner ? null : session?.centreGrants}
               headerTabs={headerTabs}
-              messageCount={attentionForItem(session?.attention, "messages")}
+              messageCount={session?.unreadCentre ?? 0}
+              tourCount={requestBadge}
             />
           ) : null}
           {!storeTabs && staffDesk ? (
@@ -217,7 +219,7 @@ export function AppTabBar() {
                 label={t("navTours")}
                 icon={Calendar}
                 marker="bookings"
-                badge={requestBadge}
+                dot={requestBadge > 0}
                 active={bare.startsWith("/parent") && (tab === "tours" || tab === "requests" || tab === "enrolled" || tab === "waitlists")}
               />
               <Tab
@@ -327,6 +329,7 @@ function DaycareTabs({
   grants,
   headerTabs,
   messageCount,
+  tourCount,
 }: {
   pathname: string;
   bare: string;
@@ -337,6 +340,7 @@ function DaycareTabs({
   grants: StaffGrants | null | undefined;
   headerTabs: readonly string[];
   messageCount: number;
+  tourCount: number;
 }) {
   const { t } = useCopy();
   const calendarDesk = hostListing ? "calendar" : "tours";
@@ -364,6 +368,7 @@ function DaycareTabs({
           label={t("navCalendar")}
           icon={Calendar}
           marker="calendar"
+          dot={tourCount > 0}
           headerTab={headerTabs.includes("calendar")}
           // Tours and the host calendar are the same tab: keep it lit on either.
           active={bare.startsWith("/provider") && (desk === "calendar" || desk === "tours")}
@@ -389,6 +394,7 @@ function DaycareTabs({
           marker="messages"
           headerTab={headerTabs.includes("messages")}
           webBadge={messageCount}
+          dot={messageCount > 0}
           active={bare.startsWith("/inbox") && view !== "family"}
         />
       ) : null}

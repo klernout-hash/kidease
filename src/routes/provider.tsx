@@ -285,6 +285,7 @@ export function providerValidateSearch(s: Record<string, unknown>) {
       claimed?: boolean;
       focus?: ListingCoachFocus;
       centre?: string;
+      calendarPanel?: "waitlist";
       section?: string;
       qboCode?: string;
       qboState?: string;
@@ -293,6 +294,7 @@ export function providerValidateSearch(s: Record<string, unknown>) {
     const deskRaw = typeof s.desk === "string" ? s.desk : "";
     const desk = providerDeskAlias(deskRaw);
     if (DESKS.includes(desk as DaycareDesk)) out.desk = desk as DaycareDesk;
+    if (s.calendarPanel === "waitlist") out.calendarPanel = s.calendarPanel;
     if (s.preview === "support") out.preview = "support";
     if (s.claimed === true || s.claimed === "1" || s.claimed === "true") out.claimed = true;
     const focus = typeof s.focus === "string" ? s.focus : "";
@@ -1098,6 +1100,7 @@ export function ProviderPage() {
           <HostCalendarDesk
             listings={listings}
             centreFromUrl={search.centre}
+            initialPanel={search.calendarPanel}
             onCentre={(id) => {
               void navigate({ to: deskPath, search: { ...search, desk: "calendar", centre: id }, replace: true });
             }}

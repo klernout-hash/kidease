@@ -210,7 +210,7 @@ export function localisedPath(path, lang, patterns) {
 }
 
 /** Menu leaves from src/routes/menu.tsx menuValidateSearch. The test checks this list against the source. */
-export const MENU_SCREENS = ["earnings", "insights", "payments", "blocked", "notifications", "account", "language"];
+export const MENU_SCREENS = ["earnings", "insights", "payments", "blocked", "notifications", "account", "language", "appearance", "accessibility"];
 /** Menu sections from src/routes/menu.tsx SECTIONS. */
 export const MENU_SECTIONS = ["resources", "guides", "help", "legal"];
 /** Provider desks the router accepts that have no DESK_NAV row (src/lib/desk-nav.ts PROVIDER_DESK_IDS). */
@@ -309,7 +309,7 @@ export function buildScreens() {
     for (const tab of PARENT_URL_TABS) push(list, seen, `/parent?tab=${tab}`, "parent-tab");
     push(list, seen, "/parent", "parent-tab");
     push(list, seen, "/inbox?view=family", "tab-bar");
-    menuScreens(list, seen, ["payments", "blocked", "notifications", "account", "language"]);
+    menuScreens(list, seen, ["payments", "blocked", "notifications", "account", "language", "appearance", "accessibility"]);
     out.parent = list;
   }
 
@@ -336,7 +336,7 @@ export function buildScreens() {
       staffNav.filter((item) => !(STAFF_HIDDEN_ACCOUNT_SECTIONS).includes(item.search?.section ?? "")),
       () => null,
     );
-    menuScreens(list, seen, ["blocked", "notifications", "account", "language"]);
+    menuScreens(list, seen, ["blocked", "notifications", "account", "language", "appearance", "accessibility"]);
     out.staff = list;
   }
 
@@ -348,7 +348,7 @@ export function buildScreens() {
     push(list, seen, "/admin?tab=daycares", "tab-bar");
     push(list, seen, "/admin?tab=people", "tab-bar");
     deskNavScreens(list, seen, DESK_NAV.admin, (item) => `/admin?tab=${item.id}`);
-    menuScreens(list, seen, ["blocked", "notifications", "account", "language"]);
+    menuScreens(list, seen, ["blocked", "notifications", "account", "language", "appearance", "accessibility"]);
     out.admin = list;
   }
 
@@ -357,7 +357,7 @@ export function buildScreens() {
     const seen = new Set();
     push(list, seen, "/gov", "tab-bar");
     for (const page of GOV_PAGES) push(list, seen, `/gov/${page.leaf}`, `gov-page:${page.leaf}`);
-    menuScreens(list, seen, ["blocked", "notifications", "account", "language"]);
+    menuScreens(list, seen, ["blocked", "notifications", "account", "language", "appearance", "accessibility"]);
     out.government = list;
   }
 

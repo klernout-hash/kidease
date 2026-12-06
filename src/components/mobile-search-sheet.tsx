@@ -92,7 +92,7 @@ function RadiusField({ value, onChange }: { value: number; onChange: (km: number
       {t("searchRadius")}
       <select
         data-ke="msv2-radius"
-        className="ke-pill-select min-h-11 w-full max-w-[12rem] appearance-none rounded-full bg-white py-0 pl-4 pr-10 text-base font-semibold text-[#0D1433] ring-1 ring-border touch-manipulation dark:bg-[#1c2538] dark:text-[#E6EBF5]"
+        className="ke-pill-select min-h-11 w-full max-w-[12rem] appearance-none rounded-full bg-surface py-0 pl-4 pr-10 text-base font-semibold text-fg ring-1 ring-border touch-manipulation dark:bg-surface dark:text-fg"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
@@ -265,7 +265,7 @@ export function MobileSearchHome({
   return (
     <div data-ke="msv2-home" className="mx-auto w-full max-w-[45rem]">
       <div ref={barRef} className="sticky top-[var(--ke-header-h,3.5rem)] z-30 -mx-1 bg-bg/95 px-1 pb-2 pt-1 backdrop-blur-md">
-        <div className="flex items-center gap-1 rounded-full bg-white p-1.5 shadow-card ring-1 ring-border dark:bg-[#1c2538]">
+        <div className="flex items-center gap-1 rounded-full bg-surface p-1.5 shadow-card ring-1 ring-border dark:bg-surface">
           {/* Website only (shown by styles.css, ke-website-search): Where · Child's age · Start date. */}
           <div data-ke="srch3" role="search" aria-label={t("msv2FindNear")} className="hidden">
             {(
@@ -734,7 +734,7 @@ function SearchSheet({
           <button
             type="button"
             data-ke="msv2-close"
-            className="grid size-11 min-h-11 min-w-11 place-items-center rounded-full bg-white shadow-card dark:bg-[#1c2538]"
+            className="grid size-11 min-h-11 min-w-11 place-items-center rounded-full bg-surface shadow-card dark:bg-surface"
             aria-label={t("msv2Close")}
             onClick={close}
           >
@@ -1020,7 +1020,7 @@ function StepCard({
       <button
         type="button"
         data-ke="msv2-closed"
-        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-white px-5 text-start shadow-card dark:bg-[#1c2538]"
+        className="flex min-h-14 w-full shrink-0 items-center justify-between gap-3 rounded-full bg-surface px-5 text-start shadow-card dark:bg-surface"
         onClick={onOpen}
       >
         <span className="text-base font-semibold text-fg">{title}</span>
@@ -1031,7 +1031,7 @@ function StepCard({
     );
   }
   return (
-    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-white pt-4 shadow-card dark:bg-[#1c2538]" aria-labelledby={titleId}>
+    <section data-ke="msv2-open" className="min-h-0 space-y-3 overflow-y-auto px-4 pb-3 w-full max-h-[calc(100%-6.75rem)] shrink rounded-[1.5rem] bg-surface pt-4 shadow-card dark:bg-surface" aria-labelledby={titleId}>
       <h2 id={titleId} className="mb-3 text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -1041,7 +1041,7 @@ function StepCard({
 function ListButton({ label, hint, onClick }: { label: string; hint?: string; onClick: () => void }) {
   return (
     <button type="button" data-ke="msv2-recent-row" className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start touch-manipulation" onClick={onClick}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-[#0D1433] dark:text-[#E6EBF5]" aria-hidden="true">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF2FB] text-fg dark:text-fg" aria-hidden="true">
         <MapPin className="size-5" strokeWidth={2} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -1060,7 +1060,7 @@ function Tab({ on, label, onClick }: { on: boolean; label: string; onClick: () =
       aria-selected={on}
       className={cn(
         "h-11 flex-1 rounded-full text-base font-semibold",
-        on ? "bg-[#1A3790] text-white" : "bg-white text-fg ring-1 ring-border dark:bg-[#1c2538]",
+        on ? "bg-[#1A3790] text-white" : "bg-surface text-fg ring-1 ring-border dark:bg-surface",
       )}
       onClick={onClick}
     >

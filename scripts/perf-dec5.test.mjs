@@ -60,12 +60,9 @@ test("Listings asks once per centre for pulse status, rooms and the care-details
 
 test("the daycare menu draws without waiting for earnings and insights", () => {
   const menu = src("src/routes/menu.tsx");
-  assert.match(menu, /if \(typeof window !== "undefined"\) \{\n\s+return \{ earnings: null, insights: null/);
-  assert.match(menu, /withPaintBudget\(/);
-  assert.match(menu, /seeded\.ready && seeded\.value \? seeded\.value : \[null, null\]/);
-  // The cards still fetch for themselves when the loader did not seed them.
-  const cards = src("src/components/app-menu-screen.tsx");
-  assert.match(cards, /if \(seeded\) return;/);
+  assert.doesNotMatch(menu, /loadHostEarnings|withPaintBudget/);
+  assert.match(menu, /if \(deps.screen === "insights"\)[\s\S]*?await loadHostInsights\(\)/);
+  assert.match(menu, /return \{ insights: null, desk: null, payments: null, connect: null, centres: \[\] \};/);
 });
 
 test("parent Messages asks for threads before the browser session check", () => {

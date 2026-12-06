@@ -1,18 +1,21 @@
+import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect } from "react";
 import { paintStatusBar } from "@/lib/native";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { getMyTheme, saveMyTheme } from "@/lib/server/account-prefs";
 import { useAppStore } from "@/lib/store";
-import { applyTheme, readStoredThemePreference, readThemePreference, setThemePersister, shownThemePreference, signInThemePlan, subscribeSystemTheme } from "@/lib/theme";
+import { applyTheme, readStoredThemePreference, readThemePreference, setThemePersister, shownThemePreference, signInThemePlan, supportsSystemAppearance, subscribeSystemTheme } from "@/lib/theme";
 import { applyTextScale, readTextScale } from "@/lib/text-scale";
 
 /** Hydrate the stored Appearance preference and keep System in sync with the OS. */
 export function ThemeBoot() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const supportsSystem = supportsSystemAppearance(pathname);
   const resolvedTheme = useAppStore((s) => s.resolvedTheme);
   const { user, isPending } = useCurrentUserState();
 
   useLayoutEffect(() => {
-    const pref = readThemePreference();
+    const pref = readStoredThemePreference() ?? (supportsSystem ? "system" : readThemePreference());
     const resolved = applyTheme(shownThemePreference(pref));
     const textScale = readTextScale();
     applyTextScale(textScale);
@@ -23,7 +26,7 @@ export function ThemeBoot() {
       const next = applyTheme(shownThemePreference(current));
       useAppStore.setState({ resolvedTheme: next });
     });
-  }, []);
+  }, [supportsSystem]);
 
   useEffect(() => {
     // The native status bar can miss the first call while the bridge starts, which
@@ -47,11 +50,13 @@ export function ThemeBoot() {
       return;
     }
     let cancel = false;
-    void getMyTheme()
+    void getMyTheme({ data: supportsSystem })
       .then((account) => {
         if (cancel) return;
         const plan = signInThemePlan(account, readStoredThemePreference());
-        useAppStore.getState().setTheme(plan.theme);
+        const theme = account === null && !readStoredThemePreference() && supportsSystem ? "system" : plan.theme;
+        const resolvedTheme = applyTheme(shownThemePreference(theme));
+        useAppStore.setState({ theme, resolvedTheme });
         if (plan.save) void saveMyTheme({ data: { theme: plan.theme } }).catch(() => undefined);
         setThemePersister((next) => {
           void saveMyTheme({ data: { theme: next } }).catch(() => undefined);
@@ -62,7 +67,7 @@ export function ThemeBoot() {
       cancel = true;
       setThemePersister(null);
     };
-  }, [isPending, user]);
+  }, [isPending, user, supportsSystem]);
 
   return null;
 }

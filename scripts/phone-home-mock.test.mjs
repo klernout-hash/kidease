@@ -11,15 +11,6 @@ const src = (rel) => readFileSync(join(root, rel), "utf8");
 // Kyle, 3 Dec 2026, on the mock-up: "This is amazing and how we want the app to look like!
 // Don't shift from this UI." These guards pin that layout for phones and tablets.
 
-// The flat tab bar is for phones and tablets at any width; it has its own block.
-function tabsBlock() {
-  const css = src("src/styles.css");
-  const start = css.indexOf("/* ke-flat-tabs:start");
-  const end = css.indexOf("/* ke-flat-tabs:end */");
-  assert.ok(start > 0 && end > start, "the flat tabs block exists");
-  return css.slice(start, end);
-}
-
 function phoneBlock() {
   const css = src("src/styles.css");
   const start = css.indexOf("/* ke-phone-home:start");
@@ -131,7 +122,7 @@ test("section titles are 22px with a round arrow", () => {
   assert.match(block, /\.ke-see-all,[^{]*\.ke-listing-rail-arrow \{\s*width: 44px;[^}]*radial-gradient\(circle at center, #f7f7f7 0 18px, transparent 18\.5px\);/);
 });
 
-test("flat tabs on phones: a visitor has Explore, Saved, Profile; a parent has five", () => {
+test("floating tabs on phones: a visitor has Explore, Saved, Profile; a parent has five", () => {
   const bar = src("src/components/app-tab-bar.tsx");
   const guest = bar.slice(bar.indexOf('{kind === "guest" && !storeTabs ? ('));
   const order = [...guest.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 3);
@@ -140,27 +131,33 @@ test("flat tabs on phones: a visitor has Explore, Saved, Profile; a parent has f
   const parent = bar.slice(bar.indexOf('{kind === "parent" && !storeTabs ? ('), bar.indexOf('{kind === "guest" && !storeTabs ? ('));
   assert.deepEqual([...parent.matchAll(/marker="([a-z-]+)"/g)].map((m) => m[1]).slice(0, 5), ["explore", "saved", "bookings", "messages", "me"]);
   const block = phoneBlock();
-  const tabs = tabsBlock();
-  // Phones and tablets share the bar: under 1024px, and any touch screen. Laptops with a mouse use the top header.
-  assert.deepEqual(tabs.match(/@media [^{]+\{/g), ["@media (max-width: 1023px), (hover: none), (pointer: coarse) {"]);
-  assert.match(tabs, /\[data-ke="app-tab-bar"\]\[data-bar\] > div \{[^}]*border-top: 1px solid var\(--color-border\);\s*border-radius: 0;\s*background: var\(--color-surface\);/);
-  assert.match(tabs, /\[data-ke="app-tab"\]\[aria-current="page"\] \{\s*color: var\(--color-primary\);/);
-  assert.match(tabs, /\[data-ke="tab-dot"\] \{[^}]*background: #e11d48;/);
-  // The label and the chip text take their own colour, not the desk kit's caption grey.
-  assert.match(tabs, /\[data-ke="app-tab"\] > span:last-child \{\s*color: inherit;\s*font-size: 11px !important;/);
+  const css = src("src/components/app-tab-bar.css");
+  const mediaQueries = css.match(/@media [^{]+\{/g) ?? [];
+  assert.deepEqual(mediaQueries.filter((query) => query.includes("width <")), ["@media (width < 1024px) {"]);
+  const tabs = css.match(/@media \(width < 1024px\) \{[\s\S]*?(?=\n\s*@media)/)?.[0] ?? "";
+  assert.match(bar, /className="ke-floating-tabs ke-app-only /);
+  assert.match(tabs, /position: fixed !important;\s*inset: auto var\(--ke-float-right\) var\(--ke-float-bottom\) var\(--ke-float-left\) !important;/);
+  assert.match(tabs, /\[data-ke="app-tab-bar"\]\[data-bar\] > div \{[^}]*min-height: var\(--ke-float-height\) !important;[^}]*border: 1px solid var\(--ke-tab-line\) !important;\s*border-radius: 2\.285714rem !important;\s*background: var\(--ke-tab-glass\) !important;/);
+  assert.match(tabs, /\[data-ke="app-tab"\]\[aria-current="page"\] \{\s*background: var\(--ke-tab-active\);\s*color: var\(--color-primary\);/);
+  assert.match(tabs, /\[data-ke="tab-dot"\] \{[^}]*background: var\(--ke-activity-dot\);/);
+  assert.match(css, /:root \{[^}]*--ke-activity-dot: #e5553b;/);
+  assert.match(css, /html:is\(\[data-theme="dark"\], \[data-resolved-theme="dark"\]\) \{[^}]*--ke-activity-dot: #f08880;/);
+  assert.match(tabs, /> span:last-child \{[^}]*font-size: 0\.75rem !important;[^}]*color: inherit !important;/);
+  assert.match(tabs, /Roboto, sans-serif;[^}]*\}\s*html:is\([^)]*android[^)]*\)[^{}]*> span:last-child \{\s*font-size: 0\.857143rem !important;/);
   assert.match(block, /\.ke-floating-category span \{\s*color: inherit;\s*font-size: 15px !important;/);
-  // Wider screens keep what they had: four guest tabs, "Me", the round speech bubble.
-  assert.match(block, /\n\[data-ke="app-tab-bar"\] \[data-ke="app-tab"\]\[data-phone-only\] \{\s*display: none !important;/);
-  assert.match(tabs, /\[data-bar="guest"\] > div \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-  assert.match(tabs, /\[data-ke="tab-label-wide"\] \{\s*display: none;/);
+  assert.match(bar, /kind === "guest" && !storeTabs\s*\? "grid-cols-3"/);
+  assert.match(bar, /: "grid-cols-5"/);
+  assert.match(tabs, /\.ke-floating-tabs \[data-ke="tab-label-wide"\],[^{]*\{\s*display: none !important;/);
+  assert.match(tabs, /\.ke-floating-tabs \[data-ke="tab-label-phone"\] \{\s*display: inline !important;/);
   assert.match(bar, /data-phone-only=\{phoneOnly \? "" : undefined\}/);
-  // Pages leave exactly the bar's height at the bottom, so nothing hides under it and no blank band sits above it.
-  assert.match(tabs, /\[data-ke="shell-frame"\]\[data-ke-shell\] \{\s*padding-bottom: calc\(52px \+ max\(8px, var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\)\);/);
-  assert.match(tabs, /\[data-ke="shell-frame"\]\[data-ke-shell\]\[data-ke-compact\] \{\s*padding-bottom: calc\(22px \+ max\(8px,/);
+  // Scrolling content clears the floating capsule. Compact pages use their own allowance.
+  assert.match(tabs, /--ke-frame-tabs: calc\(var\(--ke-float-height\) \+ var\(--ke-float-bottom\) \+ 0\.571429rem\);/);
+  assert.match(tabs, /padding-block-end: var\(--ke-frame-tabs\) !important;/);
+  assert.match(tabs, /--ke-compact-tab-pad: calc\(5\.5rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
+  assert.match(src("src/styles.css"), /\[data-ke="shell-frame"\]\[data-ke-compact\] \{[^}]*padding-bottom: var\(--ke-compact-tab-pad, 0px\);/);
   // The page title is kept for screen readers in a 1px box; the 24px gutter must not widen it.
   assert.match(block, /\.ke-gutter:not\(\.ke-desk-title\):not\(\.ke-desk-eyebrow\) \{\s*padding-left: max\(24px,/);
-  // The bar never sits inside the home indicator area.
-  assert.match(tabs, /padding: 9px 6px max\(8px, var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\)\);/);
+  assert.match(css, /--ke-float-bottom: max\(\s*calc\(var\(--ke-safe-bottom, env\(safe-area-inset-bottom, 0px\)\) - 0\.428571rem\),\s*1rem\s*\);/);
 });
 
 test("the new labels exist in all ten languages", () => {

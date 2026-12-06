@@ -159,26 +159,35 @@ async function compactSurfaceSpacingSmoke(browser, base) {
             const shell = node.closest('[data-ke="shell-frame"]');
             const tabs = shell.querySelector('[data-ke="app-tab-bar"]');
             const footer = shell.querySelector(".ke-site-footer");
-            // Sign-in is a card centred in the page: measure the space inside the card itself.
-            const wideLogin = route.endsWith("/login");
+            // Measure the extra space below the last item after scrolling to the end.
+            // Sign-in uses the space inside its card. A floating bar adds clearance to
+            // the usual spacing allowance. The last item must sit above the capsule.
+            const login = route.endsWith("/login");
+            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
+            const capsule = tabs?.firstElementChild;
+            const floating = visible(capsule) && getComputedStyle(tabs).position === "fixed";
+            if (floating && innerWidth >= 1024) throw new Error("floating tabs at desktop width");
+            if (!login && !floating && innerWidth < 1024) throw new Error("floating tabs missing");
+            const barTop = floating ? capsule.getBoundingClientRect().top : innerHeight;
+            if (floating && lastBottom > barTop + 1) {
+              throw new Error(`last item overlaps the floating tabs by ${(lastBottom - barTop).toFixed(1)}px`);
+            }
             let end = node.getBoundingClientRect().bottom;
-            if (!wideLogin && !visible(footer)) {
-              // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
-              // The tab bar is a short bar along the bottom on phones and tablets. On the
-              // website it sits in the top header and never ends the surface.
-              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5) {
-                end = tabs.getBoundingClientRect().top;
-              } else if (document.scrollingElement.scrollHeight <= innerHeight) {
-                end = innerHeight;
+            let max = 24 + (floating ? 0 : safe);
+            if (!login && !visible(footer)) {
+              if (floating) {
+                end = barTop;
+                max = 24 + innerHeight - barTop;
               } else {
-                end = shell.getBoundingClientRect().bottom;
+                // The shell fills the viewport even when its content is short.
+                const content = shell.querySelector(':scope > [data-ke="menu-content"], :scope > [data-ke="shell-content"]');
+                end = content.getBoundingClientRect().bottom + parseFloat(getComputedStyle(shell).paddingBottom);
               }
             }
-            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
-            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5 ? 0 : safe) };
+            return { gap: end - lastBottom, max };
           }, path);
           if (layout.gap < -1 || layout.gap > layout.max + 1) {
-            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
+            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${Math.round(layout.max)}px)`);
           }
         } catch (error) {
           problems.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
@@ -968,16 +977,19 @@ async function runRoleFixture(page, base) {
     const oldHeaderMenu = await phoneMenuButton.isVisible().catch(() => false);
     const meTab = await page.locator("[data-ke='app-tab-bar']").getByRole("link", { name: /^(Me|Moi|Profile|Profil)$/ }).isVisible().catch(() => false);
     const tabPinned = await page.locator("[data-ke='app-tab-bar']").evaluate((bar) => {
-      const box = bar.getBoundingClientRect();
-      return box.height > 40 && box.bottom >= window.innerHeight - 8;
+      const box = bar.firstElementChild?.getBoundingClientRect();
+      if (!box || getComputedStyle(bar).position !== "fixed") return false;
+      return Math.abs(box.height - 64) <= 1 &&
+        Math.abs(box.width - Math.min(window.innerWidth - 24, 560)) <= 1 &&
+        Math.abs(window.innerHeight - box.bottom - 14) <= 1;
     }).catch(() => false);
-    const requestsBadge = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="count-badge"]');
-    await requestsBadge.waitFor({ timeout: timeoutMs }).catch(() => {});
-    const drawerBadge = ((await requestsBadge.innerText().catch(() => "")) || "").trim();
+    const requestsDot = page.locator('[data-ke="app-tab-bar"] [data-nav="bookings"] [data-ke="tab-dot"]');
+    await requestsDot.waitFor({ state: "visible", timeout: timeoutMs }).catch(() => {});
+    const drawerBadge = await requestsDot.isVisible().catch(() => false);
     await page.goto(new URL("/menu", base).href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const upgradeRow = page.locator('[data-ke="app-menu"] [data-nav="upgrade"]');
-    const childrenRow = page.locator('[data-ke="app-menu"] [data-nav="children"]');
-    const accountRow = page.locator('[data-ke="app-menu"] [data-nav="account"]');
+    const childrenRow = page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-children"]');
+    const accountRow = page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-account"]');
     await childrenRow.waitFor({ timeout: timeoutMs }).catch(() => {});
     const drawerUpgrade = await upgradeRow.count();
     const phoneSwitcher = await page.locator('[data-ke="desk-switcher"]').count();
@@ -991,7 +1003,7 @@ async function runRoleFixture(page, base) {
         (await childrenRow.count()) > 0 &&
         (await accountRow.count()) > 0 &&
         phoneSwitcher === 0 &&
-        /^(\d+|99\+)$/.test(drawerBadge),
+        drawerBadge,
       {
         note: `${subscriptionsOff ? "subscriptions-off" : "subscriptions-on"} oldMenu=${oldHeaderMenu} me=${meTab} pinned=${tabPinned} upgrade=${drawerUpgrade} children=${await childrenRow.count()} account=${await accountRow.count()} switcher=${phoneSwitcher} badge=${drawerBadge}`,
       },
@@ -1605,15 +1617,9 @@ async function clientHandlerSmoke(page, base) {
     record("save-click-login", /\/login/i.test(page.url()) && /why=save/.test(page.url()), { note: "login" });
 
     await page.goto(new URL("/menu", base).href, { waitUntil: "networkidle", timeout: timeoutMs });
-    const lang = page.locator("main[data-ke='app-menu'] select").filter({ has: page.locator("option[value=fr]") }).first();
-    await lang.waitFor({ timeout: timeoutMs });
-    await page.waitForFunction(() => {
-      const sel = [...document.querySelectorAll("select")].find((node) =>
-        [...node.options].some((option) => option.value === "fr"),
-      );
-      return Boolean(sel && Object.keys(sel).some((key) => key.startsWith("__reactProps")));
-    }, { timeout: timeoutMs });
-    await lang.selectOption("fr");
+    await page.locator('[data-ke="phone-menu-groups"] [data-nav="phone-language"]').click({ timeout: timeoutMs });
+    const lang = page.locator('[data-ke="airbnb-locale-fr"]');
+    await lang.click({ timeout: timeoutMs });
     await page.waitForURL(/\/fr(\/|$)/i, { timeout: timeoutMs }).catch(() => {});
     record("locale-switch", /\/fr(\/|$)/i.test(new URL(page.url()).pathname), { note: new URL(page.url()).pathname });
 

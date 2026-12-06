@@ -1,5 +1,12 @@
 /** Pages and the in-page black-box check for scripts/dark-mode-audit.mjs. */
 
+import { DARK_MODE_READY, supportsSystemAppearance } from "../src/lib/theme.ts";
+
+export function expectedAuditTheme(path, theme) {
+  const pathname = new URL(path, "http://localhost").pathname;
+  return DARK_MODE_READY || supportsSystemAppearance(pathname) ? theme : "light";
+}
+
 export const DARK_AUDIT_WIDTHS = [375, 430];
 
 /** Six desks. Each signed-in desk includes its Me / Menu screen. */

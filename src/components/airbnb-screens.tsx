@@ -1,3 +1,15 @@
+import { AccountHeaderTiles } from "@/components/account-header-tiles";
+import { useMounted } from "@/lib/use-mounted";
+import { MenuRow } from "@/components/menu-row";
+import { HistoryBack } from "@/components/history-back";
+import { menuHighlight } from "@/lib/app-menu";
+import { useRoleChrome } from "@/components/role-chrome";
+import { useSessionDesks } from "@/components/session-desks";
+import { SignedInDevices } from "@/components/signed-in-devices";
+import { accountDeskPath, menuDeskPath, parentDeskPath, providerDeskPath } from "@/lib/desk-nav";
+import type { MenuIconId } from "@/lib/menu-icons";
+import { safetyText } from "@/lib/safety";
+import { STORE } from "@/lib/store-listing";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, Globe, Search, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -7,11 +19,11 @@ import { NotificationBell } from "@/components/notification-bell";
 import { AppearanceControl } from "@/components/appearance-control";
 import { CareCategoryIcon } from "@/components/care-category-icon";
 import { signOut } from "@/lib/auth/client";
-import { signedOutLoginPath } from "@/lib/sign-out-target";
+import { signOutTarget } from "@/lib/sign-out-target";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import {
   ageRangeLabel,
-  airbnbAccountRows,
+  AIRBNB_ACCOUNT_ROWS,
   airbnbPublicPlace,
   freshnessLine,
   maskEmail,
@@ -235,118 +247,137 @@ export function AirbnbMenu({
   );
 }
 
-const ROW_LABEL: Record<AirbnbAccountRowId, keyof ReturnType<typeof airbnbCopy>> = {
-  personal: "personal",
+const ACCOUNT_ICONS: Record<AirbnbAccountRowId, MenuIconId> = {
+  personal: "profile",
   security: "security",
   privacy: "privacy",
   notifications: "notifications",
+  payments: "wallet",
   language: "language",
-  payments: "payments",
   accessibility: "accessibility",
-  legal: "legal",
-  "sign-out": "signOut",
+  appearance: "appearance",
 };
 
-export function AirbnbAccount() {
-  const { locale, copy } = useFr();
+export function AirbnbAccount({ pane }: { pane?: "personal" | "security" | "privacy" | "payments" }) {
+  const { locale, copy, t } = useFr();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useCurrentUserState();
-  const [pane, setPane] = useState<AirbnbAccountRowId | "hub">("hub");
-  const rows = airbnbAccountRows(Boolean(user));
-  if (pane === "personal") return <AirbnbPersonal onBack={() => setPane("hub")} />;
+  const chrome = useRoleChrome();
+  const { session, sticky } = useSessionDesks();
+  const host = menuHighlight({ role: chrome.role, ownsCentre: Boolean(session?.ownsCentre), currentDesk: sticky }) === "create";
+  const menu = menuDeskPath(pathname);
+  const provider = providerDeskPath(pathname);
+  const parent = parentDeskPath(pathname);
+  const accountHref = `${menu}?screen=account`;
+
+  if (pane === "personal") return <AirbnbPersonal fallbackHref={accountHref} />;
   if (pane === "security") {
     return (
-      <AirbnbSubpage title={copy.security} onBack={() => setPane("hub")}>
-        <AccountSecurity email={user?.primaryEmail || ""} />
+      <AirbnbSubpage title={copy.security} fallbackHref={accountHref}>
         {user ? (
-          <button
-            type="button"
-            className="ke-airbnb-row mt-4"
-            data-ke="airbnb-security-sign-out"
-            onClick={() => void signOut(signedOutLoginPath(locale === "fr" ? "fr" : "en"))}
-          >
-            <span>{copy.signOut}</span>
-          </button>
+          <>
+            <AccountSecurity email={user.primaryEmail || ""} />
+            <SignedInDevices />
+            <MenuRow
+              label={copy.signOut}
+              icon="logout"
+              variant="grouped"
+              dataMarker="airbnb-security-sign-out"
+              onClick={() => void signOut(signOutTarget({ role: chrome.role, pathname, locale }))}
+            />
+          </>
         ) : null}
       </AirbnbSubpage>
     );
   }
   if (pane === "privacy") {
     return (
-      <AirbnbSubpage title={copy.privacy} onBack={() => setPane("hub")}>
+      <AirbnbSubpage title={copy.privacy} fallbackHref={accountHref}>
+        <MenuRow to={menu} search={{ screen: "blocked" }} label={safetyText(locale).blockedListTitle} icon="privacy" marker="blocked" />
         <DeleteAccountPanel signedIn={Boolean(user)} />
       </AirbnbSubpage>
     );
   }
-  if (pane === "accessibility") {
+  if (pane === "payments" && host) {
     return (
-      <AirbnbSubpage title={copy.accessibility} onBack={() => setPane("hub")}>
-        <AppearanceControl />
-        <p className="ke-airbnb-help">{copy.motionNote}</p>
+      <AirbnbSubpage title={copy.paymentsAndPayouts} fallbackHref={accountHref}>
+        <MenuRow to={menu} search={{ screen: "earnings" }} label={t("earningsPayments")} icon="wallet" marker="account-payments" />
+        <MenuRow to={menu} search={{ screen: "earnings", view: "payouts" }} label={copy.payouts} icon="benefits" marker="account-payouts" />
       </AirbnbSubpage>
     );
   }
-  if (pane === "payments") {
-    return (
-      <AirbnbSubpage title={copy.payments} onBack={() => setPane("hub")}>
-        <p className="ke-airbnb-help">{copy.receiptsOnly}</p>
-        <Link to={localePath("/menu", locale)} search={{ screen: "payments" }} className="ke-airbnb-pill-btn">
-          {copy.paymentsNote}
-        </Link>
-      </AirbnbSubpage>
-    );
-  }
+
+  const searchForRow = (id: AirbnbAccountRowId): Record<string, string> => {
+    if (id === "payments" && !host) return { section: "wallet" };
+    if (id === "personal" || id === "security" || id === "privacy" || id === "payments") return { screen: "account", pane: id };
+    return { screen: id };
+  };
+
   return (
-    <section className="ke-airbnb-screen" data-ke="airbnb-account">
+    <main className="ke-account-column" data-ke="airbnb-account">
+      <HistoryBack className="ke-account-back" fallbackHref={menu} fallbackLabel={t("navMenu")} />
+      {user && !chrome.guestView ? (
+        <AccountHeaderTiles role={host ? "provider" : "parent"} name={user.displayName || copy.account} />
+      ) : null}
       <h1>{copy.account}</h1>
-      <nav className="ke-airbnb-hub" aria-label={copy.account}>
-        {rows.map((id) =>
-          id === "sign-out" ? (
-            <button key={id} type="button" className="ke-airbnb-row" data-ke="airbnb-sign-out" onClick={() => void signOut(signedOutLoginPath(locale === "fr" ? "fr" : "en"))}>
-              <span>{copy.signOut}</span>
-            </button>
-          ) : id === "notifications" ? (
-            <Link key={id} to={localePath("/menu", locale)} search={{ screen: "notifications" }} className="ke-airbnb-row" data-ke={`airbnb-row-${id}`}>
-              <span>{copy[ROW_LABEL[id]]}</span>
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          ) : id === "language" ? (
-            <Link key={id} to={localePath("/menu", locale)} search={{ screen: "language" }} className="ke-airbnb-row" data-ke="airbnb-row-language">
-              <span>{copy.language}</span>
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          ) : id === "legal" ? (
-            <Link key={id} to={localePath("/menu", locale)} search={{ section: "legal" }} className="ke-airbnb-row">
-              <span>{copy.legal}</span>
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          ) : (
-            <button key={id} type="button" className="ke-airbnb-row" data-ke={`airbnb-row-${id}`} onClick={() => setPane(id)}>
-              <span>{copy[ROW_LABEL[id]]}</span>
-              <ChevronRight aria-hidden="true" />
-            </button>
-          ),
+      <nav aria-label={copy.account}>
+        {AIRBNB_ACCOUNT_ROWS.map((id) => (
+          <MenuRow
+            key={id}
+            to={id === "payments" && !host ? accountDeskPath(pathname) : menu}
+            search={searchForRow(id)}
+            label={id === "payments" && host ? copy.paymentsAndPayouts : id === "appearance" ? t("appearance") : copy[id]}
+            icon={ACCOUNT_ICONS[id]}
+            variant="account"
+            marker={`airbnb-row-${id}`}
+            dataMarker={`airbnb-row-${id}`}
+          />
+        ))}
+      </nav>
+      <nav className="ke-account-role" aria-labelledby="account-role-heading">
+        <h2 id="account-role-heading">{host ? copy.centreGroup : copy.familyGroup}</h2>
+        {host ? (
+          <>
+            <MenuRow to={provider} search={{ desk: "listings" }} label={copy.centreProfile} icon="daycare" variant="account" marker="centre-profile" />
+            <MenuRow to={provider} search={{ desk: "employees" }} label={copy.staff} icon="team" variant="account" marker="staff" />
+            <MenuRow to={provider} search={{ desk: "licence" }} label={copy.licenceDocuments} icon="terms" variant="account" marker="licence-documents" />
+          </>
+        ) : (
+          <>
+            <MenuRow to={parent} search={{ tab: "children" }} label={t("children")} icon="parent" variant="account" marker="account-children" />
+            <MenuRow to={parent} search={{ tab: "family" }} label={copy.coParent} icon="team" variant="account" marker="co-parent" />
+          </>
         )}
       </nav>
-    </section>
+      <p className="mt-[calc(28rem/14)] text-[length:calc(13rem/14)] text-muted">Version {STORE.version} ({STORE.build})</p>
+    </main>
   );
 }
 
-function AirbnbSubpage({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
+export function AirbnbPreferences({ screen }: { screen: "appearance" | "accessibility" }) {
+  const { locale, copy, t } = useFr();
+  return (
+    <AirbnbSubpage title={screen === "appearance" ? t("appearance") : copy.accessibility} fallbackHref={localePath("/menu", locale)}>
+      <AppearanceControl />
+      {screen === "accessibility" ? <p className="ke-airbnb-help">{copy.motionNote}</p> : null}
+    </AirbnbSubpage>
+  );
+}
+
+function AirbnbSubpage({ title, fallbackHref, children }: { title: string; fallbackHref: string; children: ReactNode }) {
   const { copy } = useFr();
   return (
-    <section className="ke-airbnb-screen" data-ke="airbnb-subpage">
-      <button type="button" className="ke-airbnb-text-btn" onClick={onBack}>
-        {copy.back}
-      </button>
+    <main className="ke-account-column" data-ke="airbnb-subpage">
+      <HistoryBack className="ke-account-back" fallbackHref={fallbackHref} fallbackLabel={copy.back} />
       <h1>{title}</h1>
       {children}
-    </section>
+    </main>
   );
 }
 
 type EditField = "name" | "phone" | "bio";
 
-export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
+export function AirbnbPersonal({ fallbackHref }: { fallbackHref: string }) {
   const { copy } = useFr();
   const { user } = useCurrentUserState();
   const [contact, setContact] = useState<ContactProfile | null>(null);
@@ -370,7 +401,7 @@ export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
 
   if (!user) {
     return (
-      <AirbnbSubpage title={copy.personal} onBack={onBack}>
+      <AirbnbSubpage title={copy.personal} fallbackHref={fallbackHref}>
         <Link to="/login" search={{ next: "/menu?screen=account" }} className="ke-airbnb-pill-btn">
           {copy.signIn}
         </Link>
@@ -426,7 +457,7 @@ export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <AirbnbSubpage title={copy.personal} onBack={onBack}>
+    <AirbnbSubpage title={copy.personal} fallbackHref={fallbackHref}>
       <div data-ke="airbnb-personal">
         <div className={cn("ke-airbnb-info", editing && "is-dim")}>
           <div>
@@ -490,6 +521,7 @@ export function AirbnbPersonal({ onBack }: { onBack: () => void }) {
 }
 
 export function AirbnbLanguage() {
+  const mounted = useMounted();
   const { locale, copy } = useFr();
   const { t } = useCopy();
   const beta = ` (${t("languageBeta")})`;
@@ -529,10 +561,8 @@ export function AirbnbLanguage() {
   });
 
   return (
-    <section className="ke-airbnb-screen" data-ke="airbnb-language">
-      <Link to={localePath("/menu", locale)} search={{ screen: "account" }} className="ke-airbnb-text-btn">
-        {copy.back}
-      </Link>
+    <section className="ke-account-column" data-ke="airbnb-language">
+      <HistoryBack className="ke-account-back" fallbackHref={localePath("/menu", locale)} fallbackLabel={copy.back} />
       <h1>{copy.language}</h1>
       <article className="ke-airbnb-lang-card">
         <p>{copy.appLanguage}</p>
@@ -547,6 +577,7 @@ export function AirbnbLanguage() {
               aria-checked={lang.code === locale}
               data-ke={`airbnb-locale-${lang.code}`}
               className={cn("ke-airbnb-lang", lang.code === locale && "is-on")}
+              disabled={!mounted}
               onClick={() => choose(lang.code)}
             >
               <span>{lang.native}{lang.code === "ar" ? beta : ""}</span>

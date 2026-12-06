@@ -32,7 +32,7 @@ const PAY_BILLS = [
 
 async function seed(request: Request) {
   if (!e2eLoopbackFixtureRequest(request)) return new Response("Not found", { status: 404 });
-  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; locale?: string; payments?: boolean; fresh?: string; enrolled?: boolean } = {};
+  let body: { role?: string; paid?: boolean; ownSlug?: string; activity?: boolean; attention?: boolean; unlockHome?: boolean; paidBills?: boolean; engagement?: boolean; markFee?: boolean; resetOnboarding?: boolean; showcase?: boolean; theme?: string; locale?: string; payments?: boolean; fresh?: string; enrolled?: boolean; quickActions?: string } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -55,14 +55,15 @@ async function seed(request: Request) {
   const unlockHome = Boolean(body.unlockHome);
   const showcase = Boolean(body.showcase);
   const engagement = Boolean(body.engagement);
-  const ownSlug = String(body.ownSlug || "")
+  const quickState = ["new", "existing", "tour", "offer", "message", "all"].find((state) => state === body.quickActions);
+  const ownSlug = String(body.ownSlug || (quickState && role === "provider" ? `quick-${quickState}` : ""))
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "")
     .slice(0, 80);
   const payments = Boolean(body.payments) && (role === "parent" || role === "provider");
   const fresh = String(body.fresh || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
-  const email = emailFor(role, paid, payments, fresh);
+  const email = emailFor(role, paid, payments, fresh || (quickState ? `quick${quickState}` : ""));
   const { auth } = await import("@/lib/auth/server");
   const headers = request.headers;
   let response = await auth.api.signUpEmail({
@@ -834,6 +835,10 @@ async function seed(request: Request) {
         on conflict (id) do update set role = 'staff', status = 'active', user_id = ${userId}, daycare_id = ${id}
       `.catch(() => undefined);
     }
+  }
+  if (quickState && (role === "parent" || role === "provider")) {
+    const { seedQuickActions } = await import("@/lib/server/quick-actions-fixture.server");
+    await seedQuickActions(sql, { userId, role, state: quickState, ownSlug });
   }
   if (role !== "admin" && role !== "government") return response;
   const { stepUpSecret } = await import("@/lib/server/step-up-secret");

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuickActions } from "@/components/live-status-card";
 import { useRoleChrome } from "@/components/role-chrome";
 import { localePath } from "@/lib/locale-path";
 import { listTourRequests } from "@/lib/server/tours";
@@ -24,6 +25,9 @@ export function ParentNextTour() {
   const { locale } = useCopy();
   const parent = chrome.role === "parent" && !chrome.guestView;
   const [tour, setTour] = useState<TourRequest | null>(null);
+  // Home shows one status card at a time: the live status card (tour today,
+  // spot offer, new message) wins, and this upcoming-tour card fills in otherwise.
+  const { data: live } = useQuickActions("parent", parent);
 
   useEffect(() => {
     if (!parent) return;
@@ -43,7 +47,7 @@ export function ParentNextTour() {
   }, [parent]);
 
   const slot = tour?.preferredTimes.find((item) => item.date && item.time);
-  if (!parent || !tour || !slot) return null;
+  if (!parent || !tour || !slot || live?.status) return null;
   const when = new Date(`${slot.date}T12:00:00`);
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
