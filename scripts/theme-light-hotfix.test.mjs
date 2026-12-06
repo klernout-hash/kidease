@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { accountThemePreference, DARK_MODE_READY, shownThemePreference, signInThemePlan } from "../src/lib/theme.ts";
-import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, luminance, nearBlack } from "./dark-mode-audit-lib.mjs";
+import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, expectedAuditTheme, luminance, nearBlack } from "./dark-mode-audit-lib.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -74,4 +74,15 @@ test("dark-mode audit covers six desks, their menus, at 375 and 430, and runs in
   assert.match(audit, /colorScheme: theme/);
   assert.match(read(".github/workflows/ci.yml"), /node scripts\/dark-mode-audit\.mjs/);
   assert.match(read("src/routes/api/e2e-seed.ts"), /theme_chosen_at = now\(\)/);
+});
+
+test("the dark-mode audit expects the device theme on Home, Account and Menu", () => {
+  for (const path of ["/", "/account", "/menu", "/fr", "/fr/account", "/fr/menu", "/fr/menu/?from=home"]) {
+    assert.equal(expectedAuditTheme(path, "dark"), "dark", path);
+    assert.equal(expectedAuditTheme(path, "light"), "light", path);
+  }
+  for (const path of ["/search?q=Winnipeg", "/parent?tab=saved", "/fr/search", "/account/settings", "/menu-extra"]) {
+    assert.equal(expectedAuditTheme(path, "dark"), DARK_MODE_READY ? "dark" : "light", path);
+    assert.equal(expectedAuditTheme(path, "light"), "light", path);
+  }
 });

@@ -6,29 +6,24 @@
  * px wide, with a saved Dark choice and the OS in dark mode:
  *   - axe color-contrast: any text under 4.5:1 (3:1 for large text) fails;
  *   - no near-black box (#000 or #101218) may sit on a light surface;
- *   - the page must actually resolve to dark.
+ *   - the page must resolve to the theme supported on its route.
  * The same pages are also opened on Light (the default) and must not show a
- * near-black box either. While DARK_MODE_READY is false (src/lib/theme.ts) the
- * dark pass proves a saved Dark choice still paints Light, and contrast is
- * checked on that Light page. Full-page screenshots go to artifacts/dark-mode/.
+ * near-black box either. While DARK_MODE_READY is false (src/lib/theme.ts),
+ * Home, Account and Menu follow the emulated colour scheme and other pages
+ * stay Light. Both passes check contrast. Screenshots go to artifacts/dark-mode/.
  *
  *   node scripts/dark-mode-audit.mjs            (starts vite dev on 4188)
  *   E2E_BASE=http://127.0.0.1:4173 node scripts/dark-mode-audit.mjs
  */
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import playwright from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, blackBoxScript } from "./dark-mode-audit-lib.mjs";
+import { DARK_AUDIT_DESKS, DARK_AUDIT_WIDTHS, blackBoxScript, expectedAuditTheme } from "./dark-mode-audit-lib.mjs";
 
 const { chromium } = playwright;
-// While dark mode is switched off (src/lib/theme.ts), a saved Dark choice and a
-// dark OS must still paint Light. When it is on, they must paint Dark.
-const darkReady = /export const DARK_MODE_READY: boolean = true;/.test(
-  readFileSync(new URL("../src/lib/theme.ts", import.meta.url), "utf8"),
-);
 const outDir = join(new URL("..", import.meta.url).pathname, "artifacts/dark-mode");
 mkdirSync(outDir, { recursive: true });
 
@@ -102,16 +97,12 @@ async function audit(page, desk, path, width, theme) {
   const shot = `${theme}-${desk.id}-${width}-${path.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}.png`;
   await page.screenshot({ path: join(outDir, shot), fullPage: true }).catch(() => undefined);
   const problems = [];
-  const expected = darkReady ? theme : "light";
+  const expected = expectedAuditTheme(path, theme);
   if (resolved !== expected) problems.push(`resolved theme is "${resolved}", expected "${expected}"`);
-  // Contrast on every page the person can actually get: the dark pass, and the
-  // light pass too while dark is off (that is what everyone sees).
-  if (theme === "dark" || !darkReady) {
-    const axe = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
-    for (const violation of axe.violations) {
-      for (const node of violation.nodes.slice(0, 8)) {
-        problems.push(`contrast: ${node.target.join(" ")} — ${(node.any[0]?.message || violation.help).slice(0, 160)}`);
-      }
+  const axe = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  for (const violation of axe.violations) {
+    for (const node of violation.nodes.slice(0, 8)) {
+      problems.push(`contrast: ${node.target.join(" ")} — ${(node.any[0]?.message || violation.help).slice(0, 160)}`);
     }
   }
   const boxes = await page.evaluate(blackBoxScript);

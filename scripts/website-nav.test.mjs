@@ -76,6 +76,7 @@ test("the end-to-end checks expect a top nav on the website and a bottom bar els
   assert.match(shell, /const website = matchMedia\("\(min-width: 1024px\) and \(hover: hover\) and \(pointer: fine\)"\)\.matches;/);
   assert.match(shell, /not a top nav/);
   assert.match(shell, /top nav over the header buttons/);
-  assert.match(shell, /not a bottom bar/);
-  assert.match(src("scripts/store-viewports.mjs"), /websiteNav && box\.top > 8/);
+  assert.match(shell, /page\.evaluate\(floatingTabProblems\)/);
+  assert.match(src("scripts/floating-tab-geometry.mjs"), /tab bottom inset .*expected/);
+  assert.match(src("scripts/store-viewports.mjs"), /!bar\.hasAttribute\("data-website-tabs"\) \|\| box\.top > 8/);
 });
