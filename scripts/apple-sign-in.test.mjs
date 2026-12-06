@@ -310,7 +310,7 @@ test("Apple identity tokens accept the Services ID and the native bundle id", ()
   assert.deepEqual(appleIdTokenAudiences(" ca.kidease.app ", "ca.kidease.app"), ["ca.kidease.app"]);
   const server = src("src/lib/auth/server.ts");
   assert.match(server, /appBundleIdentifier: env\("APPLE_BUNDLE_ID"\) \?\? "ca\.kidease\.app"/);
-  assert.match(server, /audience: appleIdTokenAudiences\(APPLE_CLIENT_ID/);
+  assert.match(server, /audience: appleIdTokenAudiences\(\s*APPLE_CLIENT_ID/);
 });
 
 test("native plugin, entitlement, and delete-account revoke are wired", () => {

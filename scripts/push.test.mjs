@@ -286,7 +286,10 @@ test("docs, migration, API, hook, and plugin are wired but off by default", () =
   );
   assert.match(src("ios/App/CapApp-SPM/Package.swift"), /CapacitorPushNotifications/);
   assert.doesNotMatch(src("android/app/src/main/AndroidManifest.xml"), /POST_NOTIFICATIONS/);
-  assert.match(src("scripts/patch-native-permissions.mjs"), /HOLD_CALL_PERMISSIONS = true/);
+  assert.match(
+    src("scripts/patch-native-permissions.mjs"),
+    /HOLD_CALL_AND_PUSH_PERMISSIONS = true/,
+  );
   assert.equal(existsSync(join(root, "android/app/google-services.json")), false);
 
   assert.match(tree, /\/api\/push\/register/);
