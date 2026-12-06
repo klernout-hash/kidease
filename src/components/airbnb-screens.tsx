@@ -1,3 +1,4 @@
+import { AccountHeaderTiles } from "@/components/account-header-tiles";
 import { useMounted } from "@/lib/use-mounted";
 import { MenuRow } from "@/components/menu-row";
 import { HistoryBack } from "@/components/history-back";
@@ -315,6 +316,9 @@ export function AirbnbAccount({ pane }: { pane?: "personal" | "security" | "priv
   return (
     <main className="ke-account-column" data-ke="airbnb-account">
       <HistoryBack className="ke-account-back" fallbackHref={menu} fallbackLabel={t("navMenu")} />
+      {user && !chrome.guestView ? (
+        <AccountHeaderTiles role={host ? "provider" : "parent"} name={user.displayName || copy.account} />
+      ) : null}
       <h1>{copy.account}</h1>
       <nav aria-label={copy.account}>
         {AIRBNB_ACCOUNT_ROWS.map((id) => (

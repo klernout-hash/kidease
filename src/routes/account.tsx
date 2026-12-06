@@ -1,4 +1,3 @@
-import { AccountHeaderTiles } from "@/components/account-header-tiles";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link, Navigate, useLoaderData, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
@@ -969,7 +968,6 @@ function ProfilePane() {
           ) : null}
         </div>
         )}
-        {parentHub ? <AccountHeaderTiles role="parent" name={name || user!.displayName || t("profile")} city={cityFromPlaceLabel(savedHome?.label)} /> : null}
         {parentHub ? (
           <AccountHub
             userId={user!.id}

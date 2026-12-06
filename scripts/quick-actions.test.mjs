@@ -91,3 +91,11 @@ test("the loopback seeder writes quick actions before returning the parent or pr
       fixture.indexOf('if (role !== "admin" && role !== "government") return response'),
   );
 });
+
+test("the header and tiles sit on top of the Account settings page, not the old hubs", () => {
+  const settings = read("src/components/airbnb-screens.tsx");
+  assert.match(settings, /<AccountHeaderTiles role=\{host \? "provider" : "parent"\}/);
+  assert.ok(settings.indexOf("<AccountHeaderTiles") < settings.indexOf("<h1>{copy.account}</h1>"));
+  assert.doesNotMatch(read("src/routes/account.tsx"), /AccountHeaderTiles/);
+  assert.doesNotMatch(read("src/routes/menu.tsx"), /AccountHeaderTiles/);
+});
