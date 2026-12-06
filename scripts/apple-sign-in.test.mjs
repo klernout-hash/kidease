@@ -26,7 +26,7 @@ test("Apple stays hidden until the keys and FEATURE_APPLE_LOGIN are on", () => {
     APPLE_PRIVATE_KEY: "pem",
   };
   assert.equal(appleLoginVisible({}), false);
-  assert.equal(appleLoginVisible({ ...keys, FEATURE_APPLE_LOGIN: "0" }), false);
+  assert.equal(appleLoginVisible(keys), true);
   assert.equal(appleLoginVisible({ FEATURE_APPLE_LOGIN: "1" }), false);
   assert.equal(appleLoginVisible({ ...keys, FEATURE_APPLE_LOGIN: "1" }), true);
   const example = src(".env.example");
@@ -277,7 +277,7 @@ test("Apple identity tokens accept the Services ID and the native bundle id", ()
   assert.deepEqual(appleIdTokenAudiences(" ca.kidease.app ", "ca.kidease.app"), ["ca.kidease.app"]);
   const server = src("src/lib/auth/server.ts");
   assert.match(server, /appBundleIdentifier: env\("APPLE_BUNDLE_ID"\) \?\? "ca\.kidease\.app"/);
-  assert.match(server, /audience: appleIdTokenAudiences\(APPLE_CLIENT_ID/);
+  assert.match(server, /audience: appleIdTokenAudiences\(\s*APPLE_CLIENT_ID/);
 });
 
 test("native plugin, entitlement, and delete-account revoke are wired", () => {
@@ -290,7 +290,7 @@ test("native plugin, entitlement, and delete-account revoke are wired", () => {
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /DispatchQueue\.main\.async/);
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /nsError\.domain/);
   assert.match(src("ios/App/App/AppleSignInPlugin.swift"), /nsError\.code/);
-  assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 5;/);
+  assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 6;/);
   assert.match(src("ios/App/App.xcodeproj/project.pbxproj"), /MARKETING_VERSION = 1\.0\.0;/);
   assert.doesNotMatch(src("ios/App/App.xcodeproj/project.pbxproj"), /CURRENT_PROJECT_VERSION = 1;/);
   assert.match(src("ios/App/App/KidEaseBridgeViewController.swift"), /registerPluginInstance/);

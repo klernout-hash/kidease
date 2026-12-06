@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { appShareUrl, liveAppStores, type AppStoreTile } from "@/lib/app-stores";
 import { useNativeHidesAdmin as useCapacitorShell } from "@/lib/use-native-shell";
 import { useCopy } from "@/lib/use-copy";
@@ -7,11 +7,56 @@ function storeName(store: AppStoreTile, locale: string) {
   return locale === "fr" ? store.nameFr : store.nameEn;
 }
 
-export function AppStoreStatus({ compact = false }: { compact?: boolean }) {
+export function AppStoreCard({
+  id,
+  name,
+  href,
+  subtitle,
+  download,
+  openInNewTab,
+}: {
+  id: AppStoreTile["id"];
+  name: string;
+  href: string | undefined;
+  subtitle: string;
+  download: string;
+  openInNewTab?: boolean;
+}) {
+  return (
+    <li
+      className="min-w-0 rounded-xl bg-surface p-4 ring-1 ring-border"
+      data-ke={`app-store-${id}`}
+      data-live="1"
+    >
+      <p className="text-base font-semibold text-fg">{name}</p>
+      <a
+        href={href}
+        target={openInNewTab ? "_blank" : undefined}
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation"
+        data-ke={`app-store-link-${id}`}
+        aria-label={`${download} · ${name}`}
+      >
+        {download}
+      </a>
+      <p className="mt-2 text-sm text-muted">{subtitle}</p>
+    </li>
+  );
+}
+
+export function AppStoreStatus({
+  compact = false,
+  children,
+}: {
+  compact?: boolean;
+  children?: ReactNode;
+}) {
   const { t, locale } = useCopy();
   const [copied, setCopied] = useState(false);
   const native = useCapacitorShell();
-  const stores = liveAppStores();
+  const stores = liveAppStores().filter(
+    (store) => children === undefined || store.id !== "microsoft",
+  );
   const shareUrl = appShareUrl("https://kidease.ca");
 
   async function share() {
@@ -32,7 +77,11 @@ export function AppStoreStatus({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  if (native || !stores.length) return null;
+  if (native)
+    return children ? (
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>
+    ) : null;
+  if (!stores.length && !children) return null;
 
   return (
     <section className={compact ? "mt-6" : "mt-8"} data-ke="app-store-status" aria-labelledby="app-store-status-title">
@@ -42,20 +91,17 @@ export function AppStoreStatus({ compact = false }: { compact?: boolean }) {
       <p className="mt-2 max-w-2xl text-base leading-6 text-muted">{t("appStoresLead")}</p>
       <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stores.map((store) => (
-          <li key={store.id} className="min-w-0 rounded-xl bg-surface p-4 ring-1 ring-border" data-ke={`app-store-${store.id}`} data-live="1">
-            <p className="text-base font-semibold text-fg">{storeName(store, locale)}</p>
-            <a
-              href={store.url ?? undefined}
-              target={store.id === "huawei" ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-fg touch-manipulation"
-              data-ke={`app-store-link-${store.id}`}
-            >
-              {t("appStoresDownload")}
-            </a>
-            <p className="mt-2 text-sm text-muted">{t("storeAvailableNow")}</p>
-          </li>
+          <AppStoreCard
+            key={store.id}
+            id={store.id}
+            name={storeName(store, locale)}
+            href={store.url ?? undefined}
+            subtitle={t("storeAvailableNow")}
+            download={t("appStoresDownload")}
+            openInNewTab={store.id === "huawei"}
+          />
         ))}
+        {children}
       </ul>
       <button
         type="button"

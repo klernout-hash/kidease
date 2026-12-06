@@ -9150,7 +9150,6 @@ html[data-desk="1"] .ke-listing-page [data-ke="listing-place-type"] {
   line-height: 1.35;
   color: var(--color-muted);
 }
-html[data-desk="1"] .ke-listing-page .ke-listing-backlink,
 html[data-desk="1"] .ke-listing-page .ke-listing-title-actions {
   display: none;
 }
@@ -9705,17 +9704,6 @@ html[data-desk="1"]:has(.ke-listing-page) .ke-action-fee [data-ke="subsidy-tag"]
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page[data-ke="listing-desk"] > div:first-child {
     grid-column: 1 / -1;
     margin-top: 18px !important;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-backlink {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    gap: 4px;
-    margin-left: -6px;
-    font-size: 15px !important;
-    font-weight: 700;
-    color: var(--kl-navy);
-    text-decoration: none;
   }
   html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-listing-page .ke-listing-title-actions {
     display: flex;
@@ -10970,6 +10958,51 @@ html[data-desk="1"] [data-ke-viewport="inbox"]:has(.ke-inbox-panes) > [data-ke="
   padding-inline: 0.75rem;
 }
 .ke-thread-composer input { min-height: 44px; }
+/* Route back follows the app/website width split and stays in app chrome on native. */
+.ke-desktop-back,
+.ke-route-back-row:not(:has([data-back-via])),
+.ke-standalone-back:not(:has([data-back-via])),
+#main-content:has([data-route-back-shell], [data-ke="thread-back"]) > .ke-standalone-back,
+[data-ke="shell-frame"]:has([data-ke="listing-back"], [data-ke="profile-back"], [data-ke="thread-back"], [data-ke="profile-field-back"], [data-ke="menu-pane-back"]) :is(.ke-route-back-row, .ke-site-header .ke-app-back),
+.ke-site-header:has(.ke-work-back) [data-ke="desk-guest-header"] .ke-app-back,
+[data-ke="shell-frame"]:has([data-route-back-custom="desktop"]) [data-ke="page"] > .ke-route-back-row {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  [data-ke="desk-work-header"]:has(.ke-work-back) .switcher > span {
+    max-inline-size: clamp(3rem, 19vw, 11rem);
+  }
+}
+
+.ke-work-back {
+  max-inline-size: min(9rem, 30vw);
+}
+
+.ke-app-back {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  html:is([data-runtime="web"], [data-store="microsoft"]) .ke-app-back {
+    display: none;
+  }
+
+  html:is([data-runtime="web"], [data-store="microsoft"]) .ke-desktop-back,
+  html:is([data-runtime="web"], [data-store="microsoft"]) .ke-standalone-back > [data-back-via] {
+    display: inline-flex;
+    gap: 0.25rem;
+    font-size: 0.90625rem;
+    font-weight: 700;
+  }
+
+  .ke-desktop-back > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
 
 /* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
    logo, the page margins and the home search bar are drawn. Measured against Airbnb at a

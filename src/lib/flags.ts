@@ -210,6 +210,8 @@ export const FEATURE_FLAG_KEYS = [
   "FEATURE_APPLE_LIVE_ACTIVITIES",
   "FEATURE_APPLE_APP_SHORTCUTS",
   "FEATURE_APPLE_HOME_WIDGET",
+  "FEATURE_ANDROID_HOME_WIDGET",
+  "FEATURE_TOUR_DAY_CARD",
   "FEATURE_PLAY_IN_APP_UPDATES",
   "FEATURE_PLAY_APP_SHORTCUTS",
   "FEATURE_PLAY_INTEGRITY",
@@ -635,6 +637,8 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_APPLE_APP_SHORTCUTS: false,
   /** iOS home-screen widget snapshot. Off. The widget target is not in the app yet. */
   FEATURE_APPLE_HOME_WIDGET: false,
+  FEATURE_ANDROID_HOME_WIDGET: false,
+  FEATURE_TOUR_DAY_CARD: false,
   /** Play in-app update check. Off. No Play UI until an update exists and this is on. */
   FEATURE_PLAY_IN_APP_UPDATES: false,
   /** Play home-screen shortcuts. Off. No items are added. */
@@ -657,7 +661,7 @@ export const FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   FEATURE_SAMSUNG_STORE_LINK: false,
   /** Skip FCM on a Galaxy Store phone with no Play services. Off. FCM stays when this is off. */
   FEATURE_SAMSUNG_PUSH_FALLBACK: false,
-  /** HMS alert token read. Off. The token is not uploaded and nothing is sent. */
+  /** Huawei Push Kit alerts. Off until credentials and FEATURE_PUSH are on. */
   FEATURE_HUAWEI_ALERT_PUSH: false,
   /** AppGallery app linking into KidEase paths. Off. */
   FEATURE_HUAWEI_APP_LINKING: false,
@@ -735,25 +739,29 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_PUSH",
     defaultOn: false,
     docs: "docs/push.md",
-    summary: "One push path for website (VAPID) and phones (FCM / APNs). Default off. Production stays disarmed without secrets.",
+    summary:
+      "One push path for website (VAPID) and phones (FCM / APNs). Default off. Production stays disarmed without secrets.",
   },
   {
     key: "FEATURE_SMS",
     defaultOn: false,
     docs: "docs/sms.md",
-    summary: "Transactional Twilio Programmable SMS (not Verify). Production stays off without secrets.",
+    summary:
+      "Transactional Twilio Programmable SMS (not Verify). Production stays off without secrets.",
   },
   {
     key: "FEATURE_VIDEO",
     defaultOn: false,
     docs: "docs/video.md",
-    summary: "Parent Plus Twilio Video. Inbox hidden until SDK is wired. Production stays off without secrets.",
+    summary:
+      "Parent Plus Twilio Video. Inbox hidden until SDK is wired. Production stays off without secrets.",
   },
   {
     key: "FEATURE_PROVIDER_SUBSCRIPTIONS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Director Subscription and Promote. Off when unset. Checkout still needs Stripe live keys and SUBSCRIPTIONS_ENABLED.",
+    summary:
+      "Director Subscription and Promote. Off when unset. Checkout still needs Stripe live keys and SUBSCRIPTIONS_ENABLED.",
   },
   {
     key: "SHOW_PAY_CTAS",
@@ -787,7 +795,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_SPOT_OFFER_MAIL",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Email when a daycare sends a 48-hour spot offer. Default off. The offer still shows in the parent account.",
+    summary:
+      "Email when a daycare sends a 48-hour spot offer. Default off. The offer still shows in the parent account.",
   },
   {
     key: "FEATURE_OPEN_SPOTS_CHECKIN_MAIL",
@@ -799,7 +808,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_OPEN_SPOTS_CHECKIN_SMS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Weekly open-spots SMS. Default off. Also needs FEATURE_SMS and consent. The toll-free sender is approved.",
+    summary:
+      "Weekly open-spots SMS. Default off. Also needs FEATURE_SMS and consent. The toll-free sender is approved.",
   },
   {
     key: "FEATURE_QC_HOME_DAYCARES",
@@ -819,37 +829,43 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_POSTHOG_ERRORS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "PostHog exception capture on the website and server. Default off. Bots and WebDriver are dropped. Needs _LIVE to send.",
+    summary:
+      "PostHog exception capture on the website and server. Default off. Bots and WebDriver are dropped. Needs _LIVE to send.",
   },
   {
     key: "FEATURE_OPS_ALERTS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Email kyle@kidease.ca for a daily digest and an immediate note when a cron fails or errors spike. Default off.",
+    summary:
+      "Email kyle@kidease.ca for a daily digest and an immediate note when a cron fails or errors spike. Default off.",
   },
   {
     key: "FEATURE_CRON_HEARTBEATS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Ping a Better Stack heartbeat after each successful cron. Default off. Unset URL is a no-op.",
+    summary:
+      "Ping a Better Stack heartbeat after each successful cron. Default off. Unset URL is a no-op.",
   },
   {
     key: "FEATURE_INVOICE_REMINDERS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Email a parent 3 days before a bill is due, on the due date, and 3 and 7 days later. Stops when paid. Default off.",
+    summary:
+      "Email a parent 3 days before a bill is due, on the due date, and 3 and 7 days later. Stops when paid. Default off.",
   },
   {
     key: "FEATURE_PAYMENT_DUNNING",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Email after a failed payment, then 3 and 7 days later. Stops when paid. Does not replace the Stripe webhook. Default off.",
+    summary:
+      "Email after a failed payment, then 3 and 7 days later. Stops when paid. Does not replace the Stripe webhook. Default off.",
   },
   {
     key: "FEATURE_MISSING_INFO_REMINDERS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Weekly email listing exactly which licence, photo, fee, hours, contact, or ages are missing. Also a parent missing a child profile. Default off.",
+    summary:
+      "Weekly email listing exactly which licence, photo, fee, hours, contact, or ages are missing. Also a parent missing a child profile. Default off.",
   },
   {
     key: "FEATURE_DAYCARE_ONBOARDING",
@@ -861,7 +877,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_CLAIM_LISTING_REMINDERS",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "Email unclaimed centres at their published business address. CASL implied consent, unsubscribe, daily cap. Default off and dry-run until _LIVE.",
+    summary:
+      "Email unclaimed centres at their published business address. CASL implied consent, unsubscribe, daily cap. Default off and dry-run until _LIVE.",
   },
   {
     key: "FEATURE_STALE_OPEN_SPOTS",
@@ -879,7 +896,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_ENROLMENT_REVIEW",
     defaultOn: false,
     docs: "docs/automations.md",
-    summary: "One optional review invite about 30 days after enrolment. Every enrolled parent gets it. No star gate. Default off.",
+    summary:
+      "One optional review invite about 30 days after enrolment. Every enrolled parent gets it. No star gate. Default off.",
   },
   {
     key: "FEATURE_NEON_BACKUP",
@@ -975,7 +993,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_GOV_PORTAL",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Government desk. Default off. /gov and /gov/login send people home. Public footer and menus do not link here.",
+    summary:
+      "Government desk. Default off. /gov and /gov/login send people home. Public footer and menus do not link here.",
   },
   {
     key: "FEATURE_PRODUCT_EVENTS",
@@ -1072,13 +1091,15 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_REVIEW_REPLIES",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "A centre writes a public reply under a parent review. Default off. The parent gets an in-app notice. No email.",
+    summary:
+      "A centre writes a public reply under a parent review. Default off. The parent gets an in-app notice. No email.",
   },
   {
     key: "FEATURE_ENROLMENT_ESIGN",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Enrolment e-sign, /sign/$id, and the signed PDF. Default off. DocuSign is not called.",
+    summary:
+      "Enrolment e-sign, /sign/$id, and the signed PDF. Default off. DocuSign is not called.",
   },
   {
     key: "FEATURE_TAX_RECEIPTS",
@@ -1091,7 +1112,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_DAILY_LOGS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Daily journal, meals, and naps for an enrolled child. Default off. The note stays in the account. No email.",
+    summary:
+      "Daily journal, meals, and naps for an enrolled child. Default off. The note stays in the account. No email.",
   },
   {
     key: "FEATURE_TOUR_CALENDAR",
@@ -1103,7 +1125,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_FAMILY_VAULT",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Parent page for immunization records and subsidy forms. Default off. A centre sees a file only after the parent shares it.",
+    summary:
+      "Parent page for immunization records and subsidy forms. Default off. A centre sees a file only after the parent shares it.",
   },
   {
     key: "FEATURE_CENTRE_DOCUMENTS",
@@ -1116,19 +1139,22 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_UNIFIED_INBOX",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Daycare messages include requests and visits that do not have a thread yet. Default off. The current inbox stays.",
+    summary:
+      "Daycare messages include requests and visits that do not have a thread yet. Default off. The current inbox stays.",
   },
   {
     key: "FEATURE_VOICE",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "In-app call on a message thread. Default off. No call is dialled. Phone numbers stay hidden.",
+    summary:
+      "In-app call on a message thread. Default off. No call is dialled. Phone numbers stay hidden.",
   },
   {
     key: "FEATURE_PICKUP_CONTACTS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Name, phone, and relationship for people who can pick a child up. Default off. Allergies stay on the profile.",
+    summary:
+      "Name, phone, and relationship for people who can pick a child up. Default off. Allergies stay on the profile.",
   },
   {
     key: "FEATURE_PARENT_AGREEMENT",
@@ -1175,7 +1201,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_DEV_OBSERVATIONS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes.",
+    summary:
+      "Developmental observations by ELECT domain. Text only, no photos. Parents see their child's notes.",
   },
   {
     key: "FEATURE_STAFF_PD",
@@ -1223,37 +1250,43 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_SUBSIDY_BILLING",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Agency subsidy share vs parent share, plus an agency claim CSV. Parent sees the split.",
+    summary:
+      "Agency subsidy share vs parent share, plus an agency claim CSV. Parent sees the split.",
   },
   {
     key: "FEATURE_OFFLINE_CHECKIN",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Queue check-in taps offline and sync with the tap time on reconnect. Needs FEATURE_CHILD_CHECKIN.",
+    summary:
+      "Queue check-in taps offline and sync with the tap time on reconnect. Needs FEATURE_CHILD_CHECKIN.",
   },
   {
     key: "FEATURE_AMAZON_ADM",
     defaultOn: false,
     docs: "docs/amazon.md",
-    summary: "Amazon Device Messaging push on Fire devices, next to FCM / APNs. Needs FEATURE_PUSH and ADM keys.",
+    summary:
+      "Amazon Device Messaging push on Fire devices, next to FCM / APNs. Needs FEATURE_PUSH and ADM keys.",
   },
   {
     key: "FEATURE_LOGIN_AMAZON",
     defaultOn: false,
     docs: "docs/amazon.md",
-    summary: "Continue with Amazon when AMAZON_CLIENT_ID and AMAZON_CLIENT_SECRET are set. Website, iPhone, and Microsoft. The Amazon build also needs an Amazon device. Play and Galaxy stay without it.",
+    summary:
+      "Continue with Amazon when AMAZON_CLIENT_ID and AMAZON_CLIENT_SECRET are set. Website, iPhone, and Microsoft. The Amazon build also needs an Amazon device. Play and Galaxy stay without it.",
   },
   {
     key: "FEATURE_FIRE_KIOSK",
     defaultOn: false,
     docs: "docs/amazon.md",
-    summary: "Landscape check-in kiosk at /kiosk for Fire tablets. Big buttons, PIN to exit. Needs FEATURE_CHILD_CHECKIN.",
+    summary:
+      "Landscape check-in kiosk at /kiosk for Fire tablets. Big buttons, PIN to exit. Needs FEATURE_CHILD_CHECKIN.",
   },
   {
     key: "FEATURE_ALEXA_SKILL",
     defaultOn: false,
     docs: "docs/amazon.md",
-    summary: "Alexa custom skill at /api/alexa with request signature checks. Open spots, linked parent day log, daycare messages.",
+    summary:
+      "Alexa custom skill at /api/alexa with request signature checks. Open spots, linked parent day log, daycare messages.",
   },
   {
     key: "FEATURE_CHILD_PORTFOLIO_GATE",
@@ -1280,13 +1313,15 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_UNIFIED_ALERTS",
     defaultOn: false,
     docs: "docs/unified-alerts.md",
-    summary: "One alert list for parents, daycares, staff, and the web desk. Off. Choices can be saved. Nothing is sent.",
+    summary:
+      "One alert list for parents, daycares, staff, and the web desk. Off. Choices can be saved. Nothing is sent.",
   },
   {
     key: "FEATURE_UNIFIED_ALERTS_LIVE",
     defaultOn: false,
     docs: "docs/unified-alerts.md",
-    summary: "Email and existing phone push for unified alerts. Off. Needs FEATURE_UNIFIED_ALERTS. Preview and tests never send. No texts. Does not turn on call push.",
+    summary:
+      "Email and existing phone push for unified alerts. Off. Needs FEATURE_UNIFIED_ALERTS. Preview and tests never send. No texts. Does not turn on call push.",
   },
   {
     key: "FEATURE_PROVIDER_INSIGHTS",
@@ -1299,37 +1334,43 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_RANKING_V2",
     defaultOn: false,
     docs: "docs/ranking-v2-gap-report.md",
-    summary: "Search ranking v2. Off. Best match stays as it is today. No paid rank and no new Google calls.",
+    summary:
+      "Search ranking v2. Off. Best match stays as it is today. No paid rank and no new Google calls.",
   },
   {
     key: "FEATURE_SUPPORT_CHAT",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "KidEase Support in Messages for parents and daycares, plus a staff inbox. Off. No message is sent.",
+    summary:
+      "KidEase Support in Messages for parents and daycares, plus a staff inbox. Off. No message is sent.",
   },
   {
     key: "FEATURE_SUPPORT_SMS_REPLY",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Owner text replies land in the support thread. Off. Needs FEATURE_SUPPORT_CHAT. A bad signature is rejected.",
+    summary:
+      "Owner text replies land in the support thread. Off. Needs FEATURE_SUPPORT_CHAT. A bad signature is rejected.",
   },
   {
     key: "FEATURE_LIVE_SUPPORT_CHAT",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Live support chat in Messages, with one thread per person and an admin inbox. Off. The old support card stays.",
+    summary:
+      "Live support chat in Messages, with one thread per person and an admin inbox. Off. The old support card stays.",
   },
   {
     key: "FEATURE_SUPPORT_SMS_ALERT",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Text Kyle when a live support message arrives. Off. Needs FEATURE_LIVE_SUPPORT_CHAT. The text has a name, a role, and a link. No message body.",
+    summary:
+      "Text Kyle when a live support message arrives. Off. Needs FEATURE_LIVE_SUPPORT_CHAT. The text has a name, a role, and a link. No message body.",
   },
   {
     key: "FEATURE_TOP_RATED_BADGE",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "KidEase Top Rated mark on listings and a status page for the daycare. Off. Not a government rating.",
+    summary:
+      "KidEase Top Rated mark on listings and a status page for the daycare. Off. Not a government rating.",
   },
   {
     key: "FEATURE_MOBILE_SEARCH_V2",
@@ -1363,31 +1404,36 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_LIST_CSV",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Download a list as a CSV file. Off. Health columns stay hidden without document access.",
+    summary:
+      "Download a list as a CSV file. Off. Health columns stay hidden without document access.",
   },
   {
     key: "FEATURE_LICENCE_TYPE_FILTER",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Filter search by stored licence type. Off. Unknown stays its own group and is never guessed.",
+    summary:
+      "Filter search by stored licence type. Off. Unknown stays its own group and is never guessed.",
   },
   {
     key: "FEATURE_MULTI_CHILD_SEARCH",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Search once for more than one child. Off. Ages are not saved. No ranking boost for a sibling discount.",
+    summary:
+      "Search once for more than one child. Off. Ages are not saved. No ranking boost for a sibling discount.",
   },
   {
     key: "FEATURE_VACANCY_FRESHNESS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Hide an open-spot badge after the centre's freshness window. Off. No reminder email is sent.",
+    summary:
+      "Hide an open-spot badge after the centre's freshness window. Off. No reminder email is sent.",
   },
   {
     key: "FEATURE_FEE_DISPLAY_GATE",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Hide fees that the centre or an official source has not confirmed. Off. Scraped fees stay hidden.",
+    summary:
+      "Hide fees that the centre or an official source has not confirmed. Off. Scraped fees stay hidden.",
   },
   {
     key: "FEATURE_FAMILY_INVITE",
@@ -1407,13 +1453,15 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_CENTRE_CRM_PIPELINE",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "List and board of family steps. A centre can rename steps. Off. No mail, text, or outside CRM.",
+    summary:
+      "List and board of family steps. A centre can rename steps. Off. No mail, text, or outside CRM.",
   },
   {
     key: "FEATURE_CENTRE_CRM_WORKFLOWS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Tasks and in-app reminders when a family changes step. Off. Family mail and text stay held.",
+    summary:
+      "Tasks and in-app reminders when a family changes step. Off. Family mail and text stay held.",
   },
   {
     key: "FEATURE_CENTRE_API",
@@ -1422,27 +1470,51 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     summary:
       "A centre key for its own families. Off. Keys are hashed, child health stays out, and webhooks stay off until the centre turns them on.",
   },
-  { key: "FEATURE_CUSTODY_ORDERS", defaultOn: false, docs: "docs/flags.md", summary: "Court order and pickup list. Off. Both parents keep access unless an order says otherwise." },
-  { key: "FEATURE_OPERATOR_PACKS", defaultOn: false, docs: "docs/flags.md", summary: "Draft packs for the licensee to file. Off. No government password is stored." },
-  { key: "FEATURE_EXTRA_DAYS", defaultOn: false, docs: "docs/flags.md", summary: "Exchange days, then extra days. Off. No charge. A full room is blocked." },
-  { key: "FEATURE_THIRD_PARTY_PAYER", defaultOn: false, docs: "docs/flags.md", summary: "An employer or other payer. Off. No tax advice and no waitlist jump." },
+  {
+    key: "FEATURE_CUSTODY_ORDERS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Court order and pickup list. Off. Both parents keep access unless an order says otherwise.",
+  },
+  {
+    key: "FEATURE_OPERATOR_PACKS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft packs for the licensee to file. Off. No government password is stored.",
+  },
+  {
+    key: "FEATURE_EXTRA_DAYS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Exchange days, then extra days. Off. No charge. A full room is blocked.",
+  },
+  {
+    key: "FEATURE_THIRD_PARTY_PAYER",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "An employer or other payer. Off. No tax advice and no waitlist jump.",
+  },
   {
     key: "FEATURE_WALKIN_LEADS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Record a walk-in or phone lead. Off. Consent to be contacted defaults off. No email is sent.",
+    summary:
+      "Record a walk-in or phone lead. Off. Consent to be contacted defaults off. No email is sent.",
   },
   {
     key: "FEATURE_PROGRAM_WAITLIST",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Waitlists per age group with a position band, not an exact place. Off. Parents see only their own rows.",
+    summary:
+      "Waitlists per age group with a position band, not an exact place. Off. Parents see only their own rows.",
   },
   {
     key: "FEATURE_WAITLIST_OFFERS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Offer a waitlist spot with a deadline. Off. Two accepts cannot take the last spot. No email is sent.",
+    summary:
+      "Offer a waitlist spot with a deadline. Off. Two accepts cannot take the last spot. No email is sent.",
   },
   {
     key: "FEATURE_FORM_STATUS",
@@ -1450,71 +1522,400 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary: "Status of forms and packets from events. Off. A rejection is held, not emailed.",
   },
-  { key: "FEATURE_FAMILY_NEWSFEED", defaultOn: false, docs: "docs/flags.md", summary: "Family news posts. Off. No digest email is sent." },
-  { key: "FEATURE_MEDIA_CONSENT", defaultOn: false, docs: "docs/flags.md", summary: "Photos only for guardians who consented. Off. No alert is sent." },
-  { key: "FEATURE_PICKUP_VERIFY", defaultOn: false, docs: "docs/flags.md", summary: "Pickup must be an authorized contact. Off. Overrides are held, not pushed." },
-  { key: "FEATURE_EMERGENCY_ROLL", defaultOn: false, docs: "docs/flags.md", summary: "Emergency roll of people checked in. Off. No automatic all-clear." },
-  { key: "FEATURE_ARRIVAL_NOTES", defaultOn: false, docs: "docs/flags.md", summary: "Late or absent notes. Off. Visible only to that child's room." },
-  { key: "FEATURE_TOILETING_LOG", defaultOn: false, docs: "docs/flags.md", summary: "Diaper and toilet log. Off. No health conclusion is drawn." },
-  { key: "FEATURE_ALLERGEN_MENU", defaultOn: false, docs: "docs/flags.md", summary: "Menu tags from the priority allergen list. Off." },
-  { key: "FEATURE_ALLERGY_BADGE", defaultOn: false, docs: "docs/flags.md", summary: "Allergy badge for staff. Off for anyone without care access." },
-  { key: "FEATURE_INCIDENT_SHARE", defaultOn: false, docs: "docs/flags.md", summary: "Share an incident with that child's guardians. Off. No detailed email." },
-  { key: "FEATURE_INCIDENT_EXPORT", defaultOn: false, docs: "docs/flags.md", summary: "Director export of incidents. Off. Other children's names are removed." },
-  { key: "FEATURE_CHILD_PORTFOLIO", defaultOn: false, docs: "docs/flags.md", summary: "Child portfolio for that child's guardians. Off." },
-  { key: "FEATURE_CREDENTIAL_FILES", defaultOn: false, docs: "docs/flags.md", summary: "Attach a certificate file. Off. No new virus-scan account." },
-  { key: "FEATURE_CREDENTIAL_REMINDERS", defaultOn: false, docs: "docs/flags.md", summary: "Credential expiry reminders. Off. Nothing is sent." },
-  { key: "FEATURE_SCREENING_DOCS", defaultOn: false, docs: "docs/flags.md", summary: "Store a screening document. Off. KidEase does not judge the check." },
-  { key: "FEATURE_SCREENING_STATUS", defaultOn: false, docs: "docs/flags.md", summary: "Screening status. Off. Missing stays missing." },
-  { key: "FEATURE_BG_CHECK_GUIDE", defaultOn: false, docs: "docs/flags.md", summary: "Public background-check guide. Off. KidEase does not run or verify checks." },
-  { key: "FEATURE_BG_CHECK_RECORDS", defaultOn: false, docs: "docs/flags.md", summary: "Centre record of a check it saw, plus in-app reminders. Off. No email or SMS. A file upload is optional and is not the personnel file." },
-  { key: "FEATURE_BG_CHECK_ATTESTATION", defaultOn: false, docs: "docs/flags.md", summary: "Optional centre sentence on a listing. Off. Not a background-checked badge. Expiry stays off for parents unless the centre opts in." },
-  { key: "FEATURE_CENTRE_SWITCHER", defaultOn: false, docs: "docs/flags.md", summary: "Switch centre. Off. A centre you do not belong to is rejected." },
-  { key: "FEATURE_BILLING_ONLY_ROLE", defaultOn: false, docs: "docs/flags.md", summary: "Billing role. Off. Health pages stay closed." },
-  { key: "FEATURE_FAMILY_MESSAGING_DENY", defaultOn: false, docs: "docs/flags.md", summary: "Block family messaging for a staff role. Off." },
-  { key: "FEATURE_REVENUE_REPORT", defaultOn: false, docs: "docs/flags.md", summary: "Revenue report from the payment ledger. Off. No charge is made." },
-  { key: "FEATURE_PDF_EXPORT", defaultOn: false, docs: "docs/flags.md", summary: "Check report lines before a PDF. Off. No new PDF vendor." },
-  { key: "FEATURE_AUDIT_LOG", defaultOn: false, docs: "docs/flags.md", summary: "Append-only audit log. Off. Owners see only their centres." },
-  { key: "FEATURE_SECURITY_PAGE", defaultOn: false, docs: "docs/flags.md", summary: "Public security statements with evidence. Off. No certification claim." },
-  { key: "FEATURE_PRIVACY_REQUESTS", defaultOn: false, docs: "docs/flags.md", summary: "Privacy request filed for privacy@kidease.ca on Account > Export and Security. Off. No email is sent. Propose FEATURE_PRIVACY_REQUESTS=1. Do not turn it on in production from this change." },
-  { key: "FEATURE_START_DATE_SEARCH", defaultOn: false, docs: "docs/flags.md", summary: "Match a stored opening date. Off. A missing date stays unknown." },
-  { key: "FEATURE_LEAD_CSV", defaultOn: false, docs: "docs/flags.md", summary: "Import leads from a spreadsheet. Off. A row without a name is skipped. No email is sent." },
-  { key: "FEATURE_LEAD_TEMPLATES", defaultOn: false, docs: "docs/flags.md", summary: "Lead notes in English and French. Off. Nothing is sent." },
-  { key: "FEATURE_CUSTOM_ROLES", defaultOn: false, docs: "docs/flags.md", summary: "Extra staff permissions. Off. Only listed permissions are allowed." },
-  { key: "FEATURE_STAFF_MESSAGES", defaultOn: false, docs: "docs/flags.md", summary: "Staff notes at one centre. Off. Parents cannot read them." },
-  { key: "FEATURE_NATIVE_PUSH", defaultOn: false, docs: "docs/flags.md", summary: "Phone push. Off. Sending stays disabled." },
-  { key: "FEATURE_PTO", defaultOn: false, docs: "docs/flags.md", summary: "Time off requests and totals. Off. No one approves their own request." },
-  { key: "FEATURE_SPLIT_PAYERS", defaultOn: false, docs: "docs/flags.md", summary: "Split a bill across payers. Off. Shares must add to 100. No charge is made." },
-  { key: "FEATURE_ACCOUNT_CREDITS", defaultOn: false, docs: "docs/flags.md", summary: "Apply a stored credit. Off. The balance cannot go below zero. No charge is made." },
-  { key: "FEATURE_MEDICATION_LOG", defaultOn: false, docs: "docs/flags.md", summary: "Medication name, permission, and health checks. Off. Reminders are not sent." },
-  { key: "FEATURE_SITE_TRANSFER", defaultOn: false, docs: "docs/flags.md", summary: "Move a child between two centres one owner runs. Off." },
-  { key: "FEATURE_FILLABLE_PDF", defaultOn: false, docs: "docs/flags.md", summary: "Required fields on a form. Off. No new PDF vendor." },
-  { key: "FEATURE_ADMISSION_PACKET", defaultOn: false, docs: "docs/flags.md", summary: "Admission packet checklist. Off. Nothing is sent." },
-  { key: "FEATURE_STAFF_MOBILE", defaultOn: false, docs: "docs/flags.md", summary: "Staff phone view. Off. The phone apps are not in the stores." },
-  { key: "FEATURE_LATE_FEE", defaultOn: false, docs: "docs/flags.md", summary: "Late fee from a stored rule. Off. No charge is made." },
-  { key: "FEATURE_CWELCC_MATH", defaultOn: false, docs: "docs/flags.md", summary: "CWELCC total from an official daily rate. Off. A missing rate stays hidden." },
-  { key: "FEATURE_VIDEO_SHARE", defaultOn: false, docs: "docs/flags.md", summary: "Video share screen. Off. No upload and no send." },
-  { key: "FEATURE_MILESTONES", defaultOn: false, docs: "docs/flags.md", summary: "Milestones a centre wrote down. Off. Age does not add one." },
-  { key: "FEATURE_CREDENTIAL_RENEWAL", defaultOn: false, docs: "docs/flags.md", summary: "Credential renewal status. Off. No reminder is sent." },
-  { key: "FEATURE_RULES_BADGE", defaultOn: false, docs: "docs/flags.md", summary: "A badge from published rules. Off." },
-  { key: "FEATURE_FORM_SMS", defaultOn: false, docs: "docs/flags.md", summary: "Text when a form is shared. Off. Nothing is sent." },
-  { key: "FEATURE_EMERGENCY_SMS", defaultOn: false, docs: "docs/flags.md", summary: "Emergency text. Off. Nothing is sent." },
-  { key: "FEATURE_TRANSLATION_UI", defaultOn: false, docs: "docs/flags.md", summary: "Translation screen. Off. No machine translation runs." },
-  { key: "FEATURE_OVERTIME", defaultOn: false, docs: "docs/flags.md", summary: "Overtime from a stored schedule. Off." },
-  { key: "FEATURE_CARD_PAY", defaultOn: false, docs: "docs/flags.md", summary: "Card pay. Off. Test mode only. No live charge." },
-  { key: "FEATURE_AUTOPAY", defaultOn: false, docs: "docs/flags.md", summary: "Autopay. Off. Test mode only. No live charge." },
-  { key: "FEATURE_PAD", defaultOn: false, docs: "docs/flags.md", summary: "Bank debit. Off. Test mode only. No live charge." },
-  { key: "FEATURE_MANDATORY_AUTOPAY", defaultOn: false, docs: "docs/flags.md", summary: "Required autopay. Off. Test mode only. No live charge." },
-  { key: "FEATURE_REFUNDS", defaultOn: false, docs: "docs/flags.md", summary: "Refunds. Off. Test mode only. The 3% fee is calculated, not charged." },
-  { key: "FEATURE_CCFRI", defaultOn: false, docs: "docs/flags.md", summary: "BC CCFRI from an official rate. Off. A missing rate stays hidden." },
-  { key: "FEATURE_AB_GRANT", defaultOn: false, docs: "docs/flags.md", summary: "Alberta affordability grant from an official rate. Off." },
-  { key: "FEATURE_PAYOUT_STATUS", defaultOn: false, docs: "docs/flags.md", summary: "Payout status from a stored row. Off. No payout is sent." },
-  { key: "FEATURE_MUNI_STATS", defaultOn: false, docs: "docs/flags.md", summary: "Municipal counts from stored rows. Off." },
-  { key: "FEATURE_PUBLIC_API", defaultOn: false, docs: "docs/flags.md", summary: "Public API scopes on the centre API. Off. Child health is never in scope." },
-  { key: "FEATURE_PARENT_ABSENCE", defaultOn: false, docs: "docs/flags.md", summary: "A parent marks a child absent. Off. In-app only. The spot is not offered again." },
-  { key: "FEATURE_EVENT_RSVP", defaultOn: false, docs: "docs/flags.md", summary: "Centre events and RSVP. Off. No email, text, or push." },
-  { key: "FEATURE_IMMUNIZATION_FILE", defaultOn: false, docs: "docs/flags.md", summary: "Immunization file status. Off. No score and no broadcast." },
-  { key: "FEATURE_CENTRE_MINISITE", defaultOn: false, docs: "docs/flags.md", summary: "A page for a claimed centre. Off. KidEase does not certify the centre." },
-  { key: "FEATURE_ROOM_FORECAST", defaultOn: false, docs: "docs/flags.md", summary: "Room opening estimate for the centre only. Off. Not a public vacancy." },
+  {
+    key: "FEATURE_FAMILY_NEWSFEED",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Family news posts. Off. No digest email is sent.",
+  },
+  {
+    key: "FEATURE_MEDIA_CONSENT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Photos only for guardians who consented. Off. No alert is sent.",
+  },
+  {
+    key: "FEATURE_PICKUP_VERIFY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Pickup must be an authorized contact. Off. Overrides are held, not pushed.",
+  },
+  {
+    key: "FEATURE_EMERGENCY_ROLL",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Emergency roll of people checked in. Off. No automatic all-clear.",
+  },
+  {
+    key: "FEATURE_ARRIVAL_NOTES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Late or absent notes. Off. Visible only to that child's room.",
+  },
+  {
+    key: "FEATURE_TOILETING_LOG",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Diaper and toilet log. Off. No health conclusion is drawn.",
+  },
+  {
+    key: "FEATURE_ALLERGEN_MENU",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Menu tags from the priority allergen list. Off.",
+  },
+  {
+    key: "FEATURE_ALLERGY_BADGE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Allergy badge for staff. Off for anyone without care access.",
+  },
+  {
+    key: "FEATURE_INCIDENT_SHARE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Share an incident with that child's guardians. Off. No detailed email.",
+  },
+  {
+    key: "FEATURE_INCIDENT_EXPORT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Director export of incidents. Off. Other children's names are removed.",
+  },
+  {
+    key: "FEATURE_CHILD_PORTFOLIO",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Child portfolio for that child's guardians. Off.",
+  },
+  {
+    key: "FEATURE_CREDENTIAL_FILES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Attach a certificate file. Off. No new virus-scan account.",
+  },
+  {
+    key: "FEATURE_CREDENTIAL_REMINDERS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Credential expiry reminders. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_SCREENING_DOCS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Store a screening document. Off. KidEase does not judge the check.",
+  },
+  {
+    key: "FEATURE_SCREENING_STATUS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Screening status. Off. Missing stays missing.",
+  },
+  {
+    key: "FEATURE_BG_CHECK_GUIDE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Public background-check guide. Off. KidEase does not run or verify checks.",
+  },
+  {
+    key: "FEATURE_BG_CHECK_RECORDS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Centre record of a check it saw, plus in-app reminders. Off. No email or SMS. A file upload is optional and is not the personnel file.",
+  },
+  {
+    key: "FEATURE_BG_CHECK_ATTESTATION",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Optional centre sentence on a listing. Off. Not a background-checked badge. Expiry stays off for parents unless the centre opts in.",
+  },
+  {
+    key: "FEATURE_CENTRE_SWITCHER",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Switch centre. Off. A centre you do not belong to is rejected.",
+  },
+  {
+    key: "FEATURE_BILLING_ONLY_ROLE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Billing role. Off. Health pages stay closed.",
+  },
+  {
+    key: "FEATURE_FAMILY_MESSAGING_DENY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Block family messaging for a staff role. Off.",
+  },
+  {
+    key: "FEATURE_REVENUE_REPORT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Revenue report from the payment ledger. Off. No charge is made.",
+  },
+  {
+    key: "FEATURE_PDF_EXPORT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Check report lines before a PDF. Off. No new PDF vendor.",
+  },
+  {
+    key: "FEATURE_AUDIT_LOG",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Append-only audit log. Off. Owners see only their centres.",
+  },
+  {
+    key: "FEATURE_SECURITY_PAGE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Public security statements with evidence. Off. No certification claim.",
+  },
+  {
+    key: "FEATURE_PRIVACY_REQUESTS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Privacy request filed for privacy@kidease.ca on Account > Export and Security. Off. No email is sent. Propose FEATURE_PRIVACY_REQUESTS=1. Do not turn it on in production from this change.",
+  },
+  {
+    key: "FEATURE_START_DATE_SEARCH",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Match a stored opening date. Off. A missing date stays unknown.",
+  },
+  {
+    key: "FEATURE_LEAD_CSV",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "Import leads from a spreadsheet. Off. A row without a name is skipped. No email is sent.",
+  },
+  {
+    key: "FEATURE_LEAD_TEMPLATES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Lead notes in English and French. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_CUSTOM_ROLES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Extra staff permissions. Off. Only listed permissions are allowed.",
+  },
+  {
+    key: "FEATURE_STAFF_MESSAGES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Staff notes at one centre. Off. Parents cannot read them.",
+  },
+  {
+    key: "FEATURE_NATIVE_PUSH",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Phone push. Off. Sending stays disabled.",
+  },
+  {
+    key: "FEATURE_PTO",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Time off requests and totals. Off. No one approves their own request.",
+  },
+  {
+    key: "FEATURE_SPLIT_PAYERS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Split a bill across payers. Off. Shares must add to 100. No charge is made.",
+  },
+  {
+    key: "FEATURE_ACCOUNT_CREDITS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Apply a stored credit. Off. The balance cannot go below zero. No charge is made.",
+  },
+  {
+    key: "FEATURE_MEDICATION_LOG",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Medication name, permission, and health checks. Off. Reminders are not sent.",
+  },
+  {
+    key: "FEATURE_SITE_TRANSFER",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Move a child between two centres one owner runs. Off.",
+  },
+  {
+    key: "FEATURE_FILLABLE_PDF",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Required fields on a form. Off. No new PDF vendor.",
+  },
+  {
+    key: "FEATURE_ADMISSION_PACKET",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Admission packet checklist. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_STAFF_MOBILE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Staff phone view. Off. The phone apps are not in the stores.",
+  },
+  {
+    key: "FEATURE_LATE_FEE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Late fee from a stored rule. Off. No charge is made.",
+  },
+  {
+    key: "FEATURE_CWELCC_MATH",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "CWELCC total from an official daily rate. Off. A missing rate stays hidden.",
+  },
+  {
+    key: "FEATURE_VIDEO_SHARE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Video share screen. Off. No upload and no send.",
+  },
+  {
+    key: "FEATURE_MILESTONES",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Milestones a centre wrote down. Off. Age does not add one.",
+  },
+  {
+    key: "FEATURE_CREDENTIAL_RENEWAL",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Credential renewal status. Off. No reminder is sent.",
+  },
+  {
+    key: "FEATURE_RULES_BADGE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "A badge from published rules. Off.",
+  },
+  {
+    key: "FEATURE_FORM_SMS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Text when a form is shared. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_EMERGENCY_SMS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Emergency text. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_TRANSLATION_UI",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Translation screen. Off. No machine translation runs.",
+  },
+  {
+    key: "FEATURE_OVERTIME",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Overtime from a stored schedule. Off.",
+  },
+  {
+    key: "FEATURE_CARD_PAY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Card pay. Off. Test mode only. No live charge.",
+  },
+  {
+    key: "FEATURE_AUTOPAY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Autopay. Off. Test mode only. No live charge.",
+  },
+  {
+    key: "FEATURE_PAD",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Bank debit. Off. Test mode only. No live charge.",
+  },
+  {
+    key: "FEATURE_MANDATORY_AUTOPAY",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Required autopay. Off. Test mode only. No live charge.",
+  },
+  {
+    key: "FEATURE_REFUNDS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Refunds. Off. Test mode only. The 3% fee is calculated, not charged.",
+  },
+  {
+    key: "FEATURE_CCFRI",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "BC CCFRI from an official rate. Off. A missing rate stays hidden.",
+  },
+  {
+    key: "FEATURE_AB_GRANT",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Alberta affordability grant from an official rate. Off.",
+  },
+  {
+    key: "FEATURE_PAYOUT_STATUS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Payout status from a stored row. Off. No payout is sent.",
+  },
+  {
+    key: "FEATURE_MUNI_STATS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Municipal counts from stored rows. Off.",
+  },
+  {
+    key: "FEATURE_PUBLIC_API",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Public API scopes on the centre API. Off. Child health is never in scope.",
+  },
+  {
+    key: "FEATURE_PARENT_ABSENCE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "A parent marks a child absent. Off. In-app only. The spot is not offered again.",
+  },
+  {
+    key: "FEATURE_EVENT_RSVP",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Centre events and RSVP. Off. No email, text, or push.",
+  },
+  {
+    key: "FEATURE_IMMUNIZATION_FILE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Immunization file status. Off. No score and no broadcast.",
+  },
+  {
+    key: "FEATURE_CENTRE_MINISITE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "A page for a claimed centre. Off. KidEase does not certify the centre.",
+  },
+  {
+    key: "FEATURE_ROOM_FORECAST",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Room opening estimate for the centre only. Off. Not a public vacancy.",
+  },
   {
     key: "FEATURE_FIRST_RUN_ONBOARDING",
     defaultOn: false,
@@ -1522,25 +1923,81 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     summary:
       "First visit walkthrough, setup checklists, screen tips, and the help guide. Off. Nothing is emailed, texted, or pushed.",
   },
-  { key: "FEATURE_AI_TOUR_FOLLOWUP", defaultOn: false, docs: "docs/flags.md", summary: "Draft a thank-you after a recorded visit. Off. Nothing is sent." },
-  { key: "FEATURE_AI_PHONE_RECEPTION", defaultOn: false, docs: "docs/flags.md", summary: "A phone script from posted hours. Off. No call is placed and no paid phone line is used." },
-  { key: "FEATURE_AI_LEAD_SCORE", defaultOn: false, docs: "docs/flags.md", summary: "Name the family step from messages and tours already saved. Off." },
-  { key: "FEATURE_AI_WAITLIST_FILL", defaultOn: false, docs: "docs/flags.md", summary: "Draft a note for the next family on a list the centre typed. Off. Nothing is sent." },
-  { key: "FEATURE_AI_POST_WRITER", defaultOn: false, docs: "docs/flags.md", summary: "Draft a post from one fact the centre typed. Off. KidEase does not post it." },
-  { key: "FEATURE_AI_DAILY_UPDATE", defaultOn: false, docs: "docs/flags.md", summary: "Draft a daily note from what the centre typed. Off. Nothing is sent." },
-  { key: "FEATURE_AI_REVIEW_REQUEST", defaultOn: false, docs: "docs/flags.md", summary: "Draft a note asking a parent to write their own visit note. Off. Nothing is sent." },
-  { key: "FEATURE_AI_SMART_STAFFING", defaultOn: false, docs: "docs/flags.md", summary: "Count children and educators the centre typed. Off. Not a licensing decision." },
+  {
+    key: "FEATURE_AI_TOUR_FOLLOWUP",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft a thank-you after a recorded visit. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_AI_PHONE_RECEPTION",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary:
+      "A phone script from posted hours. Off. No call is placed and no paid phone line is used.",
+  },
+  {
+    key: "FEATURE_AI_LEAD_SCORE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Name the family step from messages and tours already saved. Off.",
+  },
+  {
+    key: "FEATURE_AI_WAITLIST_FILL",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft a note for the next family on a list the centre typed. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_AI_POST_WRITER",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft a post from one fact the centre typed. Off. KidEase does not post it.",
+  },
+  {
+    key: "FEATURE_AI_DAILY_UPDATE",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft a daily note from what the centre typed. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_AI_REVIEW_REQUEST",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Draft a note asking a parent to write their own visit note. Off. Nothing is sent.",
+  },
+  {
+    key: "FEATURE_AI_SMART_STAFFING",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Count children and educators the centre typed. Off. Not a licensing decision.",
+  },
   {
     key: "FEATURE_APPLE_LIVE_ACTIVITIES",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "iOS pickup or drop-off Live Activity. Off. No push is sent. The Info.plist key stays unset.",
+    summary:
+      "iOS pickup or drop-off Live Activity. Off. No push is sent. The Info.plist key stays unset.",
   },
   {
     key: "FEATURE_APPLE_APP_SHORTCUTS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "iOS home-screen shortcuts for search, saved centres, and help. Off. No items are added.",
+    summary:
+      "iOS home-screen shortcuts for search, saved centres, and help. Off. No items are added.",
+  },
+  {
+    key: "FEATURE_ANDROID_HOME_WIDGET",
+    defaultOn: false,
+    docs: "docs/store-gap-ui.md",
+    summary: "Personalizes the Android home widget for the signed-in parent. Off by default.",
+  },
+  {
+    key: "FEATURE_TOUR_DAY_CARD",
+    defaultOn: false,
+    docs: "docs/store-gap-ui.md",
+    summary:
+      "Locally schedules the booked-tour card on supported native platforms. Independent of push.",
   },
   {
     key: "FEATURE_APPLE_HOME_WIDGET",
@@ -1566,29 +2023,91 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     docs: "docs/flags.md",
     summary: "Play Integrity check. Off. The token is not returned to the page and is not logged.",
   },
-  { key: "FEATURE_MS_SHARE_TARGET", defaultOn: false, docs: "docs/flags.md", summary: "Microsoft share target to search. Off. The static manifest is unchanged." },
-  { key: "FEATURE_MS_PROTOCOL_HANDLERS", defaultOn: false, docs: "docs/flags.md", summary: "web+kidease protocol handler. Off." },
-  { key: "FEATURE_MS_WIDGETS", defaultOn: false, docs: "docs/flags.md", summary: "Microsoft search widget. Off. No centre names or fees." },
-  { key: "FEATURE_MS_SHORTCUTS", defaultOn: false, docs: "docs/flags.md", summary: "Microsoft taskbar shortcuts. Off." },
-  { key: "FEATURE_MS_BADGING", defaultOn: false, docs: "docs/flags.md", summary: "Microsoft app badge. Off. No count is invented." },
-  { key: "FEATURE_MS_STORE_LINK", defaultOn: false, docs: "docs/flags.md", summary: "Microsoft Store link. Off until a real product id is set." },
-  { key: "FEATURE_SAMSUNG_STORE_LINK", defaultOn: false, docs: "docs/flags.md", summary: "Galaxy Store deep link. Off. Does not say the listing is available." },
-  { key: "FEATURE_SAMSUNG_PUSH_FALLBACK", defaultOn: false, docs: "docs/flags.md", summary: "Skip FCM when a Galaxy Store phone has no Play services. Off. No new push vendor." },
-  { key: "FEATURE_HUAWEI_ALERT_PUSH", defaultOn: false, docs: "docs/flags.md", summary: "HMS alert token read. Off. The token is not uploaded and nothing is sent." },
-  { key: "FEATURE_HUAWEI_APP_LINKING", defaultOn: false, docs: "docs/flags.md", summary: "AppGallery and kidease.ca links open an in-app path. Off." },
-  { key: "FEATURE_HUAWEI_IN_APP_REVIEW", defaultOn: false, docs: "docs/flags.md", summary: "AppGallery review page. Off. Play review stays blocked." },
-  { key: "FEATURE_HUAWEI_APPGALLERY_LINK", defaultOn: false, docs: "docs/flags.md", summary: "AppGallery listing on Get the app. Off until this is on." },
+  {
+    key: "FEATURE_MS_SHARE_TARGET",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Microsoft share target to search. Off. The static manifest is unchanged.",
+  },
+  {
+    key: "FEATURE_MS_PROTOCOL_HANDLERS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "web+kidease protocol handler. Off.",
+  },
+  {
+    key: "FEATURE_MS_WIDGETS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Microsoft search widget. Off. No centre names or fees.",
+  },
+  {
+    key: "FEATURE_MS_SHORTCUTS",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Microsoft taskbar shortcuts. Off.",
+  },
+  {
+    key: "FEATURE_MS_BADGING",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Microsoft app badge. Off. No count is invented.",
+  },
+  {
+    key: "FEATURE_MS_STORE_LINK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Microsoft Store link. Off until a real product id is set.",
+  },
+  {
+    key: "FEATURE_SAMSUNG_STORE_LINK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Galaxy Store deep link. Off. Does not say the listing is available.",
+  },
+  {
+    key: "FEATURE_SAMSUNG_PUSH_FALLBACK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Skip FCM when a Galaxy Store phone has no Play services. Off. No new push vendor.",
+  },
+  {
+    key: "FEATURE_HUAWEI_ALERT_PUSH",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "Huawei Push Kit alerts. Off until credentials and FEATURE_PUSH are on.",
+  },
+  {
+    key: "FEATURE_HUAWEI_APP_LINKING",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "AppGallery and kidease.ca links open an in-app path. Off.",
+  },
+  {
+    key: "FEATURE_HUAWEI_IN_APP_REVIEW",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "AppGallery review page. Off. Play review stays blocked.",
+  },
+  {
+    key: "FEATURE_HUAWEI_APPGALLERY_LINK",
+    defaultOn: false,
+    docs: "docs/flags.md",
+    summary: "AppGallery listing on Get the app. Off until this is on.",
+  },
   {
     key: "FEATURE_AMAZON_STORE_DEEP_LINK",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Amazon package link and amzn:// deep link when no https listing is set. Off. ADM stays on FEATURE_AMAZON_ADM.",
+    summary:
+      "Amazon package link and amzn:// deep link when no https listing is set. Off. ADM stays on FEATURE_AMAZON_ADM.",
   },
   {
     key: "FEATURE_PERSISTENT_SESSIONS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Stay signed in on the phone until Sign out, and a 30-day choice on the website. Off. Admin sign-in is unchanged.",
+    summary:
+      "Stay signed in on the phone until Sign out, and a 30-day choice on the website. Off. Admin sign-in is unchanged.",
   },
   {
     key: "FEATURE_HOST_TODAY",
@@ -1601,13 +2120,15 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_ADMIN_SAVED_FILTERS",
     defaultOn: true,
     docs: "docs/flags.md",
-    summary: "Admins can save, name, and delete list filters, such as unclaimed centres in one province or documents waiting. On.",
+    summary:
+      "Admins can save, name, and delete list filters, such as unclaimed centres in one province or documents waiting. On.",
   },
   {
     key: "FEATURE_GOV_FILTERED_EXPORT",
     defaultOn: true,
     docs: "docs/flags.md",
-    summary: "Download CSV or PDF of the government table on screen, using the filters already applied. On. The summary download stays.",
+    summary:
+      "Download CSV or PDF of the government table on screen, using the filters already applied. On. The summary download stays.",
   },
   {
     key: "FEATURE_OWNER_REPLY_TEMPLATES",
@@ -1648,7 +2169,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_PROVIDER_BOOKS",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Centre books from saved fees and pay. Default off. No Stripe call. Child care fees stay exempt.",
+    summary:
+      "Centre books from saved fees and pay. Default off. No Stripe call. Child care fees stay exempt.",
   },
   {
     key: "FEATURE_XERO_SYNC",
@@ -1666,7 +2188,8 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagCatalogRow[] = [
     key: "FEATURE_PAYROLL_ALERTS_LIVE",
     defaultOn: false,
     docs: "docs/flags.md",
-    summary: "Allows pay-date email, push, and SMS when those channels are already on. Default off. This build has no sender.",
+    summary:
+      "Allows pay-date email, push, and SMS when those channels are already on. Default off. This build has no sender.",
   },
   {
     key: "FEATURE_PAYROLL_SLIP_XML",
@@ -1742,7 +2265,9 @@ export function remoteFlagsConfigured(env?: EnvMap): boolean {
 
 export function flagsHost(env?: EnvMap): string {
   const mapped = envMap(env);
-  const host = String(mapped[POSTHOG_FLAGS_HOST_ENV] || mapped.POSTHOG_HOST || DEFAULT_POSTHOG_FLAGS_HOST)
+  const host = String(
+    mapped[POSTHOG_FLAGS_HOST_ENV] || mapped.POSTHOG_HOST || DEFAULT_POSTHOG_FLAGS_HOST,
+  )
     .trim()
     .replace(/\/$/, "");
   return host || DEFAULT_POSTHOG_FLAGS_HOST;
@@ -1800,7 +2325,8 @@ export function describeFeatureFlag(
   const envRaw = mapped[key];
   const useCache = options?.remote === undefined && isProcessEnv(env);
   if (useCache) scheduleRemoteRefresh();
-  const remoteMap = options?.remote !== undefined ? options.remote : useCache ? (cache?.flags ?? null) : null;
+  const remoteMap =
+    options?.remote !== undefined ? options.remote : useCache ? (cache?.flags ?? null) : null;
   const remoteValue =
     remoteMap && Object.prototype.hasOwnProperty.call(remoteMap, key) ? remoteMap[key] : null;
   const resolved = resolveFlag({
@@ -1982,7 +2508,9 @@ export function resetRemoteFlagsForTests(): void {
 }
 
 /** Test-only: seed the process.env overlay. */
-export function setRemoteFlagCacheForTests(flags: Partial<Record<FeatureFlagKey, boolean>> | null): void {
+export function setRemoteFlagCacheForTests(
+  flags: Partial<Record<FeatureFlagKey, boolean>> | null,
+): void {
   if (flags == null) {
     cache = null;
     return;

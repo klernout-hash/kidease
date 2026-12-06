@@ -38,6 +38,14 @@ test("push boot is non-visual and in-flow explainer requires a tap", async () =>
   assert.match(component, /allowPermissionPrompt: false/);
   assert.match(client, /decision === "ask" && opts.allowPermissionPrompt === false/);
   assert.match(client, /pushPermissionDecision\(receive\) !== "register"/);
-  assert.match(component, /choice\.value !== "yes" \|\| await pushPermissionStillPending\(samsungPush\)/);
-  assert.match(component, /if \(!result\.ok\) \{\s*setFailed\(true\);\s*return;\s*\}\s*\}\s*await Preferences\.set/);
+  assert.match(
+    component,
+    /choice\.value !== "yes" \|\| await pushPermissionStillPending\(samsungPush\)/,
+  );
+  assert.match(component, /if \(!granted\) \{\s*setFailed\(true\);\s*return;\s*\}/);
+  assert.match(
+    component,
+    /async function choose[\s\S]*?await androidStorePermission\(true\)[\s\S]*?await Preferences\.set/,
+  );
+  assert.match(component, /if \(!snapshot.card \|\| cancelled\) return;/);
 });

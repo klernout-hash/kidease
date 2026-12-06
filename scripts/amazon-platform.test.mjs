@@ -32,6 +32,6 @@ test("the package page and amzn link appear only when the flag is on and no list
   assert.equal(amazonPackageDeepLink(true), "amzn://apps/android?p=ca.kidease.app");
   assert.deepEqual(amazonPlatformContext({ FEATURE_AMAZON_STORE_DEEP_LINK: "1" }), { amazonDeepLink: true });
   assert.match(src("src/routes/get-app.tsx"), /amazonListingHref/);
-  assert.match(src("src/lib/push-client.ts"), /registerAdmDevice/);
+  assert.match(src("src/lib/push-client.ts"), /readAdmToken/);
   assert.doesNotMatch(src("src/lib/amazon/store-link.ts"), /fetch\(|ADM_CLIENT_SECRET/);
 });

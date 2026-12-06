@@ -192,13 +192,13 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     );
   });
 
-  it("hides Continue with Facebook until FEATURE_FACEBOOK_LOGIN is on", () => {
+  it("shows Continue with Facebook with complete credentials", () => {
     assert.equal(
       facebookLoginVisible({
         FACEBOOK_CLIENT_ID: "app-id",
         FACEBOOK_CLIENT_SECRET: "app-secret",
       }),
-      false,
+      true,
     );
     assert.equal(
       facebookLoginVisible({
@@ -206,7 +206,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
         FACEBOOK_CLIENT_SECRET: "app-secret",
         FEATURE_FACEBOOK_LOGIN: "0",
       }),
-      false,
+      true,
     );
     assert.equal(
       facebookLoginVisible({
@@ -226,13 +226,12 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.doesNotMatch(example, /^FEATURE_FACEBOOK_LOGIN=1$/m);
   });
 
-  it("login loader only lists Facebook when FACEBOOK_CLIENT_* are set and the Live flag is on", () => {
+  it("login loader only lists Facebook when FACEBOOK_CLIENT_* are set", () => {
     const loader = read("src/lib/server/sign-in-providers.ts");
     const idp = read("src/lib/auth/facebook-idp.ts");
     assert.match(loader, /facebookLoginVisible/);
     assert.match(idp, /FACEBOOK_CLIENT_ID/);
     assert.match(idp, /FACEBOOK_CLIENT_SECRET/);
-    assert.match(idp, /FEATURE_FACEBOOK_LOGIN/);
     assert.doesNotMatch(loader, /nativeFacebook\s*=\s*true/);
   });
 
@@ -250,8 +249,8 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
       [NATIVE_APPLE],
     );
     const loader = read("src/lib/server/sign-in-providers.ts");
-    assert.match(loader, /APPLE_CLIENT_ID/);
-    assert.match(loader, /APPLE_PRIVATE_KEY/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_CLIENT_ID/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_PRIVATE_KEY/);
     assert.doesNotMatch(loader, /nativeApple\s*=\s*true/);
     assert.doesNotMatch(loader, /from ["']@\/lib\/auth\/apple-idp/);
   });

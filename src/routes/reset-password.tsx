@@ -27,15 +27,14 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPassword() {
-  const { token, from } = Route.useSearch();
-  return <ResetPasswordScreen token={token} fromGov={from === "gov"} />;
+  const { token } = Route.useSearch();
+  return <ResetPasswordScreen token={token} />;
 }
 
-export function ResetPasswordScreen({ token, fromGov = false }: { token: string; fromGov?: boolean }) {
+export function ResetPasswordScreen({ token }: { token: string }) {
   const { t, locale } = useCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const french = locale === "fr" || isFrPath(pathname);
-  const signInTo = fromGov ? (french ? "/fr/gov/login" : "/gov/login") : french ? "/fr/login" : "/login";
   const forgotTo = french ? "/fr/forgot-password" : "/forgot-password";
   const formAction = isFrPath(pathname) ? "/fr/reset-password" : "/reset-password";
   const { celebrate } = useSuccessConfirm();
@@ -101,9 +100,6 @@ export function ResetPasswordScreen({ token, fromGov = false }: { token: string;
           {done ? (
             <>
               <p className="mt-3 text-sm text-muted">{t("resetPasswordDone")}</p>
-              <a href={signInTo} className="mt-6 inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">
-                {t("backToSignIn")}
-              </a>
             </>
           ) : !token ? (
             <>
@@ -142,11 +138,6 @@ export function ResetPasswordScreen({ token, fromGov = false }: { token: string;
                   {t("resetPasswordSave")}
                 </Button>
               </form>
-              <p className="mt-6 text-center text-xs text-subtle">
-                <a href={signInTo} className="underline-offset-4 hover:underline">
-                  {t("backToSignIn")}
-                </a>
-              </p>
             </>
           )}
         </div>

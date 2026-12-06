@@ -1,3 +1,7 @@
+import "@/styles/hinge.css";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { isLocallySignedOut } from "@/lib/auth/client";
+import { clearNativeHome, syncNativeHome } from "@/lib/home-widget-client";
 import { useEffect, useLayoutEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { microsoftStoreCookieHeader } from "@/lib/native-entitlements";
@@ -44,12 +48,11 @@ import { applyTheme, readThemePreference, shownThemePreference } from "@/lib/the
 export function NativeBoot() {
   usePushRegistration();
   useHuaweiCallPushRegistration();
+  const { user, isPending } = useCurrentUserState();
+  const nativeHomeUser = user?.isDevFallback ? undefined : user?.id;
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const appleShortcuts = useRouterState({
     select: (s) => s.matches.some((match) => (match.context as { appleShortcuts?: boolean }).appleShortcuts === true),
-  });
-  const appleWidget = useRouterState({
-    select: (s) => s.matches.some((match) => (match.context as { appleHomeWidget?: boolean }).appleHomeWidget === true),
   });
   const playUpdates = useRouterState({
     select: (s) => s.matches.some((match) => (match.context as { playUpdates?: boolean }).playUpdates === true),
@@ -65,9 +68,6 @@ export function NativeBoot() {
   });
   const huaweiAppLinking = useRouterState({
     select: (s) => s.matches.some((match) => (match.context as { huaweiAppLinking?: boolean }).huaweiAppLinking === true),
-  });
-  const huaweiAlertPush = useRouterState({
-    select: (s) => s.matches.some((match) => (match.context as { huaweiAlertPush?: boolean }).huaweiAlertPush === true),
   });
   const setOrigin = useAppStore((s) => s.setOrigin);
   const setWorkOrigin = useAppStore((s) => s.setWorkOrigin);
@@ -217,13 +217,33 @@ export function NativeBoot() {
   }, []);
 
   useEffect(() => {
-    if (appleShortcuts !== true && appleWidget !== true) return;
+    if (appleShortcuts !== true) return;
     const locale = document.documentElement.lang.toLowerCase().startsWith("fr") ? "fr" : "en";
     void import("@/lib/apple/platform-client").then((mod) => {
       if (appleShortcuts === true) void mod.applyAppleShortcuts(true, locale);
-      if (appleWidget === true) void mod.writeAppleHomeWidget(true, locale);
     });
-  }, [appleShortcuts, appleWidget]);
+  }, [appleShortcuts]);
+
+  useEffect(() => {
+    if (!hasNativeBridge() || isPending) return;
+    if (!nativeHomeUser) {
+      void clearNativeHome();
+      return;
+    }
+    let active = true;
+    const sync = () => {
+      if (active && !isLocallySignedOut())
+        void syncNativeHome(
+          document.documentElement.lang.toLowerCase().startsWith("fr") ? "fr" : "en",
+        );
+    };
+    void clearNativeHome().then(sync);
+    const subscription = withNativeApp((App) => App.addListener("resume", sync));
+    return () => {
+      active = false;
+      void subscription.then((listener) => listener?.remove()).catch(() => undefined);
+    };
+  }, [isPending, nativeHomeUser]);
 
   useEffect(() => {
     if (playUpdates !== true && playShortcuts !== true && playIntegrity !== true) return;
@@ -288,12 +308,8 @@ export function NativeBoot() {
   }, []);
 
   useEffect(() => {
-    if (huaweiAppLinking !== true && huaweiAlertPush !== true) return;
     let remove = () => {};
-    if (huaweiAlertPush === true) {
-      void import("@/lib/huawei/platform-client").then((mod) => mod.registerHuaweiAlertPush(true));
-    }
-    if (huaweiAppLinking !== true || !hasNativeBridge()) return () => remove();
+    if (huaweiAppLinking !== true || !hasNativeBridge()) return;
     void withNativeApp((App) =>
       App.addListener("appUrlOpen", (event) => {
         void import("@/lib/huawei/platform").then(({ huaweiAppLinkPath }) => {
@@ -307,7 +323,7 @@ export function NativeBoot() {
       }),
     );
     return () => remove();
-  }, [huaweiAppLinking, huaweiAlertPush]);
+  }, [huaweiAppLinking]);
 
   useLayoutEffect(() => {
     const stop = startChannelListener();

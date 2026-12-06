@@ -15,6 +15,7 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { runBackButtonViewports } from "./back-button-viewports.mjs";
 import { runDeskShellPass } from "./desk-shell-viewports.mjs";
 import { runIpadViewportPass } from "./ipad-viewports.mjs";
 import { runPhoneViewportPass, runMobileLayoutRegression, runPhoneIssuePass } from "./phone-viewports.mjs";
@@ -2833,6 +2834,13 @@ try {
   }
   if (smokeGroupSelected(args, "webkit")) {
     await runWebkitSearchGuard(base);
+  }
+
+  if (smokeGroupSelected(args, "phone")) {
+    const problems = await runBackButtonViewports(browser, base, dirname(outDir));
+    record("route-back-viewports", problems.length === 0, {
+      note: problems.length ? problems.join(" | ") : "One 44px labeled back at 390, 820, 960 and 1440px",
+    });
   }
 
   const firstWave = [];

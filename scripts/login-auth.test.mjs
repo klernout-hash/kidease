@@ -140,10 +140,10 @@ describe("password sign-in errors", () => {
     const login = read("src/routes/login.tsx");
     const loader = read("src/lib/server/sign-in-providers.ts");
     const client = read("src/lib/auth/client.ts");
-    assert.match(loader, /APPLE_CLIENT_ID/);
-    assert.match(loader, /APPLE_TEAM_ID/);
-    assert.match(loader, /APPLE_KEY_ID/);
-    assert.match(loader, /APPLE_PRIVATE_KEY/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_CLIENT_ID/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_TEAM_ID/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_KEY_ID/);
+    assert.match(read("src/lib/auth/apple-login-flag.ts"), /APPLE_PRIVATE_KEY/);
     assert.match(loader, /nativeApple/);
     assert.doesNotMatch(login, /GROK_PROVIDERS/);
     assert.match(login, /loadSignInProviders/);

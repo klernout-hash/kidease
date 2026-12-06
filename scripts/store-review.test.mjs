@@ -20,6 +20,7 @@ import {
   parseReviewTimestamp,
   reviewCooldownElapsed,
   writeReviewUrlForPlatform,
+  reviewUrlsForChannel,
 } from "../src/lib/store-review.ts";
 import { STORE } from "../src/lib/store-listing.ts";
 import { FOOTER_KIDEASE } from "../src/lib/site-footer-nav.ts";
@@ -180,4 +181,24 @@ describe("plugin wiring and honest copy", () => {
     assert.match(src(".env.example"), /# NEXT_PUBLIC_AMAZON_APPSTORE_URL=/);
     assert.doesNotMatch(src(".env.example"), /^NEXT_PUBLIC_AMAZON_APPSTORE_URL=https:/m);
   });
+});
+
+it("routes each store's review action to its own listing", () => {
+  assert.deepEqual(reviewUrlsForChannel("web"), []);
+  assert.deepEqual(reviewUrlsForChannel("google"), [playWriteReviewUrl()]);
+  assert.deepEqual(reviewUrlsForChannel("huawei"), [
+    "appmarket://details?id=ca.kidease.app",
+    "https://appgallery.huawei.com/app/C119648761",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("samsung"), [
+    "samsungapps://ProductDetail/ca.kidease.app",
+    "https://galaxystore.samsung.com/detail/ca.kidease.app",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("amazon"), [
+    "amzn://apps/android?p=ca.kidease.app",
+    "https://www.amazon.com/gp/mas/dl/android?p=ca.kidease.app",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("microsoft"), [
+    "ms-windows-store://review/?ProductId=9NHJ4F478220",
+  ]);
 });

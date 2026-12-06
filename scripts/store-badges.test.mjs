@@ -7,20 +7,27 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { APP_STORES, AMAZON_STORE_URL, appStoreById, liveAppStores } from "../src/lib/app-stores.ts";
+import {
+  APP_STORES,
+  AMAZON_STORE_URL,
+  appStoreById,
+  liveAppStores,
+} from "../src/lib/app-stores.ts";
 import { huaweiBadgeAlt } from "../src/lib/huawei-badge-alt.ts";
 import { en } from "../src/lib/copy-en.ts";
 import { fr } from "../src/lib/copy-fr.ts";
+import { storeGapCopy } from "../src/lib/copy-store-gaps.ts";
 
 const require = createRequire(import.meta.url);
 const EXPORTS = {
   "store-badges": "StoreBadges",
   "app-store-status": "AppStoreStatus",
   "footer-app-badges": "FooterAppBadges",
+  "microsoft-store-link": "MicrosoftStoreLink",
 };
 
 // Render the real TSX, replacing router context and the unrelated Amazon opener.
-function renderPanel(component, locale, stores = APP_STORES, native = false) {
+function renderPanel(component, locale, stores = APP_STORES, native = false, props) {
   const copy = locale === "fr" ? fr : en;
   const compiled = new Map();
   const dependencies = {
@@ -32,9 +39,13 @@ function renderPanel(component, locale, stores = APP_STORES, native = false) {
     },
     "@/lib/use-native-shell": { useNativeHidesAdmin: () => native },
     "@/lib/use-copy": { useCopy: () => ({ locale, t: (key) => copy[key] }) },
-    "@/lib/amazon-appstore": { AMAZON_APPSTORE_URL: () => AMAZON_STORE_URL, openAmazonListing: () => false },
+    "@/lib/amazon-appstore": {
+      AMAZON_APPSTORE_URL: () => AMAZON_STORE_URL,
+      openAmazonListing: () => false,
+    },
     "@/lib/locale-path": { localePath: (path) => (locale === "fr" ? `/fr${path}` : path) },
     "@/lib/huawei-badge-alt": { huaweiBadgeAlt },
+    "@/lib/copy-store-gaps": { storeGapCopy },
     "@/components/ui/button": { Button: ({ children }) => children },
     "@tanstack/react-router": {
       Link: ({ to, children, className }) => createElement("a", { href: to, className }, children),
@@ -58,11 +69,13 @@ function renderPanel(component, locale, stores = APP_STORES, native = false) {
     compiled.set(file, module.exports);
     return module.exports;
   }
-  return renderToStaticMarkup(createElement(compile(component)[EXPORTS[component]]));
+  return renderToStaticMarkup(createElement(compile(component)[EXPORTS[component]], props));
 }
 
 function tile(html, name) {
-  const match = [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].find(([markup]) => markup.includes(name));
+  const match = [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].find(([markup]) =>
+    markup.includes(name),
+  );
   assert.ok(match, `Missing ${name} tile`);
   return match[0];
 }
@@ -88,10 +101,15 @@ for (const locale of ["en", "fr"]) {
     test(`${component} ${locale}: only live stores with download links are shown`, () => {
       const html = renderPanel(component, locale);
       const play = tile(html, "Google Play");
-      assert.match(play, /<a\b[^>]*href="https:\/\/play\.google\.com\/store\/apps\/details\?id=ca\.kidease\.app"/);
+      assert.match(
+        play,
+        /<a\b[^>]*href="https:\/\/play\.google\.com\/store\/apps\/details\?id=ca\.kidease\.app"/,
+      );
       assert.equal([...html.matchAll(/<li\b/g)].length, 3);
       assert.ok(!html.includes(copy.storeComingSoon));
-      const nonLive = APP_STORES.map((store) => store.id === "play" ? { ...store, live: false } : store);
+      const nonLive = APP_STORES.map((store) =>
+        store.id === "play" ? { ...store, live: false } : store,
+      );
       assert.doesNotMatch(renderPanel(component, locale, nonLive), /Google Play|play\.google\.com/);
     });
   }
@@ -108,7 +126,10 @@ test("Google Play English badge is the official 646×250 file", () => {
 });
 
 test("AppGallery badge is the black English SVG at the same 168px art height as Amazon", () => {
-  const svg = readFileSync(new URL("../public/store/badges/huawei-en.svg", import.meta.url), "utf8");
+  const svg = readFileSync(
+    new URL("../public/store/badges/huawei-en.svg", import.meta.url),
+    "utf8",
+  );
   assert.match(svg, /viewBox="0 0 564 168"/);
   assert.match(svg, /preserveAspectRatio="xMidYMid meet"/);
   assert.match(svg, /fill="#000"/);
@@ -124,28 +145,48 @@ for (const locale of ["en", "fr"]) {
     const alt = locale === "fr" ? "Découvrez-le sur AppGallery" : "Explore it on AppGallery";
     const row = html.match(/<ul class="ke-footer-store-row">[\s\S]*?<\/ul>/);
     assert.ok(row, "missing footer badge row");
-    assert.equal(row[0], [
-      '<ul class="ke-footer-store-row">',
-      '<li><a href="https://play.google.com/store/apps/details?id=ca.kidease.app" class="ke-footer-store-badge" aria-label="',
-      locale === "fr" ? "Télécharger · Google Play" : "Download · Google Play",
-      '" rel="noopener noreferrer" data-ke="footer-store-play"><span class="ke-footer-store-art"><img src="',
-      locale === "fr" ? "/store/badges/play-fr.png" : "/store/badges/play-en.png",
-      '" alt="" width="646" height="250" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
-      '<li><a href="https://www.amazon.com/gp/mas/dl/android?p=ca.kidease.app" class="ke-footer-store-badge" aria-label="',
-      locale === "fr" ? "Télécharger · Amazon Appstore" : "Download · Amazon Appstore",
-      '" rel="noopener noreferrer" data-ke="footer-store-amazon"><span class="ke-footer-store-art"><img src="',
-      locale === "fr" ? "/store/badges/amazon-fr.png" : "/store/badges/amazon-en.png",
-      '" alt="" width="572" height="168" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
-      '<li><a href="https://appgallery.huawei.com/#/app/C119648761" class="ke-footer-store-badge" aria-label="',
-      alt,
-      '" target="_blank" rel="noopener noreferrer" data-ke="footer-store-huawei"><span class="ke-footer-store-art"><img src="/store/badges/huawei-en.svg" alt="',
-      alt,
-      '" width="564" height="168" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
-      "</ul>",
-    ].join(""));
+    assert.equal(
+      row[0],
+      [
+        '<ul class="ke-footer-store-row">',
+        '<li><a href="https://play.google.com/store/apps/details?id=ca.kidease.app" class="ke-footer-store-badge" aria-label="',
+        locale === "fr" ? "Télécharger · Google Play" : "Download · Google Play",
+        '" rel="noopener noreferrer" data-ke="footer-store-play"><span class="ke-footer-store-art"><img src="',
+        locale === "fr" ? "/store/badges/play-fr.png" : "/store/badges/play-en.png",
+        '" alt="" width="646" height="250" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
+        '<li><a href="https://www.amazon.com/gp/mas/dl/android?p=ca.kidease.app" class="ke-footer-store-badge" aria-label="',
+        locale === "fr" ? "Télécharger · Amazon Appstore" : "Download · Amazon Appstore",
+        '" rel="noopener noreferrer" data-ke="footer-store-amazon"><span class="ke-footer-store-art"><img src="',
+        locale === "fr" ? "/store/badges/amazon-fr.png" : "/store/badges/amazon-en.png",
+        '" alt="" width="572" height="168" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
+        '<li><a href="https://appgallery.huawei.com/#/app/C119648761" class="ke-footer-store-badge" aria-label="',
+        alt,
+        '" target="_blank" rel="noopener noreferrer" data-ke="footer-store-huawei"><span class="ke-footer-store-art"><img src="/store/badges/huawei-en.svg" alt="',
+        alt,
+        '" width="564" height="168" class="ke-store-badge h-10 w-auto max-w-none" loading="lazy" decoding="async"/></span></a></li>',
+        "</ul>",
+      ].join(""),
+    );
   });
 }
 
 test("native shells omit the shared download panel", () => {
   assert.equal(renderPanel("app-store-status", "en", APP_STORES, true), "");
+});
+
+test("Microsoft uses the download grid card and hides when the product link is absent", () => {
+  const href = "https://apps.microsoft.com/detail/9ABCDEFGHIJK";
+  for (const [locale, expected] of [
+    ["en", "Windows 10 and 11"],
+    ["fr", "Windows 10 et 11"],
+  ]) {
+    assert.equal(
+      renderPanel("microsoft-store-link", locale, APP_STORES, false, { href: null }),
+      "",
+    );
+    const card = renderPanel("microsoft-store-link", locale, APP_STORES, false, { href });
+    assert.match(card, /data-ke="app-store-microsoft"/);
+    assert.ok(card.includes(expected));
+    assert.ok([...card.matchAll(/href="([^"]+)"/g)].some((link) => link[1] === href));
+  }
 });

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck, Camera, MapPin, ListChecks } from "lucide-react";
 import { AppStoreStatus } from "@/components/app-store-status";
 import { FeelBanner } from "@/components/building-photo";
+import { RouteBack } from "@/components/menu-leaf-back";
 import { Shell } from "@/components/shell";
 import { companyAddress, companyOperatorLine } from "@/lib/company";
 import { MARKETING_PAGE_SEO, pageSeoHead } from "@/lib/page-seo";
@@ -18,7 +19,8 @@ export function About() {
   const address = companyAddress(lang);
   return (
     <Shell>
-      <main className="ke-gutter mx-auto max-w-3xl py-12 md:py-16">
+      <main data-route-back-custom="desktop" className="ke-gutter mx-auto max-w-3xl py-12 md:py-16">
+        <div className="ke-route-back-row"><RouteBack placement="desktop" /></div>
         <p className="text-sm font-semibold tracking-wide text-primary">{t("about")}</p>
         <h1 className="mt-2 text-4xl md:text-5xl">{t("aboutTitle")}</h1>
         <p className="mt-6 text-lg text-muted">{t("aboutHero")}</p>

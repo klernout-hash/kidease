@@ -84,7 +84,6 @@ function stripAndroidFeature(manifest, name) {
 const HOLD_CALL_AND_PUSH_PERMISSIONS = true;
 
 const CALL_AND_PUSH_PERMISSIONS = [
-  "android.permission.POST_NOTIFICATIONS",
   "android.permission.USE_FULL_SCREEN_INTENT",
   "android.permission.CAMERA",
   "android.permission.RECORD_AUDIO",
@@ -328,6 +327,7 @@ ${schemes}
     manifest = ensureAndroidPermission(manifest, "android.permission.ACCESS_COARSE_LOCATION");
     manifest = ensureAndroidPermission(manifest, "android.permission.ACCESS_FINE_LOCATION");
     manifest = applyCallAndPushPermissions(manifest);
+    manifest = stripAndroidPermission(manifest, "android.permission.POST_NOTIFICATIONS");
     manifest = stripAndroidPermission(manifest, "android.permission.ACCESS_BACKGROUND_LOCATION");
     manifest = ensureAndroidAppLinks(manifest);
     if (!manifest.includes("android.hardware.location.gps")) {
@@ -340,12 +340,15 @@ ${schemes}
     console.log("[native-permissions] patched AndroidManifest.xml");
   }
 
-  const huaweiManifestPath = join(root, "android/app/src/huawei/AndroidManifest.xml");
-  if (await pathExists(huaweiManifestPath)) {
-    let huawei = await readFile(huaweiManifestPath, "utf8");
-    huawei = applyCallAndPushPermissions(huawei);
-    await writeFile(huaweiManifestPath, huawei);
-    console.log("[native-permissions] patched Huawei AndroidManifest.xml");
+  for (const flavor of ["play", "samsung", "huawei", "amazon"]) {
+    const flavorManifest = join(root, `android/app/src/${flavor}/AndroidManifest.xml`);
+    if (!(await pathExists(flavorManifest))) continue;
+    let manifest = await readFile(flavorManifest, "utf8");
+    manifest = applyCallAndPushPermissions(manifest);
+    // Store flavours declare the Android 13+ notification permission themselves.
+    manifest = ensureAndroidPermission(manifest, "android.permission.POST_NOTIFICATIONS");
+    await writeFile(flavorManifest, manifest);
+    console.log(`[native-permissions] patched ${flavor} AndroidManifest.xml`);
   }
 
   const stringsEn = join(root, "android/app/src/main/res/values/strings.xml");

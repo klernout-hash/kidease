@@ -9,6 +9,6 @@ export const Route = createFileRoute("/fr/reset-password")({
 });
 
 function FrResetPassword() {
-  const { token, from } = Route.useSearch();
-  return <ResetPasswordScreen token={token} fromGov={from === "gov"} />;
+  const { token } = Route.useSearch();
+  return <ResetPasswordScreen token={token} />;
 }

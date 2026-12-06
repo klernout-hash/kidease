@@ -4,7 +4,11 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { amazonOAuthConfig, mapAmazonProfile } from "../src/lib/auth/amazon-idp.ts";
-import { huaweiOAuthConfig, huaweiRedirectUri, mapHuaweiProfile } from "../src/lib/auth/huawei-idp.ts";
+import {
+  huaweiOAuthConfig,
+  huaweiRedirectUri,
+  mapHuaweiProfile,
+} from "../src/lib/auth/huawei-idp.ts";
 import { helpLauncherVisible } from "../src/lib/help-launcher.ts";
 import {
   googlePlayServicesAvailable,
@@ -14,13 +18,15 @@ import {
   userAgentWithPlayServices,
 } from "../src/lib/native-entitlements.ts";
 import { brokerOAuthCallbackPath } from "../src/lib/auth/preview.ts";
-import {
-  signInChoicesForChannel,
-  visibleSignInProviders,
-} from "../src/lib/auth/providers.ts";
+import { signInChoicesForChannel, visibleSignInProviders } from "../src/lib/auth/providers.ts";
 import { amazonSignInVisible, huaweiSignInVisible } from "../src/lib/auth/store-signin-flags.ts";
 
-import { nativeSocialPlatform, providersForNativeShell } from "../src/lib/auth/native-oauth.ts";
+import {
+  nativeOAuthProvider,
+  nativeOAuthStartPath,
+  nativeSocialPlatform,
+  providersForNativeShell,
+} from "../src/lib/auth/native-oauth.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,42 +35,79 @@ function src(rel) {
 }
 
 const WITH_STORE_OAUTH = ["apple", "google", "facebook", "huawei", "amazon", "email"];
-const CHANNELS = ["ios", "apple", "play", "google", "samsung", "huawei", "amazon", "microsoft", "web", ""];
+const CHANNELS = [
+  "ios",
+  "apple",
+  "play",
+  "google",
+  "samsung",
+  "huawei",
+  "amazon",
+  "microsoft",
+  "web",
+  "",
+];
 
 test("every channel has the same sign-in choices with email last, even without Play Services", () => {
   for (const channel of CHANNELS) {
     for (const playServices of [true, false]) {
-      assert.deepEqual(signInChoicesForChannel(channel, { playServices }), WITH_STORE_OAUTH, channel);
+      assert.deepEqual(
+        signInChoicesForChannel(channel, { playServices }),
+        WITH_STORE_OAUTH,
+        channel,
+      );
     }
   }
 });
 
-test("Huawei ID and Login with Amazon stay off until the flag and keys are set", () => {
+test("Huawei ID and Login with Amazon require credentials", () => {
   const huaweiKeys = { HUAWEI_APP_ID: "app", HUAWEI_APP_SECRET: "secret" };
   const amazonKeys = { AMAZON_CLIENT_ID: "amzn", AMAZON_CLIENT_SECRET: "secret" };
   assert.equal(huaweiSignInVisible({}), false);
-  assert.equal(huaweiSignInVisible({ ...huaweiKeys, FEATURE_SIGNIN_HUAWEI: "0" }), false);
+  assert.equal(huaweiSignInVisible({ ...huaweiKeys, FEATURE_SIGNIN_HUAWEI: "0" }), true);
   assert.equal(huaweiSignInVisible({ FEATURE_SIGNIN_HUAWEI: "1" }), false);
   assert.equal(huaweiSignInVisible({ ...huaweiKeys, FEATURE_SIGNIN_HUAWEI: "1" }), true);
-  assert.equal(huaweiSignInVisible({ HUAWEI_CLIENT_ID: "app", HUAWEI_CLIENT_SECRET: "secret", FEATURE_SIGNIN_HUAWEI: "1" }), true);
+  assert.equal(
+    huaweiSignInVisible({
+      HUAWEI_CLIENT_ID: "app",
+      HUAWEI_CLIENT_SECRET: "secret",
+      FEATURE_SIGNIN_HUAWEI: "1",
+    }),
+    true,
+  );
   assert.equal(huaweiSignInVisible({ ...huaweiKeys, FEATURE_LOGIN_HUAWEI: "1" }), true);
-  assert.equal(huaweiSignInVisible({ ...huaweiKeys, FEATURE_LOGIN_HUAWEI: "0", FEATURE_SIGNIN_HUAWEI: "0" }), false);
-  assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_SIGNIN_AMAZON: "0" }), false);
-  assert.equal(amazonSignInVisible({ ...amazonKeys, AMAZON_API_KEY: "key", FEATURE_SIGNIN_AMAZON: "0" }), false);
+  assert.equal(
+    huaweiSignInVisible({ ...huaweiKeys, FEATURE_LOGIN_HUAWEI: "0", FEATURE_SIGNIN_HUAWEI: "0" }),
+    true,
+  );
+  assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_SIGNIN_AMAZON: "0" }), true);
+  assert.equal(
+    amazonSignInVisible({ ...amazonKeys, AMAZON_API_KEY: "key", FEATURE_SIGNIN_AMAZON: "0" }),
+    true,
+  );
   assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_SIGNIN_AMAZON: "1" }), true);
   assert.equal(amazonSignInVisible({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" }), true);
   const huaweiOAuth = huaweiOAuthConfig({ ...huaweiKeys, FEATURE_LOGIN_HUAWEI: "1" });
-  assert.equal(huaweiOAuth?.authorizationUrl, "https://oauth-login.cloud.huawei.com/oauth2/v3/authorize");
+  assert.equal(
+    huaweiOAuth?.authorizationUrl,
+    "https://oauth-login.cloud.huawei.com/oauth2/v3/authorize",
+  );
   assert.deepEqual(huaweiOAuth?.scopes, ["openid", "profile", "email"]);
   assert.equal(huaweiOAuth?.redirectURI, "https://www.kidease.ca/api/auth/callback/huawei");
-  for (const host of ["www.kidease.ca", "kidease.ca", "kidease.vercel.app", "kidease-git.vercel.app", null]) {
+  for (const host of [
+    "www.kidease.ca",
+    "kidease.ca",
+    "kidease.vercel.app",
+    "kidease-git.vercel.app",
+    null,
+  ]) {
     assert.equal(huaweiRedirectUri(host), "https://www.kidease.ca/api/auth/callback/huawei");
   }
   assert.equal(huaweiOAuthConfig({ FEATURE_LOGIN_HUAWEI: "1" }), null);
   const amazonOAuth = amazonOAuthConfig({ ...amazonKeys, FEATURE_LOGIN_AMAZON: "1" });
   assert.equal(amazonOAuth?.authorizationUrl, "https://www.amazon.com/ap/oa");
   assert.deepEqual(amazonOAuth?.scopes, ["profile"]);
-  assert.equal(amazonOAuthConfig({ ...amazonKeys }), null);
+  assert.equal(amazonOAuthConfig({ AMAZON_CLIENT_ID: "amzn" }), null);
   const example = src(".env.example");
   assert.match(example, /^FEATURE_SIGNIN_HUAWEI=0$/m);
   assert.match(example, /^FEATURE_LOGIN_HUAWEI=0$/m);
@@ -84,21 +127,64 @@ test("new providers are hidden until asked, then sort after Facebook", () => {
   const current = visibleSignInProviders(base).map((row) => row.idp);
   assert.deepEqual(current, ["apple", "google", "facebook"]);
   const withStores = visibleSignInProviders({ ...base, nativeHuawei: true, nativeAmazon: true });
-  assert.deepEqual(withStores.map((row) => row.idp), ["apple", "google", "facebook", "huawei", "amazon"]);
+  assert.deepEqual(
+    withStores.map((row) => row.idp),
+    ["apple", "google", "facebook", "huawei", "amazon"],
+  );
   for (const channel of CHANNELS) {
     const native = channel !== "web" && channel !== "microsoft" && channel !== "";
     const userAgent = channel === "ios" ? "iPhone" : channel === "play" ? "Android" : "";
     const platform = nativeSocialPlatform({ native, channel, userAgent });
     const shown = providersForNativeShell([...withStores].reverse(), { native, platform });
-    assert.deepEqual(shown.map((row) => row.idp), WITH_STORE_OAUTH.slice(0, -1), channel);
+    assert.deepEqual(
+      shown.map((row) => row.idp),
+      WITH_STORE_OAUTH.slice(0, -1),
+      channel,
+    );
+    const withoutApple = providersForNativeShell(
+      shown.filter(({ idp }) => idp !== "apple"),
+      { native, platform },
+    );
+    // App Store guideline 4.8: iOS keeps email only until Apple sits beside the others.
+    const expectWithoutApple = platform === "ios" ? [] : ["google", "facebook", "huawei", "amazon"];
+    assert.deepEqual(
+      withoutApple.map(({ idp }) => idp),
+      expectWithoutApple,
+      channel,
+    );
+    if (native) {
+      for (const { providerId } of shown) {
+        assert.equal(nativeOAuthProvider(providerId), providerId);
+        const start = new URL(
+          nativeOAuthStartPath({ provider: providerId, next: "/parent" }),
+          "https://www.kidease.ca",
+        );
+        assert.equal(start.pathname, "/auth/native-start");
+        assert.equal(start.searchParams.get("provider"), providerId);
+      }
+    }
   }
-  assert.match(src("src/routes/login.tsx"), /<SocialSignInButtons[\s\S]*?data-ke=\{operator \? "admin-email-first" : "email-sign-in"\}/);
-  assert.match(src("src/components/parent-signup-form.tsx"), /<SocialSignInButtons[\s\S]*?id="parent-signup-email"/);
+  assert.match(
+    src("src/routes/login.tsx"),
+    /<SocialSignInButtons[\s\S]*?data-ke=\{operator \? "admin-email-first" : "email-sign-in"\}/,
+  );
+  assert.match(
+    src("src/components/parent-signup-form.tsx"),
+    /<SocialSignInButtons[\s\S]*?id="parent-signup-email"/,
+  );
 });
 
 test("social profiles do not carry a role", () => {
-  const huawei = mapHuaweiProfile({ openID: "hw-1", email: "parent@example.ca", displayName: "Ada" });
-  const amazon = mapAmazonProfile({ user_id: "amzn1.account.1", email: "parent@example.ca", name: "Ada" });
+  const huawei = mapHuaweiProfile({
+    openID: "hw-1",
+    email: "parent@example.ca",
+    displayName: "Ada",
+  });
+  const amazon = mapAmazonProfile({
+    user_id: "amzn1.account.1",
+    email: "parent@example.ca",
+    name: "Ada",
+  });
   assert.equal(Object.hasOwn(huawei, "role"), false);
   assert.equal(Object.hasOwn(amazon, "emailVerified"), true);
   assert.equal(Object.hasOwn(amazon, "role"), false);
@@ -114,13 +200,27 @@ test("social profiles do not carry a role", () => {
 });
 
 test("a verified email can link, and an unverified Huawei email cannot", () => {
-  assert.equal(mapHuaweiProfile({ openID: "hw-1", email: "parent@example.ca" })?.emailVerified, true);
-  assert.equal(mapHuaweiProfile({ openID: "hw-1", email: "parent@example.ca" })?.email, "parent@example.ca");
-  const unverified = mapHuaweiProfile({ openID: "hw-2", email: "other@example.ca", email_verified: false });
+  assert.equal(
+    mapHuaweiProfile({ openID: "hw-1", email: "parent@example.ca" })?.emailVerified,
+    true,
+  );
+  assert.equal(
+    mapHuaweiProfile({ openID: "hw-1", email: "parent@example.ca" })?.email,
+    "parent@example.ca",
+  );
+  const unverified = mapHuaweiProfile({
+    openID: "hw-2",
+    email: "other@example.ca",
+    email_verified: false,
+  });
   assert.equal(unverified?.email, undefined);
   assert.equal(unverified?.emailVerified, false);
   assert.equal(mapHuaweiProfile({})?.id, undefined);
-  const amazon = mapAmazonProfile({ user_id: "amzn1.account.1", email: "parent@example.ca", name: "Ada" });
+  const amazon = mapAmazonProfile({
+    user_id: "amzn1.account.1",
+    email: "parent@example.ca",
+    name: "Ada",
+  });
   assert.equal(amazon?.emailVerified, true);
   assert.equal(amazon?.email, "parent@example.ca");
   assert.equal(mapAmazonProfile({ user_id: "amzn1.account.2" })?.email, undefined);
@@ -145,7 +245,10 @@ test("store flavor and a missing Play services check pick the channel", () => {
   assert.equal(storeChannelFromSignals({ userAgent: "Mozilla", buildChannel: "huawei" }), "huawei");
   assert.equal(storeChannelFromSignals({ userAgent: "Mozilla", buildChannel: "play" }), "google");
   assert.equal(storeChannelFromSignals({ userAgent: "Mozilla", buildChannel: null }), "web");
-  assert.equal(storeChannelFromSignals({ userAgent: "iPhone KidEaseNative KidEaseStoreAmazon" }), "apple");
+  assert.equal(
+    storeChannelFromSignals({ userAgent: "iPhone KidEaseNative KidEaseStoreAmazon" }),
+    "apple",
+  );
   assert.equal(googlePlayServicesAvailable("Android KidEaseNative"), true);
   assert.equal(googlePlayServicesAvailable("Android KidEaseNative KidEaseNoGms"), false);
   assert.equal(
@@ -178,6 +281,9 @@ test("Help stays on sign-in screens and the new providers link the same way", ()
   assert.match(gradle, /amazon \{/);
   assert.match(gradle, /KidEaseStoreAmazon/);
   assert.match(src("android/app/src/main/java/ca/kidease/app/MainActivity.java"), /KidEaseNoGms/);
-  assert.match(src("android/app/src/main/java/ca/kidease/app/PlayServicesStatus.java"), /isGooglePlayServicesAvailable/);
+  assert.match(
+    src("android/app/src/main/java/ca/kidease/app/PlayServicesStatus.java"),
+    /isGooglePlayServicesAvailable/,
+  );
   assert.match(src("public/channel-boot.js"), /KidEaseStoreAmazon/);
 });

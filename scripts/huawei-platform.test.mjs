@@ -41,8 +41,8 @@ test("AppGallery link, review, and app linking turn on separately", () => {
   assert.equal(huaweiAppLinkPath(true, "http://www.kidease.ca/search"), null);
   assert.deepEqual(huaweiPlatformContext({ FEATURE_HUAWEI_APPGALLERY_LINK: "1" }), { huaweiGallery: true });
   const client = src("src/lib/huawei/platform-client.ts");
-  assert.match(client, /registerHuaweiAlertPush/);
+  assert.match(client, /readHuaweiPushToken/);
   assert.doesNotMatch(client, /registerCallDevice|registerPushToken|fetch\(/);
-  assert.match(src("src/lib/store-review.ts"), /huaweiReview/);
+  assert.match(src("src/lib/store-review.ts"), /appgallery\.huawei\.com/);
   assert.match(src("src/components/native-boot.tsx"), /huaweiAppLinking !== true/);
 });

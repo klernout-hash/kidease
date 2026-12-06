@@ -1,7 +1,5 @@
 import { checkEmailStatus } from "@/lib/auth/email-status-client";
-import { createFileRoute, Link, redirect, useRouteContext, useRouter, useRouterState } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
-import { authBackFallback, currentAuthPageBack } from "@/lib/auth/auth-back";
+import { createFileRoute, Link, redirect, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { safeInternalPath } from "@/lib/safe-internal-path";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MutableRefObject } from "react";
 import { authClient, authEnabled, clearLocalSignedOut, dropExistingSession, signIn, turnstileFetchOptions } from "@/lib/auth/client";
@@ -318,7 +316,6 @@ export function LoginScreen({
     if (clean === "script") return t("signInScriptMissed");
     return t("oauthSignInFailed").replace("{reason}", clean);
   }, [t]);
-  const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const loginPath = isFrPath(pathname) ? "/fr/login" : "/login";
   // French sign-in (/fr/login or ?lang=fr) lands on the French desk (/fr/parent, /fr/provider).
@@ -965,14 +962,6 @@ export function LoginScreen({
             ? t("loginLeadParent")
             : t("loginLead");
 
-  // N-78: one Back for the top control and the footer link. History only to a
-  // public page this tab saw; otherwise a public page, never the sign-in bounce.
-  const leaveSignIn = () => {
-    const plan = currentAuthPageBack(router.history.canGoBack(), search.next, locale === "fr" ? "fr" : "en");
-    if (plan.via === "history") router.history.back();
-    else window.location.replace(safeInternalPath(plan.href, "/"));
-  };
-
   return (
     <Shell>
       <main
@@ -994,18 +983,6 @@ export function LoginScreen({
         <div className="grid min-w-0 place-items-center px-[clamp(0.75rem,3vw,2rem)] pt-8 lg:items-center lg:py-6">
           <div className="w-full min-w-0 max-w-md rounded-xl bg-surface p-4 shadow-card ring-1 ring-border sm:px-8 sm:pt-8">
             <div className="relative flex justify-center">
-              <a
-                href={authBackFallback({ next: search.next, locale: locale === "fr" ? "fr" : "en" })}
-                data-ke="login-top-back"
-                aria-label={t("back")}
-                onClick={(e) => {
-                  e.preventDefault();
-                  leaveSignIn();
-                }}
-                className="absolute left-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 touch-manipulation"
-              >
-                <ChevronLeft aria-hidden="true" className="size-6" />
-              </a>
               <BrandMark size="md" />
             </div>
             <h1 className="mt-4 font-display text-2xl sm:mt-6 sm:text-3xl">
@@ -1239,18 +1216,6 @@ export function LoginScreen({
           </>
           )}
           <p className="mt-6 flex flex-wrap items-center justify-center gap-x-[8px] text-center text-xs text-subtle">
-            <a
-              href={authBackFallback({ next: search.next, locale: locale === "fr" ? "fr" : "en" })}
-              data-ke-auth-back=""
-              onClick={(e) => {
-                e.preventDefault();
-                leaveSignIn();
-              }}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline-offset-4 hover:underline"
-            >
-              {t("back")}
-            </a>
-            {" · "}
             <Link to={localePath("/privacy", locale)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline-offset-4 hover:underline">
               {t("privacy")}
             </Link>

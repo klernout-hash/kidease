@@ -50,6 +50,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx cap sync android
+      - name: Inject Play and Samsung Firebase configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -n "${GOOGLE_SERVICES_JSON}" ]; then
+            for flavor in play samsung; do
+              printf '%s' "${GOOGLE_SERVICES_JSON}" | base64 -d > "android/app/src/${flavor}/google-services.json"
+            done
+          fi
       - name: Play bundle
         working-directory: android
         run: chmod +x ./gradlew && ./gradlew bundlePlayRelease
@@ -58,7 +68,17 @@ jobs:
           name: app-release-aab
           path: android/app/build/outputs/bundle/playRelease/app-play-release.aab
           if-no-files-found: error
+      - name: Inject Amazon ADM API key
+        env:
+          AMAZON_ADM_API_KEY: ${{ secrets.AMAZON_ADM_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${AMAZON_ADM_API_KEY}" ]; then
+            mkdir -p android/app/src/amazon/assets
+            printf '%s' "${AMAZON_ADM_API_KEY}" > android/app/src/amazon/assets/api_key.txt
+          fi
       # Same upload keystore as Play (key.properties from ANDROID_KEYSTORE_* above).
+      - run: bash scripts/install-adm-sdk.sh
       - name: Amazon Appstore APK
         working-directory: android
         run: ./gradlew assembleAmazonRelease

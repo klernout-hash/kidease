@@ -453,13 +453,21 @@ describe("native auth handoff login csrf", () => {
     });
   });
 
-  for (const provider of ["google", "grok-google"]) {
+  const providerKeys = {
+    google: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+    "grok-google": ["GROK_AUTH_CLIENT_ID", "GROK_AUTH_CLIENT_SECRET"],
+    apple: ["APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"],
+    facebook: ["FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET"],
+    huawei: ["HUAWEI_APP_ID", "HUAWEI_APP_SECRET"],
+    amazon: ["AMAZON_CLIENT_ID", "AMAZON_CLIENT_SECRET"],
+  };
+  for (const [provider, keys] of Object.entries(providerKeys)) {
     test(`native-start keeps the verifier hash on every ${provider} callback`, async () => {
       const state = await createState();
       const verifier = randomBytes(24).toString("base64url");
       const hv = sha256Hex(verifier);
-      const previous = process.env.GOOGLE_SIGNIN_ENABLED;
-      process.env.GOOGLE_SIGNIN_ENABLED = "1";
+      const previous = keys.map((key) => process.env[key]);
+      for (const key of keys) process.env[key] = "fixture-value";
       try {
         await store.run(state, async () => {
           const url = new URL("https://www.kidease.ca/auth/native-start");
@@ -478,8 +486,10 @@ describe("native auth handoff login csrf", () => {
           }
         });
       } finally {
-        if (previous == null) delete process.env.GOOGLE_SIGNIN_ENABLED;
-        else process.env.GOOGLE_SIGNIN_ENABLED = previous;
+        for (const [index, key] of keys.entries()) {
+          if (previous[index] == null) delete process.env[key];
+          else process.env[key] = previous[index];
+        }
       }
     });
   }

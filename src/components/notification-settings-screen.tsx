@@ -13,9 +13,6 @@ export function NotificationSettingsScreen() {
 
   return (
     <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-5 pt-6" data-ke="notification-settings">
-      <Link to="/menu" className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
-        {copy.back}
-      </Link>
       <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em]">{copy.title}</h1>
       <p className="mt-2 text-sm leading-6 text-muted">{copy.lead}</p>
       {!user && !isPending ? (

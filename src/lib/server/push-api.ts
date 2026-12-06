@@ -19,6 +19,7 @@ import { pushArmed } from "@/lib/channel-readiness";
 
 export type PushClientStatus = {
   enabled: boolean;
+  localTourCard?: true;
   credentialsPresent: boolean;
   presence: PushEnvPresence;
   nativeOnly: true;
@@ -50,9 +51,37 @@ export type PushDryRunFnResult = {
 export const getPushClientStatus = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async (): Promise<PushClientStatus> => {
-    const enabled = pushArmed();
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const { isNativeUserAgent, storeChannelFromSignals } =
+      await import("@/lib/native-entitlements");
+    const { admRegistrationAllowed } = await import("@/lib/amazon/gate");
+    const { admConfigured, apnsConfigured, fcmConfigured } = await import("@/lib/push");
+    const { hmsAlertRegistrationAllowed } = await import("./push-tokens");
+    const userAgent = getRequest().headers.get("user-agent") || "";
+    const channel = storeChannelFromSignals({ userAgent });
+    const enabled =
+      pushArmed() &&
+      isNativeUserAgent(userAgent) &&
+      (channel === "huawei"
+        ? hmsAlertRegistrationAllowed(process.env, userAgent)
+        : channel === "amazon"
+          ? admConfigured() && admRegistrationAllowed(process.env, { userAgent })
+          : channel === "apple"
+            ? apnsConfigured()
+            : channel === "google" || channel === "samsung"
+              ? fcmConfigured()
+              : false);
+    const { evaluateFeatureFlag } = await import("@/lib/flags");
+    const localTourCard =
+      isNativeUserAgent(userAgent) &&
+      (channel === "google" ||
+        channel === "samsung" ||
+        channel === "huawei" ||
+        channel === "amazon") &&
+      evaluateFeatureFlag("FEATURE_TOUR_DAY_CARD");
     return {
       enabled,
+      ...(localTourCard ? { localTourCard: true as const } : {}),
       credentialsPresent: pushCredentialsPresent(),
       presence: pushEnvPresence(),
       nativeOnly: true,

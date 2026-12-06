@@ -67,7 +67,7 @@ async function callTargets(sql: Awaited<ReturnType<typeof getSql>>, userIds: str
   if (!userIds.length) return [];
   const rows = await sql<{ id: string; token: string; provider: CallPushProvider }>`
     select id, token, provider from push_device_tokens
-    where user_id = any(${userIds}) and kind = 'call' and provider in ('apns_voip', 'fcm', 'hms', 'adm')
+    where user_id = any(${userIds}) and kind in ('call', 'call_alert') and provider in ('apns_voip', 'fcm', 'hms', 'adm')
   `.catch(() => []);
   return rows;
 }
@@ -103,7 +103,12 @@ export const registerCallDevice = createServerFn({ method: "POST" })
     await sql`
       insert into push_device_tokens (id, user_id, token, platform, provider, kind)
       values (${newId()}, ${context.userId}, ${data.token}, ${data.platform}, ${data.provider}, 'call')
-      on conflict (token) do update set user_id = excluded.user_id, provider = excluded.provider, kind = 'call', last_seen_at = now()
+      on conflict (token) do update set
+        user_id = excluded.user_id, platform = excluded.platform, provider = excluded.provider, last_seen_at = now(),
+        kind = case when push_device_tokens.user_id = excluded.user_id
+                         and push_device_tokens.provider = excluded.provider
+                         and push_device_tokens.kind in ('alert', 'call_alert')
+                    then 'call_alert' else 'call' end
     `;
     return { ok: true as const };
   });

@@ -7,7 +7,7 @@ import { useCopy } from "@/lib/use-copy";
 import { UnblockButton } from "@/components/block-user";
 
 export function BlockedListScreen() {
-  const { locale, t } = useCopy();
+  const { locale } = useCopy();
   const text = safetyText(locale);
   const { user, isPending } = useCurrentUserState();
   const [rows, setRows] = useState<BlockedListItem[] | null>(null);
@@ -29,9 +29,6 @@ export function BlockedListScreen() {
 
   return (
     <main className="ke-menu-main ke-gutter mx-auto w-full max-w-lg pb-5 pt-6" data-ke="blocked-list">
-      <Link to="/menu" search={{ section: "legal" }} className="inline-flex min-h-11 items-center text-sm font-medium text-primary">
-        {t("menuPrivacyLegal")}
-      </Link>
       <h1 className="mt-2 font-display text-3xl">{text.blockedListTitle}</h1>
       <p className="mt-2 text-sm leading-6 text-muted">{text.blockConfirmBody}</p>
       {!user && !isPending ? (

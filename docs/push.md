@@ -140,3 +140,10 @@ All of these go through account toggles, quiet hours, and unsubscribe. Billing s
 
 - Store builds and the FCM / APNs secrets. Phone send stays a no-op until both the flag and those credentials exist.
 - OneSignal or another vendor. Not planned.
+
+## Native delivery per store (added with the store-gaps PR)
+
+- **Android (Play, Galaxy Store):** the store manifests declare `POST_NOTIFICATIONS`. Launch is silent; the Android 13+ prompt only appears when a signed-in user taps Get alerts in notification settings. Firebase config (`GOOGLE_SERVICES_JSON`) is injected only into Play and Samsung release builds.
+- **AppGallery:** HMS token registration and Push Kit delivery for alerts (`HMS_APP_ID`, `HMS_CLIENT_ID`, `HMS_CLIENT_SECRET`, `FEATURE_HUAWEI_ALERT_PUSH`). `AGCONNECT_SERVICES_JSON` goes into the Huawei release build only.
+- **Fire (Amazon):** the ADM receiver is compiled into the Amazon flavour only, against Amazon's compile-only SDK (`scripts/install-adm-sdk.sh` downloads it in CI; never commit the jar). Needs `AMAZON_ADM_API_KEY` (build) and `ADM_CLIENT_ID` / `ADM_CLIENT_SECRET` (server) with `FEATURE_AMAZON_ADM`.
+- **iOS: unchanged here.** The store archive keeps no push entitlement and no `UIBackgroundModes` while push is off (Apple 2.5.4). The `AppDelegate` APNs callbacks are inert without the entitlement. Enabling iOS push is a separate follow-up PR, to ship together with `FEATURE_PUSH` being on and working.
