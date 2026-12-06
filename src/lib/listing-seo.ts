@@ -68,6 +68,7 @@ export type ListingSeoSource = {
    * the centre has joined KidEase. `joined` is null when the server could not tell in time.
    */
   preview?: Daycare | null;
+  publicMapPoint?: { lat: number; lng: number; radiusM: number | null } | null;
   joined?: boolean | null;
 };
 

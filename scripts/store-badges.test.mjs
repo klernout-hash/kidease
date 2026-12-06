@@ -11,16 +11,18 @@ import { APP_STORES, AMAZON_STORE_URL, appStoreById, liveAppStores } from "../sr
 import { huaweiBadgeAlt } from "../src/lib/huawei-badge-alt.ts";
 import { en } from "../src/lib/copy-en.ts";
 import { fr } from "../src/lib/copy-fr.ts";
+import { storeGapCopy } from "../src/lib/copy-store-gaps.ts";
 
 const require = createRequire(import.meta.url);
 const EXPORTS = {
   "store-badges": "StoreBadges",
   "app-store-status": "AppStoreStatus",
   "footer-app-badges": "FooterAppBadges",
+  "microsoft-store-link": "MicrosoftStoreLink",
 };
 
 // Render the real TSX, replacing router context and the unrelated Amazon opener.
-function renderPanel(component, locale, stores = APP_STORES, native = false) {
+function renderPanel(component, locale, stores = APP_STORES, native = false, props) {
   const copy = locale === "fr" ? fr : en;
   const compiled = new Map();
   const dependencies = {
@@ -35,6 +37,7 @@ function renderPanel(component, locale, stores = APP_STORES, native = false) {
     "@/lib/amazon-appstore": { AMAZON_APPSTORE_URL: () => AMAZON_STORE_URL, openAmazonListing: () => false },
     "@/lib/locale-path": { localePath: (path) => (locale === "fr" ? `/fr${path}` : path) },
     "@/lib/huawei-badge-alt": { huaweiBadgeAlt },
+    "@/lib/copy-store-gaps": { storeGapCopy },
     "@/components/ui/button": { Button: ({ children }) => children },
     "@tanstack/react-router": {
       Link: ({ to, children, className }) => createElement("a", { href: to, className }, children),
@@ -58,7 +61,7 @@ function renderPanel(component, locale, stores = APP_STORES, native = false) {
     compiled.set(file, module.exports);
     return module.exports;
   }
-  return renderToStaticMarkup(createElement(compile(component)[EXPORTS[component]]));
+  return renderToStaticMarkup(createElement(compile(component)[EXPORTS[component]], props));
 }
 
 function tile(html, name) {
@@ -148,4 +151,21 @@ for (const locale of ["en", "fr"]) {
 
 test("native shells omit the shared download panel", () => {
   assert.equal(renderPanel("app-store-status", "en", APP_STORES, true), "");
+});
+
+test("Microsoft uses the download grid card and hides when the product link is absent", () => {
+  const href = "https://apps.microsoft.com/detail/9ABCDEFGHIJK";
+  for (const [locale, expected] of [
+    ["en", "Windows 10 and 11"],
+    ["fr", "Windows 10 et 11"],
+  ]) {
+    assert.equal(
+      renderPanel("microsoft-store-link", locale, APP_STORES, false, { href: null }),
+      "",
+    );
+    const card = renderPanel("microsoft-store-link", locale, APP_STORES, false, { href });
+    assert.match(card, /data-ke="app-store-microsoft"/);
+    assert.ok(card.includes(expected));
+    assert.ok(card.includes(href));
+  }
 });

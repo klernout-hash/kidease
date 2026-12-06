@@ -199,6 +199,8 @@ const CATEGORY: Record<FeatureFlagKey, FeatureCategory> = {
   FEATURE_APPLE_LIVE_ACTIVITIES: "parent",
   FEATURE_APPLE_APP_SHORTCUTS: "shared",
   FEATURE_APPLE_HOME_WIDGET: "shared",
+  FEATURE_ANDROID_HOME_WIDGET: "shared",
+  FEATURE_TOUR_DAY_CARD: "parent",
   FEATURE_PLAY_IN_APP_UPDATES: "shared",
   FEATURE_PLAY_APP_SHORTCUTS: "shared",
   FEATURE_PLAY_INTEGRITY: "shared",
