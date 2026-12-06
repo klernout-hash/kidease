@@ -6,6 +6,8 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+def admSdk = file("libs/amazon-device-messaging-1.2.0.jar")
+
 android {
     testOptions {
         unitTests.returnDefaultValues = true
@@ -129,6 +131,8 @@ configurations.implementation.dependencies.removeAll { dep ->
 dependencies {
     playImplementation project(":capacitor-geolocation")
     playImplementation project(":capacitor-community-in-app-review")
+    amazonCompileOnly files(admSdk)
+
     samsungImplementation project(":capacitor-geolocation")
     samsungImplementation project(":capacitor-community-in-app-review")
     playImplementation project(":capacitor-push-notifications")
@@ -162,8 +166,8 @@ configurations.matching { cfg ->
 }
 
 try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
+    def firebaseFiles = ['google-services.json', 'src/play/google-services.json', 'src/samsung/google-services.json']
+    if (firebaseFiles.any { file(it).isFile() }) {
         apply plugin: 'com.google.gms.google-services'
     }
 } catch(Exception e) {

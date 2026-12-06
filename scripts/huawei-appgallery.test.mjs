@@ -44,8 +44,12 @@ test("AppGallery listing pack stays honest", () => {
   assert.doesNotMatch(text, /free forever|gratuit pour toujours|gratuit à vie/i);
   assert.doesNotMatch(text, /REVIEWER_ACCOUNT_PASSWORD=\S+/);
   assert.doesNotMatch(text, /password:\s*\S{6,}/i);
-  const briefEn = src("docs/store/huawei-appgallery/listing.en.md").match(/## Brief introduction[\s\S]*?\n\n([^\n]+)/);
-  const briefFr = src("docs/store/huawei-appgallery/listing.fr.md").match(/## Brève introduction[\s\S]*?\n\n([^\n]+)/);
+  const briefEn = src("docs/store/huawei-appgallery/listing.en.md").match(
+    /## Brief introduction[\s\S]*?\n\n([^\n]+)/,
+  );
+  const briefFr = src("docs/store/huawei-appgallery/listing.fr.md").match(
+    /## Brève introduction[\s\S]*?\n\n([^\n]+)/,
+  );
   assert.ok(briefEn && briefEn[1].length <= 80, briefEn && briefEn[1]);
   assert.ok(briefFr && briefFr[1].length <= 80, briefFr && briefFr[1]);
 });
@@ -69,12 +73,30 @@ test("HMS push is huawei-only and the AppGallery plugin waits for the json file"
   assert.match(src("android/build.gradle"), /com\.huawei\.agconnect:agcp:1\.9\.6\.300/);
   assert.match(src("android/build.gradle"), /developer\.huawei\.com\/repo/);
   assert.equal(existsSync(join(root, "android/hms/KidEaseHmsMessageService.java")), false);
-  assert.match(src("android/app/src/huawei/java/ca/kidease/app/KidEaseHmsMessageService.java"), /extends HmsMessageService/);
-  assert.match(src("android/app/src/huawei/java/ca/kidease/app/HuaweiPushPlugin.java"), /KidEaseHms/);
-  assert.match(src("android/app/src/huawei/java/ca/kidease/app/StorePlugins.java"), /HuaweiPushPlugin/);
-  assert.doesNotMatch(src("android/app/src/play/java/ca/kidease/app/StorePlugins.java"), /HuaweiPushPlugin|HmsMessage/);
-  assert.doesNotMatch(src("android/app/src/samsung/java/ca/kidease/app/StorePlugins.java"), /HuaweiPushPlugin|HmsMessage/);
-  assert.doesNotMatch(src("android/app/src/amazon/java/ca/kidease/app/StorePlugins.java"), /HuaweiPushPlugin|HmsMessage/);
+  assert.match(
+    src("android/app/src/huawei/java/ca/kidease/app/KidEaseHmsMessageService.java"),
+    /extends HmsMessageService/,
+  );
+  assert.match(
+    src("android/app/src/huawei/java/ca/kidease/app/HuaweiPushPlugin.java"),
+    /KidEaseHms/,
+  );
+  assert.match(
+    src("android/app/src/huawei/java/ca/kidease/app/StorePlugins.java"),
+    /HuaweiPushPlugin/,
+  );
+  assert.doesNotMatch(
+    src("android/app/src/play/java/ca/kidease/app/StorePlugins.java"),
+    /HuaweiPushPlugin|HmsMessage/,
+  );
+  assert.doesNotMatch(
+    src("android/app/src/samsung/java/ca/kidease/app/StorePlugins.java"),
+    /HuaweiPushPlugin|HmsMessage/,
+  );
+  assert.doesNotMatch(
+    src("android/app/src/amazon/java/ca/kidease/app/StorePlugins.java"),
+    /HuaweiPushPlugin|HmsMessage/,
+  );
   assert.match(src(".gitignore"), /agconnect-services\.json/);
   assert.equal(existsSync(join(root, "android/app/src/huawei/agconnect-services.json")), false);
   assert.equal(existsSync(join(root, "android/app/agconnect-services.json")), false);
@@ -85,7 +107,7 @@ test("Huawei manifest declares location and holds call permissions, with en and 
   for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
     assert.match(manifest, new RegExp(permission));
   }
-  for (const permission of ["android.permission.CAMERA", "RECORD_AUDIO", "POST_NOTIFICATIONS"]) {
+  for (const permission of ["android.permission.CAMERA", "RECORD_AUDIO"]) {
     assert.doesNotMatch(manifest, new RegExp(permission));
   }
   assert.match(manifest, /KidEaseHmsMessageService/);
@@ -114,7 +136,10 @@ test("Browser-based Google sign-in works without Play Services and off flags sta
   assert.equal(FLAG_DEFAULTS.SUBSCRIPTIONS_ENABLED, false);
   assert.equal(sponsoredListingsEnabled(undefined), false);
   assert.equal(commercePolicyForChannel("huawei").parentPlusIap, null);
-  assert.match(src("android/app/src/main/java/ca/kidease/app/MainActivity.java"), /playServicesForFlavor/);
+  assert.match(
+    src("android/app/src/main/java/ca/kidease/app/MainActivity.java"),
+    /playServicesForFlavor/,
+  );
   assert.match(src("src/lib/call-push-client.ts"), /provider: "hms"/);
   assert.match(src("src/lib/call-push-client.ts"), /platform: "huawei"/);
   assert.match(src("src/lib/use-huawei-call-push.ts"), /getCallPushStatus/);
@@ -125,7 +150,12 @@ test("CI builds every Android store and uploads a Huawei release artifact", () =
   const ci = src(".github/workflows/ci.yml");
   const release = src(".github/workflows/android-release.yml");
   const isolation = src(".github/workflows/store-isolation.yml");
-  for (const task of ["assemblePlayDebug", "assembleSamsungDebug", "assembleHuaweiDebug", "assembleAmazonDebug"]) {
+  for (const task of [
+    "assemblePlayDebug",
+    "assembleSamsungDebug",
+    "assembleHuaweiDebug",
+    "assembleAmazonDebug",
+  ]) {
     assert.match(ci, new RegExp(task));
     assert.match(isolation, new RegExp(task));
   }
@@ -151,7 +181,10 @@ test("CI builds every Android store and uploads a Huawei release artifact", () =
   assert.match(release, /::warning title=Huawei skipped::/);
   assert.match(release, /steps\.agconnect\.outputs\.present == 'true'/);
   assert.doesNotMatch(ci, /FEATURE_CALL_PUSH:\s*["']?1/);
-  assert.doesNotMatch(release, /FEATURE_SIGNIN_HUAWEI|FEATURE_LOGIN_AMAZON|FEATURE_AMAZON_ADM|FEATURE_FIRE_KIOSK|FEATURE_ALEXA_SKILL|FEATURE_CALL_PUSH/);
+  assert.doesNotMatch(
+    release,
+    /FEATURE_SIGNIN_HUAWEI|FEATURE_LOGIN_AMAZON|FEATURE_AMAZON_ADM|FEATURE_FIRE_KIOSK|FEATURE_ALEXA_SKILL|FEATURE_CALL_PUSH/,
+  );
   assert.match(src("scripts/inject-agconnect-services.mjs"), /Contents not printed/);
 });
 
@@ -162,6 +195,10 @@ test("agconnect secret decode rejects a bad package and never needs a real secre
   const decoded = decodeAgconnectSecret(Buffer.from(body).toString("base64"));
   assert.match(decoded, /ca\.kidease\.app/);
   assert.equal(decodeAgconnectSecret(""), null);
-  assert.throws(() => decodeAgconnectSecret(Buffer.from('{"client":{"package_name":"other.app"}}').toString("base64")));
+  assert.throws(() =>
+    decodeAgconnectSecret(
+      Buffer.from('{"client":{"package_name":"other.app"}}').toString("base64"),
+    ),
+  );
   assert.throws(() => decodeAgconnectSecret("not-json"));
 });

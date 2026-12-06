@@ -40,23 +40,10 @@ type FacebookLoginEnv = {
   FEATURE_FACEBOOK_LOGIN?: string;
 };
 
-function flagOn(raw: string | undefined | null): boolean {
-  const v = String(raw || "")
-    .trim()
-    .toLowerCase();
-  return v === "1" || v === "true" || v === "on" || v === "yes";
-}
-
-/**
- * Continue with Facebook stays hidden until the Meta app is Live.
- * Credentials alone are not enough — parked apps show "App not active".
- * Set FEATURE_FACEBOOK_LOGIN=1 after Meta review. Default off.
- * The button also stays hidden unless the request host is one of the three
- * registered redirect hosts (`facebookOauthHost`).
- */
+/** Sign in is available when the Meta app credentials are configured. */
 export function facebookLoginVisible(envMap: FacebookLoginEnv = process.env): boolean {
   const creds = Boolean(envMap.FACEBOOK_CLIENT_ID?.trim() && envMap.FACEBOOK_CLIENT_SECRET?.trim());
-  return creds && flagOn(envMap.FEATURE_FACEBOOK_LOGIN);
+  return creds;
 }
 
 /**
@@ -71,7 +58,11 @@ export const FACEBOOK_LOGIN_SCOPES = ["email", "public_profile"] as const;
 export const FACEBOOK_CALLBACK_PATH = "/api/auth/callback/facebook";
 
 /** Exact hosts registered on the Meta app. No wildcard, no trailing slash. */
-export const FACEBOOK_OAUTH_HOSTS = ["kidease.ca", "www.kidease.ca", "kidease-git.vercel.app"] as const;
+export const FACEBOOK_OAUTH_HOSTS = [
+  "kidease.ca",
+  "www.kidease.ca",
+  "kidease-git.vercel.app",
+] as const;
 
 export type FacebookOauthHost = (typeof FACEBOOK_OAUTH_HOSTS)[number];
 
@@ -103,7 +94,8 @@ export function facebookHostname(hostHeader: string | null | undefined): string 
 
 export function facebookOauthHost(hostHeader: string | null | undefined): FacebookOauthHost | null {
   const host = facebookHostname(hostHeader);
-  if (host === "kidease.ca" || host === "www.kidease.ca" || host === "kidease-git.vercel.app") return host;
+  if (host === "kidease.ca" || host === "www.kidease.ca" || host === "kidease-git.vercel.app")
+    return host;
   return null;
 }
 

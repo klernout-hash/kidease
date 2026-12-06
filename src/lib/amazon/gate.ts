@@ -38,21 +38,29 @@ export function amazonBuildOnAmazonDevice(signals: AmazonGateSignals): boolean {
 }
 
 function flagOn(raw: string | undefined | null): boolean {
-  const v = String(raw || "").trim().toLowerCase();
+  const v = String(raw || "")
+    .trim()
+    .toLowerCase();
   return v === "1" || v === "true" || v === "on" || v === "yes";
 }
 
 type Env = Record<string, string | undefined>;
 
-/** Login with Amazon uses web OAuth across channels. It requires a flag and client credentials. */
+/** Login with Amazon uses web OAuth across channels. It requires client credentials. */
 export const loginWithAmazonAllowed = amazonSignInVisible;
 
 /** ADM token registration: FEATURE_PUSH + FEATURE_AMAZON_ADM + Amazon build on Amazon device. */
 export function admRegistrationAllowed(env: Env, signals: AmazonGateSignals): boolean {
-  return flagOn(env.FEATURE_PUSH) && flagOn(env.FEATURE_AMAZON_ADM) && amazonBuildOnAmazonDevice(signals);
+  return (
+    flagOn(env.FEATURE_PUSH) && flagOn(env.FEATURE_AMAZON_ADM) && amazonBuildOnAmazonDevice(signals)
+  );
 }
 
 /** Fire kiosk: FEATURE_FIRE_KIOSK + FEATURE_CHILD_CHECKIN + Amazon build on Amazon device. */
 export function fireKioskAllowed(env: Env, signals: AmazonGateSignals): boolean {
-  return flagOn(env.FEATURE_FIRE_KIOSK) && flagOn(env.FEATURE_CHILD_CHECKIN) && amazonBuildOnAmazonDevice(signals);
+  return (
+    flagOn(env.FEATURE_FIRE_KIOSK) &&
+    flagOn(env.FEATURE_CHILD_CHECKIN) &&
+    amazonBuildOnAmazonDevice(signals)
+  );
 }

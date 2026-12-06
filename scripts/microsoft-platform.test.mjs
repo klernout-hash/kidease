@@ -38,7 +38,10 @@ test("Microsoft flags stay off and the static manifest is unchanged", () => {
   assert.equal(microsoftStoreUrl({}), null);
   assert.equal(microsoftBadgeAction(false, 2), "skip");
   assert.equal(STORE_PAYMENTS_ENABLED.microsoft, false);
-  assert.doesNotMatch(src("public/manifest.microsoft.webmanifest"), /share_target|protocol_handlers|widgets|shortcuts/);
+  assert.doesNotMatch(
+    src("public/manifest.microsoft.webmanifest"),
+    /share_target|protocol_handlers|widgets|shortcuts/,
+  );
 });
 
 test("each Microsoft extra appears only for its own flag", () => {
@@ -55,7 +58,18 @@ test("each Microsoft extra appears only for its own flag", () => {
   const widgets = withMicrosoftExtras(base, { FEATURE_MS_WIDGETS: "1" });
   assert.equal(widgets.widgets[0].data, "/api/microsoft-widget");
   const feed = microsoftWidgetData({ FEATURE_MS_WIDGETS: "1" });
-  assert.equal(feed.target, "https://www.kidease.ca/search?q={q}");
+  const screenshot = widgets.widgets[0].screenshots[0];
+  const png = readFileSync(join(root, "public", screenshot.src));
+  assert.equal(screenshot.sizes, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+  const card = JSON.parse(src(`public${widgets.widgets[0].ms_ac_template}`));
+  assert.equal(card.type, "AdaptiveCard");
+  assert.equal(card.selectAction.type, "Action.OpenUrl");
+  assert.deepEqual(Object.keys(feed).sort(), ["searchUrl", "title"]);
+  for (const binding of JSON.stringify(card).matchAll(/\$\{(\w+)\}/g)) {
+    assert.ok(Object.hasOwn(feed, binding[1]));
+  }
+  assert.equal(feed.searchUrl, "https://www.kidease.ca/search");
+  assert.match(src("public/sw.js"), /widgetinstall/);
   assert.equal(microsoftBadgeAction(true, null), "skip");
   assert.equal(microsoftBadgeAction(true, 0), "clear");
   assert.equal(microsoftBadgeAction(true, 3), "set");
@@ -68,7 +82,10 @@ test("each Microsoft extra appears only for its own flag", () => {
     microsoftStoreDeepLink("https://apps.microsoft.com/detail/9NBLGGH4NNS1"),
     "ms-windows-store://pdp/?productid=9NBLGGH4NNS1",
   );
-  assert.equal(microsoftStoreUrl({ FEATURE_MS_STORE_LINK: "0", MICROSOFT_STORE_PRODUCT_ID: "9NBLGGH4NNS1" }), null);
+  assert.equal(
+    microsoftStoreUrl({ FEATURE_MS_STORE_LINK: "0", MICROSOFT_STORE_PRODUCT_ID: "9NBLGGH4NNS1" }),
+    null,
+  );
   assert.deepEqual(microsoftPlatformContext({ FEATURE_MS_BADGING: "1" }), { msBadging: true });
 });
 
@@ -84,7 +101,10 @@ test("the bundled manifest import parses, including the data URL the production 
   const text = src("public/manifest.microsoft.webmanifest");
   const dataUrl = `data:application/manifest+json;base64,${Buffer.from(text, "utf8").toString("base64")}`;
   assert.deepEqual(parseManifestModule(dataUrl), base);
-  assert.deepEqual(parseManifestModule(`data:application/manifest+json,${encodeURIComponent(text)}`), base);
+  assert.deepEqual(
+    parseManifestModule(`data:application/manifest+json,${encodeURIComponent(text)}`),
+    base,
+  );
   assert.deepEqual(parseManifestModule(text), base);
   assert.deepEqual(parseManifestModule(base), base);
   assert.throws(() => parseManifestModule("data:application/manifest+json;base64"));

@@ -22,8 +22,6 @@ type CallKitVoip = {
 
 const CallKit = registerPlugin<CallKitVoip>("CallKitVoip");
 
-type KidEaseHmsPlugin = { register(): Promise<{ token?: string }> };
-
 /**
  * HMS token from the huawei flavor only. Posts to push_device_tokens as
  * provider "hms". The server drops it while FEATURE_CALL_PUSH is off.
@@ -32,29 +30,41 @@ type KidEaseHmsPlugin = { register(): Promise<{ token?: string }> };
 export async function registerHuaweiCallToken(): Promise<void> {
   if (readClientStoreChannel() !== "huawei") return;
   try {
-    const hms = registerPlugin<KidEaseHmsPlugin>("KidEaseHms");
-    const token = String((await hms.register())?.token || "").trim();
+    const { readHuaweiPushToken } = await import("@/lib/huawei/platform-client");
+    const token = await readHuaweiPushToken();
     if (!token) return;
-    await registerCallDevice({ data: { token, provider: "hms", platform: "huawei" } }).catch(() => null);
+    await registerCallDevice({ data: { token, provider: "hms", platform: "huawei" } }).catch(
+      () => null,
+    );
   } catch {
     // Plugin missing, or AppGallery Push Kit is not configured in this binary yet.
   }
 }
 
-export async function registerBackgroundRing(platform: "ios" | "android", fcmToken?: string): Promise<void> {
+export async function registerBackgroundRing(
+  platform: "ios" | "android",
+  fcmToken?: string,
+): Promise<void> {
   if (platform === "android") {
-    if (fcmToken) await registerCallDevice({ data: { token: fcmToken, provider: "fcm", platform: "android" } }).catch(() => null);
+    if (fcmToken)
+      await registerCallDevice({
+        data: { token: fcmToken, provider: "fcm", platform: "android" },
+      }).catch(() => null);
     return;
   }
   await CallKit.addListener("voipToken", ({ token }) => {
-    void registerCallDevice({ data: { token, provider: "apns_voip", platform: "ios" } }).catch(() => null);
+    void registerCallDevice({ data: { token, provider: "apns_voip", platform: "ios" } }).catch(
+      () => null,
+    );
   });
   await CallKit.addListener("callAnswered", (d) => {
-    if (d.ringId) void cancelCallRing({ data: { ringId: d.ringId, reason: "answered" } }).catch(() => null);
+    if (d.ringId)
+      void cancelCallRing({ data: { ringId: d.ringId, reason: "answered" } }).catch(() => null);
     if (d.url && d.url.startsWith("/")) window.location.assign(d.url);
   });
   await CallKit.addListener("callDeclined", (d) => {
-    if (d.ringId) void cancelCallRing({ data: { ringId: d.ringId, reason: "declined" } }).catch(() => null);
+    if (d.ringId)
+      void cancelCallRing({ data: { ringId: d.ringId, reason: "declined" } }).catch(() => null);
   });
   await CallKit.register();
 }

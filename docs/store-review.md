@@ -4,11 +4,11 @@ KidEase asks for an App Store / Play rating only after a real happy moment, usin
 
 ## What ships
 
-| Surface | Behaviour |
-| --- | --- |
+| Surface                                       | Behaviour                                                                                                                                                 |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Happy moment (App Store and Google Play only) | `@capacitor-community/in-app-review` → `SKStoreReviewController` / Play In-App Review. Samsung Galaxy Store and Huawei AppGallery do not open this sheet. |
-| Menu + Account + guest home “Rate KidEase” | App Store and Play: write-review URL. Samsung and Huawei: `/get-app`, not a Play listing. Web: `/get-app` |
-| Website (logged-out `/`) | Same Account prompt on guest home. Footer + website drawer also expose it. No native sheet. `/get-app` unchanged |
+| “Rate KidEase” in Menu → Get help             | Opens the current store’s review page on Apple, Play, Samsung, Huawei, Amazon and Microsoft. Web goes to `/get-app`.                                      |
+| Website (logged-out `/`)                      | Same Account prompt on guest home. Footer + website drawer also expose it. No native sheet. `/get-app` unchanged                                          |
 
 Happy moments (only these call the native sheet):
 
@@ -36,10 +36,10 @@ Do **not**:
 
 ## Store IDs (placeholders)
 
-| Constant | Today | When to set |
-| --- | --- | --- |
-| `STORE.appleAppStoreId` / `VITE_APPLE_APP_STORE_ID` | **6827660912** | App Store Connect numeric id for `ca.kidease.app` |
-| `STORE.playPackageName` / `VITE_PLAY_PACKAGE_NAME` | `ca.kidease.app` | Already the Capacitor `appId`. Override only if the Play package differs |
+| Constant                                            | Today            | When to set                                                              |
+| --------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| `STORE.appleAppStoreId` / `VITE_APPLE_APP_STORE_ID` | **6827660912**   | App Store Connect numeric id for `ca.kidease.app`                        |
+| `STORE.playPackageName` / `VITE_PLAY_PACKAGE_NAME`  | `ca.kidease.app` | Already the Capacitor `appId`. Override only if the Play package differs |
 
 Write-review URLs:
 

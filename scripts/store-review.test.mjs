@@ -20,6 +20,7 @@ import {
   parseReviewTimestamp,
   reviewCooldownElapsed,
   writeReviewUrlForPlatform,
+  reviewUrlsForChannel,
 } from "../src/lib/store-review.ts";
 import { STORE } from "../src/lib/store-listing.ts";
 import { FOOTER_KIDEASE } from "../src/lib/site-footer-nav.ts";
@@ -38,10 +39,7 @@ describe("store review IDs stay placeholders", () => {
     try {
       assert.equal(STORE.appleAppStoreId, "6827660912");
       assert.equal(appleAppStoreId(), "6827660912");
-      assert.equal(
-        appleStoreListingUrl(),
-        "https://apps.apple.com/app/id6827660912",
-      );
+      assert.equal(appleStoreListingUrl(), "https://apps.apple.com/app/id6827660912");
       assert.equal(
         writeReviewUrlForPlatform("ios"),
         "https://apps.apple.com/app/id6827660912?action=write-review",
@@ -118,7 +116,10 @@ describe("plugin wiring and honest copy", () => {
     assert.match(src("ios/App/App/capacitor.config.json"), /InAppReviewPlugin/);
     assert.match(src("src/lib/store-review.ts"), /@capacitor-community\/in-app-review/);
     assert.match(src("src/lib/store-review.ts"), /InAppReview\.requestReview/);
-    assert.match(src("src/lib/store-review.ts"), /inAppReviewAllowed\(readClientStoreChannel\(\)\)/);
+    assert.match(
+      src("src/lib/store-review.ts"),
+      /inAppReviewAllowed\(readClientStoreChannel\(\)\)/,
+    );
     assert.equal(inAppReviewAllowed("apple"), true);
     assert.equal(inAppReviewAllowed("google"), true);
     assert.equal(inAppReviewAllowed("samsung"), false);
@@ -161,9 +162,18 @@ describe("plugin wiring and honest copy", () => {
     assert.doesNotMatch(home, /apps\.apple\.com|play\.google\.com|InAppReview/);
     assert.doesNotMatch(rate, /apps\.apple\.com|play\.google\.com/);
     assert.doesNotMatch(home, /CookieConsentBanner|cookie-consent/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /rateKidEase: "Rate KidEase"/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /rateKidEase: "Évaluer KidEase"/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /writeStoreReview: "Write a review"/);
+    assert.match(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /rateKidEase: "Rate KidEase"/,
+    );
+    assert.match(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /rateKidEase: "Évaluer KidEase"/,
+    );
+    assert.match(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /writeStoreReview: "Write a review"/,
+    );
     assert.match(src("docs/store-review.md"), /90-day/);
     assert.match(src("docs/store-review.md"), /Do \*\*not\*\*/);
     assert.match(src("docs/store-review.md"), /guest home/);
@@ -176,8 +186,31 @@ describe("plugin wiring and honest copy", () => {
     assert.equal(tx("en", "storeComingSoon"), "Download unavailable");
     assert.doesNotMatch(tx("en", "storeComingSoon"), /coming soon|launch|test/i);
     assert.doesNotMatch(src("src/routes/get-app.tsx"), /apps\.apple\.com/);
-    assert.doesNotMatch(src("src/components/store-badges.tsx"), /apps\.apple\.com|play\.google\.com\/store/);
+    assert.doesNotMatch(
+      src("src/components/store-badges.tsx"),
+      /apps\.apple\.com|play\.google\.com\/store/,
+    );
     assert.match(src(".env.example"), /# NEXT_PUBLIC_AMAZON_APPSTORE_URL=/);
     assert.doesNotMatch(src(".env.example"), /^NEXT_PUBLIC_AMAZON_APPSTORE_URL=https:/m);
   });
+});
+
+it("routes each store's review action to its own listing", () => {
+  assert.deepEqual(reviewUrlsForChannel("web"), []);
+  assert.deepEqual(reviewUrlsForChannel("google"), [playWriteReviewUrl()]);
+  assert.deepEqual(reviewUrlsForChannel("huawei"), [
+    "appmarket://details?id=ca.kidease.app",
+    "https://appgallery.huawei.com/app/C119648761",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("samsung"), [
+    "samsungapps://ProductDetail/ca.kidease.app",
+    "https://galaxystore.samsung.com/detail/ca.kidease.app",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("amazon"), [
+    "amzn://apps/android?p=ca.kidease.app",
+    "https://www.amazon.com/gp/mas/dl/android?p=ca.kidease.app",
+  ]);
+  assert.deepEqual(reviewUrlsForChannel("microsoft"), [
+    "ms-windows-store://review/?ProductId=9NHJ4F478220",
+  ]);
 });

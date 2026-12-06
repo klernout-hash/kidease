@@ -54,3 +54,7 @@ ios/**/*.moved-aside
 *.dSYM.zip
 *.aab
 *.apk
+
+# Amazon Device Messaging release inputs
+/android/app/libs/amazon-device-messaging-1.2.0.jar
+/android/app/src/amazon/assets/api_key.txt

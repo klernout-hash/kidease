@@ -15,6 +15,8 @@
 import { readClientStoreChannel, type StoreChannel } from "./native-entitlements.ts";
 import { isNative, nativePlatform, shareText, type NativePlatform } from "./native.ts";
 import { STORE } from "./store-listing.ts";
+import { galaxyStoreDeepLink, galaxyStoreHttps } from "./samsung/platform.ts";
+import { AMAZON_PACKAGE_HTTPS, amazonPackageDeepLink } from "./amazon/store-link.ts";
 
 export const STORE_REVIEW_LAST_KEY = "kidease-store-review-last";
 /** Respect Apple’s ~3 prompts / year and Play’s quota. Do not prompt every launch. */
@@ -26,7 +28,10 @@ export type StoreReviewReason = (typeof STORE_REVIEW_REASONS)[number];
 export type RateKidEaseResult = "store" | "in-app" | "get-app";
 
 function readPublicEnv(name: string): string {
-  const meta = typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, unknown> }).env : undefined;
+  const meta =
+    typeof import.meta !== "undefined"
+      ? (import.meta as { env?: Record<string, unknown> }).env
+      : undefined;
   const fromMeta = meta?.[name];
   if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim();
   if (typeof process !== "undefined") {
@@ -189,6 +194,18 @@ async function writeLastReviewAt(atMs: number): Promise<void> {
 
 async function openExternalUrl(url: string): Promise<boolean> {
   if (!url) return false;
+  if (isNative() && !url.startsWith("https:")) {
+    try {
+      const { registerPlugin } = await import("@capacitor/core");
+      const store = registerPlugin<{ openStore(options: { url: string }): Promise<void> }>(
+        "KidEaseStore",
+      );
+      await store.openStore({ url });
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (isNative()) {
     try {
       const { Browser } = await import("@capacitor/browser");
@@ -204,7 +221,10 @@ async function openExternalUrl(url: string): Promise<boolean> {
 }
 
 /** Native OS sheet only. Never a custom 1–5 control. Web is a no-op. */
-export async function requestInAppReview(opts?: { force?: boolean; now?: number }): Promise<boolean> {
+export async function requestInAppReview(opts?: {
+  force?: boolean;
+  now?: number;
+}): Promise<boolean> {
   if (!isNative()) return false;
   if (!inAppReviewAllowed(readClientStoreChannel())) return false;
   const now = opts?.now ?? Date.now();
@@ -230,14 +250,20 @@ export function noteHappyMoment(reason: StoreReviewReason): void {
   void requestInAppReview();
 }
 
-export async function shareAndMaybeReview(title: string, text: string, url?: string): Promise<boolean> {
+export async function shareAndMaybeReview(
+  title: string,
+  text: string,
+  url?: string,
+): Promise<boolean> {
   const attempt = await shareText(title, text, url);
   if (attempt !== "shared") return false;
   noteHappyMoment("share");
   return true;
 }
 
-export async function openWriteReview(platform: NativePlatform = nativePlatform()): Promise<boolean> {
+export async function openWriteReview(
+  platform: NativePlatform = nativePlatform(),
+): Promise<boolean> {
   const url = writeReviewUrlForPlatform(platform);
   if (!url) return false;
   return openExternalUrl(url);
@@ -245,22 +271,46 @@ export async function openWriteReview(platform: NativePlatform = nativePlatform(
 
 /**
  * Menu / account / guest home “Rate KidEase”.
- * Native → store write-review URL (or OS sheet if the Apple ID is still a placeholder).
+ * Store installs open their own review page.
  * Web → caller should send the user to /get-app. Never a fake rating UI.
  * Logged-out www.kidease.ca home uses this same path — Rate KidEase is not Account-only.
  */
-function huaweiReviewRequested(): boolean {
-  return typeof document !== "undefined" && document.documentElement.dataset.huaweiReview === "1";
+export function reviewUrlsForChannel(channel: StoreChannel): string[] {
+  switch (channel) {
+    case "apple": {
+      const url = appleWriteReviewUrl();
+      return url ? [url] : [];
+    }
+    case "google": {
+      const url = playWriteReviewUrl();
+      return url ? [url] : [];
+    }
+    case "huawei":
+      return [
+        "appmarket://details?id=ca.kidease.app",
+        "https://appgallery.huawei.com/app/C119648761",
+      ];
+    case "samsung":
+      return [galaxyStoreDeepLink(), galaxyStoreHttps()];
+    case "amazon":
+      return [amazonPackageDeepLink(true)!, AMAZON_PACKAGE_HTTPS];
+    case "microsoft":
+      return ["ms-windows-store://review/?ProductId=9NHJ4F478220"];
+    default:
+      return [];
+  }
 }
 
 export async function rateKidEaseFromMenu(): Promise<RateKidEaseResult> {
+  const channel = readClientStoreChannel();
+  if (channel === "microsoft" && typeof window !== "undefined") {
+    window.location.assign(reviewUrlsForChannel(channel)[0]!);
+    return "store";
+  }
   if (isNative()) {
-    if (readClientStoreChannel() === "huawei" && huaweiReviewRequested()) {
-      const { huaweiReviewUrl } = await import("./huawei/platform");
-      const url = huaweiReviewUrl(true);
-      if (url && (await openExternalUrl(url))) return "store";
+    for (const url of reviewUrlsForChannel(channel)) {
+      if (await openExternalUrl(url)) return "store";
     }
-    if (await openWriteReview()) return "store";
     if (await requestInAppReview({ force: true })) return "in-app";
   }
   return "get-app";

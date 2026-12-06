@@ -30,7 +30,7 @@ describe("QA 2026-09-10: Turnstile token pass-through", () => {
     assert.match(client, /onRequest\(ctx/);
     assert.match(client, /x-turnstile-token/);
     assert.match(field, /turnstileExpired/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /Security check expired/);
+    assert.match(src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"), /Security check expired/);
     assert.match(field, /size: "flexible"/);
     assert.match(field, /resolvedTheme/);
     assert.match(field, /appearance: "always"/);
@@ -40,18 +40,21 @@ describe("QA 2026-09-10: Turnstile token pass-through", () => {
     assert.equal(turnstileRemoteIp(new Headers({ "x-real-ip": "10.0.0.2" })), undefined);
     assert.equal(readTurnstileTokenFromBody({ turnstileToken: "abc" }), "abc");
     assert.match(turnstileFailureMessage(["timeout-or-duplicate"]), /expired/);
-    assert.match(friendlyAuthError("Security check expired. Complete it again, then try once."), /expired/);
+    assert.match(
+      friendlyAuthError("Security check expired. Complete it again, then try once."),
+      /expired/,
+    );
   });
 });
 
-describe("QA 2026-09-10: Facebook CTA stays hidden until Live", () => {
-  it("defaults off even when FACEBOOK_CLIENT_* are set", () => {
+describe("QA 2026-09-10: Facebook CTA requires credentials", () => {
+  it("uses keys without a separate rollout flag", () => {
     assert.equal(
       facebookLoginVisible({
         FACEBOOK_CLIENT_ID: "id",
         FACEBOOK_CLIENT_SECRET: "secret",
       }),
-      false,
+      true,
     );
     assert.equal(
       facebookLoginVisible({
@@ -101,10 +104,22 @@ describe("login strength: email Connexion primary, logout, honest errors", () =>
     assert.match(login, /t\("signIn"\)/);
     assert.match(buttons, /continueGoogle/);
     assert.match(buttons, /data-ke="social-secondary"/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /orSocial: "or continue with"/);
-    assert.match((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /orSocial: "ou continuer avec"/);
-    assert.doesNotMatch((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /orSocial: "or continue with Google"/);
-    assert.doesNotMatch((src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts")), /orSocial: "ou continuer avec Google"/);
+    assert.match(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /orSocial: "or continue with"/,
+    );
+    assert.match(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /orSocial: "ou continuer avec"/,
+    );
+    assert.doesNotMatch(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /orSocial: "or continue with Google"/,
+    );
+    assert.doesNotMatch(
+      src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"),
+      /orSocial: "ou continuer avec Google"/,
+    );
     assert.match(src(".env.example"), /^FEATURE_FACEBOOK_LOGIN=0$/m);
   });
 
@@ -144,7 +159,7 @@ describe("QA 2026-09-10: map hang + licensed-not-live honesty", () => {
   });
 
   it("guest copy is honest when 0 live and licensed centres exist", () => {
-    const copy = (src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts"));
+    const copy = src("src/lib/copy-en.ts") + src("src/lib/copy-fr.ts");
     const search = src("src/routes/search.tsx");
     assert.match(copy, /licensedNotLiveTitle/);
     assert.match(copy, /licensedNotLiveLead/);

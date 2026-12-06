@@ -98,15 +98,35 @@ export function pushEnabled(env?: EnvMap): boolean {
 }
 
 export function fcmConfigured(env: EnvMap = process.env): boolean {
-  return Boolean(envStr(env, "FCM_PROJECT_ID") && envStr(env, "FCM_CLIENT_EMAIL") && envStr(env, "FCM_PRIVATE_KEY"));
+  return Boolean(
+    envStr(env, "FCM_PROJECT_ID") &&
+    envStr(env, "FCM_CLIENT_EMAIL") &&
+    envStr(env, "FCM_PRIVATE_KEY"),
+  );
 }
 
 export function apnsConfigured(env: EnvMap = process.env): boolean {
   return Boolean(
     envStr(env, "APNS_KEY_ID") &&
-      envStr(env, "APNS_TEAM_ID") &&
-      envStr(env, "APNS_BUNDLE_ID") &&
-      envStr(env, "APNS_KEY"),
+    envStr(env, "APNS_TEAM_ID") &&
+    envStr(env, "APNS_BUNDLE_ID") &&
+    envStr(env, "APNS_KEY"),
+  );
+}
+
+export function hmsAlertConfigured(env: EnvMap = process.env): boolean {
+  return (
+    evaluateFeatureFlag("FEATURE_HUAWEI_ALERT_PUSH", env) &&
+    Boolean(
+      envStr(env, "HMS_APP_ID") && envStr(env, "HMS_CLIENT_ID") && envStr(env, "HMS_CLIENT_SECRET"),
+    )
+  );
+}
+
+export function admConfigured(env: EnvMap = process.env): boolean {
+  return (
+    evaluateFeatureFlag("FEATURE_AMAZON_ADM", env) &&
+    Boolean(envStr(env, "ADM_CLIENT_ID") && envStr(env, "ADM_CLIENT_SECRET"))
   );
 }
 
@@ -149,11 +169,16 @@ export function pushCredentialsPresent(env: EnvMap = process.env): boolean {
  */
 export function pushChannelSecretsPresent(env: EnvMap = process.env): boolean {
   const presence = pushEnvPresence(env);
-  return presence.credentialsPresent || presence.webPush;
+  return (
+    presence.credentialsPresent || presence.webPush || hmsAlertConfigured(env) || admConfigured(env)
+  );
 }
 
 export function pushLive(env: EnvMap = process.env): boolean {
-  return pushEnabled(env) && pushCredentialsPresent(env);
+  return (
+    pushEnabled(env) &&
+    (pushCredentialsPresent(env) || hmsAlertConfigured(env) || admConfigured(env))
+  );
 }
 
 /** Device token: printable, no whitespace, 16–4096 chars. */
@@ -173,7 +198,10 @@ export function parsePushPlatform(raw: unknown): PushPlatform | null {
   return null;
 }
 
-export function parsePushProvider(raw: unknown, platform?: PushPlatform | null): PushProvider | null {
+export function parsePushProvider(
+  raw: unknown,
+  platform?: PushPlatform | null,
+): PushProvider | null {
   const v = String(raw || "")
     .trim()
     .toLowerCase();
@@ -196,4 +224,3 @@ export function normalizePushLocale(raw: unknown): string {
     .slice(0, 12);
   return v === "fr" || v.startsWith("fr-") ? "fr" : v === "en" || v.startsWith("en-") ? "en" : "";
 }
-

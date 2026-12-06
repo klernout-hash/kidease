@@ -2,7 +2,7 @@ import {
   PUSH_CREDENTIALS_MESSAGE,
   PUSH_DRY_RUN_MESSAGE,
   PUSH_SCAFFOLD_MESSAGE,
-  pushCredentialsPresent,
+  pushLive,
   pushEnabled,
 } from "@/lib/push";
 
@@ -24,8 +24,8 @@ export type PushSendResult =
 
 /**
  * Server send helper. No-ops when FEATURE_PUSH is off.
- * When the flag is on but FCM / APNs env is missing, dry-runs token counts.
- * When the flag and credentials are present, sends via FCM HTTP v1 / APNs.
+ * When the flag is on but push provider credentials is missing, dry-runs token counts.
+ * When the flag and credentials are present, sends via the device’s configured push provider.
  */
 export async function sendPushNotification(input: {
   userId: string;
@@ -48,7 +48,7 @@ export async function sendPushNotification(input: {
     const { getSql } = await import("@/lib/db");
     const { listPushDeviceTokens, dryRunPushNotification } = await import("./push-tokens");
     const sql = await getSql();
-    if (!pushCredentialsPresent()) {
+    if (!pushLive()) {
       const result = await dryRunPushNotification(input, { sql });
       return {
         ok: false,

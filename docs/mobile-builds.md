@@ -17,8 +17,8 @@ App name: **KidEase**
 - `resources/` — icon + splash generated from the existing pin pipeline (`public/logo-transparent.png`).
 - `ios/` and `android/` — Capacitor 8 native projects, permission strings, and icons. Regenerable (see below).
 - `ios/App/App/App.entitlements` — Associated Domains and Sign in with Apple. This is the file the store archive signs. `aps-environment` is not in it. Archive with Xcode 27.1 or later and the iOS 27.1 SDK (iPhone Duo). This repo cannot archive on Linux. Deployment target stays iOS 15.0.
-- `ios/App/App/Store.xcconfig` — the switch for push and calling declarations. The store lines are active. The push lines are comments. See below.
-- `ios/App/App/Info.plist` — no `UIBackgroundModes` key. Do not add `voip`, `audio`, or `remote-notification` here. The build setting in `Store.xcconfig` adds them when you uncomment it.
+- `ios/App/App/Store.xcconfig` — the store archive’s push entitlement and remote notification background mode.
+- `ios/App/App/Info.plist` — the `UIBackgroundModes` array uses `KIDEASE_BACKGROUND_MODE` from `Store.xcconfig`.
 - `AndroidManifest.xml` — App Links `autoVerify` for those hosts plus `KidEase://` / `ca.kidease.app://`.
 - Location is **while-using only**. No background location permission, and no `UIBackgroundModes` key at all.
 
@@ -82,55 +82,23 @@ Xcode will ask you to register the bundle ID in the developer portal the first t
 
 ### Push and calling declarations
 
-The push and calling source stays in the app. `FEATURE_PUSH`, `FEATURE_CALL_PUSH`, `FEATURE_VOICE`, and `FEATURE_VIDEO` stay off. With those flags off the app does not ask for notification permission, does not show a call button, and does not start PushKit.
+The iOS store archive uses `App/App.push.entitlements` with production APNs and adds only the `remote-notification` background mode in `Store.xcconfig`. Regenerate the distribution provisioning profile with Push Notifications enabled before archiving. `KIDEASEPushCalling` stays unset, so the PushKit registry is disabled.
 
-This archive also leaves the declarations off. `ios/App/App/Store.xcconfig` is the switch. Debug includes it from `ios/debug.xcconfig`. Release uses it as the App target base configuration. Do not set `CODE_SIGN_ENTITLEMENTS` on the target. A target value overrides the file.
+Play, Samsung, Huawei and Amazon each declare `POST_NOTIFICATIONS`. Android 13 and later request it only after the parent chooses to enable alerts in phone notification settings. A returning session can refresh a token for a prior opt-in without asking the OS.
 
-Store archive, leave these as they are:
-
-```
-CODE_SIGN_ENTITLEMENTS = App/App.entitlements
-// CODE_SIGN_ENTITLEMENTS = App/App.push.entitlements
-// INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification
-// INFOPLIST_KEY_KIDEASEPushCalling = YES
-```
-
-`App/App.entitlements` has Sign in with Apple and Associated Domains. It has no `aps-environment`. `Info.plist` has no `UIBackgroundModes`. `CallKitVoipPlugin.register` returns without creating a PushKit registry unless the built Info.plist has `KIDEASEPushCalling` set to YES.
-
-To put the declarations back in a later archive, when push and calling are ready to ship:
-
-1. Open `ios/App/App/Store.xcconfig`.
-2. Comment out `CODE_SIGN_ENTITLEMENTS = App/App.entitlements`.
-3. Uncomment these three lines, in this order, below the store line:
-
-```
-CODE_SIGN_ENTITLEMENTS = App/App.push.entitlements
-INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification
-INFOPLIST_KEY_KIDEASEPushCalling = YES
-```
-
-4. Archive again with Xcode 27.1 or later and the iOS 27.1 SDK. Do not edit `Info.plist` to add the modes. Xcode merges `INFOPLIST_KEY_UIBackgroundModes` into the signed Info.plist. `App.push.entitlements` is the same as the store file plus `aps-environment` = `production`.
-5. Turn `FEATURE_PUSH` and `FEATURE_CALL_PUSH` on only after the credentials exist and you mean to send. The declarations and the flags are separate. Flags stay off for this submission.
-
-`npm run cap:permissions` rewrites `App.entitlements` without `aps-environment` and rewrites `App.push.entitlements` with it. It also strips any `UIBackgroundModes` array from the source `Info.plist`. It does not change `Store.xcconfig`.
-
-### Android call and push permissions
-
-The same hold applies to the Android store builds. Play, Samsung, Huawei, and Amazon do not declare `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`, `CAMERA`, `RECORD_AUDIO`, or `MODIFY_AUDIO_SETTINGS`. Location while you search, and vibration for haptics, stay. The push, call, and video source stays in the app. The feature flags stay off.
-
-`scripts/patch-native-permissions.mjs` has `HOLD_CALL_AND_PUSH_PERMISSIONS = true`. `npm run cap:permissions` strips those five permissions from `android/app/src/main/AndroidManifest.xml` and from the Huawei overlay, so a later sync cannot put them back by accident.
+`npm run cap:permissions` preserves the store declarations. `HOLD_CALL_PERMISSIONS` keeps full-screen intent, camera, microphone and audio settings held by default. The script keeps the single configured background-mode entry in the source iOS plist.
 
 #### Prepared, not released: calls without push (`KIDEASE_ANDROID_CALL_MEDIA=1`)
 
-Video and voice calls only need the camera and microphone, not push. A build run with `KIDEASE_ANDROID_CALL_MEDIA=1 npm run cap:permissions` keeps the hold for push (`POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`) and adds back only `CAMERA`, `RECORD_AUDIO`, and `MODIFY_AUDIO_SETTINGS`, with the camera and microphone features `required="false"`. Default runs are unchanged, and the committed manifests do not declare them.
+Video and voice calls only need the camera and microphone, not push. A build run with `KIDEASE_ANDROID_CALL_MEDIA=1 npm run cap:permissions` keeps `USE_FULL_SCREEN_INTENT` held and adds back only `CAMERA`, `RECORD_AUDIO`, and `MODIFY_AUDIO_SETTINGS`, with the camera and microphone features `required="false"`. Default runs are unchanged, and the committed manifests do not declare them.
 
 `MainActivity` adds `KidEaseCallMedia` to the WebView User-Agent only when the installed package declares both `CAMERA` and `RECORD_AUDIO`. The site hides Call and Video in any Android store app without that token (`shellBlocksCallMedia` in `src/lib/call-match.ts`), so current store apps never show a dead button. iOS is not affected.
 
 Before a store release with the switch: re-check the Play Data safety and permissions declarations (camera, microphone) and the Samsung, Huawei, and Amazon equivalents. Kyle approves the release.
 
-When push and calling are ready to ship:
+When full-screen calling is ready to ship:
 
-1. Set `HOLD_CALL_AND_PUSH_PERMISSIONS` to `false` in `scripts/patch-native-permissions.mjs`.
+1. Set `HOLD_CALL_PERMISSIONS` to `false` in `scripts/patch-native-permissions.mjs`.
 2. Run `npm run cap:permissions`. That writes the five permissions back into both manifests, plus the camera and microphone features with `required="false"`.
 3. Turn `FEATURE_PUSH`, `FEATURE_CALL_PUSH`, `FEATURE_VOICE`, and `FEATURE_VIDEO` on only after the credentials exist and you mean to send. The declarations and the flags are separate.
 
@@ -153,6 +121,7 @@ Needs a Play Console account and an app created with application id `ca.kidease.
    ```
 
    The Play AAB lands at `android/app/build/outputs/bundle/playRelease/app-play-release.aab` (gitignored). The GitHub workflow job is still named bundleRelease. It runs this Play task, then the signed Amazon APK, then Huawei when the AppGallery secret is set.
+
 3. Play Console → Testing → Internal testing → create a release → upload the AAB → add testers by email.
 
 Debug USB installs (`./gradlew installDebug`) use the debug keystore and are enough for the physical-device smoke list below.
@@ -185,12 +154,12 @@ keyPassword=…
 
 GitHub → Settings → Secrets and variables → Actions. Create these four secrets. Names must match the workflow:
 
-| Secret | Value |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | Linux: `base64 -w 0 kidease-upload.jks`. Mac: `base64 -i kidease-upload.jks \| tr -d '\n'`. Paste the one line. |
-| `ANDROID_KEYSTORE_PASSWORD` | store password from `keytool` |
-| `ANDROID_KEY_ALIAS` | `kidease` (the `-alias` you used) |
-| `ANDROID_KEY_PASSWORD` | key password from `keytool` |
+| Secret                      | Value                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | Linux: `base64 -w 0 kidease-upload.jks`. Mac: `base64 -i kidease-upload.jks \| tr -d '\n'`. Paste the one line. |
+| `ANDROID_KEYSTORE_PASSWORD` | store password from `keytool`                                                                                   |
+| `ANDROID_KEY_ALIAS`         | `kidease` (the `-alias` you used)                                                                               |
+| `ANDROID_KEY_PASSWORD`      | key password from `keytool`                                                                                     |
 
 CI does not run this on every pull request (the secrets are not required for check or e2e). When the four secrets exist, run **Actions → Android release → Run workflow**. That workflow (`.github/workflows/android-release.yml`):
 
@@ -209,10 +178,10 @@ Purpose string (English), also in `fr.lproj` / `values-fr`:
 
 > KidEase uses your location only while you search so we can show licensed daycares near you. Location is not used in the background.
 
-| Platform | Present | Must not be present |
-| --- | --- | --- |
-| iOS | `NSLocationWhenInUseUsageDescription` | `NSLocationAlways*`, any `UIBackgroundModes` entry (`location`, `voip`, `audio`, `remote-notification`) |
-| Android | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `ACCESS_BACKGROUND_LOCATION` |
+| Platform | Present                                          | Must not be present                             |
+| -------- | ------------------------------------------------ | ----------------------------------------------- |
+| iOS      | `NSLocationWhenInUseUsageDescription`            | `NSLocationAlways*`, `location` background mode |
+| Android  | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `ACCESS_BACKGROUND_LOCATION`                    |
 
 Parents can still search by city / postal code if they tap Don’t Allow.
 

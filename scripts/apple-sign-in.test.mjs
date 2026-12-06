@@ -5,11 +5,31 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { appleLoginVisible } from "../src/lib/auth/apple-login-flag.ts";
-import { appleClientSecretFrom, appleIdTokenAudiences, readAppleIdpConfig } from "../src/lib/auth/apple-idp.ts";
-import { NATIVE_APPLE_SCOPE, persistNativeAppleTokens } from "../src/lib/auth/apple-native-store.ts";
-import { appleNativeIdToken, appleNoncePair, appleSignInRoute, sha256Hex } from "../src/lib/auth/apple-native.ts";
-import { APPLE_REVOKE_URL, appleRevokeForm, revokeAppleSignInTokens } from "../src/lib/auth/apple-revoke.ts";
-import { APPLE_TOKEN_URL, exchangeAppleAuthorizationCode, NATIVE_APPLE_CLIENT_ID } from "../src/lib/auth/apple-token.ts";
+import {
+  appleClientSecretFrom,
+  appleIdTokenAudiences,
+  readAppleIdpConfig,
+} from "../src/lib/auth/apple-idp.ts";
+import {
+  NATIVE_APPLE_SCOPE,
+  persistNativeAppleTokens,
+} from "../src/lib/auth/apple-native-store.ts";
+import {
+  appleNativeIdToken,
+  appleNoncePair,
+  appleSignInRoute,
+  sha256Hex,
+} from "../src/lib/auth/apple-native.ts";
+import {
+  APPLE_REVOKE_URL,
+  appleRevokeForm,
+  revokeAppleSignInTokens,
+} from "../src/lib/auth/apple-revoke.ts";
+import {
+  APPLE_TOKEN_URL,
+  exchangeAppleAuthorizationCode,
+  NATIVE_APPLE_CLIENT_ID,
+} from "../src/lib/auth/apple-token.ts";
 import { visibleSignInProviders } from "../src/lib/auth/providers.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,7 +46,7 @@ test("Apple stays hidden until the keys and FEATURE_APPLE_LOGIN are on", () => {
     APPLE_PRIVATE_KEY: "pem",
   };
   assert.equal(appleLoginVisible({}), false);
-  assert.equal(appleLoginVisible({ ...keys, FEATURE_APPLE_LOGIN: "0" }), false);
+  assert.equal(appleLoginVisible(keys), true);
   assert.equal(appleLoginVisible({ FEATURE_APPLE_LOGIN: "1" }), false);
   assert.equal(appleLoginVisible({ ...keys, FEATURE_APPLE_LOGIN: "1" }), true);
   const example = src(".env.example");
@@ -45,7 +65,10 @@ test("Apple stays hidden until the keys and FEATURE_APPLE_LOGIN are on", () => {
   assert.doesNotMatch(buttons, /variant=\{p\.idp === "apple" \? "apple"/);
   assert.match(src("src/routes/login.tsx"), /SocialSignInButtons/);
   assert.match(src("src/components/parent-signup-form.tsx"), /SocialSignInButtons/);
-  assert.match(src("src/lib/auth/providers.ts"), /SOCIAL_SIGN_IN_ORDER = \["apple", "google", "facebook", "huawei", "amazon"\]/);
+  assert.match(
+    src("src/lib/auth/providers.ts"),
+    /SOCIAL_SIGN_IN_ORDER = \["apple", "google", "facebook", "huawei", "amazon"\]/,
+  );
   const server = src("src/lib/auth/server.ts");
   assert.match(server, /appleLoginVisible/);
   assert.match(src("src/lib/server/family.ts"), /revokeStoredAppleSignIn/);
@@ -53,7 +76,10 @@ test("Apple stays hidden until the keys and FEATURE_APPLE_LOGIN are on", () => {
 
 test("Apple button stays hidden until nativeApple is true", () => {
   const hidden = visibleSignInProviders({ nativeGoogle: true, broker: false, nativeApple: false });
-  assert.equal(hidden.some((provider) => provider.providerId === "apple"), false);
+  assert.equal(
+    hidden.some((provider) => provider.providerId === "apple"),
+    false,
+  );
   const shown = visibleSignInProviders({ nativeGoogle: false, broker: false, nativeApple: true });
   assert.equal(shown[0]?.providerId, "apple");
 });
@@ -150,12 +176,15 @@ test("revoke posts refresh then access tokens and skips when Apple is not config
   assert.equal(done.ok, 2);
   assert.match(calls[0].body, /token_type_hint=refresh_token/);
   assert.match(calls[1].body, /token_type_hint=access_token/);
-  assert.match(appleRevokeForm({
-    clientId: "ca.kidease.web",
-    clientSecret: "secret-jwt",
-    token: "refresh-token",
-    tokenTypeHint: "refresh_token",
-  }), /client_id=ca\.kidease\.web/);
+  assert.match(
+    appleRevokeForm({
+      clientId: "ca.kidease.web",
+      clientSecret: "secret-jwt",
+      token: "refresh-token",
+      tokenTypeHint: "refresh_token",
+    }),
+    /client_id=ca\.kidease\.web/,
+  );
 });
 
 function testKey() {
@@ -254,7 +283,11 @@ test("native refresh token is stored and revoke failures do not log the token", 
       clientId: NATIVE_APPLE_CLIENT_ID,
       clientSecret: "jwt",
       refreshToken: refresh,
-      fetchImpl: async () => ({ ok: false, status: 400, json: async () => ({ error: "invalid_client" }) }),
+      fetchImpl: async () => ({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: "invalid_client" }),
+      }),
     });
     assert.equal(failed.ok, 0);
     const text = logs.join("\n");
@@ -296,7 +329,10 @@ test("native plugin, entitlement, and delete-account revoke are wired", () => {
   assert.match(src("ios/App/App/KidEaseBridgeViewController.swift"), /registerPluginInstance/);
   assert.match(src("src/lib/auth/client.ts"), /authorizeNativeApple/);
   assert.match(src("src/lib/server/family.ts"), /revokeStoredAppleSignIn/);
-  assert.match(src("docs/apple-sign-in.md"), /https:\/\/www\.kidease\.ca\/api\/auth\/callback\/apple/);
+  assert.match(
+    src("docs/apple-sign-in.md"),
+    /https:\/\/www\.kidease\.ca\/api\/auth\/callback\/apple/,
+  );
   assert.match(src("docs/apple-sign-in.md"), /APPLE_CLIENT_ID/);
   assert.match(src("docs/apple-sign-in.md"), /B7UM5AC9JQ/);
   assert.doesNotMatch(src("docs/apple-sign-in.md"), /BEGIN PRIVATE KEY/);

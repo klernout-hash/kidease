@@ -40,6 +40,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PasskeyPlugin.class);
         registerPlugin(SecureSessionPlugin.class);
         registerPlugin(PdfShareFilesPlugin.class);
+        registerPlugin(StorePlugin.class);
         StorePlugins.register(this);
         super.load();
         MessageChannel.ensure(this);

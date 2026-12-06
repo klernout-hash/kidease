@@ -48,7 +48,16 @@ export type MicrosoftPlatformMarks = {
 
 const PRODUCT_ID = /^9[A-Z0-9]{11}$/;
 
-function on(env: EnvMap | undefined, key: typeof MS_SHARE_FLAG | typeof MS_PROTOCOL_FLAG | typeof MS_WIDGETS_FLAG | typeof MS_SHORTCUTS_FLAG | typeof MS_BADGING_FLAG | typeof MS_STORE_LINK_FLAG): boolean {
+function on(
+  env: EnvMap | undefined,
+  key:
+    | typeof MS_SHARE_FLAG
+    | typeof MS_PROTOCOL_FLAG
+    | typeof MS_WIDGETS_FLAG
+    | typeof MS_SHORTCUTS_FLAG
+    | typeof MS_BADGING_FLAG
+    | typeof MS_STORE_LINK_FLAG,
+): boolean {
   return evaluateFeatureFlag(key, env);
 }
 
@@ -82,7 +91,12 @@ export function microsoftPlatformContext(env?: EnvMap): MicrosoftPlatformMarks {
 }
 
 export function microsoftManifestActive(env?: EnvMap): boolean {
-  return on(env, MS_SHARE_FLAG) || on(env, MS_PROTOCOL_FLAG) || on(env, MS_WIDGETS_FLAG) || on(env, MS_SHORTCUTS_FLAG);
+  return (
+    on(env, MS_SHARE_FLAG) ||
+    on(env, MS_PROTOCOL_FLAG) ||
+    on(env, MS_WIDGETS_FLAG) ||
+    on(env, MS_SHORTCUTS_FLAG)
+  );
 }
 
 /** Copy of the static manifest plus extras for flags that are on. */
@@ -117,11 +131,19 @@ export function withMicrosoftExtras(base: MicrosoftManifest, env?: EnvMap): Micr
         short_name: "Search",
         description: "Find licensed childcare in Canada.",
         tag: "kidease-search",
-        template: "schema.org/SearchAction",
-        ms_ac_template: "schema.org/SearchAction",
+        template: "kidease-search",
+        ms_ac_template: "/widgets/kidease-search.json",
         data: "/api/microsoft-widget",
+        type: "application/json",
+        screenshots: [
+          {
+            src: "/widgets/kidease-search.png",
+            sizes: "300x304",
+            type: "image/png",
+            label: "KidEase",
+          },
+        ],
         auth: false,
-        update: 3600,
         icons: [{ src: "/icons/icon-192.png?v=20", sizes: "192x192", type: "image/png" }],
       },
     ];
@@ -133,15 +155,17 @@ export function withMicrosoftExtras(base: MicrosoftManifest, env?: EnvMap): Micr
 export function microsoftWidgetData(env?: EnvMap): Record<string, string> | null {
   if (!on(env, MS_WIDGETS_FLAG)) return null;
   return {
-    "@context": "https://schema.org",
-    "@type": "SearchAction",
-    target: "https://www.kidease.ca/search?q={q}",
-    "query-input": "required name=q",
+    title: "KidEase",
+    searchUrl: "https://www.kidease.ca/search",
   };
 }
 
 /** Skip unless the flag is on and the count is a whole number. */
-export function microsoftBadgeAction(flagOn: boolean, count: number | null): "skip" | "set" | "clear" {
-  if (!flagOn || count == null || !Number.isInteger(count) || count < 0 || count > 99) return "skip";
+export function microsoftBadgeAction(
+  flagOn: boolean,
+  count: number | null,
+): "skip" | "set" | "clear" {
+  if (!flagOn || count == null || !Number.isInteger(count) || count < 0 || count > 99)
+    return "skip";
   return count === 0 ? "clear" : "set";
 }

@@ -79,12 +79,11 @@ function stripAndroidFeature(manifest, name) {
   );
 }
 
-// Push and calling stay in the source. This store build does not declare them.
+// Keep call permissions held. Store flavour manifests declare POST_NOTIFICATIONS.
 // Set this to false, then run `npm run cap:permissions`, when those features ship.
-const HOLD_CALL_AND_PUSH_PERMISSIONS = true;
+const HOLD_CALL_PERMISSIONS = true;
 
 const CALL_AND_PUSH_PERMISSIONS = [
-  "android.permission.POST_NOTIFICATIONS",
   "android.permission.USE_FULL_SCREEN_INTENT",
   "android.permission.CAMERA",
   "android.permission.RECORD_AUDIO",
@@ -121,8 +120,11 @@ function ensureOptionalFeatures(manifest) {
   return manifest;
 }
 
-export function applyCallAndPushPermissions(manifest, { callMedia = androidCallMediaRequested() } = {}) {
-  if (HOLD_CALL_AND_PUSH_PERMISSIONS) {
+export function applyCallAndPushPermissions(
+  manifest,
+  { callMedia = androidCallMediaRequested() } = {},
+) {
+  if (HOLD_CALL_PERMISSIONS) {
     for (const name of CALL_AND_PUSH_PERMISSIONS) {
       manifest = stripAndroidPermission(manifest, name);
     }
@@ -198,9 +200,7 @@ function associatedDomainsEntitlementsXml(includePush) {
     `\t\t<string>applinks:${host}</string>`,
     `\t\t<string>webcredentials:${host}</string>`,
   ]).join("\n");
-  const push = includePush
-    ? `\t<key>aps-environment</key>\n\t<string>production</string>\n`
-    : "";
+  const push = includePush ? `\t<key>aps-environment</key>\n\t<string>production</string>\n` : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -243,7 +243,11 @@ export async function patchNativePermissions() {
   const infoPlist = join(root, "ios/App/App/Info.plist");
   if (await pathExists(infoPlist)) {
     let plist = await readFile(infoPlist, "utf8");
-    plist = upsertPlistString(plist, "NSLocationWhenInUseUsageDescription", LOCATION_WHEN_IN_USE_EN);
+    plist = upsertPlistString(
+      plist,
+      "NSLocationWhenInUseUsageDescription",
+      LOCATION_WHEN_IN_USE_EN,
+    );
     if (!plist.includes("ITSAppUsesNonExemptEncryption")) {
       plist = plist.replace(
         "</dict>\n</plist>",
@@ -251,9 +255,9 @@ export async function patchNativePermissions() {
       );
     }
     if (!plist.includes("CFBundleURLTypes")) {
-      const schemes = CAP_CUSTOM_URL_SCHEMES.map((scheme) => `\t\t\t\t<string>${scheme}</string>`).join(
-        "\n",
-      );
+      const schemes = CAP_CUSTOM_URL_SCHEMES.map(
+        (scheme) => `\t\t\t\t<string>${scheme}</string>`,
+      ).join("\n");
       plist = plist.replace(
         "</dict>\n</plist>",
         `\t<key>CFBundleURLTypes</key>
@@ -293,9 +297,20 @@ ${schemes}
     );
     plist = stripPlistKey(plist, "NSLocationAlwaysUsageDescription");
     plist = stripPlistKey(plist, "NSLocationAlwaysAndWhenInUseUsageDescription");
-    // Push, VoIP, and background audio are not in this version (Apple 2.5.4 / 2.3).
-    // Strip every UIBackgroundModes array, including voip, audio, remote-notification, and location.
+    // The store configuration supplies remote-notification at build time.
+    // Use an array in the source plist so Xcode preserves the property's type.
     plist = plist.replace(/\s*<key>UIBackgroundModes<\/key>\s*<array>[\s\S]*?<\/array>/g, "");
+    plist = plist.replace(
+      /<\/dict>\s*<\/plist>\s*$/,
+      `
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>$(KIDEASE_BACKGROUND_MODE)</string>
+	</array>
+</dict>
+</plist>
+`,
+    );
     await writeFile(infoPlist, plist);
     console.log("[native-permissions] patched ios Info.plist");
 
@@ -328,6 +343,7 @@ ${schemes}
     manifest = ensureAndroidPermission(manifest, "android.permission.ACCESS_COARSE_LOCATION");
     manifest = ensureAndroidPermission(manifest, "android.permission.ACCESS_FINE_LOCATION");
     manifest = applyCallAndPushPermissions(manifest);
+    manifest = stripAndroidPermission(manifest, "android.permission.POST_NOTIFICATIONS");
     manifest = stripAndroidPermission(manifest, "android.permission.ACCESS_BACKGROUND_LOCATION");
     manifest = ensureAndroidAppLinks(manifest);
     if (!manifest.includes("android.hardware.location.gps")) {
@@ -340,12 +356,13 @@ ${schemes}
     console.log("[native-permissions] patched AndroidManifest.xml");
   }
 
-  const huaweiManifestPath = join(root, "android/app/src/huawei/AndroidManifest.xml");
-  if (await pathExists(huaweiManifestPath)) {
-    let huawei = await readFile(huaweiManifestPath, "utf8");
-    huawei = applyCallAndPushPermissions(huawei);
-    await writeFile(huaweiManifestPath, huawei);
-    console.log("[native-permissions] patched Huawei AndroidManifest.xml");
+  for (const flavor of ["play", "samsung", "huawei", "amazon"]) {
+    const flavorManifest = join(root, `android/app/src/${flavor}/AndroidManifest.xml`);
+    if (!(await pathExists(flavorManifest))) continue;
+    let manifest = await readFile(flavorManifest, "utf8");
+    manifest = ensureAndroidPermission(manifest, "android.permission.POST_NOTIFICATIONS");
+    await writeFile(flavorManifest, manifest);
+    console.log(`[native-permissions] patched ${flavor} AndroidManifest.xml`);
   }
 
   const stringsEn = join(root, "android/app/src/main/res/values/strings.xml");

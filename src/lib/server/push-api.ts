@@ -35,8 +35,7 @@ export type PushRegisterPayload = {
 };
 
 export type PushRegisterFnResult =
-  | { ok: true; id: string; created: boolean }
-  | { ok: false; skipped: true; error: string };
+  { ok: true; id: string; created: boolean } | { ok: false; skipped: true; error: string };
 
 export type PushDryRunFnResult = {
   ok: false;
@@ -50,7 +49,26 @@ export type PushDryRunFnResult = {
 export const getPushClientStatus = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async (): Promise<PushClientStatus> => {
-    const enabled = pushArmed();
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const { isNativeUserAgent, storeChannelFromSignals } =
+      await import("@/lib/native-entitlements");
+    const { admRegistrationAllowed } = await import("@/lib/amazon/gate");
+    const { admConfigured, apnsConfigured, fcmConfigured } = await import("@/lib/push");
+    const { hmsAlertRegistrationAllowed } = await import("./push-tokens");
+    const userAgent = getRequest().headers.get("user-agent") || "";
+    const channel = storeChannelFromSignals({ userAgent });
+    const enabled =
+      pushArmed() &&
+      isNativeUserAgent(userAgent) &&
+      (channel === "huawei"
+        ? hmsAlertRegistrationAllowed(process.env, userAgent)
+        : channel === "amazon"
+          ? admConfigured() && admRegistrationAllowed(process.env, { userAgent })
+          : channel === "apple"
+            ? apnsConfigured()
+            : channel === "google" || channel === "samsung"
+              ? fcmConfigured()
+              : false);
     return {
       enabled,
       credentialsPresent: pushCredentialsPresent(),

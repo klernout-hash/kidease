@@ -574,6 +574,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx cap sync android
+      - run: bash scripts/install-adm-sdk.sh
       - name: Debug builds for every Android store
         working-directory: android
         run: chmod +x ./gradlew && ./gradlew assemblePlayDebug assembleSamsungDebug assembleHuaweiDebug assembleAmazonDebug testPlayDebugUnitTest testSamsungDebugUnitTest testHuaweiDebugUnitTest testAmazonDebugUnitTest

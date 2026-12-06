@@ -55,32 +55,28 @@ function memorySql(seed = []) {
     rows,
     async query(text, params = []) {
       const sql = String(text).toLowerCase();
-      if (sql.includes("select id from push_device_tokens where token")) {
-        const hit = rows.find((r) => r.token === params[0]);
-        return hit ? [{ id: hit.id }] : [];
-      }
-      if (sql.startsWith("update push_device_tokens")) {
-        const row = rows.find((r) => r.id === params[5]);
-        if (row) {
-          row.user_id = params[0];
-          row.platform = params[1];
-          row.provider = params[2];
-          row.device_id = params[3];
-          row.locale = params[4];
-        }
-        return [];
-      }
       if (sql.startsWith("insert into push_device_tokens")) {
-        rows.push({
-          id: params[0],
+        const existing = rows.find((row) => row.token === params[2]);
+        const id = existing?.id ?? params[0];
+        const kind =
+          existing?.user_id === params[1] &&
+          existing?.provider === params[4] &&
+          ["call", "call_alert"].includes(existing.kind)
+            ? "call_alert"
+            : "alert";
+        const values = {
+          id,
           user_id: params[1],
           token: params[2],
           platform: params[3],
           provider: params[4],
           device_id: params[5],
           locale: params[6],
-        });
-        return [];
+          kind,
+        };
+        if (existing) Object.assign(existing, values);
+        else rows.push(values);
+        return [{ id }];
       }
       if (sql.startsWith("delete from push_device_tokens")) {
         const idx = rows.findIndex((r) => r.token === params[0]);
@@ -127,9 +123,15 @@ test("token and platform validation rejects web and junk", () => {
   assert.equal(parsePushProvider("", "ios"), "apns");
   assert.equal(parsePushProvider("", "android"), "fcm");
   assert.equal(validateRegisterInput({ token: SAMPLE_TOKEN, platform: "web" }).ok, false);
-  assert.equal(validateRegisterInput({ token: SAMPLE_TOKEN, platform: "web" }).error, PUSH_WEB_BLOCKED_MESSAGE);
+  assert.equal(
+    validateRegisterInput({ token: SAMPLE_TOKEN, platform: "web" }).error,
+    PUSH_WEB_BLOCKED_MESSAGE,
+  );
   assert.equal(validateRegisterInput({ token: SAMPLE_TOKEN, platform: "ios" }).ok, true);
-  assert.equal(validateRegisterInput({ token: SAMPLE_TOKEN, platform: "ios" }).data.provider, "apns");
+  assert.equal(
+    validateRegisterInput({ token: SAMPLE_TOKEN, platform: "ios" }).data.provider,
+    "apns",
+  );
 });
 
 test("register refuses to persist when FEATURE_PUSH is off", async () => {
@@ -195,13 +197,19 @@ test("dry-run counts tokens and never marks ok", async () => {
     { id: "pt_1", user_id: "user_1", token: SAMPLE_TOKEN, platform: "ios", provider: "apns" },
     { id: "pt_2", user_id: "user_1", token: "b".repeat(32), platform: "android", provider: "fcm" },
   ]);
-  const off = await dryRunPushNotification({ title: "Vacancy" }, { sql, env: { FEATURE_PUSH: "0" } });
+  const off = await dryRunPushNotification(
+    { title: "Vacancy" },
+    { sql, env: { FEATURE_PUSH: "0" } },
+  );
   assert.equal(off.ok, false);
   assert.equal(off.dryRun, true);
   assert.equal(off.tokenCount, 0);
   assert.equal(off.error, PUSH_SCAFFOLD_MESSAGE);
 
-  const on = await dryRunPushNotification({ userId: "user_1", title: "Vacancy" }, { sql, env: { FEATURE_PUSH: "1" } });
+  const on = await dryRunPushNotification(
+    { userId: "user_1", title: "Vacancy" },
+    { sql, env: { FEATURE_PUSH: "1" } },
+  );
   assert.equal(on.ok, false);
   assert.equal(on.dryRun, true);
   assert.equal(on.tokenCount, 2);
@@ -268,11 +276,17 @@ test("docs, migration, API, hook, and plugin are wired but off by default", () =
   assert.match(pkg, /"@capacitor\/push-notifications"/);
   assert.match(src("android/app/capacitor.build.gradle"), /capacitor-push-notifications/);
   assert.match(src("android/capacitor.settings.gradle"), /capacitor-push-notifications/);
-  assert.match(src("android/app/build.gradle"), /playImplementation project\(":capacitor-push-notifications"\)/);
-  assert.doesNotMatch(src("android/app/build.gradle"), /huaweiImplementation project\(":capacitor-push-notifications"\)/);
+  assert.match(
+    src("android/app/build.gradle"),
+    /playImplementation project\(":capacitor-push-notifications"\)/,
+  );
+  assert.doesNotMatch(
+    src("android/app/build.gradle"),
+    /huaweiImplementation project\(":capacitor-push-notifications"\)/,
+  );
   assert.match(src("ios/App/CapApp-SPM/Package.swift"), /CapacitorPushNotifications/);
   assert.doesNotMatch(src("android/app/src/main/AndroidManifest.xml"), /POST_NOTIFICATIONS/);
-  assert.match(src("scripts/patch-native-permissions.mjs"), /HOLD_CALL_AND_PUSH_PERMISSIONS = true/);
+  assert.match(src("scripts/patch-native-permissions.mjs"), /HOLD_CALL_PERMISSIONS = true/);
   assert.equal(existsSync(join(root, "android/app/google-services.json")), false);
 
   assert.match(tree, /\/api\/push\/register/);
@@ -324,9 +338,7 @@ test("sendPushToDevices no-ops when the flag is off or credentials are missing",
     called += 1;
     throw new Error("should not fetch");
   };
-  const tokens = [
-    { id: "pt_1", token: SAMPLE_TOKEN, platform: "android", provider: "fcm" },
-  ];
+  const tokens = [{ id: "pt_1", token: SAMPLE_TOKEN, platform: "android", provider: "fcm" }];
   const off = await sendPushToDevices(
     { title: "Vacancy", body: "2 toddler spots", tokens },
     { env: { FEATURE_PUSH: "0" }, fetchImpl },
@@ -347,9 +359,13 @@ test("sendPushToDevices posts FCM HTTP v1 and APNs without leaking secrets", asy
   const fetchImpl = async (url, init) => {
     calls.push({ url: String(url), init });
     if (String(url).includes("oauth2.googleapis.com")) {
-      return new Response(JSON.stringify({ access_token: "ya29.not-real", expires_in: 3600 }), { status: 200 });
+      return new Response(JSON.stringify({ access_token: "ya29.not-real", expires_in: 3600 }), {
+        status: 200,
+      });
     }
-    return new Response(JSON.stringify({ name: "projects/kidease-not-real/messages/1" }), { status: 200 });
+    return new Response(JSON.stringify({ name: "projects/kidease-not-real/messages/1" }), {
+      status: 200,
+    });
   };
   const apnsCalls = [];
   const apnsRequest = async (input) => {
@@ -386,21 +402,34 @@ test("invalid vendor tokens are deleted and APNs production host is gated", asyn
   resetPushSendCacheForTests();
   const env = generatedVendorEnv();
   const sql = memorySql([
-    { id: "pt_dead", user_id: "user_1", token: "dead-fcm-token-should-go", platform: "android", provider: "fcm" },
+    {
+      id: "pt_dead",
+      user_id: "user_1",
+      token: "dead-fcm-token-should-go",
+      platform: "android",
+      provider: "fcm",
+    },
   ]);
   const fetchImpl = async (url) => {
     if (String(url).includes("oauth2.googleapis.com")) {
-      return new Response(JSON.stringify({ access_token: "ya29.not-real", expires_in: 3600 }), { status: 200 });
+      return new Response(JSON.stringify({ access_token: "ya29.not-real", expires_in: 3600 }), {
+        status: 200,
+      });
     }
-    return new Response(JSON.stringify({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } }), {
-      status: 404,
-    });
+    return new Response(
+      JSON.stringify({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } }),
+      {
+        status: 404,
+      },
+    );
   };
   const result = await sendPushToDevices(
     {
       title: "Vacancy",
       body: "spot opened",
-      tokens: [{ id: "pt_dead", token: "dead-fcm-token-should-go", platform: "android", provider: "fcm" }],
+      tokens: [
+        { id: "pt_dead", token: "dead-fcm-token-should-go", platform: "android", provider: "fcm" },
+      ],
     },
     { env, fetchImpl, sql },
   );
@@ -414,5 +443,73 @@ test("invalid vendor tokens are deleted and APNs production host is gated", asyn
     isInvalidVendorToken({ provider: "apns", status: 410, body: '{"reason":"Unregistered"}' }),
     true,
   );
-  assert.match(pemFromEnv('"-----BEGIN PRIVATE KEY-----\\nX\\n-----END PRIVATE KEY-----\\n"'), /BEGIN PRIVATE KEY/);
+  assert.match(
+    pemFromEnv('"-----BEGIN PRIVATE KEY-----\\nX\\n-----END PRIVATE KEY-----\\n"'),
+    /BEGIN PRIVATE KEY/,
+  );
+});
+
+test("HMS alert registration is gated and preserves a call registration for the same user", async () => {
+  const userAgent = "Android KidEaseNative KidEaseStoreHuawei";
+  const input = { token: SAMPLE_TOKEN, platform: "huawei", provider: "hms", userAgent };
+  const env = {
+    FEATURE_PUSH: "1",
+    FEATURE_HUAWEI_ALERT_PUSH: "1",
+    HMS_APP_ID: "app",
+    HMS_CLIENT_ID: "client",
+    HMS_CLIENT_SECRET: "unused",
+  };
+  const sql = memorySql([
+    { id: "pt_hms", user_id: "user_1", token: SAMPLE_TOKEN, provider: "hms", kind: "call" },
+  ]);
+  assert.equal(
+    (await upsertPushDeviceToken(sql, "user_1", input, { FEATURE_PUSH: "1" })).ok,
+    false,
+  );
+  assert.equal(
+    (await upsertPushDeviceToken(sql, "user_1", { ...input, userAgent: "" }, env)).ok,
+    false,
+  );
+  assert.deepEqual(await upsertPushDeviceToken(sql, "user_1", input, env), {
+    ok: true,
+    id: "pt_hms",
+    created: false,
+  });
+  assert.equal(sql.rows[0].kind, "call_alert");
+});
+
+test("HMS alerts use OAuth, send a display notification, and prune invalid tokens", async () => {
+  const sql = memorySql([{ token: SAMPLE_TOKEN }]);
+  const env = {
+    FEATURE_PUSH: "1",
+    FEATURE_HUAWEI_ALERT_PUSH: "1",
+    HMS_APP_ID: "app",
+    HMS_CLIENT_ID: "client",
+    HMS_CLIENT_SECRET: "unused",
+  };
+  const targets = [{ id: "pt_hms", platform: "huawei", provider: "hms", token: SAMPLE_TOKEN }];
+  const result = await sendPushToDevices(
+    { title: "KidEase", body: "You have a new alert.", tokens: targets },
+    {
+      env,
+      sql,
+      nowSec: 987654321,
+      fetchImpl: async (url, init) => {
+        if (String(url).endsWith("/token")) {
+          assert.equal(new URLSearchParams(init.body).get("grant_type"), "client_credentials");
+          return Response.json({ access_token: "mock", expires_in: 3600 });
+        }
+        assert.equal(url, "https://push-api.cloud.huawei.com/v1/app/messages:send");
+        assert.equal(init.headers.authorization, "Bearer mock");
+        assert.deepEqual(JSON.parse(init.body).message.notification, {
+          title: "KidEase",
+          body: "You have a new alert.",
+        });
+        return Response.json({ code: "80300007" });
+      },
+    },
+  );
+  assert.equal(result.failed, 1);
+  assert.deepEqual(result.invalidTokens, [SAMPLE_TOKEN]);
+  assert.equal(sql.rows.length, 0);
 });

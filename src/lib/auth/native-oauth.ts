@@ -45,7 +45,9 @@ export function nativeOAuthReturnPath(next: string | null | undefined, hv?: stri
 export function nativeOAuthProvider(
   raw: string | null | undefined,
 ): "google" | "facebook" | "apple" | "huawei" | "amazon" | "grok-google" | null {
-  const provider = String(raw || "").trim().toLowerCase();
+  const provider = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (
     provider === "google" ||
     provider === "grok-google" ||
@@ -84,7 +86,9 @@ export function nativeOAuthStartPath(input: {
 
 /** OAuth `error` codes only. Drops sentences, markup, and unexpected characters. */
 export function sanitizeNativeOAuthError(raw: string | null | undefined): string | null {
-  const value = String(raw || "").trim().toLowerCase();
+  const value = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (!/^[a-z0-9_]{1,64}$/.test(value)) return null;
   return value;
 }
@@ -156,17 +160,17 @@ import { safeInternalPath } from "../safe-internal-path.ts";
 export type NativeSocialPlatform = "ios" | "android" | "web";
 
 /**
- * App Store guideline 4.8: a third-party login on iOS needs Sign in with Apple
- * beside it. Until Apple is configured, the iOS app keeps email only.
- * Android and the website are unchanged.
+ * All stores use the same configured providers and display order.
+ * App Store guideline 4.8 is the one policy guard: on iOS a third-party login
+ * needs Sign in with Apple beside it, so if Apple is not configured the iOS
+ * app keeps email only rather than risk rejection.
  */
 export function providersForNativeShell<T extends { idp: string }>(
   providers: readonly T[],
-  input: { native: boolean; platform: NativeSocialPlatform },
+  input?: { native: boolean; platform: NativeSocialPlatform },
 ): T[] {
-  if (!input.native || input.platform !== "ios") return orderSocialSignIn(providers);
+  if (!input?.native || input.platform !== "ios") return orderSocialSignIn(providers);
   if (providers.some((provider) => provider.idp === "apple")) return orderSocialSignIn(providers);
-  // Guideline 4.8: no Google, Facebook, Huawei, or Amazon button until Apple is beside it.
   return [];
 }
 
@@ -178,7 +182,8 @@ export function nativeSocialPlatform(input: {
   if (!input.native) return "web";
   const channel = String(input.channel || "");
   if (channel === "apple") return "ios";
-  if (channel === "google" || channel === "samsung" || channel === "huawei" || channel === "amazon") return "android";
+  if (channel === "google" || channel === "samsung" || channel === "huawei" || channel === "amazon")
+    return "android";
   const ua = String(input.userAgent || "");
   if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
   if (/Android/i.test(ua)) return "android";

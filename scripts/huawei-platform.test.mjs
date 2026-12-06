@@ -33,16 +33,21 @@ test("Huawei flags stay off and do not open AppGallery", () => {
 test("AppGallery link, review, and app linking turn on separately", () => {
   assert.equal(huaweiGalleryUrl(true), HUAWEI_APPGALLERY_URL);
   assert.equal(huaweiReviewUrl(true), HUAWEI_APPGALLERY_URL);
-  assert.equal(huaweiAppLinkPath(true, "https://www.kidease.ca/search?q=winnipeg"), "/search?q=winnipeg");
+  assert.equal(
+    huaweiAppLinkPath(true, "https://www.kidease.ca/search?q=winnipeg"),
+    "/search?q=winnipeg",
+  );
   assert.equal(huaweiAppLinkPath(true, "https://kidease.ca/help"), "/help");
   assert.equal(huaweiAppLinkPath(true, HUAWEI_APPGALLERY_URL), "/get-app");
   assert.equal(huaweiAppLinkPath(true, "https://appgallery.huawei.com/#/app/C000000000"), null);
   assert.equal(huaweiAppLinkPath(true, "https://evil.example/search"), null);
   assert.equal(huaweiAppLinkPath(true, "http://www.kidease.ca/search"), null);
-  assert.deepEqual(huaweiPlatformContext({ FEATURE_HUAWEI_APPGALLERY_LINK: "1" }), { huaweiGallery: true });
+  assert.deepEqual(huaweiPlatformContext({ FEATURE_HUAWEI_APPGALLERY_LINK: "1" }), {
+    huaweiGallery: true,
+  });
   const client = src("src/lib/huawei/platform-client.ts");
-  assert.match(client, /registerHuaweiAlertPush/);
+  assert.match(client, /readHuaweiPushToken/);
   assert.doesNotMatch(client, /registerCallDevice|registerPushToken|fetch\(/);
-  assert.match(src("src/lib/store-review.ts"), /huaweiReview/);
+  assert.match(src("src/lib/store-review.ts"), /appgallery\.huawei\.com/);
   assert.match(src("src/components/native-boot.tsx"), /huaweiAppLinking !== true/);
 });

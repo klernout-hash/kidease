@@ -1,15 +1,7 @@
-/**
- * Huawei ID and Login with Amazon stay off until Kyle sets the keys and
- * flips the flag. Same pattern as Sign in with Apple. Not PostHog flags.
- * This file does not import node:crypto, so the login loader can use it.
- *
- * Server env only. Never commit a real app id, secret, or API key.
- */
-
+/** Web OAuth credentials for Huawei ID and Login with Amazon. Server only. */
 export const HUAWEI_SIGNIN_FLAG = "FEATURE_SIGNIN_HUAWEI";
 export const LOGIN_HUAWEI_FLAG = "FEATURE_LOGIN_HUAWEI";
 export const AMAZON_SIGNIN_FLAG = "FEATURE_SIGNIN_AMAZON";
-/** FEATURE_LOGIN_AMAZON enables Login with Amazon across channels when configured. */
 export const LOGIN_AMAZON_FLAG = "FEATURE_LOGIN_AMAZON";
 
 type StoreSignInEnv = {
@@ -25,13 +17,6 @@ type StoreSignInEnv = {
   AMAZON_CLIENT_SECRET?: string;
   AMAZON_API_KEY?: string;
 };
-
-function flagOn(raw: string | undefined | null): boolean {
-  const value = String(raw || "")
-    .trim()
-    .toLowerCase();
-  return value === "1" || value === "true" || value === "on" || value === "yes";
-}
 
 function trimmed(raw: string | undefined | null): string | undefined {
   const value = raw?.trim();
@@ -65,20 +50,12 @@ export function amazonApiKey(env: StoreSignInEnv = process.env): string | undefi
   return trimmed(env.AMAZON_API_KEY);
 }
 
-/** Button and Better Auth provider. Default off. Either flag works. Keys are required. */
+/** Huawei web OAuth needs the app ID and secret. */
 export function huaweiSignInVisible(env: StoreSignInEnv = process.env): boolean {
-  return Boolean(
-    huaweiAppId(env) &&
-      huaweiAppSecret(env) &&
-      (flagOn(env.FEATURE_SIGNIN_HUAWEI) || flagOn(env.FEATURE_LOGIN_HUAWEI)),
-  );
+  return Boolean(huaweiAppId(env) && huaweiAppSecret(env));
 }
 
-/** Button and Better Auth provider. Default off. The API key is not required to start. */
+/** Amazon web OAuth needs the client ID and secret. */
 export function amazonSignInVisible(env: StoreSignInEnv = process.env): boolean {
-  return Boolean(
-    amazonClientId(env) &&
-      amazonClientSecret(env) &&
-      (flagOn(env.FEATURE_SIGNIN_AMAZON) || flagOn(env.FEATURE_LOGIN_AMAZON)),
-  );
+  return Boolean(amazonClientId(env) && amazonClientSecret(env));
 }

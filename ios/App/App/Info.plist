@@ -40,10 +40,6 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>KidEase uses the camera during a video call with a daycare. The camera is not used in the background.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>KidEase uses your location only while you search, to show licensed daycares near you.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>KidEase uses your location only while you search, to show licensed daycares near you.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KidEase uses your location only while you search, to show licensed daycares near you.</string>
 	<key>NSMicrophoneUsageDescription</key>
@@ -96,5 +92,9 @@
 	<true/>
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>$(KIDEASE_BACKGROUND_MODE)</string>
+	</array>
 </dict>
 </plist>
