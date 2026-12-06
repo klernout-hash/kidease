@@ -1272,15 +1272,17 @@ export const getThread = createServerFn({ method: "GET" })
       child = files.get(centreChildFileKey(b.child_id, conv[0].daycare_id)) ?? null;
     }
     // Message screening: messages staff hid after review carry hidden: true and no body (flag off: none).
-    const { hiddenMessageIds } = await import("@/lib/server/message-screening.server");
-    const hiddenIds = await hiddenMessageIds(sql, conversationId);
+    const { messageScreeningEnabled } = await import("@/lib/message-screening");
+    const hiddenIds = messageScreeningEnabled()
+      ? await (await import("@/lib/server/message-screening.server")).hiddenMessageIds(sql, conversationId)
+      : new Set<string>();
     const mapped: Message[] = messages.map((m) => ({
       id: m.id,
       sender: m.sender,
-      body: viewAsHidden || hiddenIds.has(m.id) ? "" : openMessageBody(m.body),
+      body: viewAsHidden ? "" : openMessageBody(m.body),
       createdAt: String(m.created_at),
       kind: m.kind ?? "chat",
-      hidden: hiddenIds.has(m.id),
+      ...(hiddenIds.has(m.id) ? { body: "", hidden: true } : { hidden: false }),
     }));
     if (b && !mapped.some((m) => m.kind === "system" || m.sender === "system")) {
       const locale = "en" as const;

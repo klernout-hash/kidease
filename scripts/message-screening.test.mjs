@@ -326,7 +326,7 @@ test("UI contract: send returns {status:'blocked', reason}; messages carry hidde
   assert.match(inbox, /reason: screeningMod\.blockedReasonFor\(screening\.result\)/);
   assert.match(inbox, /reason: "user_blocked" as const/);
   assert.match(src("src/lib/types.ts"), /hidden\?: boolean;/);
-  assert.match(src("src/lib/server/family.ts"), /hidden: hiddenIds\.has\(m\.id\)/);
+  assert.match(src("src/lib/server/family.ts"), /hiddenIds\.has\(m\.id\) \? \{ body: "", hidden: true \} : \{ hidden: false \}/);
   assert.equal(blockedReasonFor(pre("call me 204-555-0142")), "needs_edit");
   assert.equal(blockedReasonFor(post("call me 204-555-0142")), "contact_details");
   assert.equal(blockedReasonFor(pre("e-transfer me")), "off_platform_payment");

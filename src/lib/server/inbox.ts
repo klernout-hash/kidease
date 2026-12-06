@@ -285,12 +285,15 @@ export const listInbox = createServerFn({ method: "GET" })
     // Admin "view as" never shows message text.
     const viewAsHidden = viewAsActive();
     // Message screening: a last message staff hid shows no preview text (flag off: empty set).
-    const { hiddenAmong } = await import("@/lib/server/message-screening.server");
-    const hiddenLast = await hiddenAmong(sql, rows.map((r) => r.last_message_id));
+    const { messageScreeningEnabled } = await import("@/lib/message-screening");
+    const hiddenLast = messageScreeningEnabled()
+      ? await (await import("@/lib/server/message-screening.server")).hiddenAmong(sql, rows.map((r) => r.last_message_id))
+      : new Set<string>();
     const out: Conversation[] = [];
     const now = Date.now();
     for (const r of rows) {
-      const lastBody = viewAsHidden || (r.last_message_id && hiddenLast.has(r.last_message_id)) ? "" : openMessageBody(r.last_body ?? "");
+      let lastBody = viewAsHidden ? "" : openMessageBody(r.last_body ?? "");
+      if (r.last_message_id && hiddenLast.has(r.last_message_id)) lastBody = "";
       const lastSender = r.last_sender ?? null;
       const isParent = r.parent_user_id === parentId;
       if (messageCentres && !isParent && !messageCentres.has(r.daycare_id)) continue;
