@@ -417,6 +417,32 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
     }
 
     const sender = access.role === "parent" ? "parent" : "provider";
+    // Message screening (FEATURE_MESSAGE_SCREENING, default off): paused or
+    // suspended senders cannot send, and an edit / block result is never stored.
+    const screeningMod = await import("@/lib/server/message-screening.server");
+    const gate = await screeningMod.messagingGateFor(sql, context.userId);
+    if (!gate.allowed) {
+      return { ok: false as const, paused: true as const, pauseReason: gate.reason, pausedUntil: gate.until };
+    }
+    const screening = await screeningMod.screenOutgoing(sql, {
+      body,
+      senderUserId: context.userId,
+      side: sender,
+      conversationId: row.id,
+      parentUserId: row.user_id,
+      daycareId: row.daycare_id,
+    });
+    if (screening.checked && (screening.result.action === "edit" || screening.result.action === "block")) {
+      return {
+        ok: false as const,
+        held: true as const,
+        action: screening.result.action,
+        reasons: [...screening.result.categories],
+        enforcement: screening.enforcement
+          ? { step: screening.enforcement.step, pausedUntil: screening.enforcement.state.pausedUntil }
+          : null,
+      };
+    }
     const prior = await sql<{
       last_at: string;
     }>`select last_at from conversations where id = ${row.id} limit 1`;
@@ -426,6 +452,9 @@ export const sendConnectedMessage = createServerFn({ method: "POST" })
       insert into messages (id, conversation_id, sender, body, kind)
       values (${messageId}, ${row.id}, ${sender}, ${sealMessageBody(body)}, ${"chat"})
     `;
+    if (screening.checked && screening.result.action === "flag" && screening.eventId) {
+      await screeningMod.linkFlaggedMessage(sql, screening.eventId, messageId);
+    }
     await sql`update conversations set last_at = now() where id = ${row.id}`;
     await markConversationRead(sql, row.id, context.userId);
 
