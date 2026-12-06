@@ -4,6 +4,7 @@
  * scripts/phase0-desk.test.mjs loads this file in Node.
  */
 import type { CentreMemberRole } from "./centre-roles.ts";
+import { spreadsheetSafe } from "./csv-safe.ts";
 import { dayKeyInTimeZone } from "./family-time.ts";
 
 export const REQUEST_DOC_TYPES = ["immunization", "custody"] as const;
@@ -156,8 +157,9 @@ export function listCsv(input: {
 }
 
 function csvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = spreadsheetSafe(value);
+  if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 function isoInZone(value: string, timeZone: string): string {
