@@ -77,6 +77,21 @@ export function useQuickActions(role: "parent" | "provider", enabled = true) {
   return { data: result?.key === key ? (result?.value ?? undefined) : undefined, zone };
 }
 
+function ageOnDate(birthdate: string | null, instant: string, zone: string): number | null {
+  if (!birthdate || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return null;
+  const born = new Date(birthdate);
+  if (Number.isNaN(born.getTime()) || born.toISOString().slice(0, 10) !== birthdate) return null;
+  const tourDay = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: zone,
+  }).format(new Date(instant));
+  const year = Number(tourDay.slice(0, 4)) - born.getUTCFullYear();
+  const age = year - Number(tourDay.slice(5) < birthdate.slice(5));
+  return age >= 0 ? age : null;
+}
+
 export function LiveStatusCard({
   status,
   zone,
@@ -113,7 +128,7 @@ export function LiveStatusCard({
       ]
         .filter(Boolean)
         .join(" ");
-      const age = tour.child_age;
+      const age = ageOnDate(tour.birthdate, tour.start_at, zone);
       title = fr ? `Visite aujourd’hui à ${time}` : `Tour today at ${time}`;
       detail = provider && family ? family : tour.centre;
       if (provider && age != null)

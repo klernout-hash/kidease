@@ -46,11 +46,11 @@ export const loadQuickActions = createServerFn({ method: "GET" })
         centre_note: string | null;
         parent_first_name: string | null;
         parent_last_name: string | null;
-        child_age: number | null;
+        birthdate: string | null;
       }>`
         select t.conversation_id, d.name as centre, w.start_at, t.parent_first_name, t.parent_last_name,
                t.preferred_times, d.timezone, d.province, t.centre_note,
-               extract(year from age(coalesce(w.window_date, current_date), ch.birthdate))::int as child_age
+               ch.birthdate
         from tour_requests t
         left join tour_windows w on w.id = t.window_id
         join daycares d on d.id = t.daycare_id
