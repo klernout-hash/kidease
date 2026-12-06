@@ -5,6 +5,8 @@
  * Larger Dynamic Type scales are checked on the same page.
  */
 
+import { floatingTabProblems } from "./floating-tab-geometry.mjs";
+
 export const IPHONE_VIEWPORTS = [
   { name: "se1-portrait", width: 320, height: 568, safe: { top: 20, right: 0, bottom: 0, left: 0 } },
   { name: "se1-landscape", width: 568, height: 320, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
@@ -83,16 +85,6 @@ export async function runPhoneViewportPass(browser, base) {
               const left = parseFloat(getComputedStyle(shell).paddingLeft) || 0;
               if (left + 1 < safe.left) notes.push(`shell-left ${Math.round(left)}<${safe.left}`);
             }
-            const bar = document.querySelector("[data-ke='app-tab-bar']");
-            if (bar && getComputedStyle(bar).display !== "none") {
-              const inner = bar.firstElementChild;
-              const barPad = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
-              const innerPad = inner ? parseFloat(getComputedStyle(inner).paddingBottom) || 0 : 0;
-              const pad = Math.max(barPad, innerPad);
-              if (pad + 1 < safe.bottom) notes.push(`tab-bottom ${Math.round(pad)}<${safe.bottom}`);
-              const box = bar.getBoundingClientRect();
-              if (box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
-            }
             const h1 = document.querySelector("h1");
             if (h1 && (h1.textContent || "").trim()) {
               if (getComputedStyle(h1).clipPath === "none" && h1.getBoundingClientRect().width > 2 && h1.scrollWidth > h1.clientWidth + 4) notes.push("h1-clip");
@@ -118,6 +110,10 @@ export async function runPhoneViewportPass(browser, base) {
           },
           { safe: vp.safe, scales: TEXT_SCALES },
         );
+        found.notes.push(...await page.evaluate(floatingTabProblems, {
+          safe: vp.safe,
+          required: !["/call/demo", "/video/demo", "/admin", "/app-admin-unavailable"].includes(path),
+        }));
         for (const note of found.notes) problems.push(`${label} ${note}`);
         if (vp.width >= 768 && CAPPED.has(path) && found.pageWidth != null) {
           const cap = pageCap(vp.width);

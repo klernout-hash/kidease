@@ -6,6 +6,8 @@
  * Android store, so fold-resize.mjs (the fold shard) runs them.
  */
 
+import { floatingTabProblems } from "./floating-tab-geometry.mjs";
+
 const ROUTES = ["/", "/search", "/login", "/fr", "/fr/login", "/help", "/for-daycares", "/inbox", "/parent", "/call/demo", "/video/demo"];
 
 const CAPPED = new Set(["/", "/search", "/login", "/fr", "/fr/login", "/help", "/for-daycares"]);
@@ -168,17 +170,9 @@ async function sweepSizes(page, base, viewports, problems) {
             const bar = document.querySelector("[data-ke='app-tab-bar']");
             const barShown = bar && getComputedStyle(bar).display !== "none";
             if (channel === "website" && barShown) notes.push("tab-on-desktop");
-            if (barShown) {
-              const inner = bar.firstElementChild;
-              const barPad = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
-              const innerPad = inner ? parseFloat(getComputedStyle(inner).paddingBottom) || 0 : 0;
-              const pad = Math.max(barPad, innerPad);
-              if (pad + 1 < safe.bottom) notes.push(`tab-bottom ${Math.round(pad)}<${safe.bottom}`);
+            if (barShown && innerWidth >= 1024) {
               const box = bar.getBoundingClientRect();
-              // On the website (a mouse, 1024 wide and up) the tabs are links in the top header.
-              const websiteNav = window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-              if (!websiteNav && box.height > 0 && box.bottom < window.innerHeight - 2) notes.push(`tab-float ${Math.round(box.bottom)}<${window.innerHeight}`);
-              if (websiteNav && box.top > 8) notes.push(`top-nav-low ${Math.round(box.top)}`);
+              if (!bar.hasAttribute("data-website-tabs") || box.top > 8) notes.push("tab bar visible at desktop width");
             }
             const h1 = document.querySelector("h1");
             // A headline kept only for screen readers (clipped away) is not drawn, so it cannot clip.
@@ -204,6 +198,13 @@ async function sweepSizes(page, base, viewports, problems) {
             store: vp.store,
           },
         );
+        if (vp.width < 1024) {
+          found.notes.push(...await page.evaluate(floatingTabProblems, {
+            safe: safeFor(vp),
+            android: vp.store !== "microsoft",
+            required: !["/call/demo", "/video/demo"].includes(path),
+          }));
+        }
         for (const note of found.notes) problems.push(`${label} ${note}`);
         if (vp.width >= 768 && CAPPED.has(path) && found.pageWidth != null) {
           const cap = pageCap(vp.width);

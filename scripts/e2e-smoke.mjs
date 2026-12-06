@@ -159,26 +159,35 @@ async function compactSurfaceSpacingSmoke(browser, base) {
             const shell = node.closest('[data-ke="shell-frame"]');
             const tabs = shell.querySelector('[data-ke="app-tab-bar"]');
             const footer = shell.querySelector(".ke-site-footer");
-            // Sign-in is a card centred in the page: measure the space inside the card itself.
-            const wideLogin = route.endsWith("/login");
+            // Measure the extra space below the last item after scrolling to the end.
+            // Sign-in uses the space inside its card. A floating bar adds clearance to
+            // the usual spacing allowance. The last item must sit above the capsule.
+            const login = route.endsWith("/login");
+            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
+            const capsule = tabs?.firstElementChild;
+            const floating = visible(capsule) && getComputedStyle(tabs).position === "fixed";
+            if (floating && innerWidth >= 1024) throw new Error("floating tabs at desktop width");
+            if (!login && !floating && innerWidth < 1024) throw new Error("floating tabs missing");
+            const barTop = floating ? capsule.getBoundingClientRect().top : innerHeight;
+            if (floating && lastBottom > barTop + 1) {
+              throw new Error(`last item overlaps the floating tabs by ${(lastBottom - barTop).toFixed(1)}px`);
+            }
             let end = node.getBoundingClientRect().bottom;
-            if (!wideLogin && !visible(footer)) {
-              // The Help bubble floats and can be dragged anywhere, so it never ends the surface.
-              // The tab bar is a short bar along the bottom on phones and tablets. On the
-              // website it sits in the top header and never ends the surface.
-              if (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5) {
-                end = tabs.getBoundingClientRect().top;
-              } else if (document.scrollingElement.scrollHeight <= innerHeight) {
-                end = innerHeight;
+            let max = 24 + (floating ? 0 : safe);
+            if (!login && !visible(footer)) {
+              if (floating) {
+                end = barTop;
+                max = 24 + innerHeight - barTop;
               } else {
-                end = shell.getBoundingClientRect().bottom;
+                // The shell fills the viewport even when its content is short.
+                const content = shell.querySelector(':scope > [data-ke="menu-content"], :scope > [data-ke="shell-content"]');
+                end = content.getBoundingClientRect().bottom + parseFloat(getComputedStyle(shell).paddingBottom);
               }
             }
-            const safe = parseFloat(getComputedStyle(shell).getPropertyValue("--ke-safe-bottom")) || 0;
-            return { gap: end - lastBottom, max: 24 + (visible(tabs) && tabs.getBoundingClientRect().height < innerHeight * 0.5 && tabs.getBoundingClientRect().top > innerHeight * 0.5 ? 0 : safe) };
+            return { gap: end - lastBottom, max };
           }, path);
           if (layout.gap < -1 || layout.gap > layout.max + 1) {
-            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${layout.max}px)`);
+            throw new Error(`bottom gap ${layout.gap.toFixed(1)}px (expected 0–${Math.round(layout.max)}px)`);
           }
         } catch (error) {
           problems.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);

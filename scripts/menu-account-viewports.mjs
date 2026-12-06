@@ -148,7 +148,7 @@ try {
           for (const width of [768, 1366]) {
             await touchPage.setViewportSize({ width, height: 1024 });
             await visit(touchPage, "/menu?app=1");
-            const gap = await touchPage.locator('[data-nav="phone-about"]').evaluate(async (row) => {
+            const layout = await touchPage.locator('[data-nav="phone-about"]').evaluate(async (row) => {
               document.documentElement.style.setProperty("--ke-safe-bottom", "34px");
               await document.fonts.ready;
               const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -156,9 +156,16 @@ try {
               window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: "instant" });
               await frame();
               const bar = document.querySelector('[data-ke="app-tab-bar"]');
-              return bar.getBoundingClientRect().top - row.getBoundingClientRect().bottom;
+              const shown = bar?.getClientRects().length > 0;
+              const content = row.closest('[data-ke="menu-content"]');
+              const edge = shown
+                ? bar.firstElementChild.getBoundingClientRect().top
+                : content.getBoundingClientRect().bottom + parseFloat(getComputedStyle(content.parentElement).paddingBottom);
+              const max = shown ? 25 + innerHeight - edge : 59;
+              return { shown, gap: edge - row.getBoundingClientRect().bottom, max };
             });
-            assert.ok(gap >= -1 && gap <= 25, `guest Menu bottom gap at ${width}px: ${gap}px`);
+            assert.equal(layout.shown, width < 1024, `guest Menu floating tabs at ${width}px`);
+            assert.ok(layout.gap >= -1 && layout.gap <= layout.max, `guest Menu bottom gap at ${width}px: ${layout.gap}px`);
           }
         } finally {
           await touchPage.close();
