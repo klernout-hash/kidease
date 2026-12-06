@@ -179,8 +179,8 @@ export function checklistProgress(template: CheckTemplate[], run: CheckRun): { d
 export type InvoiceRow = { number: string; customer: string; date: string; due: string; item: string; amountCents: number };
 function csvCell(value: string | number): string {
   let text = String(value);
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 export function quickbooksCsv(rows: InvoiceRow[]): string {
   const head = "InvoiceNo,Customer,InvoiceDate,DueDate,Item(Product/Service),ItemAmount,ItemTaxCode";
