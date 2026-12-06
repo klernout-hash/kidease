@@ -64,35 +64,15 @@ describe("password sign-in errors", () => {
     assert.equal(friendlyAuthError("Invalid email or password"), WRONG_EMAIL_OR_PASSWORD_MESSAGE);
     assert.doesNotMatch(WRONG_EMAIL_OR_PASSWORD_MESSAGE, /security check/i);
     assert.doesNotMatch(TURNSTILE_FAILED_MESSAGE, /password/i);
-    assert.equal(
-      friendlyAuthError("Please complete the security check."),
-      "Please complete the security check, then try again.",
-    );
-    assert.equal(
-      friendlyAuthError("Security check failed. Refresh and try again."),
-      TURNSTILE_FAILED_MESSAGE,
-    );
-    assert.equal(
-      friendlyAuthError("Security check expired. Complete it again, then try once."),
-      TURNSTILE_EXPIRED_MESSAGE,
-    );
+    assert.equal(friendlyAuthError("Please complete the security check."), "Please complete the security check, then try again.");
+    assert.equal(friendlyAuthError("Security check failed. Refresh and try again."), TURNSTILE_FAILED_MESSAGE);
+    assert.equal(friendlyAuthError("Security check expired. Complete it again, then try once."), TURNSTILE_EXPIRED_MESSAGE);
     assert.equal(friendlyAuthError("SECURITY_CHECK"), TURNSTILE_FAILED_MESSAGE);
-    assert.match(
-      friendlyAuthError(
-        authClientErrorMessage({ code: "SECURITY_CHECK", message: "Sign-in failed" }),
-      ),
-      /security check/i,
-    );
+    assert.match(friendlyAuthError(authClientErrorMessage({ code: "SECURITY_CHECK", message: "Sign-in failed" })), /security check/i);
     assert.doesNotMatch(friendlyAuthError("Invalid email or password"), /security check/i);
-    assert.match(
-      friendlyAuthError("Email is not configured (missing RESEND_API_KEY or SENDGRID_API_KEY)"),
-      /RESEND_API_KEY/,
-    );
+    assert.match(friendlyAuthError("Email is not configured (missing RESEND_API_KEY or SENDGRID_API_KEY)"), /RESEND_API_KEY/);
     assert.match(friendlyAuthError("Too many requests"), /Try again in 1 min/);
-    assert.match(
-      friendlyAuthError("Too many requests. Please try again later."),
-      /Try again in 1 min/,
-    );
+    assert.match(friendlyAuthError("Too many requests. Please try again later."), /Try again in 1 min/);
     assert.match(friendlyAuthError("Too many tries. Try again in 15s."), /15s/);
     assert.equal(isCloudflareBlockText("Attention Required! | Cloudflare"), true);
     assert.equal(
@@ -120,33 +100,19 @@ describe("password sign-in errors", () => {
       authClientErrorMessage({ status: 403, statusText: "Forbidden" }),
       CLOUDFLARE_AUTH_BLOCK_MESSAGE,
     );
-    assert.match(
-      friendlyAuthError(authClientErrorMessage({ status: 403, statusText: "Forbidden" })),
-      /Security filter blocked/,
-    );
+    assert.match(friendlyAuthError(authClientErrorMessage({ status: 403, statusText: "Forbidden" })), /Security filter blocked/);
     assert.equal(
-      friendlyResetMailError(
-        "<html><title>Attention Required! | Cloudflare</title>Sorry, you have been blocked.</html>",
-      ),
+      friendlyResetMailError("<html><title>Attention Required! | Cloudflare</title>Sorry, you have been blocked.</html>"),
       CLOUDFLARE_AUTH_BLOCK_MESSAGE,
     );
     assert.match(friendlyAuthError("Missing or null Origin"), /refresh/);
     assert.match(friendlyAuthError("Failed to create session"), /session could not be saved/);
-    assert.equal(
-      authClientErrorMessage({ status: 429, statusText: "Too Many Requests" }),
-      "Too Many Requests",
-    );
+    assert.equal(authClientErrorMessage({ status: 429, statusText: "Too Many Requests" }), "Too Many Requests");
     assert.equal(authClientErrorMessage({ message: "" }), "");
-    assert.match(
-      friendlyAuthError(authClientErrorMessage({ statusText: "Too Many Requests" })),
-      /Try again in 1 min/,
-    );
+    assert.match(friendlyAuthError(authClientErrorMessage({ statusText: "Too Many Requests" })), /Try again in 1 min/);
     assert.equal(classifyEmailAccounts([]), "missing");
     assert.equal(classifyEmailAccounts([{ providerId: "google", password: null }]), "oauth_only");
-    assert.equal(
-      classifyEmailAccounts([{ providerId: "credential", password: "hash" }]),
-      "has_password",
-    );
+    assert.equal(classifyEmailAccounts([{ providerId: "credential", password: "hash" }]), "has_password");
     assert.match(messageForEmailAccount({ kind: "missing", providers: [] }), /No KidEase account/);
     assert.match(oauthOnlyMessage(["apple"]), /Apple/);
     assert.match(friendlyAuthError("provider not found"), /not configured/);
@@ -156,15 +122,9 @@ describe("password sign-in errors", () => {
 
   it("throws when social sign-in returns no URL (Apple dead-button)", () => {
     assert.throws(() => resolveSocialSignInRedirect({ data: {}, error: null }, "apple"), /Apple/);
-    assert.throws(
-      () => resolveSocialSignInRedirect({ data: { url: "  " }, error: null }, "apple"),
-      /Apple/,
-    );
+    assert.throws(() => resolveSocialSignInRedirect({ data: { url: "  " }, error: null }, "apple"), /Apple/);
     assert.throws(() => resolveSocialSignInRedirect({ error: { message: "" } }, "apple"), /Apple/);
-    assert.throws(
-      () => resolveSocialSignInRedirect({ error: { message: "provider not found" } }, "google"),
-      /provider not found/,
-    );
+    assert.throws(() => resolveSocialSignInRedirect({ error: { message: "provider not found" } }, "google"), /provider not found/);
     assert.equal(
       resolveSocialSignInRedirect({ data: { url: "https://appleid.apple.com/auth" } }, "apple"),
       "https://appleid.apple.com/auth",
@@ -172,10 +132,7 @@ describe("password sign-in errors", () => {
   });
 
   it("hides Apple unless nativeApple is on; login does not fall back to a dead Apple button", () => {
-    assert.equal(
-      visibleSignInProviders({ nativeGoogle: false, broker: false }).some((p) => p.idp === "apple"),
-      false,
-    );
+    assert.equal(visibleSignInProviders({ nativeGoogle: false, broker: false }).some((p) => p.idp === "apple"), false);
     assert.deepEqual(
       visibleSignInProviders({ nativeApple: true, nativeGoogle: false, broker: false }),
       [NATIVE_APPLE],
@@ -236,19 +193,13 @@ describe("apex/www session cookies", () => {
       const token = "e".repeat(24);
       const bridged = withE2eSessionCookie(`${E2E_SESSION_COOKIE}=${token}`, "127.0.0.1:8081");
       assert.match(bridged, new RegExp(`${SESSION_TOKEN_COOKIE}=${token}`));
-      assert.equal(
-        withE2eSessionCookie(`${E2E_SESSION_COOKIE}=${token}`, "www.kidease.ca"),
-        `${E2E_SESSION_COOKIE}=${token}`,
-      );
+      assert.equal(withE2eSessionCookie(`${E2E_SESSION_COOKIE}=${token}`, "www.kidease.ca"), `${E2E_SESSION_COOKIE}=${token}`);
       const bridgedRequest = requestWithAliasedAuthCookies(
         new Request("http://127.0.0.1:8081/api/auth/get-session", {
           headers: { host: "127.0.0.1:8081", cookie: `${E2E_SESSION_COOKIE}=${token}` },
         }),
       );
-      assert.match(
-        bridgedRequest.headers.get("cookie") || "",
-        new RegExp(`${SESSION_TOKEN_COOKIE}=${token}`),
-      );
+      assert.match(bridgedRequest.headers.get("cookie") || "", new RegExp(`${SESSION_TOKEN_COOKIE}=${token}`));
       const publicRequest = requestWithAliasedAuthCookies(
         new Request("https://www.kidease.ca/api/auth/get-session", {
           headers: { host: "www.kidease.ca", cookie: `${E2E_SESSION_COOKIE}=${token}` },
@@ -292,15 +243,9 @@ describe("apex/www session cookies", () => {
     assert.ok(local.some((c) => c.startsWith(`${SESSION_TOKEN_COOKIE}=`) && /Max-Age=0/i.test(c)));
     assert.ok(!local.some((c) => c.includes(SHARED_SESSION_TOKEN_COOKIE)));
     const publicHost = expireAuthCookieHeaders(true);
-    assert.ok(
-      publicHost.some(
-        (c) => c.startsWith(`${SHARED_SESSION_TOKEN_COOKIE}=`) && /Domain=kidease\.ca/i.test(c),
-      ),
-    );
+    assert.ok(publicHost.some((c) => c.startsWith(`${SHARED_SESSION_TOKEN_COOKIE}=`) && /Domain=kidease\.ca/i.test(c)));
     const expired = applyExpiredAuthCookies(
-      new Request("https://www.kidease.ca/api/auth/sign-out", {
-        headers: { host: "www.kidease.ca" },
-      }),
+      new Request("https://www.kidease.ca/api/auth/sign-out", { headers: { host: "www.kidease.ca" } }),
       new Response(null, { status: 200 }),
     );
     const names = expired.headers.getSetCookie().map((c) => c.split("=", 1)[0]);
@@ -375,10 +320,7 @@ describe("production email sign-in is not globally rate-limited", () => {
     assert.match(read("docs/cloudflare.md"), /\/api\/auth\/\*/);
     assert.match(read("docs/cloudflare.md"), /\/_serverFn\/\*/);
     assert.match(read("src/routes/login.tsx"), /loginMethodsFailed/);
-    assert.match(
-      read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts"),
-      /security filter may be blocking/i,
-    );
+    assert.match((read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts")), /security filter may be blocking/i);
     assert.match(read("src/routes/forgot-password.tsx"), /authClientErrorMessage/);
   });
 });

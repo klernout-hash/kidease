@@ -35,7 +35,8 @@ export type PushRegisterPayload = {
 };
 
 export type PushRegisterFnResult =
-  { ok: true; id: string; created: boolean } | { ok: false; skipped: true; error: string };
+  | { ok: true; id: string; created: boolean }
+  | { ok: false; skipped: true; error: string };
 
 export type PushDryRunFnResult = {
   ok: false;

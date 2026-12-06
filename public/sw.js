@@ -89,8 +89,7 @@ function notificationPath(raw) {
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
     const ours = host === "kidease.ca" || host === "www.kidease.ca" || host.endsWith(".kidease.ca");
-    if (url.protocol === "https:" && ours)
-      return `${url.pathname}${url.search}` || "/notifications";
+    if (url.protocol === "https:" && ours) return `${url.pathname}${url.search}` || "/notifications";
   } catch {
     /* ignore */
   }
@@ -104,16 +103,13 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = {};
   }
-  const title =
-    typeof payload.title === "string" && payload.title.trim() ? payload.title.trim() : "KidEase";
+  const title = typeof payload.title === "string" && payload.title.trim() ? payload.title.trim() : "KidEase";
   const body = typeof payload.body === "string" ? payload.body : "";
   const url = notificationPath(payload.url);
   // Background ring (FEATURE_CALL_PUSH): a call rings until answered or cancelled.
   if (payload.type === "call-cancel" && typeof payload.ringId === "string") {
     event.waitUntil(
-      self.registration
-        .getNotifications({ tag: "call-" + payload.ringId })
-        .then((list) => list.forEach((n) => n.close())),
+      self.registration.getNotifications({ tag: "call-" + payload.ringId }).then((list) => list.forEach((n) => n.close())),
     );
     return;
   }
@@ -139,12 +135,7 @@ self.addEventListener("push", (event) => {
   // KidEase screen; nothing is sent or approved from the notification itself.
   const actions = Array.isArray(payload.actions)
     ? payload.actions
-        .filter(
-          (a) =>
-            a &&
-            (a.action === "reply" || a.action === "approve_tour") &&
-            typeof a.title === "string",
-        )
+        .filter((a) => a && (a.action === "reply" || a.action === "approve_tour") && typeof a.title === "string")
         .slice(0, 2)
         .map((a) => ({ action: a.action, title: a.title.slice(0, 40) }))
     : [];

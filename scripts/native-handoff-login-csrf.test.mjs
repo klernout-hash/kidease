@@ -103,23 +103,15 @@ function resolveSource(specifier, parentURL) {
     candidate = fileURLToPath(new URL(specifier, parentURL));
   }
   if (!candidate) return null;
-  return (
-    [candidate, `${candidate}.ts`, `${candidate}.tsx`, `${candidate}.mjs`].find((file) =>
-      existsSync(file),
-    ) ?? null
-  );
+  return [candidate, `${candidate}.ts`, `${candidate}.tsx`, `${candidate}.mjs`].find((file) => existsSync(file)) ?? null;
 }
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "@tanstack/react-start")
-      return { url: `${virtualPrefix}transport`, shortCircuit: true };
-    if (specifier === "@capacitor/app")
-      return { url: `${virtualPrefix}capApp`, shortCircuit: true };
-    if (specifier === "@capacitor/browser")
-      return { url: `${virtualPrefix}capBrowser`, shortCircuit: true };
-    if (specifier === "@capacitor/core")
-      return { url: `${virtualPrefix}capCore`, shortCircuit: true };
+    if (specifier === "@tanstack/react-start") return { url: `${virtualPrefix}transport`, shortCircuit: true };
+    if (specifier === "@capacitor/app") return { url: `${virtualPrefix}capApp`, shortCircuit: true };
+    if (specifier === "@capacitor/browser") return { url: `${virtualPrefix}capBrowser`, shortCircuit: true };
+    if (specifier === "@capacitor/core") return { url: `${virtualPrefix}capCore`, shortCircuit: true };
     const source = resolveSource(specifier, context.parentURL);
     if (!source) return nextResolve(specifier, context);
     const url = pathToFileURL(source).href;
@@ -128,21 +120,16 @@ registerHooks({
   },
   load(url, context, nextLoad) {
     if (!url.startsWith(virtualPrefix)) return nextLoad(url, context);
-    return {
-      format: "module",
-      source: virtual[url.slice(virtualPrefix.length)],
-      shortCircuit: true,
-    };
+    return { format: "module", source: virtual[url.slice(virtualPrefix.length)], shortCircuit: true };
   },
 });
 
-const { SESSION_TOKEN_COOKIE, SHARED_SESSION_TOKEN_COOKIE } =
-  await import("../src/lib/auth/cookies.ts");
+const { SESSION_TOKEN_COOKIE, SHARED_SESSION_TOKEN_COOKIE } = await import("../src/lib/auth/cookies.ts");
 const { NATIVE_UA_TOKEN } = await import("../src/lib/native-entitlements.ts");
-const { parseNativeAuthFinish, nativeHandoffPath } =
-  await import("../src/lib/auth/native-oauth.ts");
-const { handleNativeAuthAppReturn, handleNativeAuthHandoff, handleNativeAuthStart } =
-  await import("../src/lib/auth/native-oauth-return.server.ts");
+const { parseNativeAuthFinish, nativeHandoffPath } = await import("../src/lib/auth/native-oauth.ts");
+const { handleNativeAuthAppReturn, handleNativeAuthHandoff, handleNativeAuthStart } = await import(
+  "../src/lib/auth/native-oauth-return.server.ts"
+);
 const { startInstance } = await import("../src/start.ts");
 const { bindNativeOAuthReturn } = await import("../src/lib/auth/native-oauth-client.ts");
 
@@ -230,9 +217,7 @@ function exec(state, text, params) {
     return rows.map((row) => ({ token: row.token }));
   }
   if (/^insert\s+into\s+native_auth_handoff\b/i.test(sql)) {
-    const match = sql.match(
-      /^insert\s+into\s+native_auth_handoff\s*\(([^)]+)\)\s*values\s*\(([^)]+)\)$/i,
-    );
+    const match = sql.match(/^insert\s+into\s+native_auth_handoff\s*\(([^)]+)\)\s*values\s*\(([^)]+)\)$/i);
     if (!match) throw new Error(`unsupported handoff insert: ${sql}`);
     const columns = match[1].split(",").map((part) => part.trim().replace(/"/g, ""));
     const values = match[2].split(",").map((part) => part.trim());
@@ -268,9 +253,7 @@ function exec(state, text, params) {
       .match(/^select\s+(.+?)\s+from\b/i)?.[1]
       .split(",")
       .map((part) => part.trim().replace(/"/g, ""));
-    return rows.map((row) =>
-      project(materialize(state, row), columns?.includes("*") ? null : columns),
-    );
+    return rows.map((row) => project(materialize(state, row), columns?.includes("*") ? null : columns));
   }
   if (/^delete\s+from\s+native_auth_handoff\b/i.test(sql)) {
     const rows = [...state.handoffs.values()].filter((row) => evalWhere(whereOf(sql), row, params));
@@ -310,8 +293,7 @@ async function signToken(unsigned) {
     maxAge: 60 * 60 * 24 * 7,
   });
   const prefix = `${SESSION_TOKEN_COOKIE}=`;
-  if (!header.startsWith(prefix))
-    throw new Error("signed session cookie is missing the session name");
+  if (!header.startsWith(prefix)) throw new Error("signed session cookie is missing the session name");
   return { unsigned, raw: header.slice(prefix.length).split(";")[0] };
 }
 
@@ -329,8 +311,7 @@ async function createState() {
   const victim = await signToken(randomBytes(24).toString("base64url"));
   const swapped = await signToken(randomBytes(24).toString("base64url"));
   const roundTrip = await verifiedSession(SESSION_TOKEN_COOKIE, attacker.raw);
-  if (roundTrip !== attacker.unsigned)
-    throw new Error("better-call did not verify the signed session cookie");
+  if (roundTrip !== attacker.unsigned) throw new Error("better-call did not verify the signed session cookie");
   return {
     sessions: new Map([
       [attacker.unsigned, { token: attacker.unsigned, expiresAt: FUTURE, userId: "attacker" }],
@@ -350,8 +331,7 @@ async function createState() {
 function dispatch(request) {
   const middleware = startInstance.getOptions().requestMiddleware;
   const call = (index) => {
-    if (index >= middleware.length)
-      return Promise.resolve(new Response("fell through", { status: 599 }));
+    if (index >= middleware.length) return Promise.resolve(new Response("fell through", { status: 599 }));
     return middleware[index].run({ request, next: () => call(index + 1) });
   };
   return call(0);
@@ -372,11 +352,9 @@ async function mint(state, hv) {
   const location = response.headers.get("location") || "";
   const parsed = parseNativeAuthFinish(location);
   if (!parsed?.code) assert.fail("app-return did not mint an app finish code");
-  if (!state.handoffs.has(parsed.code))
-    assert.fail("app finish code was not stored for the session");
+  if (!state.handoffs.has(parsed.code)) assert.fail("app finish code was not stored for the session");
   const stored = state.handoffs.get(parsed.code);
-  if (stored.session_token !== state.attacker.raw)
-    assert.fail("stored handoff is not the minter session");
+  if (stored.session_token !== state.attacker.raw) assert.fail("stored handoff is not the minter session");
   return { response, location, parsed, code: parsed.code };
 }
 
@@ -388,10 +366,8 @@ async function sessionProblems(response, state) {
     if (name === SESSION_TOKEN_COOKIE) problems.push("set the host session cookie");
     if (name === SHARED_SESSION_TOKEN_COOKIE) problems.push("set the shared session cookie");
     const verified = await verifiedSession(name, value);
-    if (verified === state.attacker.unsigned)
-      problems.push("set a cookie that verifies as the minted session");
-    if (verified === state.victim.unsigned)
-      problems.push("set a cookie that verifies as the other session");
+    if (verified === state.attacker.unsigned) problems.push("set a cookie that verifies as the minted session");
+    if (verified === state.victim.unsigned) problems.push("set a cookie that verifies as the other session");
   }
   return [...new Set(problems)];
 }
@@ -419,9 +395,7 @@ async function redeem(state, code, input = {}) {
   });
   if (input.cookie) headers.set("cookie", input.cookie);
   const request = new Request(url, { method: input.method || "GET", headers, body: input.body });
-  const response = input.middleware
-    ? await dispatch(request)
-    : await handleNativeAuthHandoff(request);
+  const response = input.middleware ? await dispatch(request) : await handleNativeAuthHandoff(request);
   return response;
 }
 
@@ -432,26 +406,19 @@ async function assertMintedSession(response, state) {
   for (const line of lines) {
     const name = line.split("=", 1)[0];
     if (name !== SESSION_TOKEN_COOKIE && name !== SHARED_SESSION_TOKEN_COOKIE) continue;
-    if (
-      !/;\s*HttpOnly\b/i.test(line) ||
-      !/;\s*Secure\b/i.test(line) ||
-      !/;\s*SameSite=Lax\b/i.test(line)
-    ) {
+    if (!/;\s*HttpOnly\b/i.test(line) || !/;\s*Secure\b/i.test(line) || !/;\s*SameSite=Lax\b/i.test(line)) {
       assert.fail("session cookie is missing HttpOnly, Secure, or SameSite=Lax");
     }
     const value = line.slice(name.length + 1).split(";")[0];
     const verified = await verifiedSession(name, value);
-    if (verified === state.swappedUnsigned)
-      assert.fail("handoff set a session token from a later read");
+    if (verified === state.swappedUnsigned) assert.fail("handoff set a session token from a later read");
     if (verified === state.attacker.unsigned) {
-      if (state.sessions.get(verified)?.userId !== "attacker")
-        assert.fail("verified cookie is not the minted session");
+      if (state.sessions.get(verified)?.userId !== "attacker") assert.fail("verified cookie is not the minted session");
       if (name === SESSION_TOKEN_COOKIE) sawHost = true;
       if (name === SHARED_SESSION_TOKEN_COOKIE) sawShared = true;
     }
   }
-  if (!sawHost || !sawShared)
-    assert.fail("bound handoff did not set the minted host and shared session cookies");
+  if (!sawHost || !sawShared) assert.fail("bound handoff did not set the minted host and shared session cookies");
   if (nameLeaksVerifier(lines)) assert.fail("handoff response exposed the raw verifier");
 }
 
@@ -514,11 +481,7 @@ describe("native auth handoff login csrf", () => {
           assert.equal(state.social.length, 1);
           const body = state.social[0].body;
           assert.equal(body.provider, provider);
-          for (const callback of [
-            body.callbackURL,
-            body.errorCallbackURL,
-            body.newUserCallbackURL,
-          ]) {
+          for (const callback of [body.callbackURL, body.errorCallbackURL, body.newUserCallbackURL]) {
             assert.equal(callbackCarriesHash(callback, hv, verifier), true);
           }
         });
@@ -633,12 +596,8 @@ describe("native auth handoff login csrf", () => {
           continue;
         }
         const path = nativeHandoffPath(parsed);
-        if (path.includes("verifier"))
-          failures.push(`${scheme} copied a verifier into the handoff path`);
-        const response = await redeem(
-          state,
-          new URL(path, "https://www.kidease.ca").searchParams.get("code"),
-        );
+        if (path.includes("verifier")) failures.push(`${scheme} copied a verifier into the handoff path`);
+        const response = await redeem(state, new URL(path, "https://www.kidease.ca").searchParams.get("code"));
         const problems = await sessionProblems(response, state);
         if (!state.handoffs.has(minted.code)) problems.push("deleted the code before refusing");
         if (problems.length) failures.push(`${scheme}: ${problems.join(", ")}`);
@@ -666,18 +625,13 @@ describe("native auth handoff login csrf", () => {
         },
       };
       await bindNativeOAuthReturn();
-      const listener = globalThis.__kideaseCapListeners.find(
-        (entry) => entry.name === "appUrlOpen",
-      );
+      const listener = globalThis.__kideaseCapListeners.find((entry) => entry.name === "appUrlOpen");
       listener.cb({ url: minted.location });
       await new Promise((resolve) => setImmediate(resolve));
       assert.equal(assigned.length, 1);
       assert.equal(assigned[0], nativeHandoffPath(parseNativeAuthFinish(minted.location)));
       const code = new URL(assigned[0], "https://www.kidease.ca").searchParams.get("code");
-      const response = await redeem(state, code, {
-        middleware: true,
-        ua: `Mozilla/5.0 ${NATIVE_UA_TOKEN}`,
-      });
+      const response = await redeem(state, code, { middleware: true, ua: `Mozilla/5.0 ${NATIVE_UA_TOKEN}` });
       assert.notEqual(response.status, 599);
       await assertRefused(response, state, code);
     });

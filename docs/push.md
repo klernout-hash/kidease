@@ -28,21 +28,21 @@ Play Console enrollment is parked until the Google account is ready. Apple Devel
 
 Set the same keys on **Production and Preview** (encrypted). Never commit values. `FCM_*` and `APNS_*` are server-only — never prefix `VITE_` except the optional VAPID public key.
 
-| Name                        | Required to send later     | Notes                                                                                                                                                 |
-| --------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FEATURE_PUSH`              | yes (`1`) to send / prompt | **Code and Production default stay `0`.** Production ignores `1` until FCM, APNs, or the VAPID pair is set. **Preview:** may set `1` to test the lab. |
-| `FCM_PROJECT_ID`            | Android / FCM HTTP v1      | Firebase project id.                                                                                                                                  |
-| `FCM_CLIENT_EMAIL`          | Android / FCM HTTP v1      | Service account email (`…@….iam.gserviceaccount.com`).                                                                                                |
-| `FCM_PRIVATE_KEY`           | Android / FCM HTTP v1      | PEM from the service account JSON. Paste the full key; keep `\n` escapes.                                                                             |
-| `APNS_KEY_ID`               | iOS                        | 10-character Key ID from Apple Developer → Keys.                                                                                                      |
-| `APNS_TEAM_ID`              | iOS                        | 10-character Team ID.                                                                                                                                 |
-| `APNS_BUNDLE_ID`            | iOS                        | `ca.kidease.app` (Capacitor `appId`).                                                                                                                 |
-| `APNS_KEY`                  | iOS                        | Contents of the Auth Key `.p8` (-----BEGIN PRIVATE KEY----- …).                                                                                       |
-| `APNS_PRODUCTION`           | iOS TestFlight / App Store | `1` for production APNs (`api.push.apple.com`). Default / `0` is sandbox. TestFlight uses production.                                                 |
-| `VAPID_PUBLIC_KEY`          | website send               | Uncompressed P-256 public key, base64url. Same value as `VITE_FCM_VAPID_PUBLIC_KEY`. Server-only name. Never commit a value.                          |
-| `VAPID_PRIVATE_KEY`         | website send               | 32-byte private key, base64url, or a PEM. Server-only. Never prefix `VITE_`. Never commit a value.                                                    |
-| `VAPID_SUBJECT`             | optional                   | `mailto:` or `https:` contact in the VAPID JWT. Default `mailto:support@kidease.ca`.                                                                  |
-| `VITE_FCM_VAPID_PUBLIC_KEY` | website subscribe          | Public key baked into the web build. Must match `VAPID_PUBLIC_KEY`. Leave blank to skip the permission sheet.                                         |
+| Name | Required to send later | Notes |
+| --- | --- | --- |
+| `FEATURE_PUSH` | yes (`1`) to send / prompt | **Code and Production default stay `0`.** Production ignores `1` until FCM, APNs, or the VAPID pair is set. **Preview:** may set `1` to test the lab. |
+| `FCM_PROJECT_ID` | Android / FCM HTTP v1 | Firebase project id. |
+| `FCM_CLIENT_EMAIL` | Android / FCM HTTP v1 | Service account email (`…@….iam.gserviceaccount.com`). |
+| `FCM_PRIVATE_KEY` | Android / FCM HTTP v1 | PEM from the service account JSON. Paste the full key; keep `\n` escapes. |
+| `APNS_KEY_ID` | iOS | 10-character Key ID from Apple Developer → Keys. |
+| `APNS_TEAM_ID` | iOS | 10-character Team ID. |
+| `APNS_BUNDLE_ID` | iOS | `ca.kidease.app` (Capacitor `appId`). |
+| `APNS_KEY` | iOS | Contents of the Auth Key `.p8` (-----BEGIN PRIVATE KEY----- …). |
+| `APNS_PRODUCTION` | iOS TestFlight / App Store | `1` for production APNs (`api.push.apple.com`). Default / `0` is sandbox. TestFlight uses production. |
+| `VAPID_PUBLIC_KEY` | website send | Uncompressed P-256 public key, base64url. Same value as `VITE_FCM_VAPID_PUBLIC_KEY`. Server-only name. Never commit a value. |
+| `VAPID_PRIVATE_KEY` | website send | 32-byte private key, base64url, or a PEM. Server-only. Never prefix `VITE_`. Never commit a value. |
+| `VAPID_SUBJECT` | optional | `mailto:` or `https:` contact in the VAPID JWT. Default `mailto:support@kidease.ca`. |
+| `VITE_FCM_VAPID_PUBLIC_KEY` | website subscribe | Public key baked into the web build. Must match `VAPID_PUBLIC_KEY`. Leave blank to skip the permission sheet. |
 
 There is no legacy “FCM server key” in this scaffold. Firebase Cloud Messaging HTTP v1 uses the service account trio above. If a Console still shows a server key, do not put it in git and do not add a new env name.
 
@@ -130,11 +130,11 @@ All of these go through account toggles, quiet hours, and unsubscribe. Billing s
 
 ## Where it shows
 
-| Who                  | What they get                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Signed-in website    | Web push when the flag is armed and both VAPID keys exist. Otherwise email and the in-app bell.             |
+| Who | What they get |
+| --- | --- |
+| Signed-in website | Web push when the flag is armed and both VAPID keys exist. Otherwise email and the in-app bell. |
 | Native iOS / Android | FCM or APNs when the flag is armed and those credentials exist. The code is ready. It does not fake a send. |
-| Unsigned visitor     | No prompt.                                                                                                  |
+| Unsigned visitor | No prompt. |
 
 ## Later
 

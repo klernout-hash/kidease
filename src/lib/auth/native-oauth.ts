@@ -45,9 +45,7 @@ export function nativeOAuthReturnPath(next: string | null | undefined, hv?: stri
 export function nativeOAuthProvider(
   raw: string | null | undefined,
 ): "google" | "facebook" | "apple" | "huawei" | "amazon" | "grok-google" | null {
-  const provider = String(raw || "")
-    .trim()
-    .toLowerCase();
+  const provider = String(raw || "").trim().toLowerCase();
   if (
     provider === "google" ||
     provider === "grok-google" ||
@@ -86,9 +84,7 @@ export function nativeOAuthStartPath(input: {
 
 /** OAuth `error` codes only. Drops sentences, markup, and unexpected characters. */
 export function sanitizeNativeOAuthError(raw: string | null | undefined): string | null {
-  const value = String(raw || "")
-    .trim()
-    .toLowerCase();
+  const value = String(raw || "").trim().toLowerCase();
   if (!/^[a-z0-9_]{1,64}$/.test(value)) return null;
   return value;
 }
@@ -182,8 +178,7 @@ export function nativeSocialPlatform(input: {
   if (!input.native) return "web";
   const channel = String(input.channel || "");
   if (channel === "apple") return "ios";
-  if (channel === "google" || channel === "samsung" || channel === "huawei" || channel === "amazon")
-    return "android";
+  if (channel === "google" || channel === "samsung" || channel === "huawei" || channel === "amazon") return "android";
   const ua = String(input.userAgent || "");
   if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
   if (/Android/i.test(ua)) return "android";

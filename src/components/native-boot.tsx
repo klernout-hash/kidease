@@ -19,11 +19,7 @@ import {
   trustedSavedOrigin,
 } from "@/lib/default-origin";
 import { clearSavedOrigin, readSavedOrigin, reverseGeocode } from "@/lib/geo";
-import {
-  gpsMayMoveSearchOrigin,
-  searchQueryFromUnknown,
-  urlHasGeocodableSearchQuery,
-} from "@/lib/search-query";
+import { gpsMayMoveSearchOrigin, searchQueryFromUnknown, urlHasGeocodableSearchQuery } from "@/lib/search-query";
 import { readDualAnchorPrefs } from "@/lib/dual-anchor";
 import { activateLocale, isExtraLocale } from "@/lib/extra-copy";
 import { localeFromPreference } from "@/lib/languages";
@@ -50,42 +46,25 @@ export function NativeBoot() {
   useHuaweiCallPushRegistration();
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const appleShortcuts = useRouterState({
-    select: (s) =>
-      s.matches.some(
-        (match) => (match.context as { appleShortcuts?: boolean }).appleShortcuts === true,
-      ),
+    select: (s) => s.matches.some((match) => (match.context as { appleShortcuts?: boolean }).appleShortcuts === true),
   });
   const appleWidget = useRouterState({
-    select: (s) =>
-      s.matches.some(
-        (match) => (match.context as { appleHomeWidget?: boolean }).appleHomeWidget === true,
-      ),
+    select: (s) => s.matches.some((match) => (match.context as { appleHomeWidget?: boolean }).appleHomeWidget === true),
   });
   const playUpdates = useRouterState({
-    select: (s) =>
-      s.matches.some((match) => (match.context as { playUpdates?: boolean }).playUpdates === true),
+    select: (s) => s.matches.some((match) => (match.context as { playUpdates?: boolean }).playUpdates === true),
   });
   const playShortcuts = useRouterState({
-    select: (s) =>
-      s.matches.some(
-        (match) => (match.context as { playShortcuts?: boolean }).playShortcuts === true,
-      ),
+    select: (s) => s.matches.some((match) => (match.context as { playShortcuts?: boolean }).playShortcuts === true),
   });
   const playIntegrity = useRouterState({
-    select: (s) =>
-      s.matches.some(
-        (match) => (match.context as { playIntegrity?: boolean }).playIntegrity === true,
-      ),
+    select: (s) => s.matches.some((match) => (match.context as { playIntegrity?: boolean }).playIntegrity === true),
   });
   const msBadging = useRouterState({
-    select: (s) =>
-      s.matches.some((match) => (match.context as { msBadging?: boolean }).msBadging === true),
+    select: (s) => s.matches.some((match) => (match.context as { msBadging?: boolean }).msBadging === true),
   });
   const huaweiAppLinking = useRouterState({
-    select: (s) =>
-      s.matches.some(
-        (match) => (match.context as { huaweiAppLinking?: boolean }).huaweiAppLinking === true,
-      ),
+    select: (s) => s.matches.some((match) => (match.context as { huaweiAppLinking?: boolean }).huaweiAppLinking === true),
   });
   const setOrigin = useAppStore((s) => s.setOrigin);
   const setWorkOrigin = useAppStore((s) => s.setWorkOrigin);
@@ -204,18 +183,12 @@ export function NativeBoot() {
         // go to a public page instead, never back into the sign-in bounce.
         if (isAuthPagePath(window.location.pathname)) {
           const next = new URLSearchParams(window.location.search).get("next");
-          const plan = currentAuthPageBack(
-            canGoBack,
-            next,
-            window.location.pathname.startsWith("/fr/") ? "fr" : "en",
-          );
+          const plan = currentAuthPageBack(canGoBack, next, window.location.pathname.startsWith("/fr/") ? "fr" : "en");
           if (plan.via === "replace") {
             // Local-path guard inline (static analysis does not follow helper sanitizers).
             const target = safeInternalPath(plan.href, "/");
             window.location.replace(
-              target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
-                ? target
-                : "/",
+              target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\") ? target : "/",
             );
             return;
           }
@@ -261,9 +234,7 @@ export function NativeBoot() {
 
   useEffect(() => {
     if (msBadging !== true) return;
-    void import("@/lib/microsoft/platform-client").then((mod) =>
-      mod.applyMicrosoftBadge(true, null, navigator),
-    );
+    void import("@/lib/microsoft/platform-client").then((mod) => mod.applyMicrosoftBadge(true, null, navigator));
   }, [msBadging]);
 
   useEffect(() => {
@@ -314,8 +285,8 @@ export function NativeBoot() {
   }, []);
 
   useEffect(() => {
-    if (huaweiAppLinking !== true || !hasNativeBridge()) return;
     let remove = () => {};
+    if (huaweiAppLinking !== true || !hasNativeBridge()) return;
     void withNativeApp((App) =>
       App.addListener("appUrlOpen", (event) => {
         void import("@/lib/huawei/platform").then(({ huaweiAppLinkPath }) => {
@@ -394,10 +365,7 @@ export function NativeBoot() {
         );
       } else if (resolved.source === "saved" && saved) {
         // Still the remembered place. Its flags are not upgraded: only a real pick is "chosen".
-        setOrigin(
-          { ...resolved, explicit: saved.explicit === true, chosen: saved.chosen === true },
-          "saved",
-        );
+        setOrigin({ ...resolved, explicit: saved.explicit === true, chosen: saved.chosen === true }, "saved");
       }
       setLocated(true);
     });

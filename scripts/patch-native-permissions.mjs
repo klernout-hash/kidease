@@ -120,10 +120,7 @@ function ensureOptionalFeatures(manifest) {
   return manifest;
 }
 
-export function applyCallAndPushPermissions(
-  manifest,
-  { callMedia = androidCallMediaRequested() } = {},
-) {
+export function applyCallAndPushPermissions(manifest, { callMedia = androidCallMediaRequested() } = {}) {
   if (HOLD_CALL_AND_PUSH_PERMISSIONS) {
     for (const name of CALL_AND_PUSH_PERMISSIONS) {
       manifest = stripAndroidPermission(manifest, name);
@@ -200,7 +197,9 @@ function associatedDomainsEntitlementsXml(includePush) {
     `\t\t<string>applinks:${host}</string>`,
     `\t\t<string>webcredentials:${host}</string>`,
   ]).join("\n");
-  const push = includePush ? `\t<key>aps-environment</key>\n\t<string>production</string>\n` : "";
+  const push = includePush
+    ? `\t<key>aps-environment</key>\n\t<string>production</string>\n`
+    : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -243,11 +242,7 @@ export async function patchNativePermissions() {
   const infoPlist = join(root, "ios/App/App/Info.plist");
   if (await pathExists(infoPlist)) {
     let plist = await readFile(infoPlist, "utf8");
-    plist = upsertPlistString(
-      plist,
-      "NSLocationWhenInUseUsageDescription",
-      LOCATION_WHEN_IN_USE_EN,
-    );
+    plist = upsertPlistString(plist, "NSLocationWhenInUseUsageDescription", LOCATION_WHEN_IN_USE_EN);
     if (!plist.includes("ITSAppUsesNonExemptEncryption")) {
       plist = plist.replace(
         "</dict>\n</plist>",
@@ -255,9 +250,9 @@ export async function patchNativePermissions() {
       );
     }
     if (!plist.includes("CFBundleURLTypes")) {
-      const schemes = CAP_CUSTOM_URL_SCHEMES.map(
-        (scheme) => `\t\t\t\t<string>${scheme}</string>`,
-      ).join("\n");
+      const schemes = CAP_CUSTOM_URL_SCHEMES.map((scheme) => `\t\t\t\t<string>${scheme}</string>`).join(
+        "\n",
+      );
       plist = plist.replace(
         "</dict>\n</plist>",
         `\t<key>CFBundleURLTypes</key>

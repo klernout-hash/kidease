@@ -28,10 +28,7 @@ export type StoreReviewReason = (typeof STORE_REVIEW_REASONS)[number];
 export type RateKidEaseResult = "store" | "in-app" | "get-app";
 
 function readPublicEnv(name: string): string {
-  const meta =
-    typeof import.meta !== "undefined"
-      ? (import.meta as { env?: Record<string, unknown> }).env
-      : undefined;
+  const meta = typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, unknown> }).env : undefined;
   const fromMeta = meta?.[name];
   if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim();
   if (typeof process !== "undefined") {
@@ -221,10 +218,7 @@ async function openExternalUrl(url: string): Promise<boolean> {
 }
 
 /** Native OS sheet only. Never a custom 1–5 control. Web is a no-op. */
-export async function requestInAppReview(opts?: {
-  force?: boolean;
-  now?: number;
-}): Promise<boolean> {
+export async function requestInAppReview(opts?: { force?: boolean; now?: number }): Promise<boolean> {
   if (!isNative()) return false;
   if (!inAppReviewAllowed(readClientStoreChannel())) return false;
   const now = opts?.now ?? Date.now();
@@ -250,20 +244,14 @@ export function noteHappyMoment(reason: StoreReviewReason): void {
   void requestInAppReview();
 }
 
-export async function shareAndMaybeReview(
-  title: string,
-  text: string,
-  url?: string,
-): Promise<boolean> {
+export async function shareAndMaybeReview(title: string, text: string, url?: string): Promise<boolean> {
   const attempt = await shareText(title, text, url);
   if (attempt !== "shared") return false;
   noteHappyMoment("share");
   return true;
 }
 
-export async function openWriteReview(
-  platform: NativePlatform = nativePlatform(),
-): Promise<boolean> {
+export async function openWriteReview(platform: NativePlatform = nativePlatform()): Promise<boolean> {
   const url = writeReviewUrlForPlatform(platform);
   if (!url) return false;
   return openExternalUrl(url);

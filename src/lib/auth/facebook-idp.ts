@@ -58,11 +58,7 @@ export const FACEBOOK_LOGIN_SCOPES = ["email", "public_profile"] as const;
 export const FACEBOOK_CALLBACK_PATH = "/api/auth/callback/facebook";
 
 /** Exact hosts registered on the Meta app. No wildcard, no trailing slash. */
-export const FACEBOOK_OAUTH_HOSTS = [
-  "kidease.ca",
-  "www.kidease.ca",
-  "kidease-git.vercel.app",
-] as const;
+export const FACEBOOK_OAUTH_HOSTS = ["kidease.ca", "www.kidease.ca", "kidease-git.vercel.app"] as const;
 
 export type FacebookOauthHost = (typeof FACEBOOK_OAUTH_HOSTS)[number];
 
@@ -94,8 +90,7 @@ export function facebookHostname(hostHeader: string | null | undefined): string 
 
 export function facebookOauthHost(hostHeader: string | null | undefined): FacebookOauthHost | null {
   const host = facebookHostname(hostHeader);
-  if (host === "kidease.ca" || host === "www.kidease.ca" || host === "kidease-git.vercel.app")
-    return host;
+  if (host === "kidease.ca" || host === "www.kidease.ca" || host === "kidease-git.vercel.app") return host;
   return null;
 }
 

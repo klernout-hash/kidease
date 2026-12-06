@@ -68,10 +68,7 @@ describe("when-in-use location purpose", () => {
     assert.match(patch, /RECORD_AUDIO/);
     assert.match(patch, /NSCameraUsageDescription/);
     assert.match(patch, /NSMicrophoneUsageDescription/);
-    assert.match(
-      patch,
-      /Strip every UIBackgroundModes array, including voip, audio, remote-notification, and location/,
-    );
+    assert.match(patch, /Strip every UIBackgroundModes array, including voip, audio, remote-notification, and location/);
     assert.doesNotMatch(patch, /keeps voip/);
     assert.match(patch, /stripAndroidPermission[\s\S]*ACCESS_BACKGROUND_LOCATION/);
     assert.match(patch, /stripPlistKey[\s\S]*NSLocationAlways/);
@@ -99,10 +96,7 @@ describe("native project scaffolding", () => {
     assert.match(info, /licensed daycares near you/);
     // ITMS-90683: the Always keys must be present when a linked SDK references them,
     // but the strings must stay foreground-only and no background location mode is declared.
-    for (const key of [
-      "NSLocationAlwaysAndWhenInUseUsageDescription",
-      "NSLocationAlwaysUsageDescription",
-    ]) {
+    for (const key of ["NSLocationAlwaysAndWhenInUseUsageDescription", "NSLocationAlwaysUsageDescription"]) {
       const m = info.match(new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`));
       if (m) assert.match(m[1], /only while you search/);
     }
@@ -140,10 +134,7 @@ describe("native project scaffolding", () => {
     assert.match(entitlements, /com\.apple\.developer\.applesignin/);
     const storeConfig = read("ios/App/App/Store.xcconfig");
     assert.match(storeConfig, /^CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements$/m);
-    assert.match(
-      storeConfig,
-      /\/\/ INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification/,
-    );
+    assert.match(storeConfig, /\/\/ INFOPLIST_KEY_UIBackgroundModes = voip audio remote-notification/);
     assert.match(storeConfig, /\/\/ INFOPLIST_KEY_KIDEASEPushCalling = YES/);
     assert.match(storeConfig, /\/\/ CODE_SIGN_ENTITLEMENTS = App\/App\.push\.entitlements/);
     assert.doesNotMatch(storeConfig, /^INFOPLIST_KEY_UIBackgroundModes/m);
@@ -154,19 +145,13 @@ describe("native project scaffolding", () => {
     assert.match(read("ios/App/App/App.push.entitlements"), /<key>aps-environment<\/key>/);
     assert.match(read("ios/App/App/CallKitVoipPlugin.swift"), /KIDEASEPushCalling/);
     assert.match(read("ios/App/App/CallKitVoipPlugin.swift"), /PKPushRegistry/);
-    assert.doesNotMatch(
-      read("ios/App/App.xcodeproj/project.pbxproj"),
-      /DEVELOPMENT_TEAM = [A-Z0-9]{10}/,
-    );
+    assert.doesNotMatch(read("ios/App/App.xcodeproj/project.pbxproj"), /DEVELOPMENT_TEAM = [A-Z0-9]{10}/);
 
     const strings = read("android/app/src/main/res/values/strings.xml");
     assert.match(strings, /location_permission_rationale/);
     assert.match(strings, /licensed daycares near you/);
     assert.match(read("android/app/src/main/res/values-fr/strings.xml"), /garderies/);
-    assert.match(
-      read("ios/App/App/en.lproj/InfoPlist.strings"),
-      /NSLocationWhenInUseUsageDescription/,
-    );
+    assert.match(read("ios/App/App/en.lproj/InfoPlist.strings"), /NSLocationWhenInUseUsageDescription/);
     assert.match(read("ios/App/App/fr.lproj/InfoPlist.strings"), /garderies/);
 
     const gradle = read("android/app/build.gradle");
@@ -174,10 +159,7 @@ describe("native project scaffolding", () => {
     assert.match(gradle, /key\.properties/);
     assert.match(read("ios/App/App.xcodeproj/project.pbxproj"), /ca\.kidease\.app/);
     assert.match(read("ios/App/App/capacitor.config.json"), /https:\/\/www\.kidease\.ca/);
-    assert.match(
-      read("android/app/src/main/assets/capacitor.config.json"),
-      /https:\/\/www\.kidease\.ca/,
-    );
+    assert.match(read("android/app/src/main/assets/capacitor.config.json"), /https:\/\/www\.kidease\.ca/);
   });
 });
 

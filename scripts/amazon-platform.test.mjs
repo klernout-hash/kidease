@@ -20,31 +20,17 @@ test("the Amazon deep link flag stays off and does not replace a real listing", 
   assert.equal(FLAG_DEFAULTS.FEATURE_AMAZON_STORE_DEEP_LINK, false);
   assert.deepEqual(amazonPlatformContext({}), {});
   assert.equal(amazonListingHref(false, null), null);
-  assert.equal(
-    amazonListingHref(false, "https://www.amazon.ca/dp/B0TEST0001"),
-    "https://www.amazon.ca/dp/B0TEST0001",
-  );
+  assert.equal(amazonListingHref(false, "https://www.amazon.ca/dp/B0TEST0001"), "https://www.amazon.ca/dp/B0TEST0001");
   assert.equal(amazonPackageDeepLink(false), null);
-  assert.equal(
-    admRegistrationAllowed(
-      {},
-      { userAgent: "Android KidEaseNative KidEaseStoreAmazon KidEaseAmazonDevice" },
-    ),
-    false,
-  );
+  assert.equal(admRegistrationAllowed({}, { userAgent: "Android KidEaseNative KidEaseStoreAmazon KidEaseAmazonDevice" }), false);
   assert.equal(STORE_PAYMENTS_ENABLED.amazon, false);
 });
 
 test("the package page and amzn link appear only when the flag is on and no listing is set", () => {
   assert.equal(amazonListingHref(true, null), AMAZON_PACKAGE_HTTPS);
-  assert.equal(
-    amazonListingHref(true, "https://www.amazon.ca/dp/B0TEST0001"),
-    "https://www.amazon.ca/dp/B0TEST0001",
-  );
+  assert.equal(amazonListingHref(true, "https://www.amazon.ca/dp/B0TEST0001"), "https://www.amazon.ca/dp/B0TEST0001");
   assert.equal(amazonPackageDeepLink(true), "amzn://apps/android?p=ca.kidease.app");
-  assert.deepEqual(amazonPlatformContext({ FEATURE_AMAZON_STORE_DEEP_LINK: "1" }), {
-    amazonDeepLink: true,
-  });
+  assert.deepEqual(amazonPlatformContext({ FEATURE_AMAZON_STORE_DEEP_LINK: "1" }), { amazonDeepLink: true });
   assert.match(src("src/routes/get-app.tsx"), /amazonListingHref/);
   assert.match(src("src/lib/push-client.ts"), /readAdmToken/);
   assert.doesNotMatch(src("src/lib/amazon/store-link.ts"), /fetch\(|ADM_CLIENT_SECRET/);

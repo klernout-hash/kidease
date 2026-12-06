@@ -153,7 +153,6 @@ Needs a Play Console account and an app created with application id `ca.kidease.
    ```
 
    The Play AAB lands at `android/app/build/outputs/bundle/playRelease/app-play-release.aab` (gitignored). The GitHub workflow job is still named bundleRelease. It runs this Play task, then the signed Amazon APK, then Huawei when the AppGallery secret is set.
-
 3. Play Console → Testing → Internal testing → create a release → upload the AAB → add testers by email.
 
 Debug USB installs (`./gradlew installDebug`) use the debug keystore and are enough for the physical-device smoke list below.
@@ -186,12 +185,12 @@ keyPassword=…
 
 GitHub → Settings → Secrets and variables → Actions. Create these four secrets. Names must match the workflow:
 
-| Secret                      | Value                                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64`   | Linux: `base64 -w 0 kidease-upload.jks`. Mac: `base64 -i kidease-upload.jks \| tr -d '\n'`. Paste the one line. |
-| `ANDROID_KEYSTORE_PASSWORD` | store password from `keytool`                                                                                   |
-| `ANDROID_KEY_ALIAS`         | `kidease` (the `-alias` you used)                                                                               |
-| `ANDROID_KEY_PASSWORD`      | key password from `keytool`                                                                                     |
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | Linux: `base64 -w 0 kidease-upload.jks`. Mac: `base64 -i kidease-upload.jks \| tr -d '\n'`. Paste the one line. |
+| `ANDROID_KEYSTORE_PASSWORD` | store password from `keytool` |
+| `ANDROID_KEY_ALIAS` | `kidease` (the `-alias` you used) |
+| `ANDROID_KEY_PASSWORD` | key password from `keytool` |
 
 CI does not run this on every pull request (the secrets are not required for check or e2e). When the four secrets exist, run **Actions → Android release → Run workflow**. That workflow (`.github/workflows/android-release.yml`):
 
@@ -210,10 +209,10 @@ Purpose string (English), also in `fr.lproj` / `values-fr`:
 
 > KidEase uses your location only while you search so we can show licensed daycares near you. Location is not used in the background.
 
-| Platform | Present                                          | Must not be present                                                                                     |
-| -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| iOS      | `NSLocationWhenInUseUsageDescription`            | `NSLocationAlways*`, any `UIBackgroundModes` entry (`location`, `voip`, `audio`, `remote-notification`) |
-| Android  | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `ACCESS_BACKGROUND_LOCATION`                                                                            |
+| Platform | Present | Must not be present |
+| --- | --- | --- |
+| iOS | `NSLocationWhenInUseUsageDescription` | `NSLocationAlways*`, any `UIBackgroundModes` entry (`location`, `voip`, `audio`, `remote-notification`) |
+| Android | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `ACCESS_BACKGROUND_LOCATION` |
 
 Parents can still search by city / postal code if they tap Don’t Allow.
 

@@ -25,10 +25,7 @@ export const getSignInProviders = createServerFn({ method: "GET" }).handler((): 
 });
 
 /** First HTML for sign-in and sign-up. An empty list means email only. */
-export function loadSignInProviders(): Promise<{
-  providers: GrokProvider[];
-  providersReady: boolean;
-}> {
+export function loadSignInProviders(): Promise<{ providers: GrokProvider[]; providersReady: boolean }> {
   return withTimeoutFallback(
     getSignInProviders().then((providers) => ({ providers, providersReady: true })),
     LOADER_SETTLE_MS,

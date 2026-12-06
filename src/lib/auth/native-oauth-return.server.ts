@@ -122,10 +122,7 @@ export async function handleNativeAuthStart(request: Request): Promise<Response>
     }
     return new Response(null, { status: 302, headers });
   } catch (err) {
-    console.error(
-      "[kidease-auth] native start skipped",
-      err instanceof Error ? err.message : "error",
-    );
+    console.error("[kidease-auth] native start skipped", err instanceof Error ? err.message : "error");
     return redirect(nativeAuthFinishUrl({ next: errorNext, error: "oauth_start_failed" }));
   }
 }
@@ -160,10 +157,7 @@ export async function handleNativeAuthAppReturn(request: Request): Promise<Respo
     `;
     return redirect(nativeAuthFinishUrl({ code, next }));
   } catch (err) {
-    console.error(
-      "[kidease-auth] native return skipped",
-      err instanceof Error ? err.message : "error",
-    );
+    console.error("[kidease-auth] native return skipped", err instanceof Error ? err.message : "error");
     return redirect(nativeAuthFinishUrl({ next }));
   }
 }
@@ -191,8 +185,7 @@ export async function handleNativeAuthHandoff(request: Request): Promise<Respons
   const next = safeInAppPath(url.searchParams.get("next"));
   const code = String(url.searchParams.get("code") || "").trim();
   if (!code || code.length > 128) return redirect(next);
-  if (request.method !== "GET" || !isNativeUserAgent(request.headers.get("user-agent")))
-    return redirect(next);
+  if (request.method !== "GET" || !isNativeUserAgent(request.headers.get("user-agent"))) return redirect(next);
   const cookieHeader = request.headers.get("cookie");
   const verifier = parseCookieHeader(cookieHeader).get(NATIVE_AUTH_VERIFIER_COOKIE);
   if (!verifier || verifier.length > 128) return redirect(next);
@@ -221,10 +214,7 @@ export async function handleNativeAuthHandoff(request: Request): Promise<Respons
     }
     return new Response(null, { status: 302, headers });
   } catch (err) {
-    console.error(
-      "[kidease-auth] native handoff skipped",
-      err instanceof Error ? err.message : "error",
-    );
+    console.error("[kidease-auth] native handoff skipped", err instanceof Error ? err.message : "error");
     return redirect(next);
   }
 }

@@ -98,19 +98,15 @@ export function pushEnabled(env?: EnvMap): boolean {
 }
 
 export function fcmConfigured(env: EnvMap = process.env): boolean {
-  return Boolean(
-    envStr(env, "FCM_PROJECT_ID") &&
-    envStr(env, "FCM_CLIENT_EMAIL") &&
-    envStr(env, "FCM_PRIVATE_KEY"),
-  );
+  return Boolean(envStr(env, "FCM_PROJECT_ID") && envStr(env, "FCM_CLIENT_EMAIL") && envStr(env, "FCM_PRIVATE_KEY"));
 }
 
 export function apnsConfigured(env: EnvMap = process.env): boolean {
   return Boolean(
     envStr(env, "APNS_KEY_ID") &&
-    envStr(env, "APNS_TEAM_ID") &&
-    envStr(env, "APNS_BUNDLE_ID") &&
-    envStr(env, "APNS_KEY"),
+      envStr(env, "APNS_TEAM_ID") &&
+      envStr(env, "APNS_BUNDLE_ID") &&
+      envStr(env, "APNS_KEY"),
   );
 }
 
@@ -198,10 +194,7 @@ export function parsePushPlatform(raw: unknown): PushPlatform | null {
   return null;
 }
 
-export function parsePushProvider(
-  raw: unknown,
-  platform?: PushPlatform | null,
-): PushProvider | null {
+export function parsePushProvider(raw: unknown, platform?: PushPlatform | null): PushProvider | null {
   const v = String(raw || "")
     .trim()
     .toLowerCase();
@@ -224,3 +217,4 @@ export function normalizePushLocale(raw: unknown): string {
     .slice(0, 12);
   return v === "fr" || v.startsWith("fr-") ? "fr" : v === "en" || v.startsWith("en-") ? "en" : "";
 }
+

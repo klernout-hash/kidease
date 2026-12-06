@@ -46,12 +46,7 @@ function newId(): string {
 
 async function threadParties(conversationId: string) {
   const sql = await getSql();
-  const rows = await sql<{
-    user_id: string;
-    daycare_id: string;
-    daycare_name: string;
-    parent_name: string | null;
-  }>`
+  const rows = await sql<{ user_id: string; daycare_id: string; daycare_name: string; parent_name: string | null }>`
     select c.user_id, c.daycare_id, d.name as daycare_name, u.name as parent_name
     from conversations c join daycares d on d.id = c.daycare_id left join "user" u on u.id = c.user_id
     where c.id = ${conversationId} limit 1
@@ -59,11 +54,7 @@ async function threadParties(conversationId: string) {
   return { sql, row: rows[0] };
 }
 
-async function calleeIds(
-  sql: Awaited<ReturnType<typeof getSql>>,
-  callerId: string,
-  row: { user_id: string; daycare_id: string },
-) {
+async function calleeIds(sql: Awaited<ReturnType<typeof getSql>>, callerId: string, row: { user_id: string; daycare_id: string }) {
   if (row.user_id !== callerId) return [row.user_id];
   const staff = await sql<{ user_id: string }>`
     select user_id from provider_daycares where daycare_id = ${row.daycare_id}
@@ -72,10 +63,7 @@ async function calleeIds(
   return [...new Set(staff.map((s) => s.user_id))];
 }
 
-async function callTargets(
-  sql: Awaited<ReturnType<typeof getSql>>,
-  userIds: string[],
-): Promise<CallTokenTarget[]> {
+async function callTargets(sql: Awaited<ReturnType<typeof getSql>>, userIds: string[]): Promise<CallTokenTarget[]> {
   if (!userIds.length) return [];
   const rows = await sql<{ id: string; token: string; provider: CallPushProvider }>`
     select id, token, provider from push_device_tokens
@@ -87,16 +75,9 @@ async function callTargets(
 async function webPush(userIds: string[], msg: CallRingMessage) {
   const { sendWebPushToUser } = await import("./web-push-send");
   const title = msg.type === "call" ? `${msg.callerName} is calling` : "Call ended";
-  const body =
-    msg.type === "call" ? (msg.media === "video" ? "KidEase video call" : "KidEase call") : "";
+  const body = msg.type === "call" ? (msg.media === "video" ? "KidEase video call" : "KidEase call") : "";
   for (const userId of userIds) {
-    await sendWebPushToUser({
-      userId,
-      title,
-      body: body || title,
-      url: `/inbox?thread=${encodeURIComponent(msg.conversationId)}&call=${msg.media}`,
-      call: { type: msg.type, ringId: msg.ringId },
-    }).catch(() => null);
+    await sendWebPushToUser({ userId, title, body: body || title, url: `/inbox?thread=${encodeURIComponent(msg.conversationId)}&call=${msg.media}`, call: { type: msg.type, ringId: msg.ringId } }).catch(() => null);
   }
 }
 
@@ -115,12 +96,9 @@ export const registerCallDevice = createServerFn({ method: "POST" })
   }))
   .handler(async ({ context, data }) => {
     if (!callPushEnabled()) return OFF;
-    if (!/^[\x21-\x7E]{16,4096}$/.test(data.token))
-      return { ok: false as const, error: "Bad token." };
-    if (!["apns_voip", "fcm", "hms", "adm"].includes(data.provider))
-      return { ok: false as const, error: "Bad provider." };
-    if (!["ios", "android", "huawei", "amazon"].includes(data.platform))
-      return { ok: false as const, error: "Bad platform." };
+    if (!/^[\x21-\x7E]{16,4096}$/.test(data.token)) return { ok: false as const, error: "Bad token." };
+    if (!["apns_voip", "fcm", "hms", "adm"].includes(data.provider)) return { ok: false as const, error: "Bad provider." };
+    if (!["ios", "android", "huawei", "amazon"].includes(data.platform)) return { ok: false as const, error: "Bad platform." };
     const sql = await getSql();
     await sql`
       insert into push_device_tokens (id, user_id, token, platform, provider, kind)
@@ -148,36 +126,23 @@ export const startCallRing = createServerFn({ method: "POST" })
     if (!row) return { ok: false as const, error: "This call was not found." };
     const { assertChatNotBlocked } = await import("@/lib/server/safety");
     try {
-      await assertChatNotBlocked(sql, {
-        senderId: context.userId,
-        parentUserId: row.user_id,
-        daycareId: row.daycare_id,
-      });
+      await assertChatNotBlocked(sql, { senderId: context.userId, parentUserId: row.user_id, daycareId: row.daycare_id });
     } catch {
       return { ok: false as const, error: "safety_blocked" };
     }
     const isParent = row.user_id === context.userId;
     if (!isParent) {
       const { hasCentreDeskAccess } = await import("./centre-access");
-      if (!(await hasCentreDeskAccess(sql, context.userId, row.daycare_id)))
-        return { ok: false as const, error: "This call was not found." };
+      if (!(await hasCentreDeskAccess(sql, context.userId, row.daycare_id))) return { ok: false as const, error: "This call was not found." };
     }
     const { pairCallMatched } = await import("./call-match");
-    if (
-      !(await pairCallMatched(sql, {
-        parentUserId: row.user_id,
-        daycareId: row.daycare_id,
-        conversationId: data.conversationId,
-      }))
-    ) {
+    if (!(await pairCallMatched(sql, { parentUserId: row.user_id, daycareId: row.daycare_id, conversationId: data.conversationId }))) {
       return { ok: false as const, error: "call_not_matched" };
     }
-    const callees = (await calleeIds(sql, context.userId, row)).filter(
-      (id) => id !== context.userId,
-    );
+    const callees = (await calleeIds(sql, context.userId, row)).filter((id) => id !== context.userId);
     const ringId = newId();
     const timeoutSeconds = ringTimeoutSeconds(data.media);
-    const callerName = isParent ? row.parent_name || "Parent" : row.daycare_name || "Daycare";
+    const callerName = isParent ? (row.parent_name || "Parent") : row.daycare_name || "Daycare";
     for (const callee of callees) {
       await sql`
         insert into call_rings (id, conversation_id, caller_user_id, callee_user_id, media, expires_at)
@@ -185,19 +150,8 @@ export const startCallRing = createServerFn({ method: "POST" })
       `.catch(() => null);
     }
     if (!callPushEnabled()) return { ok: true as const, ringId, timeoutSeconds, sent: 0 };
-    const msg: CallRingMessage = {
-      type: "call",
-      ringId,
-      conversationId: data.conversationId,
-      media: data.media,
-      callerName,
-    };
-    const fan = await fanoutCallMessage(
-      msg,
-      await callTargets(sql, callees),
-      process.env,
-      defaultTransport(),
-    );
+    const msg: CallRingMessage = { type: "call", ringId, conversationId: data.conversationId, media: data.media, callerName };
+    const fan = await fanoutCallMessage(msg, await callTargets(sql, callees), process.env, defaultTransport());
     await webPush(callees, msg);
     return { ok: true as const, ringId, timeoutSeconds, sent: fan.sent };
   });
@@ -207,19 +161,12 @@ export const cancelCallRing = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator((i: { ringId: string; reason?: string }) => ({
     ringId: String(i?.ringId || "").trim(),
-    reason: (["answered", "declined", "timeout", "hangup"].includes(String(i?.reason))
-      ? i.reason
-      : "hangup") as CallRingMessage["reason"],
+    reason: (["answered", "declined", "timeout", "hangup"].includes(String(i?.reason)) ? i.reason : "hangup") as CallRingMessage["reason"],
   }))
   .handler(async ({ context, data }) => {
     if (!/^ring_[0-9a-f]{8,64}$/.test(data.ringId)) return { ok: true as const, cancelled: 0 };
     const sql = await getSql();
-    const rows = await sql<{
-      conversation_id: string;
-      callee_user_id: string;
-      caller_user_id: string;
-      media: CallMedia;
-    }>`
+    const rows = await sql<{ conversation_id: string; callee_user_id: string; caller_user_id: string; media: CallMedia }>`
       update call_rings set status = ${data.reason}, ended_at = now()
       where id like ${data.ringId + "_%"} and status = 'ringing'
         and (caller_user_id = ${context.userId} or callee_user_id = ${context.userId})
@@ -248,14 +195,7 @@ export const cancelCallRing = createServerFn({ method: "POST" })
     }
     if (!callPushEnabled()) return { ok: true as const, cancelled: rows.length };
     const callees = rows.map((r) => r.callee_user_id);
-    const msg: CallRingMessage = {
-      type: "call-cancel",
-      ringId: data.ringId,
-      conversationId: rows[0].conversation_id,
-      media: rows[0].media,
-      callerName: "",
-      reason: data.reason,
-    };
+    const msg: CallRingMessage = { type: "call-cancel", ringId: data.ringId, conversationId: rows[0].conversation_id, media: rows[0].media, callerName: "", reason: data.reason };
     await fanoutCallMessage(msg, await callTargets(sql, callees), process.env, defaultTransport());
     await webPush(callees, msg);
     return { ok: true as const, cancelled: rows.length };
@@ -276,22 +216,14 @@ export type IncomingVideoRing = {
 export const getCallerCard = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .validator((i: { conversationId: string; from?: string }) => ({
-    conversationId: String(i?.conversationId || "")
-      .trim()
-      .slice(0, 120),
-    from: String(i?.from || "")
-      .trim()
-      .slice(0, 200),
+    conversationId: String(i?.conversationId || "").trim().slice(0, 120),
+    from: String(i?.from || "").trim().slice(0, 200),
   }))
   .handler(async ({ context, data }): Promise<CallerCard | null> => {
     if (!data.conversationId) return null;
     const sql = await getSql();
     const { loadCallerCard } = await import("./call-notes.server");
-    return loadCallerCard(sql, {
-      userId: context.userId,
-      conversationId: data.conversationId,
-      fromIdentity: data.from,
-    }).catch(() => null);
+    return loadCallerCard(sql, { userId: context.userId, conversationId: data.conversationId, fromIdentity: data.from }).catch(() => null);
   });
 
 /**
@@ -304,14 +236,7 @@ export const getIncomingVideoRing = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<{ enabled: boolean; ring: IncomingVideoRing | null }> => {
     if (!(await ringMediaLive("video"))) return { enabled: false, ring: null };
     const sql = await getSql();
-    const rows = await sql<{
-      id: string;
-      conversation_id: string;
-      caller_user_id: string;
-      user_id: string;
-      daycare_name: string;
-      parent_name: string | null;
-    }>`
+    const rows = await sql<{ id: string; conversation_id: string; caller_user_id: string; user_id: string; daycare_name: string; parent_name: string | null }>`
       select r.id, r.conversation_id, r.caller_user_id, c.user_id, d.name as daycare_name, u.name as parent_name
       from call_rings r
       join conversations c on c.id = r.conversation_id
@@ -325,17 +250,8 @@ export const getIncomingVideoRing = createServerFn({ method: "GET" })
     if (!row) return { enabled: true, ring: null };
     const ringId = /^ring_[0-9a-f]{32}/.exec(row.id)?.[0] || "";
     if (!ringId) return { enabled: true, ring: null };
-    const callerName =
-      row.caller_user_id === row.user_id
-        ? row.parent_name || "Parent"
-        : row.daycare_name || "Daycare";
+    const callerName = row.caller_user_id === row.user_id ? row.parent_name || "Parent" : row.daycare_name || "Daycare";
     const { loadCallerCard } = await import("./call-notes.server");
-    const caller = await loadCallerCard(sql, {
-      userId: context.userId,
-      conversationId: row.conversation_id,
-    }).catch(() => null);
-    return {
-      enabled: true,
-      ring: { ringId, conversationId: row.conversation_id, callerName, caller },
-    };
+    const caller = await loadCallerCard(sql, { userId: context.userId, conversationId: row.conversation_id }).catch(() => null);
+    return { enabled: true, ring: { ringId, conversationId: row.conversation_id, callerName, caller } };
   });

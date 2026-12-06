@@ -17,9 +17,9 @@ type AppleLoginEnv = {
 export function appleLoginVisible(env: AppleLoginEnv = process.env): boolean {
   const creds = Boolean(
     env.APPLE_CLIENT_ID?.trim() &&
-    env.APPLE_TEAM_ID?.trim() &&
-    env.APPLE_KEY_ID?.trim() &&
-    env.APPLE_PRIVATE_KEY?.trim(),
+      env.APPLE_TEAM_ID?.trim() &&
+      env.APPLE_KEY_ID?.trim() &&
+      env.APPLE_PRIVATE_KEY?.trim(),
   );
   return creds;
 }

@@ -369,7 +369,7 @@ const MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
 `;
 
 test("Android: default build still strips call media permissions and preserves notifications", () => {
-  assert.match(src("scripts/patch-native-permissions.mjs"), /HOLD_CALL_PERMISSIONS = true/);
+  assert.match(src("scripts/patch-native-permissions.mjs"), /HOLD_CALL_AND_PUSH_PERMISSIONS = true/);
   assert.equal(androidCallMediaRequested({}), false);
   const out = applyCallAndPushPermissions(MANIFEST, { callMedia: false });
   assert.doesNotMatch(out, /CAMERA|RECORD_AUDIO|MODIFY_AUDIO_SETTINGS|uses-feature/);

@@ -28,10 +28,7 @@ import {
   stripFacebookSignInScopes,
 } from "../src/lib/auth/facebook-idp.ts";
 import { brokerOAuthCallbackPath } from "../src/lib/auth/preview.ts";
-import {
-  facebookNewUserCallbackPath,
-  facebookSignupRole,
-} from "../src/lib/auth/social-callback.ts";
+import { facebookNewUserCallbackPath, facebookSignupRole } from "../src/lib/auth/social-callback.ts";
 import { FACEBOOK_UNLINK_URL, unlinkFacebookPermissions } from "../src/lib/auth/facebook-unlink.ts";
 import { shouldSendVerifyEmail } from "../src/lib/signup-user-mail.ts";
 
@@ -105,10 +102,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
   it("does not fall back to the preview broker client on Vercel", () => {
     const broker = read("src/lib/auth/broker-env.ts");
     assert.match(broker, /grokPreviewBroker = !grokBrokerExplicit && !process\.env\.VERCEL/);
-    assert.match(
-      broker,
-      /grokClientId = env\("GROK_AUTH_CLIENT_ID"\) \?\? \(grokPreviewBroker \? PREVIEW_CLIENT_ID/,
-    );
+    assert.match(broker, /grokClientId = env\("GROK_AUTH_CLIENT_ID"\) \?\? \(grokPreviewBroker \? PREVIEW_CLIENT_ID/);
   });
 
   it("production trusts kidease.ca and preview keeps kidease-git.vercel.app", () => {
@@ -142,10 +136,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     const login = read("src/routes/login.tsx");
     assert.match(client, /isNativeSocialProvider/);
     assert.match(client, /signIn\.social/);
-    assert.match(
-      client,
-      /if \(Capacitor\.isNativePlatform\(\)\) \{[\s\S]*?prepareNativeHandoff\(\)/,
-    );
+    assert.match(client, /if \(Capacitor\.isNativePlatform\(\)\) \{[\s\S]*?prepareNativeHandoff\(\)/);
     assert.match(popup, /isNativeSocialProvider/);
     assert.match(popup, /signInSocial/);
     assert.match(popup, /"apple" \| "google" \| "facebook"/);
@@ -164,14 +155,8 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     );
 
     const none = visibleSignInProviders({ nativeGoogle: false, broker: false });
-    assert.equal(
-      none.some((p) => p.idp === "facebook"),
-      false,
-    );
-    assert.equal(
-      none.some((p) => p.idp === "apple"),
-      false,
-    );
+    assert.equal(none.some((p) => p.idp === "facebook"), false);
+    assert.equal(none.some((p) => p.idp === "apple"), false);
     assert.deepEqual(none, []);
 
     const hiddenOnBroker = visibleSignInProviders({
@@ -179,10 +164,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
       nativeFacebook: false,
       broker: true,
     });
-    assert.equal(
-      hiddenOnBroker.some((p) => p.idp === "facebook"),
-      false,
-    );
+    assert.equal(hiddenOnBroker.some((p) => p.idp === "facebook"), false);
 
     const nativeOnly = visibleSignInProviders({
       nativeGoogle: false,
@@ -256,10 +238,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
   it("hides Apple unless nativeApple is on (same dead-button rule as Facebook)", () => {
     assert.equal(NATIVE_APPLE.providerId, "apple");
     const hidden = visibleSignInProviders({ nativeGoogle: false, broker: false });
-    assert.equal(
-      hidden.some((p) => p.idp === "apple"),
-      false,
-    );
+    assert.equal(hidden.some((p) => p.idp === "apple"), false);
     const shown = visibleSignInProviders({
       nativeApple: true,
       nativeGoogle: false,
@@ -315,18 +294,12 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.equal(isFacebookPlaceholderEmail("123@facebook.invalid"), true);
     assert.equal(isFacebookPlaceholderEmail("pat@example.com"), false);
     assert.equal(facebookPlaceholderEmail("12 3"), "123@facebook.invalid");
-    assert.equal(
-      shouldSendVerifyEmail({ email: "123@facebook.invalid", emailVerified: false }),
-      false,
-    );
+    assert.equal(shouldSendVerifyEmail({ email: "123@facebook.invalid", emailVerified: false }), false);
     assert.equal(shouldSendVerifyEmail({ email: "pat@example.com", emailVerified: false }), true);
   });
 
   it("sends a redirect_uri that is exactly one registered host, with no trailing slash", () => {
-    assert.deepEqual(
-      [...FACEBOOK_OAUTH_HOSTS],
-      ["kidease.ca", "www.kidease.ca", "kidease-git.vercel.app"],
-    );
+    assert.deepEqual([...FACEBOOK_OAUTH_HOSTS], ["kidease.ca", "www.kidease.ca", "kidease-git.vercel.app"]);
     for (const host of FACEBOOK_OAUTH_HOSTS) {
       const uri = facebookRedirectUri(host);
       assert.equal(uri, `https://${host}${FACEBOOK_CALLBACK_PATH}`);
@@ -351,12 +324,9 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.equal(facebookRedirectMatches(broker, expected), false);
     const extra = `https://www.facebook.com/dialog/oauth?redirect_uri=${encodeURIComponent(expected)}&scope=email%20public_profile%20user_friends`;
     assert.equal(facebookAuthorizeScopesAllowed(extra), false);
-    assert.deepEqual(
-      stripFacebookSignInScopes({ provider: "facebook", scopes: ["user_friends"] }),
-      {
-        provider: "facebook",
-      },
-    );
+    assert.deepEqual(stripFacebookSignInScopes({ provider: "facebook", scopes: ["user_friends"] }), {
+      provider: "facebook",
+    });
   });
 
   it("does not rewrite Facebook onto the preview broker callback", () => {
@@ -367,10 +337,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     const providers = read("src/lib/server/sign-in-providers.ts");
     assert.match(preview, /providerId === "facebook"/);
     assert.match(server, /brokerOAuthCallbackPath/);
-    assert.match(
-      server,
-      /ctx\.request\?\.headers\.get\("host"\) \?\? ctx\.headers\?\.get\("host"\)/,
-    );
+    assert.match(server, /ctx\.request\?\.headers\.get\("host"\) \?\? ctx\.headers\?\.get\("host"\)/);
     assert.match(providers, /facebookOauthHost/);
     assert.match(read("src/routes/api/auth/$.ts"), /prepareFacebookSignIn/);
     assert.match(read("src/routes/api/auth/$.ts"), /guardFacebookAuthorize/);
@@ -382,10 +349,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.equal(facebookSignupRole("provider"), "provider");
     assert.equal(facebookSignupRole("child"), null);
     assert.equal(facebookSignupRole("admin"), null);
-    assert.equal(
-      facebookNewUserCallbackPath({ role: "child", locale: "fr" }),
-      "/fr/login?intent=up&step=role",
-    );
+    assert.equal(facebookNewUserCallbackPath({ role: "child", locale: "fr" }), "/fr/login?intent=up&step=role");
     assert.equal(
       facebookNewUserCallbackPath({ role: "parent", desk: "director", next: "/provider" }),
       "/login?intent=up&role=parent&desk=director&next=%2Fprovider",
@@ -400,49 +364,30 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.match(read("src/components/facebook-email-prompt.tsx"), /facebook-address/);
     assert.doesNotMatch(read("src/components/facebook-email-prompt.tsx"), /facebook-idp/);
     assert.match(login, /ContinueAgeNotice/);
-    assert.match(
-      read("src/components/continue-age-notice.tsx"),
-      /By continuing, you confirm you're 18 or older/,
-    );
+    assert.match(read("src/components/continue-age-notice.tsx"), /By continuing, you confirm you're 18 or older/);
     assert.match(read("src/components/continue-age-notice.tsx"), /18 ans ou plus/);
     assert.doesNotMatch(login, /I confirm I am 18 or older\./);
     assert.doesNotMatch(login, /chooseAccountRole\("child"\)/);
-    const copy = read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts");
+    const copy = (read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts"));
     assert.match(copy, /A child cannot have an account/);
     assert.match(copy, /Un enfant ne peut pas avoir de compte/);
   });
 
   it("does not crash when Facebook omits email, and blocks messaging until one is confirmed", () => {
     assert.equal(
-      facebookContactBlocksAction({
-        email: "123@facebook.invalid",
-        emailVerified: false,
-        facebookEmailRequired: true,
-      }),
+      facebookContactBlocksAction({ email: "123@facebook.invalid", emailVerified: false, facebookEmailRequired: true }),
       true,
     );
     assert.equal(
-      facebookContactBlocksAction({
-        email: "pat@example.com",
-        emailVerified: false,
-        facebookEmailRequired: true,
-      }),
+      facebookContactBlocksAction({ email: "pat@example.com", emailVerified: false, facebookEmailRequired: true }),
       true,
     );
     assert.equal(
-      facebookContactBlocksAction({
-        email: "pat@example.com",
-        emailVerified: true,
-        facebookEmailRequired: true,
-      }),
+      facebookContactBlocksAction({ email: "pat@example.com", emailVerified: true, facebookEmailRequired: true }),
       false,
     );
     assert.equal(
-      facebookContactBlocksAction({
-        email: "pat@example.com",
-        emailVerified: false,
-        facebookEmailRequired: false,
-      }),
+      facebookContactBlocksAction({ email: "pat@example.com", emailVerified: false, facebookEmailRequired: false }),
       false,
     );
     assert.equal(FACEBOOK_EMAIL_REQUIRED_MESSAGE.includes("email"), true);
@@ -457,7 +402,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.match(slots, /assertFacebookContactEmail/);
     assert.match(read("src/lib/server/lead-requests.ts"), /assertFacebookContactEmail/);
     assert.match(read("src/components/facebook-email-prompt.tsx"), /facebookEmailLead/);
-    assert.match(read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts"), /facebookEmailLead/);
+    assert.match((read("src/lib/copy-en.ts") + read("src/lib/copy-fr.ts")), /facebookEmailLead/);
     assert.match(read("src/lib/auth/email-password.ts"), /isFacebookPlaceholderEmail/);
   });
 
@@ -465,11 +410,7 @@ describe("native Facebook auth (Better Auth socialProviders.facebook)", () => {
     assert.equal(FACEBOOK_UNLINK_URL, "https://graph.facebook.com/v24.0/me/permissions");
     const calls = [];
     const ok = await unlinkFacebookPermissions("user-token", async (url, init) => {
-      calls.push({
-        url: String(url),
-        method: init?.method,
-        authorization: init?.headers?.authorization,
-      });
+      calls.push({ url: String(url), method: init?.method, authorization: init?.headers?.authorization });
       return { ok: true };
     });
     assert.equal(ok, true);
