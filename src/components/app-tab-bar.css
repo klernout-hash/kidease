@@ -199,17 +199,17 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
       background: var(--ke-tab-indicator) !important;
     }
 
-    html:not([data-keyboard="open"]):has(.ke-floating-tabs) {
+    html:not([data-keyboard="open"], [data-duo-spanned]):has(.ke-floating-tabs) {
       --ke-frame-tabs: calc(var(--ke-float-height) + var(--ke-float-bottom) + 0.571429rem);
     }
 
-    html:not([data-keyboard="open"])
+    html:not([data-keyboard="open"], [data-duo-spanned])
       [data-ke="shell-frame"]:has(.ke-floating-tabs):not([data-ke-viewport])
       > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
       padding-block-end: var(--ke-frame-tabs) !important;
     }
 
-    html:not([data-keyboard="open"])
+    html:not([data-keyboard="open"], [data-duo-spanned])
       [data-ke="shell-frame"]:has(.ke-floating-tabs):has(.ke-live-status)
       > :is([data-ke="shell-content"], [data-ke="menu-content"]) {
       padding-block-end: calc(var(--ke-frame-tabs) + 6.857143rem) !important;
@@ -236,6 +236,10 @@ html:is([data-runtime="android"], [data-tab-platform="android"]) {
   }
 
   @media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
+    html:root {
+      --ke-frame-tabs: initial !important;
+    }
+
     html:root body .ke-floating-tabs[data-ke="app-tab-bar"].ke-app-only[data-bar] {
       display: none !important;
     }

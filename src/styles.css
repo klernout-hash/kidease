@@ -3777,10 +3777,6 @@ html [data-ke="home-discovery-surface"] .ke-rail--visual [data-ke="card-amenity-
   html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell] {
     padding-bottom: calc(52px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
   }
-  /* Menu, sign-in and sign-up pages already end with about 2.5rem of their own space. */
-  html[data-desk="1"] [data-ke="shell-frame"][data-ke-shell][data-ke-compact] {
-    padding-bottom: calc(22px + max(8px, var(--ke-safe-bottom, env(safe-area-inset-bottom, 0px))));
-  }
   /* The same greys on every page, as drawn. Dark mode keeps its own. */
   html[data-desk="1"]:not([data-resolved-theme="dark"]) [data-ke="app-tab-bar"][data-bar] {
     --color-surface: #ffffff;
@@ -6688,13 +6684,13 @@ html[data-desk="1"] [data-ke="shell-frame"] {
   padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
-/* Menu and sign-up keep the tab bar in the page flow. The fixed-bar padding
-   would lift that bar off the bottom and clip the page. */
+/* Compact pages scroll with the document. The floating tabs reserve space
+   inside their content only at widths where the bar is visible. */
 html[data-desk="1"] [data-ke="shell-frame"][data-ke-compact] {
   height: auto;
   max-height: none;
   min-height: 100dvh;
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
   overflow: visible;
 }
 html[data-desk="1"] [data-ke="desk-layout"] > div {

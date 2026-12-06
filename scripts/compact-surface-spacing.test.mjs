@@ -24,3 +24,15 @@ test("drawers and search sheets cap their height and reserve no overlay footer s
   assert.doesNotMatch(panel, /pb-28|absolute inset-x-0 bottom-0/);
   assert.match(source("components/nav-drawer.tsx"), /fixed right-0 top-0[^"\n]*max-h-dvh/);
 });
+
+test("only floating tab widths reserve clearance and spanned displays skip it", () => {
+  const css = source("components/app-tab-bar.css");
+  const narrow = css.match(/  @media \(width < 1024px\) \{([\s\S]*?)\n  \}/);
+  assert.ok(narrow);
+  assert.match(narrow[1], /html:not\(\[data-keyboard="open"\], \[data-duo-spanned\]\):has\(\.ke-floating-tabs\) \{\s*--ke-frame-tabs: calc/);
+  assert.match(narrow[1], /padding-block-end: var\(--ke-frame-tabs\) !important/);
+  assert.match(narrow[1], /padding-block-end: calc\(var\(--ke-frame-tabs\) \+/);
+  assert.doesNotMatch(css.replace(narrow[0], ""), /--ke-frame-tabs: calc|padding-block-end:[^;]*--ke-frame-tabs/);
+  assert.match(css, /@media \(horizontal-viewport-segments: 2\), \(screen-spanning: single-fold-vertical\) \{\s*html:root \{\s*--ke-frame-tabs: initial !important/);
+  assert.match(source("styles.css"), /\[data-ke="shell-frame"\]\[data-ke-compact\] \{[^}]*padding-bottom: 0;/);
+});
