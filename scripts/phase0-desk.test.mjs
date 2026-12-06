@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FLAG_DEFAULTS } from "../src/lib/flags.ts";
-import { familyVaultEnabled, enrolmentEsignEnabled, familyBulkMailEnabled, listCsvEnabled } from "../src/lib/features.ts";
+import {
+  familyVaultEnabled,
+  enrolmentEsignEnabled,
+  familyBulkMailEnabled,
+  listCsvEnabled,
+} from "../src/lib/features.ts";
 import {
   agreementAfterSign,
   canViewRequestedDocument,
@@ -31,12 +36,19 @@ test("document reminders stay off, skip old requests, and hide files from educat
     sentMilestones: [],
   };
   assert.equal(planDocumentReminder({ ...base, flagOn: false }).reason, "flag_off");
-  assert.equal(planDocumentReminder({ ...base, createdAt: "2026-10-01T15:00:00.000Z" }).reason, "pre_enable");
+  assert.equal(
+    planDocumentReminder({ ...base, createdAt: "2026-10-01T15:00:00.000Z" }).reason,
+    "pre_enable",
+  );
   const first = planDocumentReminder(base);
   assert.equal(first.milestone, "created");
   assert.equal(first.deliver, false);
   assert.equal(planDocumentReminder({ ...base, sentMilestones: ["created"] }).reason, "duplicate");
-  const soon = planDocumentReminder({ ...base, now: new Date("2026-11-18T18:00:00.000Z"), sentMilestones: ["created"] });
+  const soon = planDocumentReminder({
+    ...base,
+    now: new Date("2026-11-18T18:00:00.000Z"),
+    sentMilestones: ["created"],
+  });
   assert.equal(soon.milestone, "due_soon");
   const late = planDocumentReminder({
     ...base,
@@ -158,15 +170,18 @@ test("family email stays on kidease.ca and does not send", () => {
 test("csv export is off by default, skips health columns, and uses a byte order mark", () => {
   assert.equal(FLAG_DEFAULTS.FEATURE_LIST_CSV, false);
   assert.equal(listCsvEnabled({}), false);
-  assert.equal(listCsv({
-    flagOn: false,
-    list: "families",
-    canViewHealth: true,
-    columns: ["name"],
-    rows: [],
-    timeZone: "America/Winnipeg",
-    dateColumns: [],
-  }).ok, false);
+  assert.equal(
+    listCsv({
+      flagOn: false,
+      list: "families",
+      canViewHealth: true,
+      columns: ["name"],
+      rows: [],
+      timeZone: "America/Winnipeg",
+      dateColumns: [],
+    }).ok,
+    false,
+  );
   const file = listCsv({
     flagOn: true,
     list: "families",
@@ -183,4 +198,20 @@ test("csv export is off by default, skips health columns, and uses a byte order 
   assert.doesNotMatch(file.body, /immunization/);
   assert.match(file.body, /Montréal/);
   assert.match(file.body, /2026-11-11/);
+});
+
+test("csv export keeps formula-looking cells and headers as text", () => {
+  const file = listCsv({
+    flagOn: true,
+    list: "families",
+    canViewHealth: false,
+    columns: ["=name", "city"],
+    rows: [{ "=name": "@SUM(A1)", city: "  +cmd" }],
+    timeZone: "America/Winnipeg",
+    dateColumns: [],
+  });
+  assert.equal(file.ok, true);
+  if (!file.ok) return;
+  assert.match(file.body, /'=name,city/);
+  assert.match(file.body, /'@SUM\(A1\),'  \+cmd/);
 });

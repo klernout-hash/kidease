@@ -3,6 +3,7 @@
  * Manitoba and Ontario have their own columns. Everyone else gets a generic file.
  * Blank cells stay blank. KidEase does not invent a space count.
  */
+import { spreadsheetSafe } from "./csv-safe.ts";
 import { provinceReportsEnabled, type EnvMap } from "./features.ts";
 
 export const PROVINCE_REPORT_FORMATS = ["csv", "pdf"] as const;
@@ -41,9 +42,15 @@ export function reportProvinceAllowed(input: {
   return String(input.govProvince || "").trim().toUpperCase() === requested;
 }
 
-function cell(value: string | number | null | undefined): string {
+type CellValue = string | number | null | undefined;
+
+function cell(value: CellValue): string {
   if (value == null || value === "") return "";
   return String(value);
+}
+
+function csvTextCell(value: CellValue): string {
+  return spreadsheetSafe(cell(value));
 }
 
 function csvCell(value: string): string {
@@ -61,19 +68,24 @@ function headersFor(template: ProvinceTemplate): string[] {
   return ["Licence", "Name", "City", "Province", "Postal code", "Open spots"];
 }
 
-function rowFor(template: ProvinceTemplate, row: ProvinceReportRow, reportDate: string): string[] {
+function rowFor(
+  template: ProvinceTemplate,
+  row: ProvinceReportRow,
+  reportDate: string,
+  text: (value: CellValue) => string = cell,
+): string[] {
   const spaces = row.licensedSpaces == null || !Number.isFinite(row.licensedSpaces) ? "" : String(row.licensedSpaces);
   const spots = row.openSpots == null || !Number.isFinite(row.openSpots) ? "" : String(row.openSpots);
   if (template === "MB" || template === "ON") {
-    return [cell(row.licence), cell(row.name), cell(row.city), cell(row.postal), spaces, spots, reportDate];
+    return [text(row.licence), text(row.name), text(row.city), text(row.postal), spaces, spots, text(reportDate)];
   }
-  return [cell(row.licence), cell(row.name), cell(row.city), cell(row.province), cell(row.postal), spots];
+  return [text(row.licence), text(row.name), text(row.city), text(row.province), text(row.postal), spots];
 }
 
 export function buildProvinceCsv(province: string, rows: readonly ProvinceReportRow[], reportDate: string): string {
   const template = provinceTemplate(province);
   const lines = [headersFor(template).map(csvCell).join(",")];
-  for (const row of rows) lines.push(rowFor(template, row, reportDate).map(csvCell).join(","));
+  for (const row of rows) lines.push(rowFor(template, row, reportDate, csvTextCell).map(csvCell).join(","));
   if (rows.length === 0) lines.push(csvCell("No centres in this export"));
   return `${lines.join("\n")}\n`;
 }

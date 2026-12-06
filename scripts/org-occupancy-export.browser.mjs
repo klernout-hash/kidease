@@ -25,6 +25,7 @@ const sourceFiles = [
   "src/lib/gap-features.ts",
   "src/lib/gov/filtered-export.ts",
   "src/lib/gov/csv-cell.ts",
+  "src/lib/csv-safe.ts",
   "src/lib/utils.ts",
   "src/lib/cad-format.ts",
   "src/lib/secure-random.ts",
