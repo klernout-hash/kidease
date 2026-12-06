@@ -1,14 +1,8 @@
 import type { GovDashboard } from "./aggregate.ts";
-
-function cell(value: string | number | null | undefined): string {
-  if (value == null) return "";
-  const text = String(value);
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
+import { csvCell } from "./csv-cell.ts";
 
 function line(values: Array<string | number | null | undefined>): string {
-  return values.map(cell).join(",");
+  return values.map(csvCell).join(",");
 }
 
 /** UTF-8 CSV. Suppressed cells are blank. No personal fields. */

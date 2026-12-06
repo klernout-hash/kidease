@@ -5,6 +5,7 @@ import { intlLocale } from "../languages.ts";
  */
 
 import type { GovLocale } from "./aggregate.ts";
+import { csvCell } from "./csv-cell.ts";
 import { suppressCount, K_ANONYMITY } from "./k-anonymity.ts";
 
 export type GovLeaf =
@@ -225,15 +226,6 @@ export function broadcastDraftOk(input: { title: string; body: string }): boolea
 }
 
 /* ---------- Suppressed CSV ---------- */
-
-function csvCell(value: string | number | null | undefined): string {
-  if (value == null) return "";
-  let text = String(value);
-  // Spreadsheet formula guard: a cell that starts like a formula is kept as text.
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
 
 /**
  * CSV for a count table. Count columns under K become blank, and the

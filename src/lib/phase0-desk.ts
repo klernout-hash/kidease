@@ -4,6 +4,7 @@
  * scripts/phase0-desk.test.mjs loads this file in Node.
  */
 import type { CentreMemberRole } from "./centre-roles.ts";
+import { csvCell } from "./gov/csv-cell.ts";
 import { dayKeyInTimeZone } from "./family-time.ts";
 
 export const REQUEST_DOC_TYPES = ["immunization", "custody"] as const;
@@ -82,16 +83,20 @@ export function planFormShareEmail(input: {
   alreadySentIds: readonly string[];
   nowMs: number;
 }): { deliver: false; shareIds: string[]; locale: "en" | "fr"; batched: boolean; reason: string } {
-  if (!input.flagOn) return { deliver: false, shareIds: [], locale: "en", batched: false, reason: "flag_off" };
+  if (!input.flagOn)
+    return { deliver: false, shareIds: [], locale: "en", batched: false, reason: "flag_off" };
   const sent = new Set(input.alreadySentIds);
   const fresh = input.shares
     .filter((share) => share.id && !sent.has(share.id))
     .map((share) => ({ ...share, atMs: Date.parse(share.at) }))
     .filter((share) => Number.isFinite(share.atMs))
     .sort((a, b) => a.atMs - b.atMs);
-  if (!fresh.length) return { deliver: false, shareIds: [], locale: "en", batched: false, reason: "duplicate" };
+  if (!fresh.length)
+    return { deliver: false, shareIds: [], locale: "en", batched: false, reason: "duplicate" };
   const newest = fresh[fresh.length - 1]!;
-  const batch = fresh.filter((share) => newest.atMs - share.atMs <= TEN_MINUTES && share.atMs <= input.nowMs);
+  const batch = fresh.filter(
+    (share) => newest.atMs - share.atMs <= TEN_MINUTES && share.atMs <= input.nowMs,
+  );
   return {
     deliver: false,
     shareIds: batch.map((share) => share.id),
@@ -113,18 +118,30 @@ export function planFamilyEmail(input: {
   locale: "en" | "fr";
   alreadySent: boolean;
   suppressed: "none" | "bounce" | "complaint";
-}): { deliver: false; reason: string; event: "family_email_sent" | "email_bounced"; locale: "en" | "fr" } {
+}): {
+  deliver: false;
+  reason: string;
+  event: "family_email_sent" | "email_bounced";
+  locale: "en" | "fr";
+} {
   const locale = input.locale === "fr" ? "fr" : "en";
-  if (!input.flagOn) return { deliver: false, reason: "flag_off", event: "family_email_sent", locale };
-  if (!senderIsKidEase(input.sender)) return { deliver: false, reason: "bad_sender", event: "family_email_sent", locale };
-  if (input.suppressed === "bounce") return { deliver: false, reason: "bounce", event: "email_bounced", locale };
-  if (input.suppressed === "complaint") return { deliver: false, reason: "complaint", event: "email_bounced", locale };
-  if (input.alreadySent) return { deliver: false, reason: "duplicate", event: "family_email_sent", locale };
+  if (!input.flagOn)
+    return { deliver: false, reason: "flag_off", event: "family_email_sent", locale };
+  if (!senderIsKidEase(input.sender))
+    return { deliver: false, reason: "bad_sender", event: "family_email_sent", locale };
+  if (input.suppressed === "bounce")
+    return { deliver: false, reason: "bounce", event: "email_bounced", locale };
+  if (input.suppressed === "complaint")
+    return { deliver: false, reason: "complaint", event: "email_bounced", locale };
+  if (input.alreadySent)
+    return { deliver: false, reason: "duplicate", event: "family_email_sent", locale };
   return { deliver: false, reason: "held", event: "family_email_sent", locale };
 }
 
 export function familyEmailSubject(locale: "en" | "fr", centre: string): string {
-  return locale === "fr" ? `Message de ${centre} : fermeture demain` : `Note from ${centre}: closed tomorrow`;
+  return locale === "fr"
+    ? `Message de ${centre} : fermeture demain`
+    : `Note from ${centre}: closed tomorrow`;
 }
 
 const HEALTH_COLUMNS = new Set(["immunization", "custody", "allergy"]);
@@ -139,8 +156,10 @@ export function listCsv(input: {
   dateColumns: readonly string[];
 }): { ok: true; body: string; event: "csv_exported" } | { ok: false; reason: "flag_off" } {
   if (!input.flagOn) return { ok: false, reason: "flag_off" };
-  const columns = input.columns.filter((column) => input.canViewHealth || !HEALTH_COLUMNS.has(column));
-  const lines = [columns.join(",")];
+  const columns = input.columns.filter(
+    (column) => input.canViewHealth || !HEALTH_COLUMNS.has(column),
+  );
+  const lines = [columns.map(csvCell).join(",")];
   for (const row of input.rows) {
     lines.push(
       columns
@@ -153,11 +172,6 @@ export function listCsv(input: {
     );
   }
   return { ok: true, body: `\uFEFF${lines.join("\r\n")}\r\n`, event: "csv_exported" };
-}
-
-function csvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
 }
 
 function isoInZone(value: string, timeZone: string): string {
