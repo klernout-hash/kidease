@@ -10648,166 +10648,6 @@ html[data-desk="1"] [data-ke="desk-guest-header"] a[data-ke="desk-menu-button"][
   }
 }
 /* ke-one-header:end */
-/* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
-   logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
-   MacBook's width: their logo is about 32px tall, the header about 80px, the search bar
-   about 850 x 66 and the side margins about 48px. Ours were 28px, 58px, 572 x 57 and 24px.
-   Kyle approved, 3 Dec 2026: the four links in the middle of the top header, logo 36px
-   with a 22px name, header 72px, search bar 850 x 66, side margins 48px. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
-    width: auto;
-    height: auto;
-    min-height: 0;
-    gap: 4px;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
-    flex: 0 0 auto;
-    width: auto;
-    flex-direction: row;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 999px;
-    overflow: visible;
-    color: var(--color-muted);
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
-    height: auto;
-    min-width: 0;
-    padding: 0;
-    background: transparent;
-  }
-  /* !important on the sizes: an older desk rule pins small text to the caption size. */
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
-    width: auto;
-    font-size: 15px !important;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:has(> [data-ke="tab-web-badge"]) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] [data-ke="tab-web-badge"] {
-    color: var(--color-primary-fg);
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
-    background: var(--color-soft);
-    color: var(--color-fg);
-  }
-  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
-    font-weight: 800;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header .ke-gutter {
-    min-height: 72px;
-  }
-  /* !important: the logo's size and stacking are set inline on the element. */
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] {
-    flex-direction: row !important;
-    gap: 10px;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] img {
-    width: 36px !important;
-    height: 36px !important;
-    max-width: 36px !important;
-    max-height: 36px !important;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] > span:last-child {
-    margin-top: 0;
-    font-size: 22px !important;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-gutter {
-    padding-left: max(48px, env(safe-area-inset-left, 0px));
-    padding-right: max(48px, env(safe-area-inset-right, 0px));
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-title,
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
-    text-align: center !important;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-home"] {
-    max-width: 850px;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
-    min-height: 66px;
-    gap: 16px;
-    padding-inline: 8px;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] > span:first-child {
-    width: 50px;
-    height: 50px;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] .truncate {
-    font-size: 17px;
-  }
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill-hint"] {
-    font-size: 14.5px;
-  }
-}
-/* On a narrow laptop window the links are a little tighter. */
-@media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
-  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
-    gap: 6px;
-    padding: 0 10px;
-  }
-}
-
-
-/* Parent Saved on every device (approved draft, 5 Dec 2026): a centred column, the saved centres
-   first, and the compact "Request a spot" box below them. */
-.ke-saved-root {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 1120px;
-  margin-inline: auto;
-}
-
-/* Live smoke (5 Dec, after #1384/#1385): the saved cards used the narrow search list, whose
-   columns depend on the window height and channel. A short laptop window got one full-width
-   card with a 500px+ photo. Saved now has its own grid: the search card width, as many
-   columns as fit (one on a phone, where two never fit), and the standard 20:19 card photo. */
-.ke-saved-root .ke-saved-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
-  gap: 1.5rem 1.25rem;
-  align-items: start;
-}
-
-.ke-saved-root .ke-saved-grid .ke-card-photo {
-  aspect-ratio: var(--ke-card-photo-ratio);
-  width: 100%;
-  height: auto;
-}
-
-.ke-saved-root > * {
-  margin-block: 0;
-}
-
-.ke-saved-root > [data-ke="saved-list"] {
-  order: 1;
-}
-
-.ke-saved-root > [data-ke="saved-request"] {
-  order: 2;
-}
-
-.ke-saved-root [data-ke="multi-apply"] {
-  margin-block-start: 0;
-  padding: 0.875rem 1rem;
-}
-
 [data-ke="msv2-back"] {
   width: 44px;
   height: 44px;
@@ -11037,6 +10877,166 @@ button[data-ke="card-fee-pill"]::after {
     margin-left: var(--ke-right-pane-start);
     margin-right: 0;
   }
+}
+
+/* The website on a laptop or desktop (see ke-website-nav above): how the top links, the
+   logo, the page margins and the home search bar are drawn. Measured against Airbnb at a
+   MacBook's width: their logo is about 32px tall, the header about 80px, the search bar
+   about 850 x 66 and the side margins about 48px. Ours were 28px, 58px, 572 x 57 and 24px.
+   Kyle approved, 3 Dec 2026: the four links in the middle of the top header, logo 36px
+   with a 22px name, header 72px, search bar 850 x 66, side margins 48px. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab-bar"] > div {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    gap: 4px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+    flex: 0 0 auto;
+    width: auto;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    overflow: visible;
+    color: var(--color-muted);
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:first-child {
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+  }
+  /* !important on the sizes: an older desk rule pins small text to the caption size. */
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:last-child {
+    width: auto;
+    font-size: 15px !important;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] > span:has(> [data-ke="tab-web-badge"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] [data-ke="tab-web-badge"] {
+    color: var(--color-primary-fg);
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] {
+    background: var(--color-soft);
+    color: var(--color-fg);
+  }
+  html:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"][aria-current="page"] > span:last-child {
+    font-weight: 800;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header .ke-gutter {
+    min-height: 72px;
+  }
+  /* !important: the logo's size and stacking are set inline on the element. */
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] {
+    flex-direction: row !important;
+    gap: 10px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] img {
+    width: 36px !important;
+    height: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-site-header [data-ke-mark] > span:last-child {
+    margin-top: 0;
+    font-size: 22px !important;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) .ke-gutter {
+    padding-left: max(48px, env(safe-area-inset-left, 0px));
+    padding-right: max(48px, env(safe-area-inset-right, 0px));
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-title,
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] .ke-desk-eyebrow {
+    text-align: center !important;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-home"] {
+    max-width: 850px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] {
+    min-height: 66px;
+    gap: 16px;
+    padding-inline: 8px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] > span:first-child {
+    width: 50px;
+    height: 50px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill"] .truncate {
+    font-size: 17px;
+  }
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="home-discovery-surface"] [data-ke="msv2-pill-hint"] {
+    font-size: 14.5px;
+  }
+}
+/* On a narrow laptop window the links are a little tighter. */
+@media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+  html[data-desk="1"]:not([data-runtime="ios"]):not([data-runtime="android"]) [data-ke="app-tab"] {
+    gap: 6px;
+    padding: 0 10px;
+  }
+}
+
+
+/* Parent Saved on every device (approved draft, 5 Dec 2026): a centred column, the saved centres
+   first, and the compact "Request a spot" box below them. */
+.ke-saved-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+/* Live smoke (5 Dec, after #1384/#1385): the saved cards used the narrow search list, whose
+   columns depend on the window height and channel. A short laptop window got one full-width
+   card with a 500px+ photo. Saved now has its own grid: the search card width, as many
+   columns as fit (one on a phone, where two never fit), and the standard 20:19 card photo. */
+.ke-saved-root .ke-saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: 1.5rem 1.25rem;
+  align-items: start;
+}
+
+.ke-saved-root .ke-saved-grid .ke-card-photo {
+  aspect-ratio: var(--ke-card-photo-ratio);
+  width: 100%;
+  height: auto;
+}
+
+.ke-saved-root > * {
+  margin-block: 0;
+}
+
+.ke-saved-root > [data-ke="saved-list"] {
+  order: 1;
+}
+
+.ke-saved-root > [data-ke="saved-request"] {
+  order: 2;
+}
+
+.ke-saved-root [data-ke="multi-apply"] {
+  margin-block-start: 0;
+  padding: 0.875rem 1rem;
 }
 
 /*
